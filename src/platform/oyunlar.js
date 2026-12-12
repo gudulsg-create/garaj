@@ -4,6 +4,7 @@ import { baslat as soylemeBaslat } from '../oyunlar/soyleme/ui.js';
 import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
+import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>';
 
@@ -55,6 +56,14 @@ export const OYUNLAR = [
     oyuncu: '2–4 takım · tek telefon',
     resim: SORU,
     baslat: yarismaBaslat,
+  },
+  {
+    id: 'ajansensin',
+    ad: 'Ajan Sensin',
+    aciklama: "Herkesin kelimesi aynı, ajanların kartında sadece 'Ajan sensin' yazıyor. Tek kelimeyle anlatın, ajanları bulun!",
+    oyuncu: '6–16 oyuncu · tek telefon',
+    resim: BUYUTEC,
+    baslat: ajanBaslat,
   },
 ];
 
