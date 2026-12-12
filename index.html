@@ -507,6 +507,7 @@ function baslat(kok, ortam) {
   // Uygulama durumu (düz JSON: kaydedilebilir)
   let S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { oyuncular: ['', ''], butce: 20, takimBoyu: 5 }, devamSor: false };
   let sample = null;
+  let kapandi = false;
   let mesgul = false;
   let iptal = null;
 
@@ -679,11 +680,11 @@ function baslat(kok, ortam) {
       const r = await sample(secenekIstemi(kat, adet), { modelTier: 'default', cache: false });
       const liste = secenekCevabiniCoz(r.text, Math.min(gerek, adet));
       mesgul = false;
-      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+      if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
       turuBaslat(kat, liste);
     } catch (e) {
       mesgul = false;
-      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+      if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi. Seçenekleri kendin yazabilirsin.' : `Seçenekler üretilemedi: ${e?.message || 'bilinmeyen hata'}`;
       ciz();
     }
@@ -703,7 +704,7 @@ function baslat(kok, ortam) {
       uyari = `Claude paketi tamamlayamadı (${e?.message || 'hata'}); bazı takımlar eksik kalabilir.`;
     }
     mesgul = false;
-    if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+    if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
     turuBaslat(p.ad, liste, uyari);
   }
 
@@ -722,7 +723,7 @@ function baslat(kok, ortam) {
       S.karar = null;
       S.hata = e?.name === 'AbortError' ? 'Hakem durduruldu.' : e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi; kazananı siz seçin.' : `${e?.message || 'Hakem cevap veremedi'}. Tekrar deneyebilir veya kazananı siz seçebilirsiniz.`;
     }
-    mesgul = false; iptal = null; kaydet(); ciz();
+    mesgul = false; iptal = null; if (kapandi) return; kaydet(); ciz();
   }
 
   $app.addEventListener('input', (e) => {
@@ -787,7 +788,6 @@ function baslat(kok, ortam) {
   basla(null);
 
   // Claude yeteneği sonradan gelir; gelince ekranı yenile.
-  let kapandi = false;
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && !mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
   return () => { kapandi = true; iptal?.abort(); };
 }
@@ -1257,6 +1257,7 @@ function baslat(kok, ortam) {
   }
 
   function hamle(fn) {
+    if (elSurdu(S.mac, Date.now())) { elSonu(); return; }
     S.gecmis = [...S.gecmis.slice(-20), S.mac];
     S.mac = fn(S.mac); S.hata = '';
     kaydet(); ciz();
@@ -1269,11 +1270,13 @@ function baslat(kok, ortam) {
     mesgul = true; S.hata = ''; ciz();
     try {
       const r = await sample(kartIstemi(konu, 20, [...DESTE, ...S.ekKartlar].map((k) => k.kelime)), { modelTier: 'default', cache: false });
+      if (kapandi) return;
       const yeni = kartCevabiniCoz(r.text);
       const var_ = new Set([...DESTE, ...S.ekKartlar].map((k) => k.kelime.toLocaleLowerCase('tr')));
       S.ekKartlar = [...S.ekKartlar, ...yeni.filter((k) => !var_.has(k.kelime.toLocaleLowerCase('tr')))];
       if (S.mac && !S.mac.kazanan) S.mac = kartEkle(S.mac, yeni);
     } catch (e) {
+      if (kapandi) return;
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Kart üretilemedi: ${e?.message || 'hata'}. Hazır desteyle oynayabilirsin.`;
     }
     mesgul = false; kaydet(); if (!kapandi) ciz();
@@ -1368,7 +1371,7 @@ const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Claude yeteneği (claude.ai görünümünde); GitHub Pages'te null olur.
-const sample = Promise.resolve(window.claude?.use?.('sample')).catch(() => null);
+const sample = new Promise((r) => r(window.claude?.use?.('sample'))).catch(() => null);
 let temizle = null;
 
 function anaSayfa() {

@@ -29,6 +29,7 @@ export function paketle(giris) {
       if (/^\s*import\s/.test(l)) throw new Error(`Desteklenmeyen import (${tam}): ${l}`);
       const ex = l.match(EXPORT_AD);
       if (ex) adlar.push(ex[1]);
+      else if (/^export\s/.test(l)) throw new Error(`Desteklenmeyen export (${tam}): ${l}`);
       govde.push(l.replace(/^export\s+/, ''));
     }
     sira.push(`M[${JSON.stringify(anahtar(tam))}] = (() => {\n${govde.join('\n')}\nreturn { ${adlar.join(', ')} };\n})();`);
@@ -46,7 +47,8 @@ function derle() {
   const js = paketle(p('platform', 'ana.js'));
   let html = readFileSync(p('platform', 'index.html'), 'utf8');
   if (!html.includes('<!--STIL-->') || !html.includes('<!--BETIK-->')) throw new Error('index.html yer tutucuları eksik');
-  if (js.includes('</script')) throw new Error('Betikte </script geçiyor');
+  if (/<\/script|<!--|<script/i.test(js)) throw new Error('Betikte <script / <!-- geçiyor');
+  if (/<\/style/i.test(css)) throw new Error('Stilde </style geçiyor');
   html = html.replace('<!--STIL-->', () => `<style>\n${css}</style>`).replace('<!--BETIK-->', () => `<script>\n{\n${js}\n}\n</script>`);
   writeFileSync(join(burasi, 'index.html'), html);
   console.log(`index.html yazıldı (${(html.length / 1024).toFixed(1)} KB)`);

@@ -4,7 +4,7 @@ import { OYUNLAR, YAKINDA } from './oyunlar.js';
 const $app = document.getElementById('app');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Claude yeteneği (claude.ai görünümünde); GitHub Pages'te null olur.
-const sample = Promise.resolve(window.claude?.use?.('sample')).catch(() => null);
+const sample = new Promise((r) => r(window.claude?.use?.('sample'))).catch(() => null);
 let temizle = null;
 
 function anaSayfa() {

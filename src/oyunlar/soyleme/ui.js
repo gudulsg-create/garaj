@@ -124,6 +124,7 @@ export function baslat(kok, ortam) {
   }
 
   function hamle(fn) {
+    if (elSurdu(S.mac, Date.now())) { elSonu(); return; }
     S.gecmis = [...S.gecmis.slice(-20), S.mac];
     S.mac = fn(S.mac); S.hata = '';
     kaydet(); ciz();
@@ -136,11 +137,13 @@ export function baslat(kok, ortam) {
     mesgul = true; S.hata = ''; ciz();
     try {
       const r = await sample(kartIstemi(konu, 20, [...DESTE, ...S.ekKartlar].map((k) => k.kelime)), { modelTier: 'default', cache: false });
+      if (kapandi) return;
       const yeni = kartCevabiniCoz(r.text);
       const var_ = new Set([...DESTE, ...S.ekKartlar].map((k) => k.kelime.toLocaleLowerCase('tr')));
       S.ekKartlar = [...S.ekKartlar, ...yeni.filter((k) => !var_.has(k.kelime.toLocaleLowerCase('tr')))];
       if (S.mac && !S.mac.kazanan) S.mac = kartEkle(S.mac, yeni);
     } catch (e) {
+      if (kapandi) return;
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Kart üretilemedi: ${e?.message || 'hata'}. Hazır desteyle oynayabilirsin.`;
     }
     mesgul = false; kaydet(); if (!kapandi) ciz();

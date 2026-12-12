@@ -14,6 +14,7 @@ export function baslat(kok, ortam) {
   // Uygulama durumu (düz JSON: kaydedilebilir)
   let S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { oyuncular: ['', ''], butce: 20, takimBoyu: 5 }, devamSor: false };
   let sample = null;
+  let kapandi = false;
   let mesgul = false;
   let iptal = null;
 
@@ -186,11 +187,11 @@ export function baslat(kok, ortam) {
       const r = await sample(secenekIstemi(kat, adet), { modelTier: 'default', cache: false });
       const liste = secenekCevabiniCoz(r.text, Math.min(gerek, adet));
       mesgul = false;
-      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+      if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
       turuBaslat(kat, liste);
     } catch (e) {
       mesgul = false;
-      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+      if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi. Seçenekleri kendin yazabilirsin.' : `Seçenekler üretilemedi: ${e?.message || 'bilinmeyen hata'}`;
       ciz();
     }
@@ -210,7 +211,7 @@ export function baslat(kok, ortam) {
       uyari = `Claude paketi tamamlayamadı (${e?.message || 'hata'}); bazı takımlar eksik kalabilir.`;
     }
     mesgul = false;
-    if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+    if (kapandi || S.ekran !== 'kategori' || S.oyun !== ref) return;
     turuBaslat(p.ad, liste, uyari);
   }
 
@@ -229,7 +230,7 @@ export function baslat(kok, ortam) {
       S.karar = null;
       S.hata = e?.name === 'AbortError' ? 'Hakem durduruldu.' : e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi; kazananı siz seçin.' : `${e?.message || 'Hakem cevap veremedi'}. Tekrar deneyebilir veya kazananı siz seçebilirsiniz.`;
     }
-    mesgul = false; iptal = null; kaydet(); ciz();
+    mesgul = false; iptal = null; if (kapandi) return; kaydet(); ciz();
   }
 
   $app.addEventListener('input', (e) => {
@@ -294,7 +295,6 @@ export function baslat(kok, ortam) {
   basla(null);
 
   // Claude yeteneği sonradan gelir; gelince ekranı yenile.
-  let kapandi = false;
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && !mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
   return () => { kapandi = true; iptal?.abort(); };
 }

@@ -18,3 +18,11 @@ test('paketle göreli importları çözer, yerel isimler çakışmaz', () => {
   assert.equal((js.match(/export const z = 10|const z = 10/g) || []).length, 1, 'c.js tek kez paketlenir');
   assert.doesNotMatch(js, /^\s*(import|export)\s/m);
 });
+
+test('paketle desteklenmeyen export biçimlerinde hata verir', () => {
+  const d = mkdtempSync(join(tmpdir(), 'garaj-'));
+  writeFileSync(join(d, 'x.js'), 'export default function f() {}\n');
+  assert.throws(() => paketle(join(d, 'x.js')), /export/);
+  writeFileSync(join(d, 'y.js'), 'const a = 1;\nexport { a };\n');
+  assert.throws(() => paketle(join(d, 'y.js')), /export/);
+});
