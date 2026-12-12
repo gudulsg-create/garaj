@@ -1,7 +1,7 @@
 {
   "name": "Garaj",
   "short_name": "Garaj",
-  "description": "Arkadaş grubunun oyun salonu: Kapış!, Söyleme!, Suç Ortağı, Kim Farklı?",
+  "description": "Arkadaş grubunun oyun salonu: Kapış!, Söyleme!, Suç Ortağı, Kim Farklı?, Güncel Bilgi Yarışı",
   "lang": "tr",
   "start_url": "./",
   "scope": "./",
