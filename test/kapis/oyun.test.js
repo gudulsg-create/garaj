@@ -11,7 +11,8 @@ const oyunla = (ayar = {}) =>
 
 test('yeniOyun geçersiz oyuncu listelerini reddeder', () => {
   assert.throws(() => yeniOyun({ oyuncular: ['Ali'] }));
-  assert.throws(() => yeniOyun({ oyuncular: ['1', '2', '3', '4', '5', '6', '7'] }));
+  assert.throws(() => yeniOyun({ oyuncular: ['1', '2', '3', '4', '5', '6', '7', '8', '9'] }));
+  assert.equal(yeniOyun({ oyuncular: ['1', '2', '3', '4', '5', '6', '7', '8'] }).oyuncular.length, 8);
   assert.throws(() => yeniOyun({ oyuncular: ['Ali', '  '] }));
   assert.throws(() => yeniOyun({ oyuncular: ['Ali', 'ali '] }));
 });

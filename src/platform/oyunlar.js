@@ -11,7 +11,7 @@ export const OYUNLAR = [
     id: 'kapis',
     ad: 'Kapış!',
     aciklama: 'Eşit bütçeyle açık artırma: her turda bir kategori, en güçlü 5\'li takımı kuran kazanır.',
-    oyuncu: '2–6 oyuncu',
+    oyuncu: '2–8 oyuncu',
     resim: TOKMAK,
     baslat: kapisBaslat,
   },

@@ -4,8 +4,8 @@ const kopya = (o) => JSON.parse(JSON.stringify(o));
 const anahtar = (s) => s.trim().toLocaleLowerCase('tr');
 
 export function yeniOyun({ oyuncular, butce = 20, takimBoyu = 5 }) {
-  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 6) {
-    throw new Error('2 ile 6 arasında oyuncu olmalı.');
+  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 8) {
+    throw new Error('2 ile 8 arasında oyuncu olmalı.');
   }
   const adlar = oyuncular.map((a) => String(a ?? '').trim());
   if (adlar.some((a) => !a)) throw new Error('Oyuncu adı boş olamaz.');

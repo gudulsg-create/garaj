@@ -32,7 +32,7 @@ export function baslat(kok, ortam) {
       <section class="kart">
         <h2>Oyuncular</h2><div class="ara"></div>
         <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
-        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 6 ? ' disabled' : ''}>+ Oyuncu ekle</button>
+        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 8 ? ' disabled' : ''}>+ Oyuncu ekle</button>
         <div class="ara"></div>
         <div class="satir">
           <div style="flex:1"><label for="butce">Bütçe (TL)</label>${sec('butce', t.butce, [10, 15, 20, 25, 30, 50, 100])}</div>
@@ -181,7 +181,7 @@ export function baslat(kok, ortam) {
     if (!sample || mesgul) return;
     const ref = S.oyun;
     const gerek = gerekenSecenek(ref);
-    const adet = Math.min(40, Math.max(15, gerek + 4));
+    const adet = Math.min(70, Math.max(15, gerek + 4));
     mesgul = true; S.hata = ''; ciz();
     try {
       const r = await sample(secenekIstemi(kat, adet), { modelTier: 'default', cache: false });

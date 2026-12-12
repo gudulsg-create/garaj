@@ -130,7 +130,7 @@ label{font-weight:700;display:block;margin-bottom:4px}
   <p class="durum">Arkadaş grubunun oyun salonu</p>
 </header>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 2.0.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 2.0.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -141,8 +141,8 @@ const kopya = (o) => JSON.parse(JSON.stringify(o));
 const anahtar = (s) => s.trim().toLocaleLowerCase('tr');
 
 function yeniOyun({ oyuncular, butce = 20, takimBoyu = 5 }) {
-  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 6) {
-    throw new Error('2 ile 6 arasında oyuncu olmalı.');
+  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 8) {
+    throw new Error('2 ile 8 arasında oyuncu olmalı.');
   }
   const adlar = oyuncular.map((a) => String(a ?? '').trim());
   if (adlar.some((a) => !a)) throw new Error('Oyuncu adı boş olamaz.');
@@ -525,7 +525,7 @@ function baslat(kok, ortam) {
       <section class="kart">
         <h2>Oyuncular</h2><div class="ara"></div>
         <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
-        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 6 ? ' disabled' : ''}>+ Oyuncu ekle</button>
+        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 8 ? ' disabled' : ''}>+ Oyuncu ekle</button>
         <div class="ara"></div>
         <div class="satir">
           <div style="flex:1"><label for="butce">Bütçe (TL)</label>${sec('butce', t.butce, [10, 15, 20, 25, 30, 50, 100])}</div>
@@ -674,7 +674,7 @@ function baslat(kok, ortam) {
     if (!sample || mesgul) return;
     const ref = S.oyun;
     const gerek = gerekenSecenek(ref);
-    const adet = Math.min(40, Math.max(15, gerek + 4));
+    const adet = Math.min(70, Math.max(15, gerek + 4));
     mesgul = true; S.hata = ''; ciz();
     try {
       const r = await sample(secenekIstemi(kat, adet), { modelTier: 'default', cache: false });
@@ -1343,7 +1343,7 @@ const OYUNLAR = [
     id: 'kapis',
     ad: 'Kapış!',
     aciklama: 'Eşit bütçeyle açık artırma: her turda bir kategori, en güçlü 5\'li takımı kuran kazanır.',
-    oyuncu: '2–6 oyuncu',
+    oyuncu: '2–8 oyuncu',
     resim: TOKMAK,
     baslat: kapisBaslat,
   },
