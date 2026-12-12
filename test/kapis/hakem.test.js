@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz } from '../src/hakem.js';
-import { yeniOyun, turBaslat, teklifVer, sat } from '../src/oyun.js';
+import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz } from '../../src/oyunlar/kapis/hakem.js';
+import { yeniOyun, turBaslat, teklifVer, sat } from '../../src/oyunlar/kapis/oyun.js';
 
 const oyun = () => {
   let o = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe'], takimBoyu: 3 }), { kategori: 'Yırtıcı hayvanlar', secenekler: ['Aslan', 'Kaplan', 'Kurt', 'Ayı'] });
@@ -66,7 +66,7 @@ test('secenekCevabiniCoz tekrarları atar, azsa hata verir', () => {
 });
 
 test('ekSecenekIstemi mevcutları dışlar ve adedi söyler', async () => {
-  const { ekSecenekIstemi } = await import('../src/hakem.js');
+  const { ekSecenekIstemi } = await import('../../src/oyunlar/kapis/hakem.js');
   const s = ekSecenekIstemi('Tatlılar', ['Baklava', 'Künefe'], 6);
   for (const p of ['Tatlılar', 'Baklava', 'Künefe', '6']) assert.ok(s.includes(p), p);
 });

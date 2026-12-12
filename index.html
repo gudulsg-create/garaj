@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kapış! Açık Artırma</title>
-<meta name="claude:search" content="Kapış! arkadaşlarla tek ekranda oynanan bir açık artırma parti oyunu. Oyuncular eşit bütçeyle her turdaki kategoriden teklif vererek beş kişilik takım kurar, sonunda Claude hakem olarak takımları puanlar ve kazananı açıklar. Sarı-siyah, oyun şovu havasında, büyük butonlu bir arayüz; güncel futbolcu, dizi, müzik ve komedyen paketleri içerir. Açık arttırma, draft, takım kurma oyunu.">
+<title>Garaj</title>
+<meta name="claude:search" content="Garaj, arkadaş grubunun tek ekranda birlikte oynadığı parti oyunları platformu. Ana sayfadan oyun seçilir: Kapış! açık artırmayla takım kurma oyunu ve Söyleme! yasak kelimeleri kullanmadan kelime anlatma oyunu. Sarı-siyah, oyun şovu havasında, büyük butonlu bir arayüz. Parti oyunları, kelime anlatma, açık arttırma.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
@@ -84,25 +84,258 @@ label{font-weight:700;display:block;margin-bottom:4px}
 @keyframes vur{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:hover:not(:disabled),button:active:not(:disabled){transform:none}}
 @media (max-width:760px){.kurulum,.ust2{grid-template-columns:minmax(0,1fr)}}
+/* platform */
+.oyunust{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:clamp(14px,2vw,24px)}
+.oyunust h2{font-size:clamp(26px,3.4vw,36px)}
+.oyunust .durum{flex:1;text-align:right}
+.ust .logo{cursor:pointer;text-decoration:none;color:inherit}
+.vitrin{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.oyunkart{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;position:relative;overflow:hidden;min-height:250px}
+.oyunkart .resim{height:110px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;background:var(--bg)}
+.oyunkart .resim svg{height:84px;width:auto}
+.oyunkart p{margin:0;flex:1}
+.oyunkart.yakinda{opacity:.6;box-shadow:none;border-style:dashed}
+.karsilama{margin:0 0 clamp(16px,3vw,28px)}
+.karsilama h2{font-size:clamp(36px,6vw,64px)}
+.karsilama p{font-size:18px;max-width:60ch;margin:8px 0 0}
+
+/* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
+
 </style>
 </head>
 <body>
 <header class="ust band">
-  <div class="logo">
-    <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>
-    <h1>Kapış!</h1>
-  </div>
-  <p id="durum" class="durum"></p>
+  <a class="logo" href="#">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><path d="M6 30 32 10l26 20v26H6z" fill="var(--ink)"/><rect x="14" y="34" width="36" height="22" rx="2" fill="var(--acc)"/><path d="M14 40h36M14 46h36M14 52h36" stroke="var(--ink)" stroke-width="2.5"/></svg>
+    <h1>Garaj</h1>
+  </a>
+  <p class="durum">Arkadaş grubunun oyun salonu</p>
 </header>
-
 <main id="app" class="band"></main>
-
-<footer class="alt">Kapış! 1.0.0 · Hazır paketler 12 Aralık 2026'da doğrulandı · Hakem: Claude</footer>
-
-<script type="module">
+<footer class="alt">Garaj 2.0.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<script>
 {
-// ---- paketler.js ----
-const { PAKETLER } = (() => {
+const M = {};
+M["../oyunlar/kapis/oyun.js"] = (() => {
+// Kapış! — saf oyun mantığı. Tüm fonksiyonlar yeni nesne döner.
+
+const kopya = (o) => JSON.parse(JSON.stringify(o));
+const anahtar = (s) => s.trim().toLocaleLowerCase('tr');
+
+function yeniOyun({ oyuncular, butce = 20, takimBoyu = 5 }) {
+  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 6) {
+    throw new Error('2 ile 6 arasında oyuncu olmalı.');
+  }
+  const adlar = oyuncular.map((a) => String(a ?? '').trim());
+  if (adlar.some((a) => !a)) throw new Error('Oyuncu adı boş olamaz.');
+  if (new Set(adlar.map(anahtar)).size !== adlar.length) throw new Error('İki oyuncu aynı adı taşıyamaz.');
+  if (!Number.isInteger(butce) || butce < 5 || butce > 100) throw new Error('Bütçe 5 ile 100 TL arasında olmalı.');
+  if (!Number.isInteger(takimBoyu) || takimBoyu < 3 || takimBoyu > 8) throw new Error('Takım boyu 3 ile 8 arasında olmalı.');
+  if (butce < takimBoyu) throw new Error('Bütçe, takım boyundan az olamaz.');
+  return {
+    ayar: { butce, takimBoyu },
+    oyuncular: adlar.map((ad) => ({ ad, butce, takim: [], toplamPuan: 0 })),
+    tur: null,
+    turNo: 0,
+  };
+}
+
+function turBaslat(oyun, { kategori, secenekler }) {
+  const gorulen = new Set();
+  const temiz = [];
+  for (const s of secenekler ?? []) {
+    const t = String(s ?? '').trim();
+    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
+  }
+  if (!temiz.length) throw new Error('Kategoride hiç seçenek yok.');
+  const o = kopya(oyun);
+  for (const p of o.oyuncular) { p.butce = o.ayar.butce; p.takim = []; }
+  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null };
+  o.turNo = (o.turNo ?? 0) + 1;
+  return o;
+}
+
+const bul = (oyun, ad) => {
+  const p = oyun.oyuncular.find((x) => x.ad === ad);
+  if (!p) throw new Error(`Oyuncu bulunamadı: ${ad}`);
+  return p;
+};
+
+/** Herkesin takımını doldurmak için gereken seçenek sayısı. */
+function gerekenSecenek(oyun) {
+  return oyun.oyuncular.length * oyun.ayar.takimBoyu;
+}
+
+function teklifTavani(oyun, oyuncuAdi) {
+  const p = bul(oyun, oyuncuAdi);
+  const bos = oyun.ayar.takimBoyu - p.takim.length;
+  if (bos <= 0) return 0;
+  return Math.max(0, p.butce - (bos - 1));
+}
+
+function turBittiMi(oyun) {
+  if (!oyun.tur) return true;
+  if (oyun.tur.sira >= oyun.tur.secenekler.length) return true;
+  return oyun.oyuncular.every((p) => p.takim.length >= oyun.ayar.takimBoyu);
+}
+
+function teklifVer(oyun, oyuncuAdi, miktar) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const tavan = teklifTavani(oyun, oyuncuAdi);
+  const mevcut = oyun.tur.teklif?.miktar ?? 0;
+  if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
+  if (miktar > tavan) throw new Error(`En fazla ${tavan} TL teklif verebilirsin.`);
+  if (miktar <= mevcut) throw new Error(`Teklif ${mevcut} TL'den yüksek olmalı.`);
+  if (oyun.tur.teklif?.oyuncu === oyuncuAdi) throw new Error('En yüksek teklif zaten senin.');
+  const o = kopya(oyun);
+  o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
+  return o;
+}
+
+function pas(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const o = kopya(oyun);
+  o.tur.sira += 1;
+  o.tur.teklif = null;
+  return o;
+}
+
+function sat(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  if (!oyun.tur.teklif) return pas(oyun);
+  const o = kopya(oyun);
+  const { oyuncu, miktar } = o.tur.teklif;
+  const p = bul(o, oyuncu);
+  p.butce -= miktar;
+  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
+  o.tur.sira += 1;
+  o.tur.teklif = null;
+  return o;
+}
+
+function puanEkle(oyun, puanlar) {
+  const o = kopya(oyun);
+  for (const p of o.oyuncular) p.toplamPuan += Number(puanlar[p.ad]) || 0;
+  return o;
+}
+
+function serialize(oyun) {
+  return JSON.stringify(oyun);
+}
+
+function deserialize(s) {
+  const o = JSON.parse(s);
+  if (!o || !o.ayar || !Array.isArray(o.oyuncular)) throw new Error('Kayıtlı oyun okunamadı.');
+  return o;
+}
+
+return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize };
+})();
+M["../oyunlar/kapis/hakem.js"] = (() => {
+// Kapış! — Claude hakem istemleri ve cevap ayrıştırma.
+
+const anahtar = (s) => String(s).trim().toLocaleLowerCase('tr');
+
+/** Metnin içindeki ilk JSON değerini (nesne veya dizi) çıkarır. */
+function jsonCikar(metin, ac, kapa) {
+  const s = String(metin ?? '');
+  const bas = s.indexOf(ac);
+  const son = s.lastIndexOf(kapa);
+  if (bas < 0 || son <= bas) throw new Error('JSON yok');
+  return JSON.parse(s.slice(bas, son + 1));
+}
+
+function hakemIstemi(oyun) {
+  const { kategori } = oyun.tur;
+  const boy = oyun.ayar.takimBoyu;
+  const takimlar = oyun.oyuncular.map((p) => {
+    const satirlar = p.takim.length
+      ? p.takim.map((t) => `  - ${t.secenek} (${t.fiyat} TL)`).join('\n')
+      : '  (hiç seçim yok)';
+    const eksik = boy - p.takim.length;
+    return `${p.ad}${eksik > 0 ? ` — ${eksik} yer eksik` : ''}:\n${satirlar}`;
+  }).join('\n\n');
+
+  return `Bir arkadaş grubunun "açık artırma" parti oyununda hakemsin.
+Her oyuncu eşit bütçeyle açık artırmaya katılıp "${kategori}" kategorisinden ${boy} kişilik/öğelik bir takım kurdu.
+
+Takımlar:
+${takimlar}
+
+Kurallar:
+- Her takıma 0-100 arası tamsayı puan ver: seçimlerin bu kategoriye göre gücü, kalitesi ve uyumu belirler.
+- Harcanan para puanı ETKİLEMEZ; sadece takımın gücüne bak.
+- Takımı eksik olan oyuncu, her eksik yer için belirgin puan kaybeder.
+- Bilgini en güncel haliyle kullan (ör. futbolcular için güncel form ve kulüp).
+- Türkçe yaz; esprili ve samimi ol ama adil kal. Her seçime en fazla bir cümle yorum.
+- Eşitlik olursa yine de tek kazanan seç.
+
+Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
+{"teams":[{"player":"<oyuncu adı>","score":<0-100>,"comments":[{"pick":"<seçim>","note":"<kısa yorum>"}]}],"winner":"<oyuncu adı>","summary":"<2-3 cümlelik eğlenceli genel değerlendirme>"}`;
+}
+
+function hakemCevabiniCoz(metin, oyuncuAdlari) {
+  try {
+    const d = jsonCikar(metin, '{', '}');
+    if (!Array.isArray(d.teams)) throw new Error();
+    const beklenen = new Set(oyuncuAdlari.map(anahtar));
+    const gorulen = new Set();
+    const teams = d.teams.map((t) => {
+      const k = anahtar(t?.player ?? '');
+      if (!beklenen.has(k) || gorulen.has(k)) throw new Error();
+      gorulen.add(k);
+      if (!Number.isInteger(t.score) || t.score < 0 || t.score > 100) throw new Error();
+      const ad = oyuncuAdlari.find((a) => anahtar(a) === k);
+      const comments = Array.isArray(t.comments)
+        ? t.comments.filter((c) => c && c.pick != null).map((c) => ({ pick: String(c.pick), note: String(c.note ?? '') }))
+        : [];
+      return { player: ad, score: t.score, comments };
+    });
+    if (gorulen.size !== beklenen.size) throw new Error();
+    const winner = oyuncuAdlari.find((a) => anahtar(a) === anahtar(d.winner ?? ''));
+    if (!winner) throw new Error();
+    return { teams, winner, summary: String(d.summary ?? '') };
+  } catch {
+    throw new Error('Hakem cevabı okunamadı');
+  }
+}
+
+function secenekIstemi(kategori, adet = 15) {
+  return `Bir "açık artırma" parti oyunu için "${kategori}" kategorisinde ${adet} seçenek üret.
+- Seçenekler EN GÜNCEL halleriyle olsun: kişiyse bugün aktif olanlar (ör. futbolcu ise şu an oynayanlar, güncel kulübüyle), emekli/vefat etmiş/geçmişte kalmış isimleri koyma — kategori açıkça geçmişi istemiyorsa.
+- Güçlü ve zayıf seçenekler karışık olsun ki artırma heyecanlı geçsin; birkaç tartışmalı seçenek ekle.
+- Kısa yaz: kişi adı veya kısa ad; gerekirse parantez içinde 1-3 kelime (ör. kulüp).
+- Türkiye'deki bir arkadaş grubunun tanıyacağı seçenekleri öne al.
+
+Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
+}
+
+function ekSecenekIstemi(kategori, mevcut, adet) {
+  return `Bir "açık artırma" parti oyununda "${kategori}" kategorisi için ${adet} EK seçenek üret.
+Şunlar zaten listede, bunları ve bunların aynısını TEKRARLAMA: ${mevcut.join(', ')}.
+- Seçenekler en güncel halleriyle olsun; mevcut listeyle aynı tarzda ve kısa yaz.
+- Güçlü ve zayıf seçenekler karışık olsun.
+
+Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
+}
+
+function secenekCevabiniCoz(metin, enAz = 8) {
+  let liste;
+  try { liste = jsonCikar(metin, '[', ']'); } catch { throw new Error('Seçenek listesi okunamadı'); }
+  if (!Array.isArray(liste)) throw new Error('Seçenek listesi okunamadı');
+  const gorulen = new Set();
+  const temiz = [];
+  for (const x of liste) {
+    const t = String(x ?? '').trim();
+    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
+  }
+  if (temiz.length < enAz) throw new Error('Yeterli seçenek gelmedi');
+  return temiz;
+}
+
+return { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz };
+})();
+M["../oyunlar/kapis/paketler.js"] = (() => {
 // Kapış! — hazır kategori paketleri.
 // Güncel paketler 12 Aralık 2026'da doğrulandı. Kaynaklar:
 //  - Süper Lig oyuncuları: Transfermarkt "Süper Lig 26/27 en değerli futbolcular" + FotMob 26/27
@@ -239,233 +472,17 @@ const PAKETLER = [
 
 return { PAKETLER };
 })();
-// ---- oyun.js ----
-const { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize } = (() => {
-// Kapış! — saf oyun mantığı. Tüm fonksiyonlar yeni nesne döner.
+M["../oyunlar/kapis/ui.js"] = (() => {
+const { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } = M["../oyunlar/kapis/oyun.js"];
+const { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } = M["../oyunlar/kapis/hakem.js"];
+const { PAKETLER } = M["../oyunlar/kapis/paketler.js"];
 
-const kopya = (o) => JSON.parse(JSON.stringify(o));
-const anahtar = (s) => s.trim().toLocaleLowerCase('tr');
-
-function yeniOyun({ oyuncular, butce = 20, takimBoyu = 5 }) {
-  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 6) {
-    throw new Error('2 ile 6 arasında oyuncu olmalı.');
-  }
-  const adlar = oyuncular.map((a) => String(a ?? '').trim());
-  if (adlar.some((a) => !a)) throw new Error('Oyuncu adı boş olamaz.');
-  if (new Set(adlar.map(anahtar)).size !== adlar.length) throw new Error('İki oyuncu aynı adı taşıyamaz.');
-  if (!Number.isInteger(butce) || butce < 5 || butce > 100) throw new Error('Bütçe 5 ile 100 TL arasında olmalı.');
-  if (!Number.isInteger(takimBoyu) || takimBoyu < 3 || takimBoyu > 8) throw new Error('Takım boyu 3 ile 8 arasında olmalı.');
-  if (butce < takimBoyu) throw new Error('Bütçe, takım boyundan az olamaz.');
-  return {
-    ayar: { butce, takimBoyu },
-    oyuncular: adlar.map((ad) => ({ ad, butce, takim: [], toplamPuan: 0 })),
-    tur: null,
-    turNo: 0,
-  };
-}
-
-function turBaslat(oyun, { kategori, secenekler }) {
-  const gorulen = new Set();
-  const temiz = [];
-  for (const s of secenekler ?? []) {
-    const t = String(s ?? '').trim();
-    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
-  }
-  if (!temiz.length) throw new Error('Kategoride hiç seçenek yok.');
-  const o = kopya(oyun);
-  for (const p of o.oyuncular) { p.butce = o.ayar.butce; p.takim = []; }
-  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null };
-  o.turNo = (o.turNo ?? 0) + 1;
-  return o;
-}
-
-const bul = (oyun, ad) => {
-  const p = oyun.oyuncular.find((x) => x.ad === ad);
-  if (!p) throw new Error(`Oyuncu bulunamadı: ${ad}`);
-  return p;
-};
-
-/** Herkesin takımını doldurmak için gereken seçenek sayısı. */
-function gerekenSecenek(oyun) {
-  return oyun.oyuncular.length * oyun.ayar.takimBoyu;
-}
-
-function teklifTavani(oyun, oyuncuAdi) {
-  const p = bul(oyun, oyuncuAdi);
-  const bos = oyun.ayar.takimBoyu - p.takim.length;
-  if (bos <= 0) return 0;
-  return Math.max(0, p.butce - (bos - 1));
-}
-
-function turBittiMi(oyun) {
-  if (!oyun.tur) return true;
-  if (oyun.tur.sira >= oyun.tur.secenekler.length) return true;
-  return oyun.oyuncular.every((p) => p.takim.length >= oyun.ayar.takimBoyu);
-}
-
-function teklifVer(oyun, oyuncuAdi, miktar) {
-  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
-  const tavan = teklifTavani(oyun, oyuncuAdi);
-  const mevcut = oyun.tur.teklif?.miktar ?? 0;
-  if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
-  if (miktar > tavan) throw new Error(`En fazla ${tavan} TL teklif verebilirsin.`);
-  if (miktar <= mevcut) throw new Error(`Teklif ${mevcut} TL'den yüksek olmalı.`);
-  if (oyun.tur.teklif?.oyuncu === oyuncuAdi) throw new Error('En yüksek teklif zaten senin.');
-  const o = kopya(oyun);
-  o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
-  return o;
-}
-
-function pas(oyun) {
-  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
-  const o = kopya(oyun);
-  o.tur.sira += 1;
-  o.tur.teklif = null;
-  return o;
-}
-
-function sat(oyun) {
-  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
-  if (!oyun.tur.teklif) return pas(oyun);
-  const o = kopya(oyun);
-  const { oyuncu, miktar } = o.tur.teklif;
-  const p = bul(o, oyuncu);
-  p.butce -= miktar;
-  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
-  o.tur.sira += 1;
-  o.tur.teklif = null;
-  return o;
-}
-
-function puanEkle(oyun, puanlar) {
-  const o = kopya(oyun);
-  for (const p of o.oyuncular) p.toplamPuan += Number(puanlar[p.ad]) || 0;
-  return o;
-}
-
-function serialize(oyun) {
-  return JSON.stringify(oyun);
-}
-
-function deserialize(s) {
-  const o = JSON.parse(s);
-  if (!o || !o.ayar || !Array.isArray(o.oyuncular)) throw new Error('Kayıtlı oyun okunamadı.');
-  return o;
-}
-
-return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize };
-})();
-// ---- hakem.js ----
-const { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } = (() => {
-// Kapış! — Claude hakem istemleri ve cevap ayrıştırma.
-
-const anahtar = (s) => String(s).trim().toLocaleLowerCase('tr');
-
-/** Metnin içindeki ilk JSON değerini (nesne veya dizi) çıkarır. */
-function jsonCikar(metin, ac, kapa) {
-  const s = String(metin ?? '');
-  const bas = s.indexOf(ac);
-  const son = s.lastIndexOf(kapa);
-  if (bas < 0 || son <= bas) throw new Error('JSON yok');
-  return JSON.parse(s.slice(bas, son + 1));
-}
-
-function hakemIstemi(oyun) {
-  const { kategori } = oyun.tur;
-  const boy = oyun.ayar.takimBoyu;
-  const takimlar = oyun.oyuncular.map((p) => {
-    const satirlar = p.takim.length
-      ? p.takim.map((t) => `  - ${t.secenek} (${t.fiyat} TL)`).join('\n')
-      : '  (hiç seçim yok)';
-    const eksik = boy - p.takim.length;
-    return `${p.ad}${eksik > 0 ? ` — ${eksik} yer eksik` : ''}:\n${satirlar}`;
-  }).join('\n\n');
-
-  return `Bir arkadaş grubunun "açık artırma" parti oyununda hakemsin.
-Her oyuncu eşit bütçeyle açık artırmaya katılıp "${kategori}" kategorisinden ${boy} kişilik/öğelik bir takım kurdu.
-
-Takımlar:
-${takimlar}
-
-Kurallar:
-- Her takıma 0-100 arası tamsayı puan ver: seçimlerin bu kategoriye göre gücü, kalitesi ve uyumu belirler.
-- Harcanan para puanı ETKİLEMEZ; sadece takımın gücüne bak.
-- Takımı eksik olan oyuncu, her eksik yer için belirgin puan kaybeder.
-- Bilgini en güncel haliyle kullan (ör. futbolcular için güncel form ve kulüp).
-- Türkçe yaz; esprili ve samimi ol ama adil kal. Her seçime en fazla bir cümle yorum.
-- Eşitlik olursa yine de tek kazanan seç.
-
-Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
-{"teams":[{"player":"<oyuncu adı>","score":<0-100>,"comments":[{"pick":"<seçim>","note":"<kısa yorum>"}]}],"winner":"<oyuncu adı>","summary":"<2-3 cümlelik eğlenceli genel değerlendirme>"}`;
-}
-
-function hakemCevabiniCoz(metin, oyuncuAdlari) {
-  try {
-    const d = jsonCikar(metin, '{', '}');
-    if (!Array.isArray(d.teams)) throw new Error();
-    const beklenen = new Set(oyuncuAdlari.map(anahtar));
-    const gorulen = new Set();
-    const teams = d.teams.map((t) => {
-      const k = anahtar(t?.player ?? '');
-      if (!beklenen.has(k) || gorulen.has(k)) throw new Error();
-      gorulen.add(k);
-      if (!Number.isInteger(t.score) || t.score < 0 || t.score > 100) throw new Error();
-      const ad = oyuncuAdlari.find((a) => anahtar(a) === k);
-      const comments = Array.isArray(t.comments)
-        ? t.comments.filter((c) => c && c.pick != null).map((c) => ({ pick: String(c.pick), note: String(c.note ?? '') }))
-        : [];
-      return { player: ad, score: t.score, comments };
-    });
-    if (gorulen.size !== beklenen.size) throw new Error();
-    const winner = oyuncuAdlari.find((a) => anahtar(a) === anahtar(d.winner ?? ''));
-    if (!winner) throw new Error();
-    return { teams, winner, summary: String(d.summary ?? '') };
-  } catch {
-    throw new Error('Hakem cevabı okunamadı');
-  }
-}
-
-function secenekIstemi(kategori, adet = 15) {
-  return `Bir "açık artırma" parti oyunu için "${kategori}" kategorisinde ${adet} seçenek üret.
-- Seçenekler EN GÜNCEL halleriyle olsun: kişiyse bugün aktif olanlar (ör. futbolcu ise şu an oynayanlar, güncel kulübüyle), emekli/vefat etmiş/geçmişte kalmış isimleri koyma — kategori açıkça geçmişi istemiyorsa.
-- Güçlü ve zayıf seçenekler karışık olsun ki artırma heyecanlı geçsin; birkaç tartışmalı seçenek ekle.
-- Kısa yaz: kişi adı veya kısa ad; gerekirse parantez içinde 1-3 kelime (ör. kulüp).
-- Türkiye'deki bir arkadaş grubunun tanıyacağı seçenekleri öne al.
-
-Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
-}
-
-function ekSecenekIstemi(kategori, mevcut, adet) {
-  return `Bir "açık artırma" parti oyununda "${kategori}" kategorisi için ${adet} EK seçenek üret.
-Şunlar zaten listede, bunları ve bunların aynısını TEKRARLAMA: ${mevcut.join(', ')}.
-- Seçenekler en güncel halleriyle olsun; mevcut listeyle aynı tarzda ve kısa yaz.
-- Güçlü ve zayıf seçenekler karışık olsun.
-
-Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
-}
-
-function secenekCevabiniCoz(metin, enAz = 8) {
-  let liste;
-  try { liste = jsonCikar(metin, '[', ']'); } catch { throw new Error('Seçenek listesi okunamadı'); }
-  if (!Array.isArray(liste)) throw new Error('Seçenek listesi okunamadı');
-  const gorulen = new Set();
-  const temiz = [];
-  for (const x of liste) {
-    const t = String(x ?? '').trim();
-    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
-  }
-  if (temiz.length < enAz) throw new Error('Yeterli seçenek gelmedi');
-  return temiz;
-}
-
-return { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz };
-})();
-// ---- ui.js ----
-
-{
+function baslat(kok, ortam) {
   const KAYIT = 'kapis-v1';
-  const $app = document.getElementById('app');
-  const $durum = document.getElementById('durum');
+  kok.innerHTML = `<div class="kapis"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Kapış!</h2><p class="durum"></p></div><div class="kapis-icerik"></div></div>`;
+  kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
+  const $app = kok.querySelector('.kapis-icerik');
+  const $durum = kok.querySelector('.durum');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -749,13 +766,76 @@ return { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekC
     else if (kayit && kayit.taslak) S.taslak = kayit.taslak;
     ciz();
   }
-  window.claude?.hot?.snapshot?.(() => ({ ...S, devamSor: false }));
-  if (window.claude?.hot?.ready) window.claude.hot.ready(basla); else basla(window.claude?.hot?.data ?? null);
+  basla(null);
 
   // Claude yeteneği sonradan gelir; gelince ekranı yenile.
-  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
+  let kapandi = false;
+  Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && !mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
+  return () => { kapandi = true; iptal?.abort(); };
 }
 
+return { baslat };
+})();
+M["oyunlar.js"] = (() => {
+// Garaj — oyun kaydı. Yeni oyun: src/oyunlar/<id>/ui.js içinde baslat(kok, ortam) yaz, buraya ekle.
+const { baslat: kapisBaslat } = M["../oyunlar/kapis/ui.js"];
+
+const TOKMAK = '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>';
+
+const OYUNLAR = [
+  {
+    id: 'kapis',
+    ad: 'Kapış!',
+    aciklama: 'Eşit bütçeyle açık artırma: her turda bir kategori, en güçlü 5\'li takımı kuran kazanır.',
+    oyuncu: '2–6 oyuncu',
+    resim: TOKMAK,
+    baslat: kapisBaslat,
+  },
+];
+
+const YAKINDA = [
+  { ad: 'Üyeler ve PIN girişi', aciklama: 'Herkes kendi PIN koduyla, kendi telefonundan girer.' },
+  { ad: 'Buluşma oylaması', aciklama: '"Bu hafta buluşalım mı, hangi gün?" oylaması.' },
+];
+
+return { OYUNLAR, YAKINDA };
+})();
+M["ana.js"] = (() => {
+// Garaj — ana sayfa ve oyunlar arası yönlendirme (#kapis, #soyleme ...).
+const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
+
+const $app = document.getElementById('app');
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Claude yeteneği (claude.ai görünümünde); GitHub Pages'te null olur.
+const sample = Promise.resolve(window.claude?.use?.('sample')).catch(() => null);
+let temizle = null;
+
+function anaSayfa() {
+  $app.innerHTML = `<section class="karsilama"><h2>Bugün ne oynuyoruz?</h2><p>Tek ekran, tüm grup. Bir oyun seç, telefonu ya da laptopu ortaya koy.</p></section>
+  <div class="vitrin">
+    ${OYUNLAR.map((o) => `<a class="kart oyunkart" href="#${o.id}"><div class="resim">${o.resim}</div><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></a>`).join('')}
+    ${YAKINDA.map((y) => `<div class="kart oyunkart yakinda"><h3>${esc(y.ad)}</h3><p>${esc(y.aciklama)}</p><span class="rozet">Yakında</span></div>`).join('')}
+  </div>`;
+}
+
+function yonlendir() {
+  if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
+  const id = location.hash.replace(/^#/, '');
+  const oyun = OYUNLAR.find((o) => o.id === id);
+  document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
+  if (!oyun) { anaSayfa(); return; }
+  $app.innerHTML = '';
+  const kok = document.createElement('div');
+  $app.appendChild(kok);
+  temizle = oyun.baslat(kok, { sample, anaSayfa: () => { location.hash = ''; } }) || null;
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', yonlendir);
+yonlendir();
+
+return {  };
+})();
 }
 </script>
 </body>

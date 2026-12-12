@@ -2,10 +2,12 @@ import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, sat, pas,
 import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
 import { PAKETLER } from './paketler.js';
 
-{
+export function baslat(kok, ortam) {
   const KAYIT = 'kapis-v1';
-  const $app = document.getElementById('app');
-  const $durum = document.getElementById('durum');
+  kok.innerHTML = `<div class="kapis"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Kapış!</h2><p class="durum"></p></div><div class="kapis-icerik"></div></div>`;
+  kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
+  const $app = kok.querySelector('.kapis-icerik');
+  const $durum = kok.querySelector('.durum');
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -289,9 +291,10 @@ import { PAKETLER } from './paketler.js';
     else if (kayit && kayit.taslak) S.taslak = kayit.taslak;
     ciz();
   }
-  window.claude?.hot?.snapshot?.(() => ({ ...S, devamSor: false }));
-  if (window.claude?.hot?.ready) window.claude.hot.ready(basla); else basla(window.claude?.hot?.data ?? null);
+  basla(null);
 
   // Claude yeteneği sonradan gelir; gelince ekranı yenile.
-  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
+  let kapandi = false;
+  Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && !mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
+  return () => { kapandi = true; iptal?.abort(); };
 }

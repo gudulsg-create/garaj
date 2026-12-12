@@ -73,3 +73,17 @@ label{font-weight:700;display:block;margin-bottom:4px}
 @keyframes vur{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:hover:not(:disabled),button:active:not(:disabled){transform:none}}
 @media (max-width:760px){.kurulum,.ust2{grid-template-columns:minmax(0,1fr)}}
+/* platform */
+.oyunust{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:clamp(14px,2vw,24px)}
+.oyunust h2{font-size:clamp(26px,3.4vw,36px)}
+.oyunust .durum{flex:1;text-align:right}
+.ust .logo{cursor:pointer;text-decoration:none;color:inherit}
+.vitrin{display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.oyunkart{display:flex;flex-direction:column;gap:12px;text-decoration:none;color:inherit;position:relative;overflow:hidden;min-height:250px}
+.oyunkart .resim{height:110px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;background:var(--bg)}
+.oyunkart .resim svg{height:84px;width:auto}
+.oyunkart p{margin:0;flex:1}
+.oyunkart.yakinda{opacity:.6;box-shadow:none;border-style:dashed}
+.karsilama{margin:0 0 clamp(16px,3vw,28px)}
+.karsilama h2{font-size:clamp(36px,6vw,64px)}
+.karsilama p{font-size:18px;max-width:60ch;margin:8px 0 0}

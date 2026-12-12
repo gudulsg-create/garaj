@@ -1,26 +1,55 @@
-// Kapış! — src/ dosyalarını tek dist/index.html dosyasına gömer.
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+// Garaj — küçük modül paketleyici. src/platform/index.html'i tek index.html dosyasına gömer.
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const oku = (f) => readFileSync(new URL(`./src/${f}`, import.meta.url), 'utf8');
-const modul = (f) => oku(f)
-  .split('\n')
-  .filter((l) => !/^\s*import\s/.test(l))
-  .map((l) => l.replace(/^export\s+/, ''))
-  .join('\n');
+const IMPORT = /^\s*import\s*\{([^}]*)\}\s*from\s*['"](\.{1,2}\/[^'"]+)['"];?\s*$/;
+const EXPORT_AD = /^export\s+(?:async\s+)?(?:function\*?|const|let|class)\s+([A-Za-z_$][\w$]*)/;
 
-// Her kütüphane modülü kendi kapsamında çalışır; yalnız dışa aktardıkları görünür.
-const sarili = (f) => {
-  const adlar = [...oku(f).matchAll(/^export\s+(?:async\s+)?(?:function|const|let|class)\s+([A-Za-z_$][\w$]*)/gm)].map((m) => m[1]);
-  return `// ---- ${f} ----\nconst { ${adlar.join(', ')} } = (() => {\n${modul(f)}\nreturn { ${adlar.join(', ')} };\n})();`;
-};
-const js = [...['paketler.js', 'oyun.js', 'hakem.js'].map(sarili), `// ---- ui.js ----\n${modul('ui.js')}`].join('\n');
-if (/^\s*(import|export)\s/m.test(js)) throw new Error('import/export satırı kaldı');
+/** Giriş dosyasından başlayıp göreli importları izler; `M` kayıt nesnesini kuran JS döner. */
+export function paketle(giris) {
+  const kok = dirname(resolve(giris));
+  const sira = [];
+  const goruldu = new Set();
+  const ziyaret = (dosya) => {
+    const tam = resolve(dosya);
+    if (goruldu.has(tam)) return;
+    goruldu.add(tam);
+    const satirlar = readFileSync(tam, 'utf8').split(/\r?\n/);
+    const govde = [];
+    const adlar = [];
+    for (const l of satirlar) {
+      const im = l.match(IMPORT);
+      if (im) {
+        const hedef = resolve(dirname(tam), im[2]);
+        ziyaret(hedef);
+        govde.push(`const {${im[1].replace(/\s+as\s+/g, ': ')}} = M[${JSON.stringify(anahtar(hedef))}];`);
+        continue;
+      }
+      if (/^\s*import\s/.test(l)) throw new Error(`Desteklenmeyen import (${tam}): ${l}`);
+      const ex = l.match(EXPORT_AD);
+      if (ex) adlar.push(ex[1]);
+      govde.push(l.replace(/^export\s+/, ''));
+    }
+    sira.push(`M[${JSON.stringify(anahtar(tam))}] = (() => {\n${govde.join('\n')}\nreturn { ${adlar.join(', ')} };\n})();`);
+  };
+  const anahtar = (tam) => relative(kok, tam).split('\\').join('/');
+  ziyaret(giris);
+  return `const M = {};\n${sira.join('\n')}`;
+}
 
-let html = oku('index.html')
-  .replace('<link rel="stylesheet" href="stil.css">', () => `<style>\n${oku('stil.css')}</style>`)
-  .replace('<script type="module" src="ui.js"></script>', () => `<script type="module">\n{\n${js}\n}\n</script>`);
-if (html.includes('src="ui.js"') || html.includes('href="stil.css"')) throw new Error('gömme başarısız');
+function derle() {
+  const burasi = dirname(fileURLToPath(import.meta.url));
+  const p = (...x) => join(burasi, 'src', ...x);
+  const css = [p('platform', 'stil.css'), p('oyunlar', 'kapis', 'stil.css'), p('oyunlar', 'soyleme', 'stil.css')]
+    .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
+  const js = paketle(p('platform', 'ana.js'));
+  let html = readFileSync(p('platform', 'index.html'), 'utf8');
+  if (!html.includes('<!--STIL-->') || !html.includes('<!--BETIK-->')) throw new Error('index.html yer tutucuları eksik');
+  if (js.includes('</script')) throw new Error('Betikte </script geçiyor');
+  html = html.replace('<!--STIL-->', () => `<style>\n${css}</style>`).replace('<!--BETIK-->', () => `<script>\n{\n${js}\n}\n</script>`);
+  writeFileSync(join(burasi, 'index.html'), html);
+  console.log(`index.html yazıldı (${(html.length / 1024).toFixed(1)} KB)`);
+}
 
-mkdirSync(new URL('./dist/', import.meta.url), { recursive: true });
-writeFileSync(new URL('./dist/index.html', import.meta.url), html);
-console.log(`dist/index.html yazıldı (${(html.length / 1024).toFixed(1)} KB)`);
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) derle();

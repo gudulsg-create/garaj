@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAKETLER } from '../src/paketler.js';
+import { PAKETLER } from '../../src/oyunlar/kapis/paketler.js';
 
 test('en az 10 paket, benzersiz id', () => {
   assert.ok(PAKETLER.length >= 10);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {
   yeniOyun, turBaslat, teklifTavani, teklifVer, sat, pas,
   turBittiMi, puanEkle, serialize, deserialize,
-} from '../src/oyun.js';
+} from '../../src/oyunlar/kapis/oyun.js';
 
 const SECENEKLER = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
 const oyunla = (ayar = {}) =>
@@ -126,7 +126,7 @@ test('lider kendi teklifini geçemez', () => {
 });
 
 test('gerekenSecenek oyuncu x takım boyu', async () => {
-  const { gerekenSecenek } = await import('../src/oyun.js');
+  const { gerekenSecenek } = await import('../../src/oyunlar/kapis/oyun.js');
   assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B', 'C', 'D'], takimBoyu: 5 })), 20);
   assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B'], takimBoyu: 3 })), 6);
 });
