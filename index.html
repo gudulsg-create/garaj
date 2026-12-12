@@ -2680,7 +2680,17 @@ function yeniMac({ takimlar, soruSayisi = 20, sorular, rastgele = Math.random })
   if (new Set(adlar.map(anahtar)).size !== adlar.length) throw new Error('Takım adları farklı olmalı.');
   if (!SORU_SAYILARI.includes(soruSayisi)) throw new Error('Soru sayısı 20, 30 veya 40 olmalı.');
   if (!Array.isArray(sorular) || sorular.length < 5) throw new Error('En az 5 soru gerekli.');
-  const secilen = karistir(sorular, rastgele).slice(0, soruSayisi).map((s) => {
+  // Aynı gruptan (birbirinin cevabını veren sorular) en fazla bir soru; sayı takım sayısının katı olsun.
+  const gruplar = new Set();
+  const uygun = karistir(sorular, rastgele).filter((s) => {
+    if (!s.grup) return true;
+    if (gruplar.has(s.grup)) return false;
+    gruplar.add(s.grup); return true;
+  });
+  const adet = Math.min(soruSayisi, uygun.length);
+  const esit = adet - (adet % adlar.length);
+  if (esit < adlar.length) throw new Error('En az 5 soru gerekli.');
+  const secilen = uygun.slice(0, esit).map((s) => {
     const secenekler = karistir([s.dogru, ...s.yanlis], rastgele);
     return { kategori: s.kategori, soru: s.soru, secenekler, dogruIdx: secenekler.indexOf(s.dogru), kaynak: s.kaynak ?? null };
   });
@@ -2768,8 +2778,8 @@ const DOGRULAMA = '12 Aralık 2026';
 const KATEGORILER = ["Süper Lig","Dünya sporu","Magazin","Müzik","Dizi & Film","Teknoloji","Türkiye gündemi","Dünya gündemi"];
 
 const SORULAR = [
-  {"kategori":"Süper Lig","soru":"2025-26 Trendyol Süper Lig sezonunun şampiyonu hangi takım oldu?","dogru":"Galatasaray","yanlis":["Fenerbahçe","Trabzonspor","Beşiktaş"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig"},
-  {"kategori":"Süper Lig","soru":"Galatasaray'ın 2025-26 sezonunda kazandığı şampiyonluk, kulübün kaçıncı Süper Lig şampiyonluğu oldu?","dogru":"26.","yanlis":["24.","25.","27."],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig"},
+  {"kategori":"Süper Lig","soru":"2025-26 Trendyol Süper Lig sezonunun şampiyonu hangi takım oldu?","dogru":"Galatasaray","yanlis":["Fenerbahçe","Trabzonspor","Beşiktaş"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig","grup":"gs"},
+  {"kategori":"Süper Lig","soru":"Galatasaray'ın 2025-26 sezonunda kazandığı şampiyonluk, kulübün kaçıncı Süper Lig şampiyonluğu oldu?","dogru":"26.","yanlis":["24.","25.","27."],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig","grup":"gs"},
   {"kategori":"Süper Lig","soru":"2025-26 Süper Lig'de gol krallığını 22'şer golle hangi iki oyuncu paylaştı?","dogru":"Paul Onuachu ve Eldor Shomurodov","yanlis":["Paul Onuachu ve Talisca","Eldor Shomurodov ve Victor Osimhen","Talisca ve Mauro Icardi"],"kaynak":"https://www.tff.org/default.aspx?pageID=1768"},
   {"kategori":"Süper Lig","soru":"Aşağıdakilerden hangisi 2025-26 sezonunun sonunda Süper Lig'den küme düşen takımlardan biridir?","dogru":"Fatih Karagümrük","yanlis":["Eyüpspor","Gençlerbirliği","Kasımpaşa"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"Trabzonspor, 22 Mayıs 2026'daki Ziraat Türkiye Kupası finalinde hangi takımı 2-1 yenerek kupayı kazandı?","dogru":"Konyaspor","yanlis":["Galatasaray","Fenerbahçe","Başakşehir"],"kaynak":"https://www.trabzonspor.org.tr/news/2025-2026-ziraat-turkiye-kupasi-sampiyonu-trabzonspor-22-05-2026"},
@@ -2777,7 +2787,7 @@ const SORULAR = [
   {"kategori":"Süper Lig","soru":"2025-26 Süper Lig'de sezonu yalnızca 2 yenilgiyle tamamlayan ama şampiyon olamayan takım hangisidir?","dogru":"Fenerbahçe","yanlis":["Trabzonspor","Beşiktaş","Başakşehir"],"kaynak":"https://www.tff.org/default.aspx?pageID=1768"},
   {"kategori":"Süper Lig","soru":"Talisca, 2025-26 Süper Lig'de 19 golle gol krallığı sıralamasında üçüncü oldu. Hangi takımın formasını giyiyordu?","dogru":"Fenerbahçe","yanlis":["Beşiktaş","Trabzonspor","Başakşehir"],"kaynak":"https://tr.wikipedia.org/wiki/2025-26_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"2025-26 Süper Lig'de 16 maçta kalesini gole kapatarak en çok clean sheet yapan kaleci kim oldu?","dogru":"Mateusz Lis","yanlis":["Uğurcan Çakır","Muhammed Şengezer","Ederson"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig"},
-  {"kategori":"Süper Lig","soru":"Galatasaray, 2025-26 şampiyonluğunu 9 Mayıs 2026'da hangi takıma karşı aldığı 4-2'lik evinde galibiyetle ilan etti?","dogru":"Antalyaspor","yanlis":["Fenerbahçe","Başakşehir","Eyüpspor"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig"},
+  {"kategori":"Süper Lig","soru":"Galatasaray, 2025-26 şampiyonluğunu 9 Mayıs 2026'da hangi takıma karşı aldığı 4-2'lik evinde galibiyetle ilan etti?","dogru":"Antalyaspor","yanlis":["Fenerbahçe","Başakşehir","Eyüpspor"],"kaynak":"https://en.wikipedia.org/wiki/2025%E2%80%9326_S%C3%BCper_Lig","grup":"gs"},
   {"kategori":"Süper Lig","soru":"7 Aralık 2026 itibarıyla 2026-27 Süper Lig puan durumunda (14 maçta 35 puan) lider hangi takımdır?","dogru":"Galatasaray","yanlis":["Trabzonspor","Beşiktaş","Fenerbahçe"],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"7 Aralık 2026 itibarıyla Fenerbahçe, 2026-27 Süper Lig puan durumunda kaçıncı sıradadır?","dogru":"5.","yanlis":["2.","3.","8."],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"7 Aralık 2026 itibarıyla 2026-27 Süper Lig puan durumunda son sırada (4 puan) hangi takım yer almaktadır?","dogru":"Eyüpspor","yanlis":["Gaziantep","Samsunspor","Alanyaspor"],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
@@ -2789,29 +2799,29 @@ const SORULAR = [
   {"kategori":"Süper Lig","soru":"Haziran 2026'da göreve gelen ve 27 Ekim 2026'da istifa eden Fenerbahçe teknik direktörü kimdir?","dogru":"İsmail Kartal","yanlis":["José Mourinho","Domenico Tedesco","Sergen Yalçın"],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"Fatih Tekke'nin Eylül 2026'da ayrılmasının ardından Trabzonspor'un başına geçen teknik direktör kimdir?","dogru":"Thomas Reis","yanlis":["Bruno Labbadia","Markus Gisdol","Domenico Tedesco"],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
   {"kategori":"Süper Lig","soru":"Aşağıdaki Portekizli yıldızlardan hangisi 2026-27 sezonunda Galatasaray'ın yabancı oyuncu kadrosunda yer almaktadır?","dogru":"Rafael Leão","yanlis":["Bruno Fernandes","João Félix","Bernardo Silva"],"kaynak":"https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"},
-  {"kategori":"Süper Lig","soru":"Türkiye, 2026 Dünya Kupası D Grubu'nun son maçında hangi ülkeyi 3-2 yendi?","dogru":"ABD","yanlis":["Avustralya","Paraguay","Meksika"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
+  {"kategori":"Süper Lig","soru":"Türkiye, 2026 Dünya Kupası D Grubu'nun son maçında hangi ülkeyi 3-2 yendi?","dogru":"ABD","yanlis":["Avustralya","Paraguay","Meksika"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup","grup":"wctr"},
   {"kategori":"Süper Lig","soru":"Türkiye 2026 Dünya Kupası'nda D Grubu'ndaki hangi rakibine 1-0 yenilerek gruptan çıkamadı (ikinci maç)?","dogru":"Paraguay","yanlis":["Avustralya","ABD","Kosova"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
   {"kategori":"Süper Lig","soru":"TFF, A Milli Takım Teknik Direktörü Vincenzo Montella ile yolların ayrıldığını 2026'nın hangi ayında duyurdu?","dogru":"Ekim 2026","yanlis":["Haziran 2026","Temmuz 2026","Kasım 2026"],"kaynak":"https://www.bbc.com/turkce/articles/c6j478xpnevno"},
   {"kategori":"Süper Lig","soru":"Türkiye, Mart 2026'daki Dünya Kupası play-off finalinde hangi ülkeyi deplasmanda 1-0 yenerek 24 yıl sonra Dünya Kupası'na katılma hakkı kazandı?","dogru":"Kosova","yanlis":["Romanya","Slovakya","Bosna-Hersek"],"kaynak":"https://www.bbc.com/turkce/articles/c6j478xpnevno"},
-  {"kategori":"Dünya sporu","soru":"2026 FIFA Dünya Kupası finalinde Arjantin'i uzatmalarda 1-0 yenerek ikinci kez şampiyon olan ülke hangisidir?","dogru":"İspanya","yanlis":["Fransa","İngiltere","Brezilya"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
+  {"kategori":"Dünya sporu","soru":"2026 FIFA Dünya Kupası finalinde Arjantin'i uzatmalarda 1-0 yenerek ikinci kez şampiyon olan ülke hangisidir?","dogru":"İspanya","yanlis":["Fransa","İngiltere","Brezilya"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup","grup":"wc"},
   {"kategori":"Dünya sporu","soru":"2026 FIFA Dünya Kupası'nda turnuvanın en iyi oyuncusu ödülü (Altın Top) kime verildi?","dogru":"Rodri","yanlis":["Lionel Messi","Kylian Mbappé","Lamine Yamal"],"kaynak":"https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners"},
   {"kategori":"Dünya sporu","soru":"2026 Dünya Kupası'nda 10 golle Altın Ayakkabı'yı kazanan oyuncu kimdir?","dogru":"Kylian Mbappé","yanlis":["Lionel Messi","Erling Haaland","Harry Kane"],"kaynak":"https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026/articles/award-winners"},
   {"kategori":"Dünya sporu","soru":"2026 Dünya Kupası'nda Altın Eldiven'i (en iyi kaleci) hangi oyuncu kazandı?","dogru":"Unai Simón","yanlis":["Emiliano Martínez","Mike Maignan","Jordan Pickford"],"kaynak":"https://www.britannica.com/question/Who-won-the-Golden-Ball-Golden-Boot-and-Golden-Glove-awards-at-the-2026-FIFA-World-Cup"},
   {"kategori":"Dünya sporu","soru":"2026 Dünya Kupası'nda üçüncülük maçını Fransa'ya karşı 6-4 kazanan ve üçüncü olan takım hangisidir?","dogru":"İngiltere","yanlis":["Arjantin","Brezilya","Belçika"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
   {"kategori":"Dünya sporu","soru":"Dört kez dünya şampiyonu olan hangi ülke 2026'ya da katılamayarak üst üste üçüncü Dünya Kupası'nı kaçırdı?","dogru":"İtalya","yanlis":["Almanya","Fransa","Uruguay"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
   {"kategori":"Dünya sporu","soru":"2026 Dünya Kupası, toplam seyirci sayısıyla 1994 turnuvasını geçerek rekor kırdı. Toplam seyirci yaklaşık kaçtır?","dogru":"6,8 milyon","yanlis":["3,6 milyon","5,0 milyon","8,2 milyon"],"kaynak":"https://en.wikipedia.org/wiki/2026_FIFA_World_Cup"},
-  {"kategori":"Dünya sporu","soru":"2026 Ballon d'Or (erkekler) ödülünü kim kazandı?","dogru":"Harry Kane","yanlis":["Kylian Mbappé","Lamine Yamal","Erling Haaland"],"kaynak":"https://en.wikipedia.org/wiki/2026_Ballon_d%27Or"},
+  {"kategori":"Dünya sporu","soru":"2026 Ballon d'Or (erkekler) ödülünü kim kazandı?","dogru":"Harry Kane","yanlis":["Kylian Mbappé","Lamine Yamal","Erling Haaland"],"kaynak":"https://en.wikipedia.org/wiki/2026_Ballon_d%27Or","grup":"bdo"},
   {"kategori":"Dünya sporu","soru":"2026 kadınlar Ballon d'Or ödülünü, kariyerindeki üçüncü kez kazanan oyuncu kimdir?","dogru":"Alexia Putellas","yanlis":["Aitana Bonmatí","Ewa Pajor","Khadija Shaw"],"kaynak":"https://en.wikipedia.org/wiki/2026_Ballon_d%27Or"},
-  {"kategori":"Dünya sporu","soru":"2025-26 UEFA Şampiyonlar Ligi finalinde Arsenal ile 1-1 berabere kalan ve penaltılarla kupayı kazanan takım hangisidir?","dogru":"Paris Saint-Germain","yanlis":["Real Madrid","Bayern Münih","Barcelona"],"kaynak":"https://www.uefa.com/uefachampionsleague/history/seasons/2026/"},
-  {"kategori":"Dünya sporu","soru":"2025-26 UEFA Şampiyonlar Ligi finali hangi şehirde oynandı?","dogru":"Budapeşte","yanlis":["Münih","Londra","Lizbon"],"kaynak":"https://en.wikipedia.org/wiki/2026_UEFA_Champions_League_final"},
+  {"kategori":"Dünya sporu","soru":"2025-26 UEFA Şampiyonlar Ligi finalinde Arsenal ile 1-1 berabere kalan ve penaltılarla kupayı kazanan takım hangisidir?","dogru":"Paris Saint-Germain","yanlis":["Real Madrid","Bayern Münih","Barcelona"],"kaynak":"https://www.uefa.com/uefachampionsleague/history/seasons/2026/","grup":"ucl"},
+  {"kategori":"Dünya sporu","soru":"2025-26 UEFA Şampiyonlar Ligi finali hangi şehirde oynandı?","dogru":"Budapeşte","yanlis":["Münih","Londra","Lizbon"],"kaynak":"https://en.wikipedia.org/wiki/2026_UEFA_Champions_League_final","grup":"ucl"},
   {"kategori":"Dünya sporu","soru":"2026 NBA Finalleri'nde San Antonio Spurs'ı 4-1 yenerek şampiyon olan takım hangisidir?","dogru":"New York Knicks","yanlis":["Oklahoma City Thunder","Boston Celtics","Denver Nuggets"],"kaynak":"https://en.wikipedia.org/wiki/2026_NBA_Finals"},
   {"kategori":"Dünya sporu","soru":"2026 NBA Finalleri'nde Bill Russell Finals MVP ödülünü kim kazandı?","dogru":"Jalen Brunson","yanlis":["Victor Wembanyama","Karl-Anthony Towns","Stephon Castle"],"kaynak":"https://www.nba.com/news/jalen-brunson-wins-bill-russell-trophy-as-2026-nba-finals-mvp"},
-  {"kategori":"Dünya sporu","soru":"2026 Formula 1 Dünya Şampiyonası'nı 442 puanla kazanan pilot kimdir?","dogru":"Kimi Antonelli","yanlis":["Max Verstappen","George Russell","Lando Norris"],"kaynak":"https://www.formula1.com/en/results/2026/drivers"},
-  {"kategori":"Dünya sporu","soru":"2026 Formula 1 sezonunu 736 puanla birinci tamamlayan takım (konstrüktörler şampiyonu) hangisidir?","dogru":"Mercedes","yanlis":["Ferrari","Red Bull Racing","McLaren"],"kaynak":"https://www.formula1.com/en/results/2026/team"},
+  {"kategori":"Dünya sporu","soru":"2026 Formula 1 Dünya Şampiyonası'nı 442 puanla kazanan pilot kimdir?","dogru":"Kimi Antonelli","yanlis":["Max Verstappen","George Russell","Lando Norris"],"kaynak":"https://www.formula1.com/en/results/2026/drivers","grup":"f1"},
+  {"kategori":"Dünya sporu","soru":"2026 Formula 1 sezonunu 736 puanla birinci tamamlayan takım (konstrüktörler şampiyonu) hangisidir?","dogru":"Mercedes","yanlis":["Ferrari","Red Bull Racing","McLaren"],"kaynak":"https://www.formula1.com/en/results/2026/team","grup":"f1"},
   {"kategori":"Dünya sporu","soru":"2026 Avustralya Açık erkekler tekler finalinde Novak Djokovic'i yenerek şampiyon olan tenisçi kimdir?","dogru":"Carlos Alcaraz","yanlis":["Jannik Sinner","Alexander Zverev","Daniil Medvedev"],"kaynak":"https://ausopen.com/history/honour-roll/mens-singles"},
   {"kategori":"Dünya sporu","soru":"2026 Wimbledon erkekler tekler finalinde Alexander Zverev'i yenerek şampiyon olan tenisçi kimdir?","dogru":"Jannik Sinner","yanlis":["Carlos Alcaraz","Novak Djokovic","Taylor Fritz"],"kaynak":"https://www.bbc.co.uk/newsround/articles/cy4e9w23927o"},
   {"kategori":"Dünya sporu","soru":"2026'da hem Avustralya Açık'ı hem de ABD Açık'ı kazanarak iki Grand Slam tekler şampiyonluğu yaşayan kadın tenisçi kimdir?","dogru":"Elena Rybakina","yanlis":["Aryna Sabalenka","Mirra Andreeva","Iga Swiatek"],"kaynak":"https://www.usopen.org/en_US/visit/year_by_year.html"},
-  {"kategori":"Dünya sporu","soru":"2026 Milano Cortina Kış Olimpiyatları'nda en çok altın madalyayı kazanan ülke Norveç kaç altın madalya aldı?","dogru":"18","yanlis":["16","14","20"],"kaynak":"https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table"},
+  {"kategori":"Dünya sporu","soru":"2026 Milano Cortina Kış Olimpiyatları'nda en çok altın madalyayı kazanan ülke Norveç kaç altın madalya aldı?","dogru":"18","yanlis":["16","14","20"],"kaynak":"https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table","grup":"oly"},
   {"kategori":"Dünya sporu","soru":"2026 Kış Olimpiyatları'nda katıldığı 6 yarışın hepsini kazanarak 6 altın madalya alan kayakla koşu sporcusu kimdir?","dogru":"Johannes Høsflot Klæbo","yanlis":["Mikaela Shiffrin","Eileen Gu","Federica Brignone"],"kaynak":"https://www.nbcolympics.com/news/norway-leaves-milan-cortina-olympics-record-medal-count-usa-second"},
   {"kategori":"Magazin","soru":"Taylor Swift ve Travis Kelce 3 Temmuz 2026'da hangi mekanda evlendi?","dogru":"Madison Square Garden (New York)","yanlis":["Arrowhead Stadyumu (Kansas City)","Radio City Music Hall (New York)","Rhode Island'daki malikane"],"kaynak":"https://www.theknot.com/content/taylor-swift-wedding"},
   {"kategori":"Magazin","soru":"Taylor Swift ile Travis Kelce'nin 3 Temmuz 2026'daki nikah törenini kim yönetti (nikah memurluğu yaptı)?","dogru":"Adam Sandler","yanlis":["Ed Sheeran","Patrick Mahomes","Andy Reid"],"kaynak":"https://time.com/article/2026/07/04/adam-sandler-officiated-taylor-swift-s-wedding-what-s-his-connection-to-the-famous-couple-/"},
@@ -2823,21 +2833,21 @@ const SORULAR = [
   {"kategori":"Magazin","soru":"Komedyen Hasan Can Kaya, 5 Haziran 2026'da Türkevi'nde nikah kıydı. Bu Türkevi hangi şehirde bulunuyor?","dogru":"New York","yanlis":["Londra","Berlin","Paris"],"kaynak":"https://www.milliyet.com.tr/magazin/hasan-can-kaya-ve-duygu-karabas-new-yorktaki-turkevinde-evlendi-7600351"},
   {"kategori":"Magazin","soru":"25 Kasım 2026'da İstanbul'daki bir otelde yapılan düğünle evlenen şarkıcı kimdir?","dogru":"Derya Uluğ","yanlis":["Zeynep Casalini","Zeynep Bastık","Tuana Yılmaz"],"kaynak":"https://onedio.com/haber/2026-da-dunya-evine-giren-unluler-sessiz-sedasiz-nikahlardan-gosterisli-dugunlere-yilin-evlilikleri-1398819"},
   {"kategori":"Magazin","soru":"Itır Esen ile Engin Aykanat'ın 18 Ekim 2026'daki İstanbul düğününde nikah şahitliğini kim yaptı?","dogru":"Çağatay Ulusoy","yanlis":["Kıvanç Tatlıtuğ","Kerem Bürsin","Burak Deniz"],"kaynak":"https://onedio.com/haber/2026-da-dunya-evine-giren-unluler-sessiz-sedasiz-nikahlardan-gosterisli-dugunlere-yilin-evlilikleri-1398819"},
-  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde (Mart 2026) En İyi Film ödülünü hangi film kazandı?","dogru":"One Battle After Another","yanlis":["Sinners","Hamnet","Marty Supreme"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners"},
-  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde En İyi Kadın Oyuncu ödülünü hangi oyuncu kazandı?","dogru":"Jessie Buckley (Hamnet)","yanlis":["Emma Stone (Bugonia)","Rose Byrne (If I Had Legs I'd Kick You)","Kate Hudson (Song Sung Blue)"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners"},
-  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde En İyi Erkek Oyuncu ödülü hangi oyuncuya gitti?","dogru":"Michael B. Jordan (Sinners)","yanlis":["Timothée Chalamet (Marty Supreme)","Leonardo DiCaprio (One Battle After Another)","Ethan Hawke (Blue Moon)"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners"},
-  {"kategori":"Magazin","soru":"Sinners filmi, 98. Oscar Ödülleri'nde tarihi bir rekor kırarak kaç dalda aday oldu?","dogru":"16","yanlis":["14","12","18"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners"},
+  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde (Mart 2026) En İyi Film ödülünü hangi film kazandı?","dogru":"One Battle After Another","yanlis":["Sinners","Hamnet","Marty Supreme"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners","grup":"oscarfilm"},
+  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde En İyi Kadın Oyuncu ödülünü hangi oyuncu kazandı?","dogru":"Jessie Buckley (Hamnet)","yanlis":["Emma Stone (Bugonia)","Rose Byrne (If I Had Legs I'd Kick You)","Kate Hudson (Song Sung Blue)"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners","grup":"oscarkadin"},
+  {"kategori":"Magazin","soru":"98. Oscar Ödülleri'nde En İyi Erkek Oyuncu ödülü hangi oyuncuya gitti?","dogru":"Michael B. Jordan (Sinners)","yanlis":["Timothée Chalamet (Marty Supreme)","Leonardo DiCaprio (One Battle After Another)","Ethan Hawke (Blue Moon)"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners","grup":"oscarerkek"},
+  {"kategori":"Magazin","soru":"Sinners filmi, 98. Oscar Ödülleri'nde tarihi bir rekor kırarak kaç dalda aday oldu?","dogru":"16","yanlis":["14","12","18"],"kaynak":"https://www.pbs.org/newshour/arts/heres-a-full-list-of-2026-academy-awards-winners","grup":"sinners"},
   {"kategori":"Magazin","soru":"4 Mayıs 2026'daki Met Gala'nın sergi teması aşağıdakilerden hangisiydi?","dogru":"Costume Art","yanlis":["Superfine: Tailoring Black Style","Camp: Notes on Fashion","Sleeping Beauties: Reawakening Fashion"],"kaynak":"https://www.metmuseum.org/press-releases/costume-institute-spring-2026"},
-  {"kategori":"Magazin","soru":"2026 Cannes Film Festivali'nde Altın Palmiye'yi (Palme d'Or) hangi film kazandı?","dogru":"Fjord (Cristian Mungiu)","yanlis":["Fatherland (Paweł Pawlikowski)","La Bola Negra","The Secret Agent"],"kaynak":"https://www.festival-cannes.com/en/press/press-releases/the-79th-festival-de-cannes-winners-list/"},
+  {"kategori":"Magazin","soru":"2026 Cannes Film Festivali'nde Altın Palmiye'yi (Palme d'Or) hangi film kazandı?","dogru":"Fjord (Cristian Mungiu)","yanlis":["Fatherland (Paweł Pawlikowski)","La Bola Negra","The Secret Agent"],"kaynak":"https://www.festival-cannes.com/en/press/press-releases/the-79th-festival-de-cannes-winners-list/","grup":"cannes"},
   {"kategori":"Magazin","soru":"78. Emmy Ödülleri'nde (2026) En İyi Drama Dizisi ödülünü hangi dizi kazandı?","dogru":"The Pitt","yanlis":["Slow Horses","Pluribus","The Diplomat"],"kaynak":"https://en.wikipedia.org/wiki/78th_Primetime_Emmy_Awards"},
   {"kategori":"Magazin","soru":"TIME dergisi 8 Aralık 2026'da 'Yılın İkonu' (Icon of the Year) olarak kimi seçti?","dogru":"Bad Bunny","yanlis":["Taylor Swift","Beyoncé","Kendrick Lamar"],"kaynak":"https://time.com/article/2026/12/08/icon-of-the-year-2026-bad-bunny/"},
   {"kategori":"Magazin","soru":"Galatasaraylı milli futbolcu Yunus Akgün'ün Kasım 2026'daki nikahında şahitlerden biri kimdi?","dogru":"Fatih Terim","yanlis":["Şenol Güneş","Abdullah Avcı","Mustafa Denizli"],"kaynak":"https://x.com/winner_gsaray_/status/2126368384224997851"},
   {"kategori":"Magazin","soru":"Dove Cameron ile Måneskin solisti Damiano David, 24 Eylül 2026'da hangi ülkede evlendi?","dogru":"İtalya","yanlis":["Fransa","ABD","İspanya"],"kaynak":"https://ew.com/dove-cameron-marries-damiano-david-in-italy-12139339"},
-  {"kategori":"Müzik","soru":"Eurovision 2026'yı (70. yarışma) hangi ülke kazandı?","dogru":"Bulgaristan","yanlis":["İsrail","Romanya","Avustralya"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/"},
+  {"kategori":"Müzik","soru":"Eurovision 2026'yı (70. yarışma) hangi ülke kazandı?","dogru":"Bulgaristan","yanlis":["İsrail","Romanya","Avustralya"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/","grup":"euro"},
   {"kategori":"Müzik","soru":"Eurovision 2026 Büyük Finali hangi şehirde yapıldı?","dogru":"Viyana","yanlis":["Basel","Malmö","Liverpool"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/"},
-  {"kategori":"Müzik","soru":"Bulgaristan'ın Eurovision 2026 zaferi, ikinci sıradaki şarkıyla arasındaki kaç puanlık farkla rekor kırdı?","dogru":"173","yanlis":["169","120","205"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/"},
-  {"kategori":"Müzik","soru":"Eurovision 2027 hangi şehirde düzenlenecek?","dogru":"Burgas (Bulgaristan)","yanlis":["Sofya (Bulgaristan)","Varna (Bulgaristan)","Plovdiv (Bulgaristan)"],"kaynak":"https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2027"},
-  {"kategori":"Müzik","soru":"2026 Grammy Ödülleri'nde Yılın Albümü ödülünü hangi albüm kazandı?","dogru":"DeBÍ TiRAR MáS FOToS (Bad Bunny)","yanlis":["GNX (Kendrick Lamar)","MAYHEM (Lady Gaga)","SWAG (Justin Bieber)"],"kaynak":"https://www.grammy.com/awards/68th-annual-grammy-awards-2025/"},
+  {"kategori":"Müzik","soru":"Bulgaristan'ın Eurovision 2026 zaferi, ikinci sıradaki şarkıyla arasındaki kaç puanlık farkla rekor kırdı?","dogru":"173","yanlis":["169","120","205"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/","grup":"euro"},
+  {"kategori":"Müzik","soru":"Eurovision 2027 hangi şehirde düzenlenecek?","dogru":"Burgas (Bulgaristan)","yanlis":["Sofya (Bulgaristan)","Varna (Bulgaristan)","Plovdiv (Bulgaristan)"],"kaynak":"https://en.wikipedia.org/wiki/Eurovision_Song_Contest_2027","grup":"euro"},
+  {"kategori":"Müzik","soru":"2026 Grammy Ödülleri'nde Yılın Albümü ödülünü hangi albüm kazandı?","dogru":"DeBÍ TiRAR MáS FOToS (Bad Bunny)","yanlis":["GNX (Kendrick Lamar)","MAYHEM (Lady Gaga)","SWAG (Justin Bieber)"],"kaynak":"https://www.grammy.com/awards/68th-annual-grammy-awards-2025/","grup":"grammy"},
   {"kategori":"Müzik","soru":"2026 Grammy Ödülleri'nde Yılın Kaydı (Record of the Year) ödülünü hangi şarkı kazandı?","dogru":"Luther (Kendrick Lamar ve SZA)","yanlis":["WILDFLOWER (Billie Eilish)","DtMF (Bad Bunny)","Golden (HUNTR/X)"],"kaynak":"https://www.grammy.com/awards/68th-annual-grammy-awards-2025/"},
   {"kategori":"Müzik","soru":"2026 Grammy Ödülleri'nde Yılın Şarkısı (Song of the Year) ödülünü hangi şarkı aldı?","dogru":"WILDFLOWER (Billie Eilish)","yanlis":["Luther (Kendrick Lamar ve SZA)","DtMF (Bad Bunny)","Golden (HUNTR/X)"],"kaynak":"https://www.grammy.com/awards/68th-annual-grammy-awards-2025/"},
   {"kategori":"Müzik","soru":"2026 Grammy Ödülleri'nde En İyi Yeni Sanatçı ödülünü kim kazandı?","dogru":"Olivia Dean","yanlis":["Katseye","Alex Warren","Leon Thomas"],"kaynak":"https://en.wikipedia.org/wiki/68th_Annual_Grammy_Awards"},
@@ -2853,13 +2863,13 @@ const SORULAR = [
   {"kategori":"Müzik","soru":"Spotify Wrapped 2026'da Türkiye'de en çok dinlenen kadın solo sanatçı kim oldu?","dogru":"Sezen Aksu","yanlis":["Ebru Gündeş","Gülşen","Simge"],"kaynak":"https://onedio.com/haber/spotify-2026-wrapped-aciklandi-en-cok-dinlenen-turk-sarkicilar-belli-oldu-1399506"},
   {"kategori":"Müzik","soru":"BTS'in 20 Mart 2026'da yayımlanan ve Billboard 200 listesine bir numaradan giren albümü hangisidir?","dogru":"ARIRANG","yanlis":["Proof","Be","Map of the Soul: 7"],"kaynak":"https://www.billboard.com/music/chart-beat/bts-arirang-no1-billboard-200-albums-chart-1236209566/"},
   {"kategori":"Müzik","soru":"Ye (Kanye West), Mayıs 2026'da İstanbul'da yaklaşık 118 bin biletle hangi stadyumda konser verdi?","dogru":"Atatürk Olimpiyat Stadı","yanlis":["Ülker Stadyumu (Fenerbahçe)","Tüpraş Stadyumu (Beşiktaş)","RAMS Park (Galatasaray)"],"kaynak":"https://www.platinonline.com/yasam/118-bin-kisilik-rekor-gecesi-dunya-istanbulu-konustu-1097871"},
-  {"kategori":"Dizi & Film","soru":"98. Oscar Ödülleri'nde (Mart 2026) En İyi Film ödülünü hangi yapım kazandı?","dogru":"One Battle After Another (Savaş Üstüne Savaş)","yanlis":["Hamnet","Sinners","Marty Supreme"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
-  {"kategori":"Dizi & Film","soru":"2026 Oscar Ödülleri'nde En İyi Erkek Oyuncu ödülünü kim aldı?","dogru":"Michael B. Jordan","yanlis":["Timothée Chalamet","Leonardo DiCaprio","Wagner Moura"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
-  {"kategori":"Dizi & Film","soru":"2026 Oscar Ödülleri'nde En İyi Kadın Oyuncu ödülü hangi oyuncuya verildi?","dogru":"Jessie Buckley (Hamnet)","yanlis":["Emma Stone (Bugonia)","Rose Byrne (If I Had Legs I'd Kick You)","Renate Reinsve (Sentimental Value)"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
+  {"kategori":"Dizi & Film","soru":"98. Oscar Ödülleri'nde (Mart 2026) En İyi Film ödülünü hangi yapım kazandı?","dogru":"One Battle After Another (Savaş Üstüne Savaş)","yanlis":["Hamnet","Sinners","Marty Supreme"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135","grup":"oscarfilm"},
+  {"kategori":"Dizi & Film","soru":"2026 Oscar Ödülleri'nde En İyi Erkek Oyuncu ödülünü kim aldı?","dogru":"Michael B. Jordan","yanlis":["Timothée Chalamet","Leonardo DiCaprio","Wagner Moura"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135","grup":"oscarerkek"},
+  {"kategori":"Dizi & Film","soru":"2026 Oscar Ödülleri'nde En İyi Kadın Oyuncu ödülü hangi oyuncuya verildi?","dogru":"Jessie Buckley (Hamnet)","yanlis":["Emma Stone (Bugonia)","Rose Byrne (If I Had Legs I'd Kick You)","Renate Reinsve (Sentimental Value)"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135","grup":"oscarkadin"},
   {"kategori":"Dizi & Film","soru":"98. Oscar Ödülleri'nde En İyi Animasyon Film ödülünü hangi yapım kazandı?","dogru":"KPop Demon Hunters","yanlis":["Zootopia 2","Elio","Arco"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
   {"kategori":"Dizi & Film","soru":"98. Oscar Ödülleri'nde En İyi Uluslararası Film ödülünü hangi film aldı?","dogru":"Sentimental Value","yanlis":["The Secret Agent","It Was Just an Accident","Sirat"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
   {"kategori":"Dizi & Film","soru":"11 Ocak 2026'da düzenlenen 83. Altın Küre Ödülleri'nde Drama dalında En İyi Film ödülünü hangi yapım kazandı?","dogru":"Hamnet","yanlis":["One Battle After Another","Sinners","The Secret Agent"],"kaynak":"https://en.wikipedia.org/wiki/83rd_Golden_Globe_Awards"},
-  {"kategori":"Dizi & Film","soru":"2026 Cannes Film Festivali'nde Altın Palmiye'yi hangi film kazandı?","dogru":"Fjord (Cristian Mungiu)","yanlis":["Minotaur (Andrey Zvyagintsev)","The Black Ball","Fatherland (Pawel Pawlikowski)"],"kaynak":"https://www.screendaily.com/news/cristian-mungius-fjord-wins-palme-dor-at-2026-cannes-film-festival/5217162.article"},
+  {"kategori":"Dizi & Film","soru":"2026 Cannes Film Festivali'nde Altın Palmiye'yi hangi film kazandı?","dogru":"Fjord (Cristian Mungiu)","yanlis":["Minotaur (Andrey Zvyagintsev)","The Black Ball","Fatherland (Pawel Pawlikowski)"],"kaynak":"https://www.screendaily.com/news/cristian-mungius-fjord-wins-palme-dor-at-2026-cannes-film-festival/5217162.article","grup":"cannes"},
   {"kategori":"Dizi & Film","soru":"63. Antalya Altın Portakal Film Festivali'nde (Ekim 2026) Ulusal Yarışma En İyi Film ödülünü hangi film kazandı?","dogru":"Taş ve Tüy","yanlis":["Artakalan","Kadim Mavi","Hakikatin Ölümü"],"kaynak":"https://www.milligazete.com.tr/2026-altin-portakal-odulleri-kazanan-listesi-tam-en-iyi-film-tas-ve-tuy-en-iyi-kadin-ve-erkek-oyuncular"},
   {"kategori":"Dizi & Film","soru":"2026 Altın Portakal Ulusal Uzun Metraj Yarışması'nda En İyi Yönetmen ödülünü kim aldı?","dogru":"Yeşim Ustaoğlu (Artakalan)","yanlis":["Derviş Zaim","Hüseyin Karabey (Hakikatin Ölümü)","Emir Ziyalar (Kadim Mavi)"],"kaynak":"https://www.milligazete.com.tr/2026-altin-portakal-odulleri-kazanan-listesi-tam-en-iyi-film-tas-ve-tuy-en-iyi-kadin-ve-erkek-oyuncular"},
   {"kategori":"Dizi & Film","soru":"2026 Altın Portakal'da Artakalan filmindeki performansıyla En İyi Kadın Oyuncu seçilen isim kimdir?","dogru":"Öykü Karayel","yanlis":["Duygu Köse","Melda Tuzluca","Hazar Ergüçlü"],"kaynak":"https://www.milligazete.com.tr/2026-altin-portakal-odulleri-kazanan-listesi-tam-en-iyi-film-tas-ve-tuy-en-iyi-kadin-ve-erkek-oyuncular"},
@@ -2867,16 +2877,16 @@ const SORULAR = [
   {"kategori":"Dizi & Film","soru":"Box Office Türkiye verilerine göre 3 Aralık 2026 itibarıyla 2026'nın en çok izlenen Türk filmi hangisiydi?","dogru":"D.I.S.C.O.","yanlis":["Gupi ve Gülmeyen Kral","Kardeş Takımı 3","Efes'in Sırrı"],"kaynak":"https://www.gazetearena.com/2026nin-en-cok-izlenen-turk-filmleri-hangileri-iste-siralama"},
   {"kategori":"Dizi & Film","soru":"Netflix Türkiye listelerinde yer alan Gupi animasyon dizisinin senaristi ve ana karakteri seslendiren isim kimdir?","dogru":"Gupse Özay","yanlis":["Hande Erçel","Hazal Kaya","Demet Akbağ"],"kaynak":"https://www.sinemalar.com/liste/2581/netflix-turkiye-de-en-cok-izlenen-diziler-15-haziran-21-haziran-2026"},
   {"kategori":"Dizi & Film","soru":"Netflix Türkiye dizisi Kimler Geldi Kimler Geçti'de avukat Leyla Taylan karakterini kim canlandırıyor?","dogru":"Serenay Sarıkaya","yanlis":["Hande Erçel","Tuba Büyüküstün","Özge Özpirinçci"],"kaynak":"https://www.sinemalar.com/liste/2581/netflix-turkiye-de-en-cok-izlenen-diziler-15-haziran-21-haziran-2026"},
-  {"kategori":"Dizi & Film","soru":"23-29 Kasım 2026 haftasında prime time 20+ABC1 reytinglerinde haftalık listenin birincisi hangi dizi oldu?","dogru":"Taşacak Bu Deniz","yanlis":["Yeraltı","Ömür Usta","Uzak Şehir"],"kaynak":"https://boxofficeturkiye.com/haber/haftanin-en-cok-izlenen-dizileri-top-10-23-29-kasim-2026--8343"},
-  {"kategori":"Dizi & Film","soru":"Reyting rekorları kıran Taşacak Bu Deniz dizisi hangi kanalda yayınlanıyor?","dogru":"TRT 1","yanlis":["Kanal D","Show TV","NOW"],"kaynak":"https://boxofficeturkiye.com/haber/haftanin-en-cok-izlenen-dizileri-top-10-23-29-kasim-2026--8343"},
+  {"kategori":"Dizi & Film","soru":"23-29 Kasım 2026 haftasında prime time 20+ABC1 reytinglerinde haftalık listenin birincisi hangi dizi oldu?","dogru":"Taşacak Bu Deniz","yanlis":["Yeraltı","Ömür Usta","Uzak Şehir"],"kaynak":"https://boxofficeturkiye.com/haber/haftanin-en-cok-izlenen-dizileri-top-10-23-29-kasim-2026--8343","grup":"tbd"},
+  {"kategori":"Dizi & Film","soru":"Reyting rekorları kıran Taşacak Bu Deniz dizisi hangi kanalda yayınlanıyor?","dogru":"TRT 1","yanlis":["Kanal D","Show TV","NOW"],"kaynak":"https://boxofficeturkiye.com/haber/haftanin-en-cok-izlenen-dizileri-top-10-23-29-kasim-2026--8343","grup":"tbd"},
   {"kategori":"Dizi & Film","soru":"5 Aralık 2026 Cumartesi akşamı Total reyting grubunda günün birincisi hangi dizi oldu?","dogru":"Güller ve Günahlar","yanlis":["Gönül Dağı","Başkalarının Hayatı","MasterChef Türkiye"],"kaynak":"https://www.haberturk.com/bilgi/5-aralik-2026-reyting-sonuclari-aciklandi-mi-total-ab-ve-abc1-siralamasi-belli-oldu-mu-3932696"},
   {"kategori":"Dizi & Film","soru":"Kasım 2026 sonunda çarşamba akşamları yayınlanan ve çift haneli reytinge ulaşan Yeraltı dizisi hangi kanalda yayınlanıyor?","dogru":"NOW","yanlis":["Star TV","ATV","Show TV"],"kaynak":"https://boxofficeturkiye.com/haber/haftanin-en-cok-izlenen-dizileri-top-10-23-29-kasim-2026--8343"},
-  {"kategori":"Teknoloji","soru":"Rockstar Games'in duyurusuna göre GTA VI hangi tarihte piyasaya çıktı?","dogru":"19 Kasım 2026","yanlis":["26 Mayıs 2026","1 Ekim 2026","10 Aralık 2026"],"kaynak":"https://www.rockstargames.com/newswire/article/ak3ak31a49a221/grand-theft-auto-vi-is-now-set-to-launch-november-19-2026"},
+  {"kategori":"Teknoloji","soru":"Rockstar Games'in duyurusuna göre GTA VI hangi tarihte piyasaya çıktı?","dogru":"19 Kasım 2026","yanlis":["26 Mayıs 2026","1 Ekim 2026","10 Aralık 2026"],"kaynak":"https://www.rockstargames.com/newswire/article/ak3ak31a49a221/grand-theft-auto-vi-is-now-set-to-launch-november-19-2026","grup":"gta"},
   {"kategori":"Teknoloji","soru":"GTA VI çıkışından sonraki ilk 24 saatte yaklaşık ne kadar hasılat elde ederek eğlence tarihinin en büyük lansmanı oldu?","dogru":"3,79 milyar dolar","yanlis":["1,2 milyar dolar","2,4 milyar dolar","5,1 milyar dolar"],"kaynak":"https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI"},
-  {"kategori":"Teknoloji","soru":"GTA VI 19 Kasım 2026'daki çıkışında hangi platformlarda satışa sunuldu? (PC sürümü o tarihte planlanmamıştı)","dogru":"PlayStation 5 ve Xbox Series X/S","yanlis":["PlayStation 5, Xbox Series X/S ve PC","PlayStation 5 ve Nintendo Switch 2","Yalnızca PlayStation 5"],"kaynak":"https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI"},
+  {"kategori":"Teknoloji","soru":"GTA VI 19 Kasım 2026'daki çıkışında hangi platformlarda satışa sunuldu? (PC sürümü o tarihte planlanmamıştı)","dogru":"PlayStation 5 ve Xbox Series X/S","yanlis":["PlayStation 5, Xbox Series X/S ve PC","PlayStation 5 ve Nintendo Switch 2","Yalnızca PlayStation 5"],"kaynak":"https://en.wikipedia.org/wiki/Grand_Theft_Auto_VI","grup":"gta"},
   {"kategori":"Teknoloji","soru":"10 Aralık 2026'da yapılan The Game Awards'ta Yılın Oyunu ödülünü hangi oyun kazandı?","dogru":"Grand Theft Auto VI","yanlis":["Resident Evil Requiem","Control Resonant","007 First Light"],"kaynak":"https://en.wikipedia.org/wiki/The_Game_Awards_2026"},
-  {"kategori":"Teknoloji","soru":"Apple'ın 9 Eylül 2026'da tanıttığı ilk katlanabilir iPhone'un adı nedir?","dogru":"iPhone Duo","yanlis":["iPhone Fold","iPhone Ultra","iPhone Flip"],"kaynak":"https://www.apple.com/iphone-duo/"},
-  {"kategori":"Teknoloji","soru":"iPhone Duo'nun ABD'deki başlangıç fiyatı (256 GB) ne kadardır?","dogru":"1.999 dolar","yanlis":["1.599 dolar","2.399 dolar","2.999 dolar"],"kaynak":"https://variety.com/2026/digital/news/apple-iphone-duo-18-foldable-price-availability-1236855996/"},
+  {"kategori":"Teknoloji","soru":"Apple'ın 9 Eylül 2026'da tanıttığı ilk katlanabilir iPhone'un adı nedir?","dogru":"iPhone Duo","yanlis":["iPhone Fold","iPhone Ultra","iPhone Flip"],"kaynak":"https://www.apple.com/iphone-duo/","grup":"iphone"},
+  {"kategori":"Teknoloji","soru":"iPhone Duo'nun ABD'deki başlangıç fiyatı (256 GB) ne kadardır?","dogru":"1.999 dolar","yanlis":["1.599 dolar","2.399 dolar","2.999 dolar"],"kaynak":"https://variety.com/2026/digital/news/apple-iphone-duo-18-foldable-price-availability-1236855996/","grup":"iphone"},
   {"kategori":"Teknoloji","soru":"Eylül 2026'da tanıtılan iPhone 18 Pro modellerinde hangi işlemci kullanılıyor?","dogru":"Apple A20 Pro","yanlis":["Apple A19 Pro","Apple M5","Apple A20 Bionic"],"kaynak":"https://en.wikipedia.org/wiki/IPhone_18_Pro"},
   {"kategori":"Teknoloji","soru":"Samsung, Galaxy S26 serisini 25 Şubat 2026'da hangi şehirdeki Unpacked etkinliğinde tanıttı?","dogru":"San Francisco","yanlis":["New York","Londra","Seul"],"kaynak":"https://en.wikipedia.org/wiki/Samsung_Galaxy_S26"},
   {"kategori":"Teknoloji","soru":"Samsung'un Temmuz 2026'da Londra'da düzenlediği Unpacked etkinliğinde katlanabilir seride ilk kez yer alan \"Ultra\" model hangisidir?","dogru":"Galaxy Z Fold8 Ultra","yanlis":["Galaxy Z Fold8 Pro","Galaxy Z Flip8 Ultra","Galaxy Z TriFold"],"kaynak":"https://news.samsung.com/global/galaxy-unpacked-july-2026-a-first-look-at-galaxy-z-fold8-ultra-galaxy-z-fold8-and-galaxy-z-flip8"},
@@ -2889,7 +2899,7 @@ const SORULAR = [
   {"kategori":"Teknoloji","soru":"OpenAI'ın Eylül 2026'da duyurduğu GPT-6 ailesinde amiral gemisi (en güçlü) model hangisidir?","dogru":"GPT-6 Astra","yanlis":["GPT-6 Sol","GPT-6 Luna","GPT-6 Orion"],"kaynak":"https://openai.com/index/gpt-6-astra/"},
   {"kategori":"Teknoloji","soru":"13 Mayıs 2026'da piyasa değeri 5,5 trilyon doları aşarak rekor kıran şirket hangisidir?","dogru":"Nvidia","yanlis":["Apple","Microsoft","Alphabet"],"kaynak":"https://www.forbes.com/sites/antoniopequenoiv/2026/05/13/nvidia-hits-record-55-trillion-value-first-company-to-ever-reach-mark/"},
   {"kategori":"Teknoloji","soru":"Şubat 2026'da New Delhi Beyannamesi'nin kabul edildiği küresel yapay zekâ zirvesi hangi ülkede yapıldı?","dogru":"Hindistan","yanlis":["Fransa","Güney Kore","Birleşik Krallık"],"kaynak":"https://www.pib.gov.in/PressReleasePage.aspx?PRID=2231208&reg=1&lang=1"},
-  {"kategori":"Dizi & Film","soru":"Sinners, 98. Oscar Ödülleri'nde kaç dalda aday gösterilerek Oscar tarihine geçti?","dogru":"16","yanlis":["14","13","12"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135"},
+  {"kategori":"Dizi & Film","soru":"Sinners, 98. Oscar Ödülleri'nde kaç dalda aday gösterilerek Oscar tarihine geçti?","dogru":"16","yanlis":["14","13","12"],"kaynak":"https://www.ntv.com.tr/yasam/galeri-2026-oscar-kazananlari-98-akademi-odullerini-kimler-kazandi-tam-liste-1716135","grup":"sinners"},
   {"kategori":"Türkiye gündemi","soru":"1 Ocak 2026 itibarıyla geçerli olan net asgari ücret aylık kaç TL olarak belirlendi?","dogru":"28.075,50 TL","yanlis":["26.800,00 TL","25.400,00 TL","30.200,00 TL"],"kaynak":"https://www.aa.com.tr/tr/gundem/asgari-ucret-2026-yili-icin-net-28-bin-75-lira-olarak-belirlendi/3778908"},
   {"kategori":"Türkiye gündemi","soru":"TÜİK verilerine göre Kasım 2026'da yıllık TÜFE (enflasyon) yüzde kaç oldu?","dogru":"%30,08","yanlis":["%27,80","%33,15","%35,40"],"kaynak":"https://www.tuik.gov.tr/"},
   {"kategori":"Türkiye gündemi","soru":"TCMB'nin 10 Aralık 2026 tarihli PPK toplantısında politika faizi yüzde kaç seviyesinde sabit bırakıldı?","dogru":"%36","yanlis":["%34","%40","%42"],"kaynak":"https://www.haberturk.com/ekonomi/son-dakika-tcmb-faiz-kararini-acikladi-3933902"},
@@ -2900,7 +2910,7 @@ const SORULAR = [
   {"kategori":"Türkiye gündemi","soru":"Kasım 2026'da düzenlenen ve dönem başkanlığını da Türkiye'nin üstlendiği BM İklim Değişikliği Konferansı (COP31) hangi şehirde yapıldı?","dogru":"Antalya","yanlis":["İstanbul","İzmir","Ankara"],"kaynak":"https://iklim.gov.tr/cop31-in-donem-baskani-da-ev-sahibi-de-turkiye-oldu-haber-4587"},
   {"kategori":"Türkiye gündemi","soru":"20 Mayıs 2026'da İstanbul'da Beşiktaş Park'ta oynanan UEFA Avrupa Ligi finalini hangi takım kazandı?","dogru":"Aston Villa","yanlis":["Freiburg","Real Betis","Porto"],"kaynak":"https://tr.wikipedia.org/wiki/2026_UEFA_Avrupa_Ligi_finali"},
   {"kategori":"Türkiye gündemi","soru":"2026 Avrupa Kadınlar Voleybol Şampiyonası'nı kazanan takım hangisi oldu?","dogru":"Türkiye","yanlis":["İtalya","Polonya","Hollanda"],"kaynak":"https://tr.wikipedia.org/wiki/2026_Avrupa_Kad%C4%B1nlar_Voleybol_%C5%9Eampiyonas%C4%B1"},
-  {"kategori":"Türkiye gündemi","soru":"A Milli Futbol Takımı, 2026 FIFA Dünya Kupası D Grubu'nda hangi ülkeyi 3-2 yenerek turnuvaya veda etti?","dogru":"ABD","yanlis":["Avustralya","Paraguay","Kanada"],"kaynak":"https://www.dw.com/tr/t%C3%BCrkiye-d%C3%BCnya-kupas%C4%B1na-galibiyetle-veda-etti/a-77716564"},
+  {"kategori":"Türkiye gündemi","soru":"A Milli Futbol Takımı, 2026 FIFA Dünya Kupası D Grubu'nda hangi ülkeyi 3-2 yenerek turnuvaya veda etti?","dogru":"ABD","yanlis":["Avustralya","Paraguay","Kanada"],"kaynak":"https://www.dw.com/tr/t%C3%BCrkiye-d%C3%BCnya-kupas%C4%B1na-galibiyetle-veda-etti/a-77716564","grup":"wctr"},
   {"kategori":"Türkiye gündemi","soru":"Ekim 2026'da Bakan Ersoy'un duyurduğuna göre Antalya Kekova açıklarında bulunan ve 'dünyanın en eski batığı' olarak anılan geminin yaşı yaklaşık kaçtır?","dogru":"Yaklaşık 4.700 yıl","yanlis":["Yaklaşık 2.300 yıl","Yaklaşık 3.300 yıl","Yaklaşık 6.100 yıl"],"kaynak":"https://en.wikipedia.org/wiki/2026_in_Turkey"},
   {"kategori":"Türkiye gündemi","soru":"NATO Liderler Zirvesi 7-8 Temmuz 2026 tarihlerinde hangi şehirde düzenlendi?","dogru":"Ankara","yanlis":["Brüksel","Vilnius","Lahey"],"kaynak":"https://www.mfa.gov.tr/2026-nato-ankara-zirvesi-7-8-temmuz-2026-ankara.tr.mfa"},
   {"kategori":"Türkiye gündemi","soru":"Ünlü tarihçi ve yazar İlber Ortaylı 2026 yılında hangi ayda hayatını kaybetti?","dogru":"Mart","yanlis":["Ocak","Haziran","Eylül"],"kaynak":"https://gazeteoksijen.com/turkiye/duayen-tarihci-ilber-ortayli-hayatini-kaybetti-268701"},
@@ -2911,21 +2921,20 @@ const SORULAR = [
   {"kategori":"Türkiye gündemi","soru":"2026 Milano Cortina Kış Olimpiyatları'nda kaç Türk sporcu mücadele etti?","dogru":"8","yanlis":["4","13","19"],"kaynak":"https://tr.wikipedia.org/wiki/2026_K%C4%B1%C5%9F_Olimpiyatlar%C4%B1%27nda_T%C3%BCrkiye"},
   {"kategori":"Dünya gündemi","soru":"Nisan 2026'da Artemis II mürettebatı, insanlığın Dünya'dan en uzak noktaya ulaşma rekorunu hangi göreve ait eski rekoru kırarak aldı?","dogru":"Apollo 13","yanlis":["Apollo 8","Apollo 11","Apollo 17"],"kaynak":"https://www.nasa.gov/news-release/nasas-artemis-ii-crew-eclipses-record-for-farthest-human-spaceflight/"},
   {"kategori":"Dünya gündemi","soru":"Artemis II görevinde 3 NASA astronotuna eşlik eden dördüncü astronot Jeremy Hansen hangi ülkenin uzay ajansını temsil ediyor?","dogru":"Kanada","yanlis":["Japonya","İtalya","Avustralya"],"kaynak":"https://www.nasa.gov/gallery/artemis-ii-splashdown-and-recovery/"},
-  {"kategori":"Dünya gündemi","soru":"19 Temmuz 2026'daki 2026 FIFA Dünya Kupası finalinde Arjantin'i 1-0 yenerek şampiyon olan takım hangisidir?","dogru":"İspanya","yanlis":["Fransa","Brezilya","Almanya"],"kaynak":"https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026"},
-  {"kategori":"Dünya gündemi","soru":"30 Mayıs 2026'da Budapeşte'deki UEFA Şampiyonlar Ligi finalinde Arsenal'i penaltılarla yenerek kupayı kazanan takım hangisi oldu?","dogru":"Paris Saint-Germain","yanlis":["Bayern Münih","Real Madrid","Manchester City"],"kaynak":"https://www.espn.com/soccer/match/_/gameId/401862897/arsenal-paris-saint-germain"},
-  {"kategori":"Dünya gündemi","soru":"2026 Milano Cortina Kış Olimpiyatları'nı 18 altın ve toplam 41 madalyayla madalya tablosunda birinci tamamlayan ülke hangisidir?","dogru":"Norveç","yanlis":["ABD","Almanya","İtalya"],"kaynak":"https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table"},
-  {"kategori":"Dünya gündemi","soru":"Mart 2026'da düzenlenen 98. Oscar Ödülleri'nde En İyi Film ödülünü hangi film kazandı?","dogru":"One Battle After Another","yanlis":["Sinners","Hamnet","Marty Supreme"],"kaynak":"https://www.oscars.org/oscars/ceremonies/2026"},
-  {"kategori":"Dünya gündemi","soru":"Mayıs 2026'da Viyana'da düzenlenen 70. Eurovision Şarkı Yarışması'nı hangi ülke kazandı?","dogru":"Bulgaristan","yanlis":["Finlandiya","Ukrayna","İtalya"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/"},
+  {"kategori":"Dünya gündemi","soru":"19 Temmuz 2026'daki 2026 FIFA Dünya Kupası finalinde Arjantin'i 1-0 yenerek şampiyon olan takım hangisidir?","dogru":"İspanya","yanlis":["Fransa","Brezilya","Almanya"],"kaynak":"https://www.fifa.com/en/tournaments/mens/worldcup/canadamexicousa2026","grup":"wc"},
+  {"kategori":"Dünya gündemi","soru":"30 Mayıs 2026'da Budapeşte'deki UEFA Şampiyonlar Ligi finalinde Arsenal'i penaltılarla yenerek kupayı kazanan takım hangisi oldu?","dogru":"Paris Saint-Germain","yanlis":["Bayern Münih","Real Madrid","Manchester City"],"kaynak":"https://www.espn.com/soccer/match/_/gameId/401862897/arsenal-paris-saint-germain","grup":"ucl"},
+  {"kategori":"Dünya gündemi","soru":"2026 Milano Cortina Kış Olimpiyatları'nı 18 altın ve toplam 41 madalyayla madalya tablosunda birinci tamamlayan ülke hangisidir?","dogru":"Norveç","yanlis":["ABD","Almanya","İtalya"],"kaynak":"https://en.wikipedia.org/wiki/2026_Winter_Olympics_medal_table","grup":"oly"},
+  {"kategori":"Dünya gündemi","soru":"Mart 2026'da düzenlenen 98. Oscar Ödülleri'nde En İyi Film ödülünü hangi film kazandı?","dogru":"One Battle After Another","yanlis":["Sinners","Hamnet","Marty Supreme"],"kaynak":"https://www.oscars.org/oscars/ceremonies/2026","grup":"oscarfilm"},
+  {"kategori":"Dünya gündemi","soru":"Mayıs 2026'da Viyana'da düzenlenen 70. Eurovision Şarkı Yarışması'nı hangi ülke kazandı?","dogru":"Bulgaristan","yanlis":["Finlandiya","Ukrayna","İtalya"],"kaynak":"https://www.eurovision.com/stories/dara-wins-the-eurovision-song-contest-2026-for-bulgaria/","grup":"euro"},
   {"kategori":"Dünya gündemi","soru":"2026 Nobel Fizik Ödülü Francis Halzen'e hangi alandaki çalışması nedeniyle verildi?","dogru":"Yüksek enerjili astrofiziksel nötrinoların keşfi","yanlis":["Kütleçekim dalgalarının doğrudan tespiti","Higgs bozonunun keşfi","Kozmik mikrodalga arka plan ışımasının ölçümü"],"kaynak":"https://bilimteknik.tubitak.gov.tr/2026-nobel-fizik-odulu-astrofiziksel-kokenli-yuksek-enerjili-notrinolarin-kesfine/"},
   {"kategori":"Dünya gündemi","soru":"2026 Nobel Edebiyat Ödülü'nü kazanan Kanadalı şair ve klasik filolog kimdir?","dogru":"Anne Carson","yanlis":["Margaret Atwood","Alice Munro","Han Kang"],"kaynak":"https://www.aa.com.tr/tr/kultur/2026-nobel-edebiyat-odulunu-kanadali-yazar-anne-carson-kazandi/4082200"},
   {"kategori":"Dünya gündemi","soru":"2026 Nobel Tıp Ödülü (Deisseroth, Hegemann ve Nagel) hangi alandaki buluşlara verildi?","dogru":"Işıkla kontrol edilen iyon kanalları ve optogenetik","yanlis":["CRISPR gen düzenleme teknolojisi","mRNA aşı teknolojisi","Bağışıklık kontrol noktası tedavisi"],"kaynak":"https://www.aa.com.tr/tr/dunya/2026-nobel-tip-odulunu-deisseroth-hegemann-ve-nagel-kazandi/4078350"},
   {"kategori":"Dünya gündemi","soru":"12 Ağustos 2026 tam Güneş tutulması, İspanya anakarasında en son hangi yıldaki tam tutulmadan sonraki ilk tam tutulma oldu?","dogru":"1905","yanlis":["1927","1961","1999"],"kaynak":"https://en.wikipedia.org/wiki/Solar_eclipse_of_August_12,_2026"},
   {"kategori":"Dünya gündemi","soru":"SpaceX'in 12 Haziran 2026'da Nasdaq'ta gerçekleşen ve tarihin en büyük halka arzı olarak anılan işleminde yaklaşık ne kadar kaynak toplandı?","dogru":"Yaklaşık 75 milyar dolar","yanlis":["Yaklaşık 29 milyar dolar","Yaklaşık 45 milyar dolar","Yaklaşık 110 milyar dolar"],"kaynak":"https://www.cnbc.com/2026/06/11/spacex-raises-75-billion-in-record-setting-ipo-ahead-of-nasdaq-debut.html"},
   {"kategori":"Dünya gündemi","soru":"NASA'ya göre Voyager 1, 18 Kasım 2026'da Dünya'dan hangi uzaklığa ulaşan ilk insan yapımı nesne oldu?","dogru":"Bir ışık günü","yanlis":["Bir ışık haftası","Bir ışık ayı","Bir ışık yılı"],"kaynak":"https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/"},
-  {"kategori":"Dünya gündemi","soru":"2026 Formula 1 sezonunda Mercedes pilotu hangi isim 20 yaş 68 günle şampiyonluğunu ilan etti?","dogru":"Kimi Antonelli","yanlis":["Max Verstappen","George Russell","Lando Norris"],"kaynak":"https://tr.wikipedia.org/wiki/2026_Formula_1_sezonu"},
-  {"kategori":"Dünya gündemi","soru":"26 Ekim 2026'da Londra'da düzenlenen törenle 2026 Ballon d'Or ödülünü kim kazandı?","dogru":"Harry Kane","yanlis":["Lamine Yamal","Ousmane Dembélé","Kylian Mbappé"],"kaynak":"https://tr.wikipedia.org/wiki/2026_Ballon_d%27Or"},
-  {"kategori":"Dünya gündemi","soru":"1 Şubat 2026'daki 68. Grammy Ödülleri'nde Yılın Albümü ödülünü kazanan ve bu ödülü alan ilk İspanyolca albüm sahibi sanatçı kimdir?","dogru":"Bad Bunny","yanlis":["Kendrick Lamar","Lady Gaga","Olivia Dean"],"kaynak":"https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/"},
-  {"kategori":"Dünya gündemi","soru":"12 Nisan 2026'da yapılan Macaristan parlamento seçimini, lideri Péter Magyar olan hangi parti kazandı?","dogru":"Tisza","yanlis":["Fidesz","Demokratik Koalisyon (DK)","Mi Hazánk"],"kaynak":"https://www.bbc.com/turkce/articles/cp3l2d2dz2zo"},
+  {"kategori":"Dünya gündemi","soru":"2026 Formula 1 sezonunda Mercedes pilotu hangi isim 20 yaş 68 günle şampiyonluğunu ilan etti?","dogru":"Kimi Antonelli","yanlis":["Max Verstappen","George Russell","Lando Norris"],"kaynak":"https://tr.wikipedia.org/wiki/2026_Formula_1_sezonu","grup":"f1"},
+  {"kategori":"Dünya gündemi","soru":"26 Ekim 2026'da Londra'da düzenlenen törenle 2026 Ballon d'Or ödülünü kim kazandı?","dogru":"Harry Kane","yanlis":["Lamine Yamal","Ousmane Dembélé","Kylian Mbappé"],"kaynak":"https://tr.wikipedia.org/wiki/2026_Ballon_d%27Or","grup":"bdo"},
+  {"kategori":"Dünya gündemi","soru":"1 Şubat 2026'daki 68. Grammy Ödülleri'nde Yılın Albümü ödülünü kazanan ve bu ödülü alan ilk İspanyolca albüm sahibi sanatçı kimdir?","dogru":"Bad Bunny","yanlis":["Kendrick Lamar","Lady Gaga","Olivia Dean"],"kaynak":"https://www.grammy.com/news/2026-grammys-nominations-full-winners-nominees-list/","grup":"grammy"},
 ];
 
 return { DOGRULAMA, KATEGORILER, SORULAR };
@@ -2997,6 +3006,10 @@ function baslat(kok, ortam) {
     const k = JSON.parse(localStorage.getItem(KAYIT) || 'null');
     if (k && k.taslak && Array.isArray(k.taslak.takimlar)) {
       S = { ...S, ...k, hata: '' };
+      const m = S.mac;
+      const gecerli = m && Array.isArray(m.takimlar) && Array.isArray(m.sorular) && Number.isInteger(m.sira)
+        && (m.asama === 'bitti' || (m.sira >= 0 && m.sira < m.sorular.length));
+      if (!gecerli) { S.mac = null; S.gecmis = []; }
       if (S.ekran !== 'kurulum' && !S.mac) S.ekran = 'kurulum';
       if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekSorular.length)) S.taslak.kategori = 'karisik';
     }
@@ -3013,10 +3026,12 @@ function baslat(kok, ortam) {
 
   function soruSec(adet) {
     const h = havuz();
-    const kul = new Set(S.kullanilan);
-    let aday = h.filter((s) => !kul.has(sk(s)));
-    if (aday.length < Math.min(adet, h.length)) { const sil = new Set(h.map(sk)); S.kullanilan = S.kullanilan.filter((x) => !sil.has(x)); aday = h; }
-    return aday;
+    // Önce hiç sorulmamışlar; yetmezse en eski sorulanlarla tamamla (son maçın soruları en sona kalır).
+    const sira = new Map(S.kullanilan.map((x, i) => [x, i]));
+    const yeni = h.filter((s) => !sira.has(sk(s)));
+    if (yeni.length >= adet) return yeni;
+    const eski = h.filter((s) => sira.has(sk(s))).sort((a, b) => sira.get(sk(a)) - sira.get(sk(b)));
+    return [...yeni, ...eski.slice(0, Math.max(0, adet - yeni.length))];
   }
 
   const skor = () => `<div class="by-skor">${S.mac.takimlar.map((t, i) => `<div class="${S.mac.cevaplayan === i ? 'sira' : ''}"><span>${esc(t.ad)}</span><b>${t.puan}</b></div>`).join('')}</div>`;
@@ -3034,6 +3049,7 @@ function baslat(kok, ortam) {
           <div style="flex:1"><label for="by-kat">Kategori</label><select id="by-kat">${katlar.map(([v, l]) => `<option value="${esc(v)}"${v === t.kategori ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
           <div style="flex:1"><label for="by-adet">Soru sayısı</label><select id="by-adet">${SORU_SAYILARI.map((n) => `<option value="${n}"${n === t.soruSayisi ? ' selected' : ''}>${n} soru</option>`).join('')}</select></div>
         </div>
+        ${havuz().length < t.soruSayisi ? `<p class="not">Bu seçimde ${havuz().length} soru var; yarışma en fazla ${havuz().length - (havuz().length % t.takimlar.length)} soru sürer.</p>` : ''}
         ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
         <div class="ara"></div>
         <button id="by-basla" class="ana">Yarışmayı başlat</button>
@@ -3071,6 +3087,11 @@ function baslat(kok, ortam) {
   }
 
   function oyunEkrani() {
+    const h = S.hata ? `<p class="hata">${esc(S.hata)}</p>` : '';
+    return oyunGovde().replace('<div class="sahne">', `<div class="sahne">${h}`);
+  }
+
+  function oyunGovde() {
     const m = S.mac;
     const geri = `<button id="by-geri" class="kucuk"${S.gecmis.length ? '' : ' disabled'}>Geri al</button>`;
     if (m.asama === 'bitti') return bitisEkrani();
@@ -3135,8 +3156,10 @@ function baslat(kok, ortam) {
   }
 
   function hamle(fn) {
-    S.gecmis = [...S.gecmis.slice(-30), S.mac];
-    S.mac = fn(S.mac); S.hata = '';
+    let yeni;
+    try { yeni = fn(S.mac); } catch (e) { S.hata = e.message; ciz(); return; }
+    S.gecmis = [...S.gecmis.slice(-15), S.mac];
+    S.mac = yeni; S.hata = '';
     kaydet(); ciz();
   }
 
@@ -3144,7 +3167,8 @@ function baslat(kok, ortam) {
     const t = S.taslak;
     const aday = soruSec(t.soruSayisi);
     S.mac = yeniMac({ takimlar: t.takimlar, soruSayisi: t.soruSayisi, sorular: aday });
-    S.kullanilan = [...S.kullanilan, ...S.mac.sorular.map(sk)].slice(-600);
+    const bu = new Set(S.mac.sorular.map(sk));
+    S.kullanilan = [...S.kullanilan.filter((x) => !bu.has(x)), ...bu].slice(-600);
     S.gecmis = []; S.hata = '';
     S.ekran = 'oyun';
     kaydet(); ciz();
@@ -3161,7 +3185,7 @@ function baslat(kok, ortam) {
       const yeni = soruCevabiniCoz(r.text, konu.slice(0, 30));
       const var_ = new Set([...SORULAR, ...S.ekSorular].map(sk));
       S.ekSorular = [...S.ekSorular, ...yeni.filter((s) => !var_.has(sk(s)))];
-      if (S.ekran === 'kurulum') S.taslak.kategori = 'claude';
+      if (S.ekran === 'kurulum' && S.ekSorular.length >= 5) S.taslak.kategori = 'claude';
     } catch (e) {
       if (kapandi || S.ekran !== 'kurulum') { mesgul = false; return; }
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Soru üretilemedi: ${e?.message || 'hata'}. Hazır sorularla oynayabilirsin.`;
@@ -3178,7 +3202,7 @@ function baslat(kok, ortam) {
     if (e.target.id === 'by-kat') S.taslak.kategori = e.target.value;
     else if (e.target.id === 'by-adet') S.taslak.soruSayisi = Number(e.target.value);
     else return;
-    S.hata = ''; kaydet();
+    S.hata = ''; kaydet(); ciz();
   });
   $app.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;

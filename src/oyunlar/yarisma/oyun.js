@@ -19,7 +19,17 @@ export function yeniMac({ takimlar, soruSayisi = 20, sorular, rastgele = Math.ra
   if (new Set(adlar.map(anahtar)).size !== adlar.length) throw new Error('Takım adları farklı olmalı.');
   if (!SORU_SAYILARI.includes(soruSayisi)) throw new Error('Soru sayısı 20, 30 veya 40 olmalı.');
   if (!Array.isArray(sorular) || sorular.length < 5) throw new Error('En az 5 soru gerekli.');
-  const secilen = karistir(sorular, rastgele).slice(0, soruSayisi).map((s) => {
+  // Aynı gruptan (birbirinin cevabını veren sorular) en fazla bir soru; sayı takım sayısının katı olsun.
+  const gruplar = new Set();
+  const uygun = karistir(sorular, rastgele).filter((s) => {
+    if (!s.grup) return true;
+    if (gruplar.has(s.grup)) return false;
+    gruplar.add(s.grup); return true;
+  });
+  const adet = Math.min(soruSayisi, uygun.length);
+  const esit = adet - (adet % adlar.length);
+  if (esit < adlar.length) throw new Error('En az 5 soru gerekli.');
+  const secilen = uygun.slice(0, esit).map((s) => {
     const secenekler = karistir([s.dogru, ...s.yanlis], rastgele);
     return { kategori: s.kategori, soru: s.soru, secenekler, dogruIdx: secenekler.indexOf(s.dogru), kaynak: s.kaynak ?? null };
   });

@@ -25,6 +25,10 @@ export function baslat(kok, ortam) {
     const k = JSON.parse(localStorage.getItem(KAYIT) || 'null');
     if (k && k.taslak && Array.isArray(k.taslak.takimlar)) {
       S = { ...S, ...k, hata: '' };
+      const m = S.mac;
+      const gecerli = m && Array.isArray(m.takimlar) && Array.isArray(m.sorular) && Number.isInteger(m.sira)
+        && (m.asama === 'bitti' || (m.sira >= 0 && m.sira < m.sorular.length));
+      if (!gecerli) { S.mac = null; S.gecmis = []; }
       if (S.ekran !== 'kurulum' && !S.mac) S.ekran = 'kurulum';
       if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekSorular.length)) S.taslak.kategori = 'karisik';
     }
@@ -41,10 +45,12 @@ export function baslat(kok, ortam) {
 
   function soruSec(adet) {
     const h = havuz();
-    const kul = new Set(S.kullanilan);
-    let aday = h.filter((s) => !kul.has(sk(s)));
-    if (aday.length < Math.min(adet, h.length)) { const sil = new Set(h.map(sk)); S.kullanilan = S.kullanilan.filter((x) => !sil.has(x)); aday = h; }
-    return aday;
+    // Önce hiç sorulmamışlar; yetmezse en eski sorulanlarla tamamla (son maçın soruları en sona kalır).
+    const sira = new Map(S.kullanilan.map((x, i) => [x, i]));
+    const yeni = h.filter((s) => !sira.has(sk(s)));
+    if (yeni.length >= adet) return yeni;
+    const eski = h.filter((s) => sira.has(sk(s))).sort((a, b) => sira.get(sk(a)) - sira.get(sk(b)));
+    return [...yeni, ...eski.slice(0, Math.max(0, adet - yeni.length))];
   }
 
   const skor = () => `<div class="by-skor">${S.mac.takimlar.map((t, i) => `<div class="${S.mac.cevaplayan === i ? 'sira' : ''}"><span>${esc(t.ad)}</span><b>${t.puan}</b></div>`).join('')}</div>`;
@@ -62,6 +68,7 @@ export function baslat(kok, ortam) {
           <div style="flex:1"><label for="by-kat">Kategori</label><select id="by-kat">${katlar.map(([v, l]) => `<option value="${esc(v)}"${v === t.kategori ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
           <div style="flex:1"><label for="by-adet">Soru sayısı</label><select id="by-adet">${SORU_SAYILARI.map((n) => `<option value="${n}"${n === t.soruSayisi ? ' selected' : ''}>${n} soru</option>`).join('')}</select></div>
         </div>
+        ${havuz().length < t.soruSayisi ? `<p class="not">Bu seçimde ${havuz().length} soru var; yarışma en fazla ${havuz().length - (havuz().length % t.takimlar.length)} soru sürer.</p>` : ''}
         ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
         <div class="ara"></div>
         <button id="by-basla" class="ana">Yarışmayı başlat</button>
@@ -99,6 +106,11 @@ export function baslat(kok, ortam) {
   }
 
   function oyunEkrani() {
+    const h = S.hata ? `<p class="hata">${esc(S.hata)}</p>` : '';
+    return oyunGovde().replace('<div class="sahne">', `<div class="sahne">${h}`);
+  }
+
+  function oyunGovde() {
     const m = S.mac;
     const geri = `<button id="by-geri" class="kucuk"${S.gecmis.length ? '' : ' disabled'}>Geri al</button>`;
     if (m.asama === 'bitti') return bitisEkrani();
@@ -163,8 +175,10 @@ export function baslat(kok, ortam) {
   }
 
   function hamle(fn) {
-    S.gecmis = [...S.gecmis.slice(-30), S.mac];
-    S.mac = fn(S.mac); S.hata = '';
+    let yeni;
+    try { yeni = fn(S.mac); } catch (e) { S.hata = e.message; ciz(); return; }
+    S.gecmis = [...S.gecmis.slice(-15), S.mac];
+    S.mac = yeni; S.hata = '';
     kaydet(); ciz();
   }
 
@@ -172,7 +186,8 @@ export function baslat(kok, ortam) {
     const t = S.taslak;
     const aday = soruSec(t.soruSayisi);
     S.mac = yeniMac({ takimlar: t.takimlar, soruSayisi: t.soruSayisi, sorular: aday });
-    S.kullanilan = [...S.kullanilan, ...S.mac.sorular.map(sk)].slice(-600);
+    const bu = new Set(S.mac.sorular.map(sk));
+    S.kullanilan = [...S.kullanilan.filter((x) => !bu.has(x)), ...bu].slice(-600);
     S.gecmis = []; S.hata = '';
     S.ekran = 'oyun';
     kaydet(); ciz();
@@ -189,7 +204,7 @@ export function baslat(kok, ortam) {
       const yeni = soruCevabiniCoz(r.text, konu.slice(0, 30));
       const var_ = new Set([...SORULAR, ...S.ekSorular].map(sk));
       S.ekSorular = [...S.ekSorular, ...yeni.filter((s) => !var_.has(sk(s)))];
-      if (S.ekran === 'kurulum') S.taslak.kategori = 'claude';
+      if (S.ekran === 'kurulum' && S.ekSorular.length >= 5) S.taslak.kategori = 'claude';
     } catch (e) {
       if (kapandi || S.ekran !== 'kurulum') { mesgul = false; return; }
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Soru üretilemedi: ${e?.message || 'hata'}. Hazır sorularla oynayabilirsin.`;
@@ -206,7 +221,7 @@ export function baslat(kok, ortam) {
     if (e.target.id === 'by-kat') S.taslak.kategori = e.target.value;
     else if (e.target.id === 'by-adet') S.taslak.soruSayisi = Number(e.target.value);
     else return;
-    S.hata = ''; kaydet();
+    S.hata = ''; kaydet(); ciz();
   });
   $app.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;

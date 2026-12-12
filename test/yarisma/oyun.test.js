@@ -105,3 +105,17 @@ test('kalanSure', () => {
   assert.equal(kalanSure(m, 20_500), 1);
   assert.equal(kalanSure(m, 99_000), 0);
 });
+
+test('aynı gruptaki sorulardan bir maçta en fazla biri çıkar', () => {
+  const banka = [...BANKA.slice(0, 30), { ...soru(100), grup: 'g' }, { ...soru(101), grup: 'g' }, { ...soru(102), grup: 'g' }];
+  for (let k = 0; k < 20; k++) {
+    const m = yeniMac({ takimlar: ['A', 'B'], soruSayisi: 40, sorular: banka });
+    assert.ok(m.sorular.filter((s) => /^Soru 10[012]\?$/.test(s.soru)).length <= 1);
+  }
+});
+
+test('soru sayısı takım sayısının katına yuvarlanır: herkes eşit soru alır', () => {
+  assert.equal(yeniMac({ takimlar: ['A', 'B', 'C'], soruSayisi: 20, sorular: BANKA }).sorular.length, 18);
+  assert.equal(yeniMac({ takimlar: ['A', 'B', 'C', 'D'], soruSayisi: 30, sorular: BANKA }).sorular.length, 28);
+  assert.equal(yeniMac({ takimlar: ['A', 'B', 'C'], soruSayisi: 40, sorular: BANKA.slice(0, 17) }).sorular.length, 15);
+});
