@@ -7,3 +7,5 @@
 .sirapanel .satir button{min-height:56px;white-space:nowrap;padding:6px}
 @media (max-width:560px){.sirapanel .satir{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .sirapanel #pasgec{width:100%;min-height:52px}
+.oy.ben{background:color-mix(in srgb,var(--bg) 35%,var(--panel))}
+.oy button.secili{outline:3px solid var(--line)}

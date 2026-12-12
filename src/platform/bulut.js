@@ -112,3 +112,14 @@ export async function odadanCik(kod, uyeId) {
 // ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
 export async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
 export async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
+
+/** Atomik güncelleme: fn mevcut değeri alır, yenisini döner; aynı anda gelen hamleler sırayla işlenir. fn hata atarsa hiçbir şey yazılmaz. */
+export async function islem(p, fn) {
+  const { b, r } = await yol(p);
+  let hata = null;
+  await b.f.runTransaction(r, (simdiki) => {
+    if (simdiki == null) return simdiki; // önbellek boşsa sunucu gerçek değerle yeniden çağırır
+    try { hata = null; return fn(simdiki); } catch (e) { hata = e; return undefined; }
+  });
+  if (hata) throw hata;
+}
