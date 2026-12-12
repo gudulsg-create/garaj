@@ -36,6 +36,7 @@ export function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
     adaylar: null,
     bitis: null,
     olumler: [],
+    elemeAdaylari: [], // her elemede o anki tekrar oylama adayları (geri alma için)
     son: null,
     kazanan: null,
   };
@@ -65,6 +66,16 @@ export function oylamayaGec(oyun, simdi) {
   return o;
 }
 
+/** Normal oylamadan ipuçlarına geri döner; tekrar oylamada dönülemez. */
+export function ipucuyaDon(oyun) {
+  if (oyun.kazanan) throw new Error('Oyun bitti.');
+  if (oyun.adaylar) throw new Error('Tekrar oylamadan ipuçlarına dönülemez.');
+  const o = kopya(oyun);
+  o.faz = 'ipucu';
+  o.bitis = null;
+  return o;
+}
+
 export function kalanSure(oyun, simdi) {
   if (oyun.bitis == null) return null;
   return Math.max(0, Math.ceil((oyun.bitis - simdi) / 1000));
@@ -72,6 +83,7 @@ export function kalanSure(oyun, simdi) {
 
 export function esitlik(oyun, idler, simdi) {
   if (oyun.kazanan) throw new Error('Oyun bitti.');
+  if (oyun.faz !== 'oylama') throw new Error('Önce oylamaya geçin.');
   const s = [...new Set(idler)].sort((x, y) => x - y);
   if (s.length < 2) throw new Error('Eşitlik için en az 2 kişi seç.');
   if (s.some((i) => !oyun.oyuncular[i]?.canli)) throw new Error('Sadece oyundaki kişiler seçilebilir.');
@@ -91,6 +103,7 @@ export function ele(oyun, i) {
   const o = kopya(oyun);
   o.oyuncular[i].canli = false;
   o.olumler.push(i);
+  o.elemeAdaylari = [...(o.elemeAdaylari ?? []), o.adaylar];
   o.son = i;
   o.tur += 1;
   o.faz = 'ipucu';
@@ -107,7 +120,7 @@ export function geriAl(oyun) {
   o.oyuncular[i].canli = true;
   o.tur -= 1;
   o.faz = 'oylama';
-  o.adaylar = null;
+  o.adaylar = (o.elemeAdaylari ?? []).pop() ?? null;
   o.bitis = null;
   o.son = o.olumler.at(-1) ?? null;
   o.kazanan = null;

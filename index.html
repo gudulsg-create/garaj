@@ -2044,6 +2044,7 @@ function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
     adaylar: null,
     bitis: null,
     olumler: [],
+    elemeAdaylari: [], // her elemede o anki tekrar oylama adayları (geri alma için)
     son: null,
     kazanan: null,
   };
@@ -2073,6 +2074,16 @@ function oylamayaGec(oyun, simdi) {
   return o;
 }
 
+/** Normal oylamadan ipuçlarına geri döner; tekrar oylamada dönülemez. */
+function ipucuyaDon(oyun) {
+  if (oyun.kazanan) throw new Error('Oyun bitti.');
+  if (oyun.adaylar) throw new Error('Tekrar oylamadan ipuçlarına dönülemez.');
+  const o = kopya(oyun);
+  o.faz = 'ipucu';
+  o.bitis = null;
+  return o;
+}
+
 function kalanSure(oyun, simdi) {
   if (oyun.bitis == null) return null;
   return Math.max(0, Math.ceil((oyun.bitis - simdi) / 1000));
@@ -2080,6 +2091,7 @@ function kalanSure(oyun, simdi) {
 
 function esitlik(oyun, idler, simdi) {
   if (oyun.kazanan) throw new Error('Oyun bitti.');
+  if (oyun.faz !== 'oylama') throw new Error('Önce oylamaya geçin.');
   const s = [...new Set(idler)].sort((x, y) => x - y);
   if (s.length < 2) throw new Error('Eşitlik için en az 2 kişi seç.');
   if (s.some((i) => !oyun.oyuncular[i]?.canli)) throw new Error('Sadece oyundaki kişiler seçilebilir.');
@@ -2099,6 +2111,7 @@ function ele(oyun, i) {
   const o = kopya(oyun);
   o.oyuncular[i].canli = false;
   o.olumler.push(i);
+  o.elemeAdaylari = [...(o.elemeAdaylari ?? []), o.adaylar];
   o.son = i;
   o.tur += 1;
   o.faz = 'ipucu';
@@ -2115,14 +2128,14 @@ function geriAl(oyun) {
   o.oyuncular[i].canli = true;
   o.tur -= 1;
   o.faz = 'oylama';
-  o.adaylar = null;
+  o.adaylar = (o.elemeAdaylari ?? []).pop() ?? null;
   o.bitis = null;
   o.son = o.olumler.at(-1) ?? null;
   o.kazanan = null;
   return o;
 }
 
-return { SURELER, IMPOSTER, ayarHatasi, yeniOyun, ipucuSirasi, kazananBul, oylamayaGec, kalanSure, esitlik, ele, geriAl };
+return { SURELER, IMPOSTER, ayarHatasi, yeniOyun, ipucuSirasi, kazananBul, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl };
 })();
 M["../oyunlar/kimfarkli/deste.js"] = (() => {
 // Kim Farklı? — hazır kelime çiftleri. Kolay olmasın diye birbirine çok yakın, ipucuları büyük ölçüde örtüşen çiftler.
@@ -2135,7 +2148,7 @@ Yiyecek|Baklava|Künefe
 Yiyecek|Döner|Dürüm
 Yiyecek|Mantı|Ravioli
 Yiyecek|Sucuk|Pastırma
-Yiyecek|Kokoreç|Midye
+Yiyecek|Kokoreç|Uykuluk
 Yiyecek|Menemen|Omlet
 Yiyecek|İskender|Hünkar beğendi
 Yiyecek|Köfte|Hamburger
@@ -2169,7 +2182,7 @@ Hayvan|Eşek|Katır
 Hayvan|Koyun|Keçi
 Hayvan|Kelebek|Güve
 Hayvan|Arı|Eşek arısı
-Hayvan|Penguen|Martı
+Hayvan|Penguen|Fok
 Hayvan|Ahtapot|Kalamar
 Hayvan|Kaplumbağa|Salyangoz
 Mekan|Kafe|Pastane
@@ -2181,12 +2194,12 @@ Mekan|Otel|Pansiyon
 Mekan|Havalimanı|Otogar
 Mekan|Market|Bakkal
 Mekan|Okul|Dershane
-Mekan|Düğün salonu|Kına gecesi
+Mekan|Düğün salonu|Balo salonu
 Mekan|Spor salonu|Halı saha
 Mekan|Kuaför|Berber
 Mekan|Hamam|Sauna
-Mekan|Lunapark|Hayvanat bahçesi
-Mekan|Kamp|Piknik
+Mekan|Lunapark|Su parkı
+Mekan|Kamp alanı|Mesire yeri
 Eşya|Şemsiye|Yağmurluk
 Eşya|Yastık|Yorgan
 Eşya|Kalem|Pastel boya
@@ -2194,10 +2207,10 @@ Eşya|Gözlük|Lens
 Eşya|Saat|Bileklik
 Eşya|Cüzdan|Kartlık
 Eşya|Sırt çantası|Bavul
-Eşya|Ayna|Pencere
+Eşya|Ayna|Makyaj aynası
 Eşya|Mum|Fener
 Eşya|Bardak|Fincan
-Eşya|Çatal|Çubuk
+Eşya|Çatal|Kaşık
 Eşya|Kulaklık|Hoparlör
 Eşya|Kumanda|Joystick
 Eşya|Terlik|Sandalet
@@ -2216,7 +2229,7 @@ Spor|Tenis|Masa tenisi
 Spor|Yüzme|Su topu
 Spor|Boks|Güreş
 Spor|Kayak|Snowboard
-Spor|Bisiklet|Motosiklet
+Spor|Bisiklet|Spinning
 Spor|Penaltı|Serbest vuruş
 Spor|Kaleci|Defans
 Spor|Derbi|Final
@@ -2238,14 +2251,14 @@ Meslek|İtfaiyeci|Ambulans şoförü
 Hayat|Düğün|Nişan
 Hayat|Doğum günü|Yılbaşı
 Hayat|Bayram|Tatil
-Hayat|Ramazan|Kurban bayramı
+Hayat|Ramazan Bayramı|Kurban Bayramı
 Hayat|Sınav|Mülakat
-Hayat|Askerlik|Staj
-Hayat|Taşınmak|Ev temizliği
+Hayat|Askerlik|Yatılı okul
+Hayat|Taşınma|Ev tadilatı
 Hayat|Kahvaltı|Brunch
 Hayat|Sahur|İftar
 Hayat|Kar|Dolu
-Hayat|Gökkuşağı|Şimşek
+Hayat|Şimşek|Yıldırım
 Hayat|Rüya|Kabus
 Hayat|Ayrılık|Kavga
 Hayat|Dedikodu|Yalan
@@ -2253,7 +2266,7 @@ Hayat|Hediye|Sürpriz
 Kültür|Harry Potter|Yüzüklerin Efendisi
 Kültür|Batman|Örümcek Adam
 Kültür|Kurtlar Vadisi|Ezel
-Kültür|Recep İvedik|Cem Yılmaz
+Kültür|Şahan Gökbakar|Cem Yılmaz
 Kültür|Tarkan|Kenan Doğulu
 Kültür|Sezen Aksu|Ajda Pekkan
 Kültür|Eurovision|O Ses Türkiye
@@ -2261,15 +2274,15 @@ Kültür|Survivor|MasterChef
 Kültür|Keloğlan|Nasreddin Hoca
 Kültür|Noel Baba|Kardan adam
 Kültür|Vampir|Zombi
-Kültür|Korsan|Şövalye
+Kültür|Şövalye|Samuray
 Kültür|Sihirbaz|Palyaço
 Kültür|Mona Lisa|Çığlık
 Şehir|İstanbul|İzmir
-Şehir|Antalya|Bodrum
-Şehir|Kapadokya|Pamukkale
+Şehir|Antalya|Muğla
+Şehir|Eskişehir|Bursa
 Şehir|Paris|Roma
 Şehir|Londra|Amsterdam
-Şehir|Kahire|Dubai
+Şehir|Dubai|Doha
 `;
 
 const CIFTLER = HAM.trim().split('\n').map((s) => {
@@ -2321,7 +2334,7 @@ return { ciftIstemi, ciftCevabiniCoz };
 })();
 M["../oyunlar/kimfarkli/ui.js"] = (() => {
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
-const { SURELER, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, kalanSure, esitlik, ele, geriAl } = M["../oyunlar/kimfarkli/oyun.js"];
+const { SURELER, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } = M["../oyunlar/kimfarkli/oyun.js"];
 const { CIFTLER, KATEGORILER } = M["../oyunlar/kimfarkli/deste.js"];
 const { ciftIstemi, ciftCevabiniCoz } = M["../oyunlar/kimfarkli/cift.js"];
 
@@ -2350,6 +2363,7 @@ function baslat(kok, ortam) {
       S = { ...S, ...k, hata: '', secili: null, esitlikModu: false, esitSecim: [] };
       S.dagitim = { sira: k.dagitim?.sira ?? 0, acik: false }; // yenilemede kelime kapalı gelir
       if (S.ekran !== 'kurulum' && !S.oyun) S.ekran = 'kurulum';
+      if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekCiftler.length)) S.taslak.kategori = 'karisik';
     }
   } catch { /* bozuk kayıt: baştan */ }
 
@@ -2467,7 +2481,7 @@ function baslat(kok, ortam) {
     } else if (S.esitlikModu) {
       alt = `<div class="eylem"><button id="kf-tekrar" class="ana"${S.esitSecim.length >= 2 ? '' : ' disabled'}>Bu ${S.esitSecim.length} kişi arasında tekrar oylat</button><button id="kf-esitvazgec">Vazgeç</button></div>`;
     } else {
-      alt = `<div class="eylem"><button id="kf-esit">Berabere kaldı</button><button id="kf-ipucuya" class="kucuk">İpuçlarına dön</button><button id="kf-terk" class="kucuk">Oyunu bitir</button></div>`;
+      alt = `<div class="eylem"><button id="kf-esit">Berabere kaldı</button>${aday ? '' : '<button id="kf-ipucuya" class="kucuk">İpuçlarına dön</button>'}<button id="kf-terk" class="kucuk">Oyunu bitir</button></div>`;
     }
     const saatHtml = k == null ? '' : `<b id="kf-sayac" class="kf-sayac">${mmss(k)}</b>`;
     return `<div class="sahne">
@@ -2493,6 +2507,7 @@ function baslat(kok, ortam) {
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'İmposter' : 'Masum'} · ${esc(p.kelime)}</td></tr>`).join('')}</table>
       </section>
+      ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
       <div class="eylem"><button id="kf-yeni" class="ana">Yeni kelimeyle tekrar</button><button id="kf-kurulum">Oyuncuları değiştir</button><button id="kf-geri" class="kucuk">Son elemeyi geri al</button></div>
     </div>`;
   }
@@ -2555,9 +2570,9 @@ function baslat(kok, ortam) {
       const yeni = ciftCevabiniCoz(r.text);
       const var_ = new Set([...CIFTLER.map((c) => c.cift), ...S.ekCiftler].map(ck));
       S.ekCiftler = [...S.ekCiftler, ...yeni.filter((c) => !var_.has(ck(c)))];
-      S.taslak.kategori = 'claude';
+      if (S.ekran === 'kurulum') S.taslak.kategori = 'claude';
     } catch (e) {
-      if (kapandi) { mesgul = false; return; }
+      if (kapandi || S.ekran !== 'kurulum') { mesgul = false; return; }
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Çift üretilemedi: ${e?.message || 'hata'}. Hazır desteyle oynayabilirsin.`;
     }
     mesgul = false; kaydet(); if (!kapandi && S.ekran === 'kurulum') ciz();
@@ -2593,7 +2608,7 @@ function baslat(kok, ortam) {
           S.dagitim = { sira: Math.min(S.dagitim.sira + 1, S.oyun.oyuncular.length - 1), acik: false };
           kaydet(); ciz(); break;
         case 'kf-oylama': S.oyun = oylamayaGec(S.oyun, Date.now()); sifirSecim(); kaydet(); ciz(); break;
-        case 'kf-ipucuya': S.oyun = { ...S.oyun, faz: 'ipucu', adaylar: null, bitis: null }; sifirSecim(); kaydet(); ciz(); break;
+        case 'kf-ipucuya': S.oyun = ipucuyaDon(S.oyun); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ele': {
           S.oyun = ele(S.oyun, S.secili); sifirSecim();
           const p = S.oyun.oyuncular[S.oyun.son];

@@ -99,3 +99,26 @@ test('geriAl son elemeyi geri alır, oylamaya döner', () => {
   assert.equal(o.faz, 'oylama');
   assert.throws(() => geriAl(o), /geri/i);
 });
+
+test('ipucuyaDon tekrar oylamada reddedilir, normal oylamada ipucuna döner', async () => {
+  const { ipucuyaDon } = await import('../../src/oyunlar/kimfarkli/oyun.js');
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(7), cift: ['A', 'B'], sure: 1 }), 0);
+  const d = ipucuyaDon(o);
+  assert.equal(d.faz, 'ipucu');
+  assert.equal(d.bitis, null);
+  o = esitlik(o, [0, 1], 0);
+  assert.throws(() => ipucuyaDon(o), /tekrar/i);
+});
+
+test('geriAl tekrar oylamadaki adayları geri getirir', () => {
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(8), cift: ['A', 'B'] }), 0);
+  o = esitlik(o, [2, 5], 0);
+  o = geriAl(ele(o, 2));
+  assert.deepEqual(o.adaylar, [2, 5]);
+  assert.throws(() => ele(o, 3), /aday/i);
+});
+
+test('esitlik ipucu fazında reddedilir', () => {
+  const o = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'] });
+  assert.throws(() => esitlik(o, [0, 1], 0), /oylama/i);
+});

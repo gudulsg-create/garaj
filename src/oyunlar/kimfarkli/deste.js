@@ -8,7 +8,7 @@ Yiyecek|Baklava|Künefe
 Yiyecek|Döner|Dürüm
 Yiyecek|Mantı|Ravioli
 Yiyecek|Sucuk|Pastırma
-Yiyecek|Kokoreç|Midye
+Yiyecek|Kokoreç|Uykuluk
 Yiyecek|Menemen|Omlet
 Yiyecek|İskender|Hünkar beğendi
 Yiyecek|Köfte|Hamburger
@@ -42,7 +42,7 @@ Hayvan|Eşek|Katır
 Hayvan|Koyun|Keçi
 Hayvan|Kelebek|Güve
 Hayvan|Arı|Eşek arısı
-Hayvan|Penguen|Martı
+Hayvan|Penguen|Fok
 Hayvan|Ahtapot|Kalamar
 Hayvan|Kaplumbağa|Salyangoz
 Mekan|Kafe|Pastane
@@ -54,12 +54,12 @@ Mekan|Otel|Pansiyon
 Mekan|Havalimanı|Otogar
 Mekan|Market|Bakkal
 Mekan|Okul|Dershane
-Mekan|Düğün salonu|Kına gecesi
+Mekan|Düğün salonu|Balo salonu
 Mekan|Spor salonu|Halı saha
 Mekan|Kuaför|Berber
 Mekan|Hamam|Sauna
-Mekan|Lunapark|Hayvanat bahçesi
-Mekan|Kamp|Piknik
+Mekan|Lunapark|Su parkı
+Mekan|Kamp alanı|Mesire yeri
 Eşya|Şemsiye|Yağmurluk
 Eşya|Yastık|Yorgan
 Eşya|Kalem|Pastel boya
@@ -67,10 +67,10 @@ Eşya|Gözlük|Lens
 Eşya|Saat|Bileklik
 Eşya|Cüzdan|Kartlık
 Eşya|Sırt çantası|Bavul
-Eşya|Ayna|Pencere
+Eşya|Ayna|Makyaj aynası
 Eşya|Mum|Fener
 Eşya|Bardak|Fincan
-Eşya|Çatal|Çubuk
+Eşya|Çatal|Kaşık
 Eşya|Kulaklık|Hoparlör
 Eşya|Kumanda|Joystick
 Eşya|Terlik|Sandalet
@@ -89,7 +89,7 @@ Spor|Tenis|Masa tenisi
 Spor|Yüzme|Su topu
 Spor|Boks|Güreş
 Spor|Kayak|Snowboard
-Spor|Bisiklet|Motosiklet
+Spor|Bisiklet|Spinning
 Spor|Penaltı|Serbest vuruş
 Spor|Kaleci|Defans
 Spor|Derbi|Final
@@ -111,14 +111,14 @@ Meslek|İtfaiyeci|Ambulans şoförü
 Hayat|Düğün|Nişan
 Hayat|Doğum günü|Yılbaşı
 Hayat|Bayram|Tatil
-Hayat|Ramazan|Kurban bayramı
+Hayat|Ramazan Bayramı|Kurban Bayramı
 Hayat|Sınav|Mülakat
-Hayat|Askerlik|Staj
-Hayat|Taşınmak|Ev temizliği
+Hayat|Askerlik|Yatılı okul
+Hayat|Taşınma|Ev tadilatı
 Hayat|Kahvaltı|Brunch
 Hayat|Sahur|İftar
 Hayat|Kar|Dolu
-Hayat|Gökkuşağı|Şimşek
+Hayat|Şimşek|Yıldırım
 Hayat|Rüya|Kabus
 Hayat|Ayrılık|Kavga
 Hayat|Dedikodu|Yalan
@@ -126,7 +126,7 @@ Hayat|Hediye|Sürpriz
 Kültür|Harry Potter|Yüzüklerin Efendisi
 Kültür|Batman|Örümcek Adam
 Kültür|Kurtlar Vadisi|Ezel
-Kültür|Recep İvedik|Cem Yılmaz
+Kültür|Şahan Gökbakar|Cem Yılmaz
 Kültür|Tarkan|Kenan Doğulu
 Kültür|Sezen Aksu|Ajda Pekkan
 Kültür|Eurovision|O Ses Türkiye
@@ -134,15 +134,15 @@ Kültür|Survivor|MasterChef
 Kültür|Keloğlan|Nasreddin Hoca
 Kültür|Noel Baba|Kardan adam
 Kültür|Vampir|Zombi
-Kültür|Korsan|Şövalye
+Kültür|Şövalye|Samuray
 Kültür|Sihirbaz|Palyaço
 Kültür|Mona Lisa|Çığlık
 Şehir|İstanbul|İzmir
-Şehir|Antalya|Bodrum
-Şehir|Kapadokya|Pamukkale
+Şehir|Antalya|Muğla
+Şehir|Eskişehir|Bursa
 Şehir|Paris|Roma
 Şehir|Londra|Amsterdam
-Şehir|Kahire|Dubai
+Şehir|Dubai|Doha
 `;
 
 export const CIFTLER = HAM.trim().split('\n').map((s) => {

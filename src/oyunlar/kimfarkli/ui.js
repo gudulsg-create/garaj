@@ -1,5 +1,5 @@
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
-import { SURELER, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, kalanSure, esitlik, ele, geriAl } from './oyun.js';
+import { SURELER, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from './oyun.js';
 import { CIFTLER, KATEGORILER } from './deste.js';
 import { ciftIstemi, ciftCevabiniCoz } from './cift.js';
 
@@ -28,6 +28,7 @@ export function baslat(kok, ortam) {
       S = { ...S, ...k, hata: '', secili: null, esitlikModu: false, esitSecim: [] };
       S.dagitim = { sira: k.dagitim?.sira ?? 0, acik: false }; // yenilemede kelime kapalı gelir
       if (S.ekran !== 'kurulum' && !S.oyun) S.ekran = 'kurulum';
+      if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekCiftler.length)) S.taslak.kategori = 'karisik';
     }
   } catch { /* bozuk kayıt: baştan */ }
 
@@ -145,7 +146,7 @@ export function baslat(kok, ortam) {
     } else if (S.esitlikModu) {
       alt = `<div class="eylem"><button id="kf-tekrar" class="ana"${S.esitSecim.length >= 2 ? '' : ' disabled'}>Bu ${S.esitSecim.length} kişi arasında tekrar oylat</button><button id="kf-esitvazgec">Vazgeç</button></div>`;
     } else {
-      alt = `<div class="eylem"><button id="kf-esit">Berabere kaldı</button><button id="kf-ipucuya" class="kucuk">İpuçlarına dön</button><button id="kf-terk" class="kucuk">Oyunu bitir</button></div>`;
+      alt = `<div class="eylem"><button id="kf-esit">Berabere kaldı</button>${aday ? '' : '<button id="kf-ipucuya" class="kucuk">İpuçlarına dön</button>'}<button id="kf-terk" class="kucuk">Oyunu bitir</button></div>`;
     }
     const saatHtml = k == null ? '' : `<b id="kf-sayac" class="kf-sayac">${mmss(k)}</b>`;
     return `<div class="sahne">
@@ -171,6 +172,7 @@ export function baslat(kok, ortam) {
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'İmposter' : 'Masum'} · ${esc(p.kelime)}</td></tr>`).join('')}</table>
       </section>
+      ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
       <div class="eylem"><button id="kf-yeni" class="ana">Yeni kelimeyle tekrar</button><button id="kf-kurulum">Oyuncuları değiştir</button><button id="kf-geri" class="kucuk">Son elemeyi geri al</button></div>
     </div>`;
   }
@@ -233,9 +235,9 @@ export function baslat(kok, ortam) {
       const yeni = ciftCevabiniCoz(r.text);
       const var_ = new Set([...CIFTLER.map((c) => c.cift), ...S.ekCiftler].map(ck));
       S.ekCiftler = [...S.ekCiftler, ...yeni.filter((c) => !var_.has(ck(c)))];
-      S.taslak.kategori = 'claude';
+      if (S.ekran === 'kurulum') S.taslak.kategori = 'claude';
     } catch (e) {
-      if (kapandi) { mesgul = false; return; }
+      if (kapandi || S.ekran !== 'kurulum') { mesgul = false; return; }
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Çift üretilemedi: ${e?.message || 'hata'}. Hazır desteyle oynayabilirsin.`;
     }
     mesgul = false; kaydet(); if (!kapandi && S.ekran === 'kurulum') ciz();
@@ -271,7 +273,7 @@ export function baslat(kok, ortam) {
           S.dagitim = { sira: Math.min(S.dagitim.sira + 1, S.oyun.oyuncular.length - 1), acik: false };
           kaydet(); ciz(); break;
         case 'kf-oylama': S.oyun = oylamayaGec(S.oyun, Date.now()); sifirSecim(); kaydet(); ciz(); break;
-        case 'kf-ipucuya': S.oyun = { ...S.oyun, faz: 'ipucu', adaylar: null, bitis: null }; sifirSecim(); kaydet(); ciz(); break;
+        case 'kf-ipucuya': S.oyun = ipucuyaDon(S.oyun); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ele': {
           S.oyun = ele(S.oyun, S.secili); sifirSecim();
           const p = S.oyun.oyuncular[S.oyun.son];
