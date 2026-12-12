@@ -1,0 +1,83 @@
+// Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
+// "tam" oyun durumu yalnız kurucuda durur (gizli/{kod}/{kurucu}); "acik" durum herkese açıktır ve kimin imposter olduğunu içermez.
+import { yeniOyun, oylamayaGec, esitlik, ele, ipucuSirasi } from '../oyunlar/kimfarkli/oyun.js';
+
+/** Oyları sayar. Oy veren ve oy alan oyunda (canli) olmalı; adaylar varsa yalnız onlara verilen oy sayılır. */
+export function oySay(oylar, canliIdler, adaylar = null) {
+  const canli = new Set(canliIdler);
+  const hedefOk = (h) => canli.has(h) && (!adaylar || adaylar.includes(h));
+  const sayim = {};
+  let verilen = 0;
+  for (const [kimden, kime] of Object.entries(oylar ?? {})) {
+    if (!canli.has(kimden) || !hedefOk(kime)) continue;
+    sayim[kime] = (sayim[kime] ?? 0) + 1;
+    verilen += 1;
+  }
+  const enFazla = Math.max(0, ...Object.values(sayim));
+  const enCok = enFazla ? Object.keys(sayim).filter((id) => sayim[id] === enFazla) : [];
+  return { sayim, enCok, verilen };
+}
+
+const canliIdler = (tam, ids) => ids.filter((_, i) => tam.oyuncular[i].canli);
+
+/** Herkese açık durumu tam durumdan üretir (roller hariç). */
+export function acikDurum(tam, ids, acik) {
+  const adToId = new Map(tam.oyuncular.map((p, i) => [p.ad, ids[i]]));
+  return {
+    ...acik,
+    tur: tam.tur,
+    canli: Object.fromEntries(ids.map((id, i) => [id, tam.oyuncular[i].canli])),
+    ipucuSira: ipucuSirasi(tam).map((ad) => adToId.get(ad)),
+  };
+}
+
+/** Oyunu kurar: tam durum, herkese özel kartlar (gizli) ve açık durum. */
+export function oyunuKur({ oyuncular, cift, mod, imposter = 2, sure = 0, ipucu = null, rastgele = Math.random }) {
+  const ids = oyuncular.map((o) => o.id);
+  const tam = yeniOyun({ adlar: oyuncular.map((o) => o.ad), cift, sure, imposter, rastgele });
+  const gizli = {};
+  let k = 0;
+  tam.oyuncular.forEach((p, i) => {
+    if (mod === 'ajan' && p.imposter) { gizli[ids[i]] = { ajan: true, ...(ipucu?.[k] ? { ipucu: ipucu[k] } : {}) }; k += 1; }
+    else gizli[ids[i]] = { kelime: p.kelime };
+  });
+  const acik = acikDurum(tam, ids, { mod, faz: 'kart', oylamaNo: 0, adaylar: null, bitis: null, son: null, kazanan: null, sonuc: null });
+  return { tam, ids, gizli, acik };
+}
+
+export function oylamaBaslat(tam, ids, acik, simdi) {
+  const t = oylamayaGec(tam, simdi);
+  return { tam: t, acik: acikDurum(t, ids, { ...acik, faz: 'oylama', oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis }) };
+}
+
+/** Oylamayı kapatır: tek kişi en çok oyu aldıysa elenir; eşitlikte adaylar arasında tekrar; hiç oy yoksa oylama tekrarlanır. */
+export function oylamayiKapat(tam, ids, acik, oylar, simdi) {
+  let t = tam.faz === 'oylama' ? tam : oylamayaGec(tam, simdi);
+  const { enCok } = oySay(oylar, canliIdler(t, ids), acik.adaylar);
+  if (enCok.length !== 1) {
+    if (enCok.length > 1) t = esitlik(t, enCok.map((id) => ids.indexOf(id)), simdi);
+    else if (t.ayar.sure) t = { ...t, bitis: simdi + t.ayar.sure * 60_000 };
+    return { tam: t, acik: acikDurum(t, ids, { ...acik, faz: 'oylama', oylamaNo: acik.oylamaNo + 1, adaylar: enCok.length > 1 ? enCok : acik.adaylar, bitis: t.bitis }) };
+  }
+  const i = ids.indexOf(enCok[0]);
+  t = ele(t, i);
+  const son = { id: enCok[0], imposter: t.oyuncular[i].imposter };
+  const bitti = !!t.kazanan;
+  return {
+    tam: t,
+    acik: acikDurum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sonuc(t, ids) : null }),
+  };
+}
+
+export function sonrakiTur(tam, ids, acik) {
+  return { tam, acik: acikDurum(tam, ids, { ...acik, faz: 'ipucu', adaylar: null, bitis: null }) };
+}
+
+/** Oyun sonunda herkese açılan bilgiler. */
+export function sonuc(tam, ids) {
+  return {
+    masumKelime: tam.kelimeler.masum,
+    impKelime: tam.kelimeler.imposter,
+    roller: Object.fromEntries(ids.map((id, i) => [id, { ad: tam.oyuncular[i].ad, imposter: tam.oyuncular[i].imposter, kelime: tam.oyuncular[i].kelime }])),
+  };
+}

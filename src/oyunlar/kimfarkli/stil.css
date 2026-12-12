@@ -30,3 +30,4 @@
 .kf-kart small{font-size:12px;font-weight:700;opacity:.85}
 .kf-ortala{justify-content:center}
 .kf-kart .arka .kf-ipucu{font-size:14px;opacity:1}.kf-kart .arka .kf-ipucu b{font-family:inherit;font-size:16px}
+.ok-kartalan{display:grid;place-items:center}.ok-kart{width:min(100%,320px)}.ok-kart .ic{height:190px}.ok-kart .arka b{font-size:clamp(26px,7vw,38px)}

@@ -1,6 +1,7 @@
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
 import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle } from './bulut.js';
 import { kodGecerli } from './hesap.js';
+import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
@@ -163,8 +164,20 @@ export function onlineSayfasi(kok) {
 export function odaSayfasi(kok, kod) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false; let oda; let hata = ''; let kapatDinle = null; let katildi = false;
+  let oyun = null; // çalışan online oyun (kelimeOyunu)
+  const oyunuKapat = () => { oyun?.kapat(); oyun = null; };
   const ciz = () => {
     if (kapandi) return;
+    if (oda && uye && oda.durum === 'oyun' && KELIME_OYUNLARI[oda.oyun]) {
+      if (!oyun) {
+        const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
+        kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><div class="ok-oyun"></div></div>`;
+        oyun = kelimeOyunu(kok.querySelector('.ok-oyun'), kod, uye);
+      }
+      oyun.guncelle(oda);
+      return;
+    }
+    oyunuKapat();
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
     if (!uye) { location.hash = '#giris'; return; }
     if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
@@ -177,8 +190,10 @@ export function odaSayfasi(kok, kod) {
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
         <ul class="on-liste">${oyuncular.map(([id, p]) => `<li><span class="avatar" aria-hidden="true">${esc(basHarf(p.ad))}</span><span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
       </section>
+      ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : ''}
       ${hataKutusu(hata)}
-      <div class="eylem">${kurucu ? '<button class="ana" disabled>Oyunu başlat (yakında)</button>' : '<p class="not">Kurucunun oyunu başlatmasını bekleyin.</p>'}<button id="on-ayril" class="kucuk">Odadan çık</button></div>`);
+      <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button></div>`);
+    if (kurucu && KELIME_OYUNLARI[oda.oyun]) lobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
   };
   const baslat = async () => {
     if (!uye || katildi) return;
@@ -194,5 +209,5 @@ export function odaSayfasi(kok, kod) {
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); };
 }
