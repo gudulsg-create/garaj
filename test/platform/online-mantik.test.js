@@ -59,12 +59,13 @@ test('oylamayiKapat: tek en çok oy → eleme ve sonuç fazı; eşitlik → tekr
 test('sonrakiTur ve bitiş: kazanan çıkınca sonuç bütün rolleri açar', () => {
   let k = kur();
   const imp = k.ids.filter((id, i) => k.tam.oyuncular[i].imposter);
+  const masum = k.ids.find((id) => !imp.includes(id)); // oy veren her zaman oyunda kalan bir masum
   let tam = k.tam; let a = { ...k.acik, faz: 'oylama', oylamaNo: 1 };
-  let r = oylamayiKapat(tam, k.ids, a, { u1: imp[0] }, 0);
+  let r = oylamayiKapat(tam, k.ids, a, { [masum]: imp[0] }, 0);
   r = sonrakiTur(r.tam, k.ids, r.acik);
   assert.equal(r.acik.faz, 'ipucu');
   assert.equal(r.acik.tur, 2);
-  r = oylamayiKapat(r.tam, k.ids, { ...r.acik, faz: 'oylama', oylamaNo: r.acik.oylamaNo + 1 }, { u1: imp[1] }, 0);
+  r = oylamayiKapat(r.tam, k.ids, { ...r.acik, faz: 'oylama', oylamaNo: r.acik.oylamaNo + 1 }, { [masum]: imp[1] }, 0);
   assert.equal(r.acik.kazanan, 'masum');
   assert.equal(r.acik.faz, 'bitti');
   const s = r.acik.sonuc;
