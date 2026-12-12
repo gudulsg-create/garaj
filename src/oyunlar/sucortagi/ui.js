@@ -169,7 +169,7 @@ export function baslat(kok, ortam) {
       <section class="kart"><h3>Roller</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${kotuMu(p.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[p.rol]}</td></tr>`).join('')}</table>
       </section>
-      <div class="eylem"><button id="so-cezaya" class="ana">Cezaya geç</button><button id="so-geri" class="kucuk">Son ölümü geri al</button></div>
+      <div class="eylem"><button id="so-cezaya" class="ana">Cezaya geç</button><button id="so-geriac" class="kucuk">Son ölümü geri al</button></div>
     </div>`;
   }
 
@@ -270,7 +270,7 @@ export function baslat(kok, ortam) {
 
   function sonuGeriAl() {
     S.oyun = geriAl(S.oyun);
-    S.ekran = 'gunduz'; S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.sonOlen = null;
+    S.ekran = 'gunduz'; S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.sonOlen = null; S.hata = '';
     S.ceza = yeniCeza();
     kaydet(); ciz();
   }
@@ -278,15 +278,17 @@ export function baslat(kok, ortam) {
   async function claudeCeza() {
     if (!sample || mesgul) return;
     mesgul = true; S.hata = ''; ciz();
+    const oyun = S.oyun;
+    const gecerli = () => !kapandi && S.ekran === 'ceza' && S.oyun === oyun;
     try {
       const kaybeden = S.oyun.kazanan === 'masum' ? 'kötüler' : 'masumlar';
       const r = await sample(cezaIstemi(kaybeden, 10, [...S.ceza.ekler, ...S.ceza.oneriler]), { modelTier: 'default', cache: false });
-      if (kapandi || S.ekran !== 'ceza') { mesgul = false; return; }
+      if (!gecerli()) { mesgul = false; return; }
       const yeni = cezaCevabiniCoz(r.text);
       const var_ = new Set([...S.ceza.ekler, ...S.ceza.oneriler].map((x) => x.toLocaleLowerCase('tr')));
       S.ceza.ekler = [...yeni.filter((x) => !var_.has(x.toLocaleLowerCase('tr'))), ...S.ceza.ekler];
     } catch (e) {
-      if (kapandi) { mesgul = false; return; }
+      if (!gecerli()) { mesgul = false; return; }
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an yoğun; biraz sonra tekrar dene.' : `Öneri alınamadı: ${e?.message || 'hata'}. Hazır önerilerden seçebilirsin.`;
     }
     mesgul = false; kaydet(); if (!kapandi) ciz();
@@ -334,6 +336,7 @@ export function baslat(kok, ortam) {
           S.oyun = esitlik(S.oyun, S.esitSecim, Date.now());
           S.esitlikModu = false; S.esitSecim = []; kaydet(); ciz(); break;
         case 'so-geri': sonuGeriAl(); break;
+        case 'so-geriac': if (confirm('Roller açıklandı. Yine de son ölüm geri alınıp oyun sürsün mü?')) sonuGeriAl(); break;
         case 'so-terk': if (confirm('Oyun bitirilsin mi? Roller kaybolur.')) { S.oyun = null; S.ekran = 'kurulum'; kaydet(); ciz(); } break;
         case 'so-cezaya': S.ekran = 'ceza'; S.hata = ''; kaydet(); ciz(); break;
         case 'so-bitise': S.ekran = 'bitis'; kaydet(); ciz(); break;
