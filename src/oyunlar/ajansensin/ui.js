@@ -2,6 +2,7 @@
 import { SURELER, IMPOSTER_SECENEK, SON_MASUM, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from '../kimfarkli/oyun.js';
 import { CIFTLER, KATEGORILER } from '../kimfarkli/deste.js';
 import { ciftIstemi, ciftCevabiniCoz } from '../kimfarkli/cift.js';
+import { ipuclari } from './ipuclari.js';
 
 export function baslat(kok, ortam) {
   const KAYIT = 'ajansensin-v1';
@@ -78,7 +79,7 @@ export function baslat(kok, ortam) {
         <h3>Nasıl oynanır?</h3>
         <ul class="kural">
           <li>Ekranda herkesin adıyla <b>kapalı kartı</b> var. Kendi adına dokun, kelimene <b>gizlice</b> bak, tekrar dokunup kapat. Oyun sırasında da bakabilirsin.</li>
-          <li>Masumların hepsi aynı kelimeyi alır. <b>${t.imposter} ajanın</b> kartında kelime yok, sadece <b>"Ajan sensin"</b> yazar. Ajanlar ajan olduklarını bilir!</li>
+          <li>Masumların hepsi aynı kelimeyi alır. <b>${t.imposter} ajanın</b> kartında kelime yok, sadece <b>"Ajan sensin"</b> yazar. Ajanlar ajan olduklarını bilir; her ajanın kartında kelimeyle uzaktan ilgili farklı bir <b>ipucu</b> yazar.</li>
           <li>Sırayla herkes kelimesiyle ilgili <b>tek kelime</b> söyler. Ajanlar ötekileri dinleyip kelimeyi tahmin etmeye ve uyum sağlamaya çalışır. Çok açık verirsen ajan kelimeyi çözer.</li>
           <li>Sonra oylanır: en çok oyu alan elenir ve ajan olup olmadığı açıklanır. Eşitlikte berabere kalanlar arasında tekrar oylanır.</li>
           <li>Bütün ajanlar elenince <b>masumlar</b> kazanır. Oyunda <b>${SON_MASUM} masum</b> kaldığında hâlâ ajan varsa <b>ajanlar</b> kazanır.</li>
@@ -104,7 +105,11 @@ export function baslat(kok, ortam) {
     </div>`;
   }
 
-  function arkaYuz(p) { return `<small>${esc(p.ad)}</small><b>${p.imposter ? 'Ajan sensin' : esc(p.kelime)}</b><small>kapatmak için dokun</small>`; }
+  function arkaYuz(p) {
+    const i = S.oyun.oyuncular.indexOf(p);
+    const ip = p.imposter ? S.ajanIpucu?.[i] : null;
+    return `<small>${esc(p.ad)}</small><b>${p.imposter ? 'Ajan sensin' : esc(p.kelime)}</b>${ip ? `<small class="kf-ipucu">İpucun: <b>${esc(ip)}</b></small>` : ''}<small>kapatmak için dokun</small>`;
+  }
 
   function dagitimEylem() {
     const { gorulen, oyunda } = S.dagitim;
@@ -245,7 +250,12 @@ export function baslat(kok, ortam) {
     const adlar = t.adlar.map((x) => x.trim());
     const hata = ayarHatasi({ adlar, imposter: t.imposter });
     if (hata) { S.hata = hata; S.ekran = 'kurulum'; ciz(); return; }
-    S.oyun = yeniOyun({ adlar, cift: ciftSec(), sure: t.sure, imposter: t.imposter });
+    const cift = ciftSec();
+    S.oyun = yeniOyun({ adlar, cift, sure: t.sure, imposter: t.imposter });
+    // Her ajana ortak kelimeyle uzaktan ilgili, birbirinden farklı bir ipucu (destede varsa).
+    const ip = ipuclari(cift) ?? [];
+    S.ajanIpucu = {};
+    S.oyun.oyuncular.forEach((p, i) => { if (p.imposter) { const k = Object.keys(S.ajanIpucu).length; if (ip[k]) S.ajanIpucu[i] = ip[k]; } });
     S.ekran = 'dagitim'; S.dagitim = { acik: null, gorulen: [], oyunda: false };
     S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.uyarilan = null; S.hata = '';
     kaydet(); ciz();

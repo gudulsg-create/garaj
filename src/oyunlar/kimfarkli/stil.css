@@ -29,3 +29,4 @@
 .kf-kart .arka b{font-family:"Archivo Black",sans-serif;font-size:clamp(20px,4vw,28px)}
 .kf-kart small{font-size:12px;font-weight:700;opacity:.85}
 .kf-ortala{justify-content:center}
+.kf-kart .arka .kf-ipucu{font-size:14px;opacity:1}.kf-kart .arka .kf-ipucu b{font-family:inherit;font-size:16px}
