@@ -26,3 +26,8 @@ test('paketle desteklenmeyen export biçimlerinde hata verir', () => {
   writeFileSync(join(d, 'y.js'), 'const a = 1;\nexport { a };\n');
   assert.throws(() => paketle(join(d, 'y.js')), /export/);
 });
+
+test('gerçek Garaj paketi sözdizimi olarak geçerli', () => {
+  const js = paketle(join(import.meta.dirname, '..', 'src', 'platform', 'ana.js'));
+  assert.doesNotThrow(() => new Function(js));
+});

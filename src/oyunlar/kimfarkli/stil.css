@@ -1,0 +1,18 @@
+/* Kim Farklı? */
+.kf-merkez{text-align:center}
+.kf-merkez .dev{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,52px);line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+.kf-merkez .eylem{justify-content:center}
+.kf-kelime{font-family:"Archivo Black",sans-serif;font-size:clamp(40px,10vw,84px);line-height:1.05;margin:10px 0 14px;overflow-wrap:anywhere;color:var(--acc)}
+.kf-sira{list-style:none;counter-reset:s;padding:0;margin:12px auto;max-width:420px;display:grid;gap:8px}
+.kf-sira li{counter-increment:s;border:3px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:800;font-size:20px;text-align:left;background:var(--bg)}
+.kf-sira li::before{content:counter(s) ". ";color:var(--mut)}
+.kf-sira li.ilk{outline:4px solid var(--acc);outline-offset:2px}
+.kf-sayac{font-family:"Archivo Black",sans-serif;font-size:clamp(56px,14vw,110px);line-height:1;display:block}
+.kf-saat{transition:background .2s}
+.kf-saat.acil{background:var(--acc);color:#fff}
+.kf-saat.acil .not{color:#fff}
+.kf-oyuncular{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.kf-oyuncular button{min-height:64px;font-size:18px;overflow-wrap:anywhere}
+.kf-oyuncular button.secili{background:var(--acc);color:#fff;outline:4px solid var(--line);outline-offset:2px}
+.kf-sonuc.kf-imp,.kazanan.kf-imp{background:var(--acc);color:#fff}
+.kf-kirmizi{color:var(--acc)}
