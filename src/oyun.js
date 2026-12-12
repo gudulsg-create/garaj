@@ -42,6 +42,11 @@ const bul = (oyun, ad) => {
   return p;
 };
 
+/** Herkesin takımını doldurmak için gereken seçenek sayısı. */
+export function gerekenSecenek(oyun) {
+  return oyun.oyuncular.length * oyun.ayar.takimBoyu;
+}
+
 export function teklifTavani(oyun, oyuncuAdi) {
   const p = bul(oyun, oyuncuAdi);
   const bos = oyun.ayar.takimBoyu - p.takim.length;
@@ -62,6 +67,7 @@ export function teklifVer(oyun, oyuncuAdi, miktar) {
   if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
   if (miktar > tavan) throw new Error(`En fazla ${tavan} TL teklif verebilirsin.`);
   if (miktar <= mevcut) throw new Error(`Teklif ${mevcut} TL'den yüksek olmalı.`);
+  if (oyun.tur.teklif?.oyuncu === oyuncuAdi) throw new Error('En yüksek teklif zaten senin.');
   const o = kopya(oyun);
   o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
   return o;

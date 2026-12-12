@@ -76,7 +76,16 @@ export function secenekIstemi(kategori, adet = 15) {
 Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
 }
 
-export function secenekCevabiniCoz(metin) {
+export function ekSecenekIstemi(kategori, mevcut, adet) {
+  return `Bir "açık artırma" parti oyununda "${kategori}" kategorisi için ${adet} EK seçenek üret.
+Şunlar zaten listede, bunları ve bunların aynısını TEKRARLAMA: ${mevcut.join(', ')}.
+- Seçenekler en güncel halleriyle olsun; mevcut listeyle aynı tarzda ve kısa yaz.
+- Güçlü ve zayıf seçenekler karışık olsun.
+
+Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
+}
+
+export function secenekCevabiniCoz(metin, enAz = 8) {
   let liste;
   try { liste = jsonCikar(metin, '[', ']'); } catch { throw new Error('Seçenek listesi okunamadı'); }
   if (!Array.isArray(liste)) throw new Error('Seçenek listesi okunamadı');
@@ -86,6 +95,6 @@ export function secenekCevabiniCoz(metin) {
     const t = String(x ?? '').trim();
     if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
   }
-  if (temiz.length < 8) throw new Error('Yeterli seçenek gelmedi');
+  if (temiz.length < enAz) throw new Error('Yeterli seçenek gelmedi');
   return temiz;
 }

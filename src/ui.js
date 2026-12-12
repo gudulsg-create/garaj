@@ -1,5 +1,5 @@
-import { yeniOyun, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
-import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz } from './hakem.js';
+import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
+import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
 import { PAKETLER } from './paketler.js';
 
 {
@@ -60,12 +60,15 @@ import { PAKETLER } from './paketler.js';
 
   function kategoriEkrani() {
     const sampleVar = !!sample;
+    const gerek = gerekenSecenek(S.oyun);
+    const kapali = mesgul ? ' disabled' : '';
     return `<div class="ust2">
       <div>
         <h2>${S.oyun.turNo + 1}. tur: kategori seç</h2><div class="ara"></div>
         <div class="izgara">
-          <button class="paket ana" id="rastgele"><b>Rastgele paket</b><span>Şansına ne çıkarsa</span></button>
-          ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="rozet${p.guncellik === 'zamansız' ? '' : ' taze'}">${p.guncellik === 'zamansız' ? 'Zamansız' : 'Güncel · ' + esc(p.guncellik)}</span><span class="not">${p.secenekler.length} seçenek</span></button>`).join('')}
+          ${mesgul ? '<p class="hata">Claude seçenekleri hazırlıyor…</p>' : ''}
+          <button class="paket ana" id="rastgele"${kapali}><b>Rastgele paket</b><span>Şansına ne çıkarsa</span></button>
+          ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"${kapali}><b>${esc(p.ad)}</b><span class="rozet${p.guncellik === 'zamansız' ? '' : ' taze'}">${p.guncellik === 'zamansız' ? 'Zamansız' : 'Güncel · ' + esc(p.guncellik)}</span><span class="not">${p.secenekler.length} seçenek${p.secenekler.length < gerek ? (sampleVar ? ` · ${gerek} yer için Claude tamamlar` : ` · ${gerek} yer için az`) : ''}</span></button>`).join('')}
         </div>
         <div class="ara"></div>
         <section class="kart">
@@ -73,13 +76,13 @@ import { PAKETLER } from './paketler.js';
           <label for="ozelKat">Kategori</label>
           <input id="ozelKat" placeholder="Örn. Premier Lig forvetleri, Türk rapçiler, fast food zincirleri" maxlength="80">
           <div class="ara"></div>
-          <div class="satir"><button id="uret" class="ana"${sampleVar ? '' : ' disabled'}>Seçenekleri Claude üretsin</button>
+          <div class="satir"><button id="uret" class="ana"${sampleVar && !mesgul ? '' : ' disabled'}>${mesgul ? 'Claude düşünüyor…' : 'Seçenekleri Claude üretsin'}</button>
           <span class="not">${sampleVar ? "Claude'un bilgisi yaklaşık 2026 ortasına kadardır; çok yeni transferleri bilmeyebilir." : 'Claude bu görünümde kullanılamıyor; seçenekleri aşağıya kendin yaz.'}</span></div>
           <div class="ara"></div>
-          <label for="elle">…ya da seçenekleri kendin yaz (her satıra bir, en az 8)</label>
+          <label for="elle">…ya da seçenekleri kendin yaz (her satıra bir, en az 8; herkesin takımı için ${gerek} gerekir)</label>
           <textarea id="elle" placeholder="Aslan&#10;Kaplan&#10;Kurt&#10;…"></textarea>
           <div class="ara"></div>
-          <button id="elleBasla">Bu listeyle başla</button>
+          <button id="elleBasla"${kapali}>Bu listeyle başla</button>
           ${S.hata ? `<div class="ara"></div><p class="hata">${esc(S.hata)}</p>` : ''}
         </section>
       </div>
@@ -159,10 +162,12 @@ import { PAKETLER } from './paketler.js';
   }
 
   // ---------- eylemler ----------
-  function turuBaslat(kategori, secenekler) {
+  function turuBaslat(kategori, secenekler, uyari = '') {
     try {
       const yeni = turBaslat(S.oyun, { kategori, secenekler: karistir(secenekler) });
-      S.gecmis = []; S.karar = null; S.hata = '';
+      const gerek = gerekenSecenek(yeni);
+      S.gecmis = []; S.karar = null;
+      S.hata = uyari || (yeni.tur.secenekler.length < gerek ? `Bu kategoride ${yeni.tur.secenekler.length} seçenek var, herkesin takımı için ${gerek} gerekir; bazı takımlar eksik kalabilir.` : '');
       S.oyun = yeni; git('artirma');
     } catch (e) { S.hata = e.message; ciz(); }
   }
@@ -171,18 +176,40 @@ import { PAKETLER } from './paketler.js';
     const kat = document.getElementById('ozelKat').value.trim();
     if (!kat) { S.hata = 'Önce bir kategori yaz.'; ciz(); return; }
     if (!sample || mesgul) return;
-    mesgul = true;
-    const btn = document.getElementById('uret'); btn.disabled = true; btn.textContent = 'Claude düşünüyor…';
+    const ref = S.oyun;
+    const gerek = gerekenSecenek(ref);
+    const adet = Math.min(40, Math.max(15, gerek + 4));
+    mesgul = true; S.hata = ''; ciz();
     try {
-      const r = await sample(secenekIstemi(kat, 15), { modelTier: 'default', cache: false });
-      const liste = secenekCevabiniCoz(r.text);
+      const r = await sample(secenekIstemi(kat, adet), { modelTier: 'default', cache: false });
+      const liste = secenekCevabiniCoz(r.text, Math.min(gerek, adet));
       mesgul = false;
+      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
       turuBaslat(kat, liste);
     } catch (e) {
       mesgul = false;
+      if (S.ekran !== 'kategori' || S.oyun !== ref) return;
       S.hata = e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi. Seçenekleri kendin yazabilirsin.' : `Seçenekler üretilemedi: ${e?.message || 'bilinmeyen hata'}`;
       ciz();
     }
+  }
+
+  async function paketBaslat(p) {
+    const gerek = gerekenSecenek(S.oyun);
+    const eksik = gerek - p.secenekler.length;
+    if (eksik <= 0 || !sample || mesgul) { turuBaslat(p.ad, p.secenekler); return; }
+    const ref = S.oyun;
+    mesgul = true; S.hata = ''; ciz();
+    let liste = p.secenekler; let uyari = '';
+    try {
+      const r = await sample(ekSecenekIstemi(p.ad, p.secenekler, eksik + 4), { modelTier: 'default', cache: false });
+      liste = [...p.secenekler, ...secenekCevabiniCoz(r.text, eksik)];
+    } catch (e) {
+      uyari = `Claude paketi tamamlayamadı (${e?.message || 'hata'}); bazı takımlar eksik kalabilir.`;
+    }
+    mesgul = false;
+    if (S.ekran !== 'kategori' || S.oyun !== ref) return;
+    turuBaslat(p.ad, liste, uyari);
   }
 
   async function hakemeGonder() {
@@ -193,7 +220,7 @@ import { PAKETLER } from './paketler.js';
     try {
       const r = await sample(hakemIstemi(S.oyun), {
         modelTier: 'default', cache: false, signal: iptal.signal,
-        onText: ({ text }) => { const a = document.getElementById('akis'); if (a) a.textContent = text.startsWith('{') || text.includes('"teams"') ? 'Puanlar yazılıyor…' : 'Takımlar inceleniyor…'; },
+        onText: (x) => { try { const text = String(x?.text ?? x ?? ''); const a = document.getElementById('akis'); if (a) a.textContent = text.includes('"teams"') ? 'Puanlar yazılıyor…' : 'Takımlar inceleniyor…'; } catch { /* yok say */ } },
       });
       S.karar = hakemCevabiniCoz(r.text, S.oyun.oyuncular.map((p) => p.ad));
     } catch (e) {
@@ -234,8 +261,8 @@ import { PAKETLER } from './paketler.js';
         catch (err) { S.hata = err.message; ciz(); }
         return;
       }
-      if (id === 'rastgele') { const p = PAKETLER[Math.floor(Math.random() * PAKETLER.length)]; turuBaslat(p.ad, p.secenekler); return; }
-      if (d.paket) { const p = PAKETLER.find((x) => x.id === d.paket); turuBaslat(p.ad, p.secenekler); return; }
+      if (id === 'rastgele') { paketBaslat(PAKETLER[Math.floor(Math.random() * PAKETLER.length)]); return; }
+      if (d.paket) { paketBaslat(PAKETLER.find((x) => x.id === d.paket)); return; }
       if (id === 'uret') { secenekUret(); return; }
       if (id === 'elleBasla') {
         const liste = document.getElementById('elle').value.split('\n').map((s) => s.trim()).filter(Boolean);
@@ -258,7 +285,7 @@ import { PAKETLER } from './paketler.js';
   // ---------- açılış ----------
   function basla(sicak) {
     const kayit = sicak && sicak.ekran ? sicak : kayitOku();
-    if (kayit && kayit.oyun) { S = { ...S, ...kayit, devamSor: !(sicak && sicak.ekran) }; if (S.ekran === 'hakem' && !S.karar) S.ekran = 'artirma'; }
+    if (kayit && kayit.oyun) { S = { ...S, ...kayit, devamSor: !(sicak && sicak.ekran) }; if (S.ekran === 'hakem' && !S.karar) { S.ekran = 'artirma'; S.hata = ''; } }
     else if (kayit && kayit.taslak) S.taslak = kayit.taslak;
     ciz();
   }
@@ -266,5 +293,5 @@ import { PAKETLER } from './paketler.js';
   if (window.claude?.hot?.ready) window.claude.hot.ready(basla); else basla(window.claude?.hot?.data ?? null);
 
   // Claude yeteneği sonradan gelir; gelince ekranı yenile.
-  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma')) ciz(); }).catch(() => { sample = null; });
+  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma' || (S.ekran === 'hakem' && !S.karar))) ciz(); }).catch(() => { sample = null; });
 }

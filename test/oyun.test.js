@@ -119,3 +119,14 @@ test('serialize / deserialize gidiş-dönüş', () => {
   assert.throws(() => deserialize('{bozuk'));
   assert.throws(() => deserialize('{"x":1}'));
 });
+
+test('lider kendi teklifini geçemez', () => {
+  const o = teklifVer(oyunla(), 'Ali', 3);
+  assert.throws(() => teklifVer(o, 'Ali', 4));
+});
+
+test('gerekenSecenek oyuncu x takım boyu', async () => {
+  const { gerekenSecenek } = await import('../src/oyun.js');
+  assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B', 'C', 'D'], takimBoyu: 5 })), 20);
+  assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B'], takimBoyu: 3 })), 6);
+});

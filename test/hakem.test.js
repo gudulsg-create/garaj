@@ -64,3 +64,14 @@ test('secenekCevabiniCoz tekrarları atar, azsa hata verir', () => {
   assert.throws(() => secenekCevabiniCoz(JSON.stringify(['A', 'B', 'C', 'D', 'E'])));
   assert.throws(() => secenekCevabiniCoz('liste yok'));
 });
+
+test('ekSecenekIstemi mevcutları dışlar ve adedi söyler', async () => {
+  const { ekSecenekIstemi } = await import('../src/hakem.js');
+  const s = ekSecenekIstemi('Tatlılar', ['Baklava', 'Künefe'], 6);
+  for (const p of ['Tatlılar', 'Baklava', 'Künefe', '6']) assert.ok(s.includes(p), p);
+});
+
+test('secenekCevabiniCoz en az parametresi', () => {
+  assert.deepEqual(secenekCevabiniCoz('["A","B","C"]', 3), ['A', 'B', 'C']);
+  assert.throws(() => secenekCevabiniCoz('["A","B"]', 3));
+});
