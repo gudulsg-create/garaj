@@ -1,10 +1,13 @@
 // Garaj — oyun kaydı. Yeni oyun: src/oyunlar/<id>/ui.js içinde baslat(kok, ortam) yaz, buraya ekle.
 import { baslat as kapisBaslat } from '../oyunlar/kapis/ui.js';
 import { baslat as soylemeBaslat } from '../oyunlar/soyleme/ui.js';
+import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>';
 
 const BALON = '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M8 6h64a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H34l-14 12v-12H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><path d="M18 20h44M18 34h30" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M14 14l52 26" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></svg>';
+
+const MASKE = '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M4 20c10-8 22-10 36-4 14-6 26-4 36 4-2 18-10 28-22 28-7 0-11-4-14-9-3 5-7 9-14 9C14 48 6 38 4 20z" fill="var(--ink)"/><ellipse cx="24" cy="28" rx="8" ry="5" fill="var(--acc)"/><ellipse cx="56" cy="28" rx="8" ry="5" fill="var(--acc)"/></svg>';
 
 export const OYUNLAR = [
   {
@@ -22,6 +25,14 @@ export const OYUNLAR = [
     oyuncu: '2 takım · 4+ kişi',
     resim: BALON,
     baslat: soylemeBaslat,
+  },
+  {
+    id: 'sucortagi',
+    ad: 'Suç Ortağı',
+    aciklama: 'Aranızda gizli bir hırsız ve azmettirici var. Tartışın, oylayın, kaybeden taraf hakimin cezasını çeker.',
+    oyuncu: '5–16 oyuncu · tek telefon',
+    resim: MASKE,
+    baslat: sucortagiBaslat,
   },
 ];
 

@@ -1,0 +1,20 @@
+/* Suç Ortağı */
+.so-merkez{text-align:center}
+.so-merkez .dev{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,6vw,56px);line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+.so-merkez .eylem{justify-content:center}
+.so-sol{text-align:left;max-width:520px;margin:0 auto}
+.so-rol.so-kotu,.kazanan.so-kotu{background:var(--acc);color:#fff}
+.so-rol.so-kotu .not{color:#fff}
+.so-gece{background:#141210;color:#fff6d6;min-height:50vh;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.so-sayac{font-family:"Archivo Black",sans-serif;font-size:clamp(56px,14vw,120px);line-height:1}
+.so-saat{transition:background .2s}
+.so-saat.acil{background:var(--acc);color:#fff}
+.so-saat.acil .not{color:#fff}
+.so-oyuncular{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,140px),1fr))}
+.so-oyuncular button{min-height:64px;font-size:18px;overflow-wrap:anywhere}
+.so-oyuncular button.secili,.so-oneriler button.secili{background:var(--acc);color:#fff;outline:4px solid var(--line);outline-offset:2px}
+.so-onay{border-color:var(--acc)}
+.so-oneriler{display:grid;gap:8px}
+.so-oneriler button{text-align:left;font-weight:700}
+.so-ceza{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,4vw,36px);line-height:1.2;border:3px dashed var(--acc);border-radius:14px;padding:14px;margin-top:10px}
+.so-kirmizi{color:var(--acc)}
