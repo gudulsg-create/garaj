@@ -32,3 +32,19 @@ test('uyeSirala sıraya göre dizi döner', () => {
   assert.deepEqual(r, [{ id: 'u01', ad: 'A', sira: 1, yonetici: true }, { id: 'u02', ad: 'B', sira: 2, yonetici: false }]);
   assert.deepEqual(uyeSirala(null), []);
 });
+
+test('kirpmaAlani ortadan kare alır', async () => {
+  const { kirpmaAlani } = await import('../../src/platform/hesap.js');
+  assert.deepEqual(kirpmaAlani(400, 300), { sx: 50, sy: 0, s: 300 });
+  assert.deepEqual(kirpmaAlani(300, 500), { sx: 0, sy: 100, s: 300 });
+  assert.deepEqual(kirpmaAlani(200, 200), { sx: 0, sy: 0, s: 200 });
+});
+
+test('fotoGecerli yalnız küçük JPEG data URL kabul eder', async () => {
+  const { fotoGecerli, FOTO_SINIR } = await import('../../src/platform/hesap.js');
+  assert.ok(fotoGecerli('data:image/jpeg;base64,AAAA'));
+  assert.ok(!fotoGecerli('data:image/png;base64,AAAA'));
+  assert.ok(!fotoGecerli('javascript:alert(1)'));
+  assert.ok(!fotoGecerli('data:image/jpeg;base64,' + 'A'.repeat(FOTO_SINIR)));
+  assert.ok(!fotoGecerli(null));
+});

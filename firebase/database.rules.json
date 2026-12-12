@@ -57,6 +57,13 @@
           }
         }
       }
+    },
+    "fotolar": {
+      ".read": "auth != null",
+      "$uye": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
+        ".validate": "newData.isString() && newData.val().length < 40000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+      }
     }
   }
 }

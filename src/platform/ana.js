@@ -1,6 +1,6 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { OYUNLAR, YAKINDA } from './oyunlar.js';
-import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye } from './online.js';
+import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
 import { onlineMumkun } from './bulut.js';
 
 const $app = document.getElementById('app');
@@ -25,11 +25,10 @@ let temizle = null;
 }());
 
 // ---------- Başlıktaki profil düğmesi ----------
-const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
 uyeDinle((u) => {
   if (!onlineMumkun()) { $profil.innerHTML = ''; return; }
   $profil.innerHTML = u
-    ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}"><span class="avatar" aria-hidden="true">${esc(basHarf(u.ad))}</span><span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
+    ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}">${avatarHtml(u.id, u.ad)}<span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
 });
 

@@ -189,6 +189,10 @@ body.kapida{overflow:hidden}
 .kapi.hizli .kapi-panel{animation:kapi-kalk .35s ease-in forwards}
 @keyframes kapi-kalk{0%{transform:translateY(0)}10%{transform:translateY(10px)}18%{transform:translateY(4px)}100%{transform:translateY(-104%)}}
 @keyframes kapi-isik{0%,30%{background:transparent}}
+.avatar.foto{padding:0;overflow:hidden;background:var(--panel)}
+.avatar.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto-sec{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-size:13px;font-weight:800;color:var(--acc)}
+.foto-sec:focus-within .avatar{outline:3px solid var(--acc);outline-offset:3px}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -306,7 +310,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 3.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 3.2.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -4861,7 +4865,19 @@ function uyeSirala(uyeler) {
     .sort((a, b) => a.sira - b.sira);
 }
 
-return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala };
+// ---------- Profil fotoğrafı ----------
+const FOTO_SINIR = 40000; // karakter; 128×128 JPEG genelde 6–15 bin
+const FOTO_ONEK = 'data:image/jpeg;base64,';
+
+/** Resmin ortasından en büyük kare. */
+function kirpmaAlani(w, h) {
+  const s = Math.min(w, h);
+  return { sx: Math.round((w - s) / 2), sy: Math.round((h - s) / 2), s };
+}
+
+const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
+
+return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli };
 })();
 M["bulut.js"] = (() => {
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
@@ -4975,7 +4991,11 @@ async function odadanCik(kod, uyeId) {
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
 }
 
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik };
+// ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
+async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
+async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
+
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, fotoKaydet, fotoSil };
 })();
 M["online-mantik.js"] = (() => {
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
@@ -5283,16 +5303,314 @@ function kelimeOyunu(kok, kod, uye) {
 
 return { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu };
 })();
+M["online-suc-mantik.js"] = (() => {
+// Garaj Online — Suç Ortağı oda mantığı. Saf fonksiyonlar.
+// "tam" durum yalnız kurucuda; "acik" durum herkese açık ve rol bilgisi içermez (elenenin rolü oyun sonuna kadar gizli).
+const { yeniOyun, ortaklar, turBaslat, esitlik, idam, cezaEkibi } = M["../oyunlar/sucortagi/oyun.js"];
+const { oySay } = M["online-mantik.js"];
+
+const durum = (tam, ids, acik) => ({
+  ...acik,
+  tur: tam.tur,
+  canli: Object.fromEntries(ids.map((id, i) => [id, tam.oyuncular[i].canli])),
+});
+
+function sucKur({ oyuncular, hirsiz = 1, azmettirici = 1, sure = 3, rastgele = Math.random }) {
+  const ids = oyuncular.map((o) => o.id);
+  const tam = yeniOyun({ adlar: oyuncular.map((o) => o.ad), hirsiz, azmettirici, sure, rastgele });
+  const gizli = Object.fromEntries(ids.map((id, i) => [id, { rol: tam.oyuncular[i].rol, ortaklar: ortaklar(tam, i) }]));
+  const acik = durum(tam, ids, { mod: 'suc', faz: 'kart', oylamaNo: 0, adaylar: null, bitis: null, son: null, kazanan: null, sonuc: null });
+  return { tam, ids, gizli, acik };
+}
+
+/** Gündüz turunu başlatır: tartışma ve oylama aynı süre içinde, herkes kendi telefonundan oy verir. */
+function sucTurBaslat(tam, ids, acik, simdi) {
+  const t = turBaslat(tam, simdi);
+  return { tam: t, acik: durum(t, ids, { ...acik, faz: 'oylama', oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis, son: null }) };
+}
+
+function sucOylamayiKapat(tam, ids, acik, oylar, simdi) {
+  const canliIdler = ids.filter((_, i) => tam.oyuncular[i].canli);
+  const { enCok } = oySay(oylar, canliIdler, acik.adaylar);
+  if (enCok.length !== 1) {
+    let t = tam;
+    if (enCok.length > 1) t = esitlik(tam, enCok.map((id) => ids.indexOf(id)), simdi);
+    else t = { ...tam, bitis: simdi + tam.ayar.sure * 60_000 };
+    return { tam: t, acik: durum(t, ids, { ...acik, faz: 'oylama', oylamaNo: acik.oylamaNo + 1, adaylar: enCok.length > 1 ? enCok : acik.adaylar, bitis: t.bitis }) };
+  }
+  const t = idam(tam, ids.indexOf(enCok[0]));
+  const bitti = !!t.kazanan;
+  return {
+    tam: t,
+    acik: durum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son: { id: enCok[0] }, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sucSonuc(t, ids) : null }),
+  };
+}
+
+function sucSonrakiTur(tam, ids, acik) {
+  return { tam, acik: durum(tam, ids, { ...acik, faz: 'gunduz', adaylar: null, bitis: null }) };
+}
+
+function sucSonuc(tam, ids) {
+  const adToId = new Map(tam.oyuncular.map((p, i) => [p.ad, ids[i]]));
+  const e = cezaEkibi(tam);
+  return {
+    roller: Object.fromEntries(ids.map((id, i) => [id, { ad: tam.oyuncular[i].ad, rol: tam.oyuncular[i].rol }])),
+    ceza: { karar: e.karar.map((a) => adToId.get(a)), uygulayan: e.uygulayan.map((a) => adToId.get(a)) },
+  };
+}
+
+return { sucKur, sucTurBaslat, sucOylamayiKapat, sucSonrakiTur, sucSonuc };
+})();
+M["online-suc.js"] = (() => {
+// Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
+// Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
+const { dinle, yaz, guncelle, sil } = M["bulut.js"];
+const { sucKur, sucTurBaslat, sucOylamayiKapat } = M["online-suc-mantik.js"];
+const { oySay } = M["online-mantik.js"];
+const { SURELER, ROL_ADI, kotuMu, ayarHatasi } = M["../oyunlar/sucortagi/oyun.js"];
+const { CEZALAR } = M["../oyunlar/sucortagi/cezalar.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const json = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
+const ROL_ACIKLAMA = {
+  hirsiz: 'Kötüsün. Ortaklarınla birlikte masumları oylamada ele, yakalanma.',
+  azmettirici: 'Kötüsün. Hırsızı koru, masumları birbirine düşür, yakalanma.',
+  hakim: 'Masumsun ve gizli hakimsin. Masumlar kazanırsa kaybedenlerin cezasına sen karar verirsin.',
+  cellat: 'Masumsun ve gizli cellatsın. Masumlar kazanırsa cezayı sen uygularsın.',
+  koylu: 'Masumsun. Hırsızı ve azmettiriciyi bulup oylamayla ele.',
+};
+const mmss = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
+
+function sucLobiAyarlari(oda, kurucu) {
+  const a = oda.ayar ?? { hirsiz: 1, azmettirici: 1, sure: 3 };
+  const n = Object.keys(oda.oyuncular ?? {}).length;
+  const hata = ayarHatasi({ adlar: Object.values(oda.oyuncular ?? {}).map((p) => p.ad), hirsiz: a.hirsiz, azmettirici: a.azmettirici });
+  if (!kurucu) return `<p class="not">Kurucu ayarları seçip oyunu başlatacak. ${hata ? esc(hata) : ''}</p>`;
+  const sec = (id, v, ops) => `<select id="${id}">${ops.map(([d, l]) => `<option value="${d}"${String(d) === String(v) ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
+  const sayi = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => [min + i, String(min + i)]);
+  return `<section class="kart"><h3>Ayarlar</h3><div class="satir">
+      <div style="flex:1"><label for="os-h">Hırsız</label>${sec('os-h', a.hirsiz, sayi(1, 5))}</div>
+      <div style="flex:1"><label for="os-a">Azmettirici</label>${sec('os-a', a.azmettirici, sayi(0, 5))}</div>
+      <div style="flex:1"><label for="os-s">Tur süresi</label>${sec('os-s', a.sure, SURELER.map((x) => [x, `${x} dk`]))}</div>
+    </div><div class="ara"></div>
+    ${hata ? `<p class="not">${esc(hata)} (şu an ${n} kişi)</p>` : ''}
+    <button id="os-basla" class="ana"${hata ? ' disabled' : ''}>Rolleri dağıt</button></section>`;
+}
+
+function sucLobiOlaylari(kok, kod, oda, uye, hataGoster) {
+  const ayar = () => ({ hirsiz: Number(kok.querySelector('#os-h')?.value ?? 1), azmettirici: Number(kok.querySelector('#os-a')?.value ?? 1), sure: Number(kok.querySelector('#os-s')?.value ?? 3) });
+  kok.querySelectorAll('#os-h,#os-a,#os-s').forEach((el) => el.addEventListener('change', () => yaz(`odalar/${kod}/ayar`, ayar()).catch((e) => hataGoster(e.message))));
+  kok.querySelector('#os-basla')?.addEventListener('click', async () => {
+    try {
+      const a = ayar();
+      const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((x, y) => x[1].katilma - y[1].katilma).map(([id, p]) => ({ id, ad: p.ad }));
+      const k = sucKur({ oyuncular, ...a });
+      const gizli = { ...k.gizli };
+      gizli[uye.id] = { ...gizli[uye.id], tam: JSON.stringify({ tam: k.tam, ids: k.ids }) };
+      await sil(`oylar/${kod}`).catch(() => {});
+      await yaz(`gizli/${kod}`, gizli);
+      await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar: a, acik: JSON.stringify(k.acik), hazir: null, ceza: null });
+    } catch (e) { hataGoster(e.message); }
+  });
+}
+
+function sucOyunu(kok, kod, uye) {
+  let oda = null; let kart = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
+  let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false;
+  let oneriler = [...CEZALAR].sort(() => Math.random() - 0.5).slice(0, 6);
+  const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); });
+  const A = () => json(oda?.acik);
+  const kurucu = () => oda?.kurucu === uye.id;
+  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? '?';
+
+  async function ilerle(fn) {
+    try {
+      const t = json(kart?.tam); if (!t) throw new Error('Oyun durumu bu telefonda yok.');
+      const r = fn(t.tam, t.ids, A());
+      await yaz(`gizli/${kod}/${uye.id}/tam`, JSON.stringify({ tam: r.tam, ids: t.ids }));
+      await yaz(`odalar/${kod}/acik`, JSON.stringify(r.acik));
+    } catch (e) { hata = e.message; ciz(); }
+  }
+
+  function oylariDinle() {
+    const a = A(); const no = a?.faz === 'oylama' ? a.oylamaNo : null;
+    if (no === oylarNo) return;
+    kapatOy?.then((f) => f?.()); kapatOy = null; oylar = {}; oylarNo = no;
+    if (no != null) kapatOy = dinle(`oylar/${kod}/${no}`, (v) => { oylar = v ?? {}; ciz(); otomatikKapat(); });
+  }
+
+  function otomatikKapat() {
+    const a = A();
+    if (!kurucu() || a?.faz !== 'oylama' || kapaniyor) return;
+    const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
+    const { verilen } = oySay(oylar, canli, a.adaylar);
+    if (verilen >= canli.length || (a.bitis && Date.now() >= a.bitis && verilen > 0)) oylamayiBitir();
+  }
+  async function oylamayiBitir() {
+    if (kapaniyor) return; kapaniyor = true;
+    const o = oylar;
+    await ilerle((tam, ids, a) => sucOylamayiKapat(tam, ids, a, o, Date.now()));
+    kapaniyor = false;
+  }
+
+  function arkaIcerik() {
+    const kotu = kotuMu(kart.rol);
+    return `<small>Rolün</small><b>${esc(ROL_ADI[kart.rol])}</b>${kotu ? `<small class="kf-ipucu">${kart.ortaklar?.length ? `Ortakların: <b>${kart.ortaklar.map(esc).join(', ')}</b>` : 'Tek kötü sensin'}</small>` : ''}<small>kapatmak için dokun</small>`;
+  }
+  function kartHtml() {
+    if (!kart) return '<p class="not">Rolün yükleniyor…</p>';
+    return `<button class="kf-kart ok-kart${acikKart ? ' acik' : ''}" id="os-kart" aria-label="Rol kartım">
+      <span class="ic"><span class="on"><b>${esc(uye.ad.split(' ')[0])}</b><small>rolüne bakmak için dokun</small></span>
+      <span class="arka">${acikKart ? arkaIcerik() : ''}</span></span></button>`;
+  }
+
+  function govde() {
+    const a = A();
+    if (!a) return '<p class="not">Oyun yükleniyor…</p>';
+    const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
+    const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
+    const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
+    const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>`).join(', ')}</p>` : '';
+    const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
+
+    if (a.faz === 'kart') {
+      const hazir = oda.hazir ?? {}; const n = Object.keys(hazir).length;
+      return `${kartBolum}<section class="kart kf-merkez"><p>Rolüne gizlice bak. ${ROL_ACIKLAMA[kart?.rol] ? `<br><span class="not">Kartı kapatınca kimse göremez.</span>` : ''}</p>
+        <p class="not">${n} / ${canli.length} kişi baktı</p>
+        <div class="eylem">${hazir[uye.id] ? '' : '<button id="os-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="os-gun"${n ? '' : ' disabled'}>${n >= canli.length ? 'Herkes baktı, gündüz başlasın' : 'Yine de başlat'}</button>` : ''}</div></section>
+        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}`;
+    }
+    if (a.faz === 'gunduz' || a.faz === 'sonuc') {
+      return `${sonHtml}<section class="kart kf-merkez"><div class="not">${a.tur}. tur</div><p>Kalan ${canli.length} kişi.</p>
+        ${kurucu() ? `<div class="eylem"><button id="os-gun" class="ana">${a.tur}. turu başlat</button></div>` : '<p class="not">Kurucu turu başlatacak.</p>'}</section>${kartBolum}${olenHtml}`;
+    }
+    if (a.faz === 'oylama') {
+      const { verilen } = oySay(oylar, canli, a.adaylar);
+      const benim = oylar[uye.id];
+      const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
+      const k = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
+      return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${a.tur}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
+          ${k != null ? `<b class="kf-sayac" id="os-sayac">${mmss(k)}</b>` : ''}
+          <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : 'Tartışın; kim ölsün? Oyunu telefonundan ver.'}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
+        ${a.canli[uye.id] ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
+        <div class="kf-oyuncular">${secenek.map((id) => `<button data-oy="${id}" class="${benim === id ? 'secili' : ''}">${esc(ad(id))}</button>`).join('')}</div>` : '<p class="not">Öldün; oy veremezsin ama tartışmayı izleyebilirsin.</p>'}
+        ${kurucu() ? `<div class="eylem"><button id="os-bitir"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}${olenHtml}`;
+    }
+    // bitti + ceza
+    const s = a.sonuc ?? { roller: {}, ceza: { karar: [], uygulayan: [] } };
+    const masum = a.kazanan === 'masum';
+    const kararVeren = s.ceza.karar.includes(uye.id);
+    const ceza = oda.ceza;
+    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+      <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
+      <section class="kart kf-merkez"><h3>Ceza</h3>
+        <p>Cezaya <b>${s.ceza.karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${s.ceza.uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
+        ${ceza ? `<div class="so-ceza">${esc(ceza)}</div>` : '<p class="not">Ceza henüz seçilmedi.</p>'}
+        ${kararVeren ? `<div class="ara"></div><div class="so-oneriler">${oneriler.map((x, i) => `<button data-ceza="${i}" class="${x === ceza ? 'secili' : ''}">${esc(x)}</button>`).join('')}</div>
+          <div class="ara"></div><div class="satir"><button id="os-baska" class="kucuk">Başka öner</button></div>
+          <div class="oyuncu" style="margin-top:10px"><input id="os-ozel" maxlength="120" placeholder="Kendi cezanı yaz"><button id="os-ozelsec" class="kucuk">Seç</button></div>` : ''}
+      </section>
+      ${kurucu() ? '<div class="eylem"><button id="os-yeni" class="ana">Yeni oyun (aynı oda)</button></div>' : ''}`;
+  }
+
+  function ciz() {
+    if (kapandi || !oda) return;
+    kok.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
+    saatKur();
+  }
+  function saatKur() {
+    const a = A();
+    if (!(a?.faz === 'oylama' && a.bitis)) { clearInterval(saat); saat = null; return; }
+    if (saat) return;
+    saat = setInterval(() => {
+      const b = A(); if (!b?.bitis) return;
+      const k = Math.max(0, Math.ceil((b.bitis - Date.now()) / 1000));
+      const $s = kok.querySelector('#os-sayac'); if ($s) $s.textContent = mmss(k);
+      kok.querySelector('.kf-saat')?.classList.toggle('acil', k <= 15);
+      if (k === 0) otomatikKapat();
+    }, 500);
+  }
+
+  kok.addEventListener('click', async (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    hata = '';
+    try {
+      if (b.id === 'os-kart') {
+        acikKart = !acikKart;
+        const arka = b.querySelector('.arka');
+        if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); }
+        return;
+      }
+      if (b.dataset.oy) { await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); return; }
+      if (b.dataset.ceza != null) { await yaz(`odalar/${kod}/ceza`, oneriler[Number(b.dataset.ceza)]); return; }
+      switch (b.id) {
+        case 'os-hazir': await yaz(`odalar/${kod}/hazir/${uye.id}`, true); break;
+        case 'os-gun': await ilerle((tam, ids, a) => sucTurBaslat(tam, ids, a, Date.now())); break;
+        case 'os-bitir': await oylamayiBitir(); break;
+        case 'os-baska': oneriler = CEZALAR.filter((x) => !oneriler.includes(x)).sort(() => Math.random() - 0.5).slice(0, 6); ciz(); break;
+        case 'os-ozelsec': { const v = kok.querySelector('#os-ozel')?.value.trim(); if (v) await yaz(`odalar/${kod}/ceza`, v); break; }
+        case 'os-yeni':
+          await sil(`gizli/${kod}`); await sil(`oylar/${kod}`);
+          await guncelle(`odalar/${kod}`, { durum: 'lobi', acik: null, hazir: null, ceza: null });
+          break;
+        default: break;
+      }
+    } catch (err) { hata = err.message; ciz(); }
+  });
+
+  return {
+    guncelle(yeniOda) {
+      const once = A()?.faz; oda = yeniOda;
+      if (A()?.faz !== once) acikKart = false;
+      oylariDinle(); ciz(); otomatikKapat();
+    },
+    kapat() { kapandi = true; clearInterval(saat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
+  };
+}
+
+
+return { sucLobiAyarlari, sucLobiOlaylari, sucOyunu };
+})();
 M["online.js"] = (() => {
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle } = M["bulut.js"];
-const { kodGecerli } = M["hesap.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil } = M["bulut.js"];
+const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
+const { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } = M["online-suc.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
 
 let uye = null; // giriş yapmış üye (önbellek)
+let fotolar = {}; // üyeId → küçük JPEG (data URL)
+let fotoDinleniyor = false;
+
+/** Fotoğraf varsa resim, yoksa baş harfler. */
+function avatarHtml(id, ad, sinif = '') {
+  const f = fotolar[id];
+  return fotoGecerli(f)
+    ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
+    : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
+}
+
+/** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
+async function fotoHazirla(dosya) {
+  if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bir resim dosyası seç.');
+  const resim = await new Promise((tamam, hata) => {
+    const img = new Image(); const url = URL.createObjectURL(dosya);
+    img.onload = () => { URL.revokeObjectURL(url); tamam(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); hata(new Error('Resim açılamadı.')); };
+    img.src = url;
+  });
+  const { sx, sy, s } = kirpmaAlani(resim.naturalWidth, resim.naturalHeight);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  c.getContext('2d').drawImage(resim, sx, sy, s, s, 0, 0, 128, 128);
+  for (const kalite of [0.82, 0.65, 0.5]) {
+    const v = c.toDataURL('image/jpeg', kalite);
+    if (v.length < FOTO_SINIR) return v;
+  }
+  throw new Error('Resim küçültülemedi.');
+}
 let uyeYuklendi = false;
 const dinleyiciler = new Set();
 const bildir = () => dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } });
@@ -5303,6 +5621,7 @@ function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); return () =
 async function uyeYukle() {
   if (!onlineMumkun()) { uyeYuklendi = true; bildir(); return null; }
   try { uye = await mevcutUye(); } catch { uye = null; }
+  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); }
   uyeYuklendi = true; bildir();
   return uye;
 }
@@ -5330,13 +5649,13 @@ function girisSayfasi(kok, { sonra = '#online' } = {}) {
     if (!liste) { kok.innerHTML = cerceve('Giriş', hata ? hataKutusu(hata) : bekleKutusu('Üyeler yükleniyor…')); return; }
     if (!secili) {
       kok.innerHTML = cerceve('Sen kimsin?', `<p class="not">Adına dokun, PIN'inle gir.</p>
-        <div class="on-uyeler">${liste.map((u) => `<button class="on-uye" data-uye="${u.id}"><span class="avatar" aria-hidden="true">${esc(basHarf(u.ad))}</span><span>${esc(u.ad)}</span>${u.pinVar ? '' : '<small>ilk giriş</small>'}</button>`).join('')}</div>${hataKutusu(hata)}`);
+        <div class="on-uyeler">${liste.map((u) => `<button class="on-uye" data-uye="${u.id}">${avatarHtml(u.id, u.ad)}<span>${esc(u.ad)}</span>${u.pinVar ? '' : '<small>ilk giriş</small>'}</button>`).join('')}</div>${hataKutusu(hata)}`);
       return;
     }
     const yeni = !secili.pinVar;
     const baslik = yeni ? (ilkPin == null ? 'Kendine bir PIN belirle' : 'PIN\'i tekrar gir') : 'PIN\'ini gir';
     kok.innerHTML = cerceve(esc(secili.ad), `<section class="kart on-pin">
-        <span class="avatar buyuk" aria-hidden="true">${esc(basHarf(secili.ad))}</span>
+        ${avatarHtml(secili.id, secili.ad, 'buyuk')}
         <p><b>${baslik}</b></p>
         ${yeni && ilkPin == null ? '<p class="not">4 rakam. Unutursan yönetici sıfırlayabilir.</p>' : ''}
         <div class="pin-nokta" aria-label="${pin.length} rakam girildi">${[0, 1, 2, 3].map((i) => `<i class="${i < pin.length ? 'dolu' : ''}"></i>`).join('')}</div>
@@ -5379,19 +5698,26 @@ function girisSayfasi(kok, { sonra = '#online' } = {}) {
 
 function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = '';
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let fotoMesgul = false;
+  kok.addEventListener('change', async (e) => {
+    if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
+    fotoMesgul = true; hata = ''; ciz();
+    try { await fotoKaydet(uye.id, await fotoHazirla(e.target.files[0])); } catch (err) { hata = err.message || 'Fotoğraf kaydedilemedi.'; }
+    fotoMesgul = false; ciz();
+  });
   const ciz = () => {
     if (kapandi) return;
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
     const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
-    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><span class="avatar buyuk" aria-hidden="true">${esc(basHarf(uye.ad))}</span><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}</div>
+    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
       <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     try {
+      if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
       if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
@@ -5409,6 +5735,7 @@ function profilSayfasi(kok) {
 const ONLINE_OYUNLAR = [
   { id: 'ajansensin', ad: 'Ajan Sensin' },
   { id: 'kimfarkli', ad: 'Kim Farklı?' },
+  { id: 'sucortagi', ad: 'Suç Ortağı' },
 ];
 
 function onlineSayfasi(kok) {
@@ -5454,11 +5781,11 @@ function odaSayfasi(kok, kod) {
   const oyunuKapat = () => { oyun?.kapat(); oyun = null; };
   const ciz = () => {
     if (kapandi) return;
-    if (oda && uye && oda.durum === 'oyun' && KELIME_OYUNLARI[oda.oyun]) {
+    if (oda && uye && oda.durum === 'oyun' && (KELIME_OYUNLARI[oda.oyun] || oda.oyun === 'sucortagi')) {
       if (!oyun) {
         const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
         kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><div class="ok-oyun"></div></div>`;
-        oyun = kelimeOyunu(kok.querySelector('.ok-oyun'), kod, uye);
+        oyun = (oda.oyun === 'sucortagi' ? sucOyunu : kelimeOyunu)(kok.querySelector('.ok-oyun'), kod, uye);
       }
       oyun.guncelle(oda);
       return;
@@ -5474,12 +5801,13 @@ function odaSayfasi(kok, kod) {
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div><p class="not">Arkadaşların Garaj → Online → Odaya katıl'dan bu kodu girsin.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
-        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li><span class="avatar" aria-hidden="true">${esc(basHarf(p.ad))}</span><span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
+        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
       </section>
-      ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : ''}
+      ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : ''}
       ${hataKutusu(hata)}
       <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button></div>`);
     if (kurucu && KELIME_OYUNLARI[oda.oyun]) lobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
+    if (kurucu && oda.oyun === 'sucortagi') sucLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
   };
   const baslat = async () => {
     if (!uye || katildi) return;
@@ -5498,12 +5826,12 @@ function odaSayfasi(kok, kod) {
   return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); };
 }
 
-return { uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
+return { avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
 })();
 M["ana.js"] = (() => {
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
-const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye } = M["online.js"];
+const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } = M["online.js"];
 const { onlineMumkun } = M["bulut.js"];
 
 const $app = document.getElementById('app');
@@ -5528,11 +5856,10 @@ let temizle = null;
 }());
 
 // ---------- Başlıktaki profil düğmesi ----------
-const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
 uyeDinle((u) => {
   if (!onlineMumkun()) { $profil.innerHTML = ''; return; }
   $profil.innerHTML = u
-    ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}"><span class="avatar" aria-hidden="true">${esc(basHarf(u.ad))}</span><span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
+    ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}">${avatarHtml(u.id, u.ad)}<span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
 });
 

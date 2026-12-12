@@ -108,3 +108,7 @@ async function cevrimiciTut(kod, uyeId) {
 export async function odadanCik(kod, uyeId) {
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
 }
+
+// ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
+export async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
+export async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }

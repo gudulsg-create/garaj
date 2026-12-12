@@ -1,6 +1,6 @@
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle } from './bulut.js';
-import { kodGecerli } from './hesap.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil } from './bulut.js';
+import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
 
@@ -8,6 +8,35 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
 
 let uye = null; // giriş yapmış üye (önbellek)
+let fotolar = {}; // üyeId → küçük JPEG (data URL)
+let fotoDinleniyor = false;
+
+/** Fotoğraf varsa resim, yoksa baş harfler. */
+export function avatarHtml(id, ad, sinif = '') {
+  const f = fotolar[id];
+  return fotoGecerli(f)
+    ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
+    : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
+}
+
+/** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
+async function fotoHazirla(dosya) {
+  if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bir resim dosyası seç.');
+  const resim = await new Promise((tamam, hata) => {
+    const img = new Image(); const url = URL.createObjectURL(dosya);
+    img.onload = () => { URL.revokeObjectURL(url); tamam(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); hata(new Error('Resim açılamadı.')); };
+    img.src = url;
+  });
+  const { sx, sy, s } = kirpmaAlani(resim.naturalWidth, resim.naturalHeight);
+  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  c.getContext('2d').drawImage(resim, sx, sy, s, s, 0, 0, 128, 128);
+  for (const kalite of [0.82, 0.65, 0.5]) {
+    const v = c.toDataURL('image/jpeg', kalite);
+    if (v.length < FOTO_SINIR) return v;
+  }
+  throw new Error('Resim küçültülemedi.');
+}
 let uyeYuklendi = false;
 const dinleyiciler = new Set();
 const bildir = () => dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } });
@@ -18,6 +47,7 @@ export function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); retu
 export async function uyeYukle() {
   if (!onlineMumkun()) { uyeYuklendi = true; bildir(); return null; }
   try { uye = await mevcutUye(); } catch { uye = null; }
+  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); }
   uyeYuklendi = true; bildir();
   return uye;
 }
@@ -45,13 +75,13 @@ export function girisSayfasi(kok, { sonra = '#online' } = {}) {
     if (!liste) { kok.innerHTML = cerceve('Giriş', hata ? hataKutusu(hata) : bekleKutusu('Üyeler yükleniyor…')); return; }
     if (!secili) {
       kok.innerHTML = cerceve('Sen kimsin?', `<p class="not">Adına dokun, PIN'inle gir.</p>
-        <div class="on-uyeler">${liste.map((u) => `<button class="on-uye" data-uye="${u.id}"><span class="avatar" aria-hidden="true">${esc(basHarf(u.ad))}</span><span>${esc(u.ad)}</span>${u.pinVar ? '' : '<small>ilk giriş</small>'}</button>`).join('')}</div>${hataKutusu(hata)}`);
+        <div class="on-uyeler">${liste.map((u) => `<button class="on-uye" data-uye="${u.id}">${avatarHtml(u.id, u.ad)}<span>${esc(u.ad)}</span>${u.pinVar ? '' : '<small>ilk giriş</small>'}</button>`).join('')}</div>${hataKutusu(hata)}`);
       return;
     }
     const yeni = !secili.pinVar;
     const baslik = yeni ? (ilkPin == null ? 'Kendine bir PIN belirle' : 'PIN\'i tekrar gir') : 'PIN\'ini gir';
     kok.innerHTML = cerceve(esc(secili.ad), `<section class="kart on-pin">
-        <span class="avatar buyuk" aria-hidden="true">${esc(basHarf(secili.ad))}</span>
+        ${avatarHtml(secili.id, secili.ad, 'buyuk')}
         <p><b>${baslik}</b></p>
         ${yeni && ilkPin == null ? '<p class="not">4 rakam. Unutursan yönetici sıfırlayabilir.</p>' : ''}
         <div class="pin-nokta" aria-label="${pin.length} rakam girildi">${[0, 1, 2, 3].map((i) => `<i class="${i < pin.length ? 'dolu' : ''}"></i>`).join('')}</div>
@@ -94,19 +124,26 @@ export function girisSayfasi(kok, { sonra = '#online' } = {}) {
 
 export function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = '';
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let fotoMesgul = false;
+  kok.addEventListener('change', async (e) => {
+    if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
+    fotoMesgul = true; hata = ''; ciz();
+    try { await fotoKaydet(uye.id, await fotoHazirla(e.target.files[0])); } catch (err) { hata = err.message || 'Fotoğraf kaydedilemedi.'; }
+    fotoMesgul = false; ciz();
+  });
   const ciz = () => {
     if (kapandi) return;
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
     const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
-    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><span class="avatar buyuk" aria-hidden="true">${esc(basHarf(uye.ad))}</span><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}</div>
+    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
       <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     try {
+      if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
       if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
@@ -190,7 +227,7 @@ export function odaSayfasi(kok, kod) {
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div><p class="not">Arkadaşların Garaj → Online → Odaya katıl'dan bu kodu girsin.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
-        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li><span class="avatar" aria-hidden="true">${esc(basHarf(p.ad))}</span><span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
+        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
       </section>
       ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : ''}
       ${hataKutusu(hata)}

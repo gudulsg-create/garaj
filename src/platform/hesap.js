@@ -25,3 +25,15 @@ export function uyeSirala(uyeler) {
     .map(([id, u]) => ({ id, ad: u.ad, sira: u.sira ?? 99, yonetici: !!u.yonetici }))
     .sort((a, b) => a.sira - b.sira);
 }
+
+// ---------- Profil fotoğrafı ----------
+export const FOTO_SINIR = 40000; // karakter; 128×128 JPEG genelde 6–15 bin
+export const FOTO_ONEK = 'data:image/jpeg;base64,';
+
+/** Resmin ortasından en büyük kare. */
+export function kirpmaAlani(w, h) {
+  const s = Math.min(w, h);
+  return { sx: Math.round((w - s) / 2), sy: Math.round((h - s) / 2), s };
+}
+
+export const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
