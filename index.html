@@ -206,7 +206,7 @@ label{font-weight:700;display:block;margin-bottom:4px}
   <p class="durum">Arkadaş grubunun oyun salonu</p>
 </header>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 2.0.6 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 2.0.7 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -2033,20 +2033,22 @@ const kopya = (o) => JSON.parse(JSON.stringify(o));
 const anahtar = (s) => String(s ?? '').trim().toLocaleLowerCase('tr');
 
 const SURELER = [0, 1, 2, 3]; // oylama süresi, dakika (0 = süresiz)
-const IMPOSTER = 2;
+const IMPOSTER_SECENEK = [2, 3];
 const TEKRAR = 60_000;
 
-function ayarHatasi({ adlar }) {
+function ayarHatasi({ adlar, imposter = 2 }) {
   const a = (adlar ?? []).map((x) => String(x ?? '').trim());
-  if (a.length < 5) return 'En az 5 oyuncu gerekli.';
+  if (!IMPOSTER_SECENEK.includes(imposter)) return 'İmposter sayısı 2 veya 3 olmalı.';
+  const enAz = imposter * 2 + 1;
+  if (a.length < enAz) return `${imposter} imposter için en az ${enAz} oyuncu gerekli.`;
   if (a.length > 16) return 'En fazla 16 oyuncu olabilir.';
   if (a.some((x) => !x)) return 'Her oyuncunun adı olmalı.';
   if (new Set(a.map(anahtar)).size !== a.length) return 'Oyuncu adları farklı olmalı.';
   return null;
 }
 
-function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
-  const hata = ayarHatasi({ adlar });
+function yeniOyun({ adlar, cift, sure = 0, imposter = 2, rastgele = Math.random }) {
+  const hata = ayarHatasi({ adlar, imposter });
   if (hata) throw new Error(hata);
   if (!Array.isArray(cift) || cift.length < 2) throw new Error('Bir kelime çifti gerekli.');
   const [a, b] = cift.map((x) => String(x ?? '').trim());
@@ -2055,9 +2057,9 @@ function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
   const [m, k] = rastgele() < 0.5 ? [a, b] : [b, a];
   const sira = Array.from({ length: adlar.length }, (_, i) => i);
   for (let i = sira.length - 1; i > 0; i--) { const j = Math.floor(rastgele() * (i + 1)); [sira[i], sira[j]] = [sira[j], sira[i]]; }
-  const imp = new Set(sira.slice(0, IMPOSTER));
+  const imp = new Set(sira.slice(0, imposter));
   return {
-    ayar: { sure },
+    ayar: { sure, imposter },
     kelimeler: { masum: m, imposter: k },
     oyuncular: adlar.map((ad, i) => ({ ad: String(ad).trim(), imposter: imp.has(i), kelime: imp.has(i) ? k : m, canli: true })),
     tur: 1,
@@ -2156,7 +2158,7 @@ function geriAl(oyun) {
   return o;
 }
 
-return { SURELER, IMPOSTER, ayarHatasi, yeniOyun, ipucuSirasi, kazananBul, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl };
+return { SURELER, IMPOSTER_SECENEK, ayarHatasi, yeniOyun, ipucuSirasi, kazananBul, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl };
 })();
 M["../oyunlar/kimfarkli/deste.js"] = (() => {
 // Kim Farklı? — hazır kelime çiftleri. Kolay olmasın diye birbirine çok yakın, ipucuları büyük ölçüde örtüşen çiftler.
@@ -2355,7 +2357,7 @@ return { ciftIstemi, ciftCevabiniCoz };
 })();
 M["../oyunlar/kimfarkli/ui.js"] = (() => {
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
-const { SURELER, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } = M["../oyunlar/kimfarkli/oyun.js"];
+const { SURELER, IMPOSTER_SECENEK, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } = M["../oyunlar/kimfarkli/oyun.js"];
 const { CIFTLER, KATEGORILER } = M["../oyunlar/kimfarkli/deste.js"];
 const { ciftIstemi, ciftCevabiniCoz } = M["../oyunlar/kimfarkli/cift.js"];
 
@@ -2370,7 +2372,7 @@ function baslat(kok, ortam) {
 
   let S = {
     ekran: 'kurulum', oyun: null, hata: '',
-    taslak: { adlar: ['', '', '', '', ''], sure: 2, kategori: 'karisik' },
+    taslak: { adlar: ['', '', '', '', '', '', ''], sure: 2, kategori: 'karisik', imposter: 3 },
     ekCiftler: [], kullanilan: [],
     dagitim: { sira: 0, acik: false },
     secili: null, esitlikModu: false, esitSecim: [], uyarilan: null,
@@ -2384,6 +2386,7 @@ function baslat(kok, ortam) {
       S = { ...S, ...k, hata: '', secili: null, esitlikModu: false, esitSecim: [] };
       S.dagitim = { sira: k.dagitim?.sira ?? 0, acik: false }; // yenilemede kelime kapalı gelir
       if (S.ekran !== 'kurulum' && !S.oyun) S.ekran = 'kurulum';
+      if (!IMPOSTER_SECENEK.includes(S.taslak.imposter)) S.taslak.imposter = 3;
       if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekCiftler.length)) S.taslak.kategori = 'karisik';
     }
   } catch { /* bozuk kayıt: baştan */ }
@@ -2422,9 +2425,10 @@ function baslat(kok, ortam) {
         <div class="ara"></div>
         <div class="satir">
           <div style="flex:1"><label for="kf-kat">Kelimeler</label><select id="kf-kat">${katlar.map(([v, l]) => `<option value="${esc(v)}"${v === t.kategori ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>
+          <div style="flex:1"><label for="kf-imp">İmposter</label><select id="kf-imp">${IMPOSTER_SECENEK.map((n) => `<option value="${n}"${n === t.imposter ? ' selected' : ''}>${n} imposter</option>`).join('')}</select></div>
           <div style="flex:1"><label for="kf-sure">Oylama süresi</label><select id="kf-sure">${SURELER.map((d) => `<option value="${d}"${d === t.sure ? ' selected' : ''}>${d ? `${d} dk` : 'Süresiz'}</option>`).join('')}</select></div>
         </div>
-        <p class="not">2 imposter · ${Math.max(0, t.adlar.length - 2)} masum</p>
+        <p class="not">${t.imposter} imposter · ${Math.max(0, t.adlar.length - t.imposter)} masum${t.adlar.length < t.imposter * 2 + 1 ? ` · en az ${t.imposter * 2 + 1} oyuncu gerekli` : ''}</p>
         ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
         <button id="kf-basla" class="ana">Kelimeleri dağıt</button>
       </section>
@@ -2432,10 +2436,10 @@ function baslat(kok, ortam) {
         <h3>Nasıl oynanır?</h3>
         <ul class="kural">
           <li>Telefon elden ele dolaşır; herkes kendi kelimesini <b>gizlice</b> görür.</li>
-          <li>Herkes aynı kelimeyi alır, <b>2 imposter</b> ise çok yakın başka bir kelime. İmposter'lar bunu <b>bilmez</b>!</li>
+          <li>Herkes aynı kelimeyi alır, <b>${t.imposter} imposter</b> ise çok yakın başka bir kelime. İmposter'lar bunu <b>bilmez</b>!</li>
           <li>Sırayla herkes kelimesiyle ilgili <b>tek kelime</b> söyler. Çok açık verirsen imposter kelimeyi çözer, çok kapalı verirsen sen şüphelenilirsin.</li>
           <li>Sonra oylanır: en çok oyu alan elenir ve imposter olup olmadığı açıklanır. Eşitlikte berabere kalanlar arasında tekrar oylanır.</li>
-          <li>İki imposter da elenince <b>masumlar</b>, imposter sayısı masumlara eşitlenince <b>imposter'lar</b> kazanır.</li>
+          <li>Bütün imposter'lar elenince <b>masumlar</b>, imposter sayısı masumlara eşitlenince <b>imposter'lar</b> kazanır.</li>
         </ul>
         ${sample ? `<div class="ara"></div><h3>Claude'dan kelime çifti</h3><div class="ara"></div>
           <label for="kf-konu">Konu</label><input id="kf-konu" placeholder="Örn. 90'lar, futbol, Garaj'ın mekanları" maxlength="60">
@@ -2535,7 +2539,7 @@ function baslat(kok, ortam) {
 
   function ciz() {
     const o = S.oyun;
-    $durum.textContent = !o ? 'Aranızdaki 2 imposter\'ı bulun' : o.kazanan ? (o.kazanan === 'masum' ? 'Masumlar kazandı' : 'İmposter\'lar kazandı')
+    $durum.textContent = !o ? `Aranızdaki ${S.taslak.imposter} imposter'ı bulun` : o.kazanan ? (o.kazanan === 'masum' ? 'Masumlar kazandı' : 'İmposter\'lar kazandı')
       : `${o.oyuncular.filter((p) => p.canli).length} kişi oyunda`;
     let e = kurulum;
     if (o && S.ekran === 'dagitim') e = dagitimEkrani;
@@ -2569,9 +2573,9 @@ function baslat(kok, ortam) {
   function oyunKur() {
     const t = S.taslak;
     const adlar = t.adlar.map((x) => x.trim());
-    const hata = ayarHatasi({ adlar });
+    const hata = ayarHatasi({ adlar, imposter: t.imposter });
     if (hata) { S.hata = hata; S.ekran = 'kurulum'; ciz(); return; }
-    S.oyun = yeniOyun({ adlar, cift: ciftSec(), sure: t.sure });
+    S.oyun = yeniOyun({ adlar, cift: ciftSec(), sure: t.sure, imposter: t.imposter });
     S.ekran = 'dagitim'; S.dagitim = { sira: 0, acik: false };
     S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.uyarilan = null; S.hata = '';
     kaydet(); ciz();
@@ -2606,6 +2610,7 @@ function baslat(kok, ortam) {
   $app.addEventListener('change', (e) => {
     if (e.target.id === 'kf-sure') S.taslak.sure = Number(e.target.value);
     else if (e.target.id === 'kf-kat') S.taslak.kategori = e.target.value;
+    else if (e.target.id === 'kf-imp') { S.taslak.imposter = Number(e.target.value); S.hata = ''; kaydet(); ciz(); return; }
     else return;
     S.hata = ''; kaydet();
   });
@@ -3289,7 +3294,7 @@ const OYUNLAR = [
   {
     id: 'kimfarkli',
     ad: 'Kim Farklı?',
-    aciklama: 'Herkesin kelimesi aynı, iki kişininki çok yakın ama farklı. Onlar bile bilmiyor! Tek kelimeyle anlatın, imposter\'ları bulun.',
+    aciklama: 'Herkesin kelimesi aynı, 2-3 kişininki çok yakın ama farklı. Onlar bile bilmiyor! Tek kelimeyle anlatın, imposter\'ları bulun.',
     oyuncu: '5–16 oyuncu · tek telefon',
     resim: BUYUTEC,
     baslat: kimfarkliBaslat,

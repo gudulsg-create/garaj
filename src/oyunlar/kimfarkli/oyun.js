@@ -4,20 +4,22 @@ const kopya = (o) => JSON.parse(JSON.stringify(o));
 const anahtar = (s) => String(s ?? '').trim().toLocaleLowerCase('tr');
 
 export const SURELER = [0, 1, 2, 3]; // oylama süresi, dakika (0 = süresiz)
-export const IMPOSTER = 2;
+export const IMPOSTER_SECENEK = [2, 3];
 const TEKRAR = 60_000;
 
-export function ayarHatasi({ adlar }) {
+export function ayarHatasi({ adlar, imposter = 2 }) {
   const a = (adlar ?? []).map((x) => String(x ?? '').trim());
-  if (a.length < 5) return 'En az 5 oyuncu gerekli.';
+  if (!IMPOSTER_SECENEK.includes(imposter)) return 'İmposter sayısı 2 veya 3 olmalı.';
+  const enAz = imposter * 2 + 1;
+  if (a.length < enAz) return `${imposter} imposter için en az ${enAz} oyuncu gerekli.`;
   if (a.length > 16) return 'En fazla 16 oyuncu olabilir.';
   if (a.some((x) => !x)) return 'Her oyuncunun adı olmalı.';
   if (new Set(a.map(anahtar)).size !== a.length) return 'Oyuncu adları farklı olmalı.';
   return null;
 }
 
-export function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
-  const hata = ayarHatasi({ adlar });
+export function yeniOyun({ adlar, cift, sure = 0, imposter = 2, rastgele = Math.random }) {
+  const hata = ayarHatasi({ adlar, imposter });
   if (hata) throw new Error(hata);
   if (!Array.isArray(cift) || cift.length < 2) throw new Error('Bir kelime çifti gerekli.');
   const [a, b] = cift.map((x) => String(x ?? '').trim());
@@ -26,9 +28,9 @@ export function yeniOyun({ adlar, cift, sure = 0, rastgele = Math.random }) {
   const [m, k] = rastgele() < 0.5 ? [a, b] : [b, a];
   const sira = Array.from({ length: adlar.length }, (_, i) => i);
   for (let i = sira.length - 1; i > 0; i--) { const j = Math.floor(rastgele() * (i + 1)); [sira[i], sira[j]] = [sira[j], sira[i]]; }
-  const imp = new Set(sira.slice(0, IMPOSTER));
+  const imp = new Set(sira.slice(0, imposter));
   return {
-    ayar: { sure },
+    ayar: { sure, imposter },
     kelimeler: { masum: m, imposter: k },
     oyuncular: adlar.map((ad, i) => ({ ad: String(ad).trim(), imposter: imp.has(i), kelime: imp.has(i) ? k : m, canli: true })),
     tur: 1,

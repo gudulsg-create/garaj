@@ -122,3 +122,22 @@ test('esitlik ipucu fazında reddedilir', () => {
   const o = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'] });
   assert.throws(() => esitlik(o, [0, 1], 0), /oylama/i);
 });
+
+test('imposter sayısı 2 veya 3; 3 için en az 7 oyuncu', async () => {
+  const { IMPOSTER_SECENEK } = await import('../../src/oyunlar/kimfarkli/oyun.js');
+  assert.deepEqual(IMPOSTER_SECENEK, [2, 3]);
+  assert.match(ayarHatasi({ adlar: adlar(6), imposter: 3 }), /7/);
+  assert.equal(ayarHatasi({ adlar: adlar(7), imposter: 3 }), null);
+  assert.match(ayarHatasi({ adlar: adlar(7), imposter: 4 }), /2 veya 3/);
+  const o = yeniOyun({ adlar: adlar(9), cift: ['A', 'B'], imposter: 3 });
+  assert.equal(imp(o).length, 3);
+  assert.equal(o.ayar.imposter, 3);
+  assert.equal(imp(yeniOyun({ adlar: adlar(9), cift: ['A', 'B'] })).length, 2, 'varsayılan 2 (eski kayıtlar)');
+  assert.throws(() => yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], imposter: 3 }), /7/);
+});
+
+test('3 imposter, 7 kişi: bir masum elenince 3-3 olur, imposterlar kazanır', () => {
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(7), cift: ['A', 'B'], imposter: 3 }), 0);
+  o = ele(o, masum(o)[0]);
+  assert.equal(o.kazanan, 'imposter');
+});
