@@ -1,4 +1,4 @@
-import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
+import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, pas, pasGec, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
 import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
 import { PAKETLER } from './paketler.js';
 
@@ -19,7 +19,7 @@ export function baslat(kok, ortam) {
   let iptal = null;
 
   const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify({ ...S, devamSor: false })); } catch { /* yok say */ } };
-  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) deserialize(serialize(d.oyun)); return d; } catch { return null; } };
+  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) d.oyun = deserialize(serialize(d.oyun)); return d; } catch { return null; } };
 
   function git(ekran, ek = {}) { S = { ...S, ...ek, ekran }; kaydet(); ciz(); }
   function oyunuDegistir(yeni) { S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
@@ -46,7 +46,7 @@ export function baslat(kok, ortam) {
         <h3>Nasıl oynanır?</h3>
         <ul class="kural">
           <li>Herkesin bütçesi eşit. Her turda bir kategori açılır.</li>
-          <li>Seçenekler tek tek artırmaya çıkar. Teklif butonuna basan teklif verir, sunucu <b>Sat</b> der.</li>
+          <li>Seçenekler tek tek artırmaya çıkar. Teklif <b>sırayla</b> verilir: sırası gelen artırır ya da pas geçer. Pas geçen o seçenekten çıkar, tek kişi kalınca seçenek ona satılır. İlk sözü her seçenekte bir sonraki oyuncu alır.</li>
           <li>Kalan her boş yer için en az 1 TL ayırmak zorundasın; fazlasını teklif edemezsin.</li>
           <li>Takımlar dolunca <b>Claude hakem</b> olur: takımları puanlar, yorumlar, kazananı açıklar.</li>
           <li>Harcanan para puanı etkilemez; sadece takımın gücü önemli.</li>
@@ -100,6 +100,7 @@ export function baslat(kok, ortam) {
     const boy = o.ayar.takimBoyu;
     const kalan = t.secenekler.length - t.sira;
     const bosToplam = o.oyuncular.reduce((s, p) => s + (boy - p.takim.length), 0);
+    const mevcut = t.teklif?.miktar ?? 0;
     const ust = bitti
       ? `<section class="kart lot"><div class="sira">${esc(t.kategori)}</div><div class="dev">Tur bitti!</div>
           <p>${bosToplam > 0 ? `Seçenekler tükendi; ${bosToplam} boş yer kaldı. Eksik takımlar puan kaybeder.` : 'Bütün takımlar doldu.'}</p>
@@ -107,22 +108,38 @@ export function baslat(kok, ortam) {
       : `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length} · ${kalan - 1} seçenek daha var</div>
           <div class="dev">${esc(lot)}</div>
           <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          ${onceki()}
           <div class="cubuk"><i style="width:${Math.round((t.sira / t.secenekler.length) * 100)}%"></i></div>
           <div class="ara"></div>
-          <div class="eylem"><button id="sat" class="ana">${t.teklif ? 'Sat!' : 'Sat (teklif yok)'}</button><button id="pas">Pas geç</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
-    const mevcut = t.teklif?.miktar ?? 0;
+          ${siraPaneli()}
+          <div class="eylem"><button id="atla" class="kucuk">Seçeneği atla</button><button id="geri" class="kucuk"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
+    function onceki() {
+      if (t.sira === 0) return '';
+      const sec = t.secenekler[t.sira - 1];
+      const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec));
+      const fiyat = alan?.takim.find((x) => x.secenek === sec)?.fiyat;
+      return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${fiyat} TL)` : 'satılmadı'}</p>`;
+    }
+    function siraPaneli() {
+      const ad = t.siradaki; if (!ad) return '';
+      const tavan = teklifTavani(o, ad);
+      const btn = (n) => { const m = mevcut + n; return `<button data-artir="${n}"${m <= tavan ? '' : ' disabled'}>+${n} (${m} TL)</button>`; };
+      return `<div class="sirapanel"><div class="kimde">Sıra: <b>${esc(ad)}</b> <span class="not">· en fazla ${tavan} TL</span></div>
+        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button data-artir="tumu"${tavan > mevcut ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+        <div class="ara"></div><button id="pasgec" class="ana">${esc(ad)} pas geçiyor</button>
+        <p class="not">Kalanlar: ${t.aktif.map((x) => (x === t.teklif?.oyuncu ? `<b>${esc(x)}</b>` : esc(x))).join(', ')}</p></div>`;
+    }
     const kartlar = o.oyuncular.map((p, i) => {
       const tavan = teklifTavani(o, p.ad);
       const dolu = p.takim.length >= boy;
       const lider = t.teklif?.oyuncu === p.ad;
-      const btn = (n) => { const m = mevcut + n; const ok = !bitti && !dolu && !lider && m <= tavan; return `<button class="kucuk" data-teklif="${i}" data-n="${n}"${ok ? '' : ' disabled'}>+${n}${n === 1 ? ` (${m} TL)` : ''}</button>`; };
-      const tumu = !bitti && !dolu && !lider && tavan > mevcut;
+      const sirada = !bitti && t.siradaki === p.ad;
+      const cikti = !bitti && !dolu && !t.aktif.includes(p.ad);
       const bos = Array.from({ length: boy - p.takim.length }, () => '<span class="bos">boş</span>').join('');
-      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}">
+      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}${sirada ? ' sirada' : ''}${cikti ? ' cikti' : ''}">
         <div class="bas"><h3>${esc(p.ad)}</h3><span class="para">${p.butce} TL</span></div>
         <div class="takim">${p.takim.map((x) => `<span title="${x.fiyat} TL">${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
-        <div class="not">${dolu ? 'Takım tamam' : `En fazla ${tavan} TL verebilir`}</div>
-        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button class="kucuk" data-tumu="${i}"${tumu ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+        <div class="not">${dolu ? 'Takım tamam' : lider ? 'En yüksek teklif onda' : sirada ? 'Sıra onda' : cikti ? 'Bu seçenekte pas geçti' : `En fazla ${tavan} TL verebilir`}</div>
       </section>`;
     }).join('');
     return `<div class="sahne">${ust}${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}<div class="oyuncular">${kartlar}</div></div>`;
@@ -273,10 +290,13 @@ export function baslat(kok, ortam) {
         if (new Set(liste.map((s) => s.toLocaleLowerCase('tr'))).size < 8) { S.hata = 'En az 8 farklı seçenek yaz.'; ciz(); return; }
         turuBaslat(kat, liste); return;
       }
-      if (d.teklif != null) { const p = S.oyun.oyuncular[Number(d.teklif)]; oyunuDegistir(teklifVer(S.oyun, p.ad, (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.n))); return; }
-      if (d.tumu != null) { const p = S.oyun.oyuncular[Number(d.tumu)]; oyunuDegistir(teklifVer(S.oyun, p.ad, teklifTavani(S.oyun, p.ad))); return; }
-      if (id === 'sat') { oyunuDegistir(sat(S.oyun)); return; }
-      if (id === 'pas') { oyunuDegistir(pas(S.oyun)); return; }
+      if (d.artir != null) {
+        const ad = S.oyun.tur.siradaki;
+        const m = d.artir === 'tumu' ? teklifTavani(S.oyun, ad) : (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.artir);
+        oyunuDegistir(teklifVer(S.oyun, ad, m)); return;
+      }
+      if (id === 'pasgec') { oyunuDegistir(pasGec(S.oyun)); return; }
+      if (id === 'atla') { oyunuDegistir(pas(S.oyun)); return; }
       if (id === 'geri') { if (S.gecmis.length) { S.oyun = S.gecmis.at(-1); S.gecmis = S.gecmis.slice(0, -1); S.hata = ''; kaydet(); ciz(); } return; }
       if (id === 'hakeme' || id === 'tekrarHakem') { hakemeGonder(); return; }
       if (id === 'vazgec') { iptal?.abort(); return; }

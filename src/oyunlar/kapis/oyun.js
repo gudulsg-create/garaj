@@ -31,8 +31,9 @@ export function turBaslat(oyun, { kategori, secenekler }) {
   if (!temiz.length) throw new Error('Kategoride hiç seçenek yok.');
   const o = kopya(oyun);
   for (const p of o.oyuncular) { p.butce = o.ayar.butce; p.takim = []; }
-  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null };
+  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null, aktif: [], siradaki: null };
   o.turNo = (o.turNo ?? 0) + 1;
+  lotHazirla(o);
   return o;
 }
 
@@ -60,8 +61,60 @@ export function turBittiMi(oyun) {
   return oyun.oyuncular.every((p) => p.takim.length >= oyun.ayar.takimBoyu);
 }
 
+/** Yeni seçenek için teklif sırasını kurar: seçeneği sırayla bir sonraki oyuncu açar, takımı dolu olan katılmaz. (o'yu değiştirir) */
+function lotHazirla(o) {
+  const t = o.tur;
+  t.teklif = null;
+  if (turBittiMi(o)) { t.aktif = []; t.siradaki = null; return; }
+  const n = o.oyuncular.length;
+  const bas = t.sira % n;
+  t.aktif = Array.from({ length: n }, (_, k) => o.oyuncular[(bas + k) % n])
+    .filter((p) => p.takim.length < o.ayar.takimBoyu)
+    .map((p) => p.ad);
+  t.siradaki = t.aktif[0] ?? null;
+}
+
+/** Sıradaki oyuncuya geçer; teklifi geçemeyenleri çıkarır, tek kişi kalınca satar. (o'yu değiştirir) */
+function ilerle(o, oncekiAd) {
+  const t = o.tur;
+  const lider = t.teklif?.oyuncu ?? null;
+  const mevcut = t.teklif?.miktar ?? 0;
+  t.aktif = t.aktif.filter((ad) => ad === lider || teklifTavani(o, ad) > mevcut);
+  const digerleri = t.aktif.filter((ad) => ad !== lider);
+  if (!digerleri.length) {
+    if (lider) { satIslem(o); return; }
+    t.sira += 1; lotHazirla(o); return; // kimse teklif vermedi: satılmadı
+  }
+  const n = o.oyuncular.length;
+  const i = o.oyuncular.findIndex((p) => p.ad === oncekiAd);
+  for (let k = 1; k <= n; k++) {
+    const ad = o.oyuncular[(i + k) % n].ad;
+    if (digerleri.includes(ad)) { t.siradaki = ad; return; }
+  }
+}
+
+function satIslem(o) {
+  const { oyuncu, miktar } = o.tur.teklif;
+  const p = bul(o, oyuncu);
+  p.butce -= miktar;
+  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
+  o.tur.sira += 1;
+  lotHazirla(o);
+}
+
+/** Sıradaki oyuncu pas geçer ve bu seçenek için açık artırmadan çıkar. */
+export function pasGec(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const o = kopya(oyun);
+  const ad = o.tur.siradaki;
+  o.tur.aktif = o.tur.aktif.filter((x) => x !== ad);
+  ilerle(o, ad);
+  return o;
+}
+
 export function teklifVer(oyun, oyuncuAdi, miktar) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  if (oyun.tur.siradaki && oyun.tur.siradaki !== oyuncuAdi) throw new Error(`Sıra ${oyun.tur.siradaki}'de.`);
   const tavan = teklifTavani(oyun, oyuncuAdi);
   const mevcut = oyun.tur.teklif?.miktar ?? 0;
   if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
@@ -70,14 +123,16 @@ export function teklifVer(oyun, oyuncuAdi, miktar) {
   if (oyun.tur.teklif?.oyuncu === oyuncuAdi) throw new Error('En yüksek teklif zaten senin.');
   const o = kopya(oyun);
   o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
+  ilerle(o, oyuncuAdi);
   return o;
 }
 
+/** Seçeneği kimseye satmadan atlar (moderatör). */
 export function pas(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
   const o = kopya(oyun);
   o.tur.sira += 1;
-  o.tur.teklif = null;
+  lotHazirla(o);
   return o;
 }
 
@@ -85,12 +140,7 @@ export function sat(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
   if (!oyun.tur.teklif) return pas(oyun);
   const o = kopya(oyun);
-  const { oyuncu, miktar } = o.tur.teklif;
-  const p = bul(o, oyuncu);
-  p.butce -= miktar;
-  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
-  o.tur.sira += 1;
-  o.tur.teklif = null;
+  satIslem(o);
   return o;
 }
 
@@ -107,5 +157,6 @@ export function serialize(oyun) {
 export function deserialize(s) {
   const o = JSON.parse(s);
   if (!o || !o.ayar || !Array.isArray(o.oyuncular)) throw new Error('Kayıtlı oyun okunamadı.');
+  if (o.tur && !Array.isArray(o.tur.aktif)) lotHazirla(o); // sıralı teklif öncesi kayıt
   return o;
 }

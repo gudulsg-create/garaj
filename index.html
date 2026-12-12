@@ -108,6 +108,14 @@ label{font-weight:700;display:block;margin-bottom:4px}
 .karsilama p{font-size:18px;max-width:60ch;margin:8px 0 0}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
+.oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
+.oy.cikti{opacity:.5}
+.sirapanel{border:3px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.sirapanel .kimde{font-size:clamp(20px,3vw,26px);margin-bottom:8px}
+.sirapanel .satir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.sirapanel .satir button{min-height:56px;white-space:nowrap;padding:6px}
+@media (max-width:560px){.sirapanel .satir{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sirapanel #pasgec{width:100%;min-height:52px}
 
 /* Söyleme! */
 .sy-skor{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
@@ -158,7 +166,7 @@ label{font-weight:700;display:block;margin-bottom:4px}
   <p class="durum">Arkadaş grubunun oyun salonu</p>
 </header>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 2.0.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 2.0.4 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -196,8 +204,9 @@ function turBaslat(oyun, { kategori, secenekler }) {
   if (!temiz.length) throw new Error('Kategoride hiç seçenek yok.');
   const o = kopya(oyun);
   for (const p of o.oyuncular) { p.butce = o.ayar.butce; p.takim = []; }
-  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null };
+  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null, aktif: [], siradaki: null };
   o.turNo = (o.turNo ?? 0) + 1;
+  lotHazirla(o);
   return o;
 }
 
@@ -225,8 +234,60 @@ function turBittiMi(oyun) {
   return oyun.oyuncular.every((p) => p.takim.length >= oyun.ayar.takimBoyu);
 }
 
+/** Yeni seçenek için teklif sırasını kurar: seçeneği sırayla bir sonraki oyuncu açar, takımı dolu olan katılmaz. (o'yu değiştirir) */
+function lotHazirla(o) {
+  const t = o.tur;
+  t.teklif = null;
+  if (turBittiMi(o)) { t.aktif = []; t.siradaki = null; return; }
+  const n = o.oyuncular.length;
+  const bas = t.sira % n;
+  t.aktif = Array.from({ length: n }, (_, k) => o.oyuncular[(bas + k) % n])
+    .filter((p) => p.takim.length < o.ayar.takimBoyu)
+    .map((p) => p.ad);
+  t.siradaki = t.aktif[0] ?? null;
+}
+
+/** Sıradaki oyuncuya geçer; teklifi geçemeyenleri çıkarır, tek kişi kalınca satar. (o'yu değiştirir) */
+function ilerle(o, oncekiAd) {
+  const t = o.tur;
+  const lider = t.teklif?.oyuncu ?? null;
+  const mevcut = t.teklif?.miktar ?? 0;
+  t.aktif = t.aktif.filter((ad) => ad === lider || teklifTavani(o, ad) > mevcut);
+  const digerleri = t.aktif.filter((ad) => ad !== lider);
+  if (!digerleri.length) {
+    if (lider) { satIslem(o); return; }
+    t.sira += 1; lotHazirla(o); return; // kimse teklif vermedi: satılmadı
+  }
+  const n = o.oyuncular.length;
+  const i = o.oyuncular.findIndex((p) => p.ad === oncekiAd);
+  for (let k = 1; k <= n; k++) {
+    const ad = o.oyuncular[(i + k) % n].ad;
+    if (digerleri.includes(ad)) { t.siradaki = ad; return; }
+  }
+}
+
+function satIslem(o) {
+  const { oyuncu, miktar } = o.tur.teklif;
+  const p = bul(o, oyuncu);
+  p.butce -= miktar;
+  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
+  o.tur.sira += 1;
+  lotHazirla(o);
+}
+
+/** Sıradaki oyuncu pas geçer ve bu seçenek için açık artırmadan çıkar. */
+function pasGec(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const o = kopya(oyun);
+  const ad = o.tur.siradaki;
+  o.tur.aktif = o.tur.aktif.filter((x) => x !== ad);
+  ilerle(o, ad);
+  return o;
+}
+
 function teklifVer(oyun, oyuncuAdi, miktar) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  if (oyun.tur.siradaki && oyun.tur.siradaki !== oyuncuAdi) throw new Error(`Sıra ${oyun.tur.siradaki}'de.`);
   const tavan = teklifTavani(oyun, oyuncuAdi);
   const mevcut = oyun.tur.teklif?.miktar ?? 0;
   if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
@@ -235,14 +296,16 @@ function teklifVer(oyun, oyuncuAdi, miktar) {
   if (oyun.tur.teklif?.oyuncu === oyuncuAdi) throw new Error('En yüksek teklif zaten senin.');
   const o = kopya(oyun);
   o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
+  ilerle(o, oyuncuAdi);
   return o;
 }
 
+/** Seçeneği kimseye satmadan atlar (moderatör). */
 function pas(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
   const o = kopya(oyun);
   o.tur.sira += 1;
-  o.tur.teklif = null;
+  lotHazirla(o);
   return o;
 }
 
@@ -250,12 +313,7 @@ function sat(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
   if (!oyun.tur.teklif) return pas(oyun);
   const o = kopya(oyun);
-  const { oyuncu, miktar } = o.tur.teklif;
-  const p = bul(o, oyuncu);
-  p.butce -= miktar;
-  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
-  o.tur.sira += 1;
-  o.tur.teklif = null;
+  satIslem(o);
   return o;
 }
 
@@ -272,10 +330,11 @@ function serialize(oyun) {
 function deserialize(s) {
   const o = JSON.parse(s);
   if (!o || !o.ayar || !Array.isArray(o.oyuncular)) throw new Error('Kayıtlı oyun okunamadı.');
+  if (o.tur && !Array.isArray(o.tur.aktif)) lotHazirla(o); // sıralı teklif öncesi kayıt
   return o;
 }
 
-return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize };
+return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, pasGec, teklifVer, pas, sat, puanEkle, serialize, deserialize };
 })();
 M["../oyunlar/kapis/hakem.js"] = (() => {
 // Kapış! — Claude hakem istemleri ve cevap ayrıştırma.
@@ -519,7 +578,7 @@ const PAKETLER = [
 return { PAKETLER };
 })();
 M["../oyunlar/kapis/ui.js"] = (() => {
-const { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } = M["../oyunlar/kapis/oyun.js"];
+const { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, pas, pasGec, turBittiMi, puanEkle, serialize, deserialize } = M["../oyunlar/kapis/oyun.js"];
 const { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } = M["../oyunlar/kapis/hakem.js"];
 const { PAKETLER } = M["../oyunlar/kapis/paketler.js"];
 
@@ -540,7 +599,7 @@ function baslat(kok, ortam) {
   let iptal = null;
 
   const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify({ ...S, devamSor: false })); } catch { /* yok say */ } };
-  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) deserialize(serialize(d.oyun)); return d; } catch { return null; } };
+  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) d.oyun = deserialize(serialize(d.oyun)); return d; } catch { return null; } };
 
   function git(ekran, ek = {}) { S = { ...S, ...ek, ekran }; kaydet(); ciz(); }
   function oyunuDegistir(yeni) { S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
@@ -567,7 +626,7 @@ function baslat(kok, ortam) {
         <h3>Nasıl oynanır?</h3>
         <ul class="kural">
           <li>Herkesin bütçesi eşit. Her turda bir kategori açılır.</li>
-          <li>Seçenekler tek tek artırmaya çıkar. Teklif butonuna basan teklif verir, sunucu <b>Sat</b> der.</li>
+          <li>Seçenekler tek tek artırmaya çıkar. Teklif <b>sırayla</b> verilir: sırası gelen artırır ya da pas geçer. Pas geçen o seçenekten çıkar, tek kişi kalınca seçenek ona satılır. İlk sözü her seçenekte bir sonraki oyuncu alır.</li>
           <li>Kalan her boş yer için en az 1 TL ayırmak zorundasın; fazlasını teklif edemezsin.</li>
           <li>Takımlar dolunca <b>Claude hakem</b> olur: takımları puanlar, yorumlar, kazananı açıklar.</li>
           <li>Harcanan para puanı etkilemez; sadece takımın gücü önemli.</li>
@@ -621,6 +680,7 @@ function baslat(kok, ortam) {
     const boy = o.ayar.takimBoyu;
     const kalan = t.secenekler.length - t.sira;
     const bosToplam = o.oyuncular.reduce((s, p) => s + (boy - p.takim.length), 0);
+    const mevcut = t.teklif?.miktar ?? 0;
     const ust = bitti
       ? `<section class="kart lot"><div class="sira">${esc(t.kategori)}</div><div class="dev">Tur bitti!</div>
           <p>${bosToplam > 0 ? `Seçenekler tükendi; ${bosToplam} boş yer kaldı. Eksik takımlar puan kaybeder.` : 'Bütün takımlar doldu.'}</p>
@@ -628,22 +688,38 @@ function baslat(kok, ortam) {
       : `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length} · ${kalan - 1} seçenek daha var</div>
           <div class="dev">${esc(lot)}</div>
           <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          ${onceki()}
           <div class="cubuk"><i style="width:${Math.round((t.sira / t.secenekler.length) * 100)}%"></i></div>
           <div class="ara"></div>
-          <div class="eylem"><button id="sat" class="ana">${t.teklif ? 'Sat!' : 'Sat (teklif yok)'}</button><button id="pas">Pas geç</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
-    const mevcut = t.teklif?.miktar ?? 0;
+          ${siraPaneli()}
+          <div class="eylem"><button id="atla" class="kucuk">Seçeneği atla</button><button id="geri" class="kucuk"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
+    function onceki() {
+      if (t.sira === 0) return '';
+      const sec = t.secenekler[t.sira - 1];
+      const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec));
+      const fiyat = alan?.takim.find((x) => x.secenek === sec)?.fiyat;
+      return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${fiyat} TL)` : 'satılmadı'}</p>`;
+    }
+    function siraPaneli() {
+      const ad = t.siradaki; if (!ad) return '';
+      const tavan = teklifTavani(o, ad);
+      const btn = (n) => { const m = mevcut + n; return `<button data-artir="${n}"${m <= tavan ? '' : ' disabled'}>+${n} (${m} TL)</button>`; };
+      return `<div class="sirapanel"><div class="kimde">Sıra: <b>${esc(ad)}</b> <span class="not">· en fazla ${tavan} TL</span></div>
+        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button data-artir="tumu"${tavan > mevcut ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+        <div class="ara"></div><button id="pasgec" class="ana">${esc(ad)} pas geçiyor</button>
+        <p class="not">Kalanlar: ${t.aktif.map((x) => (x === t.teklif?.oyuncu ? `<b>${esc(x)}</b>` : esc(x))).join(', ')}</p></div>`;
+    }
     const kartlar = o.oyuncular.map((p, i) => {
       const tavan = teklifTavani(o, p.ad);
       const dolu = p.takim.length >= boy;
       const lider = t.teklif?.oyuncu === p.ad;
-      const btn = (n) => { const m = mevcut + n; const ok = !bitti && !dolu && !lider && m <= tavan; return `<button class="kucuk" data-teklif="${i}" data-n="${n}"${ok ? '' : ' disabled'}>+${n}${n === 1 ? ` (${m} TL)` : ''}</button>`; };
-      const tumu = !bitti && !dolu && !lider && tavan > mevcut;
+      const sirada = !bitti && t.siradaki === p.ad;
+      const cikti = !bitti && !dolu && !t.aktif.includes(p.ad);
       const bos = Array.from({ length: boy - p.takim.length }, () => '<span class="bos">boş</span>').join('');
-      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}">
+      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}${sirada ? ' sirada' : ''}${cikti ? ' cikti' : ''}">
         <div class="bas"><h3>${esc(p.ad)}</h3><span class="para">${p.butce} TL</span></div>
         <div class="takim">${p.takim.map((x) => `<span title="${x.fiyat} TL">${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
-        <div class="not">${dolu ? 'Takım tamam' : `En fazla ${tavan} TL verebilir`}</div>
-        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button class="kucuk" data-tumu="${i}"${tumu ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+        <div class="not">${dolu ? 'Takım tamam' : lider ? 'En yüksek teklif onda' : sirada ? 'Sıra onda' : cikti ? 'Bu seçenekte pas geçti' : `En fazla ${tavan} TL verebilir`}</div>
       </section>`;
     }).join('');
     return `<div class="sahne">${ust}${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}<div class="oyuncular">${kartlar}</div></div>`;
@@ -794,10 +870,13 @@ function baslat(kok, ortam) {
         if (new Set(liste.map((s) => s.toLocaleLowerCase('tr'))).size < 8) { S.hata = 'En az 8 farklı seçenek yaz.'; ciz(); return; }
         turuBaslat(kat, liste); return;
       }
-      if (d.teklif != null) { const p = S.oyun.oyuncular[Number(d.teklif)]; oyunuDegistir(teklifVer(S.oyun, p.ad, (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.n))); return; }
-      if (d.tumu != null) { const p = S.oyun.oyuncular[Number(d.tumu)]; oyunuDegistir(teklifVer(S.oyun, p.ad, teklifTavani(S.oyun, p.ad))); return; }
-      if (id === 'sat') { oyunuDegistir(sat(S.oyun)); return; }
-      if (id === 'pas') { oyunuDegistir(pas(S.oyun)); return; }
+      if (d.artir != null) {
+        const ad = S.oyun.tur.siradaki;
+        const m = d.artir === 'tumu' ? teklifTavani(S.oyun, ad) : (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.artir);
+        oyunuDegistir(teklifVer(S.oyun, ad, m)); return;
+      }
+      if (id === 'pasgec') { oyunuDegistir(pasGec(S.oyun)); return; }
+      if (id === 'atla') { oyunuDegistir(pas(S.oyun)); return; }
       if (id === 'geri') { if (S.gecmis.length) { S.oyun = S.gecmis.at(-1); S.gecmis = S.gecmis.slice(0, -1); S.hata = ''; kaydet(); ciz(); } return; }
       if (id === 'hakeme' || id === 'tekrarHakem') { hakemeGonder(); return; }
       if (id === 'vazgec') { iptal?.abort(); return; }

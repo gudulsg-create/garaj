@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  yeniOyun, turBaslat, teklifTavani, teklifVer, sat, pas,
+  yeniOyun, turBaslat, teklifTavani, teklifVer, sat, pas, pasGec,
   turBittiMi, puanEkle, serialize, deserialize,
 } from '../../src/oyunlar/kapis/oyun.js';
 
@@ -70,17 +70,25 @@ test('teklifsiz sat pas gibi davranır', () => {
   assert.equal(pas(oyunla()).tur.sira, 1);
 });
 
+// Sıradaki oyuncu teklif verir, diğerleri pas geçer: seçenek ona satılır.
+const al = (o, ad, miktar) => {
+  while (o.tur.siradaki !== ad) o = pasGec(o);
+  o = teklifVer(o, ad, miktar);
+  while (o.tur.teklif) o = pasGec(o);
+  return o;
+};
+
 test('kalan para tavanı: 3 TL, 3 boş yer -> 1', () => {
   let o = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe'], butce: 20, takimBoyu: 5 }), { kategori: 'T', secenekler: SECENEKLER });
-  o = sat(teklifVer(o, 'Ali', 16));
-  o = sat(teklifVer(o, 'Ali', 1));
+  o = al(o, 'Ali', 16);
+  o = al(o, 'Ali', 1);
   assert.equal(o.oyuncular[0].butce, 3);
   assert.equal(teklifTavani(o, 'Ali'), 1);
 });
 
 test('dolu takımın tavanı 0 ve teklif veremez', () => {
   let o = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe'], takimBoyu: 3 }), { kategori: 'T', secenekler: SECENEKLER });
-  for (let i = 0; i < 3; i++) o = sat(teklifVer(o, 'Ali', 1));
+  for (let i = 0; i < 3; i++) o = al(o, 'Ali', 1);
   assert.equal(teklifTavani(o, 'Ali'), 0);
   assert.throws(() => teklifVer(o, 'Ali', 1));
 });
@@ -93,8 +101,8 @@ test('turBittiMi: seçenekler bitince veya herkes dolunca', () => {
   assert.throws(() => sat(o));
 
   let p = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe'], takimBoyu: 3 }), { kategori: 'T', secenekler: SECENEKLER });
-  for (let i = 0; i < 3; i++) p = sat(teklifVer(p, 'Ali', 1));
-  for (let i = 0; i < 3; i++) p = sat(teklifVer(p, 'Ayşe', 1));
+  for (let i = 0; i < 3; i++) p = al(p, 'Ali', 1);
+  for (let i = 0; i < 3; i++) p = al(p, 'Ayşe', 1);
   assert.equal(turBittiMi(p), true);
 });
 
@@ -115,7 +123,7 @@ test('turBaslat boş veya tekrarlı seçenek listesini temizler', () => {
 });
 
 test('serialize / deserialize gidiş-dönüş', () => {
-  const o = teklifVer(oyunla(), 'Can', 2);
+  const o = teklifVer(oyunla(), 'Ali', 2);
   assert.deepEqual(deserialize(serialize(o)), o);
   assert.throws(() => deserialize('{bozuk'));
   assert.throws(() => deserialize('{"x":1}'));
@@ -130,4 +138,62 @@ test('gerekenSecenek oyuncu x takım boyu', async () => {
   const { gerekenSecenek } = await import('../../src/oyunlar/kapis/oyun.js');
   assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B', 'C', 'D'], takimBoyu: 5 })), 20);
   assert.equal(gerekenSecenek(yeniOyun({ oyuncular: ['A', 'B'], takimBoyu: 3 })), 6);
+});
+
+test('sıralı teklif: sıra döner, pas geçen çıkar, son kalan alır', () => {
+  let o = oyunla();
+  assert.equal(o.tur.siradaki, 'Ali');
+  assert.deepEqual(o.tur.aktif, ['Ali', 'Ayşe', 'Can']);
+  assert.throws(() => teklifVer(o, 'Ayşe', 2), /sıra/i);
+  o = teklifVer(o, 'Ali', 2);
+  assert.equal(o.tur.siradaki, 'Ayşe');
+  o = teklifVer(o, 'Ayşe', 3);
+  assert.equal(o.tur.siradaki, 'Can');
+  o = pasGec(o);
+  assert.deepEqual(o.tur.aktif, ['Ali', 'Ayşe']);
+  assert.equal(o.tur.siradaki, 'Ali');
+  o = pasGec(o);
+  assert.equal(o.tur.sira, 1, 'tek kişi kalınca otomatik satılır');
+  assert.deepEqual(o.oyuncular[1].takim, [{ secenek: 'A', fiyat: 3 }]);
+  assert.equal(o.oyuncular[1].butce, 17);
+  assert.equal(o.tur.teklif, null);
+  assert.equal(o.tur.siradaki, 'Ayşe', 'bir sonraki seçeneği sıradaki oyuncu açar');
+  assert.deepEqual(o.tur.aktif, ['Ayşe', 'Can', 'Ali']);
+});
+
+test('herkes pas geçerse seçenek satılmaz, sıradakine geçer', () => {
+  let o = oyunla();
+  o = pasGec(pasGec(pasGec(o)));
+  assert.equal(o.tur.sira, 1);
+  assert.ok(o.oyuncular.every((p) => p.takim.length === 0));
+});
+
+test('dolu takım ve tavanı yetmeyen sıradan atlanır', () => {
+  let o = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe', 'Can'], takimBoyu: 3, butce: 5 }), { kategori: 'T', secenekler: SECENEKLER });
+  for (let i = 0; i < 3; i++) o = al(o, 'Ali', 1);
+  assert.ok(!o.tur.aktif.includes('Ali'));
+  assert.notEqual(o.tur.siradaki, 'Ali');
+  // Ayşe 3 TL verir (tavan 3); Can'ın tavanı 3, geçemez: otomatik çıkar ve Ayşe alır.
+  while (o.tur.siradaki !== 'Ayşe') o = pasGec(o);
+  const sira = o.tur.sira;
+  o = teklifVer(o, 'Ayşe', 3);
+  assert.equal(o.tur.sira, sira + 1);
+  assert.equal(o.oyuncular[1].takim.length, 1);
+});
+
+test('pasGec tur bitince hata verir', () => {
+  let o = turBaslat(yeniOyun({ oyuncular: ['Ali', 'Ayşe'], takimBoyu: 3 }), { kategori: 'T', secenekler: ['A'] });
+  o = pasGec(pasGec(o));
+  assert.equal(turBittiMi(o), true);
+  assert.equal(o.tur.siradaki, null);
+  assert.throws(() => pasGec(o), /bitti/i);
+});
+
+test('deserialize eski kayda teklif sırasını ekler', () => {
+  const o = oyunla();
+  const eski = { ...o, tur: { kategori: 'Test', secenekler: SECENEKLER, sira: 1, teklif: { oyuncu: 'Ali', miktar: 2 } } };
+  const d = deserialize(JSON.stringify(eski));
+  assert.equal(d.tur.siradaki, 'Ayşe');
+  assert.deepEqual(d.tur.aktif, ['Ayşe', 'Can', 'Ali']);
+  assert.equal(d.tur.teklif, null);
 });
