@@ -1,0 +1,270 @@
+import { yeniOyun, turBaslat, teklifTavani, teklifVer, sat, pas, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
+import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz } from './hakem.js';
+import { PAKETLER } from './paketler.js';
+
+{
+  const KAYIT = 'kapis-v1';
+  const $app = document.getElementById('app');
+  const $durum = document.getElementById('durum');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  // Uygulama durumu (düz JSON: kaydedilebilir)
+  let S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { oyuncular: ['', ''], butce: 20, takimBoyu: 5 }, devamSor: false };
+  let sample = null;
+  let mesgul = false;
+  let iptal = null;
+
+  const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify({ ...S, devamSor: false })); } catch { /* yok say */ } };
+  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) deserialize(serialize(d.oyun)); return d; } catch { return null; } };
+
+  function git(ekran, ek = {}) { S = { ...S, ...ek, ekran }; kaydet(); ciz(); }
+  function oyunuDegistir(yeni) { S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
+
+  // ---------- ekranlar ----------
+  function kurulumEkrani() {
+    const t = S.taslak;
+    const sec = (id, deger, ops) => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div class="kurulum">
+      <section class="kart">
+        <h2>Oyuncular</h2><div class="ara"></div>
+        <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
+        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 6 ? ' disabled' : ''}>+ Oyuncu ekle</button>
+        <div class="ara"></div>
+        <div class="satir">
+          <div style="flex:1"><label for="butce">Bütçe (TL)</label>${sec('butce', t.butce, [10, 15, 20, 25, 30, 50, 100])}</div>
+          <div style="flex:1"><label for="boy">Takım boyu</label>${sec('boy', t.takimBoyu, [3, 4, 5, 6, 7, 8])}</div>
+        </div>
+        <div class="ara"></div>
+        ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
+        <button id="basla" class="ana">Oyunu başlat</button>
+      </section>
+      <section class="kart">
+        <h3>Nasıl oynanır?</h3>
+        <ul class="kural">
+          <li>Herkesin bütçesi eşit. Her turda bir kategori açılır.</li>
+          <li>Seçenekler tek tek artırmaya çıkar. Teklif butonuna basan teklif verir, sunucu <b>Sat</b> der.</li>
+          <li>Kalan her boş yer için en az 1 TL ayırmak zorundasın; fazlasını teklif edemezsin.</li>
+          <li>Takımlar dolunca <b>Claude hakem</b> olur: takımları puanlar, yorumlar, kazananı açıklar.</li>
+          <li>Harcanan para puanı etkilemez; sadece takımın gücü önemli.</li>
+        </ul>
+      </section>
+    </div>`;
+  }
+
+  function puanTablosu() {
+    const sirali = [...S.oyun.oyuncular].sort((a, b) => b.toplamPuan - a.toplamPuan);
+    return `<section class="kart"><h3>Puan durumu</h3><table class="tablo"><tbody>${sirali.map((p, i) => `<tr><td>${i + 1}. ${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</tbody></table>
+      <div class="ara"></div><button id="bitir" class="kucuk">Yeni oyun kur</button></section>`;
+  }
+
+  function kategoriEkrani() {
+    const sampleVar = !!sample;
+    return `<div class="ust2">
+      <div>
+        <h2>${S.oyun.turNo + 1}. tur: kategori seç</h2><div class="ara"></div>
+        <div class="izgara">
+          <button class="paket ana" id="rastgele"><b>Rastgele paket</b><span>Şansına ne çıkarsa</span></button>
+          ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="rozet${p.guncellik === 'zamansız' ? '' : ' taze'}">${p.guncellik === 'zamansız' ? 'Zamansız' : 'Güncel · ' + esc(p.guncellik)}</span><span class="not">${p.secenekler.length} seçenek</span></button>`).join('')}
+        </div>
+        <div class="ara"></div>
+        <section class="kart">
+          <h3>Kendi kategorin</h3><div class="ara"></div>
+          <label for="ozelKat">Kategori</label>
+          <input id="ozelKat" placeholder="Örn. Premier Lig forvetleri, Türk rapçiler, fast food zincirleri" maxlength="80">
+          <div class="ara"></div>
+          <div class="satir"><button id="uret" class="ana"${sampleVar ? '' : ' disabled'}>Seçenekleri Claude üretsin</button>
+          <span class="not">${sampleVar ? "Claude'un bilgisi yaklaşık 2026 ortasına kadardır; çok yeni transferleri bilmeyebilir." : 'Claude bu görünümde kullanılamıyor; seçenekleri aşağıya kendin yaz.'}</span></div>
+          <div class="ara"></div>
+          <label for="elle">…ya da seçenekleri kendin yaz (her satıra bir, en az 8)</label>
+          <textarea id="elle" placeholder="Aslan&#10;Kaplan&#10;Kurt&#10;…"></textarea>
+          <div class="ara"></div>
+          <button id="elleBasla">Bu listeyle başla</button>
+          ${S.hata ? `<div class="ara"></div><p class="hata">${esc(S.hata)}</p>` : ''}
+        </section>
+      </div>
+      ${puanTablosu()}
+    </div>`;
+  }
+
+  function artirmaEkrani() {
+    const o = S.oyun; const t = o.tur;
+    const bitti = turBittiMi(o);
+    const lot = bitti ? null : t.secenekler[t.sira];
+    const boy = o.ayar.takimBoyu;
+    const kalan = t.secenekler.length - t.sira;
+    const bosToplam = o.oyuncular.reduce((s, p) => s + (boy - p.takim.length), 0);
+    const ust = bitti
+      ? `<section class="kart lot"><div class="sira">${esc(t.kategori)}</div><div class="dev">Tur bitti!</div>
+          <p>${bosToplam > 0 ? `Seçenekler tükendi; ${bosToplam} boş yer kaldı. Eksik takımlar puan kaybeder.` : 'Bütün takımlar doldu.'}</p>
+          <div class="eylem"><button id="hakeme" class="ana">${sample ? 'Hakeme gönder' : 'Kazananı oylayın'}</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`
+      : `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length} · ${kalan - 1} seçenek daha var</div>
+          <div class="dev">${esc(lot)}</div>
+          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          <div class="cubuk"><i style="width:${Math.round((t.sira / t.secenekler.length) * 100)}%"></i></div>
+          <div class="ara"></div>
+          <div class="eylem"><button id="sat" class="ana">${t.teklif ? 'Sat!' : 'Sat (teklif yok)'}</button><button id="pas">Pas geç</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
+    const mevcut = t.teklif?.miktar ?? 0;
+    const kartlar = o.oyuncular.map((p, i) => {
+      const tavan = teklifTavani(o, p.ad);
+      const dolu = p.takim.length >= boy;
+      const lider = t.teklif?.oyuncu === p.ad;
+      const btn = (n) => { const m = mevcut + n; const ok = !bitti && !dolu && !lider && m <= tavan; return `<button class="kucuk" data-teklif="${i}" data-n="${n}"${ok ? '' : ' disabled'}>+${n}${n === 1 ? ` (${m} TL)` : ''}</button>`; };
+      const tumu = !bitti && !dolu && !lider && tavan > mevcut;
+      const bos = Array.from({ length: boy - p.takim.length }, () => '<span class="bos">boş</span>').join('');
+      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}">
+        <div class="bas"><h3>${esc(p.ad)}</h3><span class="para">${p.butce} TL</span></div>
+        <div class="takim">${p.takim.map((x) => `<span title="${x.fiyat} TL">${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
+        <div class="not">${dolu ? 'Takım tamam' : `En fazla ${tavan} TL verebilir`}</div>
+        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button class="kucuk" data-tumu="${i}"${tumu ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+      </section>`;
+    }).join('');
+    return `<div class="sahne">${ust}${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}<div class="oyuncular">${kartlar}</div></div>`;
+  }
+
+  const TOKMAK = '<svg class="tokmak" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="currentColor"/><rect x="29" y="26" width="6" height="30" rx="3" fill="currentColor"/></g></svg>';
+
+  function hakemEkrani() {
+    const o = S.oyun;
+    if (mesgul) return `<section class="kart bekle">${TOKMAK}<h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
+    if (S.karar) {
+      const k = S.karar;
+      const takim = (ad) => o.oyuncular.find((p) => p.ad === ad)?.takim ?? [];
+      const sirali = [...k.teams].sort((a, b) => b.score - a.score);
+      return `<div class="sahne">
+        <section class="kart kazanan"><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
+        <div class="oyuncular">${sirali.map((t) => `<section class="kart"><h3>${esc(t.player)}</h3>
+          <div class="puan"><div class="bar"><i style="width:${t.score}%"></i></div><b>${t.score}</b></div>
+          <ul class="yorum">${(t.comments.length ? t.comments : takim(t.player).map((x) => ({ pick: x.secenek, note: '' }))).map((c) => `<li><b>${esc(c.pick)}</b>${c.note ? ' — ' + esc(c.note) : ''}</li>`).join('')}</ul></section>`).join('')}</div>
+        <div class="eylem"><button id="sonraki" class="ana">Puanları ekle, sonraki tur</button><button id="tekrarHakem">Hakem bir daha baksın</button></div>
+      </div>`;
+    }
+    // oylama (Claude yoksa veya hata sonrası)
+    return `<div class="sahne">
+      ${S.hata ? `<p class="hata">${esc(S.hata)}</p><div class="eylem">${sample ? '<button id="tekrarHakem" class="ana">Tekrar dene</button>' : ''}</div>` : ''}
+      <section class="kart"><h2>Kazananı siz seçin</h2><p class="not">Kazanan 100, diğerleri 0 puan alır.</p>
+      <div class="oyuncular">${o.oyuncular.map((p, i) => `<div class="kart"><h3>${esc(p.ad)}</h3><div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)}</span>`).join('')}</div><div class="ara"></div><button data-oy="${i}">Kazanan bu</button></div>`).join('')}</div></section>
+    </div>`;
+  }
+
+  function ciz() {
+    const o = S.oyun;
+    $durum.textContent = o ? `${o.oyuncular.length} oyuncu · ${o.ayar.butce} TL · ${o.ayar.takimBoyu} kişilik takım${o.tur && S.ekran !== 'kategori' ? ' · ' + o.tur.kategori : ''}` : 'Arkadaşlarla açık artırma';
+    if (S.devamSor) {
+      $app.innerHTML = `<section class="kart bekle"><h2>Kaldığın yerden devam?</h2><p>Yarım kalmış bir oyun bulundu.</p><div class="eylem"><button id="devam" class="ana">Devam et</button><button id="sifirla">Yeni oyun</button></div></section>`;
+      return;
+    }
+    const ekranlar = { kurulum: kurulumEkrani, kategori: kategoriEkrani, artirma: artirmaEkrani, hakem: hakemEkrani };
+    $app.innerHTML = (ekranlar[S.ekran] ?? kurulumEkrani)();
+  }
+
+  // ---------- eylemler ----------
+  function turuBaslat(kategori, secenekler) {
+    try {
+      const yeni = turBaslat(S.oyun, { kategori, secenekler: karistir(secenekler) });
+      S.gecmis = []; S.karar = null; S.hata = '';
+      S.oyun = yeni; git('artirma');
+    } catch (e) { S.hata = e.message; ciz(); }
+  }
+
+  async function secenekUret() {
+    const kat = document.getElementById('ozelKat').value.trim();
+    if (!kat) { S.hata = 'Önce bir kategori yaz.'; ciz(); return; }
+    if (!sample || mesgul) return;
+    mesgul = true;
+    const btn = document.getElementById('uret'); btn.disabled = true; btn.textContent = 'Claude düşünüyor…';
+    try {
+      const r = await sample(secenekIstemi(kat, 15), { modelTier: 'default', cache: false });
+      const liste = secenekCevabiniCoz(r.text);
+      mesgul = false;
+      turuBaslat(kat, liste);
+    } catch (e) {
+      mesgul = false;
+      S.hata = e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi. Seçenekleri kendin yazabilirsin.' : `Seçenekler üretilemedi: ${e?.message || 'bilinmeyen hata'}`;
+      ciz();
+    }
+  }
+
+  async function hakemeGonder() {
+    if (!sample) { S.karar = null; git('hakem'); return; }
+    if (mesgul) return;
+    mesgul = true; S.karar = null; S.hata = ''; git('hakem');
+    iptal = new AbortController();
+    try {
+      const r = await sample(hakemIstemi(S.oyun), {
+        modelTier: 'default', cache: false, signal: iptal.signal,
+        onText: ({ text }) => { const a = document.getElementById('akis'); if (a) a.textContent = text.startsWith('{') || text.includes('"teams"') ? 'Puanlar yazılıyor…' : 'Takımlar inceleniyor…'; },
+      });
+      S.karar = hakemCevabiniCoz(r.text, S.oyun.oyuncular.map((p) => p.ad));
+    } catch (e) {
+      S.karar = null;
+      S.hata = e?.name === 'AbortError' ? 'Hakem durduruldu.' : e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi; kazananı siz seçin.' : `${e?.message || 'Hakem cevap veremedi'}. Tekrar deneyebilir veya kazananı siz seçebilirsiniz.`;
+    }
+    mesgul = false; iptal = null; kaydet(); ciz();
+  }
+
+  $app.addEventListener('input', (e) => {
+    const i = e.target.dataset?.i;
+    if (i != null) { S.taslak.oyuncular[Number(i)] = e.target.value; kaydet(); }
+  });
+  $app.addEventListener('change', (e) => {
+    if (e.target.id === 'butce') S.taslak.butce = Number(e.target.value);
+    if (e.target.id === 'boy') S.taslak.takimBoyu = Number(e.target.value);
+    kaydet();
+  });
+  $app.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'ozelKat') { e.preventDefault(); secenekUret(); }
+    if (e.key === 'Enter' && e.target.dataset?.i != null) { e.preventDefault(); document.getElementById('basla')?.click(); }
+  });
+
+  $app.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const d = b.dataset; const id = b.id;
+    try {
+      if (id === 'devam') { S.devamSor = false; ciz(); return; }
+      if (id === 'sifirla' || id === 'bitir') {
+        const adlar = S.oyun ? S.oyun.oyuncular.map((p) => p.ad) : S.taslak.oyuncular;
+        S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { ...S.taslak, oyuncular: adlar }, devamSor: false };
+        kaydet(); ciz(); return;
+      }
+      if (id === 'oyEkle') { S.taslak.oyuncular.push(''); kaydet(); ciz(); document.getElementById(`oy-${S.taslak.oyuncular.length - 1}`)?.focus(); return; }
+      if (d.sil != null) { S.taslak.oyuncular.splice(Number(d.sil), 1); kaydet(); ciz(); return; }
+      if (id === 'basla') {
+        try { S.oyun = yeniOyun({ oyuncular: S.taslak.oyuncular, butce: S.taslak.butce, takimBoyu: S.taslak.takimBoyu }); S.hata = ''; git('kategori'); }
+        catch (err) { S.hata = err.message; ciz(); }
+        return;
+      }
+      if (id === 'rastgele') { const p = PAKETLER[Math.floor(Math.random() * PAKETLER.length)]; turuBaslat(p.ad, p.secenekler); return; }
+      if (d.paket) { const p = PAKETLER.find((x) => x.id === d.paket); turuBaslat(p.ad, p.secenekler); return; }
+      if (id === 'uret') { secenekUret(); return; }
+      if (id === 'elleBasla') {
+        const liste = document.getElementById('elle').value.split('\n').map((s) => s.trim()).filter(Boolean);
+        const kat = document.getElementById('ozelKat').value.trim() || 'Özel kategori';
+        if (new Set(liste.map((s) => s.toLocaleLowerCase('tr'))).size < 8) { S.hata = 'En az 8 farklı seçenek yaz.'; ciz(); return; }
+        turuBaslat(kat, liste); return;
+      }
+      if (d.teklif != null) { const p = S.oyun.oyuncular[Number(d.teklif)]; oyunuDegistir(teklifVer(S.oyun, p.ad, (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.n))); return; }
+      if (d.tumu != null) { const p = S.oyun.oyuncular[Number(d.tumu)]; oyunuDegistir(teklifVer(S.oyun, p.ad, teklifTavani(S.oyun, p.ad))); return; }
+      if (id === 'sat') { oyunuDegistir(sat(S.oyun)); return; }
+      if (id === 'pas') { oyunuDegistir(pas(S.oyun)); return; }
+      if (id === 'geri') { if (S.gecmis.length) { S.oyun = S.gecmis.at(-1); S.gecmis = S.gecmis.slice(0, -1); S.hata = ''; kaydet(); ciz(); } return; }
+      if (id === 'hakeme' || id === 'tekrarHakem') { hakemeGonder(); return; }
+      if (id === 'vazgec') { iptal?.abort(); return; }
+      if (id === 'sonraki') { const puan = Object.fromEntries(S.karar.teams.map((t) => [t.player, t.score])); S.oyun = puanEkle(S.oyun, puan); S.karar = null; S.hata = ''; git('kategori'); return; }
+      if (d.oy != null) { const kaz = S.oyun.oyuncular[Number(d.oy)].ad; S.oyun = puanEkle(S.oyun, { [kaz]: 100 }); S.karar = null; S.hata = ''; git('kategori'); return; }
+    } catch (err) { S.hata = err.message; ciz(); }
+  });
+
+  // ---------- açılış ----------
+  function basla(sicak) {
+    const kayit = sicak && sicak.ekran ? sicak : kayitOku();
+    if (kayit && kayit.oyun) { S = { ...S, ...kayit, devamSor: !(sicak && sicak.ekran) }; if (S.ekran === 'hakem' && !S.karar) S.ekran = 'artirma'; }
+    else if (kayit && kayit.taslak) S.taslak = kayit.taslak;
+    ciz();
+  }
+  window.claude?.hot?.snapshot?.(() => ({ ...S, devamSor: false }));
+  if (window.claude?.hot?.ready) window.claude.hot.ready(basla); else basla(window.claude?.hot?.data ?? null);
+
+  // Claude yeteneği sonradan gelir; gelince ekranı yenile.
+  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma')) ciz(); }).catch(() => { sample = null; });
+}

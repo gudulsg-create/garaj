@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kapış! Açık Artırma</title>
+<meta name="claude:search" content="Kapış! arkadaşlarla tek ekranda oynanan bir açık artırma parti oyunu. Oyuncular eşit bütçeyle her turdaki kategoriden teklif vererek beş kişilik takım kurar, sonunda Claude hakem olarak takımları puanlar ve kazananı açıklar. Sarı-siyah, oyun şovu havasında, büyük butonlu bir arayüz; güncel futbolcu, dizi, müzik ve komedyen paketleri içerir. Açık arttırma, draft, takım kurma oyunu.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffd23f,#17140b);--ink:light-dark(#141210,#fff6d6);
+  --panel:light-dark(#fffaf0,#262113);--line:light-dark(#141210,#fff6d6);
+  --acc:light-dark(#e5352b,#ff5a4a);--mut:light-dark(#5a5243,#c9bf9f);--ok:light-dark(#127a4a,#4fd18b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+h1,h2,h3,.dev{font-family:"Archivo Black",Archivo,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,44px)}h3{font-size:20px}
+.ust{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:3px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px}.logo svg{width:44px;height:44px}.logo h1{font-size:34px}
+.durum{margin:0;font-weight:600;color:var(--mut)}
+main{flex:1;padding-block:clamp(18px,3vw,40px);width:100%;max-width:1240px;margin:0 auto}
+.alt{padding:12px 16px;text-align:center;font-size:13px;color:var(--mut);border-top:3px solid var(--line)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:8px 16px;border:3px solid var(--line);border-radius:12px;background:var(--panel);font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+button:hover:not(:disabled){transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--line)}
+button:active:not(:disabled){transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button:disabled{opacity:.35;cursor:not-allowed;box-shadow:none}
+button.ana{background:var(--acc);color:#fff}
+button.kucuk{min-height:44px;padding:6px 12px;font-size:15px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+input,select,textarea{min-height:44px;padding:8px 12px;border:3px solid var(--line);border-radius:10px;background:var(--panel);width:100%}
+textarea{min-height:120px;resize:vertical}
+label{font-weight:700;display:block;margin-bottom:4px}
+.kart{background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:clamp(14px,2vw,22px);box-shadow:6px 6px 0 var(--line)}
+.izgara{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr))}
+.satir{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ara{height:18px}
+.not{font-size:14px;color:var(--mut)}
+.hata{background:var(--acc);color:#fff;border-radius:12px;padding:10px 14px;font-weight:700}
+.rozet{display:inline-block;font-size:13px;font-weight:800;padding:2px 8px;border-radius:99px;border:2px solid var(--line)}
+.rozet.taze{background:var(--acc);color:#fff;border-color:var(--acc)}
+/* kurulum */
+.kurulum{display:grid;gap:24px;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:start}
+.oyuncu{display:flex;gap:8px;margin-bottom:10px}.oyuncu button{flex:none}
+.kural li{margin-bottom:6px}
+/* kategori */
+.paket{text-align:left;display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-height:110px;box-shadow:4px 4px 0 var(--line)}
+.paket b{font-size:18px;line-height:1.2}
+.ust2{display:grid;gap:24px;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:start}
+.tablo{width:100%;border-collapse:collapse}.tablo td{padding:8px 4px;border-bottom:2px solid var(--line)}.tablo td:last-child{text-align:right;font-weight:800}
+/* artırma */
+.sahne{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.lot{text-align:center;padding-block:clamp(18px,4vw,40px);position:relative;overflow:hidden}
+.lot .sira{font-weight:800;color:var(--mut)}
+.lot .dev{font-size:clamp(34px,6vw,72px);margin:10px 0 14px;overflow-wrap:anywhere}
+.lot .teklif{font-size:clamp(20px,2.6vw,28px);font-weight:800}
+.lot .teklif em{font-style:normal;color:var(--acc)}
+.cubuk{height:10px;border:2px solid var(--line);border-radius:99px;overflow:hidden;margin-top:14px}.cubuk i{display:block;height:100%;background:var(--acc)}
+.oyuncular{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.oy{display:flex;flex-direction:column;gap:10px}
+.oy.lider{outline:4px solid var(--acc);outline-offset:3px}
+.oy.dolu{opacity:.6}
+.oy .bas{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.oy .para{font-family:"Archivo Black",sans-serif;font-size:26px}
+.takim{display:flex;flex-wrap:wrap;gap:6px;min-height:30px}
+.takim span{font-size:13px;border:2px solid var(--line);border-radius:8px;padding:2px 6px}
+.takim span.bos{border-style:dashed;color:var(--mut)}
+.eylem{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.eylem button{min-width:120px;font-size:18px}
+/* hakem */
+.kazanan{background:var(--acc);color:#fff;border-color:var(--line)}
+.kazanan .dev{font-size:clamp(34px,6vw,64px)}
+.puan{display:flex;align-items:center;gap:10px;margin:6px 0 10px}
+.puan .bar{flex:1;height:16px;border:2px solid var(--line);border-radius:99px;overflow:hidden}.puan .bar i{display:block;height:100%;background:var(--ok)}
+.puan b{font-family:"Archivo Black",sans-serif;font-size:24px;width:3ch;text-align:right}
+.yorum{margin:0;padding-left:18px}.yorum li{margin-bottom:4px}
+.bekle{text-align:center;padding:40px 10px}
+.bekle .tokmak{width:90px;height:90px;animation:vur 0.9s ease-in-out infinite;transform-origin:30% 80%}
+@keyframes vur{0%,100%{transform:rotate(0)}50%{transform:rotate(-25deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}button:hover:not(:disabled),button:active:not(:disabled){transform:none}}
+@media (max-width:760px){.kurulum,.ust2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header class="ust band">
+  <div class="logo">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>
+    <h1>Kapış!</h1>
+  </div>
+  <p id="durum" class="durum"></p>
+</header>
+
+<main id="app" class="band"></main>
+
+<footer class="alt">Kapış! 1.0.0 · Hazır paketler 12 Aralık 2026'da doğrulandı · Hakem: Claude</footer>
+
+<script type="module">
+{
+// ---- paketler.js ----
+const { PAKETLER } = (() => {
+// Kapış! — hazır kategori paketleri.
+// Güncel paketler 12 Aralık 2026'da doğrulandı. Kaynaklar:
+//  - Süper Lig oyuncuları: Transfermarkt "Süper Lig 26/27 en değerli futbolcular" + FotMob 26/27
+//  - Teknik direktörler: Transfermarkt "Süper Lig 26/27 Teknik Direktörler" (Aralık 2026)
+//  - Dünya yıldızları: Ballon d'Or 2026 resmi sıralaması (26.10.2026)
+//  - Müzik: Spotify Wrapped 2026 Türkiye (3.12.2026)
+//  - Diziler: Aralık 2026 reyting sonuçları + 2026 dijital yapımlar
+//  - Komedyenler: Aralık 2026 – Şubat 2027 stand-up bilet takvimleri
+
+const PAKETLER = [
+  {
+    id: 'superlig-yildizlar',
+    ad: 'Süper Lig yıldızları 2026-27',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Victor Osimhen (Galatasaray)', 'Rafael Leão (Galatasaray)', 'Mason Greenwood (Fenerbahçe)',
+      'Dušan Vlahović (Beşiktaş)', 'Mohamed Salah (Trabzonspor)', 'Barış Alper Yılmaz (Galatasaray)',
+      'Orkun Kökçü (Beşiktaş)', 'Kerem Aktürkoğlu (Fenerbahçe)', 'Leandro Trossard (Beşiktaş)',
+      'Mattéo Guendouzi (Fenerbahçe)', 'Gabriel Sara (Galatasaray)', 'Aleksey Batrakov (Galatasaray)',
+      'Yunus Akgün (Galatasaray)', 'André Onana (Trabzonspor)', 'Davinson Sánchez (Galatasaray)',
+      'Jayden Oosterwolde (Fenerbahçe)', 'Ernest Poku (Beşiktaş)', 'Franculino (Trabzonspor)',
+    ],
+  },
+  {
+    id: 'dunya-yildizlari',
+    ad: 'Dünyanın en iyileri (Altın Top 2026)',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Harry Kane', 'Kylian Mbappé', 'Lamine Yamal', 'Rodri', 'Lionel Messi', 'Khvicha Kvaratskhelia',
+      'Ousmane Dembélé', 'Erling Haaland', 'Michael Olise', 'Jude Bellingham', 'Pau Cubarsí',
+      'Achraf Hakimi', 'Vitinha', 'Declan Rice', 'Vinícius Jr.', 'Lautaro Martínez', 'Nuno Mendes', 'William Saliba',
+    ],
+  },
+  {
+    id: 'teknik-direktorler',
+    ad: 'Süper Lig teknik direktörleri',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Okan Buruk (Galatasaray)', 'Emre Belözoğlu (Fenerbahçe)', 'Vincenzo Italiano (Beşiktaş)',
+      'Thomas Reis (Trabzonspor)', 'Nuri Şahin (Başakşehir)', 'Stanimir Stoilov (Göztepe)',
+      'Selçuk İnan (Kocaelispor)', 'Nenad Bjelica (Samsunspor)', 'Burak Yılmaz (Çorum FK)',
+      'Volkan Demirel (Gaziantep FK)', 'Alfred Schreuder (Kasımpaşa)', 'Recep Uçar (Rizespor)',
+      'İlhan Palut (Konyaspor)', 'Besnik Hasi (Amed SK)', 'Uğur Uçar (Alanyaspor)',
+      'Serkan Özbalta (Erzurumspor)', 'Mustafa Dalcı (Eyüpspor)', 'Çağdaş Atan (Gençlerbirliği)',
+    ],
+  },
+  {
+    id: 'muzik-2026',
+    ad: 'Türkiye\'nin en çok dinlenenleri 2026',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Motive', 'UZI', 'BLOK3', 'manifest', 'Lvbel C5', 'Ati242', 'Wegh', 'Yalın', 'Sezen Aksu',
+      'Poizi', 'Ebru Gündeş', 'Gülşen', 'Mabel Matiz', 'Ajda Pekkan', 'Tarkan', 'Ezhel',
+    ],
+  },
+  {
+    id: 'diziler-2026',
+    ad: 'Güncel Türk dizileri (TV + dijital)',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Taşacak Bu Deniz', 'Kızılcık Şerbeti', 'Yeraltı', 'Sevdan Bir Ateş', 'Sevdiğim Sensin',
+      'Güneşin Doğduğu Yer', 'Susuz Yaz', 'Muhtemel Aşk', 'Haysiyet', 'Uzak Şehir',
+      'Masumiyet Müzesi (Netflix)', 'Seni Tanıyorum (Netflix)', 'Bize Bi\'şey Olmaz (Disney+)',
+      'Tozkoparan İskender: Kaos (tabii)', 'Leyla Hali (tabii)',
+    ],
+  },
+  {
+    id: 'komedyenler',
+    ad: 'Sahnedeki komedyenler',
+    guncellik: 'Aralık 2026',
+    secenekler: [
+      'Cem Yılmaz', 'Yılmaz Erdoğan', 'Ata Demirer', 'Tolga Çevik', 'Hasan Can Kaya', 'Doğu Demirkol',
+      'Okan Çabalar', 'Ali Congun', 'Seda Yüz', 'Morkomedyen', 'Nevzat Can Ünsal', 'Ali Rıza Tanyeli',
+      'Sergen Deveci', 'Fazlı Polat', 'Sefa Doğanay', 'Utku Ergin', 'İsa Çulun', 'Enis Arıkan',
+    ],
+  },
+  {
+    id: 'kahvalti',
+    ad: 'Kahvaltı tabağı',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Menemen', 'Sucuklu yumurta', 'Beyaz peynir', 'Kaşar', 'Zeytin', 'Bal-kaymak', 'Simit',
+      'Sigara böreği', 'Domates-salatalık', 'Tereyağı', 'Kuymak', 'Pişi', 'Çilek reçeli',
+      'Tahin-pekmez', 'Haşlanmış yumurta', 'Sucuk',
+    ],
+  },
+  {
+    id: 'tatlilar',
+    ad: 'Tatlılar',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Baklava', 'Künefe', 'Sütlaç', 'Kazandibi', 'Tiramisu', 'Cheesecake', 'Profiterol',
+      'Trileçe', 'Revani', 'Tavuk göğsü', 'Lokma', 'Kemalpaşa', 'Magnolia', 'Brownie', 'Aşure', 'Dondurma',
+    ],
+  },
+  {
+    id: 'yirticilar',
+    ad: 'Yırtıcı hayvanlar',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Aslan', 'Kaplan', 'Kutup ayısı', 'Boz ayı', 'Kurt', 'Leopar', 'Jaguar', 'Çita', 'Sırtlan',
+      'Timsah', 'Beyaz köpekbalığı', 'Katil balina', 'Kartal', 'Komodo ejderi', 'Anakonda', 'Su aygırı',
+    ],
+  },
+  {
+    id: 'kotu-karakterler',
+    ad: 'Kurgusal kötü karakterler',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Joker', 'Darth Vader', 'Thanos', 'Voldemort', 'Hannibal Lecter', 'Sauron', 'Loki', 'Scar',
+      'Kral Joffrey', 'Walter White', 'Agent Smith', 'Palpatine', 'Cersei Lannister', 'Pennywise',
+      'Bane', 'Gargamel',
+    ],
+  },
+  {
+    id: 'sokak-lezzetleri',
+    ad: 'Sokak lezzetleri',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Islak hamburger', 'Kokoreç', 'Midye dolma', 'Tantuni', 'Çiğ köfte', 'Balık ekmek', 'Kumpir',
+      'Dürüm', 'Lahmacun', 'Pide', 'Döner', 'Gözleme', 'Kestane', 'Mısır', 'Waffle', 'Tost',
+    ],
+  },
+  {
+    id: 'super-kahramanlar',
+    ad: 'Süper kahramanlar',
+    guncellik: 'zamansız',
+    secenekler: [
+      'Superman', 'Batman', 'Örümcek Adam', 'Iron Man', 'Thor', 'Hulk', 'Wonder Woman', 'Kaptan Amerika',
+      'Flash', 'Doktor Strange', 'Wolverine', 'Kara Panter', 'Deadpool', 'Aquaman', 'Kara Dul', 'Ant-Man',
+    ],
+  },
+];
+
+return { PAKETLER };
+})();
+// ---- oyun.js ----
+const { yeniOyun, turBaslat, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize } = (() => {
+// Kapış! — saf oyun mantığı. Tüm fonksiyonlar yeni nesne döner.
+
+const kopya = (o) => JSON.parse(JSON.stringify(o));
+const anahtar = (s) => s.trim().toLocaleLowerCase('tr');
+
+function yeniOyun({ oyuncular, butce = 20, takimBoyu = 5 }) {
+  if (!Array.isArray(oyuncular) || oyuncular.length < 2 || oyuncular.length > 6) {
+    throw new Error('2 ile 6 arasında oyuncu olmalı.');
+  }
+  const adlar = oyuncular.map((a) => String(a ?? '').trim());
+  if (adlar.some((a) => !a)) throw new Error('Oyuncu adı boş olamaz.');
+  if (new Set(adlar.map(anahtar)).size !== adlar.length) throw new Error('İki oyuncu aynı adı taşıyamaz.');
+  if (!Number.isInteger(butce) || butce < 5 || butce > 100) throw new Error('Bütçe 5 ile 100 TL arasında olmalı.');
+  if (!Number.isInteger(takimBoyu) || takimBoyu < 3 || takimBoyu > 8) throw new Error('Takım boyu 3 ile 8 arasında olmalı.');
+  if (butce < takimBoyu) throw new Error('Bütçe, takım boyundan az olamaz.');
+  return {
+    ayar: { butce, takimBoyu },
+    oyuncular: adlar.map((ad) => ({ ad, butce, takim: [], toplamPuan: 0 })),
+    tur: null,
+    turNo: 0,
+  };
+}
+
+function turBaslat(oyun, { kategori, secenekler }) {
+  const gorulen = new Set();
+  const temiz = [];
+  for (const s of secenekler ?? []) {
+    const t = String(s ?? '').trim();
+    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
+  }
+  if (!temiz.length) throw new Error('Kategoride hiç seçenek yok.');
+  const o = kopya(oyun);
+  for (const p of o.oyuncular) { p.butce = o.ayar.butce; p.takim = []; }
+  o.tur = { kategori: String(kategori ?? '').trim() || 'Kategori', secenekler: temiz, sira: 0, teklif: null };
+  o.turNo = (o.turNo ?? 0) + 1;
+  return o;
+}
+
+const bul = (oyun, ad) => {
+  const p = oyun.oyuncular.find((x) => x.ad === ad);
+  if (!p) throw new Error(`Oyuncu bulunamadı: ${ad}`);
+  return p;
+};
+
+function teklifTavani(oyun, oyuncuAdi) {
+  const p = bul(oyun, oyuncuAdi);
+  const bos = oyun.ayar.takimBoyu - p.takim.length;
+  if (bos <= 0) return 0;
+  return Math.max(0, p.butce - (bos - 1));
+}
+
+function turBittiMi(oyun) {
+  if (!oyun.tur) return true;
+  if (oyun.tur.sira >= oyun.tur.secenekler.length) return true;
+  return oyun.oyuncular.every((p) => p.takim.length >= oyun.ayar.takimBoyu);
+}
+
+function teklifVer(oyun, oyuncuAdi, miktar) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const tavan = teklifTavani(oyun, oyuncuAdi);
+  const mevcut = oyun.tur.teklif?.miktar ?? 0;
+  if (!Number.isInteger(miktar) || miktar < 1) throw new Error('Teklif en az 1 TL olmalı.');
+  if (miktar > tavan) throw new Error(`En fazla ${tavan} TL teklif verebilirsin.`);
+  if (miktar <= mevcut) throw new Error(`Teklif ${mevcut} TL'den yüksek olmalı.`);
+  const o = kopya(oyun);
+  o.tur.teklif = { oyuncu: oyuncuAdi, miktar };
+  return o;
+}
+
+function pas(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  const o = kopya(oyun);
+  o.tur.sira += 1;
+  o.tur.teklif = null;
+  return o;
+}
+
+function sat(oyun) {
+  if (turBittiMi(oyun)) throw new Error('Tur bitti.');
+  if (!oyun.tur.teklif) return pas(oyun);
+  const o = kopya(oyun);
+  const { oyuncu, miktar } = o.tur.teklif;
+  const p = bul(o, oyuncu);
+  p.butce -= miktar;
+  p.takim.push({ secenek: o.tur.secenekler[o.tur.sira], fiyat: miktar });
+  o.tur.sira += 1;
+  o.tur.teklif = null;
+  return o;
+}
+
+function puanEkle(oyun, puanlar) {
+  const o = kopya(oyun);
+  for (const p of o.oyuncular) p.toplamPuan += Number(puanlar[p.ad]) || 0;
+  return o;
+}
+
+function serialize(oyun) {
+  return JSON.stringify(oyun);
+}
+
+function deserialize(s) {
+  const o = JSON.parse(s);
+  if (!o || !o.ayar || !Array.isArray(o.oyuncular)) throw new Error('Kayıtlı oyun okunamadı.');
+  return o;
+}
+
+return { yeniOyun, turBaslat, teklifTavani, turBittiMi, teklifVer, pas, sat, puanEkle, serialize, deserialize };
+})();
+// ---- hakem.js ----
+const { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz } = (() => {
+// Kapış! — Claude hakem istemleri ve cevap ayrıştırma.
+
+const anahtar = (s) => String(s).trim().toLocaleLowerCase('tr');
+
+/** Metnin içindeki ilk JSON değerini (nesne veya dizi) çıkarır. */
+function jsonCikar(metin, ac, kapa) {
+  const s = String(metin ?? '');
+  const bas = s.indexOf(ac);
+  const son = s.lastIndexOf(kapa);
+  if (bas < 0 || son <= bas) throw new Error('JSON yok');
+  return JSON.parse(s.slice(bas, son + 1));
+}
+
+function hakemIstemi(oyun) {
+  const { kategori } = oyun.tur;
+  const boy = oyun.ayar.takimBoyu;
+  const takimlar = oyun.oyuncular.map((p) => {
+    const satirlar = p.takim.length
+      ? p.takim.map((t) => `  - ${t.secenek} (${t.fiyat} TL)`).join('\n')
+      : '  (hiç seçim yok)';
+    const eksik = boy - p.takim.length;
+    return `${p.ad}${eksik > 0 ? ` — ${eksik} yer eksik` : ''}:\n${satirlar}`;
+  }).join('\n\n');
+
+  return `Bir arkadaş grubunun "açık artırma" parti oyununda hakemsin.
+Her oyuncu eşit bütçeyle açık artırmaya katılıp "${kategori}" kategorisinden ${boy} kişilik/öğelik bir takım kurdu.
+
+Takımlar:
+${takimlar}
+
+Kurallar:
+- Her takıma 0-100 arası tamsayı puan ver: seçimlerin bu kategoriye göre gücü, kalitesi ve uyumu belirler.
+- Harcanan para puanı ETKİLEMEZ; sadece takımın gücüne bak.
+- Takımı eksik olan oyuncu, her eksik yer için belirgin puan kaybeder.
+- Bilgini en güncel haliyle kullan (ör. futbolcular için güncel form ve kulüp).
+- Türkçe yaz; esprili ve samimi ol ama adil kal. Her seçime en fazla bir cümle yorum.
+- Eşitlik olursa yine de tek kazanan seç.
+
+Yalnızca şu JSON'u döndür, başka hiçbir şey yazma:
+{"teams":[{"player":"<oyuncu adı>","score":<0-100>,"comments":[{"pick":"<seçim>","note":"<kısa yorum>"}]}],"winner":"<oyuncu adı>","summary":"<2-3 cümlelik eğlenceli genel değerlendirme>"}`;
+}
+
+function hakemCevabiniCoz(metin, oyuncuAdlari) {
+  try {
+    const d = jsonCikar(metin, '{', '}');
+    if (!Array.isArray(d.teams)) throw new Error();
+    const beklenen = new Set(oyuncuAdlari.map(anahtar));
+    const gorulen = new Set();
+    const teams = d.teams.map((t) => {
+      const k = anahtar(t?.player ?? '');
+      if (!beklenen.has(k) || gorulen.has(k)) throw new Error();
+      gorulen.add(k);
+      if (!Number.isInteger(t.score) || t.score < 0 || t.score > 100) throw new Error();
+      const ad = oyuncuAdlari.find((a) => anahtar(a) === k);
+      const comments = Array.isArray(t.comments)
+        ? t.comments.filter((c) => c && c.pick != null).map((c) => ({ pick: String(c.pick), note: String(c.note ?? '') }))
+        : [];
+      return { player: ad, score: t.score, comments };
+    });
+    if (gorulen.size !== beklenen.size) throw new Error();
+    const winner = oyuncuAdlari.find((a) => anahtar(a) === anahtar(d.winner ?? ''));
+    if (!winner) throw new Error();
+    return { teams, winner, summary: String(d.summary ?? '') };
+  } catch {
+    throw new Error('Hakem cevabı okunamadı');
+  }
+}
+
+function secenekIstemi(kategori, adet = 15) {
+  return `Bir "açık artırma" parti oyunu için "${kategori}" kategorisinde ${adet} seçenek üret.
+- Seçenekler EN GÜNCEL halleriyle olsun: kişiyse bugün aktif olanlar (ör. futbolcu ise şu an oynayanlar, güncel kulübüyle), emekli/vefat etmiş/geçmişte kalmış isimleri koyma — kategori açıkça geçmişi istemiyorsa.
+- Güçlü ve zayıf seçenekler karışık olsun ki artırma heyecanlı geçsin; birkaç tartışmalı seçenek ekle.
+- Kısa yaz: kişi adı veya kısa ad; gerekirse parantez içinde 1-3 kelime (ör. kulüp).
+- Türkiye'deki bir arkadaş grubunun tanıyacağı seçenekleri öne al.
+
+Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: ["...","..."]`;
+}
+
+function secenekCevabiniCoz(metin) {
+  let liste;
+  try { liste = jsonCikar(metin, '[', ']'); } catch { throw new Error('Seçenek listesi okunamadı'); }
+  if (!Array.isArray(liste)) throw new Error('Seçenek listesi okunamadı');
+  const gorulen = new Set();
+  const temiz = [];
+  for (const x of liste) {
+    const t = String(x ?? '').trim();
+    if (t && !gorulen.has(anahtar(t))) { gorulen.add(anahtar(t)); temiz.push(t); }
+  }
+  if (temiz.length < 8) throw new Error('Yeterli seçenek gelmedi');
+  return temiz;
+}
+
+return { hakemIstemi, hakemCevabiniCoz, secenekIstemi, secenekCevabiniCoz };
+})();
+// ---- ui.js ----
+
+{
+  const KAYIT = 'kapis-v1';
+  const $app = document.getElementById('app');
+  const $durum = document.getElementById('durum');
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+
+  // Uygulama durumu (düz JSON: kaydedilebilir)
+  let S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { oyuncular: ['', ''], butce: 20, takimBoyu: 5 }, devamSor: false };
+  let sample = null;
+  let mesgul = false;
+  let iptal = null;
+
+  const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify({ ...S, devamSor: false })); } catch { /* yok say */ } };
+  const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) deserialize(serialize(d.oyun)); return d; } catch { return null; } };
+
+  function git(ekran, ek = {}) { S = { ...S, ...ek, ekran }; kaydet(); ciz(); }
+  function oyunuDegistir(yeni) { S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
+
+  // ---------- ekranlar ----------
+  function kurulumEkrani() {
+    const t = S.taslak;
+    const sec = (id, deger, ops) => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
+    return `<div class="kurulum">
+      <section class="kart">
+        <h2>Oyuncular</h2><div class="ara"></div>
+        <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
+        <button id="oyEkle" class="kucuk"${t.oyuncular.length >= 6 ? ' disabled' : ''}>+ Oyuncu ekle</button>
+        <div class="ara"></div>
+        <div class="satir">
+          <div style="flex:1"><label for="butce">Bütçe (TL)</label>${sec('butce', t.butce, [10, 15, 20, 25, 30, 50, 100])}</div>
+          <div style="flex:1"><label for="boy">Takım boyu</label>${sec('boy', t.takimBoyu, [3, 4, 5, 6, 7, 8])}</div>
+        </div>
+        <div class="ara"></div>
+        ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
+        <button id="basla" class="ana">Oyunu başlat</button>
+      </section>
+      <section class="kart">
+        <h3>Nasıl oynanır?</h3>
+        <ul class="kural">
+          <li>Herkesin bütçesi eşit. Her turda bir kategori açılır.</li>
+          <li>Seçenekler tek tek artırmaya çıkar. Teklif butonuna basan teklif verir, sunucu <b>Sat</b> der.</li>
+          <li>Kalan her boş yer için en az 1 TL ayırmak zorundasın; fazlasını teklif edemezsin.</li>
+          <li>Takımlar dolunca <b>Claude hakem</b> olur: takımları puanlar, yorumlar, kazananı açıklar.</li>
+          <li>Harcanan para puanı etkilemez; sadece takımın gücü önemli.</li>
+        </ul>
+      </section>
+    </div>`;
+  }
+
+  function puanTablosu() {
+    const sirali = [...S.oyun.oyuncular].sort((a, b) => b.toplamPuan - a.toplamPuan);
+    return `<section class="kart"><h3>Puan durumu</h3><table class="tablo"><tbody>${sirali.map((p, i) => `<tr><td>${i + 1}. ${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</tbody></table>
+      <div class="ara"></div><button id="bitir" class="kucuk">Yeni oyun kur</button></section>`;
+  }
+
+  function kategoriEkrani() {
+    const sampleVar = !!sample;
+    return `<div class="ust2">
+      <div>
+        <h2>${S.oyun.turNo + 1}. tur: kategori seç</h2><div class="ara"></div>
+        <div class="izgara">
+          <button class="paket ana" id="rastgele"><b>Rastgele paket</b><span>Şansına ne çıkarsa</span></button>
+          ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="rozet${p.guncellik === 'zamansız' ? '' : ' taze'}">${p.guncellik === 'zamansız' ? 'Zamansız' : 'Güncel · ' + esc(p.guncellik)}</span><span class="not">${p.secenekler.length} seçenek</span></button>`).join('')}
+        </div>
+        <div class="ara"></div>
+        <section class="kart">
+          <h3>Kendi kategorin</h3><div class="ara"></div>
+          <label for="ozelKat">Kategori</label>
+          <input id="ozelKat" placeholder="Örn. Premier Lig forvetleri, Türk rapçiler, fast food zincirleri" maxlength="80">
+          <div class="ara"></div>
+          <div class="satir"><button id="uret" class="ana"${sampleVar ? '' : ' disabled'}>Seçenekleri Claude üretsin</button>
+          <span class="not">${sampleVar ? "Claude'un bilgisi yaklaşık 2026 ortasına kadardır; çok yeni transferleri bilmeyebilir." : 'Claude bu görünümde kullanılamıyor; seçenekleri aşağıya kendin yaz.'}</span></div>
+          <div class="ara"></div>
+          <label for="elle">…ya da seçenekleri kendin yaz (her satıra bir, en az 8)</label>
+          <textarea id="elle" placeholder="Aslan&#10;Kaplan&#10;Kurt&#10;…"></textarea>
+          <div class="ara"></div>
+          <button id="elleBasla">Bu listeyle başla</button>
+          ${S.hata ? `<div class="ara"></div><p class="hata">${esc(S.hata)}</p>` : ''}
+        </section>
+      </div>
+      ${puanTablosu()}
+    </div>`;
+  }
+
+  function artirmaEkrani() {
+    const o = S.oyun; const t = o.tur;
+    const bitti = turBittiMi(o);
+    const lot = bitti ? null : t.secenekler[t.sira];
+    const boy = o.ayar.takimBoyu;
+    const kalan = t.secenekler.length - t.sira;
+    const bosToplam = o.oyuncular.reduce((s, p) => s + (boy - p.takim.length), 0);
+    const ust = bitti
+      ? `<section class="kart lot"><div class="sira">${esc(t.kategori)}</div><div class="dev">Tur bitti!</div>
+          <p>${bosToplam > 0 ? `Seçenekler tükendi; ${bosToplam} boş yer kaldı. Eksik takımlar puan kaybeder.` : 'Bütün takımlar doldu.'}</p>
+          <div class="eylem"><button id="hakeme" class="ana">${sample ? 'Hakeme gönder' : 'Kazananı oylayın'}</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`
+      : `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length} · ${kalan - 1} seçenek daha var</div>
+          <div class="dev">${esc(lot)}</div>
+          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          <div class="cubuk"><i style="width:${Math.round((t.sira / t.secenekler.length) * 100)}%"></i></div>
+          <div class="ara"></div>
+          <div class="eylem"><button id="sat" class="ana">${t.teklif ? 'Sat!' : 'Sat (teklif yok)'}</button><button id="pas">Pas geç</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`;
+    const mevcut = t.teklif?.miktar ?? 0;
+    const kartlar = o.oyuncular.map((p, i) => {
+      const tavan = teklifTavani(o, p.ad);
+      const dolu = p.takim.length >= boy;
+      const lider = t.teklif?.oyuncu === p.ad;
+      const btn = (n) => { const m = mevcut + n; const ok = !bitti && !dolu && !lider && m <= tavan; return `<button class="kucuk" data-teklif="${i}" data-n="${n}"${ok ? '' : ' disabled'}>+${n}${n === 1 ? ` (${m} TL)` : ''}</button>`; };
+      const tumu = !bitti && !dolu && !lider && tavan > mevcut;
+      const bos = Array.from({ length: boy - p.takim.length }, () => '<span class="bos">boş</span>').join('');
+      return `<section class="kart oy${lider ? ' lider' : ''}${dolu ? ' dolu' : ''}">
+        <div class="bas"><h3>${esc(p.ad)}</h3><span class="para">${p.butce} TL</span></div>
+        <div class="takim">${p.takim.map((x) => `<span title="${x.fiyat} TL">${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
+        <div class="not">${dolu ? 'Takım tamam' : `En fazla ${tavan} TL verebilir`}</div>
+        <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button class="kucuk" data-tumu="${i}"${tumu ? '' : ' disabled'}>Tümü (${tavan})</button></div>
+      </section>`;
+    }).join('');
+    return `<div class="sahne">${ust}${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}<div class="oyuncular">${kartlar}</div></div>`;
+  }
+
+  const TOKMAK = '<svg class="tokmak" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="currentColor"/><rect x="29" y="26" width="6" height="30" rx="3" fill="currentColor"/></g></svg>';
+
+  function hakemEkrani() {
+    const o = S.oyun;
+    if (mesgul) return `<section class="kart bekle">${TOKMAK}<h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
+    if (S.karar) {
+      const k = S.karar;
+      const takim = (ad) => o.oyuncular.find((p) => p.ad === ad)?.takim ?? [];
+      const sirali = [...k.teams].sort((a, b) => b.score - a.score);
+      return `<div class="sahne">
+        <section class="kart kazanan"><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
+        <div class="oyuncular">${sirali.map((t) => `<section class="kart"><h3>${esc(t.player)}</h3>
+          <div class="puan"><div class="bar"><i style="width:${t.score}%"></i></div><b>${t.score}</b></div>
+          <ul class="yorum">${(t.comments.length ? t.comments : takim(t.player).map((x) => ({ pick: x.secenek, note: '' }))).map((c) => `<li><b>${esc(c.pick)}</b>${c.note ? ' — ' + esc(c.note) : ''}</li>`).join('')}</ul></section>`).join('')}</div>
+        <div class="eylem"><button id="sonraki" class="ana">Puanları ekle, sonraki tur</button><button id="tekrarHakem">Hakem bir daha baksın</button></div>
+      </div>`;
+    }
+    // oylama (Claude yoksa veya hata sonrası)
+    return `<div class="sahne">
+      ${S.hata ? `<p class="hata">${esc(S.hata)}</p><div class="eylem">${sample ? '<button id="tekrarHakem" class="ana">Tekrar dene</button>' : ''}</div>` : ''}
+      <section class="kart"><h2>Kazananı siz seçin</h2><p class="not">Kazanan 100, diğerleri 0 puan alır.</p>
+      <div class="oyuncular">${o.oyuncular.map((p, i) => `<div class="kart"><h3>${esc(p.ad)}</h3><div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)}</span>`).join('')}</div><div class="ara"></div><button data-oy="${i}">Kazanan bu</button></div>`).join('')}</div></section>
+    </div>`;
+  }
+
+  function ciz() {
+    const o = S.oyun;
+    $durum.textContent = o ? `${o.oyuncular.length} oyuncu · ${o.ayar.butce} TL · ${o.ayar.takimBoyu} kişilik takım${o.tur && S.ekran !== 'kategori' ? ' · ' + o.tur.kategori : ''}` : 'Arkadaşlarla açık artırma';
+    if (S.devamSor) {
+      $app.innerHTML = `<section class="kart bekle"><h2>Kaldığın yerden devam?</h2><p>Yarım kalmış bir oyun bulundu.</p><div class="eylem"><button id="devam" class="ana">Devam et</button><button id="sifirla">Yeni oyun</button></div></section>`;
+      return;
+    }
+    const ekranlar = { kurulum: kurulumEkrani, kategori: kategoriEkrani, artirma: artirmaEkrani, hakem: hakemEkrani };
+    $app.innerHTML = (ekranlar[S.ekran] ?? kurulumEkrani)();
+  }
+
+  // ---------- eylemler ----------
+  function turuBaslat(kategori, secenekler) {
+    try {
+      const yeni = turBaslat(S.oyun, { kategori, secenekler: karistir(secenekler) });
+      S.gecmis = []; S.karar = null; S.hata = '';
+      S.oyun = yeni; git('artirma');
+    } catch (e) { S.hata = e.message; ciz(); }
+  }
+
+  async function secenekUret() {
+    const kat = document.getElementById('ozelKat').value.trim();
+    if (!kat) { S.hata = 'Önce bir kategori yaz.'; ciz(); return; }
+    if (!sample || mesgul) return;
+    mesgul = true;
+    const btn = document.getElementById('uret'); btn.disabled = true; btn.textContent = 'Claude düşünüyor…';
+    try {
+      const r = await sample(secenekIstemi(kat, 15), { modelTier: 'default', cache: false });
+      const liste = secenekCevabiniCoz(r.text);
+      mesgul = false;
+      turuBaslat(kat, liste);
+    } catch (e) {
+      mesgul = false;
+      S.hata = e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi. Seçenekleri kendin yazabilirsin.' : `Seçenekler üretilemedi: ${e?.message || 'bilinmeyen hata'}`;
+      ciz();
+    }
+  }
+
+  async function hakemeGonder() {
+    if (!sample) { S.karar = null; git('hakem'); return; }
+    if (mesgul) return;
+    mesgul = true; S.karar = null; S.hata = ''; git('hakem');
+    iptal = new AbortController();
+    try {
+      const r = await sample(hakemIstemi(S.oyun), {
+        modelTier: 'default', cache: false, signal: iptal.signal,
+        onText: ({ text }) => { const a = document.getElementById('akis'); if (a) a.textContent = text.startsWith('{') || text.includes('"teams"') ? 'Puanlar yazılıyor…' : 'Takımlar inceleniyor…'; },
+      });
+      S.karar = hakemCevabiniCoz(r.text, S.oyun.oyuncular.map((p) => p.ad));
+    } catch (e) {
+      S.karar = null;
+      S.hata = e?.name === 'AbortError' ? 'Hakem durduruldu.' : e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi; kazananı siz seçin.' : `${e?.message || 'Hakem cevap veremedi'}. Tekrar deneyebilir veya kazananı siz seçebilirsiniz.`;
+    }
+    mesgul = false; iptal = null; kaydet(); ciz();
+  }
+
+  $app.addEventListener('input', (e) => {
+    const i = e.target.dataset?.i;
+    if (i != null) { S.taslak.oyuncular[Number(i)] = e.target.value; kaydet(); }
+  });
+  $app.addEventListener('change', (e) => {
+    if (e.target.id === 'butce') S.taslak.butce = Number(e.target.value);
+    if (e.target.id === 'boy') S.taslak.takimBoyu = Number(e.target.value);
+    kaydet();
+  });
+  $app.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.target.id === 'ozelKat') { e.preventDefault(); secenekUret(); }
+    if (e.key === 'Enter' && e.target.dataset?.i != null) { e.preventDefault(); document.getElementById('basla')?.click(); }
+  });
+
+  $app.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const d = b.dataset; const id = b.id;
+    try {
+      if (id === 'devam') { S.devamSor = false; ciz(); return; }
+      if (id === 'sifirla' || id === 'bitir') {
+        const adlar = S.oyun ? S.oyun.oyuncular.map((p) => p.ad) : S.taslak.oyuncular;
+        S = { ekran: 'kurulum', oyun: null, gecmis: [], karar: null, hata: '', taslak: { ...S.taslak, oyuncular: adlar }, devamSor: false };
+        kaydet(); ciz(); return;
+      }
+      if (id === 'oyEkle') { S.taslak.oyuncular.push(''); kaydet(); ciz(); document.getElementById(`oy-${S.taslak.oyuncular.length - 1}`)?.focus(); return; }
+      if (d.sil != null) { S.taslak.oyuncular.splice(Number(d.sil), 1); kaydet(); ciz(); return; }
+      if (id === 'basla') {
+        try { S.oyun = yeniOyun({ oyuncular: S.taslak.oyuncular, butce: S.taslak.butce, takimBoyu: S.taslak.takimBoyu }); S.hata = ''; git('kategori'); }
+        catch (err) { S.hata = err.message; ciz(); }
+        return;
+      }
+      if (id === 'rastgele') { const p = PAKETLER[Math.floor(Math.random() * PAKETLER.length)]; turuBaslat(p.ad, p.secenekler); return; }
+      if (d.paket) { const p = PAKETLER.find((x) => x.id === d.paket); turuBaslat(p.ad, p.secenekler); return; }
+      if (id === 'uret') { secenekUret(); return; }
+      if (id === 'elleBasla') {
+        const liste = document.getElementById('elle').value.split('\n').map((s) => s.trim()).filter(Boolean);
+        const kat = document.getElementById('ozelKat').value.trim() || 'Özel kategori';
+        if (new Set(liste.map((s) => s.toLocaleLowerCase('tr'))).size < 8) { S.hata = 'En az 8 farklı seçenek yaz.'; ciz(); return; }
+        turuBaslat(kat, liste); return;
+      }
+      if (d.teklif != null) { const p = S.oyun.oyuncular[Number(d.teklif)]; oyunuDegistir(teklifVer(S.oyun, p.ad, (S.oyun.tur.teklif?.miktar ?? 0) + Number(d.n))); return; }
+      if (d.tumu != null) { const p = S.oyun.oyuncular[Number(d.tumu)]; oyunuDegistir(teklifVer(S.oyun, p.ad, teklifTavani(S.oyun, p.ad))); return; }
+      if (id === 'sat') { oyunuDegistir(sat(S.oyun)); return; }
+      if (id === 'pas') { oyunuDegistir(pas(S.oyun)); return; }
+      if (id === 'geri') { if (S.gecmis.length) { S.oyun = S.gecmis.at(-1); S.gecmis = S.gecmis.slice(0, -1); S.hata = ''; kaydet(); ciz(); } return; }
+      if (id === 'hakeme' || id === 'tekrarHakem') { hakemeGonder(); return; }
+      if (id === 'vazgec') { iptal?.abort(); return; }
+      if (id === 'sonraki') { const puan = Object.fromEntries(S.karar.teams.map((t) => [t.player, t.score])); S.oyun = puanEkle(S.oyun, puan); S.karar = null; S.hata = ''; git('kategori'); return; }
+      if (d.oy != null) { const kaz = S.oyun.oyuncular[Number(d.oy)].ad; S.oyun = puanEkle(S.oyun, { [kaz]: 100 }); S.karar = null; S.hata = ''; git('kategori'); return; }
+    } catch (err) { S.hata = err.message; ciz(); }
+  });
+
+  // ---------- açılış ----------
+  function basla(sicak) {
+    const kayit = sicak && sicak.ekran ? sicak : kayitOku();
+    if (kayit && kayit.oyun) { S = { ...S, ...kayit, devamSor: !(sicak && sicak.ekran) }; if (S.ekran === 'hakem' && !S.karar) S.ekran = 'artirma'; }
+    else if (kayit && kayit.taslak) S.taslak = kayit.taslak;
+    ciz();
+  }
+  window.claude?.hot?.snapshot?.(() => ({ ...S, devamSor: false }));
+  if (window.claude?.hot?.ready) window.claude.hot.ready(basla); else basla(window.claude?.hot?.data ?? null);
+
+  // Claude yeteneği sonradan gelir; gelince ekranı yenile.
+  Promise.resolve(window.claude?.use?.('sample')).then((s) => { sample = s || null; if (!mesgul && (S.ekran === 'kategori' || S.ekran === 'artirma')) ciz(); }).catch(() => { sample = null; });
+}
+
+}
+</script>
+</body>
+</html>
