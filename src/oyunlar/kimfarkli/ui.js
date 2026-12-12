@@ -1,5 +1,5 @@
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
-import { SURELER, IMPOSTER_SECENEK, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from './oyun.js';
+import { SURELER, IMPOSTER_SECENEK, SON_MASUM, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from './oyun.js';
 import { CIFTLER, KATEGORILER } from './deste.js';
 import { ciftIstemi, ciftCevabiniCoz } from './cift.js';
 
@@ -70,7 +70,7 @@ export function baslat(kok, ortam) {
           <div style="flex:1"><label for="kf-imp">İmposter</label><select id="kf-imp">${IMPOSTER_SECENEK.map((n) => `<option value="${n}"${n === t.imposter ? ' selected' : ''}>${n} imposter</option>`).join('')}</select></div>
           <div style="flex:1"><label for="kf-sure">Oylama süresi</label><select id="kf-sure">${SURELER.map((d) => `<option value="${d}"${d === t.sure ? ' selected' : ''}>${d ? `${d} dk` : 'Süresiz'}</option>`).join('')}</select></div>
         </div>
-        <p class="not">${t.imposter} imposter · ${Math.max(0, t.adlar.length - t.imposter)} masum${t.adlar.length < t.imposter * 2 + 1 ? ` · en az ${t.imposter * 2 + 1} oyuncu gerekli` : ''}</p>
+        <p class="not">${t.imposter} imposter · ${Math.max(0, t.adlar.length - t.imposter)} masum${t.adlar.length < Math.max(t.imposter * 2 + 1, t.imposter + SON_MASUM + 1) ? ` · en az ${Math.max(t.imposter * 2 + 1, t.imposter + SON_MASUM + 1)} oyuncu gerekli` : ''}</p>
         ${S.hata ? `<p class="hata">${esc(S.hata)}</p>` : ''}
         <button id="kf-basla" class="ana">Kelimeleri dağıt</button>
       </section>
@@ -81,7 +81,7 @@ export function baslat(kok, ortam) {
           <li>Herkes aynı kelimeyi alır, <b>${t.imposter} imposter</b> ise çok yakın başka bir kelime. İmposter'lar bunu <b>bilmez</b>!</li>
           <li>Sırayla herkes kelimesiyle ilgili <b>tek kelime</b> söyler. Çok açık verirsen imposter kelimeyi çözer, çok kapalı verirsen sen şüphelenilirsin.</li>
           <li>Sonra oylanır: en çok oyu alan elenir ve imposter olup olmadığı açıklanır. Eşitlikte berabere kalanlar arasında tekrar oylanır.</li>
-          <li>Bütün imposter'lar elenince <b>masumlar</b>, imposter sayısı masumlara eşitlenince <b>imposter'lar</b> kazanır.</li>
+          <li>Bütün imposter'lar elenince <b>masumlar</b> kazanır. Oyunda <b>${SON_MASUM} masum</b> kaldığında hâlâ imposter varsa <b>imposter'lar</b> kazanır.</li>
         </ul>
         ${sample ? `<div class="ara"></div><h3>Claude'dan kelime çifti</h3><div class="ara"></div>
           <label for="kf-konu">Konu</label><input id="kf-konu" placeholder="Örn. 90'lar, futbol, Garaj'ın mekanları" maxlength="60">

@@ -44,7 +44,7 @@ export const OYUNLAR = [
     id: 'kimfarkli',
     ad: 'Kim Farklı?',
     aciklama: 'Herkesin kelimesi aynı, 2-3 kişininki çok yakın ama farklı. Onlar bile bilmiyor! Tek kelimeyle anlatın, imposter\'ları bulun.',
-    oyuncu: '5–16 oyuncu · tek telefon',
+    oyuncu: '6–16 oyuncu · tek telefon',
     resim: BUYUTEC,
     baslat: kimfarkliBaslat,
   },

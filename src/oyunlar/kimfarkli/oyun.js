@@ -5,12 +5,13 @@ const anahtar = (s) => String(s ?? '').trim().toLocaleLowerCase('tr');
 
 export const SURELER = [0, 1, 2, 3]; // oylama süresi, dakika (0 = süresiz)
 export const IMPOSTER_SECENEK = [2, 3];
+export const SON_MASUM = 3; // bu kadar (veya daha az) masum kalınca, imposter yaşıyorsa imposter'lar kazanır
 const TEKRAR = 60_000;
 
 export function ayarHatasi({ adlar, imposter = 2 }) {
   const a = (adlar ?? []).map((x) => String(x ?? '').trim());
   if (!IMPOSTER_SECENEK.includes(imposter)) return 'İmposter sayısı 2 veya 3 olmalı.';
-  const enAz = imposter * 2 + 1;
+  const enAz = Math.max(imposter * 2 + 1, imposter + SON_MASUM + 1);
   if (a.length < enAz) return `${imposter} imposter için en az ${enAz} oyuncu gerekli.`;
   if (a.length > 16) return 'En fazla 16 oyuncu olabilir.';
   if (a.some((x) => !x)) return 'Her oyuncunun adı olmalı.';
@@ -55,7 +56,8 @@ export function kazananBul(oyun) {
   const canli = oyun.oyuncular.filter((p) => p.canli);
   const imp = canli.filter((p) => p.imposter).length;
   if (imp === 0) return 'masum';
-  if (imp >= canli.length - imp) return 'imposter';
+  const masum = canli.length - imp;
+  if (imp >= masum || masum <= SON_MASUM) return 'imposter';
   return null;
 }
 

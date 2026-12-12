@@ -9,11 +9,11 @@ const masum = (o) => o.oyuncular.map((p, i) => (!p.imposter ? i : -1)).filter((i
 test('SURELER', () => assert.deepEqual(SURELER, [0, 1, 2, 3]));
 
 test('ayarHatasi', () => {
-  assert.equal(ayarHatasi({ adlar: adlar(5) }), null);
-  assert.match(ayarHatasi({ adlar: adlar(4) }), /5/);
+  assert.equal(ayarHatasi({ adlar: adlar(6) }), null);
+  assert.match(ayarHatasi({ adlar: adlar(5) }), /6/);
   assert.match(ayarHatasi({ adlar: adlar(17) }), /16/);
-  assert.match(ayarHatasi({ adlar: ['A', 'B', 'C', 'D', ''] }), /ad/i);
-  assert.match(ayarHatasi({ adlar: ['A', 'a', 'C', 'D', 'E'] }), /farklı/i);
+  assert.match(ayarHatasi({ adlar: ['A', 'B', 'C', 'D', 'E', ''] }), /ad/i);
+  assert.match(ayarHatasi({ adlar: ['A', 'a', 'C', 'D', 'E', 'F'] }), /farklı/i);
 });
 
 test('yeniOyun: 2 imposter aynı yakın kelimeyi, kalanlar ana kelimeyi alır', () => {
@@ -26,40 +26,40 @@ test('yeniOyun: 2 imposter aynı yakın kelimeyi, kalanlar ana kelimeyi alır', 
   assert.equal(o.tur, 1);
   assert.equal(o.faz, 'ipucu');
   assert.equal(o.ayar.sure, 2);
-  assert.throws(() => yeniOyun({ adlar: adlar(5), cift: ['Çay', 'çay'] }), /farklı/i);
-  assert.throws(() => yeniOyun({ adlar: adlar(5), cift: ['Çay'] }), /çift/i);
-  assert.throws(() => yeniOyun({ adlar: adlar(5), cift: ['A', 'B'], sure: 4 }), /süre/i);
+  assert.throws(() => yeniOyun({ adlar: adlar(6), cift: ['Çay', 'çay'] }), /farklı/i);
+  assert.throws(() => yeniOyun({ adlar: adlar(6), cift: ['Çay'] }), /çift/i);
+  assert.throws(() => yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], sure: 4 }), /süre/i);
 });
 
 test('yeniOyun rastgele ile hangi kelimenin çoğunluğa gittiği değişir', () => {
-  const a = yeniOyun({ adlar: adlar(5), cift: ['A', 'B'], rastgele: () => 0.1 });
-  const b = yeniOyun({ adlar: adlar(5), cift: ['A', 'B'], rastgele: () => 0.9 });
+  const a = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], rastgele: () => 0.1 });
+  const b = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], rastgele: () => 0.9 });
   assert.notEqual(a.kelimeler.masum, b.kelimeler.masum);
 });
 
 test('ipucuSirasi canlıları her tur bir kaydırarak verir', () => {
-  let o = yeniOyun({ adlar: adlar(5), cift: ['A', 'B'] });
-  assert.deepEqual(ipucuSirasi(o), ['O1', 'O2', 'O3', 'O4', 'O5']);
+  let o = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'] });
+  assert.deepEqual(ipucuSirasi(o), ['O1', 'O2', 'O3', 'O4', 'O5', 'O6']);
   o = oylamayaGec(o, 0);
   o = ele(o, 1);
   if (o.kazanan) return;
   assert.equal(o.tur, 2);
-  assert.deepEqual(ipucuSirasi(o), ['O3', 'O4', 'O5', 'O1']);
+  assert.deepEqual(ipucuSirasi(o), ['O3', 'O4', 'O5', 'O6', 'O1']);
 });
 
 test('oylamayaGec süreli ve süresiz', () => {
-  let o = yeniOyun({ adlar: adlar(5), cift: ['A', 'B'], sure: 2 });
+  let o = yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], sure: 2 });
   o = oylamayaGec(o, 1000);
   assert.equal(o.faz, 'oylama');
   assert.equal(o.bitis, 121000);
   assert.equal(kalanSure(o, 1000), 120);
-  const s = oylamayaGec(yeniOyun({ adlar: adlar(5), cift: ['A', 'B'], sure: 0 }), 1000);
+  const s = oylamayaGec(yeniOyun({ adlar: adlar(6), cift: ['A', 'B'], sure: 0 }), 1000);
   assert.equal(s.bitis, null);
   assert.equal(kalanSure(s, 1000), null);
 });
 
-test('5 kişide ilk masum elenirse imposterlar kazanır', () => {
-  let o = oylamayaGec(yeniOyun({ adlar: adlar(5), cift: ['A', 'B'] }), 0);
+test('6 kişide (2 imposter) ilk masum elenince 3 masum kalır, imposterlar kazanır', () => {
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(6), cift: ['A', 'B'] }), 0);
   o = ele(o, masum(o)[0]);
   assert.equal(o.kazanan, 'imposter');
   assert.throws(() => ele(o, masum(o)[1]), /bitti/i);
@@ -90,7 +90,7 @@ test('eşitlik: adaylar dışı ve ölü reddedilir', () => {
 });
 
 test('geriAl son elemeyi geri alır, oylamaya döner', () => {
-  let o = oylamayaGec(yeniOyun({ adlar: adlar(5), cift: ['A', 'B'] }), 0);
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(6), cift: ['A', 'B'] }), 0);
   const i = masum(o)[0];
   o = geriAl(ele(o, i));
   assert.equal(o.kazanan, null);
@@ -140,4 +140,21 @@ test('3 imposter, 7 kişi: bir masum elenince 3-3 olur, imposterlar kazanır', (
   let o = oylamayaGec(yeniOyun({ adlar: adlar(7), cift: ['A', 'B'], imposter: 3 }), 0);
   o = ele(o, masum(o)[0]);
   assert.equal(o.kazanan, 'imposter');
+});
+
+test('10 kişi, 3 imposter: 3 masum kalınca imposterlar kazanır, önce hepsi yakalanırsa masumlar', () => {
+  let o = oylamayaGec(yeniOyun({ adlar: adlar(10), cift: ['A', 'B'], imposter: 3 }), 0);
+  const ms = masum(o);
+  for (let i = 0; i < 3; i++) { o = oylamayaGec(ele(o, ms[i]), 0); assert.equal(o.kazanan, null); }
+  o = ele(o, ms[3]);
+  assert.equal(o.kazanan, 'imposter', '3 masum kaldı');
+  let p = oylamayaGec(yeniOyun({ adlar: adlar(10), cift: ['A', 'B'], imposter: 3 }), 0);
+  for (const i of imp(p)) { p = ele(p, i); if (!p.kazanan) p = oylamayaGec(p, 0); }
+  assert.equal(p.kazanan, 'masum');
+});
+
+test('2 imposter için en az 6, 3 imposter için en az 7 oyuncu', () => {
+  assert.match(ayarHatasi({ adlar: adlar(5), imposter: 2 }), /6/);
+  assert.equal(ayarHatasi({ adlar: adlar(6), imposter: 2 }), null);
+  assert.equal(ayarHatasi({ adlar: adlar(7), imposter: 3 }), null);
 });
