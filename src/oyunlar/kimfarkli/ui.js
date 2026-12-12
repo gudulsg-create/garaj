@@ -16,7 +16,7 @@ export function baslat(kok, ortam) {
     ekran: 'kurulum', oyun: null, hata: '',
     taslak: { adlar: ['', '', '', '', '', '', ''], sure: 2, kategori: 'karisik', imposter: 3 },
     ekCiftler: [], kullanilan: [],
-    dagitim: { sira: 0, acik: false },
+    dagitim: { acik: null, gorulen: [], oyunda: false },
     secili: null, esitlikModu: false, esitSecim: [], uyarilan: null,
   };
   let sample = null; let mesgul = false; let kapandi = false; let saat = null;
@@ -26,7 +26,7 @@ export function baslat(kok, ortam) {
     const k = JSON.parse(localStorage.getItem(KAYIT) || 'null');
     if (k && k.taslak && Array.isArray(k.taslak.adlar)) {
       S = { ...S, ...k, hata: '', secili: null, esitlikModu: false, esitSecim: [] };
-      S.dagitim = { sira: k.dagitim?.sira ?? 0, acik: false }; // yenilemede kelime kapalı gelir
+      S.dagitim = { acik: null, gorulen: Array.isArray(k.dagitim?.gorulen) ? k.dagitim.gorulen : [], oyunda: !!k.dagitim?.oyunda }; // yenilemede bütün kartlar kapalı gelir
       if (S.ekran !== 'kurulum' && !S.oyun) S.ekran = 'kurulum';
       if (!IMPOSTER_SECENEK.includes(S.taslak.imposter)) S.taslak.imposter = 3;
       if (!['karisik', 'claude', ...KATEGORILER].includes(S.taslak.kategori) || (S.taslak.kategori === 'claude' && !S.ekCiftler.length)) S.taslak.kategori = 'karisik';
@@ -77,7 +77,7 @@ export function baslat(kok, ortam) {
       <section class="kart">
         <h3>Nasıl oynanır?</h3>
         <ul class="kural">
-          <li>Telefon elden ele dolaşır; herkes kendi kelimesini <b>gizlice</b> görür.</li>
+          <li>Ekranda herkesin adıyla <b>kapalı kartı</b> var. Kendi adına dokun, kelimene <b>gizlice</b> bak, tekrar dokunup kapat. Oyun sırasında da bakabilirsin.</li>
           <li>Herkes aynı kelimeyi alır, <b>${t.imposter} imposter</b> ise çok yakın başka bir kelime. İmposter'lar bunu <b>bilmez</b>!</li>
           <li>Sırayla herkes kelimesiyle ilgili <b>tek kelime</b> söyler. Çok açık verirsen imposter kelimeyi çözer, çok kapalı verirsen sen şüphelenilirsin.</li>
           <li>Sonra oylanır: en çok oyu alan elenir ve imposter olup olmadığı açıklanır. Eşitlikte berabere kalanlar arasında tekrar oylanır.</li>
@@ -91,21 +91,49 @@ export function baslat(kok, ortam) {
   }
 
   function dagitimEkrani() {
-    const { sira, acik } = S.dagitim;
-    const p = S.oyun.oyuncular[sira];
-    const sayac = `<div class="not">${sira + 1} / ${S.oyun.oyuncular.length}</div>`;
-    if (!acik) {
-      return `<div class="sahne"><section class="kart kf-merkez">${sayac}
-        <p>Telefonu ver:</p><div class="dev">${esc(p.ad)}</div>
-        <p class="not">Başkası ekrana bakmasın.</p>
-        <div class="eylem"><button id="kf-goster" class="ana">Ben ${esc(p.ad)}'im, kelimemi göster</button></div>
-      </section></div>`;
+    const { acik, gorulen } = S.dagitim;
+    const o = S.oyun;
+    return `<div class="sahne">
+      <section class="kart kf-merkez"><div class="dev">Kelime kartları</div>
+        <p>Herkes kendi adına dokunsun, kelimesine baksın, tekrar dokunup kapatsın. Başkası bakmasın!</p>
+        <p class="not"><span id="kf-sayi">${gorulen.length}</span> / ${o.oyuncular.length} kişi baktı · Imposter olup olmadığını kimse bilmiyor.</p></section>
+      <div class="kf-kartlar">${o.oyuncular.map((p, i) => `<button class="kf-kart${acik === i ? ' acik' : ''}${gorulen.includes(i) ? ' goruldu' : ''}" data-kart="${i}" aria-label="${esc(p.ad)} kartı">
+        <span class="ic"><span class="on"><b>${esc(p.ad)}</b><small>${gorulen.includes(i) ? 'baktı ✓' : 'dokun'}</small></span>
+        <span class="arka">${acik === i ? arkaYuz(p) : ''}</span></span></button>`).join('')}</div>
+      <div class="eylem kf-ortala" id="kf-dag-eylem">${dagitimEylem()}</div>
+    </div>`;
+  }
+
+  function arkaYuz(p) { return `<small>${esc(p.ad)}</small><b>${esc(p.kelime)}</b><small>kapatmak için dokun</small>`; }
+
+  function dagitimEylem() {
+    const { gorulen, oyunda } = S.dagitim;
+    const hepsi = S.oyun.oyuncular.every((_, i) => gorulen.includes(i));
+    return `${oyunda
+        ? '<button id="kf-oyunadon" class="ana">Oyuna dön</button>'
+        : `<button id="kf-basla2" class="ana"${hepsi ? '' : ' disabled'}>${hepsi ? 'Herkes baktı, başlayalım' : 'Herkes bakınca başlayın'}</button>${hepsi ? '' : '<button id="kf-yinede" class="kucuk">Yine de başla</button>'}`}`;
+  }
+
+  // Kartı ekranı yeniden çizmeden döndürür (animasyon görünsün diye).
+  function kartCevir(i) {
+    const d = S.dagitim;
+    const onceki = d.acik;
+    S.dagitim = { ...d, acik: onceki === i ? null : i, gorulen: d.gorulen.includes(i) ? d.gorulen : [...d.gorulen, i] };
+    kaydet();
+    const kart = (j) => kok.querySelector(`[data-kart="${j}"]`);
+    if (onceki != null && kart(onceki)) {
+      const k = kart(onceki); k.classList.remove('acik');
+      setTimeout(() => { if (S.dagitim.acik !== onceki) k.querySelector('.arka').innerHTML = ''; }, 460);
     }
-    return `<div class="sahne"><section class="kart kf-merkez kf-kelimekart">${sayac}
-      <p>${esc(p.ad)}, kelimen:</p><div class="kf-kelime">${esc(p.kelime)}</div>
-      <p class="not">Imposter olup olmadığını sen de bilmiyorsun.</p>
-      <div class="eylem"><button id="kf-gizle" class="ana">Gördüm, gizle</button></div>
-    </section></div>`;
+    if (S.dagitim.acik === i && kart(i)) {
+      const k = kart(i);
+      k.querySelector('.arka').innerHTML = arkaYuz(S.oyun.oyuncular[i]);
+      k.classList.add('goruldu');
+      k.querySelector('.on small').textContent = 'baktı ✓';
+      requestAnimationFrame(() => k.classList.add('acik'));
+    }
+    const $s = kok.querySelector('#kf-sayi'); if ($s) $s.textContent = String(S.dagitim.gorulen.length);
+    const $e = kok.querySelector('#kf-dag-eylem'); if ($e) $e.innerHTML = dagitimEylem();
   }
 
   function sonucKutusu() {
@@ -123,7 +151,7 @@ export function baslat(kok, ortam) {
       ${sonucKutusu()}
       <section class="kart kf-merkez"><div class="not">${o.tur}. tur</div><div class="dev">Sırayla tek kelime</div>
         <ol class="kf-sira">${sira.map((x, i) => `<li${i === 0 ? ' class="ilk"' : ''}>${esc(x)}</li>`).join('')}</ol>
-        <div class="eylem"><button id="kf-oylama" class="ana">Herkes söyledi, oylamaya geç</button>${o.olumler.length ? '<button id="kf-geri" class="kucuk">Son elemeyi geri al</button>' : ''}</div>
+        <div class="eylem"><button id="kf-oylama" class="ana">Herkes söyledi, oylamaya geç</button><button id="kf-kartlar" class="kucuk">Kelime kartları</button>${o.olumler.length ? '<button id="kf-geri" class="kucuk">Son elemeyi geri al</button>' : ''}</div>
       </section>
       ${elenenler()}
     </div>`;
@@ -218,7 +246,7 @@ export function baslat(kok, ortam) {
     const hata = ayarHatasi({ adlar, imposter: t.imposter });
     if (hata) { S.hata = hata; S.ekran = 'kurulum'; ciz(); return; }
     S.oyun = yeniOyun({ adlar, cift: ciftSec(), sure: t.sure, imposter: t.imposter });
-    S.ekran = 'dagitim'; S.dagitim = { sira: 0, acik: false };
+    S.ekran = 'dagitim'; S.dagitim = { acik: null, gorulen: [], oyunda: false };
     S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.uyarilan = null; S.hata = '';
     kaydet(); ciz();
   }
@@ -260,6 +288,9 @@ export function baslat(kok, ortam) {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     try {
       if (b.dataset.sil != null) { S.taslak.adlar.splice(Number(b.dataset.sil), 1); kaydet(); ciz(); return; }
+      if (b.dataset.kart != null) {
+        kartCevir(Number(b.dataset.kart)); return;
+      }
       if (b.dataset.oy != null) {
         const i = Number(b.dataset.oy);
         if (S.esitlikModu) S.esitSecim = S.esitSecim.includes(i) ? S.esitSecim.filter((x) => x !== i) : [...S.esitSecim, i];
@@ -270,11 +301,8 @@ export function baslat(kok, ortam) {
         case 'kf-ekle': S.taslak.adlar.push(''); kaydet(); ciz(); kok.querySelector(`#kf-ad-${S.taslak.adlar.length - 1}`)?.focus(); break;
         case 'kf-basla': case 'kf-yeni': oyunKur(); break;
         case 'kf-uret': ciftUret(); break;
-        case 'kf-goster': S.dagitim.acik = true; ciz(); break;
-        case 'kf-gizle':
-          if (S.dagitim.sira + 1 >= S.oyun.oyuncular.length) S.ekran = 'oyun';
-          S.dagitim = { sira: Math.min(S.dagitim.sira + 1, S.oyun.oyuncular.length - 1), acik: false };
-          kaydet(); ciz(); break;
+        case 'kf-basla2': case 'kf-yinede': case 'kf-oyunadon': S.dagitim = { ...S.dagitim, acik: null, oyunda: false }; S.ekran = 'oyun'; kaydet(); ciz(); break;
+        case 'kf-kartlar': S.dagitim = { ...S.dagitim, acik: null, oyunda: true }; S.ekran = 'dagitim'; kaydet(); ciz(); break;
         case 'kf-oylama': S.oyun = oylamayaGec(S.oyun, Date.now()); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ipucuya': S.oyun = ipucuyaDon(S.oyun); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ele': {

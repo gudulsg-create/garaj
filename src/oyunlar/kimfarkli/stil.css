@@ -16,3 +16,16 @@
 .kf-oyuncular button.secili{background:var(--acc);color:#fff;outline:4px solid var(--line);outline-offset:2px}
 .kf-sonuc.kf-imp,.kazanan.kf-imp{background:var(--acc);color:#fff}
 .kf-kirmizi{color:var(--acc)}
+.kf-kartlar{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr))}
+.kf-kart{padding:0;border:0;background:none;box-shadow:none;min-height:130px;perspective:800px;cursor:pointer}
+.kf-kart:hover:not(:disabled),.kf-kart:active:not(:disabled){transform:none;box-shadow:none}
+.kf-kart .ic{position:relative;display:block;width:100%;height:130px;transition:transform .45s;transform-style:preserve-3d}
+.kf-kart.acik .ic{transform:rotateY(180deg)}
+.kf-kart .on,.kf-kart .arka{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:3px solid var(--line);border-radius:16px;box-shadow:4px 4px 0 var(--line);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere;text-align:center}
+.kf-kart .on{background:var(--ink);color:var(--bg)}
+.kf-kart .on b{font-family:"Archivo Black",sans-serif;font-size:20px}
+.kf-kart.goruldu .on{background:var(--panel);color:var(--ink)}
+.kf-kart .arka{background:var(--acc);color:#fff;transform:rotateY(180deg)}
+.kf-kart .arka b{font-family:"Archivo Black",sans-serif;font-size:clamp(20px,4vw,28px)}
+.kf-kart small{font-size:12px;font-weight:700;opacity:.85}
+.kf-ortala{justify-content:center}
