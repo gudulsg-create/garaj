@@ -1,35 +1,86 @@
-// Garaj — ana sayfa ve oyunlar arası yönlendirme (#kapis, #soyleme ...).
+// Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { OYUNLAR, YAKINDA } from './oyunlar.js';
+import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye } from './online.js';
+import { onlineMumkun } from './bulut.js';
 
 const $app = document.getElementById('app');
+const $profil = document.getElementById('profil');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Claude yeteneği (claude.ai görünümünde); GitHub Pages'te null olur.
 const sample = new Promise((r) => r(window.claude?.use?.('sample'))).catch(() => null);
 let temizle = null;
 
+// ---------- Açılış: garaj kapısı ----------
+(function kapiAc() {
+  const kapi = document.getElementById('kapi');
+  if (!kapi) return;
+  const bitir = () => { kapi.remove(); document.body.classList.remove('kapida'); };
+  // Hareket azaltma açıksa kapı kayarak açılmaz; kısa bir an görünüp kaybolur.
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { document.body.classList.add('kapida'); kapi.addEventListener('click', bitir); setTimeout(bitir, 900); return; }
+  document.body.classList.add('kapida');
+  kapi.addEventListener('click', () => kapi.classList.add('hizli'));
+  kapi.querySelector('.kapi-panel').addEventListener('animationend', (e) => { if (e.animationName === 'kapi-kalk') bitir(); });
+  setTimeout(() => kapi.isConnected && bitir(), 4000); // animasyon olmazsa bile kapı takılı kalmasın
+  requestAnimationFrame(() => kapi.classList.add('aciliyor'));
+}());
+
+// ---------- Başlıktaki profil düğmesi ----------
+const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0]).join('').toLocaleUpperCase('tr');
+uyeDinle((u) => {
+  if (!onlineMumkun()) { $profil.innerHTML = ''; return; }
+  $profil.innerHTML = u
+    ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}"><span class="avatar" aria-hidden="true">${esc(basHarf(u.ad))}</span><span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
+    : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
+});
+
+// ---------- Ana sayfa ----------
 function anaSayfa() {
-  $app.innerHTML = `<section class="karsilama"><h2>Bugün ne oynuyoruz?</h2><p>Tek ekran, tüm grup. Bir oyun seç, telefonu ya da laptopu ortaya koy.</p></section>
-  <div class="vitrin">
-    ${OYUNLAR.map((o) => `<a class="kart oyunkart" href="#${o.id}"><div class="resim">${o.resim}</div><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></a>`).join('')}
-    ${YAKINDA.map((y) => `<div class="kart oyunkart yakinda"><h3>${esc(y.ad)}</h3><p>${esc(y.aciklama)}</p><span class="rozet">Yakında</span></div>`).join('')}
-  </div>`;
+  const u = aktifUye();
+  const online = onlineMumkun()
+    ? `<a class="online-kart" href="${u ? '#online' : '#giris'}">
+        <span class="etiket">Yeni · Online</span>
+        <b>Herkes kendi telefonundan</b>
+        <span>Rolünü, kelimeni sadece sen gör. Oda kur, kodu söyle, başlayın.</span>
+        <span class="ok">${u ? 'Online oyna' : 'Giriş yap'} →</span>
+      </a>`
+    : '';
+  $app.innerHTML = `<section class="karsilama">
+      <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
+      ${online}
+    </section>
+    <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
+    <div class="vitrin">
+      ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
+    </div>
+    <h3 class="bolum">Yakında</h3>
+    <div class="yakinda-liste">${YAKINDA.map((y) => `<div class="yakinda"><b>${esc(y.ad)}</b><span>${esc(y.aciklama)}</span></div>`).join('')}</div>`;
 }
+
+// ---------- Yönlendirme ----------
+const SAYFALAR = {
+  giris: (kok) => girisSayfasi(kok),
+  profil: (kok) => profilSayfasi(kok),
+  online: (kok) => onlineSayfasi(kok),
+};
 
 function yonlendir() {
   if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
-  const id = location.hash.replace(/^#/, '');
+  const [id, param] = location.hash.replace(/^#/, '').split('/');
   const oyun = OYUNLAR.find((o) => o.id === id);
+  const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
-  if (!oyun) { anaSayfa(); return; }
+  document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
+  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
-  temizle = oyun.baslat(kok, { sample, anaSayfa: () => { location.hash = ''; } }) || null;
+  temizle = oyun ? (oyun.baslat(kok, { sample, anaSayfa: () => { location.hash = ''; } }) || null) : sayfa(kok);
   window.scrollTo(0, 0);
 }
 
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
+uyeYukle().then(() => { if (!location.hash || location.hash === '#') anaSayfa(); });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

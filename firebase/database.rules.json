@@ -1,0 +1,62 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "uyeler": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "pinler": {
+      ".read": false,
+      "$uye": {
+        ".write": "auth != null && root.child('uyeler').child($uye).exists() && ((!data.exists() && newData.isString() && newData.val().length === 64) || (!newData.exists() && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true))"
+      }
+    },
+    "kanit": {
+      "$uye": {
+        "$uid": {
+          ".write": "auth != null && auth.uid === $uid",
+          ".validate": "newData.isString() && newData.val() === root.child('pinler').child($uye).val()"
+        }
+      }
+    },
+    "uidler": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid",
+        ".validate": "!newData.exists() || (newData.isString() && root.child('kanit').child(newData.val()).child($uid).val() === root.child('pinler').child(newData.val()).val() && root.child('pinler').child(newData.val()).exists())"
+      }
+    },
+    "pinVar": {
+      ".read": "auth != null",
+      "$uye": {
+        ".write": "auth != null && root.child('uyeler').child($uye).exists()",
+        ".validate": "newData.isBoolean() && newData.val() === root.child('pinler').child($uye).exists()"
+      }
+    },
+    "odalar": {
+      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+      "$kod": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).exists()"
+      }
+    },
+    "gizli": {
+      "$kod": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).exists()",
+        "$uye": {
+          ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+        }
+      }
+    },
+    "oylar": {
+      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+      "$kod": {
+        "$tur": {
+          "$uye": {
+            ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+          }
+        }
+      }
+    }
+  }
+}

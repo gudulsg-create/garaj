@@ -1,0 +1,110 @@
+// Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
+// SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
+import { FIREBASE_AYAR } from './firebase-ayar.js';
+import { pinGecerli, pinHash, odaKodu, uyeSirala } from './hesap.js';
+
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
+let hazir = null;
+
+/** Online kullanılabilir mi? (claude.ai görünümü dış bağlantıya izin vermez) */
+export const onlineMumkun = () => /^https?:$/.test(location.protocol) && !window.claude;
+
+/** Firebase'i bir kez yükler, anonim oturum açar. */
+export function bulut() {
+  if (!hazir) {
+    hazir = (async () => {
+      const [app, auth, db] = await Promise.all([
+        import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-auth.js`), import(`${SDK}/firebase-database.js`),
+      ]);
+      const uygulama = app.initializeApp(FIREBASE_AYAR);
+      const a = auth.getAuth(uygulama);
+      await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
+      if (!a.currentUser) await auth.signInAnonymously(a);
+      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db };
+    })().catch((e) => { hazir = null; throw e; });
+  }
+  return hazir;
+}
+
+async function yol(p) { const b = await bulut(); return { b, r: b.f.ref(b.db, p) }; }
+export async function oku(p) { const { b, r } = await yol(p); return (await b.f.get(r)).val(); }
+export async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
+export async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
+export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
+/** Canlı dinleme; kapatma fonksiyonu döner. */
+export async function dinle(p, cb) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val())); }
+
+// ---------- Profil ----------
+
+export async function uyeleriGetir() {
+  const [uyeler, pinVar] = await Promise.all([oku('uyeler'), oku('pinVar')]);
+  return uyeSirala(uyeler).map((u) => ({ ...u, pinVar: !!pinVar?.[u.id] }));
+}
+
+/** Bu cihazda giriş yapılmış üye (yoksa null). */
+export async function mevcutUye() {
+  const { uid } = await bulut();
+  const id = await oku(`uidler/${uid}`);
+  if (!id) return null;
+  const u = await oku(`uyeler/${id}`);
+  return u ? { id, ad: u.ad, yonetici: !!u.yonetici } : null;
+}
+
+/** İlk girişte PIN belirler, sonra PIN'i doğrular ve cihazı üyeye bağlar. */
+export async function girisYap(uyeId, pin) {
+  if (!pinGecerli(pin)) throw new Error('PIN 4 rakam olmalı.');
+  const { uid } = await bulut();
+  const h = await pinHash(uyeId, pin);
+  if (!(await oku(`pinVar/${uyeId}`))) {
+    try { await yaz(`pinler/${uyeId}`, h); } catch { /* bu arada başkası belirlemiş olabilir; aşağıda doğrulanır */ }
+    try { await yaz(`pinVar/${uyeId}`, true); } catch { /* yok say */ }
+  }
+  try { await yaz(`kanit/${uyeId}/${uid}`, h); } catch { throw new Error('PIN yanlış.'); }
+  await yaz(`uidler/${uid}`, uyeId);
+  return mevcutUye();
+}
+
+export async function cikisYap() {
+  const { uid } = await bulut();
+  await sil(`uidler/${uid}`);
+}
+
+/** Yönetici: üyenin PIN'ini siler; üye bir sonraki girişte yeni PIN belirler. */
+export async function pinSifirla(uyeId) {
+  await sil(`pinler/${uyeId}`);
+  await yaz(`pinVar/${uyeId}`, false);
+}
+
+// ---------- Odalar ----------
+
+export async function odaKur(uye, oyun) {
+  for (let i = 0; i < 8; i++) {
+    const kod = odaKodu();
+    if (await oku(`odalar/${kod}/kurucu`)) continue;
+    await yaz(`odalar/${kod}`, {
+      oyun, kurucu: uye.id, olusturma: Date.now(), durum: 'lobi',
+      oyuncular: { [uye.id]: { ad: uye.ad, katilma: Date.now(), cevrimici: true } },
+    });
+    await cevrimiciTut(kod, uye.id);
+    return kod;
+  }
+  throw new Error('Oda kodu üretilemedi, tekrar dene.');
+}
+
+export async function odayaKatil(kod, uye) {
+  const oda = await oku(`odalar/${kod}`);
+  if (!oda?.kurucu) throw new Error('Bu kodla bir oda yok.');
+  if (!oda.oyuncular?.[uye.id]) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
+  await cevrimiciTut(kod, uye.id);
+  return oda;
+}
+
+async function cevrimiciTut(kod, uyeId) {
+  const { b, r } = await yol(`odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
+  await b.f.set(r, true);
+  await b.f.onDisconnect(r).set(false);
+}
+
+export async function odadanCik(kod, uyeId) {
+  await sil(`odalar/${kod}/oyuncular/${uyeId}`);
+}

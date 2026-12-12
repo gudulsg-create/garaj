@@ -68,6 +68,6 @@ export const OYUNLAR = [
 ];
 
 export const YAKINDA = [
-  { ad: 'Üyeler ve PIN girişi', aciklama: 'Herkes kendi PIN koduyla, kendi telefonundan girer.' },
+  { ad: 'Maç Merkezi ve Tahmin', aciklama: 'GS, FB, BJK maçları: hakem, stadyum, hava durumu ve skor tahmini.' },
   { ad: 'Buluşma oylaması', aciklama: '"Bu hafta buluşalım mı, hangi gün?" oylaması.' },
 ];

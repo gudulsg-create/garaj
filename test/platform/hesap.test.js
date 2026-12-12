@@ -1,0 +1,34 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala } from '../../src/platform/hesap.js';
+
+test('pinGecerli yalnız 4 rakam', () => {
+  assert.ok(pinGecerli('0427'));
+  for (const p of ['123', '12345', 'abcd', '12a4', '', null]) assert.ok(!pinGecerli(p), String(p));
+});
+
+test('pinHash üye kimliğine bağlı 64 haneli hex, deterministik', async () => {
+  const a = await pinHash('u01', '1234');
+  assert.match(a, /^[0-9a-f]{64}$/);
+  assert.equal(a, await pinHash('u01', '1234'));
+  assert.notEqual(a, await pinHash('u02', '1234'));
+  assert.notEqual(a, await pinHash('u01', '1235'));
+});
+
+test('odaKodu 4 harf, karışan harf yok; kodGecerli büyük/küçük harf duyarsız', () => {
+  for (let i = 0; i < 200; i++) {
+    const k = odaKodu();
+    assert.match(k, /^[A-HJ-NP-Z]{4}$/);
+  }
+  assert.equal(odaKodu(() => 0), 'AAAA');
+  assert.equal(kodGecerli(' abcd '), 'ABCD');
+  assert.equal(kodGecerli('AB1D'), null);
+  assert.equal(kodGecerli('ABC'), null);
+  assert.equal(kodGecerli('ABIO'), null);
+});
+
+test('uyeSirala sıraya göre dizi döner', () => {
+  const r = uyeSirala({ u02: { ad: 'B', sira: 2 }, u01: { ad: 'A', sira: 1, yonetici: true } });
+  assert.deepEqual(r, [{ id: 'u01', ad: 'A', sira: 1, yonetici: true }, { id: 'u02', ad: 'B', sira: 2, yonetici: false }]);
+  assert.deepEqual(uyeSirala(null), []);
+});
