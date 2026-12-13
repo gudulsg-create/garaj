@@ -1,8 +1,7 @@
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
 import { dinle, yaz, guncelle, sil, islem } from './bulut.js';
-import { kapisKur, kapisKategori, kapisHamle, kapisOylamaKapat, kapisSonraki } from './online-kapis-mantik.js';
-import { oySay } from './online-mantik.js';
+import { kapisKur, kapisKategori, kapisHamle, kapisSonraki } from './online-kapis-mantik.js';
 import { teklifTavani, gerekenSecenek } from '../oyunlar/kapis/oyun.js';
 import { PAKETLER } from '../oyunlar/kapis/paketler.js';
 
@@ -32,15 +31,14 @@ export function kapisLobiOlaylari(kok, kod, oda, uye, hataGoster) {
       const a = ayar();
       const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((x, y) => x[1].katilma - y[1].katilma).map(([id, p]) => ({ id, ad: p.ad }));
       const K = kapisKur({ oyuncular, ...a });
-      await sil(`oylar/${kod}`).catch(() => {});
       await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar: a, kapis: JSON.stringify(K) });
     } catch (e) { hataGoster(e.message); }
   });
 }
 
 export function kapisOyunu(kok, kod, uye) {
-  let oda = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
-  let hata = ''; let kapandi = false; let mesgul = false; let kapaniyor = false;
+  let oda = null;
+  let hata = ''; let kapandi = false; let mesgul = false;
   const K = () => json(oda?.kapis);
   const kurucu = () => oda?.kurucu === uye.id;
 
@@ -50,25 +48,7 @@ export function kapisOyunu(kok, kod, uye) {
     mesgul = false; ciz();
   }
 
-  function oylariDinle() {
-    const k = K(); const no = k?.ekran === 'oylama' ? k.oylamaNo : null;
-    if (no === oylarNo) return;
-    kapatOy?.then((f) => f?.()); kapatOy = null; oylar = {}; oylarNo = no;
-    if (no != null) kapatOy = dinle(`oylar/${kod}/k${no}`, (v) => { oylar = v ?? {}; ciz(); otomatikKapat(); });
-  }
-  function otomatikKapat() {
-    const k = K();
-    if (!kurucu() || k?.ekran !== 'oylama' || kapaniyor) return;
-    if (Object.keys(oylar).filter((id) => k.ids.includes(id)).length >= k.ids.length) oylamayiBitir();
-  }
-  async function oylamayiBitir() {
-    if (kapaniyor) return; kapaniyor = true;
-    const o = oylar; const no = K()?.oylamaNo;
-    await hamle((k) => (k.ekran === 'oylama' && k.oylamaNo === no ? kapisOylamaKapat(k, o) : k));
-    kapaniyor = false;
-  }
-
-  const takimKartlari = (k, oyButonu = false) => {
+  const takimKartlari = (k) => {
     const t = k.oyun.tur;
     return `<div class="oyuncular">${k.oyun.oyuncular.map((p, i) => {
       const id = k.ids[i]; const boy = k.oyun.ayar.takimBoyu;
@@ -78,7 +58,6 @@ export function kapisOyunu(kok, kod, uye) {
         <div class="bas"><h3>${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</h3><span class="para">${p.butce} TL</span></div>
         <div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
         <div class="not">Toplam puan: ${p.toplamPuan}</div>
-        ${oyButonu && id !== uye.id ? `<button data-oyla="${id}" class="${oylar[uye.id] === id ? 'secili ana' : ''}">${oylar[uye.id] === id ? 'Oyun bu takımda' : 'En iyi takım bu'}</button>` : ''}
       </section>`;
     }).join('')}</div>`;
   };
@@ -115,17 +94,17 @@ export function kapisOyunu(kok, kod, uye) {
           ${kurucu() ? '<div class="eylem"><button id="kp-atla" class="kucuk">Seçeneği atla</button></div>' : ''}</section>
         ${takimKartlari(k)}`;
     }
-    if (k.ekran === 'oylama') {
-      const verilen = Object.keys(oylar).filter((id) => k.ids.includes(id)).length;
-      return `<section class="kart kf-merkez"><div class="dev">En iyi takım hangisi?</div><p>Kendi takımın dışında birine oy ver. En çok oyu alan 100 puan kazanır.</p>
-          <p class="not">${verilen} / ${k.ids.length} kişi oy verdi</p>
-          ${kurucu() ? `<div class="eylem"><button id="kp-bitir"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}</section>
-        ${takimKartlari(k, true)}`;
-    }
-    // skor
+    // skor: gizli değerler açılır
+    const ad = (id) => o.oyuncular[k.ids.indexOf(id)]?.ad ?? '?';
+    const sonuc = [...(k.sonuc ?? [])].sort((a, b) => b.toplam - a.toplam);
     const sirali = o.oyuncular.map((p, i) => ({ ...p, id: k.ids[i] })).sort((a, b) => b.toplamPuan - a.toplamPuan);
-    return `<section class="kart kazanan"><div>${esc(k.kategori)} turunun kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(o.oyuncular[k.ids.indexOf(id)].ad)).join(', ') || 'Kimse'}</div></section>
-      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</table></section>
+    return `<section class="kart kazanan"><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
+      <div class="oyuncular">${sonuc.map((x) => `<section class="kart oy${(k.kazananlar ?? []).includes(x.id) ? ' lider' : ''}">
+        <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${x.toplam}</span></div>
+        <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${m.fiyat} TL</small><b>${m.deger}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
+      </section>`).join('')}</div>
+      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</table>
+        <p class="not">Her seçeneğin gizli bir değeri var (1–100). Takımdaki değerlerin toplamı kategori puanıdır; boş yer 0 sayılır.</p></section>
       ${kurucu() ? '<div class="eylem"><button id="kp-sonraki" class="ana">Sonraki kategori</button><button id="kp-bitis" class="kucuk">Oyunu bitir</button></div>' : '<p class="not">Kurucu sonraki kategoriyi seçecek.</p>'}`;
   }
 
@@ -146,15 +125,13 @@ export function kapisOyunu(kok, kod, uye) {
         });
         return;
       }
-      if (b.dataset.oyla) { await yaz(`oylar/${kod}/k${K().oylamaNo}/${uye.id}`, b.dataset.oyla); return; }
       switch (b.id) {
         case 'kp-pas': await hamle((k) => kapisHamle(k, uye.id, { tur: 'pas' })); break;
         case 'kp-atla': await hamle((k) => kapisHamle(k, uye.id, { tur: 'atla' }, oda.kurucu)); break;
-        case 'kp-bitir': await oylamayiBitir(); break;
         case 'kp-sonraki': await hamle((k) => (k.ekran === 'skor' ? kapisSonraki(k) : k)); break;
         case 'kp-bitis':
           if (!confirm('Oyun bitsin, odaya dönülsün mü?')) break;
-          await sil(`oylar/${kod}`); await guncelle(`odalar/${kod}`, { durum: 'lobi', kapis: null });
+          await guncelle(`odalar/${kod}`, { durum: 'lobi', kapis: null });
           break;
         default: break;
       }
@@ -162,7 +139,7 @@ export function kapisOyunu(kok, kod, uye) {
   });
 
   return {
-    guncelle(yeniOda) { oda = yeniOda; oylariDinle(); ciz(); otomatikKapat(); },
-    kapat() { kapandi = true; kapatOy?.then((f) => f?.()); },
+    guncelle(yeniOda) { oda = yeniOda; ciz(); },
+    kapat() { kapandi = true; },
   };
 }

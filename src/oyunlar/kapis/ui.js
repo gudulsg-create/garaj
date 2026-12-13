@@ -1,6 +1,7 @@
 import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, pas, pasGec, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
 import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
 import { PAKETLER } from './paketler.js';
+import { degerKarari } from './degerler.js';
 
 export function baslat(kok, ortam) {
   const KAYIT = 'kapis-v1';
@@ -48,7 +49,7 @@ export function baslat(kok, ortam) {
           <li>Herkesin bütçesi eşit. Her turda bir kategori açılır.</li>
           <li>Seçenekler tek tek artırmaya çıkar. Teklif <b>sırayla</b> verilir: sırası gelen artırır ya da pas geçer. Pas geçen o seçenekten çıkar, tek kişi kalınca seçenek ona satılır. İlk sözü her seçenekte bir sonraki oyuncu alır.</li>
           <li>Kalan her boş yer için en az 1 TL ayırmak zorundasın; fazlasını teklif edemezsin.</li>
-          <li>Takımlar dolunca <b>Claude hakem</b> olur: takımları puanlar, yorumlar, kazananı açıklar.</li>
+          <li>Takımlar dolunca puanlama: Claude varsa <b>Claude hakem</b> olur; yoksa her seçeneğin önceden biçilmiş <b>gizli değeri</b> toplanır.</li>
           <li>Harcanan para puanı etkilemez; sadece takımın gücü önemli.</li>
         </ul>
       </section>
@@ -104,7 +105,7 @@ export function baslat(kok, ortam) {
     const ust = bitti
       ? `<section class="kart lot"><div class="sira">${esc(t.kategori)}</div><div class="dev">Tur bitti!</div>
           <p>${bosToplam > 0 ? `Seçenekler tükendi; ${bosToplam} boş yer kaldı. Eksik takımlar puan kaybeder.` : 'Bütün takımlar doldu.'}</p>
-          <div class="eylem"><button id="hakeme" class="ana">${sample ? 'Hakeme gönder' : 'Kazananı oylayın'}</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`
+          <div class="eylem"><button id="hakeme" class="ana">${sample ? 'Hakeme gönder' : 'Sonuçları aç'}</button><button id="geri"${S.gecmis.length ? '' : ' disabled'}>Geri al</button></div></section>`
       : `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length} · ${kalan - 1} seçenek daha var</div>
           <div class="dev">${esc(lot)}</div>
           <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
@@ -233,7 +234,8 @@ export function baslat(kok, ortam) {
   }
 
   async function hakemeGonder() {
-    if (!sample) { S.karar = null; git('hakem'); return; }
+    // Claude yoksa (GitHub sitesi) gizli değerlerle puanlanır.
+    if (!sample) { S.karar = degerKarari(S.oyun); S.hata = ''; git('hakem'); return; }
     if (mesgul) return;
     mesgul = true; S.karar = null; S.hata = ''; git('hakem');
     iptal = new AbortController();
