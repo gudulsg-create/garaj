@@ -99,13 +99,37 @@ export async function odayaKatil(kod, uye) {
   return oda;
 }
 
+// Çevrimiçi (yeşil ışık): telefon başka uygulamaya geçince bağlantı kopar ve sunucu false yazar.
+// Bağlantı her yeniden kurulduğunda ya da sayfa yeniden görünür olduğunda tekrar true yazılır.
+let varlik = null;
+
 async function cevrimiciTut(kod, uyeId) {
-  const { b, r } = await yol(`odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
-  await b.f.set(r, true);
-  await b.f.onDisconnect(r).set(false);
+  if (varlik?.kod === kod && varlik?.uyeId === uyeId) return;
+  await cevrimiciBirak();
+  const b = await bulut();
+  const r = b.f.ref(b.db, `odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
+  const isaretle = () => b.f.onDisconnect(r).set(false).then(() => b.f.set(r, true)).catch(() => {});
+  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) isaretle(); });
+  const gorunur = () => { if (document.visibilityState === 'visible') isaretle(); };
+  document.addEventListener('visibilitychange', gorunur);
+  varlik = {
+    kod, uyeId,
+    async kapat(dusur) {
+      kapatBag(); document.removeEventListener('visibilitychange', gorunur);
+      await b.f.onDisconnect(r).cancel().catch(() => {});
+      if (dusur) await b.f.set(r, false).catch(() => {});
+    },
+  };
+}
+
+/** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
+export async function cevrimiciBirak(dusur = true) {
+  const v = varlik; varlik = null;
+  await v?.kapat(dusur);
 }
 
 export async function odadanCik(kod, uyeId) {
+  await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
 }
 

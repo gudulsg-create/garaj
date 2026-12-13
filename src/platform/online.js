@@ -1,5 +1,5 @@
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil } from './bulut.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak } from './bulut.js';
 import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
@@ -66,7 +66,7 @@ function onlineYok(kok) {
 
 // ---------- Giriş ----------
 
-export function girisSayfasi(kok, { sonra = '#online' } = {}) {
+export function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra') || '#online' } = {}) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false;
   let liste = null; let secili = null; let pin = ''; let ilkPin = null; let hata = ''; let mesgul = false;
@@ -101,6 +101,7 @@ export function girisSayfasi(kok, { sonra = '#online' } = {}) {
       uye = await girisYap(secili.id, pin);
       if (kapandi) return;
       bildir();
+      sessionStorage.removeItem('garaj-sonra');
       location.hash = sonra;
     } catch (e) {
       mesgul = false; pin = ''; hata = e.message || 'Giriş yapılamadı.'; if (!kapandi) ciz();
@@ -221,13 +222,15 @@ export function odaSayfasi(kok, kod) {
     }
     oyunuKapat();
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
-    if (!uye) { location.hash = '#giris'; return; }
+    if (!uye) { sessionStorage.setItem('garaj-sonra', `#oda/${kod}`); location.hash = '#giris'; return; }
     if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
     const oyun = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
     const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
     const kurucu = oda.kurucu === uye.id;
     kok.innerHTML = cerceve(esc(oyun?.ad ?? 'Oda'), `<section class="kart on-oda">
-        <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div><p class="not">Arkadaşların Garaj → Online → Odaya katıl'dan bu kodu girsin.</p></div>
+        <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
+          <div class="eylem"><button id="on-paylas" class="ana">WhatsApp'ta paylaş</button></div>
+          <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
         <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
@@ -251,7 +254,16 @@ export function odaSayfasi(kok, kod) {
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
+    if (b.id === 'on-paylas') {
+      const url = `${location.origin}${location.pathname}#oda/${kod}`;
+      const ad = ONLINE_OYUNLAR.find((o) => o.id === oda?.oyun)?.ad ?? 'oyun';
+      const metin = `Garaj'da ${ad} odası açtım, gel! Oda kodu: ${kod}`;
+      try {
+        if (navigator.share) await navigator.share({ title: 'Garaj', text: metin, url });
+        else window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, '_blank', 'noopener');
+      } catch { /* paylaşım iptal edildi */ }
+    }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); };
 }

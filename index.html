@@ -359,7 +359,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 3.5.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 3.5.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -5029,13 +5029,37 @@ async function odayaKatil(kod, uye) {
   return oda;
 }
 
+// Çevrimiçi (yeşil ışık): telefon başka uygulamaya geçince bağlantı kopar ve sunucu false yazar.
+// Bağlantı her yeniden kurulduğunda ya da sayfa yeniden görünür olduğunda tekrar true yazılır.
+let varlik = null;
+
 async function cevrimiciTut(kod, uyeId) {
-  const { b, r } = await yol(`odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
-  await b.f.set(r, true);
-  await b.f.onDisconnect(r).set(false);
+  if (varlik?.kod === kod && varlik?.uyeId === uyeId) return;
+  await cevrimiciBirak();
+  const b = await bulut();
+  const r = b.f.ref(b.db, `odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
+  const isaretle = () => b.f.onDisconnect(r).set(false).then(() => b.f.set(r, true)).catch(() => {});
+  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) isaretle(); });
+  const gorunur = () => { if (document.visibilityState === 'visible') isaretle(); };
+  document.addEventListener('visibilitychange', gorunur);
+  varlik = {
+    kod, uyeId,
+    async kapat(dusur) {
+      kapatBag(); document.removeEventListener('visibilitychange', gorunur);
+      await b.f.onDisconnect(r).cancel().catch(() => {});
+      if (dusur) await b.f.set(r, false).catch(() => {});
+    },
+  };
+}
+
+/** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
+async function cevrimiciBirak(dusur = true) {
+  const v = varlik; varlik = null;
+  await v?.kapat(dusur);
 }
 
 async function odadanCik(kod, uyeId) {
+  await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
 }
 
@@ -5054,7 +5078,7 @@ async function islem(p, fn) {
   if (hata) throw hata;
 }
 
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, fotoKaydet, fotoSil, islem };
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
 })();
 M["online-mantik.js"] = (() => {
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
@@ -5853,7 +5877,7 @@ return { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu };
 })();
 M["online.js"] = (() => {
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil } = M["bulut.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak } = M["bulut.js"];
 const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
 const { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } = M["online-suc.js"];
@@ -5920,7 +5944,7 @@ function onlineYok(kok) {
 
 // ---------- Giriş ----------
 
-function girisSayfasi(kok, { sonra = '#online' } = {}) {
+function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra') || '#online' } = {}) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false;
   let liste = null; let secili = null; let pin = ''; let ilkPin = null; let hata = ''; let mesgul = false;
@@ -5955,6 +5979,7 @@ function girisSayfasi(kok, { sonra = '#online' } = {}) {
       uye = await girisYap(secili.id, pin);
       if (kapandi) return;
       bildir();
+      sessionStorage.removeItem('garaj-sonra');
       location.hash = sonra;
     } catch (e) {
       mesgul = false; pin = ''; hata = e.message || 'Giriş yapılamadı.'; if (!kapandi) ciz();
@@ -6075,13 +6100,15 @@ function odaSayfasi(kok, kod) {
     }
     oyunuKapat();
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
-    if (!uye) { location.hash = '#giris'; return; }
+    if (!uye) { sessionStorage.setItem('garaj-sonra', `#oda/${kod}`); location.hash = '#giris'; return; }
     if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
     const oyun = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
     const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
     const kurucu = oda.kurucu === uye.id;
     kok.innerHTML = cerceve(esc(oyun?.ad ?? 'Oda'), `<section class="kart on-oda">
-        <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div><p class="not">Arkadaşların Garaj → Online → Odaya katıl'dan bu kodu girsin.</p></div>
+        <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
+          <div class="eylem"><button id="on-paylas" class="ana">WhatsApp'ta paylaş</button></div>
+          <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
         <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
@@ -6105,9 +6132,18 @@ function odaSayfasi(kok, kod) {
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
+    if (b.id === 'on-paylas') {
+      const url = `${location.origin}${location.pathname}#oda/${kod}`;
+      const ad = ONLINE_OYUNLAR.find((o) => o.id === oda?.oyun)?.ad ?? 'oyun';
+      const metin = `Garaj'da ${ad} odası açtım, gel! Oda kodu: ${kod}`;
+      try {
+        if (navigator.share) await navigator.share({ title: 'Garaj', text: metin, url });
+        else window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, '_blank', 'noopener');
+      } catch { /* paylaşım iptal edildi */ }
+    }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); };
 }
 
 return { avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
