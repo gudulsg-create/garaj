@@ -224,10 +224,10 @@ export function odaSayfasi(kok, kod) {
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
     if (!uye) { sessionStorage.setItem('garaj-sonra', `#oda/${kod}`); location.hash = '#giris'; return; }
     if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
-    const oyun = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
+    const oyunBilgi = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
     const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
     const kurucu = oda.kurucu === uye.id;
-    kok.innerHTML = cerceve(esc(oyun?.ad ?? 'Oda'), `<section class="kart on-oda">
+    kok.innerHTML = cerceve(esc(oyunBilgi?.ad ?? 'Oda'), `<section class="kart on-oda">
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
           <div class="eylem"><button id="on-paylas" class="ana">WhatsApp'ta paylaş</button></div>
           <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
