@@ -2,6 +2,7 @@
 import { OYUNLAR, YAKINDA } from './oyunlar.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
 import { onlineMumkun } from './bulut.js';
+import { macSayfasi } from './mac.js';
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
@@ -47,6 +48,7 @@ function anaSayfa() {
       <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
       ${online}
     </section>
+    <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
       ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
@@ -60,6 +62,7 @@ const SAYFALAR = {
   giris: (kok) => girisSayfasi(kok),
   profil: (kok) => profilSayfasi(kok),
   online: (kok) => onlineSayfasi(kok),
+  mac: (kok) => macSayfasi(kok),
 };
 
 function yonlendir() {

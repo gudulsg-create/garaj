@@ -1,0 +1,361 @@
+{
+ "guncelleme": "2026-12-13T09:17:51.053Z",
+ "kaynak": "tff.org",
+ "takimlar": {
+  "gs": {
+   "id": "3604",
+   "ad": "Galatasaray"
+  },
+  "fb": {
+   "id": "3592",
+   "ad": "Fenerbahçe"
+  },
+  "bjk": {
+   "id": "3590",
+   "ad": "Beşiktaş"
+  }
+ },
+ "maclar": [
+  {
+   "hafta": 15,
+   "macId": "317916",
+   "ev": {
+    "id": "3592",
+    "ad": "FENERBAHÇE A.Ş."
+   },
+   "dep": {
+    "id": "3596",
+    "ad": "TRABZONSPOR A.Ş."
+   },
+   "skor": null,
+   "stadyum": "CHOBANI STADYUMU FB ŞÜKRÜ SARACOĞLU SPOR KOMPLEKSİ",
+   "sehir": "İSTANBUL",
+   "tarih": "2026-12-13T19:00:00+03:00",
+   "hakem": "ABDULLAH BUĞRA TAŞKINSOY"
+  },
+  {
+   "hafta": 15,
+   "macId": "317910",
+   "ev": {
+    "id": "3672",
+    "ad": "GAZİANTEP FUTBOL KULÜBÜ A.Ş."
+   },
+   "dep": {
+    "id": "3590",
+    "ad": "BEŞİKTAŞ A.Ş."
+   },
+   "skor": null,
+   "stadyum": "GAZİANTEP STADYUMU",
+   "sehir": "GAZİANTEP",
+   "tarih": "2026-12-14T20:00:00+03:00",
+   "hakem": "MEHMET TÜRKMEN"
+  },
+  {
+   "hafta": 16,
+   "macId": "317925",
+   "ev": {
+    "id": "3604",
+    "ad": "GALATASARAY A.Ş."
+   },
+   "dep": {
+    "id": "51",
+    "ad": "CORENDON ALANYASPOR"
+   },
+   "skor": null,
+   "stadyum": "ALİ SAMİ YEN SPOR KOMPLEKSİ RAMS PARK",
+   "sehir": "İSTANBUL",
+   "tarih": "2026-12-19T19:00:00+03:00",
+   "hakem": null
+  }
+ ],
+ "form": {
+  "gs": [
+   {
+    "hafta": 15,
+    "macId": "317911",
+    "evMi": false,
+    "rakip": "EYÜPSPOR",
+    "skor": "0-4",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 14,
+    "macId": "317907",
+    "evMi": true,
+    "rakip": "ÇAYKUR RİZESPOR A.Ş.",
+    "skor": "3-2",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 13,
+    "macId": "317899",
+    "evMi": false,
+    "rakip": "BEŞİKTAŞ A.Ş.",
+    "skor": "1-1",
+    "sonuc": "B"
+   },
+   {
+    "hafta": 12,
+    "macId": "317889",
+    "evMi": true,
+    "rakip": "SAMSUNSPOR A.Ş.",
+    "skor": "2-1",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 11,
+    "macId": "317880",
+    "evMi": true,
+    "rakip": "AMED SPORTİF FAALİYETLER",
+    "skor": "4-3",
+    "sonuc": "G"
+   }
+  ],
+  "fb": [
+   {
+    "hafta": 14,
+    "macId": "317903",
+    "evMi": false,
+    "rakip": "İSTANBUL BAŞAKŞEHİR FK",
+    "skor": "2-2",
+    "sonuc": "B"
+   },
+   {
+    "hafta": 13,
+    "macId": "317898",
+    "evMi": true,
+    "rakip": "ERZURUMSPOR FK",
+    "skor": "3-0",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 12,
+    "macId": "317890",
+    "evMi": false,
+    "rakip": "KOCAELİSPOR",
+    "skor": "2-2",
+    "sonuc": "B"
+   },
+   {
+    "hafta": 11,
+    "macId": "317879",
+    "evMi": false,
+    "rakip": "ARCA ÇORUM FK",
+    "skor": "0-5",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 10,
+    "macId": "317871",
+    "evMi": true,
+    "rakip": "GÖZTEPE A.Ş.",
+    "skor": "1-2",
+    "sonuc": "M"
+   }
+  ],
+  "bjk": [
+   {
+    "hafta": 14,
+    "macId": "317908",
+    "evMi": true,
+    "rakip": "SAMSUNSPOR A.Ş.",
+    "skor": "6-2",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 13,
+    "macId": "317899",
+    "evMi": true,
+    "rakip": "GALATASARAY A.Ş.",
+    "skor": "1-1",
+    "sonuc": "B"
+   },
+   {
+    "hafta": 12,
+    "macId": "317888",
+    "evMi": false,
+    "rakip": "TÜMOSAN KONYASPOR",
+    "skor": "2-4",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 11,
+    "macId": "317881",
+    "evMi": true,
+    "rakip": "GENÇLERBİRLİĞİ",
+    "skor": "3-0",
+    "sonuc": "G"
+   },
+   {
+    "hafta": 10,
+    "macId": "317866",
+    "evMi": false,
+    "rakip": "KASIMPAŞA A.Ş.",
+    "skor": "2-2",
+    "sonuc": "B"
+   }
+  ]
+ },
+ "sonuclar": {
+  "317788": {
+   "ev": 2,
+   "dep": 1
+  },
+  "317790": {
+   "ev": 2,
+   "dep": 2
+  },
+  "317791": {
+   "ev": 1,
+   "dep": 0
+  },
+  "317795": {
+   "ev": 1,
+   "dep": 0
+  },
+  "317799": {
+   "ev": 4,
+   "dep": 2
+  },
+  "317801": {
+   "ev": 0,
+   "dep": 4
+  },
+  "317808": {
+   "ev": 3,
+   "dep": 2
+  },
+  "317809": {
+   "ev": 6,
+   "dep": 2
+  },
+  "317810": {
+   "ev": 0,
+   "dep": 2
+  },
+  "317813": {
+   "ev": 2,
+   "dep": 3
+  },
+  "317817": {
+   "ev": 1,
+   "dep": 2
+  },
+  "317820": {
+   "ev": 0,
+   "dep": 0
+  },
+  "317826": {
+   "ev": 1,
+   "dep": 0
+  },
+  "317827": {
+   "ev": 3,
+   "dep": 0
+  },
+  "317829": {
+   "ev": 4,
+   "dep": 0
+  },
+  "317832": {
+   "ev": 3,
+   "dep": 2
+  },
+  "317835": {
+   "ev": 8,
+   "dep": 0
+  },
+  "317841": {
+   "ev": 0,
+   "dep": 3
+  },
+  "317844": {
+   "ev": 3,
+   "dep": 1
+  },
+  "317845": {
+   "ev": 2,
+   "dep": 1
+  },
+  "317847": {
+   "ev": 2,
+   "dep": 0
+  },
+  "317851": {
+   "ev": 0,
+   "dep": 1
+  },
+  "317853": {
+   "ev": 3,
+   "dep": 0
+  },
+  "317862": {
+   "ev": 2,
+   "dep": 1
+  },
+  "317863": {
+   "ev": 2,
+   "dep": 0
+  },
+  "317866": {
+   "ev": 2,
+   "dep": 2
+  },
+  "317870": {
+   "ev": 0,
+   "dep": 4
+  },
+  "317871": {
+   "ev": 1,
+   "dep": 2
+  },
+  "317879": {
+   "ev": 0,
+   "dep": 5
+  },
+  "317880": {
+   "ev": 4,
+   "dep": 3
+  },
+  "317881": {
+   "ev": 3,
+   "dep": 0
+  },
+  "317888": {
+   "ev": 2,
+   "dep": 4
+  },
+  "317889": {
+   "ev": 2,
+   "dep": 1
+  },
+  "317890": {
+   "ev": 2,
+   "dep": 2
+  },
+  "317898": {
+   "ev": 3,
+   "dep": 0
+  },
+  "317899": {
+   "ev": 1,
+   "dep": 1
+  },
+  "317903": {
+   "ev": 2,
+   "dep": 2
+  },
+  "317907": {
+   "ev": 3,
+   "dep": 2
+  },
+  "317908": {
+   "ev": 6,
+   "dep": 2
+  },
+  "317911": {
+   "ev": 0,
+   "dep": 4
+  }
+ }
+}
