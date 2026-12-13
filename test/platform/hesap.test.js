@@ -48,3 +48,14 @@ test('fotoGecerli yalnız küçük JPEG data URL kabul eder', async () => {
   assert.ok(!fotoGecerli('data:image/jpeg;base64,' + 'A'.repeat(FOTO_SINIR)));
   assert.ok(!fotoGecerli(null));
 });
+
+test('sayi: oda verisindeki sayı alanları ekrana yalnız sayı olarak basılır', async () => {
+  const { sayi } = await import('../../src/platform/hesap.js');
+  assert.equal(sayi(12), 12);
+  assert.equal(sayi('7'), 7);
+  assert.equal(sayi('<img src=x onerror=alert(1)>'), 0);
+  assert.equal(sayi(null), 0);
+  assert.equal(sayi(undefined), 0);
+  assert.equal(sayi(Infinity), 0);
+  assert.equal(sayi({ toString: () => '<b>' }), 0);
+});
