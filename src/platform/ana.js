@@ -1,7 +1,8 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { OYUNLAR, YAKINDA } from './oyunlar.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
-import { onlineMumkun, oku } from './bulut.js';
+import { onlineMumkun, oku, lobiVarlik } from './bulut.js';
+import { cagriKatmani } from './lobi.js';
 import { haftaninKumarbazi } from './tahmin.js';
 import { macSayfasi } from './mac.js';
 
@@ -32,6 +33,7 @@ uyeDinle((u) => {
   $profil.innerHTML = u
     ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}">${avatarHtml(u.id, u.ad)}<span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
+  if (u) { lobiVarlik(u).catch(() => {}); cagriKatmani(); }
 });
 
 // ---------- Ana sayfa ----------

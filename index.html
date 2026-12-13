@@ -241,6 +241,35 @@ body.kapida{overflow:hidden}
 .kumarbaz .kisi b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}
 .kumarbaz .not{color:#c9bf9f}
 
+/* ---------- Garaj Lobisi ---------- */
+.lobi-sayac{display:flex;align-items:center;gap:8px;margin:0;font-weight:700}
+.lobi-sayac b{font-family:"Archivo Black",sans-serif;font-size:22px}
+.lobi-bolum{margin-bottom:clamp(22px,3.5vw,36px)}
+.lobi-kisiler{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}
+.lobi-kisi{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 6px;border:3px solid var(--line);border-radius:14px;background:var(--bg);text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.lobi-kisi .avatar{width:52px;height:52px;font-size:18px;box-shadow:0 0 0 3px var(--panel),0 0 0 6px var(--ok)}
+.lobi-kisi b{font-size:14px;line-height:1.2;overflow-wrap:anywhere}
+.lobi-kisi small{font-size:12px;color:var(--mut);line-height:1.2}
+.lobi-kisi.ben{border-color:var(--acc)}
+.lobi-odalar{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.lobi-oda{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border:3px solid var(--line);border-radius:16px;background:var(--panel);color:inherit;text-decoration:none;box-shadow:4px 4px 0 var(--acc)}
+.lobi-oda b{font-family:"Archivo Black",sans-serif;font-size:18px}
+.lobi-oda span{font-size:14px;color:var(--mut)}
+.lobi-oda .ok{color:var(--acc);font-weight:800}
+.lobi-oda:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--acc)}
+
+/* Çağrı kartı: her sayfada alttan */
+.cagri-katman{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;flex-direction:column;align-items:center;gap:8px;padding:0 12px calc(12px + env(safe-area-inset-bottom));pointer-events:none}
+.cagri-kart{pointer-events:auto;display:flex;align-items:center;gap:10px;width:min(100%,520px);padding:10px 12px;border:3px solid #ffd23f;border-radius:16px;background:#141210;color:#fff6d6;box-shadow:5px 5px 0 var(--acc);animation:cagri-gel .35s cubic-bezier(.2,.9,.3,1.2)}
+.cagri-kart p{flex:1;margin:0;font-size:15px;line-height:1.3}
+.cagri-kart .kucuk{background:transparent;color:#fff6d6;border-color:#fff6d6;box-shadow:none}
+body:has(.cagri-kart) main{padding-bottom:96px}
+.lobi-bolum .bolum{flex-wrap:wrap;row-gap:2px}
+@keyframes cagri-gel{from{transform:translateY(120%);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.cagri-kart{animation:none}}
+.lobi-ust{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.lobi-ust .lobi-baslik{margin:0}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -363,7 +392,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 3.6.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 3.7.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -5190,13 +5219,61 @@ function kirpmaAlani(w, h) {
 
 const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
 
-return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli };
+/** Oda verisinden gelen sayı alanı: sonlu sayı değilse 0. Ekrana basmadan önce kullanılır. */
+const sayi = (v) => { const n = typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; return Number.isFinite(n) ? n : 0; };
+
+return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli, sayi };
+})();
+M["lobi-mantik.js"] = (() => {
+// Garaj Lobisi — saf mantık: garajdakiler, açık odalar, eski odalar, çağrılar.
+
+const CAGRI_SURE = 120000; // 2 dakika
+const ODA_OMUR = 86400000; // 24 saat
+
+/** Çevrimiçi listesi: yasaklılar çıkar; ben en başta, sonra ada göre. */
+function garajdakiler(cevrimici, yasakli, benId) {
+  return Object.entries(cevrimici ?? {})
+    .filter(([id]) => !yasakli?.[id])
+    .map(([id, v]) => ({ id, ad: String(v?.ad ?? ''), oda: v?.oda ?? null, oyun: v?.oyun ?? null }))
+    .sort((a, b) => (a.id === benId ? -1 : b.id === benId ? 1 : a.ad.localeCompare(b.ad, 'tr')));
+}
+
+/** Henüz başlamamış, 24 saatten genç ve kurucusu şu an o odada çevrimiçi olan odalar; en yeni önce. */
+function acikOdalar(odalar, simdi, cevrimici) {
+  return Object.entries(odalar ?? {})
+    .filter(([kod, o]) => o?.durum === 'lobi' && typeof o.olusturma === 'number' && simdi - o.olusturma < ODA_OMUR && cevrimici?.[o.kurucu]?.oda === kod)
+    .sort((a, b) => b[1].olusturma - a[1].olusturma)
+    .map(([kod, o]) => ({ kod, oyun: o.oyun, kurucuAd: o.oyuncular?.[o.kurucu]?.ad ?? '?', kisi: Object.keys(o.oyuncular ?? {}).length }));
+}
+
+/** Silinecek odaların kodları: tarihsiz ya da 24 saatten eski. */
+function eskiOdalar(odalar, simdi) {
+  return Object.entries(odalar ?? {})
+    .filter(([, o]) => typeof o?.olusturma !== 'number' || simdi - o.olusturma >= ODA_OMUR)
+    .map(([kod]) => kod);
+}
+
+/** Gösterilecek çağrılar: oyundayken hiç; kendi, geçilen ve 2 dakikayı aşanlar hariç; en yeni önce. */
+function cagriGoster(cagrilar, { simdi, benId, gecilenler, oyunda }) {
+  if (oyunda) return [];
+  return Object.entries(cagrilar ?? {})
+    .filter(([kod, c]) => c && c.kimden !== benId && !gecilenler?.has(kod) && typeof c.zaman === 'number' && simdi - c.zaman < CAGRI_SURE)
+    .sort((a, b) => b[1].zaman - a[1].zaman)
+    .map(([kod, c]) => ({ kod, kimden: c.kimden, ad: c.ad, oyun: c.oyun, zaman: c.zaman }));
+}
+
+
+/** Çağrı kartı oyunu bölmesin: online oyun çalışıyor ya da tek telefon oyunu açık. */
+const oyundaMi = ({ sayfa, oyunKabi }) => sayfa === 'oyun' || !!oyunKabi;
+
+return { CAGRI_SURE, ODA_OMUR, garajdakiler, acikOdalar, eskiOdalar, cagriGoster, oyundaMi };
 })();
 M["bulut.js"] = (() => {
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
 const { FIREBASE_AYAR } = M["firebase-ayar.js"];
 const { pinGecerli, pinHash, odaKodu, uyeSirala } = M["hesap.js"];
+const { eskiOdalar } = M["lobi-mantik.js"];
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
 let hazir = null;
@@ -5260,6 +5337,7 @@ async function girisYap(uyeId, pin) {
 }
 
 async function cikisYap() {
+  await lobiBirak(); // üye bağı silinmeden önce: kural cevrimici kaydını yalnız bağlı cihaza sildirir
   const { uid } = await bulut();
   await sil(`uidler/${uid}`);
 }
@@ -5343,7 +5421,62 @@ async function islem(p, fn) {
   if (hata) throw hata;
 }
 
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
+// ---------- Lobi: Garajdakiler ve Herkesi çağır ----------
+let lobi = null; // { id, ad, oda, oyun, yaz, kapat }
+
+/** Uygulama açıkken cevrimici/{uyeId} kaydını tutar; bağlantı kopunca ya da uygulama arka plana geçince silinir. */
+async function lobiVarlik(uye) {
+  if (lobi?.id === uye.id) { lobi.ad = uye.ad; lobi.yaz(); return; }
+  await lobiBirak();
+  const b = await bulut();
+  const r = b.f.ref(b.db, `cevrimici/${uye.id}`);
+  const bu = {
+    id: uye.id, ad: uye.ad, oda: null, oyun: null,
+    yaz() {
+      if (lobi !== bu || document.visibilityState === 'hidden') return;
+      b.f.onDisconnect(r).remove().then(() => b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, son: Date.now() })).catch(() => {});
+    },
+    async kapat() {
+      kapatBag(); document.removeEventListener('visibilitychange', gorunurluk); window.removeEventListener('pagehide', gizle);
+      await b.f.onDisconnect(r).cancel().catch(() => {});
+      await b.f.remove(r).catch(() => {});
+    },
+  };
+  const gizle = () => { b.f.remove(r).catch(() => {}); };
+  const gorunurluk = () => { if (document.visibilityState === 'visible') bu.yaz(); else gizle(); };
+  lobi = bu;
+  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) bu.yaz(); });
+  document.addEventListener('visibilitychange', gorunurluk);
+  window.addEventListener('pagehide', gizle);
+}
+
+/** Çıkışta: lobi kaydını siler ve dinlemeyi bırakır. */
+async function lobiBirak() {
+  const l = lobi; lobi = null;
+  await l?.kapat();
+}
+
+/** Lobide "… oynuyor" bilgisi. */
+async function lobiDurum({ oda = null, oyun = null } = {}) {
+  if (!lobi) return;
+  lobi.oda = oda; lobi.oyun = oyun;
+  lobi.yaz();
+}
+
+async function cagriGonder(kod, uye, oyun) {
+  await yaz(`cagrilar/${kod}`, { kimden: uye.id, ad: uye.ad, oyun, zaman: Date.now() });
+}
+
+/** 24 saatten eski odaları ve bağlı kayıtlarını siler (en iyi çaba). Önce oda: kurallar diğerlerini oda yokken siler. */
+async function lobiTemizle(odalar) {
+  for (const kod of eskiOdalar(odalar, Date.now())) {
+    for (const p of [`odalar/${kod}`, `cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) {
+      try { await sil(p); } catch { /* yok say */ }
+    }
+  }
+}
+
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem, lobiVarlik, lobiBirak, lobiDurum, cagriGonder, lobiTemizle };
 })();
 M["online-mantik.js"] = (() => {
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
@@ -5435,6 +5568,7 @@ return { oySay, acikDurum, oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, so
 M["online-kelime.js"] = (() => {
 // Garaj Online — Ajan Sensin / Kim Farklı? oda içi oynanış. Her oyuncu kendi telefonunda kendi kartını görür ve oy verir.
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
+const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil } = M["bulut.js"];
 const { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay } = M["online-mantik.js"];
 const { CIFTLER, KATEGORILER } = M["../oyunlar/kimfarkli/deste.js"];
@@ -5563,7 +5697,7 @@ function kelimeOyunu(kok, kod, uye) {
         <div class="eylem">${hazir[uye.id] ? '' : '<button id="ok-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="ok-ipucu"${n ? '' : ' disabled'}>${n >= a.ipucuSira.length ? 'Herkes baktı, başlayalım' : 'Yine de başlat'}</button>` : ''}</div></section>`;
     }
     if (a.faz === 'ipucu') {
-      return `${sonucKutusu(a)}<section class="kart kf-merkez"><div class="not">${a.tur}. tur</div><div class="dev">Sırayla tek kelime</div>
+      return `${sonucKutusu(a)}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><div class="dev">Sırayla tek kelime</div>
         <ol class="kf-sira">${a.ipucuSira.map((id, i) => `<li${i === 0 ? ' class="ilk"' : ''}>${esc(ad(id))}${id === uye.id ? ' (sen)' : ''}</li>`).join('')}</ol>
         ${kurucu() ? '<div class="eylem"><button id="ok-oylama" class="ana">Herkes söyledi, oylamaya geç</button></div>' : '<p class="not">Herkes söyleyince kurucu oylamayı açacak.</p>'}</section>${kartBolum}${elenenHtml}`;
     }
@@ -5572,7 +5706,7 @@ function kelimeOyunu(kok, kod, uye) {
       const benim = oylar[uye.id];
       const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
       const kalan = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
-      return `<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${a.tur}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
+      return `<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
           ${kalan != null ? `<b class="kf-sayac" id="ok-sayac">${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}</b>` : ''}
           <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : `Kim ${kimler}?`}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
         ${benCanli ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
@@ -5712,6 +5846,7 @@ return { sucKur, sucTurBaslat, sucOylamayiKapat, sucSonrakiTur, sucSonuc };
 M["online-suc.js"] = (() => {
 // Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
+const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil } = M["bulut.js"];
 const { sucKur, sucTurBaslat, sucOylamayiKapat } = M["online-suc-mantik.js"];
 const { oySay } = M["online-mantik.js"];
@@ -5829,15 +5964,15 @@ function sucOyunu(kok, kod, uye) {
         ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}`;
     }
     if (a.faz === 'gunduz' || a.faz === 'sonuc') {
-      return `${sonHtml}<section class="kart kf-merkez"><div class="not">${a.tur}. tur</div><p>Kalan ${canli.length} kişi.</p>
-        ${kurucu() ? `<div class="eylem"><button id="os-gun" class="ana">${a.tur}. turu başlat</button></div>` : '<p class="not">Kurucu turu başlatacak.</p>'}</section>${kartBolum}${olenHtml}`;
+      return `${sonHtml}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><p>Kalan ${canli.length} kişi.</p>
+        ${kurucu() ? `<div class="eylem"><button id="os-gun" class="ana">${sayi(a.tur)}. turu başlat</button></div>` : '<p class="not">Kurucu turu başlatacak.</p>'}</section>${kartBolum}${olenHtml}`;
     }
     if (a.faz === 'oylama') {
       const { verilen } = oySay(oylar, canli, a.adaylar);
       const benim = oylar[uye.id];
       const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
       const k = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
-      return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${a.tur}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
+      return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
           ${k != null ? `<b class="kf-sayac" id="os-sayac">${mmss(k)}</b>` : ''}
           <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : 'Tartışın; kim ölsün? Oyunu telefonundan ver.'}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
         ${a.canli[uye.id] ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
@@ -5971,6 +6106,7 @@ return { kapisKur, kapisKategori, kapisHamle, kapisDegerle, kapisSonraki };
 M["online-kapis.js"] = (() => {
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
+const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil, islem } = M["bulut.js"];
 const { kapisKur, kapisKategori, kapisHamle, kapisSonraki } = M["online-kapis-mantik.js"];
 const { teklifTavani, gerekenSecenek } = M["../oyunlar/kapis/oyun.js"];
@@ -6026,9 +6162,9 @@ function kapisOyunu(kok, kod, uye) {
       const lider = t?.teklif?.oyuncu === p.ad; const sirada = k.ekran === 'artirma' && t?.siradaki === p.ad;
       const bos = Array.from({ length: Math.max(0, boy - p.takim.length) }, () => '<span class="bos">boş</span>').join('');
       return `<section class="kart oy${lider ? ' lider' : ''}${sirada ? ' sirada' : ''}${id === uye.id ? ' ben' : ''}">
-        <div class="bas"><h3>${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</h3><span class="para">${p.butce} TL</span></div>
-        <div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
-        <div class="not">Toplam puan: ${p.toplamPuan}</div>
+        <div class="bas"><h3>${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</h3><span class="para">${sayi(p.butce)} TL</span></div>
+        <div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)} · ${sayi(x.fiyat)}</span>`).join('')}${bos}</div>
+        <div class="not">Toplam puan: ${sayi(p.toplamPuan)}</div>
       </section>`;
     }).join('')}</div>`;
   };
@@ -6049,18 +6185,18 @@ function kapisOyunu(kok, kod, uye) {
       const lot = t.secenekler[t.sira];
       const benimAd = o.oyuncular[k.ids.indexOf(uye.id)]?.ad;
       const benSiradayim = t.siradaki === benimAd;
-      const mevcut = t.teklif?.miktar ?? 0;
-      const tavan = benimAd ? teklifTavani(o, benimAd) : 0;
-      const onceki = t.sira > 0 ? (() => { const sec = t.secenekler[t.sira - 1]; const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec)); return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${alan.takim.find((x) => x.secenek === sec).fiyat} TL)` : 'satılmadı'}</p>`; })() : '';
+      const mevcut = sayi(t.teklif?.miktar);
+      const tavan = benimAd ? sayi(teklifTavani(o, benimAd)) : 0;
+      const onceki = t.sira > 0 ? (() => { const sec = t.secenekler[t.sira - 1]; const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec)); return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${sayi(alan.takim.find((x) => x.secenek === sec).fiyat)} TL)` : 'satılmadı'}</p>`; })() : '';
       const btn = (n) => `<button data-artir="${n}"${mevcut + n <= tavan && !mesgul ? '' : ' disabled'}>+${n} (${mevcut + n} TL)</button>`;
       const panel = benSiradayim
         ? `<div class="sirapanel"><div class="kimde"><b>Sıra sende!</b> <span class="not">· en fazla ${tavan} TL</span></div>
             <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button data-artir="tumu"${tavan > mevcut && !mesgul ? '' : ' disabled'}>Tümü (${tavan})</button></div>
             <div class="ara"></div><button id="kp-pas" class="ana"${mesgul ? ' disabled' : ''}>Pas geç</button></div>`
         : `<div class="sirapanel"><div class="kimde">Sıra: <b>${esc(t.siradaki ?? '-')}</b></div><p class="not">Kalanlar: ${(t.aktif ?? []).map(esc).join(', ')}</p></div>`;
-      return `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length}</div>
+      return `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${sayi(t.sira) + 1} / ${sayi(t.secenekler?.length)}</div>
           <div class="dev">${esc(lot)}</div>
-          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${sayi(t.teklif.miktar)} TL</em>` : 'Henüz teklif yok'}</div>
           ${onceki}<div class="ara"></div>${panel}
           ${kurucu() ? '<div class="eylem"><button id="kp-atla" class="kucuk">Seçeneği atla</button></div>' : ''}</section>
         ${takimKartlari(k)}`;
@@ -6071,10 +6207,10 @@ function kapisOyunu(kok, kod, uye) {
     const sirali = o.oyuncular.map((p, i) => ({ ...p, id: k.ids[i] })).sort((a, b) => b.toplamPuan - a.toplamPuan);
     return `<section class="kart kazanan"><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
       <div class="oyuncular">${sonuc.map((x) => `<section class="kart oy${(k.kazananlar ?? []).includes(x.id) ? ' lider' : ''}">
-        <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${x.toplam}</span></div>
-        <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${m.fiyat} TL</small><b>${m.deger}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
+        <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${sayi(x.toplam)}</span></div>
+        <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${sayi(m.fiyat)} TL</small><b>${sayi(m.deger)}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
       </section>`).join('')}</div>
-      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</table>
+      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${sayi(p.toplamPuan)}</td></tr>`).join('')}</table>
         <p class="not">Her seçeneğin gizli bir değeri var (1–100). Takımdaki değerlerin toplamı kategori puanıdır; boş yer 0 sayılır.</p></section>
       ${kurucu() ? '<div class="eylem"><button id="kp-sonraki" class="ana">Sonraki kategori</button><button id="kp-bitis" class="kucuk">Oyunu bitir</button></div>' : '<p class="not">Kurucu sonraki kategoriyi seçecek.</p>'}`;
   }
@@ -6119,7 +6255,8 @@ return { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu };
 })();
 M["online.js"] = (() => {
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak } = M["bulut.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, lobiDurum, cagriGonder, lobiTemizle } = M["bulut.js"];
+const { garajdakiler, acikOdalar } = M["lobi-mantik.js"];
 const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
 const { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } = M["online-suc.js"];
@@ -6290,17 +6427,26 @@ const OYUN_MOTORU = { sucortagi: 'suc', kapis: 'kapis', ajansensin: 'kelime', ki
 
 function onlineSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let hata = ''; let mesgul = false;
+  let kapandi = false; let hata = ''; let mesgul = false; let cevrimici = null; let odalar = null; let temizlendi = false;
+  const kapatlar = [];
+  const oyunAdi = (id) => ONLINE_OYUNLAR.find((o) => o.id === id)?.ad ?? 'oyun';
   const ciz = () => {
     if (kapandi) return;
     if (!uyeYuklendi) { kok.innerHTML = cerceve('Online', bekleKutusu('Bağlanıyor…')); return; }
     if (!uye) { location.hash = '#giris'; return; }
-    kok.innerHTML = cerceve('Online', `<p class="not">Herkes kendi telefonundan girer; rolünü ve kelimeni sadece sen görürsün.</p>
+    const kod = kok.querySelector('#on-kod')?.value ?? '';
+    const kisiler = garajdakiler(cevrimici, null, uye.id);
+    if (!kisiler.some((k) => k.id === uye.id)) kisiler.unshift({ id: uye.id, ad: uye.ad, oda: null, oyun: null });
+    const acik = acikOdalar(odalar, Date.now(), cevrimici);
+    kok.innerHTML = cerceve('Online', `<section class="kart lobi-bolum"><div class="lobi-ust"><h3 class="lobi-baslik">Garajdakiler</h3><p class="lobi-sayac"><i class="nokta acik"></i><b>${kisiler.length}</b> kişi garajda</p></div>
+        <ul class="lobi-kisiler">${kisiler.map((k) => `<li class="lobi-kisi${k.id === uye.id ? ' ben' : ''}">${avatarHtml(k.id, k.ad)}<b>${esc(k.ad)}${k.id === uye.id ? ' <small class="not">(sen)</small>' : ''}</b><small>${k.oyun ? `${esc(oyunAdi(k.oyun))} oynuyor` : 'lobide'}</small></li>`).join('')}</ul></section>
+      ${acik.length ? `<section class="lobi-bolum"><h3 class="bolum">Açık odalar <span>${acik.length}</span></h3>
+        <div class="lobi-odalar">${acik.map((o) => `<a class="lobi-oda" href="#oda/${esc(o.kod)}"><b>${esc(oyunAdi(o.oyun))}</b><span>${esc(o.kurucuAd)} kurdu · ${o.kisi} kişi</span><span class="ok">Katıl →</span></a>`).join('')}</div></section>` : ''}
       <div class="kurulum">
-        <section class="kart"><h3>Oda kur</h3><p class="not">Oyunu seç, kodu arkadaşlarına söyle.</p>
+        <section class="kart"><h3>Oda kur</h3><p class="not">Oyunu seç; odada "Herkesi çağır" ile garajdakilere haber ver.</p>
           <div class="on-oyunlar">${ONLINE_OYUNLAR.map((o) => `<button class="ana" data-kur="${o.id}"${mesgul ? ' disabled' : ''}>${esc(o.ad)}</button>`).join('')}</div></section>
         <section class="kart"><h3>Odaya katıl</h3><label for="on-kod">Oda kodu</label>
-          <div class="oyuncu"><input id="on-kod" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" inputmode="text"><button id="on-katil" class="ana"${mesgul ? ' disabled' : ''}>Katıl</button></div></section>
+          <div class="oyuncu"><input id="on-kod" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" inputmode="text" value="${esc(kod)}"><button id="on-katil" class="ana"${mesgul ? ' disabled' : ''}>Katıl</button></div></section>
       </div>${hataKutusu(hata)}`);
   };
   const katil = async () => {
@@ -6318,8 +6464,17 @@ function onlineSayfasi(kok) {
     }
   });
   kok.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'on-kod') katil(); });
-  const kapat = uyeDinle(ciz);
-  return () => { kapandi = true; kapat(); };
+  const izle = (yol, ata) => dinle(yol, (v) => { ata(v); if (document.activeElement?.id !== 'on-kod') ciz(); }).then((k) => (kapandi ? k() : kapatlar.push(k))).catch(() => {});
+  let baslandi = false;
+  kapatlar.push(uyeDinle((u) => {
+    ciz();
+    if (u && !baslandi) {
+      baslandi = true;
+      izle('cevrimici', (v) => { cevrimici = v; });
+      izle('odalar', (v) => { odalar = v; if (!temizlendi && v) { temizlendi = true; lobiTemizle(v); } });
+    }
+  }));
+  return () => { kapandi = true; kapatlar.forEach((k) => { try { k(); } catch { /* yok say */ } }); };
 }
 
 // ---------- Oda lobisi ----------
@@ -6328,6 +6483,7 @@ function odaSayfasi(kok, kod) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false; let oda; let hata = ''; let kapatDinle = null; let katildi = false;
   let oyun = null; // çalışan online oyun (kelimeOyunu)
+  let cagrildi = false; let cagriZaman = null; let durumOyun = null;
   const oyunuKapat = () => { oyun?.kapat(); oyun = null; };
   const ciz = () => {
     if (kapandi) return;
@@ -6349,7 +6505,7 @@ function odaSayfasi(kok, kod) {
     const kurucu = oda.kurucu === uye.id;
     kok.innerHTML = cerceve(esc(oyunBilgi?.ad ?? 'Oda'), `<section class="kart on-oda">
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
-          <div class="eylem"><button id="on-paylas" class="ana">WhatsApp'ta paylaş</button></div>
+          <div class="eylem">${kurucu && oda.durum === 'lobi' ? `<button id="on-cagir" class="ana"${cagrildi ? ' disabled' : ''}>${cagrildi ? 'Çağrıldı ✓' : 'Herkesi çağır'}</button>` : ''}<button id="on-paylas"${kurucu && oda.durum === 'lobi' ? '' : ' class="ana"'}>WhatsApp'ta paylaş</button></div>
           <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
@@ -6367,13 +6523,25 @@ function odaSayfasi(kok, kod) {
     katildi = true;
     try {
       await odayaKatil(kod, uye);
-      kapatDinle = await dinle(`odalar/${kod}`, (v) => { oda = v; ciz(); });
+      kapatDinle = await dinle(`odalar/${kod}`, (v) => {
+        oda = v;
+        if ((v?.oyun ?? null) !== durumOyun) { durumOyun = v?.oyun ?? null; lobiDurum({ oda: v ? kod : null, oyun: durumOyun }); }
+        ciz();
+      });
       if (kapandi) kapatDinle?.();
     } catch (e) { oda = null; hata = e.message; ciz(); }
   };
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
+    if (b.id === 'on-cagir') {
+      try {
+        await cagriGonder(kod, uye, oda.oyun);
+        cagrildi = true; ciz();
+        cagriZaman = setTimeout(() => { cagrildi = false; ciz(); }, 120000);
+      } catch (err) { hata = err.message || 'Çağrı gönderilemedi.'; ciz(); }
+      return;
+    }
     if (b.id === 'on-paylas') {
       const url = `${location.origin}${location.pathname}#oda/${kod}`;
       const ad = ONLINE_OYUNLAR.find((o) => o.id === oda?.oyun)?.ad ?? 'oyun';
@@ -6385,10 +6553,55 @@ function odaSayfasi(kok, kod) {
     }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); lobiDurum({ oda: null, oyun: null }); };
 }
 
 return { avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
+})();
+M["lobi.js"] = (() => {
+// Garaj — "Herkesi çağır" kartı: her sayfada alttan çıkar; oyun oynanırken gösterilmez.
+const { dinle } = M["bulut.js"];
+const { cagriGoster, oyundaMi } = M["lobi-mantik.js"];
+const { avatarHtml, uyeDinle, aktifUye, ONLINE_OYUNLAR } = M["online.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const oyunAdi = (id) => ONLINE_OYUNLAR.find((o) => o.id === id)?.ad ?? 'oyun';
+const gecilenler = () => { try { return new Set(JSON.parse(sessionStorage.getItem('garaj-gecilen') || '[]')); } catch { return new Set(); } };
+let kuruldu = false;
+
+function cagriKatmani() {
+  if (kuruldu) return;
+  kuruldu = true;
+  const $k = document.createElement('div');
+  $k.className = 'cagri-katman';
+  $k.setAttribute('aria-live', 'polite');
+  document.body.appendChild($k);
+  let cagrilar = null; let gosterilen = '';
+  const ciz = () => {
+    const uye = aktifUye();
+    const buradaki = location.hash.replace(/^#oda\//, '').toUpperCase();
+    const oyunda = oyundaMi({ sayfa: document.body.dataset.sayfa, oyunKabi: document.querySelector('.ok-oyun') });
+    const liste = uye ? cagriGoster(cagrilar, { simdi: Date.now(), benId: uye.id, gecilenler: gecilenler(), oyunda }).filter((c) => c.kod !== buradaki).slice(0, 2) : [];
+    const imza = liste.map((c) => `${c.kod}:${c.zaman}`).join(',');
+    if (imza === gosterilen) return; // aynı kartlar: yeniden çizme, animasyon tekrar oynamasın
+    gosterilen = imza;
+    $k.innerHTML = liste.map((c) => `<div class="cagri-kart" role="alertdialog" aria-label="Oyun çağrısı">${avatarHtml(c.kimden, c.ad)}<p><b>${esc(c.ad)}</b> ${esc(oyunAdi(c.oyun))} açtı</p><button class="ana" data-katil="${esc(c.kod)}">Katıl</button><button class="kucuk" data-gec="${esc(c.kod)}">Geç</button></div>`).join('');
+  };
+  $k.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b) return;
+    const kod = b.dataset.katil || b.dataset.gec;
+    const g = gecilenler(); g.add(kod); sessionStorage.setItem('garaj-gecilen', JSON.stringify([...g]));
+    if (b.dataset.katil) location.hash = `#oda/${kod}`;
+    ciz();
+  });
+  dinle('cagrilar', (v) => { cagrilar = v; ciz(); }).catch(() => {});
+  uyeDinle(() => ciz());
+  window.addEventListener('hashchange', () => setTimeout(ciz, 50));
+  new MutationObserver(() => ciz()).observe(document.getElementById('app'), { childList: true, subtree: true }); // oyun başlayınca hemen gizlensin
+  setInterval(ciz, 5000); // süresi dolan kartlar kalksın
+}
+
+return { cagriKatmani };
 })();
 M["tahmin.js"] = (() => {
 // Garaj — maç tahmini: 1 (ev sahibi kazanır), X (berabere), 2 (deplasman kazanır). Doğru tahmin 1 puan.
@@ -6598,7 +6811,8 @@ M["ana.js"] = (() => {
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
 const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } = M["online.js"];
-const { onlineMumkun, oku } = M["bulut.js"];
+const { onlineMumkun, oku, lobiVarlik } = M["bulut.js"];
+const { cagriKatmani } = M["lobi.js"];
 const { haftaninKumarbazi } = M["tahmin.js"];
 const { macSayfasi } = M["mac.js"];
 
@@ -6629,6 +6843,7 @@ uyeDinle((u) => {
   $profil.innerHTML = u
     ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}">${avatarHtml(u.id, u.ad)}<span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
+  if (u) { lobiVarlik(u).catch(() => {}); cagriKatmani(); }
 });
 
 // ---------- Ana sayfa ----------

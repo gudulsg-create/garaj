@@ -34,6 +34,18 @@
         ".validate": "newData.isBoolean() && newData.val() === root.child('pinler').child($uye).exists()"
       }
     },
+    "cevrimici": {
+      ".read": "auth != null",
+      "$uye": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+      }
+    },
+    "cagrilar": {
+      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+      "$kod": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && ((!newData.exists() && (!root.child('odalar').child($kod).exists() || root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val())) || (root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val() && newData.child('kimden').val() === root.child('uidler').child(auth.uid).val()))"
+      }
+    },
     "odalar": {
       ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
       "$kod": {
@@ -55,7 +67,8 @@
           "$uye": {
             ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
           }
-        }
+        },
+        ".write": "auth != null && !newData.exists() && root.child('uidler').child(auth.uid).exists() && (root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val() || !root.child('odalar').child($kod).exists())"
       }
     },
     "fotolar": {
