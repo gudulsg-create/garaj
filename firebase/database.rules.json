@@ -70,7 +70,7 @@
       "$mac": {
         "$uye": {
           ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
-          ".validate": "!newData.exists() || (newData.child('ev').isNumber() && newData.child('ev').val() >= 0 && newData.child('ev').val() <= 20 && newData.child('ev').val() % 1 === 0 && newData.child('dep').isNumber() && newData.child('dep').val() >= 0 && newData.child('dep').val() <= 20 && newData.child('dep').val() % 1 === 0)"
+          ".validate": "!newData.exists() || (newData.child('sonuc').isString() && newData.child('sonuc').val().matches(/^(1|X|2)$/))"
         }
       }
     }

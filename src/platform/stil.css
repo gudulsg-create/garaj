@@ -209,3 +209,7 @@ body.kapida{overflow:hidden}
 .form-liste li{display:flex;align-items:center;gap:10px}.form-liste li span:nth-child(2){flex:1}
 .form-liste span[class^=f-]{width:22px;height:22px;font-size:12px}
 @media (max-width:560px){.mac-sayfa .oyunust .durum{display:none}.mac-skor{min-width:60px;font-size:20px;padding:4px 8px}}
+.tahmin-sec{display:grid;grid-template-columns:1fr auto 1fr;gap:8px}
+.tahmin-sec button{min-height:56px;padding:6px 8px;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
+.tahmin-sec button.secili{background:var(--acc);color:#fff}
+.tahmin-liste em.p0{background:var(--acc)}
