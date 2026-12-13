@@ -30,3 +30,33 @@ export function puanTablosu(tahminler, sonuclar) {
 export const kilitliMi = (mac, simdi) => !!mac?.tarih && simdi >= Date.parse(mac.tarih);
 
 export const tahminGecerli = (t) => SECENEKLER.includes(t?.sonuc);
+
+// ---------- Haftanın Kumarbazı ----------
+const TR = 3 * 3600_000; // Türkiye saati UTC+3 (yaz saati yok)
+const GUN = 24 * 3600_000;
+
+/** Açıklanan hafta: en son salı 00:00'dan (TR) önceki 7 gün. Salı günü yeni kazanan açıklanır. */
+export function haftaPenceresi(simdi) {
+  const tr = simdi + TR;
+  const gunBas = Math.floor(tr / GUN) * GUN;
+  const haftaGunu = new Date(gunBas).getUTCDay(); // 0 pazar … 2 salı
+  const geri = (haftaGunu - 2 + 7) % 7;
+  const bit = gunBas - geri * GUN - TR;
+  return { bas: bit - 7 * GUN, bit };
+}
+
+/** Penceredeki oynanmış maçlarda en çok doğru tahmin yapan(lar). Hiç doğru yoksa null. */
+export function haftaninKumarbazi(maclar, sonuclar, tahminler, simdi) {
+  const { bas, bit } = haftaPenceresi(simdi);
+  const sayim = {};
+  for (const m of maclar ?? []) {
+    const t = Date.parse(m.tarih);
+    if (!(t >= bas && t < bit) || !sonuclar?.[m.macId]) continue;
+    for (const [uyeId, th] of Object.entries(tahminler?.[m.macId] ?? {})) {
+      if (tahminPuani(th, sonuclar[m.macId]) === 1) sayim[uyeId] = (sayim[uyeId] ?? 0) + 1;
+    }
+  }
+  const enFazla = Math.max(0, ...Object.values(sayim));
+  if (!enFazla) return null;
+  return { kazananlar: Object.keys(sayim).filter((id) => sayim[id] === enFazla).sort(), dogru: enFazla, bas, bit };
+}

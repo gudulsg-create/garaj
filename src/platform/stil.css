@@ -213,3 +213,12 @@ body.kapida{overflow:hidden}
 .tahmin-sec button{min-height:56px;padding:6px 8px;font-size:15px;line-height:1.15;overflow-wrap:anywhere}
 .tahmin-sec button.secili{background:var(--acc);color:#fff}
 .tahmin-liste em.p0{background:var(--acc)}
+
+/* Haftanın Kumarbazı */
+.kumarbaz{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 20px;margin:0 0 clamp(18px,3vw,28px);border-radius:20px;background:linear-gradient(135deg,#141210 0 60%,#2a2418);color:#fff6d6;border:3px solid #141210;box-shadow:6px 6px 0 var(--acc);text-decoration:none}
+.kumarbaz .etiket{font-family:"Archivo Black",sans-serif;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:#ffd23f}
+.kumarbaz-kisiler{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.kumarbaz .kisi{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kumarbaz .kisi .avatar{border:3px solid #ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}
+.kumarbaz .kisi b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}
+.kumarbaz .not{color:#c9bf9f}

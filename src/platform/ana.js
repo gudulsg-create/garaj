@@ -1,7 +1,8 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { OYUNLAR, YAKINDA } from './oyunlar.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
-import { onlineMumkun } from './bulut.js';
+import { onlineMumkun, oku } from './bulut.js';
+import { haftaninKumarbazi } from './tahmin.js';
 import { macSayfasi } from './mac.js';
 
 const $app = document.getElementById('app');
@@ -48,6 +49,7 @@ function anaSayfa() {
       <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
       ${online}
     </section>
+    <div id="kumarbaz"></div>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
@@ -55,6 +57,23 @@ function anaSayfa() {
     </div>
     <h3 class="bolum">Yakında</h3>
     <div class="yakinda-liste">${YAKINDA.map((y) => `<div class="yakinda"><b>${esc(y.ad)}</b><span>${esc(y.aciklama)}</span></div>`).join('')}</div>`;
+}
+
+/** Haftanın Kumarbazı: bir önceki haftanın (salı–pazartesi) en çok doğru tahmin yapanı. Yalnız giriş yapanlar görür. */
+async function kumarbazGoster() {
+  const $k = document.getElementById('kumarbaz');
+  if (!$k || !aktifUye() || !onlineMumkun()) return;
+  try {
+    const [veri, tahminler, uyeler] = await Promise.all([
+      fetch(`data/maclar.json?v=${Math.floor(Date.now() / 60000)}`).then((r) => r.json()), oku('tahminler'), oku('uyeler'),
+    ]);
+    const k = haftaninKumarbazi(veri.maclar, veri.sonuclar, tahminler, Date.now());
+    if (!k || !document.body.contains($k)) return;
+    const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+    $k.innerHTML = `<a class="kumarbaz" href="#mac"><span class="etiket">Haftanın Kumarbazı</span>
+      <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
+      <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası · ${k.dogru} doğru tahmin</span></a>`;
+  } catch { /* veri yoksa kutu çıkmaz */ }
 }
 
 // ---------- Yönlendirme ----------
@@ -72,7 +91,7 @@ function yonlendir() {
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
-  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
+  if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
@@ -82,7 +101,7 @@ function yonlendir() {
 
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
-uyeYukle().then(() => { if (!location.hash || location.hash === '#') anaSayfa(); });
+uyeYukle().then(() => { if (!location.hash || location.hash === '#') { anaSayfa(); kumarbazGoster(); } });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

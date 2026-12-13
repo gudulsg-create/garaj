@@ -232,6 +232,15 @@ body.kapida{overflow:hidden}
 .tahmin-sec button.secili{background:var(--acc);color:#fff}
 .tahmin-liste em.p0{background:var(--acc)}
 
+/* Haftanın Kumarbazı */
+.kumarbaz{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 20px;margin:0 0 clamp(18px,3vw,28px);border-radius:20px;background:linear-gradient(135deg,#141210 0 60%,#2a2418);color:#fff6d6;border:3px solid #141210;box-shadow:6px 6px 0 var(--acc);text-decoration:none}
+.kumarbaz .etiket{font-family:"Archivo Black",sans-serif;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:#ffd23f}
+.kumarbaz-kisiler{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
+.kumarbaz .kisi{display:flex;flex-direction:column;align-items:center;gap:6px}
+.kumarbaz .kisi .avatar{border:3px solid #ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}
+.kumarbaz .kisi b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}
+.kumarbaz .not{color:#c9bf9f}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -350,7 +359,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 3.4.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 3.5.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -6137,7 +6146,37 @@ const kilitliMi = (mac, simdi) => !!mac?.tarih && simdi >= Date.parse(mac.tarih)
 
 const tahminGecerli = (t) => SECENEKLER.includes(t?.sonuc);
 
-return { SECENEKLER, macSonucu, tahminPuani, puanTablosu, kilitliMi, tahminGecerli };
+// ---------- Haftanın Kumarbazı ----------
+const TR = 3 * 3600_000; // Türkiye saati UTC+3 (yaz saati yok)
+const GUN = 24 * 3600_000;
+
+/** Açıklanan hafta: en son salı 00:00'dan (TR) önceki 7 gün. Salı günü yeni kazanan açıklanır. */
+function haftaPenceresi(simdi) {
+  const tr = simdi + TR;
+  const gunBas = Math.floor(tr / GUN) * GUN;
+  const haftaGunu = new Date(gunBas).getUTCDay(); // 0 pazar … 2 salı
+  const geri = (haftaGunu - 2 + 7) % 7;
+  const bit = gunBas - geri * GUN - TR;
+  return { bas: bit - 7 * GUN, bit };
+}
+
+/** Penceredeki oynanmış maçlarda en çok doğru tahmin yapan(lar). Hiç doğru yoksa null. */
+function haftaninKumarbazi(maclar, sonuclar, tahminler, simdi) {
+  const { bas, bit } = haftaPenceresi(simdi);
+  const sayim = {};
+  for (const m of maclar ?? []) {
+    const t = Date.parse(m.tarih);
+    if (!(t >= bas && t < bit) || !sonuclar?.[m.macId]) continue;
+    for (const [uyeId, th] of Object.entries(tahminler?.[m.macId] ?? {})) {
+      if (tahminPuani(th, sonuclar[m.macId]) === 1) sayim[uyeId] = (sayim[uyeId] ?? 0) + 1;
+    }
+  }
+  const enFazla = Math.max(0, ...Object.values(sayim));
+  if (!enFazla) return null;
+  return { kazananlar: Object.keys(sayim).filter((id) => sayim[id] === enFazla).sort(), dogru: enFazla, bas, bit };
+}
+
+return { SECENEKLER, macSonucu, tahminPuani, puanTablosu, kilitliMi, tahminGecerli, haftaPenceresi, haftaninKumarbazi };
 })();
 M["mac.js"] = (() => {
 // Garaj — Maç Merkezi: GS, FB, BJK maçları (TFF verisi), hava durumu (Open-Meteo), skor tahmini ve puan tablosu.
@@ -6281,7 +6320,8 @@ M["ana.js"] = (() => {
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
 const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } = M["online.js"];
-const { onlineMumkun } = M["bulut.js"];
+const { onlineMumkun, oku } = M["bulut.js"];
+const { haftaninKumarbazi } = M["tahmin.js"];
 const { macSayfasi } = M["mac.js"];
 
 const $app = document.getElementById('app');
@@ -6328,6 +6368,7 @@ function anaSayfa() {
       <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
       ${online}
     </section>
+    <div id="kumarbaz"></div>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
@@ -6335,6 +6376,23 @@ function anaSayfa() {
     </div>
     <h3 class="bolum">Yakında</h3>
     <div class="yakinda-liste">${YAKINDA.map((y) => `<div class="yakinda"><b>${esc(y.ad)}</b><span>${esc(y.aciklama)}</span></div>`).join('')}</div>`;
+}
+
+/** Haftanın Kumarbazı: bir önceki haftanın (salı–pazartesi) en çok doğru tahmin yapanı. Yalnız giriş yapanlar görür. */
+async function kumarbazGoster() {
+  const $k = document.getElementById('kumarbaz');
+  if (!$k || !aktifUye() || !onlineMumkun()) return;
+  try {
+    const [veri, tahminler, uyeler] = await Promise.all([
+      fetch(`data/maclar.json?v=${Math.floor(Date.now() / 60000)}`).then((r) => r.json()), oku('tahminler'), oku('uyeler'),
+    ]);
+    const k = haftaninKumarbazi(veri.maclar, veri.sonuclar, tahminler, Date.now());
+    if (!k || !document.body.contains($k)) return;
+    const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+    $k.innerHTML = `<a class="kumarbaz" href="#mac"><span class="etiket">Haftanın Kumarbazı</span>
+      <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
+      <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası · ${k.dogru} doğru tahmin</span></a>`;
+  } catch { /* veri yoksa kutu çıkmaz */ }
 }
 
 // ---------- Yönlendirme ----------
@@ -6352,7 +6410,7 @@ function yonlendir() {
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
-  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
+  if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
@@ -6362,7 +6420,7 @@ function yonlendir() {
 
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
-uyeYukle().then(() => { if (!location.hash || location.hash === '#') anaSayfa(); });
+uyeYukle().then(() => { if (!location.hash || location.hash === '#') { anaSayfa(); kumarbazGoster(); } });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {
