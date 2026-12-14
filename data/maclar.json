@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-13T09:21:56.485Z",
+ "guncelleme": "2026-12-14T01:54:40.056Z",
  "kaynak": "tff.org",
  "takimlar": {
   "gs": {
@@ -27,7 +27,10 @@
     "id": "3596",
     "ad": "TRABZONSPOR A.Ş."
    },
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 1
+   },
    "stadyum": "CHOBANI STADYUMU FB ŞÜKRÜ SARACOĞLU SPOR KOMPLEKSİ",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-13T19:00:00+03:00",
@@ -49,6 +52,23 @@
    "sehir": "GAZİANTEP",
    "tarih": "2026-12-14T20:00:00+03:00",
    "hakem": "MEHMET TÜRKMEN"
+  },
+  {
+   "hafta": 16,
+   "macId": "317920",
+   "ev": {
+    "id": "39",
+    "ad": "KASIMPAŞA A.Ş."
+   },
+   "dep": {
+    "id": "3592",
+    "ad": "FENERBAHÇE A.Ş."
+   },
+   "skor": null,
+   "stadyum": "RECEP TAYYİP ERDOĞAN STADYUMU",
+   "sehir": null,
+   "tarih": "2026-12-18T20:00:00+03:00",
+   "hakem": null
   },
   {
    "hafta": 16,
@@ -113,6 +133,14 @@
   ],
   "fb": [
    {
+    "hafta": 15,
+    "macId": "317916",
+    "evMi": true,
+    "rakip": "TRABZONSPOR A.Ş.",
+    "skor": "3-1",
+    "sonuc": "G"
+   },
+   {
     "hafta": 14,
     "macId": "317903",
     "evMi": false,
@@ -143,14 +171,6 @@
     "rakip": "ARCA ÇORUM FK",
     "skor": "0-5",
     "sonuc": "G"
-   },
-   {
-    "hafta": 10,
-    "macId": "317871",
-    "evMi": true,
-    "rakip": "GÖZTEPE A.Ş.",
-    "skor": "1-2",
-    "sonuc": "M"
    }
   ],
   "bjk": [
@@ -356,6 +376,10 @@
   "317911": {
    "ev": 0,
    "dep": 4
+  },
+  "317916": {
+   "ev": 3,
+   "dep": 1
   }
  }
 }
