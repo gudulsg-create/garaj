@@ -7,6 +7,7 @@ import { macSayfasi } from './mac.js';
 import { iddaaSayfasi } from './iddaa.js';
 import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
+import { kmasaSayfasi } from './kmasa.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
@@ -60,7 +61,7 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Coinlerini oyna</b><span>Satranç, dama, tavla, slot, rulet, blackjack ve grup sohbeti.</span><span class="ok">Salona gir →</span></a>
+    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Coinlerini oyna</b><span>101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.</span><span class="ok">Salona gir →</span></a>
     <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.</span><span class="ok">Kupon yap →</span></a>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
@@ -105,7 +106,7 @@ function yonlendir() {
   if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
   const [id, param] = location.hash.replace(/^#/, '').split('/');
   const oyun = OYUNLAR.find((o) => o.id === id);
-  const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : null);
+  const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : id === 'oyun' && param ? (kok) => kmasaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
   if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }

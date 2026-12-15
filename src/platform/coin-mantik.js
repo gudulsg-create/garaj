@@ -1,5 +1,6 @@
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Coin paraya çevrilmez, parayla alınmaz.
+import { oturanlar } from '../masa/kmasa-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
@@ -12,7 +13,7 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, kuponlar, maclar, masalar, kasa }) {
+export function defter({ gunluk, kuponlar, maclar, masalar, kasa, kmasalar }) {
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
@@ -43,6 +44,16 @@ export function defter({ gunluk, kuponlar, maclar, masalar, kasa }) {
     if (m.sonuc) sirala(Math.max(m.sonuc.zaman, m.katilim.zaman + 1), 0, id, () => { if (!masa[id]) return; if (m.sonuc.kazanan === 'berabere') for (const u of ikisi) ekle(u, m.bahis); else if (ikisi.includes(m.sonuc.kazanan)) ekle(m.sonuc.kazanan, 2 * m.bahis); });
   }
 
+  for (const [id, m] of Object.entries(kmasalar ?? {})) {
+    if (!m.basla) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
+    sirala(m.basla.z, 1, id, () => {
+      masa[id] = kim.length > 1 && Number.isInteger(m.bahis) && m.bahis >= 0 && kim.every((u) => al(u) >= m.bahis); if (!masa[id]) return;
+      for (const u of kim) { ekle(u, -m.bahis); if (!m.sonuc) kilit(u, m.bahis); }
+    });
+    // Dağıtılan coin ortadakine eşit değilse kayıt geçersizdir, herkes kendi coinini geri alır
+    if (m.sonuc) sirala(Math.max(m.sonuc.z, m.basla.z + 1), 0, id, () => { if (!masa[id]) return; const p = m.sonuc.pay ?? {}; const d = kim.every((u) => Number.isInteger(p[u] ?? 0) && (p[u] ?? 0) >= 0) && kim.reduce((t, u) => t + (p[u] ?? 0), 0) === top; for (const u of kim) ekle(u, d ? p[u] ?? 0 : m.bahis); });
+  }
+
   for (const [u, l] of Object.entries(kasa ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
@@ -65,4 +76,5 @@ export function defter({ gunluk, kuponlar, maclar, masalar, kasa }) {
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
-export const ayrilan = (masalar, u) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.katilim && !m.iptal ? m.bahis : 0), 0);
+export const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.katilim && !m.iptal ? m.bahis : 0), 0)
+  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);

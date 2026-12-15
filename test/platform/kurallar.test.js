@@ -50,3 +50,16 @@ test('sohbet: kendi adına yazılır, değiştirilemez, yalnız yönetici siler'
   assert.ok(d.yaz('ub', 'sohbet/salon/1', m('b'))); h('ub', 'sohbet/salon/2', m('a')); h('ux', 'sohbet/salon/2', m('b')); h('ub', 'sohbet/salon/2', m('b', { m: '' })); h('ub', 'sohbet/salon/2', m('b', { m: 'x'.repeat(201) })); h('ub', 'sohbet/salon/2', m('b', { z: 3 }));
   h('ub', 'sohbet/salon/1', m('b', { m: 'Başka' })); h('ua', 'sohbet/salon/1', m('a')); h('ub', 'sohbet/salon/1', null); assert.ok(d.yaz('ua', 'sohbet/salon/1', null)); assert.ok(d.oku('uc', 'sohbet/salon')); assert.equal(d.oku('ux', 'sohbet/salon'), false);
 });
+test('çok kişilik masa: oturma, dağıtım, gizli kartlar', () => {
+  const d = kur(); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]); const oku = (u, p, b) => assert.equal(d.oku(u, p), b, `${u} ${p}`); const ot = (u) => ({ u, z: TS });
+  assert.ok(d.yaz('ua', 'kmasa/m', { oyun: 'batak', bahis: 50, sure: 120, ek: 1, kurucu: 'a', z: TS, oyuncu: { 0: ot('a') } }));
+  h('ua', 'kmasa/n', { oyun: 'batak', bahis: 50, sure: 120, ek: 1, kurucu: 'a', z: TS, oyuncu: { 0: ot('b') } }); h('ub', 'kmasa/m/oyuncu/0', ot('b')); h('ub', 'kmasa/m/oyuncu/1', ot('c')); h('ub', 'kmasa/m/oyuncu/9', ot('b')); h('ub', 'kmasa/m/basla', { z: TS }); h('ua', 'kart/m/1', { d: 'a', z: TS, e: { 0: [1] } });
+  assert.ok(d.yaz('ub', 'kmasa/m/oyuncu/1', ot('b'))); assert.ok(d.yaz('uc', 'kmasa/m/oyuncu/2', ot('c'))); h('ua', 'kmasa/m/oyuncu/2', null); assert.ok(d.yaz('uc', 'kmasa/m/oyuncu/2', null)); assert.ok(d.yaz('ub', 'kmasa/m/basla', { z: TS }));
+  h('uc', 'kmasa/m/oyuncu/2', ot('c')); h('ub', 'kmasa/m/oyuncu/1', null); h('ua', 'kmasa/m/iptal', TS); h('uc', 'kart/m/1', { d: 'c', z: TS, e: { 0: [1] } }); h('ua', 'kmasa/m/bahis', 1);
+  assert.ok(d.yaz('ua', 'kart/m/1', { d: 'a', z: TS, e: { 0: [5, 6], 1: [7, 8] }, p: [9, 10, 11] })); h('ub', 'kart/m/1', { d: 'b', z: TS, e: { 1: [1, 2] } }); h('ua', 'kart/m/1/e/0/0', 12);
+  oku('ua', 'kart/m/1/e/0', true); oku('ub', 'kart/m/1/e/0', false); oku('uc', 'kart/m/1/e/1', false); oku('ub', 'kart/m/1/e/1', true); oku('ua', 'kart/m/1', false); oku('ua', 'kart/m', false); oku('ua', 'kart/m/1/e', false); oku('ua', 'kart/m/1/p', false); oku('ua', 'kart/m/1/p/0', false); oku('uc', 'kart/m/1/z', true);
+  h('uc', 'kacek/m/1/0', 'c'); h('ua', 'kacek/m/1/0', 'b'); assert.ok(d.yaz('ua', 'kacek/m/1/0', 'a')); h('ub', 'kacek/m/1/0', 'b'); oku('ua', 'kart/m/1/p/0', true); oku('ub', 'kart/m/1/p/0', false); assert.ok(d.yaz('ub', 'kacek/m/1/1', '*')); oku('uc', 'kart/m/1/p/1', true);
+  h('ub', 'acik/m/1/e/1/0', 8); h('ub', 'acik/m/1/e/0/0', 5); assert.ok(d.yaz('ub', 'acik/m/1/e/1/0', 7)); h('ub', 'acik/m/1/p/0', 9); h('ua', 'acik/m/1/p/0', 10); assert.ok(d.yaz('ua', 'acik/m/1/p/0', 9)); oku('uc', 'acik/m', true);
+  assert.ok(d.yaz('ua', 'khamle/m/0', { h: 'p', u: 'a', z: TS })); h('ub', 'khamle/m/0', { h: 'p', u: 'b', z: TS }); h('uc', 'khamle/m/1', { h: 'p', u: 'c', z: TS }); h('ub', 'khamle/m/1', { h: 'p', u: 'a', z: TS });
+  h('uc', 'kmasa/m/sonuc', { pay: { c: 100 }, neden: 'puan', yazan: 'c', z: TS }); assert.ok(d.yaz('ub', 'kmasa/m/sonuc', { pay: { a: 100 }, neden: 'puan', yazan: 'b', z: TS })); h('ub', 'kmasa/m/sonuc', { pay: { b: 100 }, neden: 'puan', yazan: 'b', z: TS }); h('ua', 'khamle/m/1', { h: 'p', u: 'a', z: TS });
+});

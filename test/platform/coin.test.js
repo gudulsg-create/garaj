@@ -26,3 +26,7 @@ test('toplam coin yalnız günlük hakla artar', () => {
   assert.equal(d.uye('a').bakiye + d.uye('b').bakiye, 2100);
 });
 test('açık masaya ayrılan coin', () => { assert.equal(ayrilan({ x: { kurucu: 'a', bahis: 50 }, y: { kurucu: 'a', bahis: 70, iptal: 1 }, z: masa(90, T) }, 'a'), 50); });
+test('çok kişilik masa: paylar ortadaki coine eşitse dağıtılır, değilse iade', () => {
+  const m = (sonuc) => ({ oyun: 'poker', bahis: 200, ek: 5, sure: 60, kurucu: 'a', z: T, oyuncu: { 0: { u: 'a' }, 1: { u: 'b' }, 2: { u: 'c' } }, basla: { z: T + 5 }, ...(sonuc ? { sonuc: { pay: sonuc, neden: 'fis', z: T + 99 } } : {}) }); const b = (x) => ['a', 'b', 'c'].map((u) => defter({ kmasalar: { k: m(x) } }).uye(u).bakiye);
+  assert.deepEqual(b(), [800, 800, 800]); assert.deepEqual(b({ a: 450, c: 150 }), [1250, 800, 950]); assert.deepEqual(b({ a: 9999 }), [1000, 1000, 1000]); assert.equal(ayrilan({}, 'b', { k: { ...m(), basla: undefined } }), 200);
+});

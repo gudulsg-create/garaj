@@ -1,6 +1,6 @@
 // Garaj — kasaya karşı oyunlar (saf): slot, rulet, blackjack.
 // Sonuç, kaydın sunucu zamanından türetilir: bahis yazıldıktan sonra belli olur, önceden bilinemez, sonradan değiştirilemez.
-import { karma } from './tavla.js';
+import { karma } from './ortak.js';
 
 export const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack' };
 export const GUNLUK_OYUN = 100; // kişi başına günde en çok kasa oyunu

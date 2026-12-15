@@ -1,7 +1,8 @@
 // Garaj — iki kişilik masaların ortak mantığı: oyun kaydı, taraflar, hamleleri baştan oynatma, süre.
 import { satrancKur, satrancUygula } from './satranc.js';
 import { damaKur, damaUygula } from './dama.js';
-import { tavlaKur, tavlaUygula, karma } from './tavla.js';
+import { tavlaKur, tavlaUygula } from './tavla.js';
+import { karma } from './ortak.js';
 
 export const MASA_OYUNLARI = {
   satranc: { ad: 'Satranç', renk: ['Beyaz', 'Siyah'], kur: () => satrancKur(), uygula: satrancUygula },
