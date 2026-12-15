@@ -4,6 +4,7 @@ import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDi
 import { onlineMumkun, oku } from './bulut.js';
 import { haftaninKumarbazi } from './tahmin.js';
 import { macSayfasi } from './mac.js';
+import { iddaaSayfasi } from './iddaa.js';
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
@@ -50,6 +51,7 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
+    <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçları ve herkese haftada 1.000 coin. En çok kazanan haftanın birincisi.</span><span class="ok">Kupon yap →</span></a>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
@@ -82,6 +84,7 @@ const SAYFALAR = {
   profil: (kok) => profilSayfasi(kok),
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
+  iddaa: (kok) => iddaaSayfasi(kok),
 };
 
 function yonlendir() {

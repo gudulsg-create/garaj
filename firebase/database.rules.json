@@ -73,6 +73,36 @@
           ".validate": "!newData.exists() || (newData.child('sonuc').isString() && newData.child('sonuc').val().matches(/^(1|X|2)$/))"
         }
       }
+    },
+    "iddaa": {
+      "kuponlar": {
+        ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+        "$hafta": {
+          "$uye": {
+            "$kupon": {
+              ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+              ".validate": "newData.hasChildren(['yatir', 'zaman', 'sec'])",
+              "yatir": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() % 1 === 0" },
+              "zaman": { ".validate": "newData.val() === now" },
+              "sec": {
+                "$mac": {
+                  ".validate": "newData.hasChildren(['s', 'o'])",
+                  "s": { ".validate": "newData.isString() && newData.val().matches(/^(MS1|MSX|MS2|CS1X|CS12|CSX2|ALT|UST|VAR|YOK)$/)" },
+                  "o": { ".validate": "newData.isNumber() && newData.val() > 1 && newData.val() <= 100" },
+                  "$diger": { ".validate": false }
+                }
+              },
+              "$diger": { ".validate": false }
+            }
+          }
+        }
+      },
+      "yonetim": {
+        ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+        "$mac": {
+          ".write": "auth != null && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true"
+        }
+      }
     }
   }
 }

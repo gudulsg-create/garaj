@@ -32,7 +32,7 @@ export async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r
 export async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
 export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
 /** Canlı dinleme; kapatma fonksiyonu döner. */
-export async function dinle(p, cb) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val())); }
+export async function dinle(p, cb, hata) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val()), hata); }
 
 // ---------- Profil ----------
 
