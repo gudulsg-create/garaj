@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as I from '../../src/platform/iddaa-mantik.js';
+import { defter } from '../../src/platform/coin-mantik.js';
 import { maclariKur, siradakiHafta } from '../../araclar/iddaa.mjs';
 
 const sezon = () => JSON.parse(readFileSync(new URL('./ornek/sezon-2026-27.json', import.meta.url), 'utf8'));
@@ -68,21 +69,21 @@ test('hile korumaları: maç başladıktan sonra, şişirilmiş oran, fazla coin
   const m = harita(mac('a', '18T20:00', { ev: 1, dep: 0 }), mac('b', '20T20:00'));
   assert.equal(I.kuponSonucu(kupon(100, '18T20:00', { a: ['MS1', 2] }), m).durum, 'gecersiz');
   assert.equal(I.kuponSonucu(kupon(100, '17T10:00', { a: ['MS1', 90] }), m).odenen, 200);
-  const c = I.cuzdan({ x: kupon(800, '17T10:00', { b: ['MS1', 2] }), y: kupon(300, '17T11:00', { b: ['MS2', 4] }) }, m);
-  assert.deepEqual([c.bakiye, c.bekleyen, c.oynanan, c.liste[1].durum], [200, 800, 1, 'gecersiz']);
+  const d = defter({ kuponlar: { h16: { u: { x: kupon(800, '17T10:00', { b: ['MS1', 2] }), y: kupon(300, '17T11:00', { b: ['MS2', 4] }) } } }, maclar: Object.values(m) });
+  assert.deepEqual([d.uye('u'), d.kupon.h16.u[1].durum], [{ bakiye: 200, oyunda: 800 }, 'gecersiz']);
 });
 
-test('kazanılan coin maç bitince aynı hafta yeniden oynanır, bitmeden oynanamaz', () => {
-  const m = harita(mac('a', '18T20:00', { ev: 1, dep: 0 }), mac('b', '20T20:00'));
-  const x = kupon(1000, '17T10:00', { a: ['MS1', 2] });
-  assert.equal(I.cuzdan({ x, y: kupon(1500, '19T10:00', { b: ['MS1', 2] }) }, m).bakiye, 500);
-  assert.equal(I.cuzdan({ x, y: kupon(1500, '18T20:30', { b: ['MS1', 2] }) }, m).bakiye, 2000);
+test('kazanılan coin maç bitince oynanır, bitmeden oynanamaz', () => {
+  const maclar = [mac('a', '18T20:00', { ev: 1, dep: 0 }), mac('b', '20T20:00')]; const x = kupon(1000, '17T10:00', { a: ['MS1', 2] });
+  const b = (y) => defter({ kuponlar: { h16: { u: { x, y } } }, maclar }).uye('u').bakiye;
+  assert.equal(b(kupon(1500, '19T10:00', { b: ['MS1', 2] })), 500); assert.equal(b(kupon(1500, '18T20:30', { b: ['MS1', 2] })), 2000);
 });
 
 test('hafta ve sezon tablosu; başka haftanın maçıyla kupon sayılmaz', () => {
   const l = [mac('a', '18T20:00', { ev: 1, dep: 0 }), mac('z', '28T20:00', null, { hafta: 17 })];
   const k = { h16: { u1: { x: kupon(100, '17T10:00', { a: ['MS1', 2] }) }, u2: { x: kupon(500, '17T10:00', { a: ['MSX', 3] }) } }, h17: { u2: { x: kupon(500, '17T10:00', { a: ['MS1', 2] }) } } };
   assert.equal(I.aktifHafta(l), 17); assert.ok(I.haftaBitti(l, 16)); assert.ok(!I.haftaBitti(l, 17));
-  assert.deepEqual(I.sezonTablosu(k, l), [{ uyeId: 'u1', kar: 100, hafta: 1, birinci: 1 }, { uyeId: 'u2', kar: -500, hafta: 1, birinci: 0 }]);
-  assert.deepEqual(I.haftaTablosu(k.h17, I.haftaMaclari(l, 17)), []);
+  const d = defter({ kuponlar: k, maclar: l });
+  assert.deepEqual(I.sezonTablosu(d.kupon, l), [{ uyeId: 'u1', kar: 100, hafta: 1, birinci: 1 }, { uyeId: 'u2', kar: -500, hafta: 1, birinci: 0 }]);
+  assert.deepEqual(I.haftaTablosu(d.kupon.h17), []);
 });

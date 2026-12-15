@@ -5,6 +5,9 @@ import { onlineMumkun, oku } from './bulut.js';
 import { haftaninKumarbazi } from './tahmin.js';
 import { macSayfasi } from './mac.js';
 import { iddaaSayfasi } from './iddaa.js';
+import { salonSayfasi } from './salon.js';
+import { masaSayfasi } from './masa.js';
+import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
@@ -35,6 +38,11 @@ uyeDinle((u) => {
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';
 });
 
+// ---------- Başlıktaki coin ----------
+const $coin = document.getElementById('coin');
+coinBaslat();
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
+
 // ---------- Ana sayfa ----------
 function anaSayfa() {
   const u = aktifUye();
@@ -51,7 +59,8 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçları ve herkese haftada 1.000 coin. En çok kazanan haftanın birincisi.</span><span class="ok">Kupon yap →</span></a>
+    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Satranç, dama, tavla</b><span>Masa aç, ortaya coin koy, arkadaşınla kendi telefonlarınızdan oynayın.</span><span class="ok">Salona gir →</span></a>
+    <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.</span><span class="ok">Kupon yap →</span></a>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
@@ -85,13 +94,14 @@ const SAYFALAR = {
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
   iddaa: (kok) => iddaaSayfasi(kok),
+  salon: (kok) => salonSayfasi(kok),
 };
 
 function yonlendir() {
   if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
   const [id, param] = location.hash.replace(/^#/, '').split('/');
   const oyun = OYUNLAR.find((o) => o.id === id);
-  const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : null);
+  const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
   if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }

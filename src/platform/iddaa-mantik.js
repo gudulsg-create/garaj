@@ -1,7 +1,6 @@
-// Garaj İddaa — saf oyun mantığı: oranlar, kupon sonucu, haftalık coin cüzdanı, tablolar.
+// Garaj İddaa — saf oyun mantığı: oranlar, kupon sonucu, haftalık tablolar. Coin bakiyesi coin-mantik.js'te hesaplanır.
 // Hem uygulama hem araclar/iddaa.mjs kullanır. Gerçek para yoktur.
 
-export const HAFTALIK_COIN = 1000;
 export const EN_AZ = 10;
 export const ILK_HAFTA = 16;
 
@@ -108,7 +107,6 @@ export function maclariHazirla(maclar, yonetim) {
 }
 
 // ---------- Kupon ----------
-const DK = 60_000;
 const basladi = (m, t) => !!m.tarih && t >= Date.parse(m.tarih);
 export const oynanabilir = (m, simdi) => !!m.tarih && !m.skor && !m.iade && !basladi(m, simdi);
 
@@ -142,28 +140,6 @@ export function kuponSonucu(k, macMap) {
   return { ayak, oran, durum, kazanc, odenen: durum === 'tuttu' || durum === 'iade' ? kazanc : 0 };
 }
 
-/**
- * Üyenin o haftaki cüzdanı. Kuponlar zaman sırasıyla yeniden oynatılır: o anda coini yetmeyen kupon sayılmaz.
- * Kazanılan coin, kuponun son maçı bittikten sonra aynı hafta yeniden oynanabilir.
- */
-export function cuzdan(kuponlar, macMap) {
-  const sira = Object.entries(kuponlar ?? {}).map(([id, k]) => ({ id, ...k })).sort((a, b) => a.zaman - b.zaman || a.id.localeCompare(b.id));
-  const gelir = []; const liste = []; let harcanan = 0; let bekleyen = 0; let oynanan = 0; let tutan = 0;
-  for (const k of sira) {
-    let s = kuponSonucu(k, macMap);
-    const elde = HAFTALIK_COIN - harcanan + gelir.filter((g) => g.zaman <= k.zaman).reduce((t, g) => t + g.miktar, 0);
-    if (!Number.isInteger(k.yatir) || k.yatir < EN_AZ || k.yatir > elde) s = { ...s, durum: 'gecersiz', odenen: 0 };
-    liste.push({ ...k, ...s });
-    if (s.durum === 'gecersiz') continue;
-    harcanan += k.yatir; oynanan += 1;
-    if (s.durum === 'bekliyor') bekleyen += k.yatir;
-    if (s.durum === 'tuttu') tutan += 1;
-    if (s.odenen) gelir.push({ miktar: s.odenen, zaman: Math.max(...s.ayak.map((a) => Date.parse(a.m.tarih) || 0)) + 100 * DK });
-  }
-  const bakiye = HAFTALIK_COIN - harcanan + gelir.reduce((t, g) => t + g.miktar, 0);
-  return { bakiye, bekleyen, oynanan, tutan, kar: bakiye + bekleyen - HAFTALIK_COIN, liste };
-}
-
 // ---------- Hafta ve tablolar ----------
 /** Oynanan hafta: sonucu beklenen maçı olan ilk hafta (iade edilen maç beklenmez); hepsi bittiyse son hafta. */
 export function aktifHafta(maclar) {
@@ -178,21 +154,27 @@ export const haftaBitti = (maclar, hafta) => {
 
 export const haftaAnahtari = (hafta) => `h${hafta}`;
 
-/** Yalnız o haftanın maçları: her haftanın coini kendi maçlarında kullanılır. */
+/** Yalnız o haftanın maçları: kupon kendi haftasının maçlarıyla sayılır. */
 export const haftaMaclari = (maclar, hafta) => Object.fromEntries(maclar.filter((m) => m.hafta === hafta).map((m) => [m.macId, m]));
 
-/** Haftanın sıralaması; yalnız geçerli kupon oynayanlar. */
-export function haftaTablosu(haftaKupon, macMap) {
-  return Object.entries(haftaKupon ?? {}).map(([uyeId, k]) => ({ uyeId, ...cuzdan(k, macMap) }))
+/** Bir üyenin o haftaki kuponlarının özeti. kar: sonuçlanan kuponlarda kazanılan − yatırılan. */
+export function haftaOzeti(liste) {
+  const l = (liste ?? []).filter((k) => k.durum !== 'gecersiz'); const biten = l.filter((k) => k.durum !== 'bekliyor');
+  return { oynanan: l.length, tutan: l.filter((k) => k.durum === 'tuttu').length, bekleyen: l.reduce((t, k) => t + (k.durum === 'bekliyor' ? k.yatir : 0), 0), kar: biten.reduce((t, k) => t + k.odenen - k.yatir, 0) };
+}
+
+/** Haftanın sıralaması; yalnız geçerli kupon oynayanlar. haftaKupon: defterin {uye: [kupon]} listesi */
+export function haftaTablosu(haftaKupon) {
+  return Object.entries(haftaKupon ?? {}).map(([uyeId, liste]) => ({ uyeId, liste, ...haftaOzeti(liste) }))
     .filter((s) => s.oynanan).sort((a, b) => b.kar - a.kar || b.tutan - a.tutan || a.uyeId.localeCompare(b.uyeId));
 }
 
 /** Biten haftaların toplam kârı ve hafta birincilikleri (kârda olmayan birinci sayılmaz). */
-export function sezonTablosu(kuponlar, maclar) {
+export function sezonTablosu(kupon, maclar) {
   const t = {};
   for (const h of new Set(maclar.map((m) => m.hafta))) {
     if (!haftaBitti(maclar, h)) continue;
-    const tablo = haftaTablosu(kuponlar?.[haftaAnahtari(h)], haftaMaclari(maclar, h));
+    const tablo = haftaTablosu(kupon?.[haftaAnahtari(h)]);
     for (const s of tablo) {
       const u = (t[s.uyeId] ??= { uyeId: s.uyeId, kar: 0, hafta: 0, birinci: 0 });
       u.kar += s.kar; u.hafta += 1;

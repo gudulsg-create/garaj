@@ -1,8 +1,10 @@
-// Garaj İddaa — bülten, kupon, haftalık coin cüzdanı, tablo ve yönetici ekranı (resmî oran / skor girişi).
-import { onlineMumkun, dinle, yaz } from './bulut.js';
+// Garaj İddaa — bülten, kupon, tablo ve yönetici ekranı (resmî oran / skor girişi).
+import { onlineMumkun, yaz } from './bulut.js';
+import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
+import { BASLANGIC } from './coin-mantik.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { kisaAd } from './mac.js';
-import { HAFTALIK_COIN, EN_AZ, PAZARLAR, secimAdi, maclariHazirla, oynanabilir, toplamOran, cuzdan, aktifHafta, haftaBitti, haftaAnahtari, haftaMaclari, haftaTablosu, sezonTablosu } from './iddaa-mantik.js';
+import { EN_AZ, PAZARLAR, secimAdi, oynanabilir, toplamOran, aktifHafta, haftaBitti, haftaAnahtari, haftaOzeti, haftaTablosu, sezonTablosu } from './iddaa-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
@@ -17,22 +19,22 @@ let taslak = {}; // {macId: seçim kodu} — sayfa değişse de kupon kaybolmaz
 let miktar = 100;
 
 export function iddaaSayfasi(kok) {
-  let kapandi = false; let veri = null; let hata = ''; let bilgi = ''; let sekme = 'bulten'; let acik = false; let gonderiliyor = false;
-  let kuponlar = {}; let yonetim = {}; let uyeler = {}; let bulutHata = false; const kapat = [];
-  let maclar = []; let macMap = {}; let hafta = null; let izlenenHafta = null;
+  let kapandi = false; let bilgi = ''; let sekme = 'bulten'; let acik = false; let gonderiliyor = false;
+  let yonetim = {}; let uyeler = {}; let bulutHata = false; let defter = coinVerisi().defter; const kapat = [];
+  const kaydedilen = {}; let maclar = []; let macMap = {}; let hafta = null; let izlenenHafta = null;
 
   const hesapla = () => {
-    maclar = maclariHazirla(veri?.maclar, yonetim); macMap = Object.fromEntries(maclar.map((m) => [m.macId, m]));
+    const d = coinVerisi(); ({ maclar, uyeler, defter } = d); yonetim = { ...d.yonetim, ...kaydedilen }; bulutHata = d.hata; macMap = Object.fromEntries(maclar.map((m) => [m.macId, m]));
     hafta = aktifHafta(maclar);
-    for (const id of Object.keys(taslak)) if (!macMap[id] || macMap[id].hafta !== hafta || !oynanabilir(macMap[id], Date.now()) || !macMap[id].oran[taslak[id]]) delete taslak[id];
+    for (const id of Object.keys(taslak)) if (!macMap[id] || macMap[id].hafta !== hafta || !oynanabilir(macMap[id], simdi()) || !macMap[id].oran[taslak[id]]) delete taslak[id];
   };
-  const benim = (h = hafta) => cuzdan(kuponlar[haftaAnahtari(h)]?.[aktifUye()?.id], haftaMaclari(maclar, h));
+  const benim = (h = hafta) => { const liste = defter.kupon[haftaAnahtari(h)]?.[aktifUye()?.id] ?? []; return { liste, ...haftaOzeti(liste) }; };
   const macAdi = (m) => `${esc(kisaAd(m.ev))} – ${esc(kisaAd(m.dep))}`;
   const uyeAdi = (id) => esc(uyeler[id]?.ad ?? id);
 
   // ---------- Bülten ----------
   function macHtml(m) {
-    const acikMi = oynanabilir(m, Date.now());
+    const acikMi = oynanabilir(m, simdi());
     return `<section class="kart id-mac">
       <div class="id-mac-ust"><b>${macAdi(m)}</b><span class="id-saat">${m.skor ? `${m.skor.ev} - ${m.skor.dep}` : m.tarih ? saatYaz(m.tarih) : '—'}</span></div>
       ${acikMi ? `<div class="id-pazarlar">${PAZARLAR.map((p) => `<div class="id-pazar" role="group" aria-label="${macAdi(m)}, ${p.ad}"><span>${p.ad}</span><div>${p.sec.map(([k, l]) => {
@@ -47,7 +49,7 @@ export function iddaaSayfasi(kok) {
     const liste = maclar.filter((m) => m.hafta === hafta);
     if (!liste.length) return '<p class="not">Yeni haftanın maçları açıklanınca bülten burada açılır.</p>';
     const gunler = new Map();
-    const kapali = liste.filter((m) => m.tarih && !oynanabilir(m, Date.now())); // başlayan ve biten maçlar en alta
+    const kapali = liste.filter((m) => m.tarih && !oynanabilir(m, simdi())); // başlayan ve biten maçlar en alta
     for (const m of liste.filter((x) => !kapali.includes(x))) { const g = m.tarih ? gunYaz(m.tarih) : 'Saati açıklanmayanlar'; gunler.set(g, [...(gunler.get(g) ?? []), m]); }
     if (kapali.length) gunler.set('Bahse kapananlar', kapali);
     const resmi = liste.filter((m) => m.kaynak === 'iddaa').length;
@@ -59,7 +61,7 @@ export function iddaaSayfasi(kok) {
   function fisHtml() {
     const ids = Object.keys(taslak); if (!ids.length || sekme !== 'bulten') return '';
     const oran = toplamOran(ids.map((id) => macMap[id].oran[taslak[id]])); const uye = aktifUye();
-    const bakiye = uye ? benim().bakiye : HAFTALIK_COIN;
+    const bakiye = uye ? kullanilabilir(uye.id) : BASLANGIC;
     const ozet = `<button class="id-ozet" data-is="ac" aria-expanded="${acik}"><span>${ids.length} maç</span><b>Oran ${oranYaz(oran)}</b><span>${acik ? 'Kapat ↓' : 'Kupon ↑'}</span></button>`;
     if (!acik) return `<div class="id-fis">${ozet}</div>`;
     const yeter = miktar >= EN_AZ && miktar <= bakiye;
@@ -84,16 +86,16 @@ export function iddaaSayfasi(kok) {
   function kuponlarimHtml() {
     if (!aktifUye()) return '<section class="kart"><p>Kuponlarını görmek için giriş yap.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>';
     const haftalar = [...new Set(maclar.map((m) => m.hafta))].sort((a, b) => b - a);
-    const html = haftalar.map((h) => { const c = benim(h); return c.liste.length ? `<h3 class="bolum">${h}. hafta <span>${c.bekleyen ? `${sayi(c.bekleyen)} coin oyunda` : `${isaretli(c.kar)} coin`}</span></h3><div class="id-izgara">${c.liste.reverse().map((k) => kuponHtml(k)).join('')}</div>` : ''; }).join('');
+    const html = haftalar.map((h) => { const c = benim(h); return c.liste.length ? `<h3 class="bolum">${h}. hafta <span>${c.bekleyen ? `${sayi(c.bekleyen)} coin oyunda` : `${isaretli(c.kar)} coin`}</span></h3><div class="id-izgara">${[...c.liste].reverse().map((k) => kuponHtml(k)).join('')}</div>` : ''; }).join('');
     return html || '<section class="kart"><p>Henüz kuponun yok. Bültenden maç seçerek başla.</p></section>';
   }
 
   // ---------- Tablo ----------
   function tabloHtml() {
     const haftalar = [...new Set(maclar.map((m) => m.hafta))].sort((a, b) => b - a); const h = izlenenHafta ?? hafta;
-    const tablo = haftaTablosu(kuponlar[haftaAnahtari(h)], haftaMaclari(maclar, h)); const sezon = sezonTablosu(kuponlar, maclar); const simdi = Date.now();
+    const tablo = haftaTablosu(defter.kupon[haftaAnahtari(h)]); const sezon = sezonTablosu(defter.kupon, maclar); const an = simdi();
     // Başkasının kuponu, içindeki ilk maç başlayınca görünür
-    const gorunen = tablo.flatMap((s) => s.liste.filter((k) => k.durum !== 'gecersiz' && k.ayak.some((a) => a.m?.tarih && Date.parse(a.m.tarih) <= simdi)).map((k) => ({ ...k, uyeId: s.uyeId }))).sort((a, b) => b.zaman - a.zaman);
+    const gorunen = tablo.flatMap((s) => s.liste.filter((k) => k.durum !== 'gecersiz' && k.ayak.some((a) => a.m?.tarih && Date.parse(a.m.tarih) <= an)).map((k) => ({ ...k, uyeId: s.uyeId }))).sort((a, b) => b.zaman - a.zaman);
     return `${haftalar.length > 1 ? `<div class="id-haftalar" role="group" aria-label="Hafta seç">${haftalar.map((x) => `<button class="kucuk ${x === h ? 'secili' : ''}" aria-pressed="${x === h}" data-hafta="${x}">${x}. hafta</button>`).join('')}</div>` : ''}
       <h3 class="bolum">${h}. hafta <span>${haftaBitti(maclar, h) ? 'bitti' : 'sürüyor'}</span></h3>
       <section class="kart">${tablo.length ? `<ol class="id-tablo">${tablo.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${avatarHtml(s.uyeId, uyeler[s.uyeId]?.ad ?? '?')}<span class="id-kim">${uyeAdi(s.uyeId)}<small>${s.oynanan} kupon, ${s.tutan} tuttu${s.bekleyen ? `, ${sayi(s.bekleyen)} coin oyunda` : ''}</small></span><b class="${s.kar > 0 ? 'arti' : s.kar < 0 ? 'eksi' : ''}">${isaretli(s.kar)}</b></li>`).join('')}</ol>` : '<p class="not">Bu hafta henüz kupon yok. İlk kupon senin olsun.</p>'}</section>
@@ -110,7 +112,7 @@ export function iddaaSayfasi(kok) {
     return `<section class="kart"><p>iddaa bültenindeki oranları buraya yazınca o maçta Garaj oranının yerine geçer. Boş bıraktığın tür Garaj oranıyla kalır, çifte şans kendiliğinden hesaplanır.</p><p class="not">Skor otomatik gelir. Gecikirse maç bitince elle yaz; resmî skor gelince onun yerine geçer.</p><a class="dugme" href="https://www.iddaa.com/program/futbol" target="_blank" rel="noopener">iddaa bültenini aç</a></section>
       <div class="id-izgara">${maclar.filter((m) => m.hafta === hafta).map((m) => `<form class="kart id-yon" data-yon="${m.macId}">
         <b>${macAdi(m)}</b>
-        ${oynanabilir(m, Date.now()) ? `<div class="id-alanlar uc">${[['MS1', '1'], ['MSX', 'X'], ['MS2', '2']].map(([k, l]) => alan(m, k, l, o(m, k))).join('')}</div>
+        ${oynanabilir(m, simdi()) ? `<div class="id-alanlar uc">${[['MS1', '1'], ['MSX', 'X'], ['MS2', '2']].map(([k, l]) => alan(m, k, l, o(m, k))).join('')}</div>
         <div class="id-alanlar">${[['ALT', '2,5 Alt'], ['UST', '2,5 Üst'], ['VAR', 'KG Var'], ['YOK', 'KG Yok']].map(([k, l]) => alan(m, k, l, o(m, k))).join('')}</div>`
     : m.tarih ? `<div class="id-alanlar iki">${alan(m, 'skorEv', kisaAd(m.ev), m.skor?.ev)}${alan(m, 'skorDep', kisaAd(m.dep), m.skor?.dep)}</div>` : '<p class="not">Maç saati bekleniyor.</p>'}
         <button class="kucuk">Kaydet</button></form>`).join('')}</div>`;
@@ -120,14 +122,14 @@ export function iddaaSayfasi(kok) {
   function ciz() {
     if (kapandi) return;
     const ust = (alt) => `<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj İddaa</h2><p class="durum">${alt}</p></div>`;
-    if (hata) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<p class="hata">${esc(hata)}</p></div>`; return; }
-    if (!veri) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<section class="kart on-bekle"><span class="donen"></span><p>Bülten yükleniyor…</p></section></div>`; return; }
+    if (coinVerisi().macHata && !coinVerisi().maclarHam) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<p class="hata">Bülten alınamadı. İnternetini kontrol edip sayfayı yenile.</p></div>`; return; }
+    if (!coinVerisi().maclarHam) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<section class="kart on-bekle"><span class="donen"></span><p>Bülten yükleniyor…</p></section></div>`; return; }
     hesapla();
     const uye = aktifUye(); const c = benim(); const yonetici = !!uye?.yonetici;
     if (sekme === 'yonetim' && !yonetici) sekme = 'bulten';
     const sekmeler = [['bulten', 'Bülten'], ['kupon', 'Kuponlarım'], ['tablo', 'Tablo'], ...(yonetici ? [['yonetim', 'Yönetim']] : [])];
     kok.innerHTML = `<div class="on-sayfa id-sayfa">${ust(`${hafta ?? ''}. hafta`)}
-      <section class="id-cuzdan"><div><span>Bu haftaki coinin</span><b>${sayi(uye ? c.bakiye : HAFTALIK_COIN)}</b></div><p>${uye ? (c.bekleyen ? `${sayi(c.bekleyen)} coin oyunda.` : 'Oyunda kuponun yok.') : 'Giriş yapan herkese.'} Her lig haftası ${sayi(HAFTALIK_COIN)} coinle baştan başlar.</p></section>
+      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(uye ? defter.uye(uye.id).bakiye : BASLANGIC)}</b></div><p>${uye ? (c.bekleyen ? `${sayi(c.bekleyen)} coin kuponda.` : 'Sonuç bekleyen kuponun yok.') : 'Giriş yapan herkes bu kadar coinle başlar.'} Coinlerin haftadan haftaya birikir, Oyun Salonu'nda da geçer.</p></section>
       ${bulutHata ? '<p class="hata">Kuponlar okunamadı. Giriş yaptıysan yöneticinin veritabanı kurallarını güncellemesi gerekiyor.</p>' : ''}
       <div class="id-bilgi" aria-live="polite">${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}</div>
       <nav class="id-sekmeler">${sekmeler.map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
@@ -141,7 +143,7 @@ export function iddaaSayfasi(kok) {
 
   async function yatir() {
     const uye = aktifUye(); hesapla(); const ids = Object.keys(taslak);
-    if (!uye || !ids.length || gonderiliyor || miktar < EN_AZ || miktar > benim().bakiye) { ciz(); return; }
+    if (!uye || !ids.length || gonderiliyor || miktar < EN_AZ || miktar > kullanilabilir(uye.id)) { ciz(); return; }
     const sec = Object.fromEntries(ids.map((id) => [id, { s: taslak[id], o: macMap[id].oran[taslak[id]] }]));
     const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; const h = hafta; const yatan = miktar;
     gonderiliyor = true; bilgi = ''; ciz();
@@ -169,7 +171,7 @@ export function iddaaSayfasi(kok) {
     miktar = Number(e.target.value.replace(/\D/g, '')) || 0; e.target.value = miktar || '';
     const oran = toplamOran(Object.entries(taslak).map(([id, k]) => macMap[id].oran[k]));
     kok.querySelector('#id-kazanc').textContent = sayi(Math.floor(miktar * oran + 1e-9));
-    kok.querySelector('.id-yatir').disabled = bulutHata || miktar < EN_AZ || miktar > benim().bakiye;
+    kok.querySelector('.id-yatir').disabled = bulutHata || miktar < EN_AZ || miktar > kullanilabilir(aktifUye().id);
   });
   kok.addEventListener('submit', async (e) => {
     e.preventDefault(); const f = e.target.closest('[data-yon]'); const m = macMap[f?.dataset.yon]; if (!m) return;
@@ -188,25 +190,9 @@ export function iddaaSayfasi(kok) {
       if (ev === null && dep === null) delete y.skor;
       else if (![ev, dep].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) { alert('İki takımın golünü de yaz.'); return; } else y.skor = { ev, dep };
     }
-    try { await yaz(`iddaa/yonetim/${m.macId}`, y); yonetim = { ...yonetim, [m.macId]: y }; bilgi = ''; const b = f.querySelector('button'); b.textContent = 'Kaydedildi ✓'; } catch (err) { alert(`Kaydedilemedi: ${err.message}`); }
+    try { await yaz(`iddaa/yonetim/${m.macId}`, y); kaydedilen[m.macId] = y; bilgi = ''; const b = f.querySelector('button'); b.textContent = 'Kaydedildi ✓'; } catch (err) { alert(`Kaydedilemedi: ${err.message}`); }
   });
 
-  let dinleniyor = false;
-  async function dinlemeyeBasla() {
-    if (dinleniyor || kapandi || !onlineMumkun() || !aktifUye()) return;
-    dinleniyor = true;
-    const ac = async (yol, al) => { const k = await dinle(yol, (v) => { al(v ?? {}); bulutHata = false; yenile(); }, () => { bulutHata = true; yenile(); }); if (kapandi) k(); else kapat.push(k); };
-    try { await Promise.all([ac('uyeler', (v) => { uyeler = v; }), ac('iddaa/kuponlar', (v) => { kuponlar = v; }), ac('iddaa/yonetim', (v) => { yonetim = v; })]); } catch { bulutHata = true; yenile(); }
-  }
-  async function veriGetir() {
-    try {
-      const r = await fetch(`data/iddaa.json?v=${Math.floor(Date.now() / 60000)}`); if (!r.ok) throw new Error();
-      veri = await r.json(); hata = '';
-    } catch { if (!veri) hata = 'Bülten alınamadı. İnternetini kontrol edip sayfayı yenile.'; }
-    yenile();
-  }
-  ciz(); veriGetir(); dinlemeyeBasla();
-  const saat = setInterval(veriGetir, 5 * 60_000); // skorlar ve kapanan maçlar
-  kapat.push(uyeDinle(() => { dinlemeyeBasla(); yenile(); }));
-  return () => { kapandi = true; clearInterval(saat); kapat.forEach((k) => k()); };
+  kapat.push(coinDinle(yenile), uyeDinle(yenile));
+  return () => { kapandi = true; kapat.forEach((k) => k()); };
 }

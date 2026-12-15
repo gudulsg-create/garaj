@@ -1,108 +1,219 @@
 {
-  "rules": {
-    ".read": false,
-    ".write": false,
-    "uyeler": {
-      ".read": "auth != null",
-      ".write": false
-    },
-    "pinler": {
-      ".read": false,
-      "$uye": {
-        ".write": "auth != null && root.child('uyeler').child($uye).exists() && ((!data.exists() && newData.isString() && newData.val().length === 64) || (!newData.exists() && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true))"
-      }
-    },
-    "kanit": {
-      "$uye": {
-        "$uid": {
-          ".write": "auth != null && auth.uid === $uid",
-          ".validate": "newData.isString() && newData.val() === root.child('pinler').child($uye).val()"
-        }
-      }
-    },
-    "uidler": {
-      "$uid": {
-        ".read": "auth != null && auth.uid === $uid",
-        ".write": "auth != null && auth.uid === $uid",
-        ".validate": "!newData.exists() || (newData.isString() && root.child('kanit').child(newData.val()).child($uid).val() === root.child('pinler').child(newData.val()).val() && root.child('pinler').child(newData.val()).exists())"
-      }
-    },
-    "pinVar": {
-      ".read": "auth != null",
-      "$uye": {
-        ".write": "auth != null && root.child('uyeler').child($uye).exists()",
-        ".validate": "newData.isBoolean() && newData.val() === root.child('pinler').child($uye).exists()"
-      }
-    },
-    "odalar": {
-      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-      "$kod": {
-        ".write": "auth != null && root.child('uidler').child(auth.uid).exists()"
-      }
-    },
-    "gizli": {
-      "$kod": {
-        ".write": "auth != null && root.child('uidler').child(auth.uid).exists()",
-        "$uye": {
-          ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
-        }
-      }
-    },
-    "oylar": {
-      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-      "$kod": {
-        "$tur": {
-          "$uye": {
-            ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
-          }
-        }
-      }
-    },
-    "fotolar": {
-      ".read": "auth != null",
-      "$uye": {
-        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
-        ".validate": "newData.isString() && newData.val().length < 40000 && newData.val().beginsWith('data:image/jpeg;base64,')"
-      }
-    },
-    "tahminler": {
-      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-      "$mac": {
-        "$uye": {
-          ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
-          ".validate": "!newData.exists() || (newData.child('sonuc').isString() && newData.child('sonuc').val().matches(/^(1|X|2)$/))"
-        }
-      }
-    },
-    "iddaa": {
-      "kuponlar": {
-        ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-        "$hafta": {
-          "$uye": {
-            "$kupon": {
-              ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-              ".validate": "newData.hasChildren(['yatir', 'zaman', 'sec'])",
-              "yatir": { ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() % 1 === 0" },
-              "zaman": { ".validate": "newData.val() === now" },
-              "sec": {
-                "$mac": {
-                  ".validate": "newData.hasChildren(['s', 'o'])",
-                  "s": { ".validate": "newData.isString() && newData.val().matches(/^(MS1|MSX|MS2|CS1X|CS12|CSX2|ALT|UST|VAR|YOK)$/)" },
-                  "o": { ".validate": "newData.isNumber() && newData.val() > 1 && newData.val() <= 100" },
-                  "$diger": { ".validate": false }
-                }
-              },
-              "$diger": { ".validate": false }
-            }
-          }
-        }
-      },
-      "yonetim": {
-        ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-        "$mac": {
-          ".write": "auth != null && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true"
-        }
-      }
+ "rules": {
+  ".read": false,
+  ".write": false,
+  "uyeler": {
+   ".read": "auth != null",
+   ".write": false
+  },
+  "pinler": {
+   ".read": false,
+   "$uye": {
+    ".write": "auth != null && root.child('uyeler').child($uye).exists() && ((!data.exists() && newData.isString() && newData.val().length === 64) || (!newData.exists() && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true))"
+   }
+  },
+  "kanit": {
+   "$uye": {
+    "$uid": {
+     ".write": "auth != null && auth.uid === $uid",
+     ".validate": "newData.isString() && newData.val() === root.child('pinler').child($uye).val()"
     }
+   }
+  },
+  "uidler": {
+   "$uid": {
+    ".read": "auth != null && auth.uid === $uid",
+    ".write": "auth != null && auth.uid === $uid",
+    ".validate": "!newData.exists() || (newData.isString() && root.child('kanit').child(newData.val()).child($uid).val() === root.child('pinler').child(newData.val()).val() && root.child('pinler').child(newData.val()).exists())"
+   }
+  },
+  "pinVar": {
+   ".read": "auth != null",
+   "$uye": {
+    ".write": "auth != null && root.child('uyeler').child($uye).exists()",
+    ".validate": "newData.isBoolean() && newData.val() === root.child('pinler').child($uye).exists()"
+   }
+  },
+  "odalar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$kod": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).exists()"
+   }
+  },
+  "gizli": {
+   "$kod": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$uye": {
+     ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+    }
+   }
+  },
+  "oylar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$kod": {
+    "$tur": {
+     "$uye": {
+      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+     }
+    }
+   }
+  },
+  "fotolar": {
+   ".read": "auth != null",
+   "$uye": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
+    ".validate": "newData.isString() && newData.val().length < 40000 && newData.val().beginsWith('data:image/jpeg;base64,')"
+   }
+  },
+  "tahminler": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$mac": {
+    "$uye": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
+     ".validate": "!newData.exists() || (newData.child('sonuc').isString() && newData.child('sonuc').val().matches(/^(1|X|2)$/))"
+    }
+   }
+  },
+  "iddaa": {
+   "kuponlar": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$hafta": {
+     "$uye": {
+      "$kupon": {
+       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+       ".validate": "newData.hasChildren(['yatir', 'zaman', 'sec'])",
+       "yatir": {
+        ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() % 1 === 0"
+       },
+       "zaman": {
+        ".validate": "newData.val() === now"
+       },
+       "sec": {
+        "$mac": {
+         ".validate": "newData.hasChildren(['s', 'o'])",
+         "s": {
+          ".validate": "newData.isString() && newData.val().matches(/^(MS1|MSX|MS2|CS1X|CS12|CSX2|ALT|UST|VAR|YOK)$/)"
+         },
+         "o": {
+          ".validate": "newData.isNumber() && newData.val() > 1 && newData.val() <= 100"
+         },
+         "$diger": {
+          ".validate": false
+         }
+        }
+       },
+       "$diger": {
+        ".validate": false
+       }
+      }
+     }
+    }
+   },
+   "yonetim": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$mac": {
+     ".write": "auth != null && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true"
+    }
+   }
+  },
+  "coin": {
+   "gunluk": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$uye": {
+     "$gun": {
+      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists()",
+      ".validate": "newData.val() === now && $gun.length === 5 && $gun.matches(/^[0-9]+$/)"
+     }
+    }
+   }
+  },
+  "masalar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$masa": {
+    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val()",
+    ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'kurucu', 'olusturma'])",
+    "oyun": {
+     ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla)$/)"
+    },
+    "bahis": {
+     ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
+    },
+    "sure": {
+     ".validate": "newData.isNumber() && newData.val() >= 60 && newData.val() <= 604800"
+    },
+    "kurucu": {
+     ".validate": "newData.isString()"
+    },
+    "olusturma": {
+     ".validate": "newData.val() === now || newData.val() === data.val()"
+    },
+    "katilim": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && !data.exists() && newData.exists()",
+     ".validate": "newData.hasChildren(['uye', 'zaman']) && data.parent().exists() && !data.parent().child('iptal').exists() && data.parent().child('kurucu').val() !== root.child('uidler').child(auth.uid).val()",
+     "uye": {
+      ".validate": "newData.val() === root.child('uidler').child(auth.uid).val()"
+     },
+     "zaman": {
+      ".validate": "newData.val() === now"
+     },
+     "$diger": {
+      ".validate": false
+     }
+    },
+    "iptal": {
+     ".write": "auth != null && !data.exists() && data.parent().child('kurucu').val() === root.child('uidler').child(auth.uid).val() && !data.parent().child('katilim').exists()",
+     ".validate": "newData.val() === now"
+    },
+    "teklif": {
+     "$uye": {
+      ".write": "auth != null && $uye === root.child('uidler').child(auth.uid).val() && (data.parent().parent().child('kurucu').val() === root.child('uidler').child(auth.uid).val() || data.parent().parent().child('katilim/uye').val() === root.child('uidler').child(auth.uid).val())",
+      ".validate": "newData.isNumber()"
+     }
+    },
+    "sonuc": {
+     ".write": "auth != null && !data.exists() && newData.exists() && data.parent().child('katilim').exists() && (data.parent().child('kurucu').val() === root.child('uidler').child(auth.uid).val() || data.parent().child('katilim/uye').val() === root.child('uidler').child(auth.uid).val())",
+     ".validate": "newData.hasChildren(['kazanan', 'neden', 'yazan', 'zaman']) && data.parent().child('katilim').exists()",
+     "kazanan": {
+      ".validate": "newData.val() === 'berabere' || newData.val() === data.parent().parent().child('kurucu').val() || newData.val() === data.parent().parent().child('katilim/uye').val()"
+     },
+     "neden": {
+      ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length < 13"
+     },
+     "yazan": {
+      ".validate": "newData.val() === root.child('uidler').child(auth.uid).val()"
+     },
+     "zaman": {
+      ".validate": "newData.val() === now"
+     },
+     "$diger": {
+      ".validate": false
+     }
+    },
+    "$diger": {
+     ".validate": false
+    }
+   }
+  },
+  "hamleler": {
+   "$masa": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$n": {
+     ".write": "auth != null && !data.exists() && newData.exists() && !root.child('masalar').child($masa).child('sonuc').exists() && root.child('masalar').child($masa).child('katilim').exists() && (root.child('masalar').child($masa).child('kurucu').val() === root.child('uidler').child(auth.uid).val() || root.child('masalar').child($masa).child('katilim/uye').val() === root.child('uidler').child(auth.uid).val())",
+     ".validate": "newData.hasChildren(['h', 'u', 'z']) && $n.length < 5 && $n.matches(/^[0-9]+$/)",
+     "h": {
+      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 60"
+     },
+     "u": {
+      ".validate": "newData.val() === root.child('uidler').child(auth.uid).val()"
+     },
+     "z": {
+      ".validate": "newData.val() === now"
+     },
+     "$diger": {
+      ".validate": false
+     }
+    }
+   }
   }
+ }
 }

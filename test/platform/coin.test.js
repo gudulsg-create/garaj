@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { defter, gunNo, ayrilan } from '../../src/platform/coin-mantik.js';
+
+const T = Date.parse('2026-12-16T10:00:00+03:00'); const g = gunNo(T);
+const masa = (bahis, zaman, sonuc, ek = {}) => ({ oyun: 'dama', kurucu: 'a', bahis, sure: 600, katilim: { uye: 'b', zaman }, ...(sonuc ? { sonuc } : {}), ...ek });
+
+test('gün Türkiye saatine göre değişir', () => {
+  assert.equal(gunNo(Date.parse('2026-12-15T23:59:59+03:00')) + 1, gunNo(Date.parse('2026-12-16T00:00:00+03:00')));
+});
+test('1.000 ile başlanır, her gün +100 birikir, yanlış güne yazılan hak sayılmaz', () => {
+  const d = defter({ gunluk: { a: { [g]: T, [g + 1]: T + 86400000, [g + 5]: T } } });
+  assert.deepEqual([d.uye('a').bakiye, d.uye('b').bakiye], [1200, 1000]);
+});
+test('masa: coin ortaya konur, kazanan ikisini alır, beraberlikte iade', () => {
+  assert.deepEqual(defter({ masalar: { m: masa(300, T) } }).uye('a'), { bakiye: 700, oyunda: 300 });
+  const k = defter({ masalar: { m: masa(300, T, { kazanan: 'b', zaman: T + 9 }) } }); assert.deepEqual([k.uye('a').bakiye, k.uye('b').bakiye, k.uye('b').oyunda], [700, 1300, 0]);
+  const e = defter({ masalar: { m: masa(300, T, { kazanan: 'berabere', zaman: T + 9 }) } }); assert.deepEqual([e.uye('a').bakiye, e.uye('b').bakiye], [1000, 1000]);
+});
+test('coini yetmeyen masa coinsiz sayılır; kazanılan coinle sonra oynanır', () => {
+  const d = defter({ masalar: { m1: masa(900, T, { kazanan: 'a', zaman: T + 50 }), m2: masa(900, T + 10), m3: masa(50, T + 99) } });
+  assert.deepEqual(d.masa, { m1: true, m2: false, m3: true }); assert.deepEqual([d.uye('a').bakiye, d.uye('b').bakiye], [1850, 50]);
+});
+test('toplam coin yalnız günlük hakla artar', () => {
+  const d = defter({ gunluk: { a: { [g]: T } }, masalar: { x: masa(100, T + 1, { kazanan: 'a', zaman: T + 5 }), y: masa(70, T + 2, { kazanan: 'b', zaman: T + 6 }) } });
+  assert.equal(d.uye('a').bakiye + d.uye('b').bakiye, 2100);
+});
+test('açık masaya ayrılan coin', () => { assert.equal(ayrilan({ x: { kurucu: 'a', bahis: 50 }, y: { kurucu: 'a', bahis: 70, iptal: 1 }, z: masa(90, T) }, 'a'), 50); });
