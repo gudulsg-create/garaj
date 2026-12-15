@@ -63,3 +63,8 @@ test('çok kişilik masa: oturma, dağıtım, gizli kartlar', () => {
   assert.ok(d.yaz('ua', 'khamle/m/0', { h: 'p', u: 'a', z: TS })); h('ub', 'khamle/m/0', { h: 'p', u: 'b', z: TS }); h('uc', 'khamle/m/1', { h: 'p', u: 'c', z: TS }); h('ub', 'khamle/m/1', { h: 'p', u: 'a', z: TS });
   h('uc', 'kmasa/m/sonuc', { pay: { c: 100 }, neden: 'puan', yazan: 'c', z: TS }); assert.ok(d.yaz('ub', 'kmasa/m/sonuc', { pay: { a: 100 }, neden: 'puan', yazan: 'b', z: TS })); h('ub', 'kmasa/m/sonuc', { pay: { b: 100 }, neden: 'puan', yazan: 'b', z: TS }); h('ua', 'khamle/m/1', { h: 'p', u: 'a', z: TS });
 });
+test('haftanın 11’i ve logolar', () => {
+  const d = kur(); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]); const L = 'data:image/jpeg;base64,AAAA';
+  assert.ok(d.yaz('ub', 'onbir/oy/h16/b', { k: 'x', z: TS })); assert.ok(d.yaz('ub', 'onbir/oy/h16/b', { k: 'y', z: TS })); h('ub', 'onbir/oy/h16/a', { k: 'x', z: TS }); h('ub', 'onbir/oy/h16/b', { k: 'x', z: 5 }); h('ub', 'onbir/oy/h16/b', null); h('ub', 'onbir/kadro/gs-x', { gizli: true }); assert.ok(d.yaz('ua', 'onbir/kadro/gs-x', { gizli: true })); assert.ok(d.yaz('ua', 'onbir/kadro/gs-x', null));
+  h('ub', 'logolar/salon', L); h('ua', 'logolar/salon', 'http://x'); assert.ok(d.yaz('ua', 'logolar/salon', L)); assert.ok(d.yaz('ua', 'logolar/salon', null)); assert.ok(d.oku('ux', 'logolar')); assert.equal(d.oku('ux', 'onbir/oy'), false);
+});

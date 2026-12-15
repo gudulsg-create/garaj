@@ -439,6 +439,27 @@ body.kapida{overflow:hidden}
 .km-sudoku .verili{color:#141210;background:#efe6cf}.km-sudoku .iz{background:#fbeeb8}.km-sudoku .ayni{background:#ffdf73}.km-sudoku .secili{background:#ffd23f}.km-sudoku .yanlis{color:#fff;background:#c9281f}.km-sudoku small{display:block;font-size:9px;line-height:1.1;color:#5a5243;overflow-wrap:anywhere;padding:0 2px}
 .km-rakam{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.km-rakam button{min-height:48px;padding:2px;font-size:20px}.km-rakam [data-rakam="0"],.km-rakam [data-notlu]{font-size:15px}
 
+/* Ana sayfa bölümleri */
+.bolumler{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));margin:0 0 clamp(22px,4vw,36px)}
+.bolum-kart{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:12px;border-radius:20px;background:var(--panel);color:var(--ink);border:3px solid var(--line);box-shadow:5px 5px 0 var(--line);text-decoration:none}
+.bolum-kart div{display:grid;gap:3px}.bolum-kart b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:21px;line-height:1.1}.bolum-kart div span{font-size:14px;line-height:1.35;color:var(--mut)}.bolum-kart .ok{color:var(--acc)!important;font-weight:800}
+.logo-kutu{display:block;width:92px;height:92px;border-radius:18px;border:3px solid #141210;overflow:hidden;flex:none}.logo-kutu svg,.logo-kutu img{display:block;width:100%;height:100%;object-fit:cover}
+.on-yonetim .logo-kutu{width:52px;height:52px;border-radius:12px;border-width:2px}.dugme-etiket{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;margin:0;border:3px solid var(--line);border-radius:12px;background:var(--panel);font-weight:800;font-size:15px;cursor:pointer;box-shadow:3px 3px 0 var(--line)}.dugme-etiket input{position:absolute;inset:0;opacity:0;min-height:0;cursor:pointer}.dugme-etiket:focus-within{outline:3px solid var(--acc);outline-offset:3px}
+.ms-sonuc .id-tablo{width:100%;text-align:left}
+
+/* Haftanın 11'i */
+.ob-sayfa{max-width:620px;margin:0 auto}.ob-sayfa .ob-kalan{font-size:26px;margin-top:4px}
+.ob-saha{display:grid;gap:14px;padding:20px 4px;border:4px solid #141210;border-radius:20px;background:linear-gradient(#ffffff2e,#ffffff2e) center/100% 3px no-repeat,radial-gradient(circle at 50% 50%,transparent 46px,#ffffff2e 47px 49px,transparent 50px),repeating-linear-gradient(180deg,#14743f 0 52px,#126a3a 52px 104px)}
+.ob-hat{display:flex;justify-content:space-evenly}.ob-oyuncu{display:grid;justify-items:center;align-content:start;gap:2px;width:24%;min-height:78px;padding:2px;border:0;background:none;box-shadow:none!important;transform:none!important;color:#fff;text-align:center}.ob-oyuncu b{font-size:13px;line-height:1.15;overflow-wrap:anywhere;text-shadow:0 1px 2px #0008}.ob-oyuncu small{font-size:12px;font-weight:700;color:#ffe9a0}
+.ob-forma{display:grid;place-items:center;width:48px;height:44px;font:400 17px/1 "Archivo Black",sans-serif;background:#fffaf0;color:#141210;clip-path:polygon(28% 0,40% 8%,60% 8%,72% 0,100% 18%,90% 44%,78% 38%,78% 100%,22% 100%,22% 38%,10% 44%,0 18%)}
+.t-gs .ob-forma{background:linear-gradient(90deg,#a3122b 50%,#f6b21b 50%);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.t-fb .ob-forma{background:repeating-linear-gradient(90deg,#12295c 0 8px,#f7d417 8px 16px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000}.t-bjk .ob-forma{background:repeating-linear-gradient(90deg,#141210 0 8px,#fff 8px 16px);color:#fff;text-shadow:0 0 3px #000,0 0 3px #000,0 0 2px #000}
+.ob-oyuncu.bos .ob-forma{background:#ffffff40;color:#fff;font-size:24px}.ob-oyuncu.secili{background:#ffffff33;border-radius:12px;outline:3px solid #ffd23f}
+.ob-takimlar{display:flex;justify-content:center;gap:16px;margin:0;font-size:13px;font-weight:700}.ob-takimlar span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #141210;margin-right:5px;vertical-align:-1px}.ob-takimlar .t-gs::before{background:linear-gradient(90deg,#a3122b 50%,#f6b21b 50%)}.ob-takimlar .t-fb::before{background:linear-gradient(90deg,#12295c 50%,#f7d417 50%)}.ob-takimlar .t-bjk::before{background:linear-gradient(90deg,#141210 50%,#fff 50%)}
+.ob-liste{display:grid;gap:12px}.ob-suz{display:grid;grid-template-columns:repeat(4,1fr)}.ob-suz .secili{background:#ffd23f;color:#141210;border-color:#141210;box-shadow:0 0 0 2px var(--line)}
+.ob-adaylar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;max-height:380px;overflow-y:auto}.ob-adaylar button{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;border-width:2px;box-shadow:none}.ob-adaylar .ob-forma{width:38px;height:35px;font-size:13px;flex:none}.ob-adaylar small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
+.ob-sayfa .id-yatir{border-color:#141210;box-shadow:3px 3px 0 var(--line)!important}
+.ob-yonetim summary{font-weight:800;cursor:pointer;min-height:28px}.ob-ekle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ob-ekle button{grid-column:1/-1}.ob-yonetim ul{list-style:none;margin:0;padding:0}.ob-yonetim li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -5547,6 +5568,25 @@ async function islem(p, fn) {
 
 return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
 })();
+M["logo.js"] = (() => {
+// Garaj — ana sayfadaki bölüm logoları. Hazır çizimler; yönetici Profil sayfasından kendi resmini koyabilir (logolar/{ad}).
+const { onlineMumkun, dinle } = M["bulut.js"];
+
+const LOGO_ADI = { salon: 'Oyun Salonu', iddaa: 'Garaj İddaa', mac: 'Maç Merkezi', onbir: 'Haftanın 11’i' };
+const LOGO_SINIR = 90000;
+const HAZIR = {
+  salon: '<rect width="96" height="96" fill="#0f5c39"/><g stroke="#141210" stroke-width="3.5" stroke-linejoin="round"><rect x="14" y="20" width="34" height="48" rx="6" fill="#fffaf0" transform="rotate(-12 31 44)"/><rect x="38" y="14" width="34" height="48" rx="6" fill="#fffaf0" transform="rotate(9 55 38)"/><circle cx="62" cy="68" r="18" fill="#e5352b"/><circle cx="62" cy="68" r="10" fill="#ffd23f"/></g><path d="M57 24c6 8 12 10 12 17a6.5 6.5 0 0 1-10 4l2 8h-8l2-8a6.5 6.5 0 0 1-10-4c0-7 6-9 12-17z" fill="#141210" transform="rotate(9 55 38)"/><g stroke="#fffaf0" stroke-width="4"><path d="M62 50v6M62 80v6M44 68h6M74 68h6"/></g>',
+  iddaa: '<rect width="96" height="96" fill="#e5352b"/><path d="M20 10h56v76l-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6z" fill="#fffaf0" stroke="#141210" stroke-width="3.5" stroke-linejoin="round"/><g stroke="#141210" stroke-width="4" stroke-linecap="round"><path d="M30 24h20M30 38h20M30 52h20"/></g><g fill="none" stroke="#127a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 24l4 4 7-8M57 38l4 4 7-8M57 52l4 4 7-8"/></g><rect x="28" y="62" width="40" height="11" rx="5" fill="#ffd23f" stroke="#141210" stroke-width="3"/>',
+  mac: '<rect width="96" height="96" fill="#127a4a"/><g fill="none" stroke="#d9f0df" stroke-width="3"><path d="M0 48h96"/><circle cx="48" cy="48" r="38"/></g><circle cx="48" cy="48" r="27" fill="#fffaf0" stroke="#141210" stroke-width="4"/><g fill="#141210" stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M48 37l10.5 7.6-4 12.300h-13l-4-12.300z"/><path d="M48 37V22M58.5 44.600l14-4.500M54.5 57l8.5 12M41.5 57L33 69M37.5 44.600l-14-4.5" fill="none"/></g>',
+  onbir: '<rect width="96" height="96" fill="#ffd23f"/><path d="M32 16l-20 11 7 18 9-4v40h40V41l9 4 7-18-20-11c-3 8-29 8-32 0z" fill="#141210" stroke="#141210" stroke-width="3" stroke-linejoin="round"/><text x="48" y="64" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="30" fill="#ffd23f">11</text>',
+};
+let ozel = {}; let basladi = false; const dinleyen = new Set();
+const ozelLogo = (ad) => { const v = ozel[ad]; return typeof v === 'string' && /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(v) ? v : null; };
+const logoHtml = (ad) => `<span class="logo-kutu" aria-hidden="true">${ozelLogo(ad) ? `<img src="${ozelLogo(ad)}" alt="">` : `<svg viewBox="0 0 96 96">${HAZIR[ad]}</svg>`}</span>`;
+function logoDinle(f) { dinleyen.add(f); if (!basladi && onlineMumkun()) { basladi = true; dinle('logolar', (v) => { ozel = v ?? {}; dinleyen.forEach((g) => g()); }, () => {}).catch(() => { basladi = false; }); } return () => dinleyen.delete(f); }
+
+return { LOGO_ADI, LOGO_SINIR, ozelLogo, logoHtml, logoDinle };
+})();
 M["online-mantik.js"] = (() => {
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
 // "tam" oyun durumu yalnız kurucuda durur (gizli/{kod}/{kurucu}); "acik" durum herkese açıktır ve kimin imposter olduğunu içermez.
@@ -6321,7 +6361,8 @@ return { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu };
 })();
 M["online.js"] = (() => {
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak } = M["bulut.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } = M["bulut.js"];
+const { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } = M["logo.js"];
 const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
 const { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } = M["online-suc.js"];
@@ -6343,7 +6384,7 @@ function avatarHtml(id, ad, sinif = '') {
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
-async function fotoHazirla(dosya) {
+async function fotoHazirla(dosya, boy = 128, sinir = FOTO_SINIR) {
   if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bir resim dosyası seç.');
   const resim = await new Promise((tamam, hata) => {
     const img = new Image(); const url = URL.createObjectURL(dosya);
@@ -6352,11 +6393,11 @@ async function fotoHazirla(dosya) {
     img.src = url;
   });
   const { sx, sy, s } = kirpmaAlani(resim.naturalWidth, resim.naturalHeight);
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  c.getContext('2d').drawImage(resim, sx, sy, s, s, 0, 0, 128, 128);
+  const c = document.createElement('canvas'); c.width = boy; c.height = boy;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, boy, boy); g.drawImage(resim, sx, sy, s, s, 0, 0, boy, boy);
   for (const kalite of [0.82, 0.65, 0.5]) {
     const v = c.toDataURL('image/jpeg', kalite);
-    if (v.length < FOTO_SINIR) return v;
+    if (v.length < sinir) return v;
   }
   throw new Error('Resim küçültülemedi.');
 }
@@ -6448,8 +6489,9 @@ function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra') || '#
 
 function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let fotoMesgul = false;
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let logoBilgi = ''; let fotoMesgul = false;
   kok.addEventListener('change', async (e) => {
+    const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
     fotoMesgul = true; hata = ''; ciz();
     try { await fotoKaydet(uye.id, await fotoHazirla(e.target.files[0])); } catch (err) { hata = err.message || 'Fotoğraf kaydedilemedi.'; }
@@ -6458,10 +6500,11 @@ function profilSayfasi(kok) {
   const ciz = () => {
     if (kapandi) return;
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
-    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
+    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: logolar</h3><p class="not">Ana sayfadaki bölümlerin logosu. Resim ortadan kare kırpılır, herkeste değişir.</p>${logoBilgi ? `<p class="iyi">${esc(logoBilgi)}</p>` : ''}<div class="on-yonetim">${Object.entries(LOGO_ADI).map(([k, a]) => `<div class="satir">${logoHtml(k)}<span style="flex:1">${a}</span><label class="dugme-etiket">Değiştir<input type="file" accept="image/*" data-logo="${k}" aria-label="${a} logosunu değiştir"></label>${ozelLogo(k) ? `<button class="kucuk" data-logosil="${k}">Hazır logoya dön</button>` : ''}</div>`).join('')}</div></section>` : '';
+    const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}${pinler}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('click', async (e) => {
@@ -6469,6 +6512,7 @@ function profilSayfasi(kok) {
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
       if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.dataset.logosil) { await sil(`logolar/${b.dataset.logosil}`); logoBilgi = 'Hazır logoya dönüldü.'; ciz(); return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
         if (!confirm(`${u.ad} için PIN sıfırlansın mı?`)) return;
@@ -6476,8 +6520,8 @@ function profilSayfasi(kok) {
       }
     } catch (err) { hata = err.message; ciz(); }
   });
-  const kapat = uyeDinle(() => { ciz(); yenile(); });
-  return () => { kapandi = true; kapat(); };
+  const kapat = uyeDinle(() => { ciz(); yenile(); }); const kapatLogo = logoDinle(ciz);
+  return () => { kapandi = true; kapat(); kapatLogo(); };
 }
 
 // ---------- Online: oda kur / katıl ----------
@@ -8849,6 +8893,214 @@ function masaSayfasi(dis, id) {
 
 return { masaSayfasi };
 })();
+M["kadro.js"] = (() => {
+// Garaj — Haftanın 11'i için kadrolar (16 Aralık 2026). Mevki: K kaleci, D defans, O orta saha, F forvet; kanatlar hem O hem F olabilir.
+// Transferleri yönetici uygulamadan ekler / gizler (onbir/kadro).
+const L = (t, s) => s.trim().split('\n').map((x) => { const [no, ad, m] = x.split('|'); return { t, no: Number(no), ad, m }; });
+const TAKIM = { gs: 'Galatasaray', fb: 'Fenerbahçe', bjk: 'Beşiktaş' };
+const oyuncuId = (t, ad) => `${t}-${ad.toLocaleLowerCase('tr').replace(/[çğışöüâáéíóčýšž]/g, (c) => 'cgisouaaeiocysz'['çğışöüâáéíóčýšž'.indexOf(c)]).replace(/[^a-z]+/g, '-').replace(/^-|-$/g, '')}`;
+const KADRO = [...L('gs', `
+1|Uğurcan Çakır|K
+19|Günay Güvenç|K
+24|Jankat Yılmaz|K
+3|El-Chadaille Bitshiabu|D
+4|Ismail Jakobs|D
+6|Davinson Sánchez|D
+17|Eren Elmalı|D
+23|Kaan Ayhan|DO
+42|Abdülkerim Bardakcı|D
+88|Kazımcan Karataş|D
+90|Wilfried Singo|D
+91|Arda Ünyay|D
+7|Roland Sallai|DOF
+5|Eyüp Aydın|O
+8|Gabriel Sara|O
+18|Lesley Ugochukwu|O
+20|İlkay Gündoğan|O
+34|Lucas Torreira|O
+73|Berat Luş|O
+74|Renato Nhaga|O
+83|Aleksey Batrakov|O
+99|Mario Lemina|O
+10|Leroy Sané|OF
+11|Yunus Akgün|OF
+29|Can Armando Güner|OF
+53|Barış Alper Yılmaz|OF
+27|Rafael Leão|OF
+21|Deniz Gül|F
+45|Victor Osimhen|F
+62|Ada Yüzgeç|F`), ...L('fb', `
+13|Tarık Çetin|K
+31|Ederson|K
+34|Mert Günok|K
+3|Archie Brown|D
+14|Yiğit Efe Demir|D
+15|Nathan Aké|D
+18|Mert Müldür|D
+21|Kojo Oppong|D
+22|Levent Mercan|D
+24|Jayden Oosterwolde|D
+27|Nélson Semedo|D
+37|Milan Škriniar|D
+77|Ognjen Mimović|D
+5|İsmail Yüksek|O
+6|Mattéo Guendouzi|O
+8|Mert Hakan Yandaş|O
+28|Bartuğ Elmaz|O
+91|N'Golo Kanté|O
+10|Marco Asensio|OF
+17|İrfan Can Kahveci|OF
+70|Oğuz Aydın|OF
+7|Kerem Aktürkoğlu|OF
+11|Mason Greenwood|OF
+45|Dorgeles Nene|OF
+9|Romelu Lukaku|F
+19|Vedat Muriqi|F
+30|Amara Diouf|F`), ...L('bjk', `
+1|Alexander Nübel|K
+80|Doğan Alemdar|K
+96|Emir Yaşar|K
+11|Kassoum Ouattara|D
+12|Emmanuel Agbadou|D
+22|Taylan Bulut|D
+33|Rıdvan Yılmaz|D
+35|Tiago Djaló|D
+50|Ümit Akdağ|D
+53|Emirhan Topçu|D
+58|Yasin Özcan|D
+62|Amir Murillo|D
+4|Wilfred Ndidi|O
+6|Salih Özcan|O
+8|Kartal Kayra Yılmaz|O
+10|Orkun Kökçü|O
+15|Junior Olaitan|O
+21|Fabio Miretti|O
+7|Milot Rashica|OF
+17|Ernest Poku|OF
+18|Václav Černý|OF
+19|Leandro Trossard|OF
+29|İlhan Fakılı|OF
+9|Oh Hyeon-gyu|F
+23|Mustafa Hekimoğlu|F
+28|Dušan Vlahović|F
+90|Semih Kılıçsoy|F`)].map((o) => ({ ...o, id: oyuncuId(o.t, o.ad) }));
+
+return { TAKIM, oyuncuId, KADRO };
+})();
+M["onbir-mantik.js"] = (() => {
+// Garaj — Haftanın 11'i (saf): oylama zamanı, oy geçerliliği, 4-4-2 sonucu.
+const { karma } = M["../masa/ortak.js"];
+const { KADRO } = M["kadro.js"];
+
+const SAAT = 3600_000;
+const HATLAR = [['K', 1, 'Kaleci'], ['D', 4, 'Defans'], ['O', 4, 'Orta saha'], ['F', 2, 'Forvet']];
+/** 11 yuva sırayla: 1 kaleci, 4 defans, 4 orta saha, 2 forvet. */
+const YUVALAR = HATLAR.flatMap(([h, n]) => Array(n).fill(h));
+
+/** Yöneticinin değişiklikleriyle güncel kadro: ek = {id: {ad, t, m, no} ya da {gizli: true}} */
+function kadroKur(ek) { const m = new Map(KADRO.map((o) => [o.id, o])); for (const [id, o] of Object.entries(ek ?? {})) { if (o.gizli) { if (m.has(id)) m.set(id, { ...m.get(id), gizli: true }); } else m.set(id, { id, ...o }); } return m; }
+
+/** Her haftanın oylaması, haftanın son maçı başladıktan 2 saat sonra açılır ve 24 saat sürer. Saati belli olmayan maç varsa hafta listeye girmez. */
+function oylamalar(maclar) {
+  const h = {}; for (const m of maclar) if (!m.iade) (h[m.hafta] ??= []).push(m.tarih ? Date.parse(m.tarih) : NaN);
+  return Object.entries(h).filter(([, l]) => l.every(Number.isFinite)).map(([hafta, l]) => { const bas = Math.max(...l) + 2 * SAAT; return { hafta: Number(hafta), bas, bit: bas + 24 * SAAT }; }).sort((a, b) => a.hafta - b.hafta);
+}
+const oylamaDurumu = (o, simdi) => (simdi < o.bas ? 'bekliyor' : simdi < o.bit ? 'acik' : 'bitti');
+
+function oyGecerli(ids, kadro) { return ids.length === 11 && new Set(ids).size === 11 && ids.every((id, i) => kadro.get(id)?.m.includes(YUVALAR[i])); }
+
+/** oylar: {uye: {k: "id,id,…", z}} → {katilan, hatlar: {K:[{id, oy}], …}, yildiz}. Her hatta en çok oy alanlar; eşitlikte kura. */
+function onbirSonucu(oylar, o, kadro) {
+  const say = { K: {}, D: {}, O: {}, F: {} }; const top = {}; let katilan = 0;
+  for (const v of Object.values(oylar ?? {})) { const ids = String(v.k ?? '').split(','); if (v.z < o.bas || v.z >= o.bit || !oyGecerli(ids, kadro)) continue; katilan++; ids.forEach((id, i) => { say[YUVALAR[i]][id] = (say[YUVALAR[i]][id] ?? 0) + 1; top[id] = (top[id] ?? 0) + 1; }); }
+  const sirala = (s) => Object.entries(s).map(([id, oy]) => ({ id, oy })).sort((a, b) => b.oy - a.oy || karma(`${o.hafta}|${a.id}`) - karma(`${o.hafta}|${b.id}`)); const alinan = new Set(); const hatlar = {};
+  // Kanat oyuncusu iki hatta da oy aldıysa daha çok oy aldığı hatta sayılır
+  const aday = Object.entries(say).flatMap(([h, s]) => sirala(s).map((x) => ({ ...x, h }))).sort((a, b) => b.oy - a.oy || karma(`${o.hafta}|${a.id}`) - karma(`${o.hafta}|${b.id}`)); for (const [h] of HATLAR) hatlar[h] = [];
+  for (const x of aday) { const n = HATLAR.find(([h]) => h === x.h)[1]; if (hatlar[x.h].length < n && !alinan.has(x.id)) { hatlar[x.h].push({ id: x.id, oy: x.oy }); alinan.add(x.id); } }
+  return { katilan, hatlar, yildiz: sirala(top)[0] ?? null };
+}
+
+return { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu };
+})();
+M["onbir.js"] = (() => {
+// Garaj — Haftanın 11'i: 4-4-2 sahası üzerinde oy verme, sonuçlar, yönetici kadro düzenlemesi.
+const { onlineMumkun, yaz, sil, dinle } = M["bulut.js"];
+const { aktifUye, uyeDinle } = M["online.js"];
+const { coinDinle, coinVerisi, simdi } = M["coin.js"];
+const { TAKIM, oyuncuId } = M["kadro.js"];
+const { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu } = M["onbir-mantik.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const zaman = (t) => new Date(t).toLocaleString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
+const kalan = (ms) => { const d = Math.max(0, Math.ceil(ms / 60000)); return d >= 60 ? `${Math.floor(d / 60)} saat ${d % 60} dakika` : `${d} dakika`; };
+const hatAdi = { K: 'Kaleci', D: 'Defans', O: 'Orta saha', F: 'Forvet' }; const MEVKI = [['K', 'Kaleci'], ['D', 'Defans'], ['O', 'Orta saha'], ['OF', 'Kanat'], ['F', 'Forvet']];
+/** Sahada gösterilecek kısa ad: soyadı (tek adlılarda kendisi). */
+const kisa = (ad) => (/^(Oh Hyeon)/.test(ad) ? 'Oh' : /^Barış Alper/.test(ad) ? 'Barış Alper' : ad.split(' ').at(-1));
+
+/** Ana sayfadaki kısa durum yazısı. */
+function onbirDurumu() { const l = oylamalar(coinVerisi().maclar); const t = simdi(); const a = l.find((o) => oylamaDurumu(o, t) === 'acik'); if (a) return `${a.hafta}. hafta oylaması açık, ${kalan(a.bit - t)} kaldı.`; const b = l.find((o) => oylamaDurumu(o, t) === 'bekliyor'); return b ? `${b.hafta}. hafta oylaması ${zaman(b.bas)} açılacak.` : 'Beşiktaş, Fenerbahçe ve Galatasaray’dan haftanın en iyileri.'; }
+
+function onbirSayfasi(kok) {
+  let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false;
+  const cerceve = (ic) => `<div class="on-sayfa ob-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Haftanın 11’i</h2></div>${ic}</div>`;
+  const forma = (o, i, alt, dugme) => `<${dugme ? `button data-yuva="${i}"` : 'div'} class="ob-oyuncu ${o ? `t-${o.t}` : 'bos'} ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? esc(o.ad) : 'seçilmedi'}"><span class="ob-forma">${o ? o.no || '' : '+'}</span><b>${o ? esc(kisa(o.ad)) : hatAdi[YUVALAR[i]]}</b>${alt ? `<small>${alt}</small>` : ''}</${dugme ? 'button' : 'div'}>`;
+  const saha = (l, dugme) => { let i = 0; return `<div class="ob-saha">${HATLAR.map(([, n]) => `<div class="ob-hat">${Array.from({ length: n }, () => { const x = l[i]; const h = forma(x?.o, i, x?.alt, dugme); i++; return h; }).join('')}</div>`).reverse().join('')}</div>`; };
+  const takimYazi = '<p class="ob-takimlar"><span class="t-gs">Galatasaray</span><span class="t-fb">Fenerbahçe</span><span class="t-bjk">Beşiktaş</span></p>';
+
+  function bagla() {
+    if (bagli || !onlineMumkun() || !aktifUye()) return; bagli = true; const ac = (y, al) => dinle(y, (v) => { al(v); ciz(); }, () => { hata = 'Oylama açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.'; ciz(); }).then((k) => { if (kapandi) k(); else kapat.push(k); }).catch(() => { hata = 'Bağlanılamadı.'; ciz(); });
+    ac('onbir/oy', (v) => { oylar = v ?? {}; }); ac('onbir/kadro', (v) => { ek = v ?? {}; });
+  }
+  function listeHtml(kadro) {
+    const h = YUVALAR[yuva]; const l = [...kadro.values()].filter((o) => !o.gizli && o.m.includes(h) && (takim === 'hepsi' || o.t === takim)).sort((a, b) => Object.keys(TAKIM).indexOf(a.t) - Object.keys(TAKIM).indexOf(b.t) || a.no - b.no);
+    return `<section class="kart ob-liste"><h3>${hatAdi[h]} seç</h3><div class="sl-secenek ob-suz" role="group" aria-label="Takım">${[['hepsi', 'Hepsi'], ['gs', 'GS'], ['fb', 'FB'], ['bjk', 'BJK']].map(([k, a]) => `<button class="kucuk ${takim === k ? 'secili' : ''}" data-takim="${k}" aria-pressed="${takim === k}">${a}</button>`).join('')}</div>
+      <div class="ob-adaylar">${l.map((o) => { const j = sec.indexOf(o.id); return `<button data-oyuncu="${o.id}" class="t-${o.t} ${j >= 0 ? 'var' : ''}" ${j >= 0 && j !== yuva ? 'disabled' : ''}><span class="ob-forma">${o.no || ''}</span><span>${esc(o.ad)}<small>${TAKIM[o.t]}${j >= 0 ? ', seçildi' : ''}</small></span></button>`; }).join('')}</div></section>`;
+  }
+  function sonucHtml(o, kadro) {
+    const s = onbirSonucu(oylar[`h${o.hafta}`], o, kadro); if (!s.katilan) return `<section class="kart"><p>${o.hafta}. haftada oy kullanan olmadı.</p></section>`;
+    const l = HATLAR.flatMap(([h, n]) => Array.from({ length: n }, (_, i) => { const x = s.hatlar[h][i]; return x ? { o: kadro.get(x.id), alt: `${x.oy} oy` } : null; })); const y = s.yildiz && kadro.get(s.yildiz.id);
+    return `${saha(l, false)}${takimYazi}<section class="kart"><p><b>${s.katilan} kişi</b> oy verdi. Haftanın yıldızı: <b>${esc(y?.ad)}</b> (${s.yildiz.oy} oy).</p><button class="kucuk" data-is="paylas">Sonucu paylaş</button></section>`;
+  }
+  function yonetimHtml(kadro) { return `<details class="kart ob-yonetim"><summary>Yönetici: kadroyu düzenle</summary><form class="ob-ekle"><label>Oyuncu adı<input name="ad" maxlength="40" autocomplete="off"></label><label>Forma no<input name="no" inputmode="numeric" maxlength="2"></label><label>Takım<select name="t">${Object.entries(TAKIM).map(([k, a]) => `<option value="${k}">${a}</option>`).join('')}</select></label><label>Mevki<select name="m">${MEVKI.map(([k, a]) => `<option value="${k}">${a}</option>`).join('')}</select></label><button class="ana">Ekle</button></form>
+      <ul>${[...kadro.values()].sort((a, b) => a.t.localeCompare(b.t) || a.no - b.no).map((o) => `<li><span>${esc(o.ad)} <small>${TAKIM[o.t]}, ${o.no || '-'}</small></span><button class="kucuk" data-gizle="${o.id}">${o.gizli ? 'Geri al' : 'Çıkar'}</button></li>`).join('')}</ul></details>`; }
+
+  function ciz() {
+    if (kapandi) return; const d = coinVerisi(); const u = aktifUye(); bagla(); const acikDetay = kok.querySelector('.ob-yonetim')?.open;
+    if (!onlineMumkun()) { kok.innerHTML = cerceve('<section class="kart"><p>Oylama yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
+    if (!u) { kok.innerHTML = cerceve('<section class="kart"><p>Oy vermek için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
+    if (hata && !oylar) { kok.innerHTML = cerceve(`<p class="hata">${esc(hata)}</p>`); return; }
+    if (!d.maclarHam || !oylar) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Oylama yükleniyor…</p></section>'); return; }
+    const kadro = kadroKur(ek); const t = simdi(); const l = oylamalar(d.maclar); const acik = l.find((o) => oylamaDurumu(o, t) === 'acik'); const gelecek = l.find((o) => oylamaDurumu(o, t) === 'bekliyor'); const biten = l.filter((o) => oylamaDurumu(o, t) === 'bitti').reverse();
+    let govde = '';
+    if (acik) {
+      const benim = oylar[`h${acik.hafta}`]?.[u.id]; if (hazirlanan !== acik.hafta) { hazirlanan = acik.hafta; const k = benim?.k?.split(',') ?? []; sec = oyGecerli(k, kadro) ? k : Array(11).fill(null); degistir = !benim; }
+      const n = sec.filter(Boolean).length; const katilan = Object.values(oylar[`h${acik.hafta}`] ?? {}).length;
+      govde += `<section class="id-cuzdan"><div><span>${acik.hafta}. hafta oylaması</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${zaman(acik.bit)} kapanır. Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
+        ${saha(sec.map((id) => (id ? { o: kadro.get(id) } : null)), degistir)}${takimYazi}${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
+        ${degistir ? `${yuva !== null ? listeHtml(kadro) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada bir yere dokunup oyuncu seç (${n}/11).`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
+    } else if (gelecek) govde += `<section class="id-cuzdan"><div><span>Sıradaki oylama</span><b class="ob-kalan">${gelecek.hafta}. hafta</b></div><p>Son maçtan sonra, ${zaman(gelecek.bas)} açılır ve 24 saat sürer.</p></section>`;
+    else govde += '<section class="kart"><p>Yeni haftanın maç saatleri açıklanınca oylama zamanı burada yazacak.</p></section>';
+    if (biten.length) { const o = biten.find((x) => x.hafta === secHafta) ?? biten[0]; govde += `<h3 class="bolum">${o.hafta}. haftanın 11’i</h3>${biten.length > 1 ? `<div class="id-haftalar">${biten.map((x) => `<button class="kucuk ${x === o ? 'secili' : ''}" aria-pressed="${x === o}" data-hafta="${x.hafta}">${x.hafta}. hafta</button>`).join('')}</div>` : ''}${sonucHtml(o, kadro)}`; }
+    govde += `<p class="not">Dizilim 4-4-2: 1 kaleci, 4 defans, 4 orta saha, 2 forvet. Her hatta en çok oy alanlar girer, eşitlikte kura çekilir. Kanat oyuncuları hem orta sahada hem forvette seçilebilir.</p>${u.yonetici ? yonetimHtml(kadro) : ''}`;
+    kok.innerHTML = cerceve(govde); const y = kok.querySelector('.ob-yonetim'); if (y && acikDetay) y.open = true;
+  }
+  const yenile = () => { if (kok.contains(document.activeElement) && document.activeElement.matches('input, select')) return; ciz(); };
+  kok.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#onbir'); return; }
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset; const u = aktifUye(); hata = ''; bilgi = '';
+    if (x.yuva) { yuva = Number(x.yuva); ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (x.takim) { takim = x.takim; ciz(); } else if (x.hafta) { secHafta = Number(x.hafta); ciz(); }
+    else if (x.oyuncu) { sec[yuva] = sec[yuva] === x.oyuncu ? null : x.oyuncu; const s = sec.findIndex((v, i) => !v && YUVALAR[i] === YUVALAR[yuva]); const g = s >= 0 ? s : sec.findIndex((v) => !v); if (sec[yuva]) yuva = g >= 0 ? g : null; ciz(); }
+    else if (x.gizle) { try { if (ek[x.gizle] && !ek[x.gizle].gizli) await sil(`onbir/kadro/${x.gizle}`); else if (ek[x.gizle]?.gizli) await sil(`onbir/kadro/${x.gizle}`); else await yaz(`onbir/kadro/${x.gizle}`, { gizli: true }); } catch { hata = 'Kadro değiştirilemedi.'; ciz(); } }
+    else if (x.is === 'degistir') { degistir = true; ciz(); } else if (x.is === 'paylas') { const h = kok.querySelector('h3.bolum').textContent; const m = `Garaj ${h}\n${[...kok.querySelectorAll('.ob-saha')].at(-1).innerText.split('\n').filter((s) => s && !/^\d+$/.test(s) && !/ oy$/.test(s)).reverse().join(', ')}`; const url = `${location.origin}${location.pathname}#onbir`; try { if (navigator.share) await navigator.share({ title: 'Garaj', text: m, url }); else window.open(`https://wa.me/?text=${encodeURIComponent(`${m} ${url}`)}`, '_blank', 'noopener'); } catch { /* vazgeçildi */ } }
+    else if (x.is === 'oyla') { const o = oylamalar(coinVerisi().maclar).find((v) => oylamaDurumu(v, simdi()) === 'acik'); if (!o || !oyGecerli(sec, kadroKur(ek))) { hata = o ? 'Seçtiğin bir oyuncu artık kadroda değil, yerine başkasını seç.' : 'Oylama kapandı.'; ciz(); return; } mesgul = true; ciz(); try { await yaz(`onbir/oy/h${o.hafta}/${u.id}`, { k: sec.join(','), z: { '.sv': 'timestamp' } }); bilgi = 'Oyun kaydedildi. Oylama kapanana kadar değiştirebilirsin.'; degistir = false; yuva = null; } catch { hata = 'Oyun kaydedilemedi, tekrar dene.'; } mesgul = false; ciz(); window.scrollTo(0, 0); }
+  });
+  kok.addEventListener('submit', async (e) => { e.preventDefault(); const f = new FormData(e.target); const ad = String(f.get('ad')).trim(); const no = Number(f.get('no')) || 0; if (ad.length < 2) return; document.activeElement?.blur(); try { await yaz(`onbir/kadro/${oyuncuId(f.get('t'), ad)}`, { ad, no, t: f.get('t'), m: f.get('m') }); } catch { hata = 'Oyuncu eklenemedi.'; } ciz(); });
+  const saat = setInterval(yenile, 60_000); kapat.push(coinDinle(yenile), uyeDinle(yenile));
+  return () => { kapandi = true; clearInterval(saat); kapat.forEach((k) => k()); };
+}
+
+return { onbirDurumu, onbirSayfasi };
+})();
 M["ana.js"] = (() => {
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { OYUNLAR, YAKINDA } = M["oyunlar.js"];
@@ -8861,6 +9113,8 @@ const { salonSayfasi } = M["salon.js"];
 const { masaSayfasi } = M["masa.js"];
 const { kmasaSayfasi } = M["kmasa.js"];
 const { slotSayfasi, ruletSayfasi, bjSayfasi } = M["kasa.js"];
+const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
+const { logoHtml, logoDinle, LOGO_ADI } = M["logo.js"];
 const { coinBaslat, coinDinle, COIN_SVG } = M["coin.js"];
 
 const $app = document.getElementById('app');
@@ -8913,9 +9167,7 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Coinlerini oyna</b><span>101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.</span><span class="ok">Salona gir →</span></a>
-    <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.</span><span class="ok">Kupon yap →</span></a>
-    <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
+    <div class="bolumler">${[['salon', '101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.', 'Salona gir'], ['iddaa', 'Süper Lig\'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.', 'Kupon yap'], ['onbir', u ? onbirDurumu() : 'Beşiktaş, Fenerbahçe ve Galatasaray\'dan 4-4-2 haftanın en iyileri.', 'Oy ver'], ['mac', 'GS, FB ve BJK\'nin maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.', 'Tahmin yap']].map(([k, m, d]) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span><span class="ok">${d} →</span></div></a>`).join('')}</div>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
       ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
@@ -8949,6 +9201,7 @@ const SAYFALAR = {
   mac: (kok) => macSayfasi(kok),
   iddaa: (kok) => iddaaSayfasi(kok),
   salon: (kok) => salonSayfasi(kok),
+  onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),
   rulet: (kok) => ruletSayfasi(kok),
   blackjack: (kok) => bjSayfasi(kok),
@@ -8971,7 +9224,10 @@ function yonlendir() {
 
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
-uyeYukle().then(() => { if (!location.hash || location.hash === '#') { anaSayfa(); kumarbazGoster(); } });
+const anadayim = () => !location.hash || location.hash === '#';
+uyeYukle().then(() => { if (anadayim()) { anaSayfa(); kumarbazGoster(); } });
+logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
+coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

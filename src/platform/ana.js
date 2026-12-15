@@ -9,6 +9,8 @@ import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
+import { onbirSayfasi, onbirDurumu } from './onbir.js';
+import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 const $app = document.getElementById('app');
@@ -61,9 +63,7 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Coinlerini oyna</b><span>101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.</span><span class="ok">Salona gir →</span></a>
-    <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.</span><span class="ok">Kupon yap →</span></a>
-    <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
+    <div class="bolumler">${[['salon', '101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.', 'Salona gir'], ['iddaa', 'Süper Lig\'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.', 'Kupon yap'], ['onbir', u ? onbirDurumu() : 'Beşiktaş, Fenerbahçe ve Galatasaray\'dan 4-4-2 haftanın en iyileri.', 'Oy ver'], ['mac', 'GS, FB ve BJK\'nin maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.', 'Tahmin yap']].map(([k, m, d]) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span><span class="ok">${d} →</span></div></a>`).join('')}</div>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
       ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
@@ -97,6 +97,7 @@ const SAYFALAR = {
   mac: (kok) => macSayfasi(kok),
   iddaa: (kok) => iddaaSayfasi(kok),
   salon: (kok) => salonSayfasi(kok),
+  onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),
   rulet: (kok) => ruletSayfasi(kok),
   blackjack: (kok) => bjSayfasi(kok),
@@ -119,7 +120,10 @@ function yonlendir() {
 
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
-uyeYukle().then(() => { if (!location.hash || location.hash === '#') { anaSayfa(); kumarbazGoster(); } });
+const anadayim = () => !location.hash || location.hash === '#';
+uyeYukle().then(() => { if (anadayim()) { anaSayfa(); kumarbazGoster(); } });
+logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
+coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

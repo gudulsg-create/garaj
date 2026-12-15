@@ -1,5 +1,6 @@
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak } from './bulut.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } from './bulut.js';
+import { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } from './logo.js';
 import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
@@ -21,7 +22,7 @@ export function avatarHtml(id, ad, sinif = '') {
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
-async function fotoHazirla(dosya) {
+async function fotoHazirla(dosya, boy = 128, sinir = FOTO_SINIR) {
   if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bir resim dosyası seç.');
   const resim = await new Promise((tamam, hata) => {
     const img = new Image(); const url = URL.createObjectURL(dosya);
@@ -30,11 +31,11 @@ async function fotoHazirla(dosya) {
     img.src = url;
   });
   const { sx, sy, s } = kirpmaAlani(resim.naturalWidth, resim.naturalHeight);
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  c.getContext('2d').drawImage(resim, sx, sy, s, s, 0, 0, 128, 128);
+  const c = document.createElement('canvas'); c.width = boy; c.height = boy;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, boy, boy); g.drawImage(resim, sx, sy, s, s, 0, 0, boy, boy);
   for (const kalite of [0.82, 0.65, 0.5]) {
     const v = c.toDataURL('image/jpeg', kalite);
-    if (v.length < FOTO_SINIR) return v;
+    if (v.length < sinir) return v;
   }
   throw new Error('Resim küçültülemedi.');
 }
@@ -126,8 +127,9 @@ export function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra'
 
 export function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let fotoMesgul = false;
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let logoBilgi = ''; let fotoMesgul = false;
   kok.addEventListener('change', async (e) => {
+    const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
     fotoMesgul = true; hata = ''; ciz();
     try { await fotoKaydet(uye.id, await fotoHazirla(e.target.files[0])); } catch (err) { hata = err.message || 'Fotoğraf kaydedilemedi.'; }
@@ -136,10 +138,11 @@ export function profilSayfasi(kok) {
   const ciz = () => {
     if (kapandi) return;
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
-    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
+    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: logolar</h3><p class="not">Ana sayfadaki bölümlerin logosu. Resim ortadan kare kırpılır, herkeste değişir.</p>${logoBilgi ? `<p class="iyi">${esc(logoBilgi)}</p>` : ''}<div class="on-yonetim">${Object.entries(LOGO_ADI).map(([k, a]) => `<div class="satir">${logoHtml(k)}<span style="flex:1">${a}</span><label class="dugme-etiket">Değiştir<input type="file" accept="image/*" data-logo="${k}" aria-label="${a} logosunu değiştir"></label>${ozelLogo(k) ? `<button class="kucuk" data-logosil="${k}">Hazır logoya dön</button>` : ''}</div>`).join('')}</div></section>` : '';
+    const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}${pinler}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('click', async (e) => {
@@ -147,6 +150,7 @@ export function profilSayfasi(kok) {
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
       if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.dataset.logosil) { await sil(`logolar/${b.dataset.logosil}`); logoBilgi = 'Hazır logoya dönüldü.'; ciz(); return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
         if (!confirm(`${u.ad} için PIN sıfırlansın mı?`)) return;
@@ -154,8 +158,8 @@ export function profilSayfasi(kok) {
       }
     } catch (err) { hata = err.message; ciz(); }
   });
-  const kapat = uyeDinle(() => { ciz(); yenile(); });
-  return () => { kapandi = true; kapat(); };
+  const kapat = uyeDinle(() => { ciz(); yenile(); }); const kapatLogo = logoDinle(ciz);
+  return () => { kapandi = true; kapat(); kapatLogo(); };
 }
 
 // ---------- Online: oda kur / katıl ----------
