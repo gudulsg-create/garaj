@@ -347,3 +347,45 @@ body.kapida{overflow:hidden}
 .ms-terfi{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;background:rgba(20,18,16,.82);color:#fff6d6;border-radius:8px}.ms-terfi div{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ms-terfi button{color:var(--ink);min-width:110px}
 .ms-sonuc{display:grid;gap:8px;text-align:center;justify-items:center}.ms-sonuc p{margin:0}.ms-sonuc h3{font-size:28px}.ms-sonuc.kazandi{background:#ffd23f;color:#141210;border-color:#141210}
 .sl-secenek.bes{display:grid;grid-template-columns:auto repeat(4,1fr);gap:6px}.sl-secenek.bes button{padding:6px 4px}.sl-secenek.bes button:first-child{padding:6px 8px}
+
+/* Kasa oyunları */
+.sl-kasa{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.sl-kasa a{display:grid;justify-items:center;gap:4px;padding:12px 4px;border-radius:16px;border:3px solid var(--line);background:var(--panel);color:inherit;text-decoration:none;box-shadow:4px 4px 0 var(--line)}
+.sl-kasa svg{width:56px;height:56px}
+.sl-yeni{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:99px;background:var(--acc);color:#fff;font-style:normal;font-size:13px}
+.ks-sayfa{max-width:560px;margin:0 auto;gap:14px}
+.sl-secenek.bes5{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0}.bes5 button{padding:6px 2px}
+.bes5 button.secili{background:#ffd23f;color:#141210;border-color:#141210;box-shadow:0 0 0 2px var(--line)}
+.ks-sayfa .id-yatir{border-color:#141210;box-shadow:3px 3px 0 var(--line)!important}
+.ks-sonuc{margin:0;text-align:center;font-weight:700;min-height:30px}.ks-sonuc b{font-family:"Archivo Black",sans-serif;font-weight:400;font-size:20px}.ks-sonuc.kotu{color:var(--acc)}
+.ks-makine{background:#e5352b;border:4px solid #141210;border-radius:24px;padding:16px;box-shadow:6px 6px 0 var(--line)}.ks-makine .ks-sonuc{margin-top:12px;color:#fff}.ks-makine .kazandi{color:#ffd23f}
+.ks-makaralar{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:#141210;padding:10px;border-radius:14px}
+.ks-makara{aspect-ratio:1;background:#fffaf0;border-radius:8px;overflow:hidden;display:block}
+.ks-sembol{display:block;width:100%;aspect-ratio:1;padding:14%}
+.ks-makara.doner .ks-sembol{animation:makara .45s linear infinite}@keyframes makara{from{transform:translateY(-500%)}to{transform:translateY(0)}}
+.ks-odeme summary{font-weight:800;cursor:pointer;min-height:28px}.ks-odeme ul{list-style:none;margin:10px 0 0;padding:0}.ks-odeme li{display:flex;justify-content:space-between;align-items:center;padding:4px 0}.ks-odeme .ks-sembol{display:inline-block;width:40px;padding:3px}
+.ks-cark{width:min(72vw,300px);margin:0 auto;border-radius:50%;border:4px solid #141210;overflow:hidden;line-height:0}.ks-cark [data-cark]{transform-origin:100px 100px;transition:transform 4s cubic-bezier(.12,.7,.15,1)}
+.ks-cark text{font:700 8px Archivo,sans-serif;fill:#fff;text-anchor:middle}.ks-cark path[class]{stroke:#f2dfae;stroke-width:.6}
+.d-yesil{fill:#127a4a}.d-kirmizi{fill:#c9281f}.d-siyah{fill:#141210}
+.ks-son{display:flex;gap:5px;justify-content:center;min-height:28px}.ks-son span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:13px;font-weight:800}
+.ks-son .yesil,.ks-masa .yesil{background:#127a4a}.ks-son .kirmizi,.ks-masa .kirmizi{background:#c9281f}.ks-son .siyah,.ks-masa .siyah{background:#141210}
+.ks-masa{display:grid;gap:5px}.ks-masa .sayilar{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}.ks-masa .sifir{display:grid}.ks-masa .uclu{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.ks-masa button{position:relative;padding:4px 2px;border-width:2px;border-radius:8px;box-shadow:none;transform:none!important}.ks-masa button:disabled{opacity:.75}
+.ks-masa .yesil,.ks-masa .kirmizi,.ks-masa .siyah{color:#fff}.ks-masa .siyah{border-color:#8a8170}
+.ks-masa em{position:absolute;right:-3px;top:-6px;z-index:1;min-width:26px;padding:1px 5px;border-radius:99px;background:#ffd23f;color:#141210;border:2px solid #141210;font:800 12px/1.3 Archivo,sans-serif}.ks-masa em[hidden]{display:none}
+.ks-bj{background:#0f5c39;color:#fff;border:4px solid #141210;border-radius:24px;padding:14px 16px;box-shadow:6px 6px 0 var(--line);display:grid;gap:8px}.ks-bj p{margin:0;font-weight:700}.ks-bj .kazandi{color:#ffd23f}.ks-bj .kotu{color:#ffd0c9}
+.ks-el{display:flex;min-height:98px}.ks-kart{position:relative;flex:none;width:68px;height:98px;border-radius:10px;background:#fffaf0;color:#141210;border:2px solid #141210;display:grid;place-content:center;justify-items:center}.ks-kart+.ks-kart{margin-left:-14px}
+.ks-kart b{font:400 28px/1 "Archivo Black",sans-serif}.ks-kart i{font:normal 26px/1 system-ui,sans-serif}.ks-kart.kirmizi{color:#c9281f}.ks-kart.bos{background:#0a4329;border:2px dashed #5d9c7c}
+.ks-el:has(:nth-child(6)) .ks-kart+.ks-kart{margin-left:-30px}
+[data-alt]{display:grid;gap:12px}
+
+/* Sohbet */
+.ms-sohbet{max-width:620px;margin:14px auto 0}.sh-kutu{display:grid;gap:10px;padding:14px}
+.sh-liste{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;max-height:min(50vh,420px);overflow-y:auto;overscroll-behavior:contain}.ms-sohbet .sh-liste{max-height:240px}
+.sh-liste li{display:flex;gap:8px;align-items:flex-start;max-width:88%}.sh-liste li.ayni{margin-top:-4px;padding-left:40px}.sh-liste .avatar{width:32px;height:32px;font-size:12px}
+.sh-liste li>div{background:color-mix(in srgb,var(--panel),var(--ink) 9%);border-radius:12px;padding:6px 10px}.sh-liste p{margin:0;overflow-wrap:anywhere}.sh-liste b{font-size:14px}.sh-liste small{font-size:12px;color:var(--mut)}
+.sh-liste li.ben{align-self:flex-end;padding-left:0}.sh-liste li.ben>div{background:#ffd23f;color:#141210}.sh-liste li.ben small{color:#5a4a10}
+.sh-liste small button{min-height:0;padding:4px 8px;margin:-4px 0;border:0;background:none;box-shadow:none!important;font-size:12px;text-decoration:underline;color:inherit}
+.sh-hazir{display:flex;flex-wrap:wrap;gap:6px}.sh-hazir button{border-width:2px;box-shadow:none;font-weight:700}
+.sh-kutu form{display:flex;gap:8px}.sh-kutu form button{flex:none}.sh-kutu .hata{margin:0}
+.sl-sohbet{margin-top:18px}

@@ -34,6 +34,9 @@ export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.
 /** Canlı dinleme; kapatma fonksiyonu döner. */
 export async function dinle(p, cb, hata) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val()), hata); }
 
+/** Son n kaydı canlı dinler (anahtar sırasıyla). */
+export async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); return b.f.onValue(b.f.query(r, b.f.limitToLast(n)), (s) => cb(s.val()), hata); }
+
 // ---------- Profil ----------
 
 export async function uyeleriGetir() {

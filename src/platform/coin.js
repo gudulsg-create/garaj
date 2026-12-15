@@ -4,8 +4,8 @@ import { uyeDinle, aktifUye } from './online.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan } from './coin-mantik.js';
 
-const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, gunluk: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, fark: 0, gunlukGeldi: false };
-const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar' };
+const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, gunluk: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa' };
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null;
 
 export const coinVerisi = () => d;
@@ -13,13 +13,23 @@ export const simdi = () => Date.now() + d.fark; // sunucu saati
 /** Oynanabilir coin: bakiye − açtığı masalara ayırdığı. */
 export const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u);
 
+// Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
+const onaysiz = new Set(); // "id" ya da "id/hamle"
+export const onayBekle = (k) => onaysiz.add(k);
+export function onayla(k) { onaysiz.delete(k); hesapla(); }
+function kasaOnayli() {
+  if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
+  for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
+  return { ...d.kasa, [u]: l };
+}
+
 function hesapla() {
   if (bekleyen) return; bekleyen = true;
   queueMicrotask(() => {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam, d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
-    d.defter = defter(d); gunlukAl();
+    d.defter = defter({ ...d, kasa: kasaOnayli() }); gunlukAl();
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
   });
 }
@@ -37,10 +47,10 @@ async function maclariGetir() {
 }
 
 async function canliyaBagla() {
-  const ac = async (ad, yol, al) => { kapatlar.push(await dinle(yol, (v) => { al(v); gelen.add(ad); hesapla(); }, () => { if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); })); }; // salon kuralları eskiyse iddaa yine çalışır
+  const ac = async (ad, yol, al) => { kapatlar.push(await dinle(yol, (v) => { al(v); gelen.add(ad); hesapla(); }, () => { if (ad === 'kasa') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); })); }; // salon kuralları eskiyse iddaa yine çalışır
   try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { d.hata = true; hesapla(); }
 }
-function birak() { kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; }
+function birak() { kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; }
 
 /** Uygulama açılışında bir kez çağrılır. */
 export function coinBaslat() {

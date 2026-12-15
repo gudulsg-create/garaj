@@ -7,6 +7,7 @@ import { macSayfasi } from './mac.js';
 import { iddaaSayfasi } from './iddaa.js';
 import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
+import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 const $app = document.getElementById('app');
@@ -59,7 +60,7 @@ function anaSayfa() {
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Satranç, dama, tavla</b><span>Masa aç, ortaya coin koy, arkadaşınla kendi telefonlarınızdan oynayın.</span><span class="ok">Salona gir →</span></a>
+    <a class="mac-vitrin id-vitrin" href="#salon"><span class="etiket">Oyun Salonu</span><b>Coinlerini oyna</b><span>Satranç, dama, tavla, slot, rulet, blackjack ve grup sohbeti.</span><span class="ok">Salona gir →</span></a>
     <a class="mac-vitrin id-vitrin" href="#iddaa"><span class="etiket">Garaj İddaa</span><b>Haftalık kupon</b><span>Süper Lig'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.</span><span class="ok">Kupon yap →</span></a>
     <a class="mac-vitrin" href="#mac"><span class="etiket">Maç Merkezi</span><b>GS · FB · BJK</b><span>Bu haftanın maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.</span><span class="ok">Tahmin yap →</span></a>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
@@ -95,6 +96,9 @@ const SAYFALAR = {
   mac: (kok) => macSayfasi(kok),
   iddaa: (kok) => iddaaSayfasi(kok),
   salon: (kok) => salonSayfasi(kok),
+  slot: (kok) => slotSayfasi(kok),
+  rulet: (kok) => ruletSayfasi(kok),
+  blackjack: (kok) => bjSayfasi(kok),
 };
 
 function yonlendir() {

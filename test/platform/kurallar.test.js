@@ -38,3 +38,15 @@ test('iddaa kuponu ve yönetici girişi; eski kurallar bozulmadı', () => {
   assert.ok(d.yaz('ua', 'iddaa/yonetim/1', { skor: { ev: 1, dep: 0 } })); assert.ok(d.yaz('ub', 'tahminler/1/b', { sonuc: 'X' })); assert.equal(d.yaz('ub', 'uyeler/b', { yonetici: true }), false);
   for (const p of ['masalar', 'hamleler/m', 'coin/gunluk', 'iddaa/kuponlar', 'iddaa/yonetim', 'tahminler']) { assert.ok(d.oku('ub', p), p); assert.equal(d.oku('ux', p), false, p); }
 });
+test('kasa: bahis sonradan değişmez, başkası adına oynanmaz, saat sunucunun', () => {
+  const d = kur(); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]); const slot = (ek = {}) => ({ o: 'slot', b: 50, z: TS, ...ek });
+  assert.ok(d.yaz('ub', 'kasa/b/1', slot())); assert.ok(d.yaz('ub', 'kasa/b/2', { o: 'rulet', s: { n17: 10, kir: 50 }, z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3', { o: 'bj', b: 10, z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3/h/0', { k: 'c', z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3/h/1', { k: 'k', z: TS }));
+  h('ub', 'kasa/b/1', slot()); h('ub', 'kasa/b/1', null); h('ub', 'kasa/b/1/b', 10); h('ub', 'kasa/a/4', slot()); h('ub', 'kasa/b/4', slot({ z: 5 })); h('ub', 'kasa/b/4', slot({ b: 501 })); h('ub', 'kasa/b/4', slot({ b: 10.5 })); h('ub', 'kasa/b/4', slot({ odeme: 9 })); h('ub', 'kasa/b/4', { o: 'rulet', s: { n17: 9999 }, z: TS });
+  h('ub', 'kasa/b/3/h/0', { k: 'k', z: TS }); h('ua', 'kasa/b/3/h/2', { k: 'k', z: TS }); h('ub', 'kasa/b/3/h/2', { k: 'x', z: TS }); h('ub', 'kasa/b/3/h/2', { k: 'c', z: 7 }); h('ub', 'kasa/b/1/h/0', { k: 'c', z: TS }); h('ub', 'kasa/b/5', { o: 'bj', b: 10, z: TS, h: { 0: { k: 'c', z: TS } } });
+  assert.ok(d.oku('ua', 'kasa')); assert.equal(d.oku('ux', 'kasa'), false);
+});
+test('sohbet: kendi adına yazılır, değiştirilemez, yalnız yönetici siler', () => {
+  const d = kur(); const m = (u, ek = {}) => ({ u, m: 'Selam', z: TS, ...ek }); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]);
+  assert.ok(d.yaz('ub', 'sohbet/salon/1', m('b'))); h('ub', 'sohbet/salon/2', m('a')); h('ux', 'sohbet/salon/2', m('b')); h('ub', 'sohbet/salon/2', m('b', { m: '' })); h('ub', 'sohbet/salon/2', m('b', { m: 'x'.repeat(201) })); h('ub', 'sohbet/salon/2', m('b', { z: 3 }));
+  h('ub', 'sohbet/salon/1', m('b', { m: 'Başka' })); h('ua', 'sohbet/salon/1', m('a')); h('ub', 'sohbet/salon/1', null); assert.ok(d.yaz('ua', 'sohbet/salon/1', null)); assert.ok(d.oku('uc', 'sohbet/salon')); assert.equal(d.oku('ux', 'sohbet/salon'), false);
+});

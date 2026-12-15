@@ -214,6 +214,68 @@
      }
     }
    }
+  },
+  "kasa": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$uye": {
+    "$id": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+     ".validate": "newData.hasChildren(['o', 'z'])",
+     "o": {
+      ".validate": "newData.isString() && newData.val().matches(/^(slot|rulet|bj)$/)"
+     },
+     "z": {
+      ".validate": "newData.val() === now || newData.val() === data.val()"
+     },
+     "b": {
+      ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 500 && newData.val() % 1 === 0"
+     },
+     "s": {
+      "$k": {
+       ".validate": "newData.isNumber() && newData.val() >= 10 && newData.val() <= 500 && newData.val() % 1 === 0 && $k.length < 4"
+      }
+     },
+     "h": {
+      "$n": {
+       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+       ".validate": "newData.hasChildren(['k', 'z']) && data.parent().parent().child('o').val() === 'bj' && $n.length < 3",
+       "k": {
+        ".validate": "newData.isString() && newData.val().matches(/^(c|k|d)$/)"
+       },
+       "z": {
+        ".validate": "newData.val() === now"
+       },
+       "$diger": {
+        ".validate": false
+       }
+      }
+     },
+     "$diger": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "sohbet": {
+   "$oda": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$id": {
+     ".write": "auth != null && ((!data.exists() && newData.child('u').val() === root.child('uidler').child(auth.uid).val()) || (!newData.exists() && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true))",
+     ".validate": "newData.hasChildren(['u', 'm', 'z'])",
+     "u": {
+      ".validate": "newData.isString() && newData.val() === root.child('uidler').child(auth.uid).val()"
+     },
+     "m": {
+      ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 200"
+     },
+     "z": {
+      ".validate": "newData.val() === now"
+     },
+     "$diger": {
+      ".validate": false
+     }
+    }
+   }
   }
  }
 }
