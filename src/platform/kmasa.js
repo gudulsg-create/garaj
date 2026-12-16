@@ -1,10 +1,10 @@
-// Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, sudoku).
+// Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
 import { onlineMumkun, yaz, sil, oku, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, baglantiHatasi } from './coin.js';
 import { sohbetKur } from './sohbet.js';
-import { SURELER, SURELER_101 } from '../masa/masa-mantik.js';
+import { SURELER, SURELER_101, KENDI_GECER } from '../masa/masa-mantik.js';
 import { atilacakTas } from '../masa/yuzbir.js';
 import { KMASA, KNEDEN, SUDOKU_SURE, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
@@ -51,6 +51,7 @@ export function kmasaSayfasi(dis, id) {
     const { s } = o; const b = ben(); if (b < 0 || m.sonuc || bekleniyor) return; const n = o.kim.length;
     if (s.bitti) { planla('sonuc', 300 + b * 1500, async () => { if (!masa().sonuc) await yaz(`kmasa/${id}/sonuc`, { pay: Object.fromEntries(o.kim.map((x, i) => [x.u, s.bitti.pay[i]])), neden: s.bitti.neden, yazan: aktifUye().id, z: ZAMAN }); }); return; }
     if (m.oyun === 'sudoku') { if (simdi() >= o.bitis) planla('sure', 1500 * b, () => oyna('x|0', [], true)); return; }
+    if (m.oyun === 'antep') { if (simdi() >= o.bitis && s.sira >= 0) { const { sira } = s; const k = o.n; planla(`gec${k}`, sira === b ? 200 : 2500 + b * 1500, async () => { if (o.n === k && simdi() >= o.bitis) await oyna(`o|${sira}`, [], true); }); } return; } // gizli bilgi yok: sırayı herkes tamamlayabilir
     const el = s.el; izle(`kart/${id}/${el}/z`, (v) => { if (v) deste[el] = v; });
     if (s.faz === 'dagit' && !deste[el] && s.aktif[b]) planla(`dagit${el}`, (el > 1 ? 6000 : 300) + ((b + el) % n) * 2500, async () => { if (deste[el]) return; const d = KMASA[m.oyun].dagit(s, karistir); await yaz(`kart/${id}/${el}`, { d: aktifUye().id, z: ZAMAN, e: Object.fromEntries(Object.entries(d.e).map(([i, l]) => [o.kim[i].k, l])), ...(d.p ? { p: d.p } : {}) }); });
     if (deste[el]) izle(`kart/${id}/${el}/e/${o.kim[b].k}`, (v) => { (gizli[el] ??= {}).e = v ?? []; });
@@ -96,10 +97,10 @@ export function kmasaSayfasi(dis, id) {
       kok.innerHTML = cerceve(oyun.ad, beklemeHtml(m, u) + uyari); const l = oturanlar(m); const b = l.findIndex((x) => x.u === u.id);
       if (oyun.az === oyun.en && l.length === oyun.en && b >= 0 && l.every((x) => d.defter.uye(x.u).bakiye >= m.bahis)) planla('basla', (l.length - 1 - b) * 1500, baslat); return;
     }
-    izle(`khamle/${id}`, (v) => { hamleler = v ?? []; }); if (m.oyun !== 'sudoku') izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
+    izle(`khamle/${id}`, (v) => { hamleler = v ?? []; }); if (!['sudoku', 'antep'].includes(m.oyun)) izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
     o = kmasaOynat(id, { ...m, sure: m.oyun === 'sudoku' ? SUDOKU_SURE : m.sure }, hamleler, acik, deste); if (o.n !== oncekiN) { oncekiN = o.n; EKRAN[m.oyun].sifirla?.(yerel, o); }
-    const b = ben(); const gec = simdi() >= o.bitis && m.oyun !== 'sudoku' && !(m.oyun === 'yuzbir' && o.s.faz === 'oyna') ? o.bekleyen.filter((i) => i !== b) : []; const e = { o, s: o.s, b, m, yerel, bak, mesgul, ad: (i) => ad(o.kim[i].u), av: (i) => av(o.kim[i].u), sirada: (i) => !o.s.bitti && o.bekleyen.includes(i), saat: `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>`, oynar: oyundayim() && !o.s.bitti && !mesgul, id };
+    const b = ben(); const gec = simdi() >= o.bitis && m.oyun !== 'sudoku' && !(KENDI_GECER.includes(m.oyun) && (m.oyun === 'antep' || o.s.faz === 'oyna')) ? o.bekleyen.filter((i) => i !== b) : []; const e = { o, s: o.s, b, m, yerel, bak, mesgul, ad: (i) => ad(o.kim[i].u), av: (i) => av(o.kim[i].u), sirada: (i) => !o.s.bitti && o.bekleyen.includes(i), saat: `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>`, oynar: oyundayim() && !o.s.bitti && !mesgul, id };
     const dusen = o.uyari.at(-1);
     kok.innerHTML = cerceve(oyun.ad, `<p class="not ms-bahis">${m.bahis ? `Ortada ${sayi(m.bahis * o.kim.length)} coin var.` : 'Coinsiz oyun.'}${d.defter.masa[id] === false ? ' Coin yetmediği için coinsiz sayılıyor.' : ''}${b < 0 ? ' İzliyorsun.' : ''}</p>${m.sonuc ? sonucHtml(m) : ''}${dusen && !m.sonuc ? `<p class="not">${e.ad(dusen.i)} ${dusen.k === 'gec' ? 'süresini kaçırdı, sırası geçti.' : `${dusen.k === 'sure' ? 'süresi dolduğu için' : 'kural dışı hamle yüzünden'} oyundan düştü.`}</p>` : ''}
       ${yerel.otoBilgi && !m.sonuc ? `<p class="not" role="status">${yerel.otoBilgi}</p>` : ''}${EKRAN[m.oyun].ciz(e)}${uyari}${!m.sonuc && b >= 0 && o.s.aktif[b] ? `<div class="ms-dugme">${gec.map((i) => `<button class="ana" data-is="dusur" data-i="${i}">${e.ad(i)} süresini doldurdu, düşür</button>`).join('')}<button class="kucuk" data-is="ayril">Masadan kalk</button></div>` : ''}`);

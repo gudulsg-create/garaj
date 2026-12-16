@@ -1,8 +1,9 @@
-// Garaj — çok kişilik masaların (101, batak, poker, sudoku) ortak mantığı: koltuklar, hamleleri baştan oynatma, süre, dağıtım.
+// Garaj — çok kişilik masaların (101, batak, poker, Antep Turu, sudoku) ortak mantığı: koltuklar, hamleleri baştan oynatma, süre, dağıtım.
 import { karma } from './ortak.js';
 import { yuzbirKur, yuzbirDagit, yuzbirIlerle, yuzbirUygula, yuzbirDus, yuzbirGec, yuzbirBekleyen } from './yuzbir.js';
 import { batakKur, batakDagit, batakIlerle, batakUygula, batakDus } from './batak.js';
 import { pokerKur, pokerDagit, pokerIlerle, pokerUygula, pokerDus, pokerBekleyen } from './poker.js';
+import { antepKur, antepUygula, antepDus, antepGec } from './antep.js';
 import { sudokuKur, sudokuUygula, sudokuDus, sudokuSureBitti, ZORLUK } from './sudoku.js';
 
 const siradaki = (s) => (s.sira >= 0 ? [s.sira] : []);
@@ -10,10 +11,11 @@ export const KMASA = {
   yuzbir: { ad: '101', az: 4, en: 4, ek: [[1, 'Tek el']], kur: yuzbirKur, dagit: yuzbirDagit, ilerle: yuzbirIlerle, uygula: yuzbirUygula, dus: yuzbirDus, bekleyen: yuzbirBekleyen, acilacak: (s) => (s.faz === 'dagit' ? [0] : []) },
   batak: { ad: 'Batak', az: 4, en: 4, ek: [[1, '1 el'], [3, '3 el'], [5, '5 el']], kur: batakKur, dagit: batakDagit, ilerle: batakIlerle, uygula: batakUygula, dus: batakDus, bekleyen: siradaki, acilacak: () => [] },
   poker: { ad: 'Poker', az: 2, en: 6, ek: [[5, '5 el'], [10, '10 el'], [20, '20 el']], kur: pokerKur, dagit: pokerDagit, ilerle: pokerIlerle, uygula: pokerUygula, dus: pokerDus, bekleyen: pokerBekleyen, acilacak: (s) => (s.faz === 'oyna' || s.faz === 'goster' ? Array.from({ length: s.tahta }, (_, j) => j) : []) },
+  antep: { ad: 'Antep Turu', az: 2, en: 6, ek: [[8, '8 tur'], [12, '12 tur'], [18, '18 tur']], kur: antepKur, ilerle: () => {}, uygula: antepUygula, dus: antepDus, bekleyen: siradaki, acilacak: () => [] },
   sudoku: { ad: 'Sudoku', az: 2, en: 6, ek: Object.entries(ZORLUK).map(([k, [ad]]) => [Number(k), ad]), kur: sudokuKur, ilerle: () => {}, uygula: sudokuUygula, dus: sudokuDus, bekleyen: () => [], acilacak: () => [] },
 };
 export const SUDOKU_SURE = 1800;
-export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', suredoldu: 'Süre doldu, kimse çözemedi' };
+export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', suredoldu: 'Süre doldu, kimse çözemedi' };
 
 /** Oturanlar koltuk sırasıyla: [{k: koltuk, u: üye}] (aynı üye iki kez sayılmaz). */
 export function oturanlar(m) { const g = new Set(); return Object.keys(m.oyuncu ?? {}).sort().map((k) => ({ k, u: m.oyuncu[k]?.u })).filter((x) => x.u && !g.has(x.u) && g.add(x.u)); }
@@ -36,6 +38,10 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
   for (; hamleler?.[i] && !s.bitti; i++) {
     const h = hamleler[i]; const k = no[h.u]; if (k === undefined) continue;
     if (h.h === 'q') { o.dus(s, k); son = h.z; ilerle(); continue; }
+    if (h.h[0] === 'o' && h.h[1] === '|' && m.oyun === 'antep') { // süre doldu: zar atılıp sıra tamamlanır
+      const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000 || s.sira !== d) continue;
+      uyari.push({ i: d, k: antepGec(s, d, h.z) ? 'sure' : 'gec' }); son = h.z; continue;
+    }
     if (h.h[0] === 'o' && m.oyun === 'yuzbir') { // süre doldu: sıra kendiliğinden geçer
       const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000 || s.faz !== 'oyna' || s.sira !== d) continue;
       uyari.push({ i: d, k: yuzbirGec(s, d) ? 'sure' : 'gec' }); son = h.z; ilerle(); continue;
@@ -46,7 +52,7 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
     }
     if (!s.aktif[k]) continue;
     const yedek = structuredClone(s);
-    try { o.uygula(s, k, h.h, deger); } catch (e) { Object.assign(s, yedek); if (e.message === 'EKSIK') { eksik = true; break; } o.dus(s, k); uyari.push({ i: k, k: 'kural', neden: e.message }); }
+    try { o.uygula(s, k, h.h, deger, h.z); } catch (e) { Object.assign(s, yedek); if (e.message === 'EKSIK') { eksik = true; break; } o.dus(s, k); uyari.push({ i: k, k: 'kural', neden: e.message }); }
     if (m.oyun !== 'sudoku') son = h.z; ilerle();
   }
   return { s, n: i, son, kim, no, eksik, uyari, deger, bitis: son + m.sure * 1000, bekleyen: s.bitti ? [] : o.bekleyen(s, deger), acilacak: s.bitti ? [] : o.acilacak(s).filter((j) => deger(s.el, `p-${j}`) === null) };
