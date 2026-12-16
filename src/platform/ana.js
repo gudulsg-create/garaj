@@ -8,6 +8,7 @@ import { iddaaSayfasi } from './iddaa.js';
 import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
+import { istifSayfasi } from './istif-ekran.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
@@ -99,6 +100,7 @@ const SAYFALAR = {
   salon: (kok) => salonSayfasi(kok),
   onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),
+  istif: (kok) => istifSayfasi(kok),
   rulet: (kok) => ruletSayfasi(kok),
   blackjack: (kok) => bjSayfasi(kok),
 };

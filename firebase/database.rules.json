@@ -289,7 +289,7 @@
     ".write": "auth != null && !data.exists() && newData.exists() && newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val() && !newData.child('basla').exists() && !newData.child('sonuc').exists()",
     ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'ek', 'kurucu', 'z'])",
     "oyun": {
-     ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|poker|sudoku|antep)$/)"
+     ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|poker|sudoku|antep|istif)$/)"
     },
     "bahis": {
      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"
