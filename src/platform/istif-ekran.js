@@ -86,7 +86,7 @@ export const istif = {
     const { s, b, yerel, id } = e; const oynar = b >= 0 && s.aktif[b] && !s.bitti; const benim = b >= 0 ? s.oyuncu[b] : null;
     if (oynar && !yerel.istif) { const k = oku(kayitAdi(id)); yerel.istif = istifOyunu({ tohum: s.tohum, adet: s.adet, log: k, bildir: () => { sakla(kayitAdi(id), yerel.istif.log); yerel.gonder?.(); if (yerel.istif.durum.bitti) yerel.ciz?.(); } }); }
     if (!oynar && yerel.istif) { yerel.istif.kapat(); yerel.istif = null; } const y = yerel.istif; const bitti = y?.durum.bitti;
-    if (y && !bitti) queueMicrotask(() => { const yer = document.querySelector('[data-istif]'); if (yer && y.el.parentNode !== yer) yer.append(y.el); y.surdur(); });
+    if (y && !bitti) queueMicrotask(() => { const yer = document.querySelector('[data-istif]'); if (yer && y.el.parentNode !== yer) yer.append(y.el); y.surdur(); if (!yerel.kaydi) { yerel.kaydi = true; setTimeout(() => document.querySelector('.is-tablo')?.scrollIntoView({ block: 'start' }), 80); } });
     const sira = s.oyuncu.map((x, i) => ({ i, p: i === b && y ? y.durum.puan : x.puan, n: i === b && y ? y.durum.n : x.n, d: x.bitti })).sort((x, z) => z.p - x.p);
     return `<p class="km-sure">Kalan süre ${e.saat}</p><ol class="is-tablo">${sira.map((x) => `<li class="${x.i === b ? 'ben' : ''} ${s.aktif[x.i] ? '' : 'yok'}">${e.av(x.i)}<span>${x.i === b ? 'Sen' : e.ad(x.i).split(' ')[0]}<small>${!s.aktif[x.i] ? 'kalktı' : x.d ? 'bitirdi' : `${x.n}/${s.adet}`}</small></span><b>${sayi(x.p)}</b></li>`).join('')}</ol>
       ${y && !bitti ? `<div data-istif></div>${mallar()}` : oynar ? `<p class="ms-durum" role="status">${benim.n >= s.adet || y?.durum.n >= s.adet ? 'Bütün yükleri dizdin.' : 'Kasan taştı.'} Diğerleri bekleniyor.</p>` : ''}${s.bitti ? '' : YARDIM}`;
