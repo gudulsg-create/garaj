@@ -395,6 +395,7 @@ body.kapida{overflow:hidden}
 .ks-el{display:flex;min-height:98px}.ks-kart{position:relative;flex:none;width:68px;height:98px;border-radius:10px;background:#fffaf0;color:#141210;border:2px solid #141210;display:grid;place-content:center;justify-items:center}.ks-kart+.ks-kart{margin-left:-14px}
 .ks-kart b{font:400 28px/1 "Archivo Black",sans-serif}.ks-kart i{font:normal 26px/1 system-ui,sans-serif}.ks-kart.kirmizi{color:#c9281f}.ks-kart.bos{background:#0a4329;border:2px dashed #5d9c7c}
 .ks-el:has(:nth-child(6)) .ks-kart+.ks-kart{margin-left:-30px}
+.ks-el.ayri{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ks-yari{min-width:0;padding:8px;border:2px solid transparent;border-radius:14px;background:#0a4329}.ks-yari.sirada{border-color:#ffd23f}.ks-yari p{font-size:15px;margin-bottom:6px}.ks-yari .ks-el{min-height:78px}.ks-yari .ks-kart{width:52px;height:76px}.ks-yari .ks-kart b{font-size:22px}.ks-yari .ks-kart i{font-size:20px}.ks-yari .ks-kart+.ks-kart{margin-left:-18px}.ks-yari .ks-el:has(:nth-child(4)) .ks-kart+.ks-kart{margin-left:-34px}
 [data-alt]{display:grid;gap:12px}
 
 /* Sohbet */
@@ -7498,13 +7499,35 @@ function elDegeri(el) {
   if (as && t <= 11) t += 10;
   return t;
 }
-/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. */
+const puan = (k) => Math.min(10, (k % 13) + 1);
+/** Eldeki ilk iki kart aynı değerdeyse el ikiye ayrılabilir (10, J, Q, K aynı sayılır). */
+const ayrilir = (el) => el.length === 2 && puan(el[0]) === puan(el[1]);
+
+/**
+ * Ayrılmış el (h.a): her kart bir elin ilki olur, ikisine de birer kart gelir; eller sırayla oynanır.
+ * As ayrılınca her ele yalnız bir kart gelir. Ayrılan elde 21 blackjack sayılmaz, katlama yoktur.
+ * İkinci elin bahsi katlamadaki gibi ayrıca alınır; kat iki elin ortalamasıdır.
+ */
+function ayriOyna(s, kart, kayit) {
+  const za = kayit.h.a.z; const [x, y] = s.ben; s.ayri = true; s.cift = true; s.ciftZaman = za; s.son = za; s.eller = [[x, kart(99, za, 0)], [y, kart(99, za, 1)]]; s.katlar = [null, null];
+  const bitti = [x % 13 === 0, x % 13 === 0]; const durum = () => { s.eller.forEach((e, i) => { if (elDegeri(e) >= 21) bitti[i] = true; }); s.aktif = bitti.indexOf(false); }; durum(); let sonN = 99; let i = 2;
+  for (let n = 0; kayit.h[n] && s.aktif >= 0; n++) {
+    const h = kayit.h[n]; s.n = n + 1; if (h.z < za || h.k === 'd') continue; s.son = h.z; sonN = n + 1; i = 1;
+    if (h.k === 'k') bitti[s.aktif] = true; else s.eller[s.aktif].push(kart(n + 1, h.z, 0)); durum();
+  }
+  s.ben = s.eller[Math.max(0, s.aktif)]; if (s.aktif >= 0) return s;
+  const v = s.eller.map(elDegeri); if (v.some((t) => t <= 21)) while (elDegeri(s.kasa) < 17) s.kasa.push(kart(sonN, s.son, i++));
+  const b = elDegeri(s.kasa); s.katlar = v.map((t) => (t > 21 ? 0 : b > 21 || t > b ? 2 : t === b ? 1 : 0)); s.kat = (s.katlar[0] + s.katlar[1]) / 2; s.bitti = true; s.neden = 'ayri'; return s;
+}
+
+/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. Ayırma ilk hamleden önce "a" anahtarıyla yazılır. */
 function bjOynat(u, id, kayit) {
   const kart = (n, z, i) => sans(u, id, n, z, i) % 52; const z0 = kayit.z;
   const s = { ben: [kart(0, z0, 0), kart(0, z0, 1)], kasa: [kart(0, z0, 2)], bitti: false, kat: 0, cift: false, ciftZaman: 0, n: 0, son: z0, neden: '' };
   const bitir = (kat, neden) => { s.bitti = true; s.kat = kat; s.neden = neden; };
   const kasaOyna = (n, z, i) => { while (elDegeri(s.kasa) < 17) s.kasa.push(kart(n, z, i++)); const a = elDegeri(s.ben); const b = elDegeri(s.kasa); if (b > 21) bitir(2, 'kasapatladi'); else bitir(a > b ? 2 : a === b ? 1 : 0, a > b ? 'kazandin' : a === b ? 'berabere' : 'kasa'); };
   if (elDegeri(s.ben) === 21) { s.kasa.push(kart(0, z0, 3)); if (elDegeri(s.kasa) === 21) bitir(1, 'berabere'); else bitir(2.5, 'blackjack'); }
+  if (!s.bitti && kayit.h?.a && ayrilir(s.ben) && !(kayit.h[0]?.z < kayit.h.a.z)) return ayriOyna(s, kart, kayit);
   for (let n = 0; kayit.h?.[n] && !s.bitti; n++) {
     const h = kayit.h[n]; s.n = n + 1; s.son = h.z;
     if (h.k === 'k') { kasaOyna(n + 1, h.z, 0); break; }
@@ -7529,7 +7552,7 @@ function kasaSonucu(u, id, k) {
   return null;
 }
 
-return { KASA_ADI, GUNLUK_OYUN, KASA_BAHIS, SEMBOLLER, IKILI, slotKat, slotCek, CARK, KIRMIZI, RULET_ADI, ruletKat, ruletCevir, kartAdi, kartRenk, elDegeri, bjOynat, kasaSonucu };
+return { KASA_ADI, GUNLUK_OYUN, KASA_BAHIS, SEMBOLLER, IKILI, slotKat, slotCek, CARK, KIRMIZI, RULET_ADI, ruletKat, ruletCevir, kartAdi, kartRenk, elDegeri, ayrilir, bjOynat, kasaSonucu };
 })();
 M["coin-mantik.js"] = (() => {
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
@@ -7599,7 +7622,7 @@ function defter({ gunluk, kuponlar, maclar, masalar, kasa, kmasalar }) {
       });
       if (k.o !== 'bj') continue;
       // İkiye katlama: o anda coini yetmiyorsa el kaybedilmiş sayılır
-      if (s.el.cift) sirala(s.el.ciftZaman, 1, `${id}d`, () => { if (!kayit) return; if (al(u) < s.bahis) kayit.odeme = 0; else { ekle(u, -s.bahis); kayit.bahis += s.bahis; kayit.odeme *= 2; } });
+      if (s.el.cift) sirala(s.el.ciftZaman, 1, `${id}d`, () => { if (!kayit) return; if (al(u) < s.bahis) kayit.odeme = 0; else { ekle(u, -s.bahis); kayit.bahis += s.bahis; kayit.odeme *= 2; if (!kayit.bitti) kilit(u, s.bahis); } });
       if (s.bitis !== null) sirala(s.bitis, 2, `${id}z`, () => { if (kayit) ekle(u, kayit.odeme); });
     }
   }
@@ -8338,7 +8361,7 @@ const { onlineMumkun, yaz } = M["bulut.js"];
 const { aktifUye, uyeDinle } = M["online.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } = M["coin.js"];
 const { gunNo } = M["coin-mantik.js"];
-const { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, kasaSonucu } = M["../masa/kasa-mantik.js"];
+const { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, ayrilir, kasaSonucu } = M["../masa/kasa-mantik.js"];
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
 const bekle = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 150) : ms));
@@ -8457,15 +8480,17 @@ function ruletSayfasi(kok) {
 
 // ---------- Blackjack ----------
 const BJ = { blackjack: 'Blackjack!', kazandin: 'Kazandın!', kasapatladi: 'Kasa 21’i geçti, kazandın!', berabere: 'Berabere, bahsin geri geldi.', kasa: 'Kasa kazandı.', patladin: '21’i geçtin.' };
+const elSonucu = (kat, el) => (elDegeri(el) > 21 ? '21’i geçti' : kat === 2 ? 'Kazandı' : kat === 1 ? 'Berabere' : 'Kaybetti');
+const ayriOzet = (k) => (k.odeme > k.bahis ? 'Kazandın!' : k.odeme === k.bahis ? 'Başa baş, bahsin geri geldi.' : k.odeme ? `Bir elden ${sayi(k.odeme)} coin geri geldi.` : 'Kasa kazandı.');
 function bjSayfasi(kok) {
   let mesgul = false; let hata = ''; let gosterilen = null; const $ = (x) => kok.querySelector(x);
-  const sayfa = iskelet(kok, 'Blackjack', '<section class="ks-bj"><p>Kasa <b data-kt></b></p><div class="ks-el" data-k></div><p class="ks-sonuc" data-s aria-live="polite"></p><div class="ks-el" data-e></div><p>Sen <b data-et></b></p></section><div data-alt></div><p class="not">21’e en yakın el kazanır. Kazanan bahsinin 2 katını, ilk iki kartta 21 yapan 2,5 katını alır. Kasa 17’de durur.</p>', (u, { elde, hak }) => {
+  const sayfa = iskelet(kok, 'Blackjack', '<section class="ks-bj"><p>Kasa <b data-kt></b></p><div class="ks-el" data-k></div><p class="ks-sonuc" data-s aria-live="polite"></p><div class="ks-el" data-e></div><p>Sen <b data-et></b></p></section><div data-alt></div><p class="not">21’e en yakın el kazanır. Kazanan bahsinin 2 katını, ilk iki kartta 21 yapan 2,5 katını alır. Kasa 17’de durur. İlk iki kartın aynıysa (10, J, Q, K aynı sayılır) elini ikiye ayırabilirsin.</p>', (u, { elde, hak }) => {
     const l = Object.entries(kayitlar(u.id)).filter(([, k]) => k.o === 'bj').sort((a, b) => b[1].z - a[1].z); const acik = l.find(([, k]) => !k.bitti); const [id, k] = acik ?? (gosterilen ? l.find(([i]) => i === gosterilen) ?? [] : []);
     const el = k?.el; const bos = '<span class="ks-kart bos"></span>';
-    $('[data-k]').innerHTML = el ? el.kasa.map(kartHtml).join('') + (el.kasa.length === 1 ? bos : '') : bos + bos; $('[data-e]').innerHTML = el ? el.ben.map(kartHtml).join('') : bos + bos;
-    $('[data-kt]').textContent = el ? elDegeri(el.kasa) : ''; $('[data-et]').textContent = el ? elDegeri(el.ben) : '';
-    const kazandi = k?.bitti && k.odeme > k.bahis; yazdir($('[data-s]'), hata || (!el ? 'Bahsini seç, kartlar dağılsın.' : mesgul ? 'Kart geliyor…' : !k.bitti ? `${sayi(k.bahis)} coin masada. Sıra sende.` : `<b>${BJ[el.neden]}</b> ${k.odeme > k.bahis ? `+${sayi(k.odeme)} coin` : k.odeme ? '' : `${sayi(k.bahis)} coin gitti.`}`), hata ? 'kotu' : kazandi ? 'kazandi' : '');
-    $('[data-alt]').innerHTML = acik ? `<div class="ms-dugme"><button class="ana" data-h="c" ${mesgul ? 'disabled' : ''}>Kart çek</button><button class="ana id-yatir" data-h="k" ${mesgul ? 'disabled' : ''}>Kal</button>${el.n === 0 ? `<button data-h="d" ${mesgul || elde < k.bahis ? 'disabled' : ''}>İkiye katla</button>` : ''}</div>`
+    $('[data-k]').innerHTML = el ? el.kasa.map(kartHtml).join('') + (el.kasa.length === 1 ? bos : '') : bos + bos; $('[data-e]').classList.toggle('ayri', !!el?.ayri); $('[data-e]').innerHTML = el?.ayri ? el.eller.map((e, i) => `<div class="ks-yari ${el.aktif === i ? 'sirada' : ''}"><p>${i + 1}. el <b>${elDegeri(e)}</b>${k.bitti ? ` <span>${elSonucu(el.katlar[i], e)}</span>` : ''}</p><div class="ks-el">${e.map(kartHtml).join('')}</div></div>`).join('') : el ? el.ben.map(kartHtml).join('') : bos + bos;
+    $('[data-kt]').textContent = el ? elDegeri(el.kasa) : ''; $('[data-et]').textContent = el && !el.ayri ? elDegeri(el.ben) : '';
+    const kazandi = k?.bitti && k.odeme > k.bahis; yazdir($('[data-s]'), hata || (!el ? 'Bahsini seç, kartlar dağılsın.' : mesgul ? 'Kart geliyor…' : !k.bitti ? `${sayi(k.bahis)} coin masada. ${el.ayri ? `Sıra ${el.aktif + 1}. elde.` : 'Sıra sende.'}` : el.ayri ? `<b>${ayriOzet(k)}</b>${k.odeme > k.bahis ? ` +${sayi(k.odeme)} coin` : k.odeme ? '' : ` ${sayi(k.bahis)} coin gitti.`}` : `<b>${BJ[el.neden]}</b> ${k.odeme > k.bahis ? `+${sayi(k.odeme)} coin` : k.odeme ? '' : `${sayi(k.bahis)} coin gitti.`}`), hata ? 'kotu' : kazandi ? 'kazandi' : '');
+    $('[data-alt]').innerHTML = acik ? `<div class="ms-dugme"><button class="ana" data-h="c" ${mesgul ? 'disabled' : ''}>Kart çek</button><button class="ana id-yatir" data-h="k" ${mesgul ? 'disabled' : ''}>Kal</button>${el.n === 0 && !el.ayri ? `<button data-h="d" ${mesgul || elde < k.bahis ? 'disabled' : ''}>İkiye katla</button>${ayrilir(el.ben) ? `<button data-h="a" ${mesgul || elde < k.bahis ? 'disabled' : ''}>Ayır</button>` : ''}` : ''}</div>${el.n === 0 && !el.ayri && ayrilir(el.ben) ? `<p class="not">${elde < k.bahis ? `Ayırmak için ${sayi(k.bahis)} coin daha gerekli.` : `Ayırırsan ikinci el için ${sayi(k.bahis)} coin daha konur.`}</p>` : ''}`
       : `<div class="sl-secenek bes5" role="group" aria-label="Bahis">${bahisHtml(bahis, elde, mesgul)}</div><button class="ana id-yatir" data-is="dagit" ${mesgul || bahis > elde || !hak ? 'disabled' : ''}>${!hak ? 'Bugünlük hakkın bitti' : bahis > elde ? 'Coinin yetmiyor' : `${bahis} coinle dağıt`}</button>`;
     kok.dataset.el = id ?? '';
   });
@@ -8474,7 +8499,7 @@ function bjSayfasi(kok) {
     const b = e.target.closest('button'); if (!b || b.disabled || mesgul) return; const u = aktifUye();
     if (b.dataset.bahis) { bahis = Number(b.dataset.bahis); sayfa.ciz(); return; }
     if (b.dataset.is === 'dagit') { const id = yeniId(); gosterilen = id; gonder(id, `kasa/${u.id}/${id}`, { o: 'bj', b: bahis, z: ZAMAN }); return; }
-    if (b.dataset.h) { const id = kok.dataset.el; const n = kayitlar(u.id)[id].el.n; gosterilen = id; gonder(`${id}/${n}`, `kasa/${u.id}/${id}/h/${n}`, { k: b.dataset.h, z: ZAMAN }); }
+    if (b.dataset.h) { const id = kok.dataset.el; const a = b.dataset.h === 'a'; const n = a ? 'a' : kayitlar(u.id)[id].el.n; gosterilen = id; gonder(`${id}/${n}`, `kasa/${u.id}/${id}/h/${n}`, { k: a ? 'c' : b.dataset.h, z: ZAMAN }); /* ayırma "a" anahtarıyla durur */ }
   });
   return sayfa.kapat;
 }

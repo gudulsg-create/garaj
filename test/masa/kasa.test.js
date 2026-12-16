@@ -37,3 +37,20 @@ test('defter: coini yetmeyen, bozuk ve günlük sınırı aşan oyun sayılmaz',
   const [a, k] = bul('slot', (s) => s.odeme === 0, { b: 500 }); const l = { [a]: k }; l.x = { o: 'slot', b: 5000, z: Z + 1 }; l.y = { o: 'rulet', s: { n99: 50 }, z: Z + 1 }; assert.equal(defter({ kasa: { u: l } }).uye('u').bakiye, 500);
   const cok = {}; for (let i = 0; i < 130; i++) cok[`c${i}`] = { o: 'rulet', s: { kir: 10, siy: 10 }, z: Z + i }; assert.equal(Object.keys(defter({ kasa: { u: cok } }).kasa.u).length, K.GUNLUK_OYUN);
 });
+test('blackjack: ayırma', () => {
+  assert.ok(K.ayrilir([7, 20]) && K.ayrilir([9, 12]) && !K.ayrilir([7, 8]) && !K.ayrilir([7, 20, 1]));
+  const h = { a: { k: 'c', z: Z + 50 } }; const cift = (as) => bul('bj', (s) => s.el.ayri && (s.el.eller[0][0] % 13 === 0) === as && (as || s.el.aktif === 0), { h });
+  const [id, k, s] = cift(false); assert.equal(s.bitis, null); assert.deepEqual(defter({ kasa: { u: { [id]: k } } }).uye('u'), { bakiye: 800, oyunda: 200 });
+  const b = K.kasaSonucu('u', id, { ...k, h: { ...h, 0: { k: 'k', z: Z + 60 }, 1: { k: 'k', z: Z + 70 } } }); assert.ok(b.el.bitti); assert.equal(b.el.eller[0].length, 2);
+  assert.equal(defter({ kasa: { u: { [id]: { ...k, h: { ...h, 0: { k: 'k', z: Z + 60 }, 1: { k: 'k', z: Z + 70 } } } } } }).uye('u').bakiye, 800 + 100 * (b.el.katlar[0] + b.el.katlar[1]));
+  const as = cift(true)[2]; assert.ok(as.el.bitti && as.el.eller.every((e) => e.length === 2));
+  // hamleden sonra yazılan ayırma ve eşit olmayan elde ayırma sayılmaz
+  assert.ok(!K.bjOynat('u', id, { ...k, h: { 0: { k: 'c', z: Z + 10 }, a: { k: 'c', z: Z + 50 } } }).ayri); const [, , tek] = bul('bj', (x) => !K.ayrilir(x.el.ben) && x.el.n === 0 && !x.el.bitti, { h }); assert.ok(!tek.el.ayri);
+  // coini yetmeyen ayıramaz: el kaybedilir, bakiye eksiye düşmez
+  const b5 = { ...k, b: 500 }; const c = defter({ kasa: { u: { [id]: b5, son: { o: 'rulet', s: { n36: 500 }, z: Z + 20 } } } }).uye('u').bakiye; assert.ok(c >= 0);
+});
+test('blackjack: ayırmayla da kasa makul payla önde', () => {
+  let ode = 0; let konan = 0; let ayri = 0;
+  for (let i = 0; i < 60000; i++) { const k = { o: 'bj', b: 100, z: Z + i, h: {} }; let s = K.bjOynat('v', `s${i}`, k); if (!s.bitti && K.ayrilir(s.ben) && s.ben[0] % 13 < 9) { k.h.a = { k: 'c', z: Z + i + 500 }; s = K.bjOynat('v', `s${i}`, k); ayri++; } for (let n = 0; !s.bitti; n++) { assert.ok(n < 40); k.h[n] = { k: K.elDegeri(s.ben) < 17 ? 'c' : 'k', z: Z + i + 1000 * (n + 1) }; s = K.bjOynat('v', `s${i}`, k); } const c = s.ayri ? 2 : 1; konan += c; ode += s.kat * c; }
+  assert.ok(ayri > 2500); assert.ok(ode / konan > 0.88 && ode / konan < 1, `${ode / konan}`);
+});

@@ -42,13 +42,35 @@ export function elDegeri(el) {
   if (as && t <= 11) t += 10;
   return t;
 }
-/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. */
+const puan = (k) => Math.min(10, (k % 13) + 1);
+/** Eldeki ilk iki kart aynı değerdeyse el ikiye ayrılabilir (10, J, Q, K aynı sayılır). */
+export const ayrilir = (el) => el.length === 2 && puan(el[0]) === puan(el[1]);
+
+/**
+ * Ayrılmış el (h.a): her kart bir elin ilki olur, ikisine de birer kart gelir; eller sırayla oynanır.
+ * As ayrılınca her ele yalnız bir kart gelir. Ayrılan elde 21 blackjack sayılmaz, katlama yoktur.
+ * İkinci elin bahsi katlamadaki gibi ayrıca alınır; kat iki elin ortalamasıdır.
+ */
+function ayriOyna(s, kart, kayit) {
+  const za = kayit.h.a.z; const [x, y] = s.ben; s.ayri = true; s.cift = true; s.ciftZaman = za; s.son = za; s.eller = [[x, kart(99, za, 0)], [y, kart(99, za, 1)]]; s.katlar = [null, null];
+  const bitti = [x % 13 === 0, x % 13 === 0]; const durum = () => { s.eller.forEach((e, i) => { if (elDegeri(e) >= 21) bitti[i] = true; }); s.aktif = bitti.indexOf(false); }; durum(); let sonN = 99; let i = 2;
+  for (let n = 0; kayit.h[n] && s.aktif >= 0; n++) {
+    const h = kayit.h[n]; s.n = n + 1; if (h.z < za || h.k === 'd') continue; s.son = h.z; sonN = n + 1; i = 1;
+    if (h.k === 'k') bitti[s.aktif] = true; else s.eller[s.aktif].push(kart(n + 1, h.z, 0)); durum();
+  }
+  s.ben = s.eller[Math.max(0, s.aktif)]; if (s.aktif >= 0) return s;
+  const v = s.eller.map(elDegeri); if (v.some((t) => t <= 21)) while (elDegeri(s.kasa) < 17) s.kasa.push(kart(sonN, s.son, i++));
+  const b = elDegeri(s.kasa); s.katlar = v.map((t) => (t > 21 ? 0 : b > 21 || t > b ? 2 : t === b ? 1 : 0)); s.kat = (s.katlar[0] + s.katlar[1]) / 2; s.bitti = true; s.neden = 'ayri'; return s;
+}
+
+/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. Ayırma ilk hamleden önce "a" anahtarıyla yazılır. */
 export function bjOynat(u, id, kayit) {
   const kart = (n, z, i) => sans(u, id, n, z, i) % 52; const z0 = kayit.z;
   const s = { ben: [kart(0, z0, 0), kart(0, z0, 1)], kasa: [kart(0, z0, 2)], bitti: false, kat: 0, cift: false, ciftZaman: 0, n: 0, son: z0, neden: '' };
   const bitir = (kat, neden) => { s.bitti = true; s.kat = kat; s.neden = neden; };
   const kasaOyna = (n, z, i) => { while (elDegeri(s.kasa) < 17) s.kasa.push(kart(n, z, i++)); const a = elDegeri(s.ben); const b = elDegeri(s.kasa); if (b > 21) bitir(2, 'kasapatladi'); else bitir(a > b ? 2 : a === b ? 1 : 0, a > b ? 'kazandin' : a === b ? 'berabere' : 'kasa'); };
   if (elDegeri(s.ben) === 21) { s.kasa.push(kart(0, z0, 3)); if (elDegeri(s.kasa) === 21) bitir(1, 'berabere'); else bitir(2.5, 'blackjack'); }
+  if (!s.bitti && kayit.h?.a && ayrilir(s.ben) && !(kayit.h[0]?.z < kayit.h.a.z)) return ayriOyna(s, kart, kayit);
   for (let n = 0; kayit.h?.[n] && !s.bitti; n++) {
     const h = kayit.h[n]; s.n = n + 1; s.son = h.z;
     if (h.k === 'k') { kasaOyna(n + 1, h.z, 0); break; }

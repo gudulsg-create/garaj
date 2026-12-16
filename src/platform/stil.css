@@ -377,6 +377,7 @@ body.kapida{overflow:hidden}
 .ks-el{display:flex;min-height:98px}.ks-kart{position:relative;flex:none;width:68px;height:98px;border-radius:10px;background:#fffaf0;color:#141210;border:2px solid #141210;display:grid;place-content:center;justify-items:center}.ks-kart+.ks-kart{margin-left:-14px}
 .ks-kart b{font:400 28px/1 "Archivo Black",sans-serif}.ks-kart i{font:normal 26px/1 system-ui,sans-serif}.ks-kart.kirmizi{color:#c9281f}.ks-kart.bos{background:#0a4329;border:2px dashed #5d9c7c}
 .ks-el:has(:nth-child(6)) .ks-kart+.ks-kart{margin-left:-30px}
+.ks-el.ayri{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ks-yari{min-width:0;padding:8px;border:2px solid transparent;border-radius:14px;background:#0a4329}.ks-yari.sirada{border-color:#ffd23f}.ks-yari p{font-size:15px;margin-bottom:6px}.ks-yari .ks-el{min-height:78px}.ks-yari .ks-kart{width:52px;height:76px}.ks-yari .ks-kart b{font-size:22px}.ks-yari .ks-kart i{font-size:20px}.ks-yari .ks-kart+.ks-kart{margin-left:-18px}.ks-yari .ks-el:has(:nth-child(4)) .ks-kart+.ks-kart{margin-left:-34px}
 [data-alt]{display:grid;gap:12px}
 
 /* Sohbet */
