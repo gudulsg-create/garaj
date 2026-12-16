@@ -4,7 +4,8 @@ import { onlineMumkun, yaz, sil, oku, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, baglantiHatasi } from './coin.js';
 import { sohbetKur } from './sohbet.js';
-import { SURELER } from '../masa/masa-mantik.js';
+import { SURELER, SURELER_101 } from '../masa/masa-mantik.js';
+import { atilacakTas } from '../masa/yuzbir.js';
 import { KMASA, KNEDEN, SUDOKU_SURE, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
 
@@ -12,7 +13,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
 const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 3600 ? `${Math.floor(s / 3600)} sa ${Math.floor((s % 3600) / 60)} dk` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 export const ekAdi = (m) => KMASA[m.oyun]?.ek.find(([k]) => k === m.ek)?.[1] ?? '';
-export const sureYaz = (m) => (m.oyun === 'sudoku' ? `Toplam ${SUDOKU_SURE / 60} dakika` : SURELER.find((s) => s.sn === m.sure)?.ad ?? '');
+export const sureYaz = (m) => (m.oyun === 'sudoku' ? `Toplam ${SUDOKU_SURE / 60} dakika` : [...SURELER, ...SURELER_101].find((s) => s.sn === m.sure)?.ad ?? '');
 
 export function kmasaSayfasi(dis, id) {
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri);
@@ -36,6 +37,15 @@ export function kmasaSayfasi(dis, id) {
     if (!yarisli) mesgul = false; ciz(); return tamam;
   }
 
+  /** 101'de sürem doldu: çekmediysem taş çekilir, sonra en işe yaramaz taş atılır. */
+  async function otoAt() {
+    const { s } = o; const b = ben(); if (!yerel.oto || mesgul || s.bitti || s.faz !== 'oyna' || s.sira !== b) return;
+    if (!s.cekti) { await oyna('c'); return; }
+    if (s.alinan && !s.actiBu && s.tas[b].includes(s.alinan.ref)) { await oyna('z'); return; }
+    const l = s.tas[b].map((ref) => ({ ref, t: bak(ref) })); if (l.some((x) => x.t === null)) return;
+    const ref = atilacakTas(l, s.okey, s.acti[b]); if (await oyna(`t|${ref}`, [ref])) { yerel.otoBilgi = 'Süren doldu, taş kendiliğinden atıldı.'; ciz(); }
+  }
+
   /** Kendiliğinden yürüyen işler. */
   function otomatik(m) {
     const { s } = o; const b = ben(); if (b < 0 || m.sonuc || bekleniyor) return; const n = o.kim.length;
@@ -46,6 +56,11 @@ export function kmasaSayfasi(dis, id) {
     if (deste[el]) izle(`kart/${id}/${el}/e/${o.kim[b].k}`, (v) => { (gizli[el] ??= {}).e = v ?? []; });
     for (const j of deste[el] ? o.acilacak : []) planla(`ac${el}-${j}`, 100 + b * 1200, async () => { await yaz(`kacek/${id}/${el}/${j}`, '*').catch(() => {}); const v = await oku(`kart/${id}/${el}/p/${j}`); if (v !== null && o.deger(el, `p-${j}`) === null) await yaz(`acik/${id}/${el}/p/${j}`, v); });
     if (m.oyun === 'yuzbir') for (const r of s.tas?.[b] ?? []) if (r[0] === 'p' && bak(r) === null) { const j = r.slice(2); planla(`cek${j}`, 0, async () => { await yaz(`kacek/${id}/${el}/${j}`, aktifUye().id).catch(() => {}); const v = await oku(`kart/${id}/${el}/p/${j}`); ((gizli[el] ??= {}).p ??= {})[j] = v; ciz(); }); }
+    if (m.oyun === 'yuzbir' && s.faz === 'oyna' && s.sira >= 0) {
+      if (s.sira !== b) yerel.oto = false; else if (simdi() >= o.bitis) yerel.oto = true;
+      if (yerel.oto) planla(`oto${o.n}`, 150, otoAt);
+      else if (simdi() >= o.bitis) { const { sira } = s; const k = o.n; planla(`gec${k}`, 8000 + b * 1500, async () => { if (o.n === k && simdi() >= o.bitis) await oyna(`o|${sira}`, [], true); }); } // sıradakinin telefonu kapalı
+    }
     if ((s.faz === 'goster' || s.faz === 'say') && o.bekleyen.includes(b)) { const l = s.faz === 'say' ? s.tas[b] : [`${b}-0`, `${b}-1`]; if (l.every((r) => bak(r) !== null)) planla(`goster${el}`, 0, () => ac(l)); }
   }
 
@@ -84,10 +99,10 @@ export function kmasaSayfasi(dis, id) {
     izle(`khamle/${id}`, (v) => { hamleler = v ?? []; }); if (m.oyun !== 'sudoku') izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
     o = kmasaOynat(id, { ...m, sure: m.oyun === 'sudoku' ? SUDOKU_SURE : m.sure }, hamleler, acik, deste); if (o.n !== oncekiN) { oncekiN = o.n; EKRAN[m.oyun].sifirla?.(yerel, o); }
-    const b = ben(); const gec = simdi() >= o.bitis && m.oyun !== 'sudoku' ? o.bekleyen.filter((i) => i !== b) : []; const e = { o, s: o.s, b, m, yerel, bak, mesgul, ad: (i) => ad(o.kim[i].u), av: (i) => av(o.kim[i].u), sirada: (i) => !o.s.bitti && o.bekleyen.includes(i), saat: `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>`, oynar: oyundayim() && !o.s.bitti && !mesgul, id };
+    const b = ben(); const gec = simdi() >= o.bitis && m.oyun !== 'sudoku' && !(m.oyun === 'yuzbir' && o.s.faz === 'oyna') ? o.bekleyen.filter((i) => i !== b) : []; const e = { o, s: o.s, b, m, yerel, bak, mesgul, ad: (i) => ad(o.kim[i].u), av: (i) => av(o.kim[i].u), sirada: (i) => !o.s.bitti && o.bekleyen.includes(i), saat: `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>`, oynar: oyundayim() && !o.s.bitti && !mesgul, id };
     const dusen = o.uyari.at(-1);
-    kok.innerHTML = cerceve(oyun.ad, `<p class="not ms-bahis">${m.bahis ? `Ortada ${sayi(m.bahis * o.kim.length)} coin var.` : 'Coinsiz oyun.'}${d.defter.masa[id] === false ? ' Coin yetmediği için coinsiz sayılıyor.' : ''}${b < 0 ? ' İzliyorsun.' : ''}</p>${m.sonuc ? sonucHtml(m) : ''}${dusen && !m.sonuc ? `<p class="not">${e.ad(dusen.i)} ${dusen.k === 'sure' ? 'süresi dolduğu için' : 'kural dışı hamle yüzünden'} oyundan düştü.</p>` : ''}
-      ${EKRAN[m.oyun].ciz(e)}${uyari}${!m.sonuc && b >= 0 && o.s.aktif[b] ? `<div class="ms-dugme">${gec.map((i) => `<button class="ana" data-is="dusur" data-i="${i}">${e.ad(i)} süresini doldurdu, düşür</button>`).join('')}<button class="kucuk" data-is="ayril">Masadan kalk</button></div>` : ''}`);
+    kok.innerHTML = cerceve(oyun.ad, `<p class="not ms-bahis">${m.bahis ? `Ortada ${sayi(m.bahis * o.kim.length)} coin var.` : 'Coinsiz oyun.'}${d.defter.masa[id] === false ? ' Coin yetmediği için coinsiz sayılıyor.' : ''}${b < 0 ? ' İzliyorsun.' : ''}</p>${m.sonuc ? sonucHtml(m) : ''}${dusen && !m.sonuc ? `<p class="not">${e.ad(dusen.i)} ${dusen.k === 'gec' ? 'süresini kaçırdı, sırası geçti.' : `${dusen.k === 'sure' ? 'süresi dolduğu için' : 'kural dışı hamle yüzünden'} oyundan düştü.`}</p>` : ''}
+      ${yerel.otoBilgi && !m.sonuc ? `<p class="not" role="status">${yerel.otoBilgi}</p>` : ''}${EKRAN[m.oyun].ciz(e)}${uyari}${!m.sonuc && b >= 0 && o.s.aktif[b] ? `<div class="ms-dugme">${gec.map((i) => `<button class="ana" data-is="dusur" data-i="${i}">${e.ad(i)} süresini doldurdu, düşür</button>`).join('')}<button class="kucuk" data-is="ayril">Masadan kalk</button></div>` : ''}`);
     otomatik(m);
   }
   async function baslat() { if (masa().basla) return; bekleniyor = true; ciz(); try { await yaz(`kmasa/${id}/basla`, { z: ZAMAN }); } catch (e) { if (!masa().basla) hata = 'Oyun başlatılamadı, tekrar dene.'; } bekleniyor = false; ciz(); }
@@ -104,7 +119,7 @@ export function kmasaSayfasi(dis, id) {
       ayril: () => { if (confirm(m.oyun === 'poker' ? 'Kalkarsan bu eli bırakırsın, kalan fişin oyun sonunda coine döner. Kalkılsın mı?' : m.bahis ? `Kalkarsan ${sayi(m.bahis)} coinin ortada kalır. Kalkılsın mı?` : 'Masadan kalkılsın mı?')) oyna('q', [], true); },
       dusur: () => oyna(`x|${x.i}`, [], true),
       paylas: async () => { const url = `${location.origin}${location.pathname}#oyun/${id}`; const t = `Garaj'da ${KMASA[m.oyun].ad} masası kurdum (${m.bahis ? `${sayi(m.bahis)} coin` : 'coinsiz'}), gelin!`; try { if (navigator.share) await navigator.share({ title: 'Garaj', text: t, url }); else window.open(`https://wa.me/?text=${encodeURIComponent(`${t} ${url}`)}`, '_blank', 'noopener'); } catch { /* vazgeçildi */ } },
-    }[x.is]; if (is) { is(); return; } if (o && !masa().sonuc) { hata = ''; EKRAN[m.oyun].tikla(olay(e), x, b); }
+    }[x.is]; if (is) { is(); return; } if (o && !masa().sonuc) { hata = ''; yerel.otoBilgi = ''; EKRAN[m.oyun].tikla(olay(e), x, b); }
   });
   let gecti = false; const saat = setInterval(() => { const m = masa(); if (!o || !m || m.sonuc) return; const kalan = o.bitis - simdi(); kok.querySelectorAll('[data-saat]').forEach((k) => { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); }); if ((kalan <= 0) !== gecti) { gecti = kalan <= 0; ciz(); } }, 500);
   kapat.push(coinDinle(ciz), uyeDinle(ciz));

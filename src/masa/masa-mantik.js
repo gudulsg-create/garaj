@@ -9,6 +9,7 @@ export const MASA_OYUNLARI = {
   dama: { ad: 'Dama', renk: ['Beyaz', 'Siyah'], kur: () => damaKur(), uygula: damaUygula },
   tavla: { ad: 'Tavla', renk: ['Beyaz', 'Siyah'], kur: (id, z) => tavlaKur(id, z), uygula: tavlaUygula },
 };
+export const SURELER_101 = [{ sn: 60, ad: 'Hamle başına 1 dakika' }, { sn: 120, ad: 'Hamle başına 2 dakika' }, { sn: 600, ad: 'Hamle başına 10 dakika' }]; // süre dolunca taş kendiliğinden atılır
 export const SURELER = [{ sn: 120, ad: 'Hamle başına 2 dakika' }, { sn: 600, ad: 'Hamle başına 10 dakika' }, { sn: 86400, ad: 'Hamle başına 1 gün' }];
 export const NEDEN = { mat: 'Şah mat', pat: 'Pat', yetersiz: 'Kalan taşlarla kazanılamaz', tekrar: 'Aynı konum üç kez geldi', elli: 'Uzun süre taş alınmadı', hamlesiz: 'Rakibin oynayacak hamlesi kalmadı', tastukendi: 'Rakibin taşı kalmadı', topladi: 'Bütün taşları topladı', mars: 'Mars!', cekildi: 'Rakip çekildi', sure: 'Rakibin süresi doldu', anlasma: 'Beraberlikte anlaşıldı', gecersiz: 'Rakip kural dışı hamle gönderdi' };
 

@@ -68,7 +68,15 @@ export function ciftler(taslar, okey) {
   for (const r of Object.values(m)) if (r.length && joker.length) l.push([r.pop(), joker.pop()]); return l;
 }
 
-export function yuzbirKur({ ilk, bahis }) { return { oyun: 'yuzbir', n: 4, ilk, bahis, faz: 'dagit', el: 1, sira: ilk, aktif: [true, true, true, true], tas: null, p: 1, cekti: true, alinan: null, actiBu: false, acti: [null, null, null, null], yer: [], atilan: [[], [], [], []], son: null, okey: null, bitti: null, olay: null }; }
+/** Süre dolunca atılacak taş: perde ve çiftte olmayan, okey olmayan, komşusu en az taş. */
+export function atilacakTas(taslar, okey, acti = null) {
+  const perde = new Set(acti === 'cift' ? [] : enIyiPerler(taslar, okey, { enCokTas: true }).perler.flat()); const cift = new Set(ciftler(taslar, okey).flat());
+  const y = Object.fromEntries(taslar.map((x) => [x.ref, yuz(x.t, okey)]));
+  const deger = (x) => { const a = y[x.ref]; if (a.okey) return 1e6; const komsu = taslar.filter((z) => z !== x && !y[z.ref].okey && ((y[z.ref].n === a.n && y[z.ref].r !== a.r) || (y[z.ref].r === a.r && Math.abs(y[z.ref].n - a.n) <= 2 && y[z.ref].n !== a.n))).length; return (perde.has(x.ref) ? 1e4 : 0) + (cift.has(x.ref) ? 1e3 : 0) + (acti ? 0 : komsu * 20) + (acti ? -a.n : a.n); };
+  return [...taslar].sort((a, b) => deger(a) - deger(b))[0].ref;
+}
+
+export function yuzbirKur({ ilk, bahis }) { return { oyun: 'yuzbir', n: 4, ilk, bahis, faz: 'dagit', el: 1, sira: ilk, aktif: [true, true, true, true], tas: null, p: 1, cekti: true, alinan: null, actiBu: false, acti: [null, null, null, null], kacirdi: [0, 0, 0, 0], yer: [], atilan: [[], [], [], []], son: null, okey: null, bitti: null, olay: null }; }
 const sonraki = (s, i) => { do i = (i + 1) % 4; while (!s.aktif[i]); return i; };
 const bit = (s, i, neden) => { const pay = [0, 0, 0, 0]; pay[i] = 4 * s.bahis; s.bitti = { pay, kazanan: [i], neden }; s.sira = -1; };
 
@@ -107,11 +115,25 @@ export function yuzbirUygula(s, i, h, deger) {
   }
   if (k === 't') {
     sahip([v]); al(v); if (s.alinan && !s.actiBu && el.includes(s.alinan.ref)) throw new Error('Yandan alınan taş kullanılmalı');
-    cikar([v]); s.atilan[i].push(v); s.son = { ref: v, i }; s.olay = { i, k, ref: v }; s.alinan = null; s.actiBu = false; s.cekilen = null;
+    cikar([v]); s.kacirdi[i] = 0; s.atilan[i].push(v); s.son = { ref: v, i }; s.olay = { i, k, ref: v }; s.alinan = null; s.actiBu = false; s.cekilen = null;
     if (!s.tas[i].length) { bit(s, i, 'elbitti'); return; }
     if (s.p > ORTA) { s.faz = 'say'; s.sira = -1; return; }
     s.sira = sonraki(s, i); s.cekti = false; return;
   }
   throw new Error('Bilinmeyen hamle');
+}
+export const KACIRMA = 3; // üst üste bu kadar sıra kaçıran masadan kalkmış sayılır
+/**
+ * Süresi dolan ve telefonu kapalı oyuncunun sırasını geçirir. Elini kimse göremediğinden taş kapalı atılır:
+ * çektiyse çektiği taş oyundan çıkar, çekmediyse eli değişmez. Oyundan düşerse true döner.
+ */
+export function yuzbirGec(s, i) {
+  s.kacirdi[i]++; if (s.kacirdi[i] >= KACIRMA) { yuzbirDus(s, i); return true; }
+  const el = s.tas[i];
+  if (s.cekti) { const r = [s.alinan?.ref, s.cekilen].find((x) => x && el.includes(x)) ?? el.at(-1); s.tas[i] = el.filter((x) => x !== r); }
+  s.son = null; s.alinan = null; s.actiBu = false; s.cekilen = null; s.olay = { i, k: 'gec' };
+  if (!s.tas[i].length) { bit(s, i, 'elbitti'); return false; }
+  if (s.p > ORTA) { s.faz = 'say'; s.sira = -1; return false; }
+  s.sira = sonraki(s, i); s.cekti = false; return false;
 }
 export function yuzbirDus(s, i) { if (!s.aktif[i]) return; s.aktif[i] = false; const k = s.aktif.map((a, j) => (a ? j : -1)).filter((j) => j >= 0); if (k.length === 1) { bit(s, k[0], 'kalan'); return; } if (s.sira === i) { s.sira = sonraki(s, i); s.cekti = false; s.alinan = null; s.actiBu = false; } }

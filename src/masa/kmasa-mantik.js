@@ -1,6 +1,6 @@
 // Garaj — çok kişilik masaların (101, batak, poker, sudoku) ortak mantığı: koltuklar, hamleleri baştan oynatma, süre, dağıtım.
 import { karma } from './ortak.js';
-import { yuzbirKur, yuzbirDagit, yuzbirIlerle, yuzbirUygula, yuzbirDus, yuzbirBekleyen } from './yuzbir.js';
+import { yuzbirKur, yuzbirDagit, yuzbirIlerle, yuzbirUygula, yuzbirDus, yuzbirGec, yuzbirBekleyen } from './yuzbir.js';
 import { batakKur, batakDagit, batakIlerle, batakUygula, batakDus } from './batak.js';
 import { pokerKur, pokerDagit, pokerIlerle, pokerUygula, pokerDus, pokerBekleyen } from './poker.js';
 import { sudokuKur, sudokuUygula, sudokuDus, sudokuSureBitti, ZORLUK } from './sudoku.js';
@@ -36,6 +36,10 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
   for (; hamleler?.[i] && !s.bitti; i++) {
     const h = hamleler[i]; const k = no[h.u]; if (k === undefined) continue;
     if (h.h === 'q') { o.dus(s, k); son = h.z; ilerle(); continue; }
+    if (h.h[0] === 'o' && m.oyun === 'yuzbir') { // süre doldu: sıra kendiliğinden geçer
+      const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000 || s.faz !== 'oyna' || s.sira !== d) continue;
+      uyari.push({ i: d, k: yuzbirGec(s, d) ? 'sure' : 'gec' }); son = h.z; ilerle(); continue;
+    }
     if (h.h[0] === 'x') {
       const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000) continue;
       if (m.oyun === 'sudoku') sudokuSureBitti(s); else if (o.bekleyen(s, deger).includes(d)) { o.dus(s, d); uyari.push({ i: d, k: 'sure' }); son = h.z; ilerle(); } continue;

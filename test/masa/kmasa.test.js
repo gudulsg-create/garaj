@@ -70,7 +70,22 @@ test('süre: erken düşürme sayılmaz, dolunca düşer; kural dışı hamle g�
   const p = { oyun: 'poker', bahis: 100, ek: 5, sure: 60, basla: { z: 1000 }, oyuncu: { 0: { u: 'a' }, 1: { u: 'b' } } }; const o = kmasaOynat('q', p, [], {}, { 1: 2000 }); const u = o.kim[o.s.sira].u; const x = kmasaOynat('q', p, [{ h: 'r|9999', u, z: 3000 }], {}, { 1: 2000 }); assert.equal(x.uyari[0].k, 'kural'); assert.ok(x.s.bitti.kazanan[0] !== o.s.sira);
 });
 test('101: yandan alınan taş elde kaldıysa el açıldıktan sonra taş yine atılabilir (kilitlenmez)', () => {
-  const kur = () => ({ oyun: 'yuzbir', faz: 'oyna', sira: 0, aktif: [true, true, true, true], cekti: true, p: 3, tas: [['0-0', '0-1', '3-5'], [], [], []], acti: ['seri', null, null, null], atilan: [[], [], [], []], yer: [], alinan: { ref: '3-5', i: 3 }, actiBu: true, son: null, okey: { r: 0, n: 5 }, bahis: 0 });
+  const kur = () => ({ oyun: 'yuzbir', faz: 'oyna', sira: 0, kacirdi: [0, 0, 0, 0], aktif: [true, true, true, true], cekti: true, p: 3, tas: [['0-0', '0-1', '3-5'], [], [], []], acti: ['seri', null, null, null], atilan: [[], [], [], []], yer: [], alinan: { ref: '3-5', i: 3 }, actiBu: true, son: null, okey: { r: 0, n: 5 }, bahis: 0 });
   const s = kur(); Y.yuzbirUygula(s, 0, 't|0-0', () => 7); assert.equal(s.sira, 1); assert.equal(s.son.ref, '0-0');
   assert.throws(() => Y.yuzbirUygula({ ...kur(), actiBu: false }, 0, 't|0-0', () => 7), /Yandan/);
+});
+test('101: süre dolunca sıra kapalı taşla geçer, erken sayılmaz, üst üste 3 kaçıran düşer', () => {
+  const m = { oyun: 'yuzbir', bahis: 100, ek: 1, sure: 60, basla: { z: 1000 }, oyuncu: Object.fromEntries([0, 1, 2, 3].map((i) => [i, { u: `u${i}` }])) }; const acik = { 1: { e: {}, p: { 0: 3 } } }; const oy = (h) => kmasaOynat('t', m, h, acik, { 1: 2000 });
+  const a = oy([]); const ilk = a.s.sira; const g = (d, z, u = `u${(d + 1) % 4}`) => ({ h: `o|${d}`, u, z });
+  assert.equal(a.s.tas[ilk].length, 22); assert.equal(oy([g(ilk, 5000)]).s.sira, ilk); assert.equal(oy([g((ilk + 1) % 4, 62000)]).s.sira, ilk);
+  const b = oy([g(ilk, 62000), g(ilk, 62500)]); assert.equal(b.s.sira, (ilk + 1) % 4); assert.equal(b.s.tas[ilk].length, 21); assert.ok(b.s.aktif.every(Boolean)); assert.equal(b.uyari.length, 1); assert.equal(b.uyari[0].k, 'gec');
+  let z = 2000; const h = []; for (let t = 0; t < 12; t++) { const s = oy(h).s; if (s.bitti) break; h.push(g(s.sira, (z += 60000))); }
+  const c = oy(h); assert.ok(c.s.bitti); assert.equal(c.s.bitti.neden, 'kalan'); assert.equal(c.s.bitti.pay.reduce((x, y) => x + y, 0), 400);
+  // çekip kaybolan: çektiği taş çıkar, eli 21 kalır
+  const i2 = (ilk + 1) % 4; const d = oy([g(ilk, 62000), { h: 'c', u: `u${i2}`, z: 63000 }, g(i2, 123000)]); assert.equal(d.s.tas[i2].length, 21); assert.ok(!d.s.tas[i2].includes('p-1')); assert.equal(d.s.son, null);
+});
+test('101: kendiliğinden atılan taş per, çift ve okeyi bozmaz', () => {
+  const l = (...x) => x.map((y, i) => ({ ref: `${i}`, t: y })); const el = l(t(0, 4), t(0, 5), t(0, 6), J, t(1, 9), t(1, 9, 1), t(2, 12), t(1, 8)); assert.equal(Y.atilacakTas(el, OK), '6');
+  for (let k = 0; k < 40; k++) { const e2 = karistir(106).slice(0, 22).map((x) => ({ ref: `${x}`, t: x })); const r = Y.atilacakTas(e2, OK, k % 2 ? 'seri' : null); assert.ok(e2.some((x) => x.ref === r)); assert.ok(!Y.yuz(Number(r), OK).okey); }
+  assert.equal(Y.atilacakTas(l(J), OK), '0');
 });
