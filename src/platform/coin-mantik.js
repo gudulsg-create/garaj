@@ -6,6 +6,7 @@ import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
 export const BASLANGIC = 1000;
 export const GUNLUK = 100;
+export const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 export const gunNo = (t) => Math.floor((t + TR) / GUN);
 
@@ -13,12 +14,15 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, kuponlar, maclar, masalar, kasa, kmasalar }) {
+export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasalar }) {
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
 
   for (const [u, g] of Object.entries(gunluk ?? {})) for (const [gun, z] of Object.entries(g)) if (gunNo(z) === Number(gun)) sirala(z, 0, u + gun, () => ekle(u, GUNLUK));
+
+  // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
+  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) sirala(h.z, 0, id, () => ekle(h.u, h.n));
 
   for (const [h, uyeler] of Object.entries(kuponlar ?? {})) {
     const map = haftaMaclari(maclar ?? [], Number(h.slice(1)));

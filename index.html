@@ -6572,7 +6572,7 @@ function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra') || '#
 
 function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let ekBilgi = ''; let yeniAd = ''; let ekleniyor = false; let logoBilgi = ''; let fotoMesgul = false;
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let ekBilgi = ''; let yeniAd = ''; let ekleniyor = false; let coinBilgi = ''; let coinKime = ''; let coinKac = '1000'; let veriliyor = false; let logoBilgi = ''; let fotoMesgul = false;
   kok.addEventListener('change', async (e) => {
     const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
@@ -6585,19 +6585,27 @@ function profilSayfasi(kok) {
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
     const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: logolar</h3><p class="not">Ana sayfadaki bölümlerin logosu. Resim ortadan kare kırpılır, herkeste değişir.</p>${logoBilgi ? `<p class="iyi">${esc(logoBilgi)}</p>` : ''}<div class="on-yonetim">${Object.entries(LOGO_ADI).map(([k, a]) => `<div class="satir">${logoHtml(k)}<span style="flex:1">${a}</span><label class="dugme-etiket">Değiştir<input type="file" accept="image/*" data-logo="${k}" aria-label="${a} logosunu değiştir"></label>${ozelLogo(k) ? `<button class="kucuk" data-logosil="${k}">Hazır logoya dön</button>` : ''}</div>`).join('')}</div></section>` : '';
     const ekle = uye.yonetici ? `<section class="kart"><h3>Yönetici: kişi ekle</h3><p class="not">Eklenen kişi giriş ekranında adını görür, ilk girişte PIN'ini kendisi belirler.</p>${ekBilgi ? `<p class="iyi" role="status">${esc(ekBilgi)}</p>` : ''}<label for="on-yeniad">Ad soyad</label><div class="oyuncu"><input id="on-yeniad" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(yeniAd)}"><button id="on-ekle" class="ana"${ekleniyor ? ' disabled' : ''}>Ekle</button></div></section>` : '';
+    const coin = uye.yonetici ? `<section class="kart"><h3>Yönetici: coin ver</h3><p class="not">Verdiğin coin hemen hesaba geçer, geri alınamaz. Herkes salondaki sıralamanın altında görür.</p>${coinBilgi ? `<p class="iyi" role="status">${esc(coinBilgi)}</p>` : ''}
+      ${liste ? `<label for="on-coinkime">Kime</label><select id="on-coinkime">${liste.map((u) => `<option value="${u.id}"${(coinKime || uye.id) === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select><label for="on-coinkac">Kaç coin</label><div class="oyuncu"><input id="on-coinkac" type="number" inputmode="numeric" min="1" max="10000" value="${esc(coinKac)}"><button id="on-coinver" class="ana"${veriliyor ? ' disabled' : ''}>Ver</button></div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${ekle}${pinler}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${ekle}${coin}${pinler}${yon}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
-  kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; });
+  kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; if (e.target.id === 'on-coinkac') coinKac = e.target.value; if (e.target.id === 'on-coinkime') coinKime = e.target.value; });
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ekle') {
       ekleniyor = true; hata = ''; ekBilgi = ''; ciz();
       try { const y = await uyeEkle(yeniAd); ekBilgi = `${y.ad} eklendi. Artık giriş ekranından adına dokunup girebilir.`; yeniAd = ''; yenile(); } catch (err) { hata = /permission/i.test(err.message) ? 'Kişi eklenemedi. Veritabanı kuralları güncellenmeli.' : err.message; }
       ekleniyor = false; ciz(); return;
+    }
+    if (b.id === 'on-coinver') {
+      const n = Number(coinKac); const kime = liste.find((x) => x.id === (coinKime || uye.id)); hata = ''; coinBilgi = ''; if (!Number.isInteger(n) || n < 1 || n > 10000) { hata = 'Coin 1 ile 10.000 arası tam sayı olmalı.'; ciz(); return; }
+      const yazi = n.toLocaleString('tr-TR'); if (!confirm(`${kime.ad} adlı kişiye ${yazi} coin verilsin mi?`)) return; veriliyor = true; ciz();
+      try { await yaz(`coin/hediye/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, { u: kime.id, n, v: uye.id, z: { '.sv': 'timestamp' } }); coinBilgi = `${kime.ad}: ${yazi} coin verildi.`; } catch (err) { hata = /permission/i.test(err.message) ? 'Coin verilemedi. Veritabanı kuralları güncellenmeli.' : err.message; }
+      veriliyor = false; ciz(); return;
     }
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
@@ -7879,6 +7887,7 @@ const { kuponSonucu, haftaMaclari, EN_AZ } = M["iddaa-mantik.js"];
 
 const BASLANGIC = 1000;
 const GUNLUK = 100;
+const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 const gunNo = (t) => Math.floor((t + TR) / GUN);
 
@@ -7886,12 +7895,15 @@ const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-function defter({ gunluk, kuponlar, maclar, masalar, kasa, kmasalar }) {
+function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasalar }) {
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
 
   for (const [u, g] of Object.entries(gunluk ?? {})) for (const [gun, z] of Object.entries(g)) if (gunNo(z) === Number(gun)) sirala(z, 0, u + gun, () => ekle(u, GUNLUK));
+
+  // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
+  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) sirala(h.z, 0, id, () => ekle(h.u, h.n));
 
   for (const [h, uyeler] of Object.entries(kuponlar ?? {})) {
     const map = haftaMaclari(maclar ?? [], Number(h.slice(1)));
@@ -7952,7 +7964,7 @@ function defter({ gunluk, kuponlar, maclar, masalar, kasa, kmasalar }) {
 const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.katilim && !m.iptal ? m.bahis : 0), 0)
   + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
 
-return { BASLANGIC, GUNLUK, gunNo, defter, ayrilan };
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, gunNo, defter, ayrilan };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
@@ -7961,7 +7973,7 @@ const { uyeDinle, aktifUye } = M["online.js"];
 const { maclariHazirla } = M["iddaa-mantik.js"];
 const { defter, gunNo, ayrilan } = M["coin-mantik.js"];
 
-const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, hediye: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', kmasalar: 'kmasa' };
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
@@ -8006,9 +8018,10 @@ async function maclariGetir() {
 async function canliyaBagla() {
   const nesil = ++baglanti; const eski = () => nesil !== baglanti;
   const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
+  dinle('coin/hediye', (v) => { if (eski()) return; d.hediye = v ?? {}; hesapla(); }, () => {}).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
   try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
 }
-function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; }
+function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; d.hediye = {}; }
 
 const kopuk = () => d.hata || d.salonHata || d.kasaHata;
 /** Bağlantıyı baştan kurar ("Yeniden dene" düğmesi ve hata varken uygulamaya dönüş). */
@@ -9477,6 +9490,7 @@ function salonSayfasi(dis) {
     const siralama = () => `
       <h3 class="bolum">Coin sıralaması</h3>
       <section class="kart"><ol class="id-tablo">${sirali.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${av(s.id)}<span class="id-kim">${ad(s.id)}${s.id === u.id ? '<small>sen</small>' : ''}</span><b>${sayi(s.top)}</b></li>`).join('')}</ol></section>
+      ${Object.keys(d.hediye).length ? `<h3 class="bolum">Yöneticinin verdiği coinler</h3><section class="kart"><ol class="id-tablo">${Object.values(d.hediye).sort((a, b) => b.z - a.z).slice(0, 10).map((h) => `<li>${av(h.u)}<span class="id-kim">${ad(h.u)}<small>${new Date(h.z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })}, veren ${ad(h.v)}</small></span><b>+${sayi(h.n)}</b></li>`).join('')}</ol></section>` : ''}
       ${biten.length || kbiten.length ? `<h3 class="bolum">Son oyunlar</h3><section class="kart sl-liste">${[...kbitenHtml, ...biten.map(([id, x]) => satir(id, x, `<b>${x.bahis && d.defter.masa[id] ? (x.sonuc.kazanan === 'berabere' ? 'İade' : `+${sayi(x.bahis)}`) : ''}</b>`, x.sonuc.kazanan === 'berabere' ? `${ad(x.kurucu)} ve ${ad(x.katilim.uye)} berabere` : `${ad(x.sonuc.kazanan)}, ${ad(x.sonuc.kazanan === x.kurucu ? x.katilim.uye : x.kurucu)} karşısında kazandı. ${esc(NEDEN[x.sonuc.neden] ?? '')}`)).map((h, i) => ({ z: biten[i][1].sonuc.zaman, h }))].sort((a, b) => b.z - a.z).slice(0, 10).map((x) => x.h).join('')}</section>` : ''}`;
     const okunmamis = sekme === 'sohbet' ? 0 : okunmayan('salon');
     sohbetYeri.hidden = sekme !== 'sohbet'; if (!kapatSohbet) kapatSohbet = sohbetKur(sohbetYeri, 'salon', { baslik: 'Salon sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Pokere kim var?', 'Tavlaya kim var?'], gorunur: () => sekme === 'sohbet', yeni: ciz });

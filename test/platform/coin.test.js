@@ -30,3 +30,6 @@ test('çok kişilik masa: paylar ortadaki coine eşitse dağıtılır, değilse 
   const m = (sonuc) => ({ oyun: 'poker', bahis: 200, ek: 5, sure: 60, kurucu: 'a', z: T, oyuncu: { 0: { u: 'a' }, 1: { u: 'b' }, 2: { u: 'c' } }, basla: { z: T + 5 }, ...(sonuc ? { sonuc: { pay: sonuc, neden: 'fis', z: T + 99 } } : {}) }); const b = (x) => ['a', 'b', 'c'].map((u) => defter({ kmasalar: { k: m(x) } }).uye(u).bakiye);
   assert.deepEqual(b(), [800, 800, 800]); assert.deepEqual(b({ a: 450, c: 150 }), [1250, 800, 950]); assert.deepEqual(b({ a: 9999 }), [1000, 1000, 1000]); assert.equal(ayrilan({}, 'b', { k: { ...m(), basla: undefined } }), 200);
 });
+test('yöneticinin verdiği coin bakiyeye eklenir, bozuk kayıt sayılmaz', () => {
+  const d = defter({ hediye: { a1: { u: 'a', n: 1000, v: 'y', z: T }, a2: { u: 'a', n: 2.5, v: 'y', z: T }, a3: { u: 'a', n: -500, v: 'y', z: T }, a4: { u: 'a', n: 99999, v: 'y', z: T } }, masalar: { m: masa(1000, T + 5) } }); assert.equal(d.uye('a').bakiye, 1000); assert.equal(d.uye('b').bakiye, 0);
+});

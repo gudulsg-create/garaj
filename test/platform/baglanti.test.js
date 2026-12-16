@@ -38,3 +38,9 @@ test('kural: kişiyi yalnız yönetici ekler; kimse yönetici yapılamaz, kayıt
   for (const x of [['ub', 'uyeler/yeni', u()], ['ux', 'uyeler/yeni', u()], [null, 'uyeler/yeni', u()], ['ua', 'uyeler/yeni', u({ yonetici: true })], ['ua', 'uyeler/yeni', { ad: 'Yeni' }], ['ua', 'uyeler/Yeni Kişi', u()], ['ua', 'uyeler/yeni', u({ ad: 'x'.repeat(41) })], ['ua', 'uyeler/b', u()], ['ua', 'uyeler/b', null], ['ua', 'uyeler/b/yonetici', true], ['ub', 'uyeler/b/yonetici', true]]) assert.equal(d.yaz(...x), false, JSON.stringify(x));
   assert.ok(d.yaz('ua', 'uyeler/yeni', u())); assert.ok(d.yaz('ux', 'pinler/yeni', 'x'.repeat(64)));
 });
+test('kural: coini yalnız yönetici verir, kayıt değişmez ve silinmez', () => {
+  const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const d = new Benzetim(K, { uyeler: { a: { ad: 'Ali', yonetici: true }, b: { ad: 'Can' } }, uidler: { ua: 'a', ub: 'b' } });
+  const z = { '.sv': 'timestamp' }; const h = (ek = {}) => ({ u: 'b', n: 1000, v: 'a', z, ...ek }); const Y = 'coin/hediye/x1';
+  for (const x of [['ub', Y, h({ v: 'b' })], ['ub', Y, h()], [null, Y, h()], ['ua', Y, h({ v: 'b' })], ['ua', Y, h({ n: 10001 })], ['ua', Y, h({ n: 0 })], ['ua', Y, h({ n: 1.5 })], ['ua', Y, h({ u: 'yok' })], ['ua', Y, h({ ek: 1 })], ['ua', Y, h({ z: 5 })]]) assert.equal(d.yaz(...x), false, JSON.stringify(x));
+  assert.ok(d.yaz('ua', Y, h())); assert.equal(d.yaz('ua', Y, h({ n: 5 })), false); assert.equal(d.yaz('ua', Y, null), false);
+});

@@ -123,6 +123,18 @@
    }
   },
   "coin": {
+   "hediye": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$id": {
+     ".write": "auth != null && !data.exists() && newData.exists() && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true",
+     ".validate": "newData.hasChildren(['u', 'n', 'v', 'z']) && $id.length <= 30",
+     "u": { ".validate": "newData.isString() && root.child('uyeler').child(newData.val()).exists()" },
+     "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000 && newData.val() % 1 === 0" },
+     "v": { ".validate": "newData.val() === root.child('uidler').child(auth.uid).val()" },
+     "z": { ".validate": "newData.val() === now" },
+     "$diger": { ".validate": false }
+    }
+   },
    "gunluk": {
     ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
     "$uye": {
