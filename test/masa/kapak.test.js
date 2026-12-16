@@ -11,7 +11,11 @@ test('kapak: gol, kendi kalesine gol, hedefe ulaşınca biter', () => {
   const s = kur(); yer(s, [[8, 150, 40], [3, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 0, 'f|3|0|-100'); assert.deepEqual(s.skor, [1, 0]); assert.equal(s.son.sonuc, 'gol'); assert.equal(s.sira, 1, 'golü yiyen başlar'); assert.deepEqual(s.yer, K.dizilis());
   s.sira = 1; yer(s, [[8, 150, 40], [7, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 1, 'f|3|0|-100'); assert.deepEqual(s.skor, [2, 0]); assert.deepEqual(s.bitti, { pay: [200, 0], kazanan: [0], neden: 'gol' });
 });
-test('kapak: misketi bulan devam eder (en çok 3), rakibe önce değen ve ıskalayan sırasını verir', () => {
+test('kapak: fiskeler birer birer atılır, misketi bulsa da sıra geçer', () => {
+  const s = kur(12); assert.equal(s.hedef, 2); yer(s, [[8, 40, 220], [3, 40, 260]]); K.kapakUygula(s, 0, 'f|3|0|-15'); assert.equal(s.son.sonuc, 'buldu'); assert.equal(s.sira, 1); assert.throws(() => K.kapakUygula(s, 0, 'f|3|0|-15')); K.kapakUygula(s, 1, 'f|1|10|0'); assert.equal(s.son.sonuc, 'iska'); assert.equal(s.sira, 0);
+  yer(s, [[8, 150, 40], [3, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 0, 'f|3|0|-100'); assert.deepEqual(s.skor, [1, 0]); assert.equal(s.sira, 1, 'golü yiyen başlar');
+});
+test('kapak (eski masalar): misketi bulan devam eder (en çok 3), rakibe önce değen ve ıskalayan sırasını verir', () => {
   const s = kur(); yer(s, [[8, 40, 220], [3, 40, 260]]); K.kapakUygula(s, 0, 'f|3|0|-15'); assert.equal(s.son.sonuc, 'devam'); assert.equal(s.sira, 0); assert.equal(s.fiske, 2); s.fiske = 3; yer(s, [[8, 40, 220], [3, 40, 260]]); K.kapakUygula(s, 0, 'f|3|0|-15'); assert.equal(s.son.sonuc, 'hak'); assert.equal(s.sira, 1);
   const t = kur(); yer(t, [[3, 150, 300], [7, 150, 250], [8, 30, 30]]); K.kapakUygula(t, 0, 'f|3|0|-60'); assert.equal(t.son.sonuc, 'faul'); assert.equal(t.sira, 1); const u = kur(); K.kapakUygula(u, 0, 'f|1|-10|0'); assert.equal(u.son.sonuc, 'iska');
 });

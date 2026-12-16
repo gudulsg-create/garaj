@@ -619,7 +619,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.2.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.2.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -7531,7 +7531,9 @@ const EN = 300;
 const BOY = 440;
 const KALE = [102, 198]; // kale ağzı (x)
 const MISKET = 8; // cisimler: 0–3 birinci takım, 4–7 ikinci takım (0 ve 4 kaleci), 8 misket
-const FISKE = 3; // misketi bulan arka arkaya en çok bu kadar fiske atar
+const ESKI_FISKE = 3; // 4.2.1'den önce açılan masalarda misketi bulan arka arkaya bu kadar fiske atar
+/** Masa kaydındaki gol sayısı 10 fazlaysa fiskeler birer birer atılır; eski masalar başladıkları kuralla biter. */
+const TEK_TEK = 10;
 const EN_COK = 60; // maçın toplam fiske sınırı
 const yaricap = (i) => (i === MISKET ? 10 : i % 4 ? 17 : 22);
 const kutle = (i) => (i === MISKET ? 0.5 : i % 4 ? 1 : 1.7);
@@ -7570,7 +7572,7 @@ function atis(yer, yag, i, dx, dy) {
   if (!r) { const h = hareket(yer, yag, i, dx, dy); while (!h.dur) h.adimla(); r = { yer: h.p.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]), ilk: h.ilk, misket: h.misket, gol: h.gol }; if (bellek.size > 400) bellek.clear(); bellek.set(k, r); } return { ...r, yer: r.yer.map((x) => [...x]) };
 }
 
-function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: ek, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
+function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: ek % TEK_TEK, tekTek: ek > TEK_TEK, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
 const bitir = (s, kim, neden) => { s.sira = -1; s.bitti = { pay: bol(2 * s.bahis, kim, 2), kazanan: kim, neden }; };
 const gecir = (s) => { s.sira = 1 - s.sira; s.fiske = 1; };
 /** f|kapak (0–3)|dx|dy: −100 ile 100 arası tam sayılar, gücü uzunluğu. */
@@ -7579,7 +7581,7 @@ function kapakUygula(s, o, h) {
   const g = dx * dx + dy * dy; if (k !== 'f' || ![0, 1, 2, 3].includes(i) || !Number.isInteger(dx) || !Number.isInteger(dy) || g > 10100 || g < 36) throw new Error('Geçersiz fiske');
   const once = { yer: s.yer.map((x) => [...x]), skor: [...s.skor] }; const n = o * 4 + i; const r = atis(s.yer, s.yag, n, dx, dy); s.kacirdi[o] = 0; s.atis++; s.yer = r.yer; let sonuc = '';
   const rakip = r.ilk !== null && r.ilk !== MISKET && Math.floor(r.ilk / 4) !== o;
-  if (r.gol !== null) { s.skor[r.gol]++; sonuc = 'gol'; s.yer = dizilis(); s.sira = 1 - r.gol; s.fiske = 1; if (s.skor[r.gol] >= s.hedef) bitir(s, [r.gol], 'gol'); } else if (rakip) { sonuc = 'faul'; gecir(s); } else if (r.misket && s.fiske < FISKE) { sonuc = 'devam'; s.fiske++; } else { sonuc = r.misket ? 'hak' : 'iska'; gecir(s); }
+  if (r.gol !== null) { s.skor[r.gol]++; sonuc = 'gol'; s.yer = dizilis(); s.sira = 1 - r.gol; s.fiske = 1; if (s.skor[r.gol] >= s.hedef) bitir(s, [r.gol], 'gol'); } else if (s.tekTek) { sonuc = r.misket ? 'buldu' : 'iska'; gecir(s); } else if (rakip) { sonuc = 'faul'; gecir(s); } else if (r.misket && s.fiske < ESKI_FISKE) { sonuc = 'devam'; s.fiske++; } else { sonuc = r.misket ? 'hak' : 'iska'; gecir(s); }
   s.son = { ...once, o, i: n, dx, dy, n: s.atis, sonuc, gol: r.gol };
   if (!s.bitti && s.atis >= EN_COK) { const [x, y] = s.skor; bitir(s, x === y ? [0, 1] : [x > y ? 0 : 1], 'duduk'); }
 }
@@ -7588,7 +7590,7 @@ const KAPAK_KACIRMA = 3;
 function kapakGec(s, o) { s.kacirdi[o]++; if (s.kacirdi[o] >= KAPAK_KACIRMA) { kapakDus(s, o); return true; } gecir(s); return false; }
 function kapakDus(s, o) { if (!s.aktif[o]) return; s.aktif[o] = false; bitir(s, [1 - o], 'kalan'); }
 
-return { EN, BOY, KALE, MISKET, FISKE, EN_COK, yaricap, dizilis, lekeler, hareket, kapakKur, kapakUygula, KAPAK_KACIRMA, kapakGec, kapakDus };
+return { EN, BOY, KALE, MISKET, TEK_TEK, EN_COK, yaricap, dizilis, lekeler, hareket, kapakKur, kapakUygula, KAPAK_KACIRMA, kapakGec, kapakDus };
 })();
 M["../masa/istif.js"] = (() => {
 // Garaj — İstif (saf): yukarıdan inen yükleri kamyon kasasına diz; aynı maldan en az ESIK kutu yan yana gelince sevk edilir.
@@ -7723,7 +7725,7 @@ const KMASA = {
   batak: { ad: 'Batak', az: 4, en: 4, ek: [[1, '1 el'], [3, '3 el'], [5, '5 el']], kur: batakKur, dagit: batakDagit, ilerle: batakIlerle, uygula: batakUygula, dus: batakDus, bekleyen: siradaki, acilacak: () => [] },
   poker: { ad: 'Poker', az: 2, en: 6, ek: [[5, '5 el'], [10, '10 el'], [20, '20 el']], kur: pokerKur, dagit: pokerDagit, ilerle: pokerIlerle, uygula: pokerUygula, dus: pokerDus, bekleyen: pokerBekleyen, acilacak: (s) => (s.faz === 'oyna' || s.faz === 'goster' ? Array.from({ length: s.tahta }, (_, j) => j) : []) },
   antep: { ad: 'Antep Turu', az: 2, en: 6, ek: [[8, '8 tur'], [12, '12 tur'], [18, '18 tur']], kur: antepKur, ilerle: () => {}, uygula: antepUygula, dus: antepDus, bekleyen: siradaki, acilacak: () => [] },
-  kapak: { ad: 'Kapak Maçı', az: 2, en: 2, ek: [[2, '2 gol'], [3, '3 gol'], [5, '5 gol']], kur: kapakKur, ilerle: () => {}, uygula: kapakUygula, dus: kapakDus, bekleyen: siradaki, acilacak: () => [] },
+  kapak: { ad: 'Kapak Maçı', az: 2, en: 2, ek: [[12, '2 gol'], [13, '3 gol'], [15, '5 gol']], kur: kapakKur, ilerle: () => {}, uygula: kapakUygula, dus: kapakDus, bekleyen: siradaki, acilacak: () => [] },
   istif: { ad: 'İstif', az: 2, en: 6, ek: Object.entries(UZUNLUK).map(([k, [ad]]) => [Number(k), ad]), kur: istifKur, ilerle: () => {}, uygula: istifUygula, dus: istifDus, bekleyen: () => [], acilacak: () => [] },
   sudoku: { ad: 'Sudoku', az: 2, en: 6, ek: Object.entries(ZORLUK).map(([k, [ad]]) => [Number(k), ad]), kur: sudokuKur, ilerle: () => {}, uygula: sudokuUygula, dus: sudokuDus, bekleyen: () => [], acilacak: () => [] },
 };
@@ -8957,7 +8959,7 @@ return { ANTEP_SIMGE, antep };
 })();
 M["kapak-ekran.js"] = (() => {
 // Garaj — Kapak Maçı ekranı: beton zemin, tebeşir çizgiler, gazoz kapakları. Kapağını geri çek, bırakınca fırlar.
-const { EN, BOY, KALE, MISKET, FISKE, EN_COK, yaricap, hareket } = M["../masa/kapak.js"];
+const { EN, BOY, KALE, MISKET, EN_COK, yaricap, hareket } = M["../masa/kapak.js"];
 
 const PAY = 26; // kale arkası boşluğu
 const RENK = [['#c9281f', '#ffd9c9', '#8d1611'], ['#1b56a0', '#d3e6fb', '#0f3769']];
@@ -9005,7 +9007,7 @@ function saha(at) {
   tuval.addEventListener('pointerup', () => { const q = nisan; nisan = null; if (q && n.oynar && q.dx ** 2 + q.dy ** 2 >= 64) at(`f|${q.i}|${q.dx}|${q.dy}`); }); tuval.addEventListener('pointercancel', () => { nisan = null; });
   n.kapat = () => { kapandi = true; }; return n;
 }
-const SONUC = { gol: 'Gol!', faul: 'Misketten önce rakibe değdi, sıra geçti.', devam: 'Misketi buldu, bir fiske daha.', hak: 'Fiske hakkı bitti, sıra geçti.', iska: 'Misketi bulamadı, sıra geçti.' };
+const SONUC = { gol: 'Gol!', faul: 'Misketten önce rakibe değdi, sıra geçti.', devam: 'Misketi buldu, bir fiske daha.', hak: 'Fiske hakkı bitti, sıra geçti.', iska: 'Misketi bulamadı, sıra geçti.', buldu: 'Misketi buldu.' };
 const kapak = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
@@ -9013,10 +9015,10 @@ const kapak = {
     queueMicrotask(() => { const yer = document.querySelector('[data-kapak]'); if (yer && a.el.parentNode !== yer) yer.append(a.el); a.surdur(); if (!yerel.kaydi && !s.bitti) { yerel.kaydi = true; setTimeout(() => document.querySelector('.kp-skor')?.scrollIntoView({ block: 'start' }), 80); } }); // saha ve skor aynı anda görünsün
     const oyn = a.oynatma; const skor = oyn ? oyn.son.skor : s.skor; const sol = b < 0 ? 0 : b; const kisi = (i) => `<div class="kp-kisi t${i} ${!oyn && e.sirada(i) ? 'sirada' : ''}">${e.av(i)}<span>${i === b ? 'Sen' : e.ad(i).split(' ')[0]}</span></div>`;
     const son = s.son ? `${s.son.o === b ? 'Sen' : e.ad(s.son.o).split(' ')[0]}: ${s.son.gol !== null && s.son.gol !== s.son.o ? 'Kendi kalesine gol!' : SONUC[s.son.sonuc]}` : '';
-    const metin = s.bitti && !oyn ? '' : oyn ? 'Fiske atıldı…' : s.sira === b ? `Sıra sende, ${FISKE - s.fiske + 1} fiske hakkın var.` : s.sira >= 0 ? `Sıra: ${e.ad(s.sira)}` : '';
+    const metin = s.bitti && !oyn ? '' : oyn ? 'Fiske atıldı…' : s.sira === b ? (s.tekTek ? 'Sıra sende, bir fiske at.' : `Sıra sende, ${4 - s.fiske} fiske hakkın var.`) : s.sira >= 0 ? `Sıra: ${e.ad(s.sira)}` : '';
     return `<div class="kp-skor">${kisi(sol)}<b>${skor[sol]}<i>–</i>${skor[1 - sol]}</b>${kisi(1 - sol)}</div><p class="km-sure">${s.hedef} gol atan kazanır${s.bitti || oyn ? '' : `. Kalan süre ${e.saat}`}</p><div data-kapak></div>
       ${metin ? `<p class="ms-durum ${!oyn && s.sira === b ? 'benim' : ''}" aria-live="polite">${metin}</p>` : ''}${son && !oyn ? `<p class="kp-son">${son}</p>` : ''}
-      <p class="not">Kapağına dokun, geri çek ve bırak; ne kadar çekersen o kadar hızlı gider. Misketi bulursan arka arkaya en çok ${FISKE} fiske atarsın. Misketten önce rakibin kapağına değersen sıra geçer. Koyu lekeler yağdır, üstünden geçen kayar. ${EN_COK} fiskede bitmezse önde olan kazanır.</p>`;
+      <p class="not">Kapağına dokun, geri çek ve bırak; ne kadar çekersen o kadar hızlı gider. ${s.tekTek ? 'Fiskeler sırayla atılır: bir sen, bir rakibin. Golü yiyen başlar.' : 'Bu masa eski kuralla açıldı: misketi bulan arka arkaya en çok 3 fiske atar.'} Koyu lekeler yağdır, üstünden geçen kayar. ${EN_COK} fiskede bitmezse önde olan kazanır.</p>`;
   },
   sonra({ yerel, oyna, ciz }) { yerel.ciz = ciz; yerel.at = (h) => oyna(h); },
   tikla() {},

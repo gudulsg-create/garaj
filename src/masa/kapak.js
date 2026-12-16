@@ -6,7 +6,9 @@ export const EN = 300;
 export const BOY = 440;
 export const KALE = [102, 198]; // kale ağzı (x)
 export const MISKET = 8; // cisimler: 0–3 birinci takım, 4–7 ikinci takım (0 ve 4 kaleci), 8 misket
-export const FISKE = 3; // misketi bulan arka arkaya en çok bu kadar fiske atar
+const ESKI_FISKE = 3; // 4.2.1'den önce açılan masalarda misketi bulan arka arkaya bu kadar fiske atar
+/** Masa kaydındaki gol sayısı 10 fazlaysa fiskeler birer birer atılır; eski masalar başladıkları kuralla biter. */
+export const TEK_TEK = 10;
 export const EN_COK = 60; // maçın toplam fiske sınırı
 export const yaricap = (i) => (i === MISKET ? 10 : i % 4 ? 17 : 22);
 const kutle = (i) => (i === MISKET ? 0.5 : i % 4 ? 1 : 1.7);
@@ -45,7 +47,7 @@ function atis(yer, yag, i, dx, dy) {
   if (!r) { const h = hareket(yer, yag, i, dx, dy); while (!h.dur) h.adimla(); r = { yer: h.p.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]), ilk: h.ilk, misket: h.misket, gol: h.gol }; if (bellek.size > 400) bellek.clear(); bellek.set(k, r); } return { ...r, yer: r.yer.map((x) => [...x]) };
 }
 
-export function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: ek, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
+export function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: ek % TEK_TEK, tekTek: ek > TEK_TEK, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
 const bitir = (s, kim, neden) => { s.sira = -1; s.bitti = { pay: bol(2 * s.bahis, kim, 2), kazanan: kim, neden }; };
 const gecir = (s) => { s.sira = 1 - s.sira; s.fiske = 1; };
 /** f|kapak (0–3)|dx|dy: −100 ile 100 arası tam sayılar, gücü uzunluğu. */
@@ -54,7 +56,7 @@ export function kapakUygula(s, o, h) {
   const g = dx * dx + dy * dy; if (k !== 'f' || ![0, 1, 2, 3].includes(i) || !Number.isInteger(dx) || !Number.isInteger(dy) || g > 10100 || g < 36) throw new Error('Geçersiz fiske');
   const once = { yer: s.yer.map((x) => [...x]), skor: [...s.skor] }; const n = o * 4 + i; const r = atis(s.yer, s.yag, n, dx, dy); s.kacirdi[o] = 0; s.atis++; s.yer = r.yer; let sonuc = '';
   const rakip = r.ilk !== null && r.ilk !== MISKET && Math.floor(r.ilk / 4) !== o;
-  if (r.gol !== null) { s.skor[r.gol]++; sonuc = 'gol'; s.yer = dizilis(); s.sira = 1 - r.gol; s.fiske = 1; if (s.skor[r.gol] >= s.hedef) bitir(s, [r.gol], 'gol'); } else if (rakip) { sonuc = 'faul'; gecir(s); } else if (r.misket && s.fiske < FISKE) { sonuc = 'devam'; s.fiske++; } else { sonuc = r.misket ? 'hak' : 'iska'; gecir(s); }
+  if (r.gol !== null) { s.skor[r.gol]++; sonuc = 'gol'; s.yer = dizilis(); s.sira = 1 - r.gol; s.fiske = 1; if (s.skor[r.gol] >= s.hedef) bitir(s, [r.gol], 'gol'); } else if (s.tekTek) { sonuc = r.misket ? 'buldu' : 'iska'; gecir(s); } else if (rakip) { sonuc = 'faul'; gecir(s); } else if (r.misket && s.fiske < ESKI_FISKE) { sonuc = 'devam'; s.fiske++; } else { sonuc = r.misket ? 'hak' : 'iska'; gecir(s); }
   s.son = { ...once, o, i: n, dx, dy, n: s.atis, sonuc, gol: r.gol };
   if (!s.bitti && s.atis >= EN_COK) { const [x, y] = s.skor; bitir(s, x === y ? [0, 1] : [x > y ? 0 : 1], 'duduk'); }
 }
