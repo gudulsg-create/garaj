@@ -2,7 +2,7 @@
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
 import { onlineMumkun, yaz, sil, oku, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
-import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
+import { coinDinle, coinVerisi, kullanilabilir, simdi, baglantiHatasi } from './coin.js';
 import { sohbetKur } from './sohbet.js';
 import { SURELER } from '../masa/masa-mantik.js';
 import { KMASA, KNEDEN, SUDOKU_SURE, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
@@ -71,7 +71,7 @@ export function kmasaSayfasi(dis, id) {
     if (kapandi) return; const d = coinVerisi(); const u = aktifUye(); const m = masa(); const oyun = KMASA[m?.oyun]; const bekle = (t) => { kok.innerHTML = cerceve(oyun?.ad ?? 'Masa', `<section class="kart on-bekle"><span class="donen"></span><p>${t}</p></section>`); };
     if (!onlineMumkun()) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masalar yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masaya oturmak için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
-    if (d.hata || d.kasaHata) { kok.innerHTML = cerceve('Masa', '<p class="hata">Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor olabilir.</p>'); return; }
+    if (d.hata || d.kasaHata) { kok.innerHTML = cerceve('Masa', baglantiHatasi('Masa açılamadı')); return; }
     if (!d.hazir || bekleniyor) { bekle('Masa hazırlanıyor…'); return; }
     const durum = m && kmasaDurumu(m);
     if (!oyun || durum === 'iptal') { kok.innerHTML = cerceve('Masa', `<section class="kart"><p>${m ? `${ad(m.kurucu)} bu masayı kapattı.` : 'Bu masa bulunamadı. Link eksik kopyalanmış olabilir.'}</p><a class="dugme ana" href="#salon">Salona dön</a></section>`); return; }
@@ -104,7 +104,7 @@ export function kmasaSayfasi(dis, id) {
       ayril: () => { if (confirm(m.oyun === 'poker' ? 'Kalkarsan bu eli bırakırsın, kalan fişin oyun sonunda coine döner. Kalkılsın mı?' : m.bahis ? `Kalkarsan ${sayi(m.bahis)} coinin ortada kalır. Kalkılsın mı?` : 'Masadan kalkılsın mı?')) oyna('q', [], true); },
       dusur: () => oyna(`x|${x.i}`, [], true),
       paylas: async () => { const url = `${location.origin}${location.pathname}#oyun/${id}`; const t = `Garaj'da ${KMASA[m.oyun].ad} masası kurdum (${m.bahis ? `${sayi(m.bahis)} coin` : 'coinsiz'}), gelin!`; try { if (navigator.share) await navigator.share({ title: 'Garaj', text: t, url }); else window.open(`https://wa.me/?text=${encodeURIComponent(`${t} ${url}`)}`, '_blank', 'noopener'); } catch { /* vazgeçildi */ } },
-    }[x.is]; if (is) { is(); return; } if (o && !masa().sonuc) EKRAN[m.oyun].tikla(olay(e), x, b);
+    }[x.is]; if (is) { is(); return; } if (o && !masa().sonuc) { hata = ''; EKRAN[m.oyun].tikla(olay(e), x, b); }
   });
   let gecti = false; const saat = setInterval(() => { const m = masa(); if (!o || !m || m.sonuc) return; const kalan = o.bitis - simdi(); kok.querySelectorAll('[data-saat]').forEach((k) => { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); }); if ((kalan <= 0) !== gecti) { gecti = kalan <= 0; ciz(); } }, 500);
   kapat.push(coinDinle(ciz), uyeDinle(ciz));

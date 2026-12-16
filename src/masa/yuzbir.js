@@ -41,8 +41,8 @@ export function isle(per, t, okey, al) { const v = (l) => l.map(al); const l = p
 export function enIyiPerler(taslar, okey, { zorunlu = null, enCokTas = false } = {}) {
   const yer = Array.from({ length: 52 }, () => []); const joker = [];
   for (const x of taslar) { const y = yuz(x.t, okey); if (y.okey) joker.push(x.ref); else yer[y.r * 13 + y.n - 1].push(x.ref); }
-  const aday = Array.from({ length: 52 }, () => []); const hepsi = [];
-  const ekle = (tip, toplam) => { for (let m = 0; m < 1 << tip.length; m++) { const g = tip.filter((_, i) => !(m >> i & 1)); const w = tip.length - g.length; if (!g.length || w > joker.length || g.some((k) => !yer[k].length)) continue; const a = { tip: tip.map((k, i) => (m >> i & 1 ? -1 : k)), g, w, toplam, n: tip.length }; aday[Math.min(...g)].push(a); hepsi.push(a); } };
+  const aday = Array.from({ length: 52 }, () => []); const hepsi = []; // tek taş + iki okey perCoz'da grup sayıldığından seri adayı olmaz
+  const ekle = (tip, toplam) => { for (let m = 0; m < 1 << tip.length; m++) { const g = tip.filter((_, i) => !(m >> i & 1)); const w = tip.length - g.length; if (!g.length || (w > 1 && g.length === 1 && tip[1] - tip[0] === 1) || w > joker.length || g.some((k) => !yer[k].length)) continue; const a = { tip: tip.map((k, i) => (m >> i & 1 ? -1 : k)), g, w, toplam, n: tip.length }; aday[Math.min(...g)].push(a); hepsi.push(a); } };
   for (let r = 0; r < 4; r++) for (let n = 1; n <= 11; n++) for (let u = 3; u <= 5 && n + u - 1 <= 13; u++) ekle(Array.from({ length: u }, (_, i) => r * 13 + n - 1 + i), u * n + (u * (u - 1)) / 2);
   for (let n = 1; n <= 13; n++) { const t = [0, 1, 2, 3].map((r) => r * 13 + n - 1); ekle(t, n * 4); for (let x = 0; x < 4; x++) ekle(t.filter((_, i) => i !== x), n * 3); }
   const bellek = new Map(); const puan = (a) => (enCokTas ? a.n * 1000 + a.toplam : a.toplam * 100 + a.n); const bos = { p: 0, l: null };
@@ -106,7 +106,7 @@ export function yuzbirUygula(s, i, h, deger) {
     const y = isle(per, ref, s.okey, al); if (!y) throw new Error('Uymuyor'); per.ref = y; s.actiBu = true; cikar([ref]); s.olay = { i, k, ref }; return;
   }
   if (k === 't') {
-    sahip([v]); al(v); if (s.alinan && el.includes(s.alinan.ref)) throw new Error('Yandan alınan taş kullanılmalı');
+    sahip([v]); al(v); if (s.alinan && !s.actiBu && el.includes(s.alinan.ref)) throw new Error('Yandan alınan taş kullanılmalı');
     cikar([v]); s.atilan[i].push(v); s.son = { ref: v, i }; s.olay = { i, k, ref: v }; s.alinan = null; s.actiBu = false; s.cekilen = null;
     if (!s.tas[i].length) { bit(s, i, 'elbitti'); return; }
     if (s.p > ORTA) { s.faz = 'say'; s.sira = -1; return; }

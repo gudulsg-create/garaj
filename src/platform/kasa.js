@@ -1,7 +1,7 @@
 // Garaj — kasaya karşı oyun ekranları: slot, rulet, blackjack.
 import { onlineMumkun, yaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
-import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla } from './coin.js';
+import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } from './coin.js';
 import { gunNo } from './coin-mantik.js';
 import { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, kasaSonucu } from '../masa/kasa-mantik.js';
 
@@ -35,7 +35,7 @@ function iskelet(kok, baslik, govde, guncelle) {
     if (kapandi) return; const d = coinVerisi(); const u = aktifUye();
     if (!onlineMumkun()) { kutu('<section class="kart"><p>Bu oyun yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kutu('<section class="kart"><p>Coinlerin profiline bağlı.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>'); return; }
-    if (d.hata || d.kasaHata) { kutu('<p class="hata">Oyun açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor olabilir.</p>'); return; }
+    if (d.hata || d.kasaHata) { kutu(baglantiHatasi('Oyun açılamadı')); return; }
     if (!d.hazir) { kutu('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
     if (!kuruldu) { kutu(`${govde}<p class="not" data-hak></p>`); kuruldu = true; }
     const hak = kalanOyun(u.id); kok.querySelector('[data-hak]').textContent = `Bugün ${hak} oyun hakkın kaldı (günde ${GUNLUK_OYUN}). Sonucu sunucu saati belirler, kimse önceden bilemez. Gerçek para yoktur, coin paraya çevrilmez.`;

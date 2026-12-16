@@ -1,7 +1,8 @@
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
 import { FIREBASE_AYAR } from './firebase-ayar.js';
-import { pinGecerli, pinHash, odaKodu, uyeSirala } from './hesap.js';
+import { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } from './hesap.js';
+import { israrliDinle } from './israr.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
 let hazir = null;
@@ -20,7 +21,7 @@ export function bulut() {
       const a = auth.getAuth(uygulama);
       await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
       if (!a.currentUser) await auth.signInAnonymously(a);
-      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db };
+      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
     })().catch((e) => { hazir = null; throw e; });
   }
   return hazir;
@@ -31,11 +32,11 @@ export async function oku(p) { const { b, r } = await yol(p); return (await b.f.
 export async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
 export async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
 export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
-/** Canlı dinleme; kapatma fonksiyonu döner. */
-export async function dinle(p, cb, hata) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val()), hata); }
+/** Canlı dinleme; kapatma fonksiyonu döner. Sunucu dinlemeyi keserse (telefon uykudan dönünce olur) önce yeniden dener, olmazsa hata çağrılır. */
+export async function dinle(p, cb, hata) { const { b, r } = await yol(p); return israrliDinle((al, kes) => b.f.onValue(r, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
 
 /** Son n kaydı canlı dinler (anahtar sırasıyla). */
-export async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); return b.f.onValue(b.f.query(r, b.f.limitToLast(n)), (s) => cb(s.val()), hata); }
+export async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); const q = b.f.query(r, b.f.limitToLast(n)); return israrliDinle((al, kes) => b.f.onValue(q, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
 
 // ---------- Profil ----------
 
@@ -76,6 +77,13 @@ export async function cikisYap() {
 export async function pinSifirla(uyeId) {
   await sil(`pinler/${uyeId}`);
   await yaz(`pinVar/${uyeId}`, false);
+}
+
+/** Yönetici: gruba yeni kişi ekler; kişi ilk girişinde PIN'ini kendisi belirler. */
+export async function uyeEkle(ad) {
+  const u = yeniUye(ad, await oku('uyeler'));
+  await yaz(`uyeler/${u.id}`, { ad: u.ad, sira: u.sira });
+  return u;
 }
 
 // ---------- Odalar ----------

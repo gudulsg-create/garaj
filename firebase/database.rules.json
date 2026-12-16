@@ -4,7 +4,13 @@
   ".write": false,
   "uyeler": {
    ".read": "auth != null",
-   ".write": false
+   "$uye": {
+    ".write": "auth != null && !data.exists() && newData.exists() && $uye.length >= 2 && $uye.length <= 60 && $uye.matches(/^[a-z0-9-]+$/) && root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true",
+    ".validate": "newData.hasChildren(['ad', 'sira'])",
+    "ad": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 40" },
+    "sira": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 999" },
+    "$diger": { ".validate": false }
+   }
   },
   "pinler": {
    ".read": false,

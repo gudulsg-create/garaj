@@ -69,3 +69,8 @@ test('süre: erken düşürme sayılmaz, dolunca düşer; kural dışı hamle g�
   assert.equal(kmasaOynat('q', m, [{ h: 'x|0', u: 'b', z: 2000 }]).s.bitti, null); assert.deepEqual(kmasaOynat('q', m, [{ h: 'x|0', u: 'b', z: 62000 }]).s.bitti.pay, [50, 50]); assert.deepEqual(kmasaOynat('q', m, [{ h: 'q', u: 'b', z: 2000 }]).s.bitti.kazanan, [0]);
   const p = { oyun: 'poker', bahis: 100, ek: 5, sure: 60, basla: { z: 1000 }, oyuncu: { 0: { u: 'a' }, 1: { u: 'b' } } }; const o = kmasaOynat('q', p, [], {}, { 1: 2000 }); const u = o.kim[o.s.sira].u; const x = kmasaOynat('q', p, [{ h: 'r|9999', u, z: 3000 }], {}, { 1: 2000 }); assert.equal(x.uyari[0].k, 'kural'); assert.ok(x.s.bitti.kazanan[0] !== o.s.sira);
 });
+test('101: yandan alınan taş elde kaldıysa el açıldıktan sonra taş yine atılabilir (kilitlenmez)', () => {
+  const kur = () => ({ oyun: 'yuzbir', faz: 'oyna', sira: 0, aktif: [true, true, true, true], cekti: true, p: 3, tas: [['0-0', '0-1', '3-5'], [], [], []], acti: ['seri', null, null, null], atilan: [[], [], [], []], yer: [], alinan: { ref: '3-5', i: 3 }, actiBu: true, son: null, okey: { r: 0, n: 5 }, bahis: 0 });
+  const s = kur(); Y.yuzbirUygula(s, 0, 't|0-0', () => 7); assert.equal(s.sira, 1); assert.equal(s.son.ref, '0-0');
+  assert.throws(() => Y.yuzbirUygula({ ...kur(), actiBu: false }, 0, 't|0-0', () => 7), /Yandan/);
+});

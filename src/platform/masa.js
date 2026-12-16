@@ -1,7 +1,7 @@
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
 import { onlineMumkun, yaz, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
-import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
+import { coinDinle, coinVerisi, kullanilabilir, simdi, baglantiHatasi } from './coin.js';
 import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
 import { satrancAdimlari } from '../masa/satranc.js';
 import { damaAdimlari, damaAdimla } from '../masa/dama.js';
@@ -85,7 +85,7 @@ export function masaSayfasi(dis, id) {
     const d = coinVerisi(); const u = aktifUye(); const m = masa();
     if (!onlineMumkun()) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masalar yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masaya oturmak için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
-    if (d.hata || d.salonHata) { kok.innerHTML = cerceve('Masa', '<p class="hata">Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor olabilir.</p>'); return; }
+    if (d.hata || d.salonHata) { kok.innerHTML = cerceve('Masa', baglantiHatasi('Masa açılamadı')); return; }
     if (!d.hazir || oturuyor || (m?.katilim && !hamleler)) { kok.innerHTML = cerceve('Masa', '<section class="kart on-bekle"><span class="donen"></span><p>Masa hazırlanıyor…</p></section>'); if (d.hazir && m?.katilim) hamleDinle(); return; }
     const oyun = MASA_OYUNLARI[m?.oyun]; const durum = m && masaDurumu(m);
     if (!oyun || durum === 'iptal') { kok.innerHTML = cerceve('Masa', `<section class="kart"><p>${m ? `${adi(m.kurucu)} bu masayı kapattı.` : 'Bu masa bulunamadı. Link eksik kopyalanmış olabilir.'}</p><a class="dugme ana" href="#salon">Salona dön</a></section>`); return; }

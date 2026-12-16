@@ -6,7 +6,7 @@ import { defter, gunNo, ayrilan } from './coin-mantik.js';
 
 const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', kmasalar: 'kmasa' };
-let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null;
+let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
 export const coinVerisi = () => d;
 export const simdi = () => Date.now() + d.fark; // sunucu saati
@@ -47,15 +47,23 @@ async function maclariGetir() {
 }
 
 async function canliyaBagla() {
-  const ac = async (ad, yol, al) => { kapatlar.push(await dinle(yol, (v) => { al(v); gelen.add(ad); hesapla(); }, () => { if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); })); }; // salon kuralları eskiyse iddaa yine çalışır
-  try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { d.hata = true; hesapla(); }
+  const nesil = ++baglanti; const eski = () => nesil !== baglanti;
+  const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
+  try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
 }
-function birak() { kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; }
+function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; }
+
+const kopuk = () => d.hata || d.salonHata || d.kasaHata;
+/** Bağlantıyı baştan kurar ("Yeniden dene" düğmesi ve hata varken uygulamaya dönüş). */
+export function yenidenBaglan() { if (!aktifUye()) return; birak(); canliyaBagla(); if (d.macHata) maclariGetir(); hesapla(); }
+export const baglantiHatasi = (ne) => `<section class="kart bag-hata" role="alert"><h3>${ne}</h3><p>Bağlantı koptu. Coinlerin ve masaların duruyor.</p><button class="ana" data-baglan>Yeniden dene</button></section>`;
 
 /** Uygulama açılışında bir kez çağrılır. */
 export function coinBaslat() {
   if (basladi) return; basladi = true; let kim = null;
   maclariGetir(); setInterval(() => { if (document.visibilityState === 'visible') maclariGetir(); }, 5 * 60_000);
+  document.addEventListener('click', (e) => { if (e.target.closest?.('[data-baglan]')) yenidenBaglan(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && kopuk()) yenidenBaglan(); });
   if (onlineMumkun()) uyeDinle((u) => { if ((u?.id ?? null) === kim) return; kim = u?.id ?? null; birak(); if (u) canliyaBagla(); hesapla(); });
 }
 export function coinDinle(f) { dinleyenler.add(f); f(d); return () => dinleyenler.delete(f); }

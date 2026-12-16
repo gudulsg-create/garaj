@@ -1,7 +1,7 @@
 // Garaj — Oyun Salonu: coin hesabı, masa aç / katıl, süren oyunlar, coin sıralaması.
 import { onlineMumkun, yaz, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
-import { coinDinle, coinVerisi, kullanilabilir, simdi, COIN_SVG } from './coin.js';
+import { coinDinle, coinVerisi, kullanilabilir, simdi, COIN_SVG, baglantiHatasi } from './coin.js';
 import { GUNLUK } from './coin-mantik.js';
 import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
 import { SIMGE } from '../masa/tahta.js';
@@ -35,7 +35,7 @@ export function salonSayfasi(dis) {
     const d = coinVerisi(); const u = aktifUye();
     if (!onlineMumkun()) { kok.innerHTML = cerceve('<section class="kart"><p>Oyun Salonu yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kok.innerHTML = cerceve('<section class="kart"><p>Coinlerin ve masaların profiline bağlı.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
-    if (d.hata || d.salonHata) { kok.innerHTML = cerceve('<p class="hata">Salon açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor olabilir.</p>'); return; }
+    if (d.hata || d.salonHata) { kok.innerHTML = cerceve(baglantiHatasi('Salon açılamadı')); return; }
     if (!d.hazir) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
     const c = d.defter.uye(u.id); const elde = kullanilabilir(u.id); const m = Object.entries(d.masalar).sort((a, b) => b[1].olusturma - a[1].olusturma);
     const acik = m.filter(([, x]) => masaDurumu(x) === 'acik'); const suren = m.filter(([, x]) => masaDurumu(x) === 'oyun'); const benim = suren.filter(([, x]) => x.kurucu === u.id || x.katilim.uye === u.id);

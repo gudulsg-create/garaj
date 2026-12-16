@@ -26,6 +26,18 @@ export function uyeSirala(uyeler) {
     .sort((a, b) => a.sira - b.sira);
 }
 
+const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+const sade = (ad) => ad.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => TR[c]).normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** Yeni üyenin kaydını hazırlar: kimlik addan türetilir, sıra listenin sonudur. */
+export function yeniUye(ham, uyeler) {
+  const ad = String(ham ?? '').trim().replace(/\s+/g, ' '); const id = sade(ad);
+  if (ad.length < 3 || ad.length > 40 || id.length < 2) throw new Error('Adı ve soyadı yaz (en çok 40 harf).');
+  const l = Object.entries(uyeler ?? {});
+  if (l.some(([k, u]) => k === id || sade(String(u.ad ?? '')) === id)) throw new Error(`${ad} zaten listede.`);
+  return { id, ad, sira: Math.min(998, l.reduce((a, [, u]) => Math.max(a, u.sira ?? 0), 0) + 1) };
+}
+
 // ---------- Profil fotoğrafı ----------
 export const FOTO_SINIR = 40000; // karakter; 128×128 JPEG genelde 6–15 bin
 export const FOTO_ONEK = 'data:image/jpeg;base64,';
