@@ -3,7 +3,7 @@
 import { karma } from './ortak.js';
 
 export const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack' };
-export const GUNLUK_OYUN = 100; // kişi başına günde en çok kasa oyunu
+export const GUNLUK_OYUN = 250; // kişi başına günde en çok kasa oyunu
 export const KASA_BAHIS = [10, 50, 100, 250, 500];
 /** Bağımsız çekilişler: karma iki kez karıştırılır, 32 bitlik tam karışım yapılır. */
 function sans(u, id, n, z, i) {

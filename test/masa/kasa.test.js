@@ -35,7 +35,7 @@ test('defter: kazanç, kayıp, açık el, ikiye katlama', () => {
 });
 test('defter: coini yetmeyen, bozuk ve günlük sınırı aşan oyun sayılmaz', () => {
   const [a, k] = bul('slot', (s) => s.odeme === 0, { b: 500 }); const l = { [a]: k }; l.x = { o: 'slot', b: 5000, z: Z + 1 }; l.y = { o: 'rulet', s: { n99: 50 }, z: Z + 1 }; assert.equal(defter({ kasa: { u: l } }).uye('u').bakiye, 500);
-  const cok = {}; for (let i = 0; i < 130; i++) cok[`c${i}`] = { o: 'rulet', s: { kir: 10, siy: 10 }, z: Z + i }; assert.equal(Object.keys(defter({ kasa: { u: cok } }).kasa.u).length, K.GUNLUK_OYUN);
+  const cok = {}; for (let i = 0; i < 280; i++) cok[`c${i}`] = { o: 'rulet', s: { kir: 10, siy: 10 }, z: Z + i }; assert.equal(Object.keys(defter({ kasa: { u: cok } }).kasa.u).length, K.GUNLUK_OYUN);
 });
 test('blackjack: ayırma', () => {
   assert.ok(K.ayrilir([7, 20]) && K.ayrilir([9, 12]) && !K.ayrilir([7, 8]) && !K.ayrilir([7, 20, 1]));
