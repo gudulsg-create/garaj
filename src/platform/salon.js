@@ -5,6 +5,8 @@ import { coinDinle, coinVerisi, kullanilabilir, simdi, COIN_SVG, baglantiHatasi 
 import { GUNLUK } from './coin-mantik.js';
 import { MASA_OYUNLARI, SURELER, KENDI_GECER, sureleri, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
 import { SIMGE } from '../masa/tahta.js';
+import { turnuvaKutusu } from './turnuva.js';
+import { misafirMasalariDinle, misafirSatiri } from './misafir.js';
 import { sohbetKur, okunmayan } from './sohbet.js';
 import { KASA_SIMGE, kalanOyun } from './kasa.js';
 import { KMASA, KNEDEN, SUDOKU_SURE, TOPLU, kmasaDurumu, oturanlar } from '../masa/kmasa-mantik.js';
@@ -16,11 +18,11 @@ const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
 const bahisYaz = (n) => (n ? `${sayi(n)} coin` : 'Coinsiz');
 const sureAdi = (sn) => SURELER.find((s) => s.sn === sn)?.ad ?? `Hamle başına ${sn} sn`;
 let secim = { oyun: 'yuzbir', bahis: 100, sure: 120, ek: 1 };
-const SIRA = ['yuzbir', 'batak', 'poker', 'antep', 'kapak', 'istif', 'tavla', 'satranc', 'dama', 'sudoku']; const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k; let sekme = 'oyna';
+const GRUPLAR = [['Kart', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı', ['zar', 'penalti', 'kapak', 'istif']]]; const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k; let sekme = 'oyna';
 
 export function salonSayfasi(dis) {
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'sl-sohbet'; sohbetYeri.hidden = true; dis.append(kok, sohbetYeri); let kapatSohbet = null;
-  let kapandi = false; let hata = ''; let mesgul = false; const hamle = {}; const izlenen = new Map();
+  let kapandi = false; let hata = ''; let mesgul = false; let misafirler = []; const hamle = {}; const izlenen = new Map();
   const cerceve = (ic) => `<div class="on-sayfa sl-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Oyun Salonu</h2></div>${ic}</div>`;
   const ad = (id) => esc(coinVerisi().uyeler[id]?.ad ?? id); const av = (id) => avatarHtml(id, coinVerisi().uyeler[id]?.ad ?? '?');
 
@@ -37,34 +39,35 @@ export function salonSayfasi(dis) {
     if (!u) { kok.innerHTML = cerceve('<section class="kart"><p>Coinlerin ve masaların profiline bağlı.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
     if (d.hata || d.salonHata) { kok.innerHTML = cerceve(baglantiHatasi('Salon açılamadı')); return; }
     if (!d.hazir) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
-    const c = d.defter.uye(u.id); const elde = kullanilabilir(u.id); const m = Object.entries(d.masalar).sort((a, b) => b[1].olusturma - a[1].olusturma);
+    const c = d.defter.uye(u.id); const elde = kullanilabilir(u.id); const m = Object.entries(d.masalar).filter(([, x]) => !x.tur || (masaDurumu(x) === 'oyun' && [x.kurucu, x.katilim?.uye].includes(u.id))).sort((a, b) => b[1].olusturma - a[1].olusturma);
     const acik = m.filter(([, x]) => masaDurumu(x) === 'acik'); const suren = m.filter(([, x]) => masaDurumu(x) === 'oyun'); const benim = suren.filter(([, x]) => x.kurucu === u.id || x.katilim.uye === u.id);
     const biten = m.filter(([, x]) => x.sonuc).sort((a, b) => b[1].sonuc.zaman - a[1].sonuc.zaman).slice(0, 8); izle(benim.map(([id]) => id));
     const siraBende = (id, x) => { const o = masaOynat(id, x, hamle[id]); return o.kim[o.s.sira] === u.id; };
     const satir = (id, x, sag, alt) => `<a class="sl-masa" href="#masa/${id}"><span class="sl-simge">${SIMGE[x.oyun] ?? ''}</span><span class="id-kim">${esc(MASA_OYUNLARI[x.oyun]?.ad ?? x.oyun)}<small>${alt}</small></span>${sag}</a>`;
     const sirali = Object.keys(d.uyeler).map((id) => { const x = d.defter.uye(id); return { id, top: x.bakiye + x.oyunda }; }).sort((a, b) => b.top - a.top || ad(a.id).localeCompare(ad(b.id), 'tr'));
-    const km = Object.entries(d.kmasalar).sort((a, b) => b[1].z - a[1].z); const kacik = km.filter(([, x]) => KMASA[x.oyun] && kmasaDurumu(x) === 'acik' && oturanlar(x).length); const ksuren = km.filter(([, x]) => kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id)); const kbiten = km.filter(([, x]) => x.sonuc);
+    const km = Object.entries(d.kmasalar).filter(([, x]) => !x.tur || (kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id))).sort((a, b) => b[1].z - a[1].z); const kacik = km.filter(([, x]) => KMASA[x.oyun] && kmasaDurumu(x) === 'acik' && oturanlar(x).length); const ksuren = km.filter(([, x]) => kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id)); const kbiten = km.filter(([, x]) => x.sonuc);
     const ksatir = (id, x, sag, alt) => `<a class="sl-masa" href="#oyun/${id}"><span class="sl-simge">${SIM[x.oyun] ?? ''}</span><span class="id-kim">${esc(oyunAdi(x.oyun))}<small>${alt}</small></span>${sag}</a>`; const otur = (x) => oturanlar(x).some((y) => y.u === u.id);
     const kacikHtml = kacik.map(([id, x]) => ksatir(id, x, otur(x) ? '<em class="id-durum">Oturdun</em>' : oturanlar(x).length >= KMASA[x.oyun].en ? '<em class="id-durum">Dolu</em>' : '<em class="id-durum sira">Otur</em>', `${oturanlar(x).length}/${KMASA[x.oyun].en} kişi, ${bahisYaz(x.bahis)}, ${esc(ekAdi(x).toLocaleLowerCase('tr'))}`)).join('');
-    const ksurenHtml = ksuren.map(([id, x]) => ksatir(id, x, '<em class="id-durum sira">Devam et</em>', `${oturanlar(x).filter((y) => y.u !== u.id).map((y) => ad(y.u).split(' ')[0]).join(', ')} ile, ${bahisYaz(x.bahis)}`)).join('');
+    const ksurenHtml = ksuren.map(([id, x]) => ksatir(id, x, '<em class="id-durum sira">Devam et</em>', `${oturanlar(x).filter((y) => y.u !== u.id).map((y) => ad(y.u).split(' ')[0]).join(', ')} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('');
     const kbitenHtml = kbiten.sort((a, b) => b[1].sonuc.z - a[1].sonuc.z).slice(0, 8).map(([id, x]) => { const p = Object.entries(x.sonuc.pay ?? {}).sort((a, b) => b[1] - a[1]); const f = p.length ? p[0][1] - x.bahis : 0; return { z: x.sonuc.z, h: ksatir(id, x, `<b>${x.bahis && d.defter.masa[id] && f > 0 ? `+${sayi(f)}` : ''}</b>`, f > 0 || !x.bahis ? `${f > 0 ? `${ad(p[0][0])} kazandı. ` : ''}${KNEDEN[x.sonuc.neden] ?? ''}` : 'Coinler iade edildi') }; });
     const rakipId = (x) => (x.kurucu === u.id ? x.katilim.uye : x.kurucu);
-    const oyna = () => `
-      ${benim.length || ksuren.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${bahisYaz(x.bahis)}`)).join('')}</section>` : ''}
+    const oyna = () => `${turnuvaKutusu(u.id, simdi())}
+      ${benim.length || ksuren.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('')}</section>` : ''}
       <h3 class="bolum">Kasaya karşı <span>${kalanOyun(u.id)} oyun hakkın kaldı</span></h3>
       <div class="sl-kasa">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<b>${l}</b></a>`).join('')}</div>
       <h3 class="bolum">Bekleyen masalar</h3>
-      <section class="kart sl-liste">${acik.length || kacik.length ? kacikHtml + acik.map(([id, x]) => satir(id, x, x.kurucu === u.id ? '<em class="id-durum">Senin masan</em>' : '<em class="id-durum sira">Otur</em>', `${ad(x.kurucu)}, ${bahisYaz(x.bahis)}, ${sureAdi(x.sure).toLocaleLowerCase('tr')}`)).join('') : '<p class="not">Bekleyen masa yok. Sen aç, linki arkadaşına gönder.</p>'}</section>
+      <section class="kart sl-liste">${acik.length || kacik.length || misafirler.length ? kacikHtml + misafirler.map(misafirSatiri).join('') + acik.map(([id, x]) => satir(id, x, x.kurucu === u.id ? '<em class="id-durum">Senin masan</em>' : '<em class="id-durum sira">Otur</em>', `${ad(x.kurucu)}, ${bahisYaz(x.bahis)}, ${sureAdi(x.sure).toLocaleLowerCase('tr')}`)).join('') : '<p class="not">Bekleyen masa yok. Sen aç, linki arkadaşına gönder.</p>'}</section>
+      <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama ya da sudoku masası aç, linki gönder. Coin kullanılmaz.</span></a>
       <h3 class="bolum">Masa aç</h3>
       <section class="kart sl-ac">
-        <div class="sl-oyunlar" role="group" aria-label="Oyun">${SIRA.map((k) => `<button data-oyun="${k}" aria-pressed="${secim.oyun === k}" class="${secim.oyun === k ? 'secili' : ''}">${SIM[k]}<span>${oyunAdi(k)}</span></button>`).join('')}</div>
+        ${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}" aria-pressed="${secim.oyun === k}" class="${secim.oyun === k ? 'secili' : ''}">${SIM[k]}<span>${oyunAdi(k)}</span></button>`).join('')}</div></div>`).join('')}
         <div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${[0, 50, 100, 250, 500].map((n) => `<button class="kucuk ${secim.bahis === n ? 'secili' : ''}" aria-pressed="${secim.bahis === n}" data-bahis="${n}" ${n > elde ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div></div>
-        ${KMASA[secim.oyun]?.ek.length > 1 ? `<div><b id="sl-e">${{ sudoku: 'Zorluk', antep: 'Kaç tur?', istif: 'Kaç yük?', kapak: 'Kaç gol?' }[secim.oyun] ?? 'Kaç el?'}</b><div class="sl-secenek" role="group" aria-labelledby="sl-e">${KMASA[secim.oyun].ek.map(([k, l]) => `<button class="kucuk ${secim.ek === k ? 'secili' : ''}" aria-pressed="${secim.ek === k}" data-ek="${k}">${l}</button>`).join('')}</div></div>` : ''}
-        ${TOPLU[secim.oyun] ? '' : `<div><b id="sl-s">Süre</b><div class="sl-secenek" role="group" aria-labelledby="sl-s">${sureleri(secim.oyun).map((s) => `<button class="kucuk ${secim.sure === s.sn ? 'secili' : ''}" aria-pressed="${secim.sure === s.sn}" data-sure="${s.sn}">${s.ad.replace('Hamle başına ', '')}</button>`).join('')}</div><p class="not">Hamle başına verilen süre. ${KENDI_GECER.includes(secim.oyun) ? (secim.oyun === 'yuzbir' ? 'Süre dolunca taş kendiliğinden atılır.' : secim.oyun === 'kapak' ? 'Süre dolunca sıra karşıya geçer.' : 'Süre dolunca zar kendiliğinden atılır.') : 'Süresi dolan kaybeder.'}</p></div>`}
+        ${KMASA[secim.oyun]?.ek.length > 1 ? `<div><b id="sl-e">${{ sudoku: 'Zorluk', antep: 'Kaç tur?', zar: 'Kaç tur?', istif: 'Kaç yük?', kapak: 'Kaç gol?', penalti: 'Kaç atış?', pisti: 'Kaça kadar?', tombala: 'Kişi başı kaç kart?' }[secim.oyun] ?? 'Kaç el?'}</b><div class="sl-secenek" role="group" aria-labelledby="sl-e">${KMASA[secim.oyun].ek.map(([k, l]) => `<button class="kucuk ${secim.ek === k ? 'secili' : ''}" aria-pressed="${secim.ek === k}" data-ek="${k}">${l}</button>`).join('')}</div></div>` : ''}
+        ${TOPLU[secim.oyun] ? '' : `<div><b id="sl-s">Süre</b><div class="sl-secenek" role="group" aria-labelledby="sl-s">${sureleri(secim.oyun).map((s) => `<button class="kucuk ${secim.sure === s.sn ? 'secili' : ''}" aria-pressed="${secim.sure === s.sn}" data-sure="${s.sn}">${s.ad.replace('Hamle başına ', '')}</button>`).join('')}</div><p class="not">Hamle başına verilen süre. ${KENDI_GECER.includes(secim.oyun) ? (secim.oyun === 'yuzbir' ? 'Süre dolunca taş kendiliğinden atılır.' : secim.oyun === 'kapak' ? 'Süre dolunca sıra karşıya geçer.' : secim.oyun === 'zar' ? 'Süresi dolanın zarı onun yerine atılır.' : 'Süre dolunca zar kendiliğinden atılır.') : 'Süresi dolan kaybeder.'}</p></div>`}
         ${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
         ${secim.oyun === 'istif' ? '<a class="dugme" href="#istif">Tek başına antrenman yap</a>' : ''}
         <button class="ana id-yatir" data-is="ac" ${mesgul || secim.bahis > elde ? 'disabled' : ''}>${secim.bahis ? `${sayi(secim.bahis)} coine masa aç` : 'Coinsiz masa aç'}</button>
-        <p class="not">${{ yuzbir: '4 kişi, tek el. ', batak: '4 kişi, ihaleli, herkes tek. ', poker: '2–6 kişi, Texas Hold’em. Koyduğun coin kadar fişle oturursun. ', antep: '2–6 kişi. Gaziantep’i gez, mekân al, en zengin ol. ', kapak: '2 kişi. Gazoz kapaklarını fiskele, misketi kaleye sok. ', istif: `2–6 kişi aynı yükleri aynı anda dizer, en çok ${TOPLU.istif / 60} dakika, en çok puan kazanır. `, sudoku: `2–6 kişi aynı bulmacayı çözer, ${SUDOKU_SURE / 60} dakika. ` }[secim.oyun] ?? '2 kişi. '}Herkes aynı coini koyar${secim.oyun === 'poker' ? '' : ', kazanan hepsini alır'}. Gerçek para yoktur, coin paraya çevrilmez.</p>
+        <p class="not">${{ yuzbir: '4 kişi, tek el. ', batak: '4 kişi, ihaleli, herkes tek. ', poker: '2–6 kişi, Texas Hold’em. Koyduğun coin kadar fişle oturursun. ', pisti: '2 kişi ya da 4 kişi eşli. ', tombala: `2–10 kişi. Ortadaki coinin yüzde 20’si ilk, yüzde 30’u ikinci çinkoya, yüzde 50’si tombalaya gider. `, penalti: '2 kişi. Vuruşunu ve atlayışını gizlice seç. ', zar: '2–10 kişi, en yüksek zarı atan kazanır. ', antep: '2–6 kişi. Gaziantep’i gez, mekân al, en zengin ol. ', kapak: '2 kişi. Gazoz kapaklarını fiskele, misketi kaleye sok. ', istif: `2–6 kişi aynı yükleri aynı anda dizer, en çok ${TOPLU.istif / 60} dakika, en çok puan kazanır. `, sudoku: `2–6 kişi aynı bulmacayı çözer, ${SUDOKU_SURE / 60} dakika. ` }[secim.oyun] ?? '2 kişi. '}Herkes aynı coini koyar${['poker', 'tombala'].includes(secim.oyun) ? '' : ', kazanan hepsini alır'}. Gerçek para yoktur, coin paraya çevrilmez.</p>
       </section>`;
     const siralama = () => `
       <h3 class="bolum">Coin sıralaması</h3>
@@ -91,6 +94,6 @@ export function salonSayfasi(dis) {
     }
     const sec = Object.entries(x).map(([k, v]) => `[data-${k}="${v}"]`).join(''); ciz(); kok.querySelector(sec)?.focus({ preventScroll: true });
   });
-  const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);
-  return () => { kapandi = true; k1(); k2(); izle([]); kapatSohbet?.(); };
+  const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz); const k3 = onlineMumkun() ? misafirMasalariDinle((l) => { if (!l.length && !misafirler.length) return; misafirler = l; ciz(); }) : () => {};
+  return () => { kapandi = true; k1(); k2(); k3(); izle([]); kapatSohbet?.(); };
 }

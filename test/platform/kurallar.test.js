@@ -53,7 +53,7 @@ test('sohbet: kendi adına yazılır, değiştirilemez, yalnız yönetici siler'
 test('çok kişilik masa: oturma, dağıtım, gizli kartlar', () => {
   const d = kur(); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]); const oku = (u, p, b) => assert.equal(d.oku(u, p), b, `${u} ${p}`); const ot = (u) => ({ u, z: TS });
   assert.ok(d.yaz('ua', 'kmasa/m', { oyun: 'batak', bahis: 50, sure: 120, ek: 1, kurucu: 'a', z: TS, oyuncu: { 0: ot('a') } }));
-  h('ua', 'kmasa/n', { oyun: 'batak', bahis: 50, sure: 120, ek: 1, kurucu: 'a', z: TS, oyuncu: { 0: ot('b') } }); h('ub', 'kmasa/m/oyuncu/0', ot('b')); h('ub', 'kmasa/m/oyuncu/1', ot('c')); h('ub', 'kmasa/m/oyuncu/9', ot('b')); h('ub', 'kmasa/m/basla', { z: TS }); h('ua', 'kart/m/1', { d: 'a', z: TS, e: { 0: [1] } });
+  h('ua', 'kmasa/n', { oyun: 'batak', bahis: 50, sure: 120, ek: 1, kurucu: 'a', z: TS, oyuncu: { 0: ot('b') } }); h('ub', 'kmasa/m/oyuncu/0', ot('b')); h('ub', 'kmasa/m/oyuncu/1', ot('c')); h('ub', 'kmasa/m/oyuncu/10', ot('b')); h('ub', 'kmasa/m/basla', { z: TS }); h('ua', 'kart/m/1', { d: 'a', z: TS, e: { 0: [1] } });
   assert.ok(d.yaz('ub', 'kmasa/m/oyuncu/1', ot('b'))); assert.ok(d.yaz('uc', 'kmasa/m/oyuncu/2', ot('c'))); h('ua', 'kmasa/m/oyuncu/2', null); assert.ok(d.yaz('uc', 'kmasa/m/oyuncu/2', null)); assert.ok(d.yaz('ub', 'kmasa/m/basla', { z: TS }));
   h('uc', 'kmasa/m/oyuncu/2', ot('c')); h('ub', 'kmasa/m/oyuncu/1', null); h('ua', 'kmasa/m/iptal', TS); h('uc', 'kart/m/1', { d: 'c', z: TS, e: { 0: [1] } }); h('ua', 'kmasa/m/bahis', 1);
   assert.ok(d.yaz('ua', 'kart/m/1', { d: 'a', z: TS, e: { 0: [5, 6], 1: [7, 8] }, p: [9, 10, 11] })); h('ub', 'kart/m/1', { d: 'b', z: TS, e: { 1: [1, 2] } }); h('ua', 'kart/m/1/e/0/0', 12);

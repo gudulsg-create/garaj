@@ -4,6 +4,7 @@ import { oynanabilir } from '../masa/batak.js';
 import { pokerSecenek, enIyiEl, EL_ADI } from '../masa/poker.js';
 import { antep, ANTEP_SIMGE } from './antep-ekran.js';
 import { kapak, KAPAK_SIMGE } from './kapak-ekran.js';
+import { tombala, pisti, penalti, zar, YENI_SIMGE } from './yeni-ekran.js';
 import { istif, ISTIF_SIMGE } from './istif-ekran.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const RENK = ['♠', '♥', '♦', '♣']; const RAD = ['maça', 'kupa', 'karo', 'sinek']; const DEGER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
@@ -13,6 +14,7 @@ export const K_SIMGE = {
   antep: ANTEP_SIMGE,
   istif: ISTIF_SIMGE,
   kapak: KAPAK_SIMGE,
+  ...YENI_SIMGE,
   yuzbir: '<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><rect x="9" y="4" width="27" height="37" rx="5" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><text x="22.5" y="23" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="14" fill="#c9281f" stroke="none">101</text><circle cx="22.5" cy="32" r="4" fill="#c9281f" stroke="none"/></svg>',
   batak: '<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><path d="M22.5 4c7 9 15 12 15 20a7.5 7.5 0 0 1-12.5 5l3 11h-11l3-11a7.5 7.5 0 0 1-12.5-5c0-8 8-11 15-20z" fill="#141210" stroke="#141210"/></svg>',
   poker: '<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><circle cx="22.5" cy="22.5" r="18" fill="#c9281f" stroke="#141210" stroke-width="2.5"/><circle cx="22.5" cy="22.5" r="14.5" fill="none" stroke="#fffaf0" stroke-width="6" stroke-dasharray="7.6 7.6"/><circle cx="22.5" cy="22.5" r="9" fill="#fffaf0" stroke="#141210" stroke-width="2"/></svg>',
@@ -135,4 +137,4 @@ const sudoku = {
     if (dolu === bos) { const c = s.bulmaca.map((y, i) => y || yerel.cevap[i]).join(''); if (c === s.cozum.join('')) { yerel.mesaj = 'Çözdün, gönderiliyor…'; oyna(`b|${c}`, [], true); } else yerel.mesaj = 'Bir yerde hata var, kontrol et.'; } else if (Math.abs(dolu - yerel.gonderilen) >= 4) { yerel.gonderilen = dolu; oyna(`i|${dolu}`, [], true); } ciz();
   },
 };
-export const EKRAN = { batak, poker, yuzbir, antep, istif, kapak, sudoku };
+export const EKRAN = { batak, poker, yuzbir, antep, istif, kapak, tombala, pisti, penalti, zar, sudoku };

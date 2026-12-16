@@ -9,6 +9,8 @@ import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { istifSayfasi } from './istif-ekran.js';
+import { turnuvaSayfasi } from './turnuva.js';
+import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
@@ -57,14 +59,14 @@ function anaSayfa() {
         <b>Herkes kendi telefonundan</b>
         <span>Rolünü, kelimeni sadece sen gör. Oda kur, kodu söyle, başlayın.</span>
         <span class="ok">${u ? 'Online oyna' : 'Giriş yap'} →</span>
-      </a>`
+      </a>${u ? '' : '<a class="misafir-kart" href="#misafir"><b>Üye değil misin?</b><span>Adını yaz; tavla, satranç, dama ya da sudokuyu karşılıklı oyna. Şifre ve coin yok.</span></a>'}`
     : '';
   $app.innerHTML = `<section class="karsilama">
       <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
       ${online}
     </section>
     <div id="kumarbaz"></div>
-    <div class="bolumler">${[['salon', '101, batak, poker, tavla, satranç, dama, sudoku, slot, rulet, blackjack ve grup sohbeti.', 'Salona gir'], ['iddaa', 'Süper Lig\'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.', 'Kupon yap'], ['onbir', u ? onbirDurumu() : 'Beşiktaş, Fenerbahçe ve Galatasaray\'dan 4-4-2 haftanın en iyileri.', 'Oy ver'], ['mac', 'GS, FB ve BJK\'nin maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.', 'Tahmin yap']].map(([k, m, d]) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span><span class="ok">${d} →</span></div></a>`).join('')}</div>
+    <div class="bolumler">${[['salon', 'Kart, masa ve hızlı oyunlar, haftalık turnuva ve grup sohbeti.', 'Salona gir'], ['iddaa', 'Süper Lig\'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.', 'Kupon yap'], ['onbir', u ? onbirDurumu() : 'Beşiktaş, Fenerbahçe ve Galatasaray\'dan 4-4-2 haftanın en iyileri.', 'Oy ver'], ['mac', 'GS, FB ve BJK\'nin maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.', 'Tahmin yap']].map(([k, m, d]) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span><span class="ok">${d} →</span></div></a>`).join('')}</div>
     <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
     <div class="vitrin">
       ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
@@ -101,6 +103,8 @@ const SAYFALAR = {
   onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),
   istif: (kok) => istifSayfasi(kok),
+  turnuva: (kok) => turnuvaSayfasi(kok),
+  misafir: (kok, id) => (id ? misafirMasasi(kok, id) : misafirSayfasi(kok)),
   rulet: (kok) => ruletSayfasi(kok),
   blackjack: (kok) => bjSayfasi(kok),
 };
@@ -116,7 +120,7 @@ function yonlendir() {
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
-  temizle = oyun ? (oyun.baslat(kok, { sample, anaSayfa: () => { location.hash = ''; } }) || null) : sayfa(kok);
+  temizle = oyun ? (oyun.baslat(kok, { sample, anaSayfa: () => { location.hash = ''; } }) || null) : sayfa(kok, param);
   window.scrollTo(0, 0);
 }
 

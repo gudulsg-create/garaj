@@ -1,6 +1,7 @@
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Coin paraya çevrilmez, parayla alınmaz.
 import { oturanlar } from '../masa/kmasa-mantik.js';
+import { oduller, girisler, GIRIS } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
@@ -14,7 +15,7 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasalar }) {
+export function defter({ gunluk, hediye, turnuva, simdi, kuponlar, maclar, masalar, kasa, kmasalar }) {
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
@@ -23,6 +24,15 @@ export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasal
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
   for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) sirala(h.z, 0, id, () => ekle(h.u, h.n));
+
+  // Turnuva: giriş kayıt anında düşer, turnuva kurulamazsa geri gelir, şampiyona toplu ödenir
+  const odul = oduller(turnuva, masalar, kmasalar, simdi ?? 0);
+  for (const g of girisler(turnuva, simdi ?? 0)) {
+    const ad = `g${g.no}${g.oyun}${g.u}`; let odenen = 0; const surer = !g.iade && !odul.some((o) => o.no === g.no && o.oyun === g.oyun);
+    sirala(g.z, 1, ad, () => { odenen = Math.min(GIRIS, Math.max(0, al(g.u))); ekle(g.u, -odenen); if (surer) kilit(g.u, odenen); });
+    if (g.iade) sirala(g.iade, 0, ad, () => ekle(g.u, odenen));
+  }
+  for (const o of odul) sirala(o.z, 0, `t${o.no}${o.oyun}`, () => ekle(o.u, o.n));
 
   for (const [h, uyeler] of Object.entries(kuponlar ?? {})) {
     const map = haftaMaclari(maclar ?? [], Number(h.slice(1)));
@@ -39,7 +49,7 @@ export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasal
   }
 
   for (const [id, m] of Object.entries(masalar ?? {})) {
-    if (!m.katilim) continue;
+    if (!m.katilim || m.tur) continue;
     const ikisi = [m.kurucu, m.katilim.uye];
     sirala(m.katilim.zaman, 1, id, () => {
       masa[id] = Number.isInteger(m.bahis) && m.bahis >= 0 && ikisi.every((u) => al(u) >= m.bahis); if (!masa[id]) return;
@@ -49,7 +59,7 @@ export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasal
   }
 
   for (const [id, m] of Object.entries(kmasalar ?? {})) {
-    if (!m.basla) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
+    if (!m.basla || m.tur) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
     sirala(m.basla.z, 1, id, () => {
       masa[id] = kim.length > 1 && Number.isInteger(m.bahis) && m.bahis >= 0 && kim.every((u) => al(u) >= m.bahis); if (!masa[id]) return;
       for (const u of kim) { ekle(u, -m.bahis); if (!m.sonuc) kilit(u, m.bahis); }
@@ -80,5 +90,5 @@ export function defter({ gunluk, hediye, kuponlar, maclar, masalar, kasa, kmasal
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
-export const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.katilim && !m.iptal ? m.bahis : 0), 0)
-  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
+export const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal ? m.bahis : 0), 0)
+  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);

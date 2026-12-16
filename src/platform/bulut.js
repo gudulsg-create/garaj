@@ -45,6 +45,9 @@ export async function uyeleriGetir() {
   return uyeSirala(uyeler).map((u) => ({ ...u, pinVar: !!pinVar?.[u.id] }));
 }
 
+/** Bu telefonun adsız kimliği (misafir masaları için). */
+export async function kimlikAl() { return (await bulut()).uid; }
+
 /** Bu cihazda giriş yapılmış üye (yoksa null). */
 export async function mevcutUye() {
   const { uid } = await bulut();

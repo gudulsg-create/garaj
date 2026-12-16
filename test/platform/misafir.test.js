@@ -1,0 +1,25 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { Benzetim } from './kural-benzetim.js';
+const K = JSON.parse(fs.readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8'));
+const S = { '.sv': 'timestamp' };
+const kur = () => new Benzetim(K, { uyeler: { ali: { ad: 'Ali' } }, uidler: { ua: 'ali' } });
+const masa = (k, uid, ek = {}) => ({ oyun: 'sudoku', bahis: 0, sure: 60, kurucu: k, ad: 'Ayşe', ek: 1, z: S, oturan: { [uid]: true }, oyuncu: { 0: { u: k, z: S, ad: 'Ayşe' } }, ...ek });
+test('misafir masa açar, başkası oturur, oynanır; coin alanına yazılamaz', () => {
+  const b = kur(); const y = (u, p, v) => b.yaz(u, p, v);
+  assert.ok(y('ug', 'mmasa/a', masa('m_ug', 'ug')));
+  assert.ok(!y('ug', 'mmasa/b', masa('ali', 'ug')), 'üye kılığına giremez');
+  assert.ok(!y('ug', 'mmasa/b', masa('m_ug', 'ug', { bahis: 50 })), 'coinli olamaz');
+  for (const oyun of ['poker', 'zar', 'kapak', 'tombala', 'antep']) assert.ok(!y('ug', 'mmasa/b', masa('m_ug', 'ug', { oyun })), `${oyun} misafire kapalı`);
+  assert.ok(!y('ux', 'mhamle/a/0', { h: 'z', u: 'm_ux', z: S }));
+  assert.ok(y('ua', 'mmasa/a/oturan/ua', true)); assert.ok(y('ua', 'mmasa/a/oyuncu/1', { u: 'ali', z: S, ad: 'Ali' }));
+  assert.ok(!y('ux', 'mmasa/a/oyuncu/0', null), 'başkasını kaldıramaz');
+  assert.ok(!y('ux', 'mmasa/a/basla', { z: S }));
+  assert.ok(y('ug', 'mmasa/a/basla', { z: S })); assert.ok(y('ug', 'mhamle/a/0', { h: 'z', u: 'm_ug', z: S }));
+  assert.ok(!y('ug', 'mhamle/a/1', { h: 'z', u: 'ali', z: S }), 'rakip adına oynayamaz'); assert.ok(y('ua', 'mhamle/a/1', { h: 'z', u: 'ali', z: S }));
+  assert.ok(!y('ug', 'mmasa/a/sonuc', { neden: 'bitti', yazan: 'm_ug', z: S, pay: { ali: 5 } }));
+  assert.ok(y('ug', 'mmasa/a/sonuc', { neden: 'bitti', yazan: 'm_ug', z: S, pay: { ali: 0 } }));
+  assert.ok(!y('ug', 'kmasa/a', masa('m_ug', 'ug'))); assert.ok(!y('ug', 'turnuva/1/zar/m_ug', { z: S, b: 1 }));
+  for (const p of ['mmasa', 'coin', 'sohbet', 'kmasa']) assert.ok(!b.oku('ug', p), p); assert.ok(b.oku('ug', 'mmasa/a')); assert.ok(b.oku('ua', 'mmasa'));
+});
