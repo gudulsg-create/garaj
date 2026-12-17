@@ -108,7 +108,7 @@ export function masaSayfasi(dis, id, ort = {}) {
   /** Biten oyunun sonucunu yazar; oynanacak taşı yoksa sırayı geçer. */
   function otomatik(m, u) {
     if (m.sonuc || !o.kim.includes(u.id)) return;
-    if (o.s.bitti && !sonucYazildi) { sonucYazildi = true; sonucYaz(o.s.bitti.kazanan === null ? 'berabere' : o.kim[o.s.bitti.kazanan], o.s.bitti.neden).catch(() => setTimeout(() => { if (!masa()?.sonuc) { sonucYazildi = false; ciz(); } }, 4000)); }
+    if (o.s.bitti && !sonucYazildi && !mesgul) { sonucYazildi = true; sonucYaz(o.s.bitti.kazanan === null ? 'berabere' : o.kim[o.s.bitti.kazanan], o.s.bitti.neden).catch(() => setTimeout(() => { if (!masa()?.sonuc) { sonucYazildi = false; ciz(); } }, 4000)); }
     if (m.oyun === 'tavla' && siram() && !tavlaAra(o.s, []).hedef) { const n = o.n; setTimeout(() => { if (!kapandi && o.n === n && siram()) oyna('-'); }, 2200); }
   }
   async function hamleDinle() { if (kapatHamle) return; kapatHamle = () => {}; try { const k = await dinle(`${HAMLE}/${id}`, (v) => { hamleler = v ?? []; ciz(); }, () => { hata = 'Hamleler okunamadı.'; hamleler = []; ciz(); }); if (kapandi) k(); else kapatHamle = k; } catch { hamleler = []; ciz(); } }

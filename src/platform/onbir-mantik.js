@@ -12,7 +12,7 @@ export function kadroKur(ek) { const m = new Map(KADRO.map((o) => [o.id, o])); f
 
 /** Her haftanın oylaması, haftanın son maçı başladıktan 2 saat sonra açılır ve 24 saat sürer. Saati belli olmayan maç varsa hafta listeye girmez. */
 export function oylamalar(maclar) {
-  const h = {}; for (const m of maclar) if (!m.iade) (h[m.hafta] ??= []).push(m.tarih ? Date.parse(m.tarih) : NaN);
+  const h = {}; for (const m of maclar) if (!m.iade && !m.lig) (h[m.hafta] ??= []).push(m.tarih ? Date.parse(m.tarih) : NaN);
   return Object.entries(h).filter(([, l]) => l.every(Number.isFinite)).map(([hafta, l]) => { const bas = Math.max(...l) + 2 * SAAT; return { hafta: Number(hafta), bas, bit: bas + 24 * SAAT }; }).sort((a, b) => a.hafta - b.hafta);
 }
 export const oylamaDurumu = (o, simdi) => (simdi < o.bas ? 'bekliyor' : simdi < o.bit ? 'acik' : 'bitti');

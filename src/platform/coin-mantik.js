@@ -17,17 +17,21 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar }) {
+export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum }) {
+  const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
-  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
-  const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
+  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
+  let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
+  tur = 'gunluk';
   for (const [u, g] of Object.entries(gunluk ?? {})) for (const [gun, z] of Object.entries(g)) if (gunNo(z) === Number(gun)) sirala(z, 0, u + gun, () => ekle(u, GUNLUK));
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
+  tur = 'hediye';
   for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) sirala(h.z, 0, id, () => ekle(h.u, h.n));
 
   // Turnuva: giriş kayıt anında düşer, turnuva kurulamazsa geri gelir, şampiyona toplu ödenir
+  tur = 'turnuva';
   const odul = oduller(turnuva, masalar, kmasalar, simdi ?? 0);
   for (const g of girisler(turnuva, simdi ?? 0)) {
     const ad = `g${g.no}${g.oyun}${g.u}`; let odenen = 0; const surer = !g.iade && !odul.some((o) => o.no === g.no && o.oyun === g.oyun);
@@ -36,6 +40,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
   for (const o of odul) sirala(o.z, 0, `t${o.no}${o.oyun}`, () => ekle(o.u, o.n));
 
+  tur = 'iddaa';
   for (const [h, uyeler] of Object.entries(kuponlar ?? {})) {
     const map = haftaMaclari(maclar ?? [], Number(h.slice(1)));
     for (const [u, l] of Object.entries(uyeler)) {
@@ -50,6 +55,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     }
   }
 
+  tur = 'masa';
   for (const [id, m] of Object.entries(masalar ?? {})) {
     if (!m.katilim || m.tur) continue;
     const ikisi = [m.kurucu, m.katilim.uye];
@@ -71,6 +77,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
 
   // Botlu oyunlar: coin başlarken düşer, sonuç yazılınca kazanılan eklenir; sonucu yazılmayan oyunun coini gider
+  tur = 'bot';
   for (const [u, l] of Object.entries(bot ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
@@ -83,7 +90,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, l] of Object.entries(kasa ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
-      const s = kasaSonucu(u, id, k); if (!s) continue; let kayit = null;
+      const s = kasaSonucu(u, id, k); if (!s) continue; let kayit = null; tur = k.o; kimlik = id;
       sirala(k.z, 1, id, () => {
         const g = gunNo(k.z); if (al(u) < s.bahis || (gunde[g] ?? 0) >= GUNLUK_OYUN) return;
         gunde[g] = (gunde[g] ?? 0) + 1; ekle(u, -s.bahis); kayit = { ...s, o: k.o, z: k.z, bitti: s.bitis !== null }; (kasaKayit[u] ??= {})[id] = kayit;
@@ -96,9 +103,9 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     }
   }
 
-  olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => o.yap());
+  kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
-  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit };
+  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */

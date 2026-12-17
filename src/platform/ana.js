@@ -4,6 +4,7 @@ import { bekleyenler } from './bekleyen.js';
 import { bulusmaSayfasi, bulusmaDurumu } from './bulusma.js';
 import { istatistikSayfasi } from './istatistik.js';
 import { nasilSayfasi } from './nasil.js';
+import { dokumSayfasi } from './dokum.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
 import { onlineMumkun, oku } from './bulut.js';
 import { haftaninKumarbazi } from './tahmin.js';
@@ -75,7 +76,7 @@ function anaSayfa() {
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Maç günü</h3>
-      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig maçlarına kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
+      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig ve Avrupa kupası maçlarına kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       <div id="kumarbaz"></div></section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Hangi gün buluşalım?'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
@@ -108,6 +109,7 @@ const SAYFALAR = {
   salon: (kok, p) => salonSayfasi(kok, p),
   bulusma: (kok) => bulusmaSayfasi(kok),
   istatistik: (kok) => istatistikSayfasi(kok),
+  dokum: (kok, uye) => dokumSayfasi(kok, uye),
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),

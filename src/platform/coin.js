@@ -4,7 +4,7 @@ import { uyeDinle, aktifUye } from './online.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan } from './coin-mantik.js';
 
-const d = { maclarHam: null, macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', kmasalar: 'kmasa' };
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
@@ -27,7 +27,7 @@ function hesapla() {
   if (bekleyen) return; bekleyen = true;
   queueMicrotask(() => {
     bekleyen = false;
-    d.maclar = maclariHazirla(d.maclarHam, d.yonetim);
+    d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
     d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); gunlukAl();
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
@@ -42,7 +42,8 @@ async function gunlukAl() {
 }
 
 async function maclariGetir() {
-  try { const r = await fetch(`data/iddaa.json?v=${Math.floor(Date.now() / 60000)}`); if (!r.ok) throw new Error(); d.maclarHam = (await r.json()).maclar; d.macHata = false; } catch { d.macHata = true; }
+  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad === 'avrupa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
+  try { const [a, b] = await Promise.all([al('iddaa'), al('avrupa')]); d.avrupa = b; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
   hesapla();
 }
 

@@ -31,7 +31,13 @@ export function secimTuttu(kod, { ev, dep }) {
   }
 }
 
+/** Süper Lig maçında lig alanı yoktur; Avrupa maçlarında kupanın kodu yazar. */
+export const LIGLER = [['', 'Süper Lig'], ['sl', 'Şampiyonlar Ligi'], ['al', 'Avrupa Ligi'], ['kl', 'Konferans Ligi']];
+
 // ---------- Oran hesabı ----------
+/** Garaj'da bütün oranlar iddaa bülteninin yüzde 10 üstündedir. */
+export const ARTI = 1.1;
+const artir = (oran) => Object.fromEntries(Object.entries(oran ?? {}).map(([k, o]) => [k, o ? Math.min(100, yuvarla(o * ARTI)) : o]));
 const PAY = 1.15; // iddaa bültenindeki gibi ihtimallerin toplamı %100'ün üstünde
 const yuvarla = (x) => Math.round(x * 100) / 100;
 const oranYap = (p) => Math.min(50, Math.max(1.03, yuvarla(1 / (p * PAY))));
@@ -102,7 +108,8 @@ export function maclariHazirla(maclar, yonetim) {
   return (maclar ?? []).map((m) => {
     const y = yonetim?.[m.macId];
     const elle = Number.isInteger(y?.skor?.ev) && Number.isInteger(y?.skor?.dep) ? y.skor : null;
-    return { ...m, ...oranBirlestir(m.oran, y?.oran), garajOran: m.oran, skor: m.skor ?? elle };
+    const b = oranBirlestir(m.oran, y?.oran);
+    return { ...m, oran: artir(b.oran), kaynak: b.kaynak, garajOran: artir(m.oran), skor: m.skor ?? elle };
   });
 }
 
@@ -141,21 +148,24 @@ export function kuponSonucu(k, macMap) {
 }
 
 // ---------- Hafta ve tablolar ----------
+/** Süper Lig haftaları, küçükten büyüğe. */
+export const haftalari = (maclar) => [...new Set(maclar.filter((m) => !m.lig).map((m) => m.hafta))].sort((a, b) => a - b);
+
 /** Oynanan hafta: sonucu beklenen maçı olan ilk hafta (iade edilen maç beklenmez); hepsi bittiyse son hafta. */
 export function aktifHafta(maclar) {
-  const h = [...new Set(maclar.map((m) => m.hafta))].sort((a, b) => a - b);
+  const h = haftalari(maclar);
   return h.find((x) => maclar.some((m) => m.hafta === x && !m.skor && !m.iade)) ?? h.at(-1) ?? null;
 }
 
 export const haftaBitti = (maclar, hafta) => {
-  const l = maclar.filter((m) => m.hafta === hafta);
+  const l = maclar.filter((m) => !m.lig && m.hafta === hafta);
   return l.length > 0 && l.every((m) => m.skor || m.iade);
 };
 
 export const haftaAnahtari = (hafta) => `h${hafta}`;
 
-/** Yalnız o haftanın maçları: kupon kendi haftasının maçlarıyla sayılır. */
-export const haftaMaclari = (maclar, hafta) => Object.fromEntries(maclar.filter((m) => m.hafta === hafta).map((m) => [m.macId, m]));
+/** Kupon kendi haftasının Süper Lig maçlarıyla ve bütün Avrupa maçlarıyla sayılır. */
+export const haftaMaclari = (maclar, hafta) => Object.fromEntries(maclar.filter((m) => m.lig || m.hafta === hafta).map((m) => [m.macId, m]));
 
 /** Bir üyenin o haftaki kuponlarının özeti. kar: sonuçlanan kuponlarda kazanılan − yatırılan. */
 export function haftaOzeti(liste) {
@@ -172,7 +182,7 @@ export function haftaTablosu(haftaKupon) {
 /** Biten haftaların toplam kârı ve hafta birincilikleri (kârda olmayan birinci sayılmaz). */
 export function sezonTablosu(kupon, maclar) {
   const t = {};
-  for (const h of new Set(maclar.map((m) => m.hafta))) {
+  for (const h of haftalari(maclar)) {
     if (!haftaBitti(maclar, h)) continue;
     const tablo = haftaTablosu(kupon?.[haftaAnahtari(h)]);
     for (const s of tablo) {
