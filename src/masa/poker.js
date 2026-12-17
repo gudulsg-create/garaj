@@ -11,12 +11,12 @@ function besli(l) {
 export const karsilastir = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? -1) !== (b[i] ?? -1)) return (a[i] ?? -1) - (b[i] ?? -1); return 0; };
 export function enIyiEl(l) { let iyi = null; const n = l.length; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) for (let c = b + 1; c < n; c++) for (let d = c + 1; d < n; d++) for (let e = d + 1; e < n; e++) { const x = besli([l[a], l[b], l[c], l[d], l[e]]); if (!iyi || karsilastir(x, iyi) > 0) iyi = x; } return iyi; }
 
-export function pokerKur({ n, ilk, bahis, ek }) { const bb = Math.max(2, Math.floor(bahis / 50)); return { oyun: 'poker', n, ilk, bahis, elSayisi: ek, el: 1, dugme: ilk, bb, sb: Math.floor(bb / 2), yigin: Array(n).fill(bahis), kalkti: Array(n).fill(false), aktif: Array(n).fill(true), faz: 'dagit', sira: -1, icinde: Array(n).fill(false), katladi: Array(n).fill(false), tur: Array(n).fill(0), top: Array(n).fill(0), soz: Array(n).fill(false), tahta: 0, enYuksek: 0, artis: bb, sonEl: null, bitti: null, cope: Array(n).fill(false) }; }
+export function pokerKur({ n, ilk, bahis, ek }) { const fis = bahis || 200; const bb = Math.max(2, Math.floor(fis / 50)); return { oyun: 'poker', n, ilk, bahis, elSayisi: ek, el: 1, dugme: ilk, bb, sb: Math.floor(bb / 2), yigin: Array(n).fill(fis), kalkti: Array(n).fill(false), aktif: Array(n).fill(true), faz: 'dagit', sira: -1, icinde: Array(n).fill(false), katladi: Array(n).fill(false), tur: Array(n).fill(0), top: Array(n).fill(0), soz: Array(n).fill(false), tahta: 0, enYuksek: 0, artis: bb, sonEl: null, bitti: null, cope: Array(n).fill(false) }; }
 const oyunda = (s) => s.yigin.map((y, i) => (y > 0 && !s.kalkti[i] ? i : -1)).filter((i) => i >= 0);
 const canli = (s) => s.icinde.map((x, i) => (x && !s.katladi[i] ? i : -1)).filter((i) => i >= 0);
 const koy = (s, i, m) => { const x = Math.min(m, s.yigin[i]); s.yigin[i] -= x; s.tur[i] += x; s.top[i] += x; };
 const gez = (s, i, kosul) => { for (let k = 1; k <= s.n; k++) { const j = (i + k) % s.n; if (kosul(j)) return j; } return -1; };
-const bitir = (s) => { const m = Math.max(...s.yigin); s.bitti = { pay: [...s.yigin], kazanan: s.yigin.map((y, i) => (y === m ? i : -1)).filter((i) => i >= 0), neden: 'fis' }; s.sira = -1; s.faz = 'bitti'; };
+const bitir = (s) => { const m = Math.max(...s.yigin); s.bitti = { pay: s.yigin.map((y) => (s.bahis ? y : 0)), kazanan: s.yigin.map((y, i) => (y === m ? i : -1)).filter((i) => i >= 0), neden: 'fis' }; s.sira = -1; s.faz = 'bitti'; };
 
 /** Ortadakini yan potlarla dağıtır. guc: oyuncu → el gücü (katlayan / göstermeyen null). */
 export function potDagit(top, guc, sira) {

@@ -1,5 +1,5 @@
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
-import { onlineMumkun, yaz, dinle } from './bulut.js';
+import { onlineMumkun, yaz as yazB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
 import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, simdi as simdiA, baglantiHatasi } from './coin.js';
 import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
@@ -17,7 +17,7 @@ const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s
 
 /** ort: misafir masasında kimlik, kayıt yeri ve veriler oradan gelir (kmasa.js ile aynı). */
 export function masaSayfasi(dis, id, ort = {}) {
-  const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'masalar', HAMLE = 'hamleler', misafir = false, imza = () => ({}) } = ort;
+  const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'masalar', HAMLE = 'hamleler', misafir = false, bot = false, imza = () => ({}) } = ort; const { yaz, dinle } = ort.depo ?? { yaz: yazB, dinle: dinleB };
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri); let kapatSohbet = null;
   let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let oncekiN = -1;
   const masa = () => coinVerisi().masalar[id]; const adi = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
@@ -54,7 +54,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     return tavlaTahta({ ben: p[alt], rakip: p[1 - alt], altBeyaz: alt === 0, secili: seciliHane, hedef: a.hedef, oynar: a.oynar, zarlar, zarSagda: s.sira === alt, son });
   }
 
-  const oyuncuHtml = (t, m) => { const u = o.kim[t]; const sirada = !m.sonuc && !o.s.bitti && o.s.sira === t; return `<div class="ms-oyuncu ${sirada ? 'sirada' : ''}">${av(u)}<span class="id-kim">${adi(u)}<small>${MASA_OYUNLARI[m.oyun].renk[t]}</small></span>${sirada ? `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>` : ''}</div>`; };
+  const oyuncuHtml = (t, m) => { const u = o.kim[t]; const sirada = !m.sonuc && !o.s.bitti && o.s.sira === t; return `<div class="ms-oyuncu ${sirada ? 'sirada' : ''}">${av(u)}<span class="id-kim">${adi(u)}<small>${MASA_OYUNLARI[m.oyun].renk[t]}</small></span>${sirada && !bot ? `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>` : ''}</div>`; };
 
   function sonucHtml(m) {
     const r = m.sonuc; const b = aktifUye()?.id; const gecerli = coinVerisi().defter.masa[id]; const oynadim = o.kim.includes(b);
@@ -85,7 +85,7 @@ export function masaSayfasi(dis, id, ort = {}) {
   function ciz() {
     if (kapandi) return;
     const d = coinVerisi(); const u = aktifUye(); const m = masa();
-    if (!onlineMumkun()) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masalar yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
+    if (!bot && !onlineMumkun()) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masalar yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kok.innerHTML = cerceve('Masa', '<section class="kart"><p>Masaya oturmak için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
     if (d.hata || d.salonHata) { kok.innerHTML = cerceve('Masa', baglantiHatasi('Masa açılamadı')); return; }
     if (!d.hazir || oturuyor || (m?.katilim && !hamleler)) { kok.innerHTML = cerceve('Masa', '<section class="kart on-bekle"><span class="donen"></span><p>Masa hazırlanıyor…</p></section>'); if (d.hazir && m?.katilim) hamleDinle(); return; }

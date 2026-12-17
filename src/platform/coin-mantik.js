@@ -8,6 +8,8 @@ import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 export const BASLANGIC = 1000;
 export const GUNLUK = 100;
 export const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
+export const BOT_BAHIS = [10, 25, 50];
+export const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 export const gunNo = (t) => Math.floor((t + TR) / GUN);
 
@@ -15,7 +17,7 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, turnuva, simdi, kuponlar, maclar, masalar, kasa, kmasalar }) {
+export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar }) {
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap });
@@ -66,6 +68,16 @@ export function defter({ gunluk, hediye, turnuva, simdi, kuponlar, maclar, masal
     });
     // Dağıtılan coin ortadakine eşit değilse kayıt geçersizdir, herkes kendi coinini geri alır
     if (m.sonuc) sirala(Math.max(m.sonuc.z, m.basla.z + 1), 0, id, () => { if (!masa[id]) return; const p = m.sonuc.pay ?? {}; const d = kim.every((u) => Number.isInteger(p[u] ?? 0) && (p[u] ?? 0) >= 0) && kim.reduce((t, u) => t + (p[u] ?? 0), 0) === top; for (const u of kim) ekle(u, d ? p[u] ?? 0 : m.bahis); });
+  }
+
+  // Botlu oyunlar: coin başlarken düşer, sonuç yazılınca kazanılan eklenir; sonucu yazılmayan oyunun coini gider
+  for (const [u, l] of Object.entries(bot ?? {})) {
+    const gunde = {};
+    for (const [id, k] of Object.entries(l)) {
+      let gecerli = false; if (!BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10) continue;
+      sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= BOT_GUNLUK) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
+      if (k.s && Number.isInteger(k.s.p) && k.s.p > 0 && k.s.p <= k.b * k.n) sirala(Math.max(k.s.z, k.z + 1), 0, id, () => { if (gecerli) ekle(u, k.s.p); });
+    }
   }
 
   for (const [u, l] of Object.entries(kasa ?? {})) {

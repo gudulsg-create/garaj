@@ -23,3 +23,11 @@ test('misafir masa açar, başkası oturur, oynanır; coin alanına yazılamaz',
   assert.ok(!y('ug', 'kmasa/a', masa('m_ug', 'ug'))); assert.ok(!y('ug', 'turnuva/1/zar/m_ug', { z: S, b: 1 }));
   for (const p of ['mmasa', 'coin', 'sohbet', 'kmasa']) assert.ok(!b.oku('ug', p), p); assert.ok(b.oku('ug', 'mmasa/a')); assert.ok(b.oku('ua', 'mmasa'));
 });
+test('bot oyunu: başlangıç ve sonuç bir kez yazılır, ödeme ortadakini aşamaz, günde 10 oyun sayılır', async () => {
+  const { defter } = await import('../../src/platform/coin-mantik.js'); const b = kur(); const y = (u, p, v) => b.yaz(u, p, v); const k = { o: 'batak', b: 50, n: 4, z: S };
+  assert.ok(!y('ug', 'bot/ali/a', k)); assert.ok(!y('ua', 'bot/ali/a', { ...k, b: 500 })); assert.ok(!y('ua', 'bot/ali/a', { ...k, s: { p: 200, z: S } })); assert.ok(y('ua', 'bot/ali/a', k)); assert.ok(!y('ua', 'bot/ali/a', k));
+  assert.ok(!y('ua', 'bot/ali/a/s', { p: 201, z: S })); assert.ok(!y('ux', 'bot/ali/a/s', { p: 200, z: S })); assert.ok(y('ua', 'bot/ali/a/s', { p: 200, z: S })); assert.ok(!y('ua', 'bot/ali/a/s', { p: 200, z: S })); assert.ok(!y('ua', 'bot/ali/a', null));
+  const z = 1797000000000; const d = (l, t = z + 99) => defter({ bot: { ali: l }, simdi: t }).uye('ali'); const o = { o: 'zar', b: 50, n: 2, z };
+  assert.deepEqual(d({ a: o }), { bakiye: 950, oyunda: 50 }); assert.deepEqual(d({ a: o }, z + 2 * 86400000), { bakiye: 950, oyunda: 0 }); assert.equal(d({ a: { ...o, s: { p: 100, z: z + 5 } } }).bakiye, 1050); assert.equal(d({ a: { ...o, s: { p: 0, z: z + 5 } } }).bakiye, 950);
+  assert.equal(d(Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`o${i}`, { ...o, z: z + i * 10, s: { p: 100, z: z + i * 10 + 5 } }])), z + 999).bakiye, 1500); assert.equal(d({ a: { ...o, b: 400 } }).bakiye, 1000);
+});

@@ -132,6 +132,24 @@
     "$diger": { ".validate": false }
    } } }
   },
+  "bot": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$uye": { "$id": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && !newData.child('s').exists()",
+    ".validate": "newData.hasChildren(['o', 'b', 'n', 'z']) && $id.length <= 24",
+    "o": { ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|poker|pisti|sudoku|antep|istif|kapak|tombala|penalti|zar|satranc|dama|tavla)$/)" },
+    "b": { ".validate": "newData.val() === 10 || newData.val() === 25 || newData.val() === 50" },
+    "n": { ".validate": "newData.isNumber() && newData.val() >= 2 && newData.val() <= 10 && newData.val() % 1 === 0" },
+    "z": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+    "s": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && root.child('bot').child($uye).child($id).child('z').val() > now - 604800000",
+     ".validate": "newData.hasChildren(['p', 'z'])",
+     "p": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0 && newData.val() <= root.child('bot').child($uye).child($id).child('b').val() * root.child('bot').child($uye).child($id).child('n').val()" },
+     "z": { ".validate": "newData.val() === now" }, "$diger": { ".validate": false }
+    },
+    "$diger": { ".validate": false }
+   } }
+  },
   "mmasa": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$masa": {

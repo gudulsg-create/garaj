@@ -38,7 +38,7 @@ function tehdit(t, k, kim) { // k karesi "kim" tarafınca tehdit ediliyor mu
 }
 export const sahta = (s, kim = s.sira) => tehdit(s.t, s.t.indexOf(kim === 0 ? 'K' : 'k'), 1 - kim);
 
-function yap(s, [a, b, terfi]) { // denetimsiz uygula: {t, rok, gecis, vurdu}
+export function yap(s, [a, b, terfi]) { // denetimsiz uygula: {t, rok, gecis, vurdu}
   const t = [...s.t]; const p = t[a]; const tur = p.toLowerCase(); let vurdu = t[b] !== '.'; let gecis = -1;
   t[b] = terfi ? (s.sira === 0 ? terfi.toUpperCase() : terfi) : p; t[a] = '.';
   if (tur === 'p') {

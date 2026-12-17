@@ -10,6 +10,7 @@ import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { istifSayfasi } from './istif-ekran.js';
 import { turnuvaSayfasi } from './turnuva.js';
+import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
@@ -104,6 +105,7 @@ const SAYFALAR = {
   slot: (kok) => slotSayfasi(kok),
   istif: (kok) => istifSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
+  bot: (kok, id) => botSayfasi(kok, id),
   misafir: (kok, id) => (id ? misafirMasasi(kok, id) : misafirSayfasi(kok)),
   rulet: (kok) => ruletSayfasi(kok),
   blackjack: (kok) => bjSayfasi(kok),
