@@ -151,6 +151,26 @@
     "$diger": { ".validate": false }
    }
   },
+  "anket": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$id": {
+    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('k').val() === root.child('uidler').child(auth.uid).val() && !newData.child('oy').exists() && !newData.child('bit').exists() && !newData.child('iptal').exists()",
+    ".validate": "newData.hasChildren(['k', 's', 'c', 'z']) && $id.length <= 24",
+    "k": { ".validate": "newData.isString()" },
+    "s": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 100" },
+    "c": { ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 410" },
+    "m": { ".validate": "newData.val() === true" },
+    "z": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+    "oy": { "$uye": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && root.child('anket').child($id).exists() && !root.child('anket').child($id).child('iptal').exists() && !root.child('anket').child($id).child('bit').exists()",
+     ".validate": "newData.hasChildren(['c', 'z'])",
+     "c": { ".validate": "newData.isString() && newData.val().length <= 15 && newData.val().matches(/^[0-7,]+$/)" }, "z": { ".validate": "newData.val() === now" }, "$diger": { ".validate": false }
+    } },
+    "bit": { ".write": "auth != null && !data.exists() && newData.exists() && (root.child('anket').child($id).child('k').val() === root.child('uidler').child(auth.uid).val() || root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true)", ".validate": "newData.val() === now" },
+    "iptal": { ".write": "auth != null && !data.exists() && newData.exists() && (root.child('anket').child($id).child('k').val() === root.child('uidler').child(auth.uid).val() || root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true)", ".validate": "newData.val() === now" },
+    "$diger": { ".validate": false }
+   }
+  },
   "bot": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$uye": { "$id": {
