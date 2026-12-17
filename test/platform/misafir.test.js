@@ -11,7 +11,8 @@ test('misafir masa açar, başkası oturur, oynanır; coin alanına yazılamaz',
   assert.ok(y('ug', 'mmasa/a', masa('m_ug', 'ug')));
   assert.ok(!y('ug', 'mmasa/b', masa('ali', 'ug')), 'üye kılığına giremez');
   assert.ok(!y('ug', 'mmasa/b', masa('m_ug', 'ug', { bahis: 50 })), 'coinli olamaz');
-  for (const oyun of ['poker', 'zar', 'kapak', 'tombala', 'antep']) assert.ok(!y('ug', 'mmasa/b', masa('m_ug', 'ug', { oyun })), `${oyun} misafire kapalı`);
+  for (const oyun of ['poker', 'zar', 'penalti', 'tombala', 'antep']) assert.ok(!y('ug', 'mmasa/b', masa('m_ug', 'ug', { oyun })), `${oyun} misafire kapalı`);
+  assert.ok(y('ug', 'mmasa/k', masa('m_ug', 'ug', { oyun: 'kapak', ek: 16 })), 'Kapak misafire açık');
   assert.ok(!y('ux', 'mhamle/a/0', { h: 'z', u: 'm_ux', z: S }));
   assert.ok(y('ua', 'mmasa/a/oturan/ua', true)); assert.ok(y('ua', 'mmasa/a/oyuncu/1', { u: 'ali', z: S, ad: 'Ali' }));
   assert.ok(!y('ux', 'mmasa/a/oyuncu/0', null), 'başkasını kaldıramaz');

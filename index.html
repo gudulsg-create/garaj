@@ -561,6 +561,7 @@ body.kapida{overflow:hidden}
 .ob-adaylar{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:6px;max-height:380px;overflow-y:auto}.ob-adaylar button{display:flex;align-items:center;gap:10px;text-align:left;padding:4px 8px;border-width:2px;box-shadow:none}.ob-adaylar .ob-forma{width:38px;height:35px;font-size:13px;flex:none}.ob-adaylar small{display:block;font-size:12px;font-weight:600;color:var(--mut)}
 .ob-sayfa .id-yatir{border-color:#141210;box-shadow:3px 3px 0 var(--line)!important}
 .ob-yonetim summary{font-weight:800;cursor:pointer;min-height:28px}.ob-ekle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ob-ekle button{grid-column:1/-1}.ob-yonetim ul{list-style:none;margin:0;padding:0}.ob-yonetim li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
+.sl-oyunlar.ms-oyunlar{grid-template-columns:repeat(3,1fr)}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -685,7 +686,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.7.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.7.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10156,7 +10157,7 @@ const BASKA = [
   ['Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan, kuponlardan ve turnuvadan kazandıkların da eklenir. Coin gerçek para değildir, paraya çevrilmez.'],
   ['Haftalık turnuva', 'Her hafta iki oyunun turnuvası olur. Giriş 50 coin. Kayıt çarşamba 21.00’de kapanır, en az 4 kişi gerekir. Kaybeden elenir, şampiyon 500 coin ile bütün girişleri alır.'],
   ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Coinsiz oyunda sınır yok. Coinli oyun günde en çok 10 tane, 10, 25 ya da 50 coin.'],
-  ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama ve sudoku oynayabilir. Coin kullanılmaz.'],
+  ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
 ];
 const GRUP = [['Kart oyunları', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa oyunları', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı oyunlar', ['zar', 'penalti', 'kapak', 'istif']], ['Kasaya karşı', ['slot', 'rulet', 'blackjack']]];
 const KASA = { slot: 'Slot', rulet: 'Rulet', blackjack: 'Blackjack' }; const adi = (k) => KASA[k] ?? (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
@@ -10776,7 +10777,7 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const oku = (k) => { try { return localStorage.getItem(k); } catch { return null; } }; const sakla = (k, v) => { try { localStorage.setItem(k, v); } catch { /* yok say */ } };
 const ZAMAN = { '.sv': 'timestamp' }; const SIM = { ...SIMGE, ...K_SIMGE }; const adi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
 /** Misafire açık oyunlar; aynı liste veritabanı kuralında da var. */
-const MISAFIR_OYUNLARI = ['tavla', 'satranc', 'dama', 'sudoku'];
+const MISAFIR_OYUNLARI = ['tavla', 'satranc', 'dama', 'sudoku', 'kapak'];
 let uid = null; let fark = 0; let farkKapat = null;
 const misafirAdi = () => (oku('garaj-misafir-ad') ?? '').trim().slice(0, 24); const ben = () => { const u = aktifUye(); return u ? { id: u.id, ad: u.ad } : uid && misafirAdi() ? { id: `m_${uid}`, ad: misafirAdi() } : null; };
 async function hazirla() { await uyeYukle().catch(() => {}); uid ??= await kimlikAl(); farkKapat ??= await dinle('.info/serverTimeOffset', (v) => { fark = v ?? 0; }, () => {}); }
@@ -10795,7 +10796,7 @@ function misafirSayfasi(kok) {
     if (!uid) { kok.innerHTML = cerceve(hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : '<section class="kart on-bekle"><span class="donen"></span><p>Bağlanılıyor…</p></section>'); return; }
     const b = ben(); if (!b || adDegis) { kok.innerHTML = cerceve(adKutusu('Devam et')); return; } const k = KMASA[secim.oyun];
     kok.innerHTML = cerceve(`<p class="ms-kim">${aktifUye() ? `Üye olarak oynuyorsun: <b>${esc(b.ad)}</b>` : `Merhaba <b>${esc(b.ad)}</b> <button class="kucuk" data-degis>Adı değiştir</button>`}</p>
-      <section class="kart sl-ac"><div class="sl-oyunlar" role="group" aria-label="Oyun">${MISAFIR_OYUNLARI.map((x) => `<button data-oyun="${x}" aria-pressed="${secim.oyun === x}" class="${secim.oyun === x ? 'secili' : ''}">${SIM[x]}<span>${adi(x)}</span></button>`).join('')}</div>
+      <section class="kart sl-ac"><div class="sl-oyunlar ms-oyunlar" role="group" aria-label="Oyun">${MISAFIR_OYUNLARI.map((x) => `<button data-oyun="${x}" aria-pressed="${secim.oyun === x}" class="${secim.oyun === x ? 'secili' : ''}">${SIM[x]}<span>${adi(x)}</span></button>`).join('')}</div>
       ${k?.ek.length > 1 ? `<div class="sl-secenek" role="group" aria-label="Uzunluk">${k.ek.map(([x, l]) => `<button class="kucuk ${secim.ek === x ? 'secili' : ''}" aria-pressed="${secim.ek === x}" data-ek="${x}">${l}</button>`).join('')}</div>` : ''}
       ${TOPLU[secim.oyun] ? '' : `<div class="sl-secenek" role="group" aria-label="Hamle süresi">${sureleri(secim.oyun).map((x) => `<button class="kucuk ${secim.sure === x.sn ? 'secili' : ''}" aria-pressed="${secim.sure === x.sn}" data-sure="${x.sn}">${x.ad.replace('Hamle başına ', '')}</button>`).join('')}</div>`}
       ${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}<button class="ana id-yatir" data-ac ${mesgul ? 'disabled' : ''}>Masa aç</button><button class="id-yatir" data-botla ${mesgul ? 'disabled' : ''}>Kimse yok, botla oyna</button>
@@ -10916,7 +10917,7 @@ function salonSayfasi(dis, param) {
         <button data-is="geri">Başka oyun seç</button></section>`;
     const listeHtml = () => `<h3 class="bolum">Oyun seç</h3>
       <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span></button>`).join('')}</div></div>`).join('')}<div class="sl-grup"><b>Kasaya karşı <small>${kalanOyun(u.id)} hakkın kaldı</small></b><div class="sl-oyunlar">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<span>${l}</span></a>`).join('')}</div></div></section>
-      <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama ya da sudoku masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
+      <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama, sudoku ya da Kapak Maçı masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
     const oyna = () => (ayar ? ayarHtml() : `${turnuvaKutusu(u.id, simdi())}
       ${benim.length || ksuren.length || sb.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${botHtml}${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('')}</section>` : ''}
       ${acik.length || kacik.length || misafirler.length ? `<h3 class="bolum">Bekleyen masalar</h3>
@@ -11238,7 +11239,7 @@ function anaSayfa() {
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
-      ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama ya da sudoku oyna. Şifre yok.'}</span></a>` : ''}</section>
+      ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>

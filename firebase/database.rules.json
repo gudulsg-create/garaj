@@ -195,7 +195,7 @@
     ".read": "auth != null",
     ".write": "auth != null && !data.exists() && newData.exists() && (newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val() || newData.child('kurucu').val() === 'm_' + auth.uid) && !newData.child('basla').exists() && !newData.child('katilim').exists() && !newData.child('sonuc').exists()",
     ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'kurucu', 'ad']) && $masa.length <= 24",
-    "oyun": { ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku)$/)" },
+    "oyun": { ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku|kapak)$/)" },
     "bahis": { ".validate": "newData.val() === 0" },
     "sure": { ".validate": "newData.isNumber() && newData.val() >= 30 && newData.val() <= 604800" },
     "ek": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 20 && newData.val() % 1 === 0" },

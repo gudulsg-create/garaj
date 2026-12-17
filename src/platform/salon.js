@@ -72,7 +72,7 @@ export function salonSayfasi(dis, param) {
         <button data-is="geri">Başka oyun seç</button></section>`;
     const listeHtml = () => `<h3 class="bolum">Oyun seç</h3>
       <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span></button>`).join('')}</div></div>`).join('')}<div class="sl-grup"><b>Kasaya karşı <small>${kalanOyun(u.id)} hakkın kaldı</small></b><div class="sl-oyunlar">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<span>${l}</span></a>`).join('')}</div></div></section>
-      <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama ya da sudoku masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
+      <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama, sudoku ya da Kapak Maçı masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
     const oyna = () => (ayar ? ayarHtml() : `${turnuvaKutusu(u.id, simdi())}
       ${benim.length || ksuren.length || sb.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${botHtml}${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('')}</section>` : ''}
       ${acik.length || kacik.length || misafirler.length ? `<h3 class="bolum">Bekleyen masalar</h3>

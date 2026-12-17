@@ -30,7 +30,7 @@ const BASKA = [
   ['Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan, kuponlardan ve turnuvadan kazandıkların da eklenir. Coin gerçek para değildir, paraya çevrilmez.'],
   ['Haftalık turnuva', 'Her hafta iki oyunun turnuvası olur. Giriş 50 coin. Kayıt çarşamba 21.00’de kapanır, en az 4 kişi gerekir. Kaybeden elenir, şampiyon 500 coin ile bütün girişleri alır.'],
   ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Coinsiz oyunda sınır yok. Coinli oyun günde en çok 10 tane, 10, 25 ya da 50 coin.'],
-  ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama ve sudoku oynayabilir. Coin kullanılmaz.'],
+  ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
 ];
 const GRUP = [['Kart oyunları', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa oyunları', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı oyunlar', ['zar', 'penalti', 'kapak', 'istif']], ['Kasaya karşı', ['slot', 'rulet', 'blackjack']]];
 const KASA = { slot: 'Slot', rulet: 'Rulet', blackjack: 'Blackjack' }; const adi = (k) => KASA[k] ?? (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
