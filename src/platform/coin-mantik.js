@@ -104,3 +104,9 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
 export const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal ? m.bahis : 0), 0)
   + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
+
+/** Üyenin uygulamaya en son hangi gün girdiği. kayit: {gunNo: o günün ilk giriş zamanı} */
+export function sonGiris(kayit, t) {
+  const z = Math.max(0, ...Object.values(kayit ?? {})); if (!z) return 'henüz giriş kaydı yok'; const fark = gunNo(t) - gunNo(z);
+  if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
+}

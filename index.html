@@ -645,7 +645,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.4.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.4.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -8233,7 +8233,13 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
 const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal ? m.bahis : 0), 0)
   + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
 
-return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ayrilan };
+/** Üyenin uygulamaya en son hangi gün girdiği. kayit: {gunNo: o günün ilk giriş zamanı} */
+function sonGiris(kayit, t) {
+  const z = Math.max(0, ...Object.values(kayit ?? {})); if (!z) return 'henüz giriş kaydı yok'; const fark = gunNo(t) - gunNo(z);
+  if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
+}
+
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ayrilan, sonGiris };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
@@ -10398,7 +10404,7 @@ const { turnuvaKutusu } = M["turnuva.js"];
 const { misafirMasalariDinle, misafirSatiri } = M["misafir.js"];
 const { botBaslat, kalanBot, surenBotlar, botRakipleri, botOdemeleri } = M["bot.js"];
 const { botSayilari } = M["../masa/bot-masa.js"];
-const { BOT_BAHIS } = M["coin-mantik.js"];
+const { BOT_BAHIS, sonGiris } = M["coin-mantik.js"];
 const { sohbetKur, okunmayan } = M["sohbet.js"];
 const { KASA_SIMGE, kalanOyun } = M["kasa.js"];
 const { KMASA, KNEDEN, SUDOKU_SURE, TOPLU, kmasaDurumu, oturanlar } = M["../masa/kmasa-mantik.js"];
@@ -10467,7 +10473,7 @@ function salonSayfasi(dis) {
     const yonetici = !!d.uyeler[u.id]?.yonetici; const hediyeler = Object.values(d.hediye).filter((h) => yonetici || h.u === u.id).sort((a, b) => b.z - a.z).slice(0, 10); // verilen coini yalnız yönetici ve alan kişi görür
     const siralama = () => `
       <h3 class="bolum">Coin sıralaması</h3>
-      <section class="kart"><ol class="id-tablo">${sirali.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${av(s.id)}<span class="id-kim">${ad(s.id)}${s.id === u.id ? '<small>sen</small>' : ''}</span><b>${sayi(s.top)}</b></li>`).join('')}</ol></section>
+      <section class="kart"><ol class="id-tablo">${sirali.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${av(s.id)}<span class="id-kim">${ad(s.id)}<small>${s.id === u.id ? 'Sen, ' : ''}${s.id === u.id ? 'bugün girdin' : sonGiris(d.gunluk[s.id], simdi())}</small></span><b>${sayi(s.top)}</b></li>`).join('')}</ol><p class="not">Son giriş günlerini bütün üyeler görür.</p></section>
       ${hediyeler.length ? `<h3 class="bolum">${yonetici ? 'Verilen coinler' : 'Sana verilen coinler'}</h3><section class="kart"><ol class="id-tablo">${hediyeler.map((h) => `<li>${av(h.u)}<span class="id-kim">${ad(h.u)}<small>${new Date(h.z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })}, veren ${ad(h.v)}</small></span><b>+${sayi(h.n)}</b></li>`).join('')}</ol></section>` : ''}
       ${biten.length || kbiten.length ? `<h3 class="bolum">Son oyunlar</h3><section class="kart sl-liste">${[...kbitenHtml, ...biten.map(([id, x]) => satir(id, x, `<b>${x.bahis && d.defter.masa[id] ? (x.sonuc.kazanan === 'berabere' ? 'İade' : `+${sayi(x.bahis)}`) : ''}</b>`, x.sonuc.kazanan === 'berabere' ? `${ad(x.kurucu)} ve ${ad(x.katilim.uye)} berabere` : `${ad(x.sonuc.kazanan)}, ${ad(x.sonuc.kazanan === x.kurucu ? x.katilim.uye : x.kurucu)} karşısında kazandı. ${esc(NEDEN[x.sonuc.neden] ?? '')}`)).map((h, i) => ({ z: biten[i][1].sonuc.zaman, h }))].sort((a, b) => b.z - a.z).slice(0, 10).map((x) => x.h).join('')}</section>` : ''}`;
     const okunmamis = sekme === 'sohbet' ? 0 : okunmayan('salon');
