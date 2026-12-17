@@ -277,7 +277,7 @@ body.kapida{overflow:hidden}
 .id-durum{font-style:normal;font-size:14px;font-weight:800;padding:2px 10px;border-radius:99px;border:2px solid var(--line)}
 .id-durum.tuttu{background:var(--ok);color:var(--panel);border-color:var(--ok)}.id-durum.yatti{background:var(--acc);color:var(--panel);border-color:var(--acc)}
 .id-alt{display:flex;justify-content:space-between;gap:10px;margin:10px 0 0;font-variant-numeric:tabular-nums}
-.id-haftalar{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 6px 2px}.id-haftalar button{flex:none}
+.id-haftalar{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 6px 2px}.id-haftalar button{flex:none}.id-ligler{flex-wrap:wrap;overflow:visible}
 .id-tablo{list-style:none;margin:0;padding:0}
 .id-tablo li{display:flex;align-items:center;gap:10px;padding:8px 0}.id-tablo li+li{border-top:2px solid color-mix(in srgb,var(--line) 20%,transparent)}
 .id-sira{font-family:"Archivo Black",sans-serif;min-width:22px}

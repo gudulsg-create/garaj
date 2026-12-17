@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kutulariOku, avrupaKur, sezonAdi, okumaZamani } from '../../araclar/avrupa.mjs';
+import { liginMaclari } from '../../araclar/ligler.mjs';
+import { listeKur } from '../../araclar/avrupa.mjs';
 import { maclariHazirla, haftaMaclari, kuponSonucu, haftalari, aktifHafta, haftaBitti } from '../../src/platform/iddaa-mantik.js';
 
 const kutu = (t, saat, ev, dep, skor, ek = '') => `{{#invoke:Football box|main
@@ -53,4 +55,13 @@ test('oranlar yüzde 10 fazla, girilen iddaa oranı da öyle; Süper Lig ile Avr
   assert.deepEqual([l[0].oran.MS1, l[0].oran.MSX, l[0].oran.CS1X, l[0].oran.CS12], [2.2, 3.3, 1.32, null]); assert.deepEqual([l[1].oran.MS1, l[1].oran.MS2, l[1].kaynak], [1.65, 5.5, 'iddaa']);
   const k = kuponSonucu({ yatir: 100, zaman: T('2026-12-17T16:00:00Z'), sec: { a: { s: 'MS1', o: 2.2 }, 'sl-l-x-y': { s: 'MS2', o: 5.5 } } }, haftaMaclari(l, 16)); assert.equal(k.durum, 'tuttu'); assert.equal(k.kazanc, 1210);
   assert.deepEqual(haftalari(l), [16]); assert.equal(aktifHafta(l), 16); assert.equal(haftaBitti(l, 16), true);
+});
+
+test('büyük ligler: saati kesin maç yayınlanır, biten skor hemen yazılır, ertelenen iade olur', () => {
+  const m = (id, status, utcDate, home = null, away = null) => ({ id, status, utcDate, homeTeam: { id: 1, name: 'Arsenal FC', shortName: 'Arsenal' }, awayTeam: { id: 2, name: 'Manchester City FC', shortName: 'Man City' }, score: { fullTime: { home, away } } });
+  const kur = (l, eski, t) => listeKur(liginMaclari({ matches: l }, 'pl'), eski, T(t), ['pl']);
+  const bir = kur([m(1, 'FINISHED', '2026-12-12T15:00:00Z', 2, 1), m(2, 'TIMED', '2026-12-19T15:00:00Z'), m(3, 'SCHEDULED', '2026-12-20T00:00:00Z'), m(4, 'TIMED', '2026-12-27T15:00:00Z'), m(5, 'TIMED', '2026-12-20T15:00:00Z')], [], '2026-12-17T16:00:00Z');
+  assert.deepEqual(bir.map((x) => x.macId), ['pl-2', 'pl-5']); assert.equal(bir[0].dep.kisa, 'Man. City'); assert.equal(bir[0].kesin, undefined);
+  const iki = kur([m(2, 'IN_PLAY', '2026-12-19T15:00:00Z', 1, 0), m(5, 'POSTPONED', '2026-12-20T15:00:00Z')], bir, '2026-12-19T16:00:00Z'); assert.equal(iki[0].skor, null); assert.equal(iki[1].iade, true);
+  assert.deepEqual(kur([m(2, 'FINISHED', '2026-12-19T15:00:00Z', 1, 3)], iki, '2026-12-19T17:00:00Z')[0].skor, { ev: 1, dep: 3 });
 });

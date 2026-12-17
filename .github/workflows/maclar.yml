@@ -19,12 +19,16 @@ jobs:
         if: ${{ !cancelled() }}
       - run: node araclar/avrupa.mjs
         if: ${{ !cancelled() }}
+      - run: node araclar/ligler.mjs
+        if: ${{ !cancelled() }}
+        env:
+          FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
       - name: Değiştiyse kaydet
         if: ${{ !cancelled() }}
         run: |
           git config user.name "garaj-bot"
           git config user.email "garaj-bot@users.noreply.github.com"
-          git add data/maclar.json data/iddaa.json data/avrupa.json
+          git add data/maclar.json data/iddaa.json data/avrupa.json data/ligler.json
           # yalnız "guncelleme" saati değiştiyse kaydetme (yarım saatte bir boş sürüm çıkmasın)
           if [ -z "$(git diff --cached -I'"guncelleme"')" ]; then echo "Değişiklik yok"; exit 0; fi
           git commit -m "Maç bilgileri güncellendi"

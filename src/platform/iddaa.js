@@ -34,7 +34,7 @@ export function iddaaSayfasi(kok) {
 
   // ---------- Bülten ----------
   const ligMaclari = () => maclar.filter((m) => (lig ? m.lig === lig && !(m.skor && simdi() > Date.parse(m.tarih) + 3 * 24 * 3600_000) : !m.lig && m.hafta === hafta));
-  const ligSec = () => { const s = (k) => Object.keys(taslak).filter((id) => (macMap[id]?.lig ?? '') === k).length; return `<div class="id-haftalar" role="group" aria-label="Lig seç">${LIGLER.map(([k, l]) => `<button class="kucuk ${k === lig ? 'secili' : ''}" aria-pressed="${k === lig}" data-lig="${k}">${l}${s(k) ? ` (${s(k)})` : ''}</button>`).join('')}</div>`; };
+  const ligSec = () => { const s = (k) => Object.keys(taslak).filter((id) => (macMap[id]?.lig ?? '') === k).length; return `<div class="id-haftalar id-ligler" role="group" aria-label="Lig seç">${LIGLER.filter(([k]) => !k || k === lig || maclar.some((m) => m.lig === k)).map(([k, l]) => `<button class="kucuk ${k === lig ? 'secili' : ''}" aria-pressed="${k === lig}" data-lig="${k}">${l}${s(k) ? ` (${s(k)})` : ''}</button>`).join('')}</div>`; };
   function macHtml(m) {
     const acikMi = oynanabilir(m, simdi());
     return `<section class="kart id-mac">
@@ -56,7 +56,7 @@ export function iddaaSayfasi(kok) {
     if (kapali.length) gunler.set('Bahse kapananlar', kapali);
     const resmi = liste.filter((m) => m.kaynak === 'iddaa').length;
     return `${ligSec()}${[...gunler].map(([g, l]) => `<h3 class="bolum">${esc(g)}</h3><div class="id-izgara">${l.map(macHtml).join('')}</div>`).join('')}
-      <p class="not">${resmi === liste.length ? 'Oranlar iddaa bülteninin yüzde 10 üstündedir.' : `Oranlar takımların bu sezonki sonuçlarından hesaplanır ve yüzde 10 artırılır${resmi ? `; ${resmi} maçta iddaa bülteninin yüzde 10 fazlası kullanılıyor` : ''}.`} ${lig ? 'Eleme maçlarında 90 dakikanın skoru geçerlidir. Fikstür ve skorlar Vikipedi’den gelir. ' : ''}Gerçek para yoktur, coin paraya çevrilmez. iddaa ile bağlantısı yoktur.</p>`;
+      <p class="not">${resmi === liste.length ? 'Oranlar iddaa bülteninin yüzde 10 üstündedir.' : `Oranlar takımların bu sezonki sonuçlarından hesaplanır ve yüzde 10 artırılır${resmi ? `; ${resmi} maçta iddaa bülteninin yüzde 10 fazlası kullanılıyor` : ''}.`} ${['sl', 'al', 'kl'].includes(lig) ? 'Eleme maçlarında 90 dakikanın skoru geçerlidir. Fikstür ve skorlar Vikipedi’den gelir. ' : lig ? 'Football data provided by the Football-Data.org API. ' : ''}Gerçek para yoktur, coin paraya çevrilmez. iddaa ile bağlantısı yoktur.</p>`;
   }
 
   // ---------- Kupon fişi ----------

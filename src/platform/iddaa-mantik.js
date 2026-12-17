@@ -31,8 +31,8 @@ export function secimTuttu(kod, { ev, dep }) {
   }
 }
 
-/** Süper Lig maçında lig alanı yoktur; Avrupa maçlarında kupanın kodu yazar. */
-export const LIGLER = [['', 'Süper Lig'], ['sl', 'Şampiyonlar Ligi'], ['al', 'Avrupa Ligi'], ['kl', 'Konferans Ligi']];
+/** Süper Lig maçında lig alanı yoktur; ötekilerde kupanın ya da ligin kodu yazar. */
+export const LIGLER = [['', 'Süper Lig'], ['sl', 'Şampiyonlar Ligi'], ['al', 'Avrupa Ligi'], ['kl', 'Konferans Ligi'], ['pl', 'Premier Lig'], ['ll', 'La Liga'], ['sa', 'Serie A'], ['bl', 'Bundesliga'], ['l1', 'Ligue 1']];
 
 // ---------- Oran hesabı ----------
 /** Garaj'da bütün oranlar iddaa bülteninin yüzde 10 üstündedir. */

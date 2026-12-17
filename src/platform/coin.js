@@ -42,8 +42,8 @@ async function gunlukAl() {
 }
 
 async function maclariGetir() {
-  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad === 'avrupa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
-  try { const [a, b] = await Promise.all([al('iddaa'), al('avrupa')]); d.avrupa = b; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
+  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad !== 'iddaa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
+  try { const [a, b, c] = await Promise.all([al('iddaa'), al('avrupa'), al('ligler')]); d.avrupa = [...b, ...c]; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
   hesapla();
 }
 

@@ -295,7 +295,7 @@ body.kapida{overflow:hidden}
 .id-durum{font-style:normal;font-size:14px;font-weight:800;padding:2px 10px;border-radius:99px;border:2px solid var(--line)}
 .id-durum.tuttu{background:var(--ok);color:var(--panel);border-color:var(--ok)}.id-durum.yatti{background:var(--acc);color:var(--panel);border-color:var(--acc)}
 .id-alt{display:flex;justify-content:space-between;gap:10px;margin:10px 0 0;font-variant-numeric:tabular-nums}
-.id-haftalar{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 6px 2px}.id-haftalar button{flex:none}
+.id-haftalar{display:flex;gap:8px;overflow-x:auto;padding:2px 4px 6px 2px}.id-haftalar button{flex:none}.id-ligler{flex-wrap:wrap;overflow:visible}
 .id-tablo{list-style:none;margin:0;padding:0}
 .id-tablo li{display:flex;align-items:center;gap:10px;padding:8px 0}.id-tablo li+li{border-top:2px solid color-mix(in srgb,var(--line) 20%,transparent)}
 .id-sira{font-family:"Archivo Black",sans-serif;min-width:22px}
@@ -683,7 +683,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.6.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.6.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -6831,8 +6831,8 @@ function secimTuttu(kod, { ev, dep }) {
   }
 }
 
-/** Süper Lig maçında lig alanı yoktur; Avrupa maçlarında kupanın kodu yazar. */
-const LIGLER = [['', 'Süper Lig'], ['sl', 'Şampiyonlar Ligi'], ['al', 'Avrupa Ligi'], ['kl', 'Konferans Ligi']];
+/** Süper Lig maçında lig alanı yoktur; ötekilerde kupanın ya da ligin kodu yazar. */
+const LIGLER = [['', 'Süper Lig'], ['sl', 'Şampiyonlar Ligi'], ['al', 'Avrupa Ligi'], ['kl', 'Konferans Ligi'], ['pl', 'Premier Lig'], ['ll', 'La Liga'], ['sa', 'Serie A'], ['bl', 'Bundesliga'], ['l1', 'Ligue 1']];
 
 // ---------- Oran hesabı ----------
 /** Garaj'da bütün oranlar iddaa bülteninin yüzde 10 üstündedir. */
@@ -8133,8 +8133,8 @@ async function gunlukAl() {
 }
 
 async function maclariGetir() {
-  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad === 'avrupa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
-  try { const [a, b] = await Promise.all([al('iddaa'), al('avrupa')]); d.avrupa = b; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
+  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad !== 'iddaa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
+  try { const [a, b, c] = await Promise.all([al('iddaa'), al('avrupa'), al('ligler')]); d.avrupa = [...b, ...c]; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
   hesapla();
 }
 
@@ -10477,7 +10477,7 @@ function iddaaSayfasi(kok) {
 
   // ---------- Bülten ----------
   const ligMaclari = () => maclar.filter((m) => (lig ? m.lig === lig && !(m.skor && simdi() > Date.parse(m.tarih) + 3 * 24 * 3600_000) : !m.lig && m.hafta === hafta));
-  const ligSec = () => { const s = (k) => Object.keys(taslak).filter((id) => (macMap[id]?.lig ?? '') === k).length; return `<div class="id-haftalar" role="group" aria-label="Lig seç">${LIGLER.map(([k, l]) => `<button class="kucuk ${k === lig ? 'secili' : ''}" aria-pressed="${k === lig}" data-lig="${k}">${l}${s(k) ? ` (${s(k)})` : ''}</button>`).join('')}</div>`; };
+  const ligSec = () => { const s = (k) => Object.keys(taslak).filter((id) => (macMap[id]?.lig ?? '') === k).length; return `<div class="id-haftalar id-ligler" role="group" aria-label="Lig seç">${LIGLER.filter(([k]) => !k || k === lig || maclar.some((m) => m.lig === k)).map(([k, l]) => `<button class="kucuk ${k === lig ? 'secili' : ''}" aria-pressed="${k === lig}" data-lig="${k}">${l}${s(k) ? ` (${s(k)})` : ''}</button>`).join('')}</div>`; };
   function macHtml(m) {
     const acikMi = oynanabilir(m, simdi());
     return `<section class="kart id-mac">
@@ -10499,7 +10499,7 @@ function iddaaSayfasi(kok) {
     if (kapali.length) gunler.set('Bahse kapananlar', kapali);
     const resmi = liste.filter((m) => m.kaynak === 'iddaa').length;
     return `${ligSec()}${[...gunler].map(([g, l]) => `<h3 class="bolum">${esc(g)}</h3><div class="id-izgara">${l.map(macHtml).join('')}</div>`).join('')}
-      <p class="not">${resmi === liste.length ? 'Oranlar iddaa bülteninin yüzde 10 üstündedir.' : `Oranlar takımların bu sezonki sonuçlarından hesaplanır ve yüzde 10 artırılır${resmi ? `; ${resmi} maçta iddaa bülteninin yüzde 10 fazlası kullanılıyor` : ''}.`} ${lig ? 'Eleme maçlarında 90 dakikanın skoru geçerlidir. Fikstür ve skorlar Vikipedi’den gelir. ' : ''}Gerçek para yoktur, coin paraya çevrilmez. iddaa ile bağlantısı yoktur.</p>`;
+      <p class="not">${resmi === liste.length ? 'Oranlar iddaa bülteninin yüzde 10 üstündedir.' : `Oranlar takımların bu sezonki sonuçlarından hesaplanır ve yüzde 10 artırılır${resmi ? `; ${resmi} maçta iddaa bülteninin yüzde 10 fazlası kullanılıyor` : ''}.`} ${['sl', 'al', 'kl'].includes(lig) ? 'Eleme maçlarında 90 dakikanın skoru geçerlidir. Fikstür ve skorlar Vikipedi’den gelir. ' : lig ? 'Football data provided by the Football-Data.org API. ' : ''}Gerçek para yoktur, coin paraya çevrilmez. iddaa ile bağlantısı yoktur.</p>`;
   }
 
   // ---------- Kupon fişi ----------
@@ -11190,7 +11190,7 @@ function anaSayfa() {
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Maç günü</h3>
-      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig ve Avrupa kupası maçlarına kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
+      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig, Avrupa kupaları ve büyük liglere kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       <div id="kumarbaz"></div></section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Hangi gün buluşalım?'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;

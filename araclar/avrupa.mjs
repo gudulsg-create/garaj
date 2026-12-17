@@ -38,15 +38,17 @@ export function kutulariOku(metin, lig, faz) {
  * Eski liste + okunan maçlar → yeni liste. Her ligin sıradaki maç haftası (ilk maçtan sonraki 4 gün) yayınlanır; yayınlanan oran değişmez.
  * Skor, maç bitecek kadar zaman geçince ve art arda iki okumada aynı görülünce yazılır. Başlayan maçın saati artık değişmez.
  */
-export function avrupaKur(okunan, eski, simdi) {
+export function listeKur(okunan, eski, simdi, ligler) {
   const liste = new Map((eski ?? []).map((m) => [m.macId, m]));
-  for (const lig of Object.keys(SAYFALAR)) {
+  for (const lig of ligler) {
     const f = okunan.filter((m) => m.lig === lig); if (!f.length) continue; const guc = gucHesapla(f);
-    const gelecek = f.filter((m) => !m.skor && m.tarih && Date.parse(m.tarih) > simdi); const ilk = Math.min(...gelecek.map((m) => Date.parse(m.tarih)));
-    for (const m of gelecek) if (!liste.has(m.macId) && Date.parse(m.tarih) < ilk + 4 * GUN) liste.set(m.macId, { ...m, skor: null, oran: garajOrani(guc, m.ev.id, m.dep.id) });
+    const gelecek = f.filter((m) => !m.skor && !m.iade && m.tarih && Date.parse(m.tarih) > simdi); const ilk = Math.min(...gelecek.map((m) => Date.parse(m.tarih)));
+    for (const m of gelecek) if (!liste.has(m.macId) && Date.parse(m.tarih) < ilk + 4 * GUN) liste.set(m.macId, { lig: m.lig, macId: m.macId, faz: m.faz, ev: m.ev, dep: m.dep, tarih: m.tarih, skor: null, oran: garajOrani(guc, m.ev.id, m.dep.id) });
     for (const m of f) {
       const e = liste.get(m.macId); if (!e || e.skor || e.iade) continue; const z = Date.parse(e.tarih); const y = { ...e };
       if (simdi < z && m.tarih && Date.parse(m.tarih) > simdi) y.tarih = m.tarih;
+      if (m.iade) { y.iade = true; liste.set(m.macId, y); continue; }
+      if (m.kesin) { if (m.skor && simdi > z) y.skor = m.skor; else if (simdi > z + 4 * GUN) y.iade = true; liste.set(m.macId, y); continue; } // resmî veri: ikinci okuma gerekmez
       if (simdi > z + (m.faz === 'lig' ? 2.1 : 3) * SAAT) {
         if (m.skor && e.aday && e.aday.ev === m.skor.ev && e.aday.dep === m.skor.dep) { y.skor = m.skor; delete y.aday; } else if (m.skor) y.aday = m.skor; else { delete y.aday; if (m.elle) y.elle = true; else if (simdi > z + 4 * GUN) y.iade = true; }
       }
@@ -55,6 +57,8 @@ export function avrupaKur(okunan, eski, simdi) {
   }
   return [...liste.values()].sort((a, b) => a.tarih.localeCompare(b.tarih) || a.macId.localeCompare(b.macId));
 }
+
+export const avrupaKur = (okunan, eski, simdi) => listeKur(okunan, eski, simdi, Object.keys(SAYFALAR));
 
 /** Sezon adı: temmuzdan başlar. */
 export const sezonAdi = (t) => { const d = new Date(t); const y = d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0); return `${y}–${String(y + 1).slice(2)}`; };
