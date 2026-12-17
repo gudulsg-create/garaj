@@ -11,6 +11,7 @@ const KISA = { gs: 'Galatasaray', fb: 'Fenerbahçe', bjk: 'Beşiktaş' };
 export function kisaAd(takim) {
   if (takim.kisa) return takim.kisa; // Avrupa maçlarında hazır gelir
   if (BIZIM[takim.id]) return BIZIM[takim.id];
+  if (takim.id === '3678') return 'Diyarbakırspor'; // Garaj'da bu adla görünür
   const at = /^(A\.?Ş\.?|FK|SK|FUTBOL|KULÜBÜ|SPOR KULÜBÜ|CORENDON|TÜMOSAN|ÇAYKUR|ARCA|SPORTİF|FAALİYETLER)$/i;
   const kel = takim.ad.split(/\s+/).filter((k) => !at.test(k));
   const s = (kel.length ? kel : takim.ad.split(/\s+/)).slice(0, 2).join(' ');

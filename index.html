@@ -683,7 +683,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.6.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.6.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10315,6 +10315,7 @@ const KISA = { gs: 'Galatasaray', fb: 'Fenerbahçe', bjk: 'Beşiktaş' };
 function kisaAd(takim) {
   if (takim.kisa) return takim.kisa; // Avrupa maçlarında hazır gelir
   if (BIZIM[takim.id]) return BIZIM[takim.id];
+  if (takim.id === '3678') return 'Diyarbakırspor'; // Garaj'da bu adla görünür
   const at = /^(A\.?Ş\.?|FK|SK|FUTBOL|KULÜBÜ|SPOR KULÜBÜ|CORENDON|TÜMOSAN|ÇAYKUR|ARCA|SPORTİF|FAALİYETLER)$/i;
   const kel = takim.ad.split(/\s+/).filter((k) => !at.test(k));
   const s = (kel.length ? kel : takim.ad.split(/\s+/)).slice(0, 2).join(' ');
