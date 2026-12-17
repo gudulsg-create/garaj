@@ -27,3 +27,16 @@ test('kapak masası: kayıttan birebir aynı oynar, süre dolunca sıra geçer, 
   const m = { oyun: 'kapak', bahis: 100, ek: 3, sure: 60, basla: { z: 1000 }, oyuncu: { 0: { u: 'a' }, 1: { u: 'b' } } }; const ilk = kmasaOynat('q', m, []).s.sira; const u = ['a', 'b']; const h = [{ h: 'f|3|12|-70', u: u[ilk], z: 2000 }]; assert.deepEqual(kmasaOynat('q', m, h).s.yer, kmasaOynat('q', m, h).s.yer);
   assert.equal(kmasaOynat('q', m, [{ h: `o|${ilk}`, u: u[1 - ilk], z: 5000 }]).s.sira, ilk); let z = 1000; const l = []; for (let i = 0; i < 8; i++) { const s = kmasaOynat('q', m, l).s; if (s.bitti) break; l.push({ h: `o|${s.sira}`, u: u[1 - s.sira], z: (z += 61000) }); } const s = kmasaOynat('q', m, l).s; assert.equal(l.length, 5); assert.deepEqual(s.bitti.kazanan, [1 - ilk]);
 });
+
+test('kapak: santradan gol fauldür, sayılmaz ve sıra geçer; misket oynadıktan sonraki gol sayılır', () => {
+  const golBul = (s) => { for (let k = 1; k < 4; k++) for (let dx = -40; dx <= 40; dx++) { const h = K.hareket(s.yer, s.yag, s.sira * 4 + k, dx, s.sira ? 90 : -90); h.p[4][0] = 270; while (!h.dur) h.adimla(); if (h.gol === s.sira) return `f|${k}|${dx}|${s.sira ? 90 : -90}`; } return null; };
+  const s = kur(17); assert.equal(s.hedef, 3); assert.ok(K.santrada(s)); yer(s, [[4, 270, 60], [7, 30, 170], [5, 30, 120], [6, 270, 120]]); const h = golBul(s); assert.ok(h);
+  K.kapakUygula(s, 0, h); assert.deepEqual(s.skor, [0, 0]); assert.equal(s.son.sonuc, 'santra'); assert.equal(s.sira, 1); assert.deepEqual(s.yer, K.dizilis()); assert.ok(K.santrada(s));
+  const e = kur(13); yer(e, [[4, 270, 60], [7, 30, 170], [5, 30, 120], [6, 270, 120]]); K.kapakUygula(e, 0, h); assert.deepEqual(e.skor, [1, 0], 'eski masalar eski kuralla biter');
+  s.sira = 0; yer(s, [[8, 150, 40], [3, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 0, 'f|3|0|-100'); assert.deepEqual(s.skor, [1, 0]); assert.deepEqual([12, 13, 15, 16, 17, 19, 3].map(K.hedefi), [2, 3, 5, 2, 3, 5, 3]);
+});
+
+test('kapak: yeni masada fiske sınırı yok, maç 2 golle biter', () => {
+  const s = kur(16); for (let k = 0; k < 130; k++) { const o = s.sira; s.yer = K.dizilis(); K.kapakUygula(s, o, 'f|1|-10|0'); assert.equal(s.sira, 1 - o); } assert.equal(s.atis, 130); assert.equal(s.bitti, null);
+  for (let k = 0; k < 2; k++) { s.sira = 0; yer(s, [[8, 150, 40], [3, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 0, 'f|3|0|-100'); } assert.deepEqual(s.bitti.kazanan, [0]);
+});

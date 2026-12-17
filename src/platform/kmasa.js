@@ -6,6 +6,7 @@ import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, sim
 import { sohbetKur } from './sohbet.js';
 import { SURELER, SURELER_101, KENDI_GECER } from '../masa/masa-mantik.js';
 import { atilacakTas } from '../masa/yuzbir.js';
+import { hedefi } from '../masa/kapak.js';
 import { KMASA, KNEDEN, TOPLU, GEC, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
 
@@ -14,7 +15,7 @@ const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv'
 const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s >= 3600 ? `${Math.floor(s / 3600)} sa ${Math.floor((s % 3600) / 60)} dk` : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 /** Zarı hamlenin sunucu saatinden çıkan oyunlar: kendi hamlem onaylanana kadar telefonun tahmini saatiyle yanlış zar görünürdü, o yüzden beklenir. */
 const SAATLI = ['zar', 'antep'];
-export const ekAdi = (m) => KMASA[m.oyun]?.ek.find(([k]) => k === m.ek)?.[1] ?? '';
+export const ekAdi = (m) => KMASA[m.oyun]?.ek.find(([k]) => k === m.ek)?.[1] ?? (m.oyun === 'kapak' ? `${hedefi(m.ek)} gol` : '');
 export const sureYaz = (m) => (TOPLU[m.oyun] ? `En çok ${Math.ceil(TOPLU[m.oyun] / 60)} dakika` : [...SURELER, ...SURELER_101].find((s) => s.sn === m.sure)?.ad ?? '');
 
 /** ort verilirse (misafir masası) kimlik, kayıt yeri ve veriler oradan gelir; verilmezse üye ve coin defteri kullanılır. */

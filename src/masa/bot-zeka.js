@@ -7,7 +7,7 @@ import { kartPuani } from './pisti.js';
 import { pokerSecenek, enIyiEl, karsilastir } from './poker.js';
 import { enIyiPerler, ciftler, atilacakTas, isle, perCoz } from './yuzbir.js';
 import { DURAK, MEKAN, secenekler, isler, ucret, devirFiyati, hasilat, binaFiyati } from './antep.js';
-import { hareket, KALE, BOY, MISKET } from './kapak.js';
+import { hareket, santrada, KALE, BOY, MISKET } from './kapak.js';
 import { EN, yuk, kutular, genislik, yerlestir, kodla } from './istif.js';
 
 // ---------- Satranç: süre sınırlı alfa-beta ----------
@@ -101,9 +101,9 @@ function antepHamle(s, i, r) {
 
 // ---------- Kapak Maçı ----------
 function kapakHamle(s, o, r) {
-  const yon = o === 0 ? -1 : 1; const kale = o === 0 ? 0 : BOY; const [mx, my] = s.yer[MISKET]; let iyi = null; const orta = (KALE[0] + KALE[1]) / 2;
+  const yon = o === 0 ? -1 : 1; const kale = o === 0 ? 0 : BOY; const [mx, my] = s.yer[MISKET]; let iyi = null; const orta = (KALE[0] + KALE[1]) / 2; const santra = santrada(s);
   for (let k = 0; k < 4; k++) { const [x, y] = s.yer[o * 4 + k]; for (const hx of [orta - 30, orta, orta + 30]) { const u = hx - mx; const v = kale - my; const b = Math.sqrt(u * u + v * v) || 1; const tx = mx - (u / b) * (k ? 26 : 31); const ty = my - (v / b) * (k ? 26 : 31); let dx = tx - x; let dy = ty - y; const d = Math.sqrt(dx * dx + dy * dy) || 1; dx /= d; dy /= d;
-    for (const g of [55, 80, 100]) { const a = Math.round(dx * g); const c = Math.round(dy * g); if (a * a + c * c > 10000) continue; const h = hareket(s.yer, s.yag, o * 4 + k, a, c); while (!h.dur) h.adimla(); const [px, py] = h.p[MISKET]; let p = h.gol === o ? 1000 : h.gol !== null ? -1000 : yon * (py - my) * 1.2 - Math.abs(px - orta) * 0.25 + (h.misket ? 25 : -20) - (k ? 0 : 35); p += r() * 45; if (!iyi || p > iyi.p) iyi = { p, k, a, c }; } } }
+    for (const g of [55, 80, 100]) { const a = Math.round(dx * g); const c = Math.round(dy * g); if (a * a + c * c > 10000) continue; const h = hareket(s.yer, s.yag, o * 4 + k, a, c); while (!h.dur) h.adimla(); const [px, py] = h.p[MISKET]; let p = h.gol !== null && santra ? -1000 : h.gol === o ? 1000 : h.gol !== null ? -1000 : yon * (py - my) * 1.2 - Math.abs(px - orta) * 0.25 + (h.misket ? 25 : -20) - (k ? 0 : 35); p += r() * 45; if (!iyi || p > iyi.p) iyi = { p, k, a, c }; } } }
   const sap = () => Math.round((r() - 0.5) * 9); let a = iyi.a + sap(); let c = iyi.c + sap(); while (a * a + c * c > 10000) { a = Math.trunc(a * 0.97); c = Math.trunc(c * 0.97); } return `f|${iyi.k}|${a}|${c}`;
 }
 

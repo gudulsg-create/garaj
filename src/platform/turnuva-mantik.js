@@ -11,7 +11,7 @@ export const odul = (kisi) => SAMPIYON + GIRIS * kisi;
 export const EN_AZ_KISI = 4;
 const UZATMA = SAAT; // son dakikada başlayan maçın bitmesi için
 const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'istif']]; // her hafta sıradaki ikili
-export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 13, sure: 600, not: '3 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, istif: { ek: 2, sure: 600, not: '70 yük' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
+export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sure: 600, not: '2 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, istif: { ek: 2, sure: 600, not: '70 yük' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
 export const IKI_KISILIK = ['tavla', 'satranc']; // "masalar" kaydını kullananlar
 
 export const baslama = (no) => BAZ + (no - 1) * HAFTA;
