@@ -1,5 +1,1572 @@
 {
- "okuma": null,
+ "okuma": "2026-12-17T15:35:53.657Z",
  "kaynak": "Vikipedi (CC BY-SA 4.0)",
- "maclar": []
+ "maclar": [
+  {
+   "lig": "kl",
+   "macId": "kl-l-ajax-getafe",
+   "faz": "lig",
+   "ev": {
+    "id": "ajax",
+    "ad": "Ajax",
+    "kisa": "Ajax"
+   },
+   "dep": {
+    "id": "getafe",
+    "ad": "Getafe",
+    "kisa": "Getafe"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.73,
+    "MSX": 3.71,
+    "MS2": 3.31,
+    "ALT": 2.03,
+    "UST": 1.52,
+    "VAR": 1.49,
+    "YOK": 2.08,
+    "CS1X": 1.17,
+    "CS12": 1.13,
+    "CSX2": 1.74
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-atalanta-mjallby-aif",
+   "faz": "lig",
+   "ev": {
+    "id": "atalanta",
+    "ad": "Atalanta",
+    "kisa": "Atalanta"
+   },
+   "dep": {
+    "id": "mjallby-aif",
+    "ad": "Mjällby AIF",
+    "kisa": "Mjällby AIF"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.69,
+    "MSX": 3.7,
+    "MS2": 3.46,
+    "ALT": 1.97,
+    "UST": 1.56,
+    "VAR": 1.53,
+    "YOK": 2.01,
+    "CS1X": 1.16,
+    "CS12": 1.13,
+    "CSX2": 1.78
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-borac-banja-luka-riga",
+   "faz": "lig",
+   "ev": {
+    "id": "borac-banja-luka",
+    "ad": "Borac Banja Luka",
+    "kisa": "Borac Banja Luka"
+   },
+   "dep": {
+    "id": "riga",
+    "ad": "Riga",
+    "kisa": "Riga"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.64,
+    "MSX": 3.69,
+    "MS2": 3.69,
+    "ALT": 1.89,
+    "UST": 1.61,
+    "VAR": 1.59,
+    "YOK": 1.92,
+    "CS1X": 1.13,
+    "CS12": 1.13,
+    "CSX2": 1.84
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-braga-egnatia",
+   "faz": "lig",
+   "ev": {
+    "id": "braga",
+    "ad": "Braga",
+    "kisa": "Braga"
+   },
+   "dep": {
+    "id": "egnatia",
+    "ad": "Egnatia",
+    "kisa": "Egnatia"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.79,
+    "MSX": 3.42,
+    "MS2": 3.34,
+    "ALT": 1.69,
+    "UST": 1.79,
+    "VAR": 1.69,
+    "YOK": 1.8,
+    "CS1X": 1.17,
+    "CS12": 1.16,
+    "CSX2": 1.68
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-cska-sofia-thun",
+   "faz": "lig",
+   "ev": {
+    "id": "cska-sofia",
+    "ad": "CSKA Sofia",
+    "kisa": "CSKA Sofia"
+   },
+   "dep": {
+    "id": "thun",
+    "ad": "Thun",
+    "kisa": "Thun"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.65,
+    "MSX": 3.74,
+    "MS2": 3.59,
+    "ALT": 1.98,
+    "UST": 1.55,
+    "VAR": 1.53,
+    "YOK": 2.01,
+    "CS1X": 1.14,
+    "CS12": 1.13,
+    "CSX2": 1.83
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-gent-brann",
+   "faz": "lig",
+   "ev": {
+    "id": "gent",
+    "ad": "Gent",
+    "kisa": "Gent"
+   },
+   "dep": {
+    "id": "brann",
+    "ad": "Brann",
+    "kisa": "Brann"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.22,
+    "MSX": 3.54,
+    "MS2": 2.39,
+    "ALT": 1.99,
+    "UST": 1.54,
+    "VAR": 1.47,
+    "YOK": 2.13,
+    "CS1X": 1.36,
+    "CS12": 1.15,
+    "CSX2": 1.42
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-inter-club-d-escaldes-agf",
+   "faz": "lig",
+   "ev": {
+    "id": "inter-club-d-escaldes",
+    "ad": "Inter Club d'Escaldes",
+    "kisa": "Inter Club d'Escaldes"
+   },
+   "dep": {
+    "id": "agf",
+    "ad": "AGF",
+    "kisa": "AGF"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.28,
+    "MSX": 3.58,
+    "MS2": 1.77,
+    "ALT": 1.87,
+    "UST": 1.63,
+    "VAR": 1.57,
+    "YOK": 1.95,
+    "CS1X": 1.71,
+    "CS12": 1.14,
+    "CSX2": 1.18
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-jablonec-iberia-1999",
+   "faz": "lig",
+   "ev": {
+    "id": "jablonec",
+    "ad": "Jablonec",
+    "kisa": "Jablonec"
+   },
+   "dep": {
+    "id": "iberia-1999",
+    "ad": "Iberia 1999",
+    "kisa": "Iberia 1999"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.05,
+    "MSX": 2.97,
+    "MS2": 3.07,
+    "ALT": 1.36,
+    "UST": 2.41,
+    "VAR": 2.05,
+    "YOK": 1.51,
+    "CS1X": 1.21,
+    "CS12": 1.22,
+    "CSX2": 1.5
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-kauno-zalgiris-sc-freiburg",
+   "faz": "lig",
+   "ev": {
+    "id": "kauno-zalgiris",
+    "ad": "Kauno Žalgiris",
+    "kisa": "Kauno Žalgiris"
+   },
+   "dep": {
+    "id": "sc-freiburg",
+    "ad": "SC Freiburg",
+    "kisa": "Freiburg"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.75,
+    "MSX": 3.6,
+    "MS2": 1.97,
+    "ALT": 2.03,
+    "UST": 1.52,
+    "VAR": 1.46,
+    "YOK": 2.14,
+    "CS1X": 1.55,
+    "CS12": 1.14,
+    "CSX2": 1.27
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-lugano-sint-truiden",
+   "faz": "lig",
+   "ev": {
+    "id": "lugano",
+    "ad": "Lugano",
+    "kisa": "Lugano"
+   },
+   "dep": {
+    "id": "sint-truiden",
+    "ad": "Sint-Truiden",
+    "kisa": "Sint-Truiden"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.37,
+    "MSX": 3.43,
+    "MS2": 2.29,
+    "ALT": 1.84,
+    "UST": 1.65,
+    "VAR": 1.54,
+    "YOK": 2,
+    "CS1X": 1.4,
+    "CS12": 1.16,
+    "CSX2": 1.37
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-midtjylland-hajduk-split",
+   "faz": "lig",
+   "ev": {
+    "id": "midtjylland",
+    "ad": "Midtjylland",
+    "kisa": "Midtjylland"
+   },
+   "dep": {
+    "id": "hajduk-split",
+    "ad": "Hajduk Split",
+    "kisa": "Hajduk Split"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.51,
+    "MSX": 3.75,
+    "MS2": 4.52,
+    "ALT": 1.75,
+    "UST": 1.73,
+    "VAR": 1.74,
+    "YOK": 1.73,
+    "CS1X": 1.07,
+    "CS12": 1.13,
+    "CSX2": 2.04
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-monaco-lincoln-red-imps",
+   "faz": "lig",
+   "ev": {
+    "id": "monaco",
+    "ad": "Monaco",
+    "kisa": "Monaco"
+   },
+   "dep": {
+    "id": "lincoln-red-imps",
+    "ad": "Lincoln Red Imps",
+    "kisa": "Lincoln Red Imps"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.22,
+    "MSX": 5.41,
+    "MS2": 6.84,
+    "ALT": 2.96,
+    "UST": 1.23,
+    "VAR": 1.45,
+    "YOK": 2.16,
+    "CS1X": null,
+    "CS12": 1.03,
+    "CSX2": 3.02
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-nordsjaelland-kups",
+   "faz": "lig",
+   "ev": {
+    "id": "nordsjaelland",
+    "ad": "Nordsjælland",
+    "kisa": "Nordsjælland"
+   },
+   "dep": {
+    "id": "kups",
+    "ad": "KuPS",
+    "kisa": "KuPS"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.34,
+    "MSX": 4.66,
+    "MS2": 5.31,
+    "ALT": 2.57,
+    "UST": 1.32,
+    "VAR": 1.46,
+    "YOK": 2.16,
+    "CS1X": 1.04,
+    "CS12": 1.06,
+    "CSX2": 2.48
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-pafos-heart-of-midlothian",
+   "faz": "lig",
+   "ev": {
+    "id": "pafos",
+    "ad": "Pafos",
+    "kisa": "Pafos"
+   },
+   "dep": {
+    "id": "heart-of-midlothian",
+    "ad": "Heart of Midlothian",
+    "kisa": "Hearts"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.34,
+    "MSX": 3.31,
+    "MS2": 2.38,
+    "ALT": 1.69,
+    "UST": 1.79,
+    "VAR": 1.63,
+    "YOK": 1.86,
+    "CS1X": 1.37,
+    "CS12": 1.17,
+    "CSX2": 1.38
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-panathinaikos-brighton-hove-albion",
+   "faz": "lig",
+   "ev": {
+    "id": "panathinaikos",
+    "ad": "Panathinaikos",
+    "kisa": "Panathinaikos"
+   },
+   "dep": {
+    "id": "brighton-hove-albion",
+    "ad": "Brighton & Hove Albion",
+    "kisa": "Brighton"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.39,
+    "MSX": 3.6,
+    "MS2": 2.2,
+    "ALT": 2.09,
+    "UST": 1.49,
+    "VAR": 1.43,
+    "YOK": 2.22,
+    "CS1X": 1.43,
+    "CS12": 1.14,
+    "CSX2": 1.36
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-red-star-belgrade-trabzonspor",
+   "faz": "lig",
+   "ev": {
+    "id": "red-star-belgrade",
+    "ad": "Red Star Belgrade",
+    "kisa": "Kızılyıldız"
+   },
+   "dep": {
+    "id": "trabzonspor",
+    "ad": "Trabzonspor",
+    "kisa": "Trabzonspor"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.73,
+    "MSX": 3.66,
+    "MS2": 1.96,
+    "ALT": 2.12,
+    "UST": 1.47,
+    "VAR": 1.43,
+    "YOK": 2.23,
+    "CS1X": 1.56,
+    "CS12": 1.14,
+    "CSX2": 1.27
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-twente-kairat",
+   "faz": "lig",
+   "ev": {
+    "id": "twente",
+    "ad": "Twente",
+    "kisa": "Twente"
+   },
+   "dep": {
+    "id": "kairat",
+    "ad": "Kairat",
+    "kisa": "Kairat"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.45,
+    "MSX": 4.17,
+    "MS2": 4.49,
+    "ALT": 2.23,
+    "UST": 1.43,
+    "VAR": 1.5,
+    "YOK": 2.06,
+    "CS1X": 1.07,
+    "CS12": 1.09,
+    "CSX2": 2.16
+   }
+  },
+  {
+   "lig": "kl",
+   "macId": "kl-l-universitatea-craiova-copenhagen",
+   "faz": "lig",
+   "ev": {
+    "id": "universitatea-craiova",
+    "ad": "Universitatea Craiova",
+    "kisa": "U. Craiova"
+   },
+   "dep": {
+    "id": "copenhagen",
+    "ad": "Copenhagen",
+    "kisa": "Kopenhag"
+   },
+   "tarih": "2026-12-17T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.8,
+    "MSX": 3.61,
+    "MS2": 3.14,
+    "ALT": 1.95,
+    "UST": 1.57,
+    "VAR": 1.52,
+    "YOK": 2.03,
+    "CS1X": 1.2,
+    "CS12": 1.14,
+    "CSX2": 1.67
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-bodo-glimt-atletico-madrid",
+   "faz": "lig",
+   "ev": {
+    "id": "bodo-glimt",
+    "ad": "Bodø/Glimt",
+    "kisa": "Bodø/Glimt"
+   },
+   "dep": {
+    "id": "atletico-madrid",
+    "ad": "Atlético Madrid",
+    "kisa": "Atlético Madrid"
+   },
+   "tarih": "2027-01-19T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.89,
+    "MSX": 3.2,
+    "MS2": 2.04,
+    "ALT": 1.54,
+    "UST": 1.99,
+    "VAR": 1.78,
+    "YOK": 1.7,
+    "CS1X": 1.51,
+    "CS12": 1.19,
+    "CSX2": 1.24
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-galatasaray-feyenoord",
+   "faz": "lig",
+   "ev": {
+    "id": "galatasaray",
+    "ad": "Galatasaray",
+    "kisa": "Galatasaray"
+   },
+   "dep": {
+    "id": "feyenoord",
+    "ad": "Feyenoord",
+    "kisa": "Feyenoord"
+   },
+   "tarih": "2027-01-19T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.38,
+    "MSX": 5,
+    "MS2": 4.49,
+    "ALT": 3.95,
+    "UST": 1.11,
+    "VAR": 1.22,
+    "YOK": 3.05,
+    "CS1X": 1.08,
+    "CS12": 1.05,
+    "CSX2": 2.36
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-aek-athens-roma",
+   "faz": "lig",
+   "ev": {
+    "id": "aek-athens",
+    "ad": "AEK Athens",
+    "kisa": "AEK Atina"
+   },
+   "dep": {
+    "id": "roma",
+    "ad": "Roma",
+    "kisa": "Roma"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.12,
+    "MSX": 3.82,
+    "MS2": 2.4,
+    "ALT": 2.5,
+    "UST": 1.33,
+    "VAR": 1.32,
+    "YOK": 2.56,
+    "CS1X": 1.36,
+    "CS12": 1.12,
+    "CSX2": 1.47
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-aston-villa-borussia-dortmund",
+   "faz": "lig",
+   "ev": {
+    "id": "aston-villa",
+    "ad": "Aston Villa",
+    "kisa": "Aston Villa"
+   },
+   "dep": {
+    "id": "borussia-dortmund",
+    "ad": "Borussia Dortmund",
+    "kisa": "Dortmund"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.75,
+    "MSX": 3.88,
+    "MS2": 3.11,
+    "ALT": 2.36,
+    "UST": 1.38,
+    "VAR": 1.37,
+    "YOK": 2.37,
+    "CS1X": 1.2,
+    "CS12": 1.11,
+    "CSX2": 1.72
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-inter-milan-liverpool",
+   "faz": "lig",
+   "ev": {
+    "id": "inter-milan",
+    "ad": "Inter Milan",
+    "kisa": "Inter"
+   },
+   "dep": {
+    "id": "liverpool",
+    "ad": "Liverpool",
+    "kisa": "Liverpool"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.87,
+    "MSX": 4.09,
+    "MS2": 2.7,
+    "ALT": 3.07,
+    "UST": 1.21,
+    "VAR": 1.23,
+    "YOK": 2.97,
+    "CS1X": 1.28,
+    "CS12": 1.1,
+    "CSX2": 1.62
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-lille-slovan-bratislava",
+   "faz": "lig",
+   "ev": {
+    "id": "lille",
+    "ad": "Lille",
+    "kisa": "Lille"
+   },
+   "dep": {
+    "id": "slovan-bratislava",
+    "ad": "Slovan Bratislava",
+    "kisa": "Slovan Bratislava"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.25,
+    "MSX": 5.21,
+    "MS2": 6.44,
+    "ALT": 2.86,
+    "UST": 1.25,
+    "VAR": 1.45,
+    "YOK": 2.16,
+    "CS1X": null,
+    "CS12": 1.04,
+    "CSX2": 2.88
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-porto-slavia-prague",
+   "faz": "lig",
+   "ev": {
+    "id": "porto",
+    "ad": "Porto",
+    "kisa": "Porto"
+   },
+   "dep": {
+    "id": "slavia-prague",
+    "ad": "Slavia Prague",
+    "kisa": "Slavia Prag"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.64,
+    "MSX": 4.16,
+    "MS2": 3.33,
+    "ALT": 2.82,
+    "UST": 1.26,
+    "VAR": 1.29,
+    "YOK": 2.66,
+    "CS1X": 1.17,
+    "CS12": 1.09,
+    "CSX2": 1.84
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-real-madrid-lask",
+   "faz": "lig",
+   "ev": {
+    "id": "real-madrid",
+    "ad": "Real Madrid",
+    "kisa": "Real Madrid"
+   },
+   "dep": {
+    "id": "lask",
+    "ad": "LASK",
+    "kisa": "LASK"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.26,
+    "MSX": 5.9,
+    "MS2": 5.29,
+    "ALT": 6.19,
+    "UST": 1.03,
+    "VAR": 1.13,
+    "YOK": 3.76,
+    "CS1X": 1.03,
+    "CS12": null,
+    "CSX2": 2.78
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-vfb-stuttgart-club-brugge",
+   "faz": "lig",
+   "ev": {
+    "id": "vfb-stuttgart",
+    "ad": "VfB Stuttgart",
+    "kisa": "Stuttgart"
+   },
+   "dep": {
+    "id": "club-brugge",
+    "ad": "Club Brugge",
+    "kisa": "Club Brugge"
+   },
+   "tarih": "2027-01-19T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.76,
+    "MSX": 3.77,
+    "MS2": 3.17,
+    "ALT": 2.16,
+    "UST": 1.46,
+    "VAR": 1.44,
+    "YOK": 2.2,
+    "CS1X": 1.19,
+    "CS12": 1.13,
+    "CSX2": 1.72
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-fenerbahce-villarreal",
+   "faz": "lig",
+   "ev": {
+    "id": "fenerbahce",
+    "ad": "Fenerbahçe",
+    "kisa": "Fenerbahçe"
+   },
+   "dep": {
+    "id": "villarreal",
+    "ad": "Villarreal",
+    "kisa": "Villarreal"
+   },
+   "tarih": "2027-01-20T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.84,
+    "MSX": 4.2,
+    "MS2": 2.72,
+    "ALT": 3.38,
+    "UST": 1.17,
+    "VAR": 1.2,
+    "YOK": 3.18,
+    "CS1X": 1.27,
+    "CS12": 1.09,
+    "CSX2": 1.65
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-sabah-napoli",
+   "faz": "lig",
+   "ev": {
+    "id": "sabah",
+    "ad": "Sabah",
+    "kisa": "Sabah"
+   },
+   "dep": {
+    "id": "napoli",
+    "ad": "Napoli",
+    "kisa": "Napoli"
+   },
+   "tarih": "2027-01-20T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.67,
+    "MSX": 4.15,
+    "MS2": 1.87,
+    "ALT": 3.26,
+    "UST": 1.19,
+    "VAR": 1.21,
+    "YOK": 3.11,
+    "CS1X": 1.62,
+    "CS12": 1.09,
+    "CSX2": 1.28
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-como-paris-saint-germain",
+   "faz": "lig",
+   "ev": {
+    "id": "como",
+    "ad": "Como",
+    "kisa": "Como"
+   },
+   "dep": {
+    "id": "paris-saint-germain",
+    "ad": "Paris Saint-Germain",
+    "kisa": "PSG"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.81,
+    "MSX": 4.39,
+    "MS2": 2.7,
+    "ALT": 4.12,
+    "UST": 1.1,
+    "VAR": 1.14,
+    "YOK": 3.68,
+    "CS1X": 1.28,
+    "CS12": 1.08,
+    "CSX2": 1.67
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-lens-manchester-city",
+   "faz": "lig",
+   "ev": {
+    "id": "lens",
+    "ad": "Lens",
+    "kisa": "Lens"
+   },
+   "dep": {
+    "id": "manchester-city",
+    "ad": "Manchester City",
+    "kisa": "Man. City"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.51,
+    "MSX": 4.59,
+    "MS2": 1.88,
+    "ALT": 5.42,
+    "UST": 1.04,
+    "VAR": 1.08,
+    "YOK": 4.55,
+    "CS1X": 1.62,
+    "CS12": 1.07,
+    "CSX2": 1.33
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-manchester-united-bayern-munich",
+   "faz": "lig",
+   "ev": {
+    "id": "manchester-united",
+    "ad": "Manchester United",
+    "kisa": "Man. United"
+   },
+   "dep": {
+    "id": "bayern-munich",
+    "ad": "Bayern Munich",
+    "kisa": "Bayern Münih"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.95,
+    "MSX": 4.36,
+    "MS2": 2.45,
+    "ALT": 4.23,
+    "UST": 1.09,
+    "VAR": 1.13,
+    "YOK": 3.82,
+    "CS1X": 1.34,
+    "CS12": 1.08,
+    "CSX2": 1.56
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-rb-leipzig-shakhtar-donetsk",
+   "faz": "lig",
+   "ev": {
+    "id": "rb-leipzig",
+    "ad": "RB Leipzig",
+    "kisa": "Leipzig"
+   },
+   "dep": {
+    "id": "shakhtar-donetsk",
+    "ad": "Shakhtar Donetsk",
+    "kisa": "Şahtar Donetsk"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.22,
+    "MSX": 3.63,
+    "MS2": 2.36,
+    "ALT": 2.13,
+    "UST": 1.47,
+    "VAR": 1.41,
+    "YOK": 2.26,
+    "CS1X": 1.37,
+    "CS12": 1.14,
+    "CSX2": 1.43
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-real-betis-arsenal",
+   "faz": "lig",
+   "ev": {
+    "id": "real-betis",
+    "ad": "Real Betis",
+    "kisa": "Real Betis"
+   },
+   "dep": {
+    "id": "arsenal",
+    "ad": "Arsenal",
+    "kisa": "Arsenal"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.79,
+    "MSX": 3.79,
+    "MS2": 3.04,
+    "ALT": 2.24,
+    "UST": 1.42,
+    "VAR": 1.4,
+    "YOK": 2.29,
+    "CS1X": 1.21,
+    "CS12": 1.12,
+    "CSX2": 1.68
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-sporting-cp-barcelona",
+   "faz": "lig",
+   "ev": {
+    "id": "sporting-cp",
+    "ad": "Sporting CP",
+    "kisa": "Sporting"
+   },
+   "dep": {
+    "id": "barcelona",
+    "ad": "Barcelona",
+    "kisa": "Barcelona"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.5,
+    "MSX": 3.71,
+    "MS2": 2.08,
+    "ALT": 2.26,
+    "UST": 1.41,
+    "VAR": 1.38,
+    "YOK": 2.36,
+    "CS1X": 1.49,
+    "CS12": 1.13,
+    "CSX2": 1.33
+   }
+  },
+  {
+   "lig": "sl",
+   "macId": "sl-l-viking-psv-eindhoven",
+   "faz": "lig",
+   "ev": {
+    "id": "viking",
+    "ad": "Viking",
+    "kisa": "Viking"
+   },
+   "dep": {
+    "id": "psv-eindhoven",
+    "ad": "PSV Eindhoven",
+    "kisa": "PSV Eindhoven"
+   },
+   "tarih": "2027-01-20T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.68,
+    "MSX": 4.21,
+    "MS2": 3.16,
+    "ALT": 3.07,
+    "UST": 1.21,
+    "VAR": 1.25,
+    "YOK": 2.87,
+    "CS1X": 1.2,
+    "CS12": 1.09,
+    "CSX2": 1.8
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-ararat-armenia-celje",
+   "faz": "lig",
+   "ev": {
+    "id": "ararat-armenia",
+    "ad": "Ararat-Armenia",
+    "kisa": "Ararat-Armenia"
+   },
+   "dep": {
+    "id": "celje",
+    "ad": "Celje",
+    "kisa": "Celje"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.29,
+    "MSX": 4,
+    "MS2": 1.68,
+    "ALT": 2.5,
+    "UST": 1.33,
+    "VAR": 1.35,
+    "YOK": 2.44,
+    "CS1X": 1.8,
+    "CS12": 1.11,
+    "CSX2": 1.18
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-besiktas-union-saint-gilloise",
+   "faz": "lig",
+   "ev": {
+    "id": "besiktas",
+    "ad": "Beşiktaş",
+    "kisa": "Beşiktaş"
+   },
+   "dep": {
+    "id": "union-saint-gilloise",
+    "ad": "Union Saint-Gilloise",
+    "kisa": "Union Saint-Gilloise"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.98,
+    "MSX": 4.22,
+    "MS2": 1.73,
+    "ALT": 3.24,
+    "UST": 1.19,
+    "VAR": 1.22,
+    "YOK": 3.03,
+    "CS1X": 1.74,
+    "CS12": 1.09,
+    "CSX2": 1.22
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-ferencvaros-juventus",
+   "faz": "lig",
+   "ev": {
+    "id": "ferencvaros",
+    "ad": "Ferencváros",
+    "kisa": "Ferencváros"
+   },
+   "dep": {
+    "id": "juventus",
+    "ad": "Juventus",
+    "kisa": "Juventus"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.76,
+    "MSX": 3.83,
+    "MS2": 1.9,
+    "ALT": 2.41,
+    "UST": 1.36,
+    "VAR": 1.35,
+    "YOK": 2.46,
+    "CS1X": 1.6,
+    "CS12": 1.12,
+    "CSX2": 1.26
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-jagiellonia-bialystok-lyon",
+   "faz": "lig",
+   "ev": {
+    "id": "jagiellonia-bialystok",
+    "ad": "Jagiellonia Białystok",
+    "kisa": "Jagiellonia Białystok"
+   },
+   "dep": {
+    "id": "lyon",
+    "ad": "Lyon",
+    "kisa": "Lyon"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.68,
+    "MSX": 3.53,
+    "MS2": 2.03,
+    "ALT": 1.94,
+    "UST": 1.58,
+    "VAR": 1.5,
+    "YOK": 2.07,
+    "CS1X": 1.52,
+    "CS12": 1.15,
+    "CSX2": 1.28
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-lillestrom-bournemouth",
+   "faz": "lig",
+   "ev": {
+    "id": "lillestrom",
+    "ad": "Lillestrøm",
+    "kisa": "Lillestrøm"
+   },
+   "dep": {
+    "id": "bournemouth",
+    "ad": "Bournemouth",
+    "kisa": "Bournemouth"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 5.39,
+    "MSX": 4.65,
+    "MS2": 1.33,
+    "ALT": 2.53,
+    "UST": 1.33,
+    "VAR": 1.47,
+    "YOK": 2.13,
+    "CS1X": 2.49,
+    "CS12": 1.06,
+    "CSX2": 1.03
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-nec-benfica",
+   "faz": "lig",
+   "ev": {
+    "id": "nec",
+    "ad": "NEC",
+    "kisa": "NEC"
+   },
+   "dep": {
+    "id": "benfica",
+    "ad": "Benfica",
+    "kisa": "Benfica"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.09,
+    "MSX": 4.52,
+    "MS2": 1.65,
+    "ALT": 4.16,
+    "UST": 1.1,
+    "VAR": 1.15,
+    "YOK": 3.59,
+    "CS1X": 1.83,
+    "CS12": 1.07,
+    "CSX2": 1.2
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-olympiacos-tsg-hoffenheim",
+   "faz": "lig",
+   "ev": {
+    "id": "olympiacos",
+    "ad": "Olympiacos",
+    "kisa": "Olimpiakos"
+   },
+   "dep": {
+    "id": "tsg-hoffenheim",
+    "ad": "TSG Hoffenheim",
+    "kisa": "TSG Hoffenheim"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.68,
+    "MSX": 3.53,
+    "MS2": 2.03,
+    "ALT": 1.93,
+    "UST": 1.58,
+    "VAR": 1.5,
+    "YOK": 2.07,
+    "CS1X": 1.52,
+    "CS12": 1.15,
+    "CSX2": 1.28
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-real-sociedad-viktoria-plzen",
+   "faz": "lig",
+   "ev": {
+    "id": "real-sociedad",
+    "ad": "Real Sociedad",
+    "kisa": "Real Sociedad"
+   },
+   "dep": {
+    "id": "viktoria-plzen",
+    "ad": "Viktoria Plzeň",
+    "kisa": "Viktoria Plzeň"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.99,
+    "MSX": 3.77,
+    "MS2": 2.61,
+    "ALT": 2.35,
+    "UST": 1.38,
+    "VAR": 1.36,
+    "YOK": 2.43,
+    "CS1X": 1.3,
+    "CS12": 1.12,
+    "CSX2": 1.54
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-sturm-graz-ofi",
+   "faz": "lig",
+   "ev": {
+    "id": "sturm-graz",
+    "ad": "Sturm Graz",
+    "kisa": "Sturm Graz"
+   },
+   "dep": {
+    "id": "ofi",
+    "ad": "OFI",
+    "kisa": "OFI"
+   },
+   "tarih": "2027-01-21T17:45:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.38,
+    "MSX": 3.49,
+    "MS2": 2.25,
+    "ALT": 1.92,
+    "UST": 1.59,
+    "VAR": 1.5,
+    "YOK": 2.07,
+    "CS1X": 1.41,
+    "CS12": 1.15,
+    "CSX2": 1.36
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-anderlecht-sunderland",
+   "faz": "lig",
+   "ev": {
+    "id": "anderlecht",
+    "ad": "Anderlecht",
+    "kisa": "Anderlecht"
+   },
+   "dep": {
+    "id": "sunderland",
+    "ad": "Sunderland",
+    "kisa": "Sunderland"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.88,
+    "MSX": 3.45,
+    "MS2": 3.05,
+    "ALT": 1.77,
+    "UST": 1.7,
+    "VAR": 1.6,
+    "YOK": 1.9,
+    "CS1X": 1.21,
+    "CS12": 1.16,
+    "CSX2": 1.61
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-az-dinamo-zagreb",
+   "faz": "lig",
+   "ev": {
+    "id": "az",
+    "ad": "AZ",
+    "kisa": "AZ"
+   },
+   "dep": {
+    "id": "dinamo-zagreb",
+    "ad": "Dinamo Zagreb",
+    "kisa": "Dinamo Zagreb"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.8,
+    "MSX": 3.54,
+    "MS2": 3.2,
+    "ALT": 1.84,
+    "UST": 1.65,
+    "VAR": 1.57,
+    "YOK": 1.94,
+    "CS1X": 1.19,
+    "CS12": 1.15,
+    "CSX2": 1.68
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-bayer-leverkusen-red-bull-salzburg",
+   "faz": "lig",
+   "ev": {
+    "id": "bayer-leverkusen",
+    "ad": "Bayer Leverkusen",
+    "kisa": "Leverkusen"
+   },
+   "dep": {
+    "id": "red-bull-salzburg",
+    "ad": "Red Bull Salzburg",
+    "kisa": "Red Bull Salzburg"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.42,
+    "MSX": 3.85,
+    "MS2": 5.43,
+    "ALT": 1.68,
+    "UST": 1.81,
+    "VAR": 1.9,
+    "YOK": 1.6,
+    "CS1X": 1.03,
+    "CS12": 1.12,
+    "CSX2": 2.25
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-celtic-marseille",
+   "faz": "lig",
+   "ev": {
+    "id": "celtic",
+    "ad": "Celtic",
+    "kisa": "Celtic"
+   },
+   "dep": {
+    "id": "marseille",
+    "ad": "Marseille",
+    "kisa": "Marsilya"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.15,
+    "MSX": 3.54,
+    "MS2": 2.48,
+    "ALT": 1.98,
+    "UST": 1.55,
+    "VAR": 1.47,
+    "YOK": 2.12,
+    "CS1X": 1.33,
+    "CS12": 1.15,
+    "CSX2": 1.45
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-crystal-palace-sparta-prague",
+   "faz": "lig",
+   "ev": {
+    "id": "crystal-palace",
+    "ad": "Crystal Palace",
+    "kisa": "Crystal Palace"
+   },
+   "dep": {
+    "id": "sparta-prague",
+    "ad": "Sparta Prague",
+    "kisa": "Sparta Prag"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.66,
+    "MSX": 4.04,
+    "MS2": 3.34,
+    "ALT": 2.56,
+    "UST": 1.32,
+    "VAR": 1.34,
+    "YOK": 2.48,
+    "CS1X": 1.17,
+    "CS12": 1.1,
+    "CSX2": 1.82
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-hapoel-be-er-sheva-celta-vigo",
+   "faz": "lig",
+   "ev": {
+    "id": "hapoel-be-er-sheva",
+    "ad": "Hapoel Be'er Sheva",
+    "kisa": "Hapoel Be'er Sheva"
+   },
+   "dep": {
+    "id": "celta-vigo",
+    "ad": "Celta Vigo",
+    "kisa": "Celta Vigo"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.46,
+    "MSX": 3.47,
+    "MS2": 1.75,
+    "ALT": 1.71,
+    "UST": 1.77,
+    "VAR": 1.68,
+    "YOK": 1.8,
+    "CS1X": 1.73,
+    "CS12": 1.16,
+    "CSX2": 1.16
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-lech-poznan-torreense",
+   "faz": "lig",
+   "ev": {
+    "id": "lech-poznan",
+    "ad": "Lech Poznań",
+    "kisa": "Lech Poznań"
+   },
+   "dep": {
+    "id": "torreense",
+    "ad": "Torreense",
+    "kisa": "Torreense"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.29,
+    "MSX": 3.98,
+    "MS2": 2.17,
+    "ALT": 2.9,
+    "UST": 1.24,
+    "VAR": 1.24,
+    "YOK": 2.89,
+    "CS1X": 1.45,
+    "CS12": 1.11,
+    "CSX2": 1.4
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-levski-sofia-milan",
+   "faz": "lig",
+   "ev": {
+    "id": "levski-sofia",
+    "ad": "Levski Sofia",
+    "kisa": "Levski Sofia"
+   },
+   "dep": {
+    "id": "milan",
+    "ad": "Milan",
+    "kisa": "Milan"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.7,
+    "MSX": 3.58,
+    "MS2": 2,
+    "ALT": 2.01,
+    "UST": 1.53,
+    "VAR": 1.47,
+    "YOK": 2.13,
+    "CS1X": 1.53,
+    "CS12": 1.14,
+    "CSX2": 1.28
+   }
+  },
+  {
+   "lig": "al",
+   "macId": "al-l-rennes-omonia",
+   "faz": "lig",
+   "ev": {
+    "id": "rennes",
+    "ad": "Rennes",
+    "kisa": "Rennes"
+   },
+   "dep": {
+    "id": "omonia",
+    "ad": "Omonia",
+    "kisa": "Omonia"
+   },
+   "tarih": "2027-01-21T20:00:00.000Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.96,
+    "MSX": 3.58,
+    "MS2": 2.77,
+    "ALT": 2,
+    "UST": 1.54,
+    "VAR": 1.47,
+    "YOK": 2.12,
+    "CS1X": 1.26,
+    "CS12": 1.14,
+    "CSX2": 1.56
+   }
+  }
+ ]
 }
