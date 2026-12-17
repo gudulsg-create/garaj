@@ -20,6 +20,7 @@ import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
+import { davetBaslat } from './davet.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 const $app = document.getElementById('app');
@@ -54,6 +55,7 @@ uyeDinle((u) => {
 // ---------- Başlıktaki coin ----------
 const $coin = document.getElementById('coin');
 coinBaslat();
+davetBaslat();
 coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------

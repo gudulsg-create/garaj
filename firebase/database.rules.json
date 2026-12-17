@@ -171,6 +171,20 @@
     "$diger": { ".validate": false }
    }
   },
+  "davet": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$kime": { "$masa": {
+    ".write": "auth != null && ((newData.exists() && newData.child('k').val() === root.child('uidler').child(auth.uid).val() && !newData.child('c').exists() && (!data.exists() || data.child('k').val() === root.child('uidler').child(auth.uid).val() || data.child('z').val() < now - 60000)) || (!newData.exists() && $kime === root.child('uidler').child(auth.uid).val()))",
+    ".validate": "newData.hasChildren(['k', 'y', 'z']) && $masa.length <= 24 && root.child('uyeler').child($kime).exists() && newData.child('k').val() !== $kime && ((newData.child('y').val() === 'masa' && root.child('masalar').child($masa).exists()) || (newData.child('y').val() === 'oyun' && root.child('kmasa').child($masa).exists()))",
+    "k": { ".validate": "newData.isString()" }, "y": { ".validate": "newData.isString()" }, "z": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+    "c": { ".write": "auth != null && $kime === root.child('uidler').child(auth.uid).val() && root.child('davet').child($kime).child($masa).exists() && newData.exists()", ".validate": "newData.val() === 'red'" },
+    "$diger": { ".validate": false }
+   } }
+  },
+  "burada": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$uye": { "$uid": { ".write": "auth != null && auth.uid === $uid && (!newData.exists() || $uye === root.child('uidler').child(auth.uid).val())", ".validate": "newData.val() === now" } }
+  },
   "bot": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$uye": { "$id": {

@@ -7,6 +7,7 @@ import { sohbetKur } from './sohbet.js';
 import { SURELER, SURELER_101, KENDI_GECER } from '../masa/masa-mantik.js';
 import { atilacakTas } from '../masa/yuzbir.js';
 import { hedefi } from '../masa/kapak.js';
+import { davetAlani } from './davet.js';
 import { KMASA, KNEDEN, TOPLU, GEC, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
 
@@ -78,7 +79,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
       <p><b>${bahsi(m) ? `${sayi(bahsi(m))} coin` : m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : 'Coinsiz'}</b>, ${esc(ekAdi(m).toLocaleLowerCase('tr'))}<br>${sureYaz(m)}</p>
       <ul class="km-oturan">${l.map((x) => `<li>${av(x.u)}<span>${ad(x.u)}</span></li>`).join('')}${k.az === k.en ? Array.from({ length: k.en - l.length }, () => '<li class="bos"><span class="avatar"></span><span>Boş</span></li>').join('') : ''}</ul>
       ${oturdum && k.az < k.en && kurucu ? `<button class="ana" data-is="baslat" ${yeterli(m, l.length) && !fakir.length && !mesgul ? '' : 'disabled'}>${yeterli(m, l.length) ? 'Oyunu başlat' : k.sayilar ? `${k.sayilar.join(' ya da ')} kişi gerekli` : 'En az 2 kişi gerekli'}</button>` : ''}
-      ${!oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `<button class="${k.az < k.en && kurucu && l.length >= k.az ? '' : 'ana'}" data-is="paylas">Linki gruba gönder</button>`}
+      ${!oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `${misafir || m.tur || dolu ? '' : davetAlani('oyun', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki gruba gönder</button>`}
       ${fakir.length ? `<p class="not">${fakir.map((x) => ad(x.u)).join(', ')} için coin yetmiyor, oyun başlayamaz.</p>` : ''}
       <p class="not">${oturdum ? (k.az === k.en ? 'Masa dolunca oyun kendiliğinden başlar.' : kurucu ? 'Herkes oturunca başlat.' : `Oyunu ${ad(m.kurucu)} başlatacak.`) : 'Coin, oyun başlayınca ortaya konur.'}</p>
       ${kurucu ? '<button class="kucuk" data-is="iptal">Masayı kapat</button>' : oturdum ? '<button class="kucuk" data-is="kalk">Kalk</button>' : ''}</section>`;

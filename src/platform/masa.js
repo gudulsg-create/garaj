@@ -1,4 +1,5 @@
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
+import { davetAlani } from './davet.js';
 import { onlineMumkun, yaz as yazB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
 import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, simdi as simdiA, baglantiHatasi } from './coin.js';
@@ -96,7 +97,7 @@ export function masaSayfasi(dis, id, ort = {}) {
       const benim = m.kurucu === u.id; const yeter = kullanilabilir(u.id) >= m.bahis; const onun = d.defter.uye(m.kurucu).bakiye >= m.bahis; const sure = SURELER.find((s) => s.sn === m.sure)?.ad ?? '';
       kok.innerHTML = cerceve(oyun.ad, `<section class="kart ms-bekle"><span class="sl-simge buyuk">${SIMGE[m.oyun]}</span>
         <h3>${benim ? 'Rakip bekleniyor' : `${adi(m.kurucu)} rakip arıyor`}</h3><p><b>${m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : bahisYaz(m.bahis)}</b>${m.bahis ? `, kazanan ${sayi(m.bahis * 2)} coin alır` : ''}<br>${sure}</p>
-        ${benim ? `<button class="ana" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
+        ${benim ? `${misafir || m.tur ? '' : davetAlani('masa', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
     : `<button class="ana" data-is="otur" ${yeter && onun && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : m.bahis ? `${sayi(m.bahis)} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : !onun ? '<p class="not">Masayı açanın coini artık yetmiyor.</p>' : '<p class="not">Oturunca oyun hemen başlar. Kimin başlayacağı kurayla belli olur.</p>'}`}</section>${uyari}`);
       return;
     }

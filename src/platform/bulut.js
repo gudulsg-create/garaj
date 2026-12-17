@@ -136,6 +136,14 @@ async function cevrimiciTut(kod, uyeId) {
   };
 }
 
+/** "Şu an Garaj'da" ışığı: uygulama ekrandayken yazılı durur, arka plana geçince ya da bağlantı kopunca silinir. Kapatma işlevi döner. */
+export async function varlikTut(uyeId) {
+  const b = await bulut(); const r = b.f.ref(b.db, `burada/${uyeId}/${b.uid}`); let bagli = false; let bitti = false;
+  const isle = () => { if (!bagli || bitti) return; if (document.visibilityState === 'visible') b.f.onDisconnect(r).remove().then(() => (bitti ? null : b.f.set(r, { '.sv': 'timestamp' }))).catch(() => {}); else b.f.remove(r).catch(() => {}); };
+  const kapat = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { const y = s.val() === true; if (y === bagli) return; bagli = y; isle(); }); document.addEventListener('visibilitychange', isle);
+  return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
+}
+
 /** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
 export async function cevrimiciBirak(dusur = true) {
   const v = varlik; varlik = null;

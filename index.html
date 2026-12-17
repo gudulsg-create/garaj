@@ -563,6 +563,9 @@ body.kapida{overflow:hidden}
 .ob-yonetim summary{font-weight:800;cursor:pointer;min-height:28px}.ob-ekle{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.ob-ekle button{grid-column:1/-1}.ob-yonetim ul{list-style:none;margin:0;padding:0}.ob-yonetim li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-top:1px solid color-mix(in srgb,var(--line) 25%,transparent)}
 .sl-oyunlar.ms-oyunlar{grid-template-columns:repeat(3,1fr)}
 
+.dv-alan{display:grid;width:100%}.dv-liste{display:grid;gap:10px;padding:12px;border:3px solid #141210;border-radius:16px;text-align:left}.dv-ust{display:flex;justify-content:space-between;align-items:center;gap:10px}.dv-liste ul{list-style:none;margin:0;padding:0;display:grid}.dv-liste li{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:2px solid var(--line)}.dv-liste li>span:not(.avatar){flex:1;min-width:0;display:grid}.dv-liste li b{overflow-wrap:anywhere}.dv-liste small{font-size:14px;opacity:.8}.dv-liste small.dv-var{opacity:1;font-weight:700}.dv-liste small.dv-var::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#17764a}.dv-liste li button{flex:none;box-shadow:none;border-width:2px}
+#davet{position:fixed;z-index:60;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 10px);max-width:560px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center;padding:14px;background:#141210;color:#fffaf0;border:3px solid #ffd23f;border-radius:18px;box-shadow:0 10px 30px rgb(0 0 0/.35)}#davet p{margin:0;display:grid}#davet p b{font-size:18px}#davet>div{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}#davet button{color:#141210}#davet .dugme,#davet button{margin:0;width:100%;box-shadow:none;text-align:center}body.kapida #davet{display:none}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -686,7 +689,7 @@ body.kapida{overflow:hidden}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 4.7.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 4.8.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -5689,6 +5692,14 @@ async function cevrimiciTut(kod, uyeId) {
   };
 }
 
+/** "Şu an Garaj'da" ışığı: uygulama ekrandayken yazılı durur, arka plana geçince ya da bağlantı kopunca silinir. Kapatma işlevi döner. */
+async function varlikTut(uyeId) {
+  const b = await bulut(); const r = b.f.ref(b.db, `burada/${uyeId}/${b.uid}`); let bagli = false; let bitti = false;
+  const isle = () => { if (!bagli || bitti) return; if (document.visibilityState === 'visible') b.f.onDisconnect(r).remove().then(() => (bitti ? null : b.f.set(r, { '.sv': 'timestamp' }))).catch(() => {}); else b.f.remove(r).catch(() => {}); };
+  const kapat = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { const y = s.val() === true; if (y === bagli) return; bagli = y; isle(); }); document.addEventListener('visibilitychange', isle);
+  return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
+}
+
 /** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
 async function cevrimiciBirak(dusur = true) {
   const v = varlik; varlik = null;
@@ -5715,7 +5726,7 @@ async function islem(p, fn) {
   if (hata) throw hata;
 }
 
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
 })();
 M["logo.js"] = (() => {
 // Garaj — ana sayfadaki bölüm logoları. Hazır çizimler; yönetici Profil sayfasından kendi resmini koyabilir (logolar/{ad}).
@@ -9396,6 +9407,83 @@ function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, yeni = 
 
 return { okunmayan, sohbetKur };
 })();
+M["davet-mantik.js"] = (() => {
+// Garaj — davet kuralları: kim çağrılabilir, hangi davet hâlâ geçerli. Saf işlevler.
+const { KMASA, kmasaDurumu, oturanlar, sinir } = M["../masa/kmasa-mantik.js"];
+const { MASA_OYUNLARI, masaDurumu } = M["../masa/masa-mantik.js"];
+
+const SAAT = 3600_000;
+/** Davetin gösterdiği masa: {m, yol, kurucu, oturan: [üye]}; yer yoksa, başladıysa ya da kapandıysa null. */
+function acikMasa(yer, id, masalar, kmasalar) {
+  if (yer === 'masa') { const m = masalar?.[id]; return m && MASA_OYUNLARI[m.oyun] && !m.tur && masaDurumu(m) === 'acik' ? { m, yol: `#masa/${id}`, oturan: [m.kurucu] } : null; }
+  const m = kmasalar?.[id]; if (!m || !KMASA[m.oyun] || m.tur || kmasaDurumu(m) !== 'acik') return null;
+  const oturan = oturanlar(m).map((x) => x.u); return oturan.length < sinir(m).en ? { m, yol: `#oyun/${id}`, oturan } : null;
+}
+/** Üyeye gelen, hâlâ geçerli davetler; yeniden eskiye. */
+function gelenDavetler(davet, uye, masalar, kmasalar, t) {
+  return Object.entries(davet?.[uye] ?? {}).filter(([, x]) => x?.k && !x.c && t - x.z < 2 * SAAT).map(([id, x]) => ({ id, kim: x.k, z: x.z, ...(acikMasa(x.y, id, masalar, kmasalar) ?? {}) }))
+    .filter((x) => x.m && x.oturan.includes(x.kim) && !x.oturan.includes(uye)).sort((a, b) => b.z - a.z);
+}
+/** Masadaki davet listesi: şu an Garaj'da olanlar önce. durum: hazir | cagrildi | yine | red | yetmez */
+function davetListesi({ uyeler, burada, davet, oturan, id, bahis, bakiye, t }) {
+  return Object.keys(uyeler).filter((u) => !oturan.includes(u)).map((u) => {
+    const x = davet?.[u]?.[id]; const durum = bahis && bakiye(u) < bahis ? 'yetmez' : !x ? 'hazir' : x.c ? 'red' : t - x.z < 60_000 ? 'cagrildi' : 'yine';
+    return { u, ad: uyeler[u].ad, burada: Object.keys(burada?.[u] ?? {}).length > 0, durum };
+  }).sort((a, b) => b.burada - a.burada || (a.durum === 'yetmez') - (b.durum === 'yetmez') || a.ad.localeCompare(b.ad, 'tr'));
+}
+
+return { acikMasa, gelenDavetler, davetListesi };
+})();
+M["davet.js"] = (() => {
+// Garaj — üyeyi masaya davet: bekleme ekranındaki liste, çağrılanın ekranındaki kutu ve "şu an Garaj'da" ışığı.
+const { onlineMumkun, dinle, yaz, varlikTut } = M["bulut.js"];
+const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
+const { coinDinle, coinVerisi, simdi } = M["coin.js"];
+const { KMASA } = M["../masa/kmasa-mantik.js"];
+const { MASA_OYUNLARI } = M["../masa/masa-mantik.js"];
+const { davetListesi, gelenDavetler } = M["davet-mantik.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ZAMAN = { '.sv': 'timestamp' }; let davet = {}; let burada = {}; let kim = null; let nesil = 0; let kapatlar = []; let hata = ''; const acik = new Set(); const yolda = new Set(); const gizli = new Set();
+const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad; const YAZI = { hazir: 'Çağır', cagrildi: 'Çağrıldı', yine: 'Yine çağır', red: 'Yine çağır', yetmez: 'Çağır' };
+
+function icerik(yer, id) {
+  const d = coinVerisi(); const u = aktifUye(); const m = (yer === 'masa' ? d.masalar : d.kmasalar)[id]; if (!u || !m) return ''; const anahtar = `${yer}/${id}`;
+  if (!acik.has(anahtar)) return `<button class="ana" data-davet-ac="${anahtar}" aria-expanded="false">Davet et</button>`;
+  const oturan = yer === 'masa' ? [m.kurucu] : Object.values(m.oyuncu ?? {}).map((x) => x.u); const l = davetListesi({ uyeler: d.uyeler, burada, davet, oturan, id, bahis: m.bahis, bakiye: (x) => d.defter.uye(x).bakiye, t: simdi() }); const var_ = l.filter((x) => x.burada).length;
+  return `<div class="dv-liste"><div class="dv-ust"><b>Kimi çağıralım?</b><button class="kucuk" data-davet-ac="${anahtar}" aria-expanded="true">Kapat</button></div><p class="not">${var_ ? `${var_} kişi şu an Garaj’da.` : 'Şu an Garaj’da kimse görünmüyor. Çağırdığın kişi uygulamayı açınca görür; hemen gelsin istersen linki gönder.'}</p>
+    ${hata ? `<p class="hata" role="alert">${hata}</p>` : ''}<ul>${l.map((x) => `<li>${avatarHtml(x.u, x.ad)}<span><b>${esc(x.ad)}</b><small class="${x.burada ? 'dv-var' : ''}">${x.durum === 'red' ? 'Şu an gelemiyor' : x.durum === 'yetmez' ? 'Coini bu masaya yetmiyor' : x.burada ? 'Şu an Garaj’da' : 'Uygulamada değil'}</small></span><button class="kucuk" data-davet="${anahtar}" data-kime="${x.u}" aria-label="${esc(x.ad)}: ${YAZI[x.durum]}" ${['cagrildi', 'yetmez'].includes(x.durum) || yolda.has(`${x.u}/${id}`) ? 'disabled' : ''}>${YAZI[x.durum]}</button></li>`).join('')}</ul></div>`;
+}
+/** Bekleme ekranına konan davet alanı; içini bu modül kendisi tazeler. */
+const davetAlani = (yer, id) => `<div class="dv-alan" data-davet-yer="${yer}" data-davet-id="${id}">${icerik(yer, id)}</div>`;
+
+function kutu() {
+  let k = document.getElementById('davet'); const d = coinVerisi(); const u = aktifUye(); const x = u && d.hazir ? gelenDavetler(davet, u.id, d.masalar, d.kmasalar, simdi()).find((y) => !gizli.has(`${y.id}/${y.z}`) && location.hash !== y.yol) : null;
+  if (!x) { k?.remove(); return; } if (!k) { k = document.createElement('div'); k.id = 'davet'; k.setAttribute('role', 'alert'); document.body.append(k); }
+  const ad = d.uyeler[x.kim]?.ad ?? x.kim; const html = `${avatarHtml(x.kim, ad)}<p><b>${esc(ad.split(' ')[0])} seni çağırıyor</b><span>${oyunAdi(x.m.oyun)}, ${x.m.bahis ? `${x.m.bahis.toLocaleString('tr-TR')} coin` : 'coinsiz'}</span></p><div><a class="dugme ana" href="${x.yol}">Masaya git</a><button data-davet-red="${x.id}" data-z="${x.z}">Gelemem</button></div>`;
+  if (k.dataset.html !== html) { k.dataset.html = html; k.innerHTML = html; }
+}
+function ciz() { document.querySelectorAll('[data-davet-yer]').forEach((e) => { const odak = e.contains(document.activeElement) ? document.activeElement.dataset : null; e.innerHTML = icerik(e.dataset.davetYer, e.dataset.davetId); if (odak?.kime) e.querySelector(`[data-kime="${odak.kime}"]`)?.focus({ preventScroll: true }); }); kutu(); }
+
+async function tikla(e) {
+  const t = e.target.closest?.('[data-davet-ac],[data-davet],[data-davet-red]'); if (!t || t.disabled) return; const u = aktifUye(); if (!u) return; const x = t.dataset;
+  if (x.davetAc) { if (!acik.delete(x.davetAc)) acik.add(x.davetAc); hata = ''; ciz(); document.querySelector('[data-davet-ac]')?.focus({ preventScroll: true }); return; }
+  if (x.davetRed) { gizli.add(`${x.davetRed}/${x.z}`); kutu(); yaz(`davet/${u.id}/${x.davetRed}/c`, 'red').catch(() => {}); return; }
+  const [yer, id] = x.davet.split('/'); const k = `${x.kime}/${id}`; yolda.add(k); hata = ''; ciz();
+  try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
+}
+/** Uygulama açılışında bir kez çağrılır. */
+function davetBaslat() {
+  if (!onlineMumkun()) return; document.addEventListener('click', tikla); window.addEventListener('hashchange', kutu); coinDinle(() => kutu()); setInterval(() => { if (document.visibilityState === 'visible') ciz(); }, 20_000);
+  uyeDinle((u) => {
+    if ((u?.id ?? null) === kim) return; kim = u?.id ?? null; const n = ++nesil; kapatlar.forEach((f) => f()); kapatlar = []; davet = {}; burada = {}; acik.clear(); ciz(); if (!u) return;
+    const tut = (s) => s.then((f) => { if (n === nesil) kapatlar.push(f); else f(); }).catch(() => {}); // kurallar eskiyse yalnız davet çalışmaz
+    tut(dinle('davet', (v) => { if (n === nesil) { davet = v ?? {}; ciz(); } }, () => {})); tut(dinle('burada', (v) => { if (n === nesil) { burada = v ?? {}; ciz(); } }, () => {})); tut(varlikTut(u.id));
+  });
+}
+
+return { davetAlani, davetBaslat };
+})();
 M["kmasa.js"] = (() => {
 // Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, İstif, Kapak Maçı, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
@@ -9406,6 +9494,7 @@ const { sohbetKur } = M["sohbet.js"];
 const { SURELER, SURELER_101, KENDI_GECER } = M["../masa/masa-mantik.js"];
 const { atilacakTas } = M["../masa/yuzbir.js"];
 const { hedefi } = M["../masa/kapak.js"];
+const { davetAlani } = M["davet.js"];
 const { KMASA, KNEDEN, TOPLU, GEC, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } = M["../masa/kmasa-mantik.js"];
 const { EKRAN, K_SIMGE } = M["kmasa-ekran.js"];
 
@@ -9477,7 +9566,7 @@ function kmasaSayfasi(dis, id, ort = {}) {
       <p><b>${bahsi(m) ? `${sayi(bahsi(m))} coin` : m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : 'Coinsiz'}</b>, ${esc(ekAdi(m).toLocaleLowerCase('tr'))}<br>${sureYaz(m)}</p>
       <ul class="km-oturan">${l.map((x) => `<li>${av(x.u)}<span>${ad(x.u)}</span></li>`).join('')}${k.az === k.en ? Array.from({ length: k.en - l.length }, () => '<li class="bos"><span class="avatar"></span><span>Boş</span></li>').join('') : ''}</ul>
       ${oturdum && k.az < k.en && kurucu ? `<button class="ana" data-is="baslat" ${yeterli(m, l.length) && !fakir.length && !mesgul ? '' : 'disabled'}>${yeterli(m, l.length) ? 'Oyunu başlat' : k.sayilar ? `${k.sayilar.join(' ya da ')} kişi gerekli` : 'En az 2 kişi gerekli'}</button>` : ''}
-      ${!oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `<button class="${k.az < k.en && kurucu && l.length >= k.az ? '' : 'ana'}" data-is="paylas">Linki gruba gönder</button>`}
+      ${!oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `${misafir || m.tur || dolu ? '' : davetAlani('oyun', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki gruba gönder</button>`}
       ${fakir.length ? `<p class="not">${fakir.map((x) => ad(x.u)).join(', ')} için coin yetmiyor, oyun başlayamaz.</p>` : ''}
       <p class="not">${oturdum ? (k.az === k.en ? 'Masa dolunca oyun kendiliğinden başlar.' : kurucu ? 'Herkes oturunca başlat.' : `Oyunu ${ad(m.kurucu)} başlatacak.`) : 'Coin, oyun başlayınca ortaya konur.'}</p>
       ${kurucu ? '<button class="kucuk" data-is="iptal">Masayı kapat</button>' : oturdum ? '<button class="kucuk" data-is="kalk">Kalk</button>' : ''}</section>`;
@@ -9537,6 +9626,7 @@ return { ekAdi, sureYaz, kmasaSayfasi };
 })();
 M["masa.js"] = (() => {
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
+const { davetAlani } = M["davet.js"];
 const { onlineMumkun, yaz: yazB, dinle: dinleB } = M["bulut.js"];
 const { aktifUye: uyeA, uyeDinle: uyeD, avatarHtml } = M["online.js"];
 const { coinDinle: coinD, coinVerisi: coinV, kullanilabilir: kullanK, simdi: simdiA, baglantiHatasi } = M["coin.js"];
@@ -9634,7 +9724,7 @@ function masaSayfasi(dis, id, ort = {}) {
       const benim = m.kurucu === u.id; const yeter = kullanilabilir(u.id) >= m.bahis; const onun = d.defter.uye(m.kurucu).bakiye >= m.bahis; const sure = SURELER.find((s) => s.sn === m.sure)?.ad ?? '';
       kok.innerHTML = cerceve(oyun.ad, `<section class="kart ms-bekle"><span class="sl-simge buyuk">${SIMGE[m.oyun]}</span>
         <h3>${benim ? 'Rakip bekleniyor' : `${adi(m.kurucu)} rakip arıyor`}</h3><p><b>${m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : bahisYaz(m.bahis)}</b>${m.bahis ? `, kazanan ${sayi(m.bahis * 2)} coin alır` : ''}<br>${sure}</p>
-        ${benim ? `<button class="ana" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
+        ${benim ? `${misafir || m.tur ? '' : davetAlani('masa', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
     : `<button class="ana" data-is="otur" ${yeter && onun && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : m.bahis ? `${sayi(m.bahis)} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : !onun ? '<p class="not">Masayı açanın coini artık yetmiyor.</p>' : '<p class="not">Oturunca oyun hemen başlar. Kimin başlayacağı kurayla belli olur.</p>'}`}</section>${uyari}`);
       return;
     }
@@ -10157,6 +10247,7 @@ const BASKA = [
   ['Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan, kuponlardan ve turnuvadan kazandıkların da eklenir. Coin gerçek para değildir, paraya çevrilmez.'],
   ['Haftalık turnuva', 'Her hafta iki oyunun turnuvası olur. Giriş 50 coin. Kayıt çarşamba 21.00’de kapanır, en az 4 kişi gerekir. Kaybeden elenir, şampiyon 500 coin ile bütün girişleri alır.'],
   ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Coinsiz oyunda sınır yok. Coinli oyun günde en çok 10 tane, 10, 25 ya da 50 coin.'],
+  ['Davet', 'Masa açınca Davet et düğmesiyle üyeleri çağırabilirsin. Çağrılan kişi uygulamadayken kutuyu hemen, değilse açınca görür.'],
   ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
 ];
 const GRUP = [['Kart oyunları', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa oyunları', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı oyunlar', ['zar', 'penalti', 'kapak', 'istif']], ['Kasaya karşı', ['slot', 'rulet', 'blackjack']]];
@@ -11188,6 +11279,7 @@ const { misafirSayfasi, misafirMasasi } = M["misafir.js"];
 const { slotSayfasi, ruletSayfasi, bjSayfasi } = M["kasa.js"];
 const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
 const { logoHtml, logoDinle, LOGO_ADI } = M["logo.js"];
+const { davetBaslat } = M["davet.js"];
 const { coinBaslat, coinDinle, COIN_SVG } = M["coin.js"];
 
 const $app = document.getElementById('app');
@@ -11222,6 +11314,7 @@ uyeDinle((u) => {
 // ---------- Başlıktaki coin ----------
 const $coin = document.getElementById('coin');
 coinBaslat();
+davetBaslat();
 coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
