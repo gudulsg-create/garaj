@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-15T13:54:53.718Z",
+ "guncelleme": "2026-12-17T14:10:44.292Z",
  "kaynak": "tff.org",
  "takimlar": {
   "gs": {
@@ -69,9 +69,9 @@
    },
    "skor": null,
    "stadyum": "RECEP TAYYİP ERDOĞAN STADYUMU",
-   "sehir": null,
+   "sehir": "İSTANBUL",
    "tarih": "2026-12-18T20:00:00+03:00",
-   "hakem": null
+   "hakem": "OZAN ERGÜN"
   },
   {
    "hafta": 16,
@@ -88,7 +88,7 @@
    "stadyum": "ALİ SAMİ YEN SPOR KOMPLEKSİ RAMS PARK",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-19T19:00:00+03:00",
-   "hakem": null
+   "hakem": "ATİLLA KARAOĞLAN"
   },
   {
    "hafta": 16,
@@ -105,7 +105,7 @@
    "stadyum": "BEŞİKTAŞ PARK",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-20T19:00:00+03:00",
-   "hakem": null
+   "hakem": "BATUHAN KOLAK"
   }
  ],
  "form": {
