@@ -1,5 +1,9 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
-import { OYUNLAR, YAKINDA } from './oyunlar.js';
+import { OYUNLAR } from './oyunlar.js';
+import { bekleyenler } from './bekleyen.js';
+import { bulusmaSayfasi, bulusmaDurumu } from './bulusma.js';
+import { istatistikSayfasi } from './istatistik.js';
+import { nasilSayfasi } from './nasil.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
 import { onlineMumkun, oku } from './bulut.js';
 import { haftaninKumarbazi } from './tahmin.js';
@@ -51,29 +55,30 @@ const $coin = document.getElementById('coin');
 coinBaslat();
 coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
-// ---------- Ana sayfa ----------
+// ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
+const IKON = {
+  bulusma: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="13" width="46" height="42" rx="6" fill="#fffaf0" stroke="#141210" stroke-width="4"/><path d="M9 27V19a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v8z" fill="#e5352b" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M21 7v11M43 7v11" stroke="#141210" stroke-width="5" stroke-linecap="round"/><path d="M22 41l7 7 14-14" fill="none" stroke="#127a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  istatistik: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="4" stroke-linejoin="round"><path d="M8 32h15v24H8z" fill="#fffaf0"/><path d="M24.500 14h15v42h-15z" fill="#e5352b"/><path d="M41 38h15v18H41z" fill="#127a4a"/></g></svg>',
+  sohbet: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h48v32H31L19 55V44H8z" fill="#fffaf0" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M18 23h28M18 33h18" stroke="#141210" stroke-width="5" stroke-linecap="round"/></svg>',
+  nasil: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 16c-7-6-16-6-24-4v38c8-2 17-2 24 4 7-6 16-6 24-4V12c-8-2-17-2-24 4z" fill="#fffaf0" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v38M16 24c4 0 7 .500 10 2M16 34c4 0 7 .500 10 2M48 24c-4 0-7 .500-10 2M48 34c-4 0-7 .500-10 2" fill="none" stroke="#141210" stroke-width="3.500" stroke-linecap="round"/></svg>',
+};
+const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
+const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
-  const u = aktifUye();
-  const online = onlineMumkun()
-    ? `<a class="online-kart" href="${u ? '#online' : '#giris'}">
-        <span class="etiket">Yeni · Online</span>
-        <b>Herkes kendi telefonundan</b>
-        <span>Rolünü, kelimeni sadece sen gör. Oda kur, kodu söyle, başlayın.</span>
-        <span class="ok">${u ? 'Online oyna' : 'Giriş yap'} →</span>
-      </a>${u ? '' : '<a class="misafir-kart" href="#misafir"><b>Üye değil misin?</b><span>Adını yaz; tavla, satranç, dama ya da sudokuyu karşılıklı oyna. Şifre ve coin yok.</span></a>'}`
-    : '';
-  $app.innerHTML = `<section class="karsilama">
-      <div><h2>Bugün ne<br>oynuyoruz?</h2><p>Garaj grubunun oyun salonu. Bir oyun seç, telefonu ortaya koy.</p></div>
-      ${online}
-    </section>
-    <div id="kumarbaz"></div>
-    <div class="bolumler">${[['salon', 'Kart, masa ve hızlı oyunlar, haftalık turnuva ve grup sohbeti.', 'Salona gir'], ['iddaa', 'Süper Lig\'in bütün maçlarına kupon yap. Kazandığın coin hesabında birikir.', 'Kupon yap'], ['onbir', u ? onbirDurumu() : 'Beşiktaş, Fenerbahçe ve Galatasaray\'dan 4-4-2 haftanın en iyileri.', 'Oy ver'], ['mac', 'GS, FB ve BJK\'nin maçları, hakemler, hava durumu, son 5 maç ve skor tahmini.', 'Tahmin yap']].map(([k, m, d]) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span><span class="ok">${d} →</span></div></a>`).join('')}</div>
-    <h3 class="bolum">Tek telefonla <span>${OYUNLAR.length} oyun</span></h3>
-    <div class="vitrin">
-      ${OYUNLAR.map((o, i) => `<a class="oyunkart" href="#${o.id}" style="--gecikme:${i * 40}ms"><div class="resim">${o.resim}</div><div class="metin"><h3>${esc(o.ad)}</h3><p>${esc(o.aciklama)}</p><span class="rozet">${esc(o.oyuncu)}</span></div></a>`).join('')}
-    </div>
-    <h3 class="bolum">Yakında</h3>
-    <div class="yakinda-liste">${YAKINDA.map((y) => `<div class="yakinda"><b>${esc(y.ad)}</b><span>${esc(y.aciklama)}</span></div>`).join('')}</div>`;
+  const u = aktifUye(); const site = onlineMumkun();
+  $app.innerHTML = `<h2 class="ana-soru">Bugün ne oynuyoruz?</h2>
+    <div id="bekleyen">${bekleyenler()}</div>
+    <section class="ana-bolum"><h3>Herkes kendi evinde</h3>
+      ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
+      ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama ya da sudoku oyna. Şifre yok.'}</span></a>` : ''}</section>
+    <section class="ana-bolum"><h3>Yan yanayız</h3>
+      <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
+      ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
+    <section class="ana-bolum"><h3>Maç günü</h3>
+      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig maçlarına kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
+      <div id="kumarbaz"></div></section>
+    <section class="ana-bolum"><h3>Grup</h3>
+      <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Hangi gün buluşalım?'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
 }
 
 /** Haftanın Kumarbazı: bir önceki haftanın (salı–pazartesi) en çok doğru tahmin yapanı. Yalnız giriş yapanlar görür. */
@@ -100,7 +105,10 @@ const SAYFALAR = {
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
   iddaa: (kok) => iddaaSayfasi(kok),
-  salon: (kok) => salonSayfasi(kok),
+  salon: (kok, p) => salonSayfasi(kok, p),
+  bulusma: (kok) => bulusmaSayfasi(kok),
+  istatistik: (kok) => istatistikSayfasi(kok),
+  nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
   slot: (kok) => slotSayfasi(kok),
   istif: (kok) => istifSayfasi(kok),
@@ -131,7 +139,7 @@ yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
 uyeYukle().then(() => { if (anadayim()) { anaSayfa(); kumarbazGoster(); } });
 logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
-coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); });
+coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

@@ -66,7 +66,3 @@ export const OYUNLAR = [
     baslat: ajanBaslat,
   },
 ];
-
-export const YAKINDA = [
-  { ad: 'Buluşma oylaması', aciklama: '"Bu hafta buluşalım mı, hangi gün?" oylaması.' },
-];

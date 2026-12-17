@@ -132,6 +132,25 @@
     "$diger": { ".validate": false }
    } } }
   },
+  "bulusma": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$id": {
+    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('k').val() === root.child('uidler').child(auth.uid).val() && !newData.child('oy').exists() && !newData.child('karar').exists() && !newData.child('iptal').exists()",
+    ".validate": "newData.hasChildren(['k', 'g', 'z']) && $id.length <= 24",
+    "k": { ".validate": "newData.isString()" },
+    "g": { ".validate": "newData.isString() && newData.val().length >= 21 && newData.val().length <= 76 && newData.val().matches(/^[0-9,-]+$/)" },
+    "n": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 80" },
+    "z": { ".validate": "newData.val() === now || newData.val() === data.val()" },
+    "oy": { "$uye": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && root.child('bulusma').child($id).exists() && !root.child('bulusma').child($id).child('iptal').exists() && !root.child('bulusma').child($id).child('karar').exists()",
+     ".validate": "newData.hasChildren(['c', 'z'])",
+     "c": { ".validate": "newData.isString() && newData.val().length <= 13 && newData.val().matches(/^[ebh,]+$/)" }, "z": { ".validate": "newData.val() === now" }, "$diger": { ".validate": false }
+    } },
+    "karar": { ".write": "auth != null && !data.exists() && newData.exists() && (root.child('bulusma').child($id).child('k').val() === root.child('uidler').child(auth.uid).val() || root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true)", ".validate": "newData.isString() && newData.val().length === 10 && root.child('bulusma').child($id).child('g').val().contains(newData.val())" },
+    "iptal": { ".write": "auth != null && !data.exists() && newData.exists() && (root.child('bulusma').child($id).child('k').val() === root.child('uidler').child(auth.uid).val() || root.child('uyeler').child(root.child('uidler').child(auth.uid).val() + '').child('yonetici').val() === true)", ".validate": "newData.val() === now" },
+    "$diger": { ".validate": false }
+   }
+  },
   "bot": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$uye": { "$id": {
@@ -424,6 +443,9 @@
       "$uye": {
        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
       }
+     },
+     "kz": {
+      ".validate": "newData.isString() && newData.val().length <= 10 && (newData.val() === '' || newData.val().matches(/^[0-9]+$/))"
      },
      "neden": {
       ".validate": "newData.isString() && newData.val().matches(/^[a-z]+$/) && newData.val().length < 16"

@@ -1,6 +1,7 @@
 // Firebase Realtime Database kurallarını taklit eden küçük sınayıcı (yalnız testler için).
 /* eslint-disable no-extend-native */
 String.prototype.matches = function m(r) { return r.test(this); };
+String.prototype.contains = function c(x) { return this.includes(x); };
 String.prototype.beginsWith = function b(x) { return this.startsWith(x); };
 const parca = (p) => p.split('/').filter(Boolean);
 const al = (kok, yol) => yol.reduce((o, k) => (o !== null && typeof o === 'object' ? o[k] ?? null : null), kok);
