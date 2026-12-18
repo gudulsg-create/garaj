@@ -38,10 +38,11 @@ test('sudoku: tek çözümlü, herkeste aynı, hızlı', () => {
 
 /** Robotlarla baştan sona oyun: gizli deste ayrı tutulur, yalnız açılan kartlar motora verilir. */
 function oyna(oyun, n, ek, tohum, secenek = {}) {
-  const m = { oyun, bahis: 100, ek, sure: 60, basla: { z: 1e12 + tohum }, oyuncu: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, { u: `u${i}` }])) }; const h = []; const acik = {}; const gizli = {}; const deste = {}; let z = m.basla.z; let r = tohum; const rnd = (x) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor(r / 65536) % x; };
+  const m = { oyun, bahis: 100, ek, sure: 60, basla: { z: 1e12 + tohum }, oyuncu: Object.fromEntries(Array.from({ length: n }, (_, i) => [i, { u: `u${i}` }])) }; const h = []; const acik = {}; const gizli = {}; const deste = {}; let z = m.basla.z; let r = tohum + Number(process.env.KMASA_TOHUM_EK ?? 0) * 7919; const rnd = (x) => { r = (r * 1103515245 + 12345) % 2147483648; return Math.floor(r / 65536) % x; };
+  const karTohumlu = (k) => { const a = Array.from({ length: k }, (_, i) => i); for (let i = k - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   for (let adim = 0; adim < 4000; adim++) {
     const o = kmasaOynat('t', m, h, acik, deste); const { s } = o; assert.equal(o.uyari.filter((x) => x.k === 'kural').length, 0, JSON.stringify(o.uyari)); if (s.bitti) return { o, h, m };
-    if (s.faz === 'dagit' && !deste[s.el]) { gizli[s.el] = KMASA[oyun].dagit(s, karistir); deste[s.el] = (z += 1000); acik[s.el] = { e: {}, p: {} }; continue; }
+    if (s.faz === 'dagit' && !deste[s.el]) { gizli[s.el] = KMASA[oyun].dagit(s, karTohumlu); deste[s.el] = (z += 1000); acik[s.el] = { e: {}, p: {} }; continue; }
     if (o.acilacak.length) { for (const j of o.acilacak) acik[s.el].p[j] = gizli[s.el].p[j]; continue; }
     const bak = (ref) => { const [a, j] = ref.split('-'); return a === 'p' ? gizli[s.el].p[j] : gizli[s.el].e[a][j]; }; const ac = (ref) => { const [a, j] = ref.split('-'); if (a === 'p') acik[s.el].p[j] = bak(ref); else (acik[s.el].e[a] ??= {})[j] = bak(ref); };
     if (s.faz === 'goster') { for (const i of o.bekleyen) { ac(`${i}-0`); ac(`${i}-1`); } continue; }
@@ -51,11 +52,12 @@ function oyna(oyun, n, ek, tohum, secenek = {}) {
     if (oyun === 'batak') { if (s.faz === 'ihale') at(rnd(3) && (s.ihale?.n ?? 4) < 8 ? `b|${(s.ihale?.n ?? 4) + 1}` : 'p'); else if (s.faz === 'koz') at(`k|${rnd(4)}`); else { const el = s.kart[i].map((x) => [bak(x), x]); const l = B.oynanabilir(el.map((x) => x[0]), s.masa, s.koz, s.kozCikti); const c = l[rnd(l.length)]; const ref = el.find((x) => x[0] === c)[1]; ac(ref); at(`o|${ref}`); } continue; }
     if (!s.cekti) { if (s.son && s.acti[i] === 'seri') { const x = s.son.ref; const tas = [...s.tas[i], x].map((y) => ({ ref: y, t: bak(y) })); if (tas.length > 5 && Y.enIyiPerler(tas, s.okey, { zorunlu: x }).perler.length) { at('y'); continue; } } at('c'); continue; }
     const tas = s.tas[i].map((x) => ({ ref: x, t: bak(x) })); const az = Y.enIyiPerler(tas, s.okey, { zorunlu: s.alinan && s.tas[i].includes(s.alinan.ref) ? s.alinan.ref : null, enCokTas: !!s.acti[i] });
-    if (s.acti[i] !== 'cift' && az.perler.length && (s.acti[i] || az.toplam >= 101)) { let l = az.perler; if (l.flat().length >= tas.length) l = l.slice(0, -1); if (l.length && (s.acti[i] || l.flat().length < tas.length)) { l.flat().forEach(ac); at(`a|${l.map((p) => p.join()).join(';')}`); continue; } }
+    if (s.acti[i] !== 'cift' && az.perler.length && (s.acti[i] || az.toplam >= 101)) { let l = az.perler; if (l.flat().length >= tas.length) l = l.slice(0, -1); if (l.length && (s.acti[i] || l.flat().length < tas.length) && (s.acti[i] || l.reduce((t_, p) => t_ + Y.perCoz(p.map((y) => bak(y)), s.okey).toplam, 0) >= 101)) { l.flat().forEach(ac); at(`a|${l.map((p) => p.join()).join(';')}`); continue; } }
     if (s.acti[i] && tas.length > 1) { const x = tas.flatMap((y) => s.yer.map((p, k) => [y.ref, k])).find(([ref, k]) => Y.isle(s.yer[k], ref, s.okey, bak)); if (x) { ac(x[0]); at(`i|${x[0]}>${x[1]}`); continue; } }
     const bos = tas.filter((y) => !az.perler.flat().includes(y.ref)); const at_ = (bos.length ? bos : tas)[rnd((bos.length ? bos : tas).length)].ref; ac(at_); at(`t|${at_}`);
   }
-  throw new Error('bitmedi');
+  const son = kmasaOynat('t', m, h, acik, deste).s;
+  throw new Error(`bitmedi: ${oyun} ${n} kişi, ek ${ek}, tohum ${tohum}, faz ${son.faz}, el ${son.el}, son hamleler ${h.slice(-12).map((x) => x.h.split('|')[0]).join(' ')}`);
 }
 test('robotlarla yüzlerce tam oyun: hep biter, ortadaki coin eksilmez artmaz', () => {
   const neden = {};

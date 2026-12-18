@@ -50,7 +50,7 @@ export function pokerIlerle(s, { deste, deger }) {
     const o = oyunda(s); if (o.length < 2 || s.el > s.elSayisi) { bitir(s); return; } if (!deste(s.el)) return;
     if (s.el > 1) s.dugme = gez(s, s.dugme, (j) => o.includes(j)); else if (!o.includes(s.dugme)) s.dugme = gez(s, s.dugme, (j) => o.includes(j));
     for (const k of ['katladi', 'soz', 'cope']) s[k].fill(false); s.tur.fill(0); s.top.fill(0); o.forEach((i) => { s.icinde[i] = true; }); s.tahta = 0; s.faz = 'oyna'; s.artis = s.bb;
-    const kucuk = o.length === 2 ? s.dugme : gez(s, s.dugme, (j) => o.includes(j)); const buyuk = gez(s, kucuk, (j) => o.includes(j)); koy(s, kucuk, s.sb); koy(s, buyuk, s.bb); s.enYuksek = s.bb; ilerlet(s, buyuk); return;
+    const kucuk = o.length === 2 ? s.dugme : gez(s, s.dugme, (j) => o.includes(j)); const buyuk = gez(s, kucuk, (j) => o.includes(j)); koy(s, kucuk, s.sb); koy(s, buyuk, s.bb); s.enYuksek = s.bb; ilerlet(s, buyuk); continue; // körler herkesi all-in yaptıysa göster aşaması hemen işlensin (yoksa masa takılır)
   }
 }
 export const pokerSecenek = (s, i) => { const ver = Math.min(s.enYuksek - s.tur[i], s.yigin[i]); const enCok = s.tur[i] + s.yigin[i]; const enAz = Math.min(s.enYuksek + s.artis, enCok); return { ver, enAz, enCok, artir: enCok > s.enYuksek && canli(s).some((j) => j !== i && s.yigin[j] > 0) }; };
