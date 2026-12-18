@@ -380,9 +380,16 @@
    "$uye": {
     "$id": {
      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-     ".validate": "newData.hasChildren(['o', 'z'])",
+     ".validate": "newData.hasChildren(['o', 'z']) && (newData.child('o').val() !== 'irtifa' || (newData.hasChildren(['b','hedef']) && !newData.child('s').exists() && !newData.child('h').exists() && (newData.child('b').val() === 10 || newData.child('b').val() === 50 || newData.child('b').val() === 100 || newData.child('b').val() === 250 || newData.child('b').val() === 500)))",
+     "hedef": {
+      ".validate": "newData.parent().child('o').val() === 'irtifa' && (newData.val() === 0 || newData.val() === 150 || newData.val() === 200 || newData.val() === 300 || newData.val() === 500)"
+     },
+     "al": {
+      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+      ".validate": "data.parent().child('o').val() === 'irtifa' && newData.val() === now && now >= data.parent().child('z').val() + 1500 && now <= data.parent().child('z').val() + 16000"
+     },
      "o": {
-      ".validate": "newData.isString() && newData.val().matches(/^(slot|rulet|bj)$/)"
+      ".validate": "newData.isString() && newData.val().matches(/^(slot|rulet|bj|irtifa)$/)"
      },
      "z": {
       ".validate": "newData.val() === now || newData.val() === data.val()"

@@ -21,9 +21,11 @@ export const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 const onaysiz = new Set(); // "id" ya da "id/hamle"
 export const onayBekle = (k) => onaysiz.add(k);
 export function onayla(k) { onaysiz.delete(k); hesapla(); }
+let ucusSaati;
 function kasaOnayli() {
   if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
   for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
+  for (const [id, k] of Object.entries(l)) if (k.o === 'irtifa' && onaysiz.has(id + '/al')) l[id] = { ...k, al: null };
   return { ...d.kasa, [u]: l };
 }
 
@@ -34,6 +36,12 @@ function hesapla() {
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
     d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
+    clearTimeout(ucusSaati);
+    let bitis = Infinity;
+    for (const liste of Object.values(d.defter.kasa)) for (const x of Object.values(liste)) {
+      if (x.o === 'irtifa' && !x.bitti) bitis = Math.min(bitis, x.bitis);
+    }
+    if (Number.isFinite(bitis)) ucusSaati = setTimeout(hesapla, Math.max(1, bitis - simdi() + 1));
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
   });
 }

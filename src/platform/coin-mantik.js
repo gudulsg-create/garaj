@@ -101,8 +101,17 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
       sirala(k.z, 1, id, () => {
         const g = gunNo(k.z); if (al(u) < s.bahis || (gunde[g] ?? 0) >= GUNLUK_OYUN) return;
         gunde[g] = (gunde[g] ?? 0) + 1; ekle(u, -s.bahis); kayit = { ...s, o: k.o, z: k.z, bitti: s.bitis !== null }; (kasaKayit[u] ??= {})[id] = kayit;
+        if (k.o === 'irtifa') {
+          kayit.bitti = s.bitis <= (simdi ?? Date.now());
+          if (!kayit.bitti) kilit(u, s.bahis);
+          return;
+        }
         if (!kayit.bitti) kilit(u, s.bahis); else if (k.o !== 'bj') ekle(u, s.odeme);
       });
+      if (k.o === 'irtifa') {
+        sirala(s.bitis, 2, id + 'z', () => { if (kayit?.bitti) ekle(u, s.odeme); });
+        continue;
+      }
       if (k.o !== 'bj') continue;
       // İkiye katlama: o anda coini yetmiyorsa el kaybedilmiş sayılır
       if (s.el.cift) sirala(s.el.ciftZaman, 1, `${id}d`, () => { if (!kayit) return; if (al(u) < s.bahis) kayit.odeme = 0; else { ekle(u, -s.bahis); kayit.bahis += s.bahis; kayit.odeme *= 2; if (!kayit.bitti) kilit(u, s.bahis); } });

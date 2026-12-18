@@ -24,6 +24,7 @@ const sembol = (k) => `<svg class="ks-sembol" viewBox="0 0 64 64" role="img" ari
 const RENK = ['♠', '♥', '♦', '♣'];
 const kartHtml = (k) => `<span class="ks-kart ${[1, 2].includes(kartRenk(k)) ? 'kirmizi' : ''}" role="img" aria-label="${['maça', 'kupa', 'karo', 'sinek'][kartRenk(k)]} ${kartAdi(k)}"><b>${kartAdi(k)}</b><i>${RENK[kartRenk(k)]}︎</i></span>`;
 export const KASA_SIMGE = {
+  irtifa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc54f" stroke="#232742" stroke-linejoin="round" d="M22 2Q23 3 20 7L16 11L19 20L17 22L12 14L7 18L7 21L5 22L3 18L1 16L2 14L5 15L9 10L2 5L4 3L13 6L17 3Q20 1 22 2Z"/></svg>',
   slot: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round">${S.kupa}</g></svg>`,
   rulet: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#141210"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e5352b" stroke-width="9" stroke-dasharray="7.85 7.85"/><circle cx="32" cy="32" r="11" fill="#ffd23f" stroke="#141210" stroke-width="3"/><circle cx="46" cy="18" r="4" fill="#fffaf0"/></svg>',
   blackjack: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3"><rect x="10" y="14" width="28" height="40" rx="5" fill="#fffaf0" transform="rotate(-10 24 34)"/><rect x="26" y="10" width="28" height="40" rx="5" fill="#fffaf0" transform="rotate(8 40 30)"/></g><path d="M41 20c5 6 9 8 9 13a5 5 0 0 1-8 3l2 6h-6l2-6a5 5 0 0 1-8-3c0-5 4-7 9-13z" fill="#e5352b"/></svg>',

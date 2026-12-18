@@ -80,3 +80,16 @@ test('lobi çağrısı yalnız kurucudan, açık oda için ve sunucu zamanıyla 
   assert.ok(d.yaz('ua', 'odalar/ABCD/durum', 'oyun'));
   assert.ok(!d.yaz('ua', 'cagrilar/ABCD', c));
 });
+
+test('İrtifa: giriş sabit, yalnız sahibi sunucu saatiyle bir kez alabilir', () => {
+  const d=kur(), p='kasa/a/ucus', z=1800000000000;
+  const k={o:'irtifa',b:50,hedef:200,z:TS};
+  for(const ek of [{b:11},{b:0},{hedef:999},{al:TS},{odeme:500},{z:1}]) assert.ok(!d.yaz('ua',p,{...k,...ek},z));
+  assert.ok(d.yaz('ua',p,k,z));
+  assert.ok(!d.yaz('ua',p+'/hedef',150,z+1));
+  assert.ok(!d.yaz('ua',p+'/al',TS,z+100));
+  assert.ok(!d.yaz('ub',p+'/al',TS,z+2000));
+  assert.ok(!d.yaz('ua',p+'/al',z+1500,z+2000));
+  assert.ok(d.yaz('ua',p+'/al',TS,z+2000));
+  assert.ok(!d.yaz('ua',p+'/al',TS,z+2100));
+});
