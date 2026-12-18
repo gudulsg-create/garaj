@@ -1,6 +1,6 @@
 // Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, İstif, Kapak Maçı, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
-import { kasaSesi, zarSesi } from './kasa-sesi.js';
+import { kasaSesi, zarSesi, dagitimSesi } from './kasa-sesi.js';
 import { onlineMumkun, yaz as yazB, sil as silB, oku as okuB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
 import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, simdi as simdiA, baglantiHatasi } from './coin.js';
@@ -109,7 +109,10 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     }
     izle(`${HAMLE}/${id}`, (v) => { gelen = v ?? []; if (!yolda || !SAATLI.includes(m.oyun)) hamleler = gelen; }); if (!TOPLU[m.oyun] && !GEC[m.oyun] && !oyun.kartsiz) izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
-    o = kmasaOynat(id, { ...m, sure: TOPLU[m.oyun] ?? m.sure }, hamleler, acik, deste); if (o.n !== oncekiN) {
+    const eskiEl = o?.s;
+    o = kmasaOynat(id, { ...m, sure: TOPLU[m.oyun] ?? m.sure }, hamleler, acik, deste);
+    dagitimSesi(m.oyun, eskiEl, o.s, oncekiN >= 0 && o.n > oncekiN, hamleler[o.n - 1]?.h);
+    if (o.n !== oncekiN) {
       const son = hamleler[o.n - 1];
       if (SAATLI.includes(m.oyun) && oncekiN >= 0 && o.n > oncekiN && son?.h === 'z' && son.u !== aktifUye()?.id) zarSesi();
       oncekiN = o.n; EKRAN[m.oyun].sifirla?.(yerel, o); }

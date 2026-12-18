@@ -1,5 +1,5 @@
 // Garaj — kasaya karşı oyun ekranları: slot, rulet, blackjack.
-import { kasaSesi } from './kasa-sesi.js';
+import { kasaSesi, masaSesi } from './kasa-sesi.js';
 import { onlineMumkun, yaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } from './coin.js';
@@ -143,8 +143,8 @@ export function bjSayfasi(kok) {
   kok.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || mesgul) return; const u = aktifUye();
     if (b.dataset.bahis) { bahis = Number(b.dataset.bahis); sayfa.ciz(); return; }
-    if (b.dataset.is === 'dagit') { const id = yeniId(); gosterilen = id; gonder(id, `kasa/${u.id}/${id}`, { o: 'bj', b: bahis, z: ZAMAN }); return; }
-    if (b.dataset.h) { const id = kok.dataset.el; const a = b.dataset.h === 'a'; const n = a ? 'a' : kayitlar(u.id)[id].el.n; gosterilen = id; gonder(`${id}/${n}`, `kasa/${u.id}/${id}/h/${n}`, { k: a ? 'c' : b.dataset.h, z: ZAMAN }); /* ayırma "a" anahtarıyla durur */ }
+    if (b.dataset.is === 'dagit') { const id = yeniId(); gosterilen = id; masaSesi('kart', 4); gonder(id, `kasa/${u.id}/${id}`, { o: 'bj', b: bahis, z: ZAMAN }); return; }
+    if (b.dataset.h) { if (b.dataset.h !== 'k') masaSesi('kart', b.dataset.h === 'a' ? 2 : 1); const id = kok.dataset.el; const a = b.dataset.h === 'a'; const n = a ? 'a' : kayitlar(u.id)[id].el.n; gosterilen = id; gonder(`${id}/${n}`, `kasa/${u.id}/${id}/h/${n}`, { k: a ? 'c' : b.dataset.h, z: ZAMAN }); /* ayırma "a" anahtarıyla durur */ }
   });
   return sayfa.kapat;
 }

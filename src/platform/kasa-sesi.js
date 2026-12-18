@@ -76,3 +76,47 @@ export function zarSesi() {
     kaynak.start();
   } catch { /* Ses desteklenmese de zar atılabilsin. */ }
 }
+
+// Kartın sürtünmesi ve masaya değmesi, taşın kısa ahşap vuruşu.
+export function masaSesi(tur, adet = 1) {
+  if (!ses || document.hidden || !adet) return;
+  try {
+    if (ses.state !== 'running') ses.resume().catch(() => {});
+    const kart = tur === 'kart';
+    const hz = ses.sampleRate;
+    const n = Math.min(adet, 7);
+    const ara = kart ? 0.092 : 0.115;
+    const tampon = ses.createBuffer(1, Math.ceil(hz * (n * ara + 0.18)), hz);
+    const d = tampon.getChannelData(0);
+    for (let j = 0; j < n; j++) {
+      const bas = Math.floor(j * ara * hz);
+      const ton = (kart ? 365 : 675) * (0.91 + Math.random() * 0.18);
+      let once = 0;
+      for (let i = 0; i < hz * 0.16; i++) {
+        const t = i / hz;
+        const beyaz = Math.random() * 2 - 1;
+        const ince = beyaz - once;
+        once = beyaz;
+        if (kart && t < 0.102) d[bas+i] += 0.075 * ince * Math.sin(Math.PI * t / 0.102) ** 2;
+        const v = t - (kart ? 0.079 : 0);
+        if (v < 0) continue;
+        const a = 2 * Math.PI * ton * v;
+        const darbe = Math.sin(a) + 0.54 * Math.sin(2.64 * a) + 0.32 * Math.sin(a * 0.49);
+        d[bas+i] += (kart ? 0.105 : 0.245) * (darbe * Math.exp(-v * (kart ? 92 : 64)) + beyaz * Math.exp(-v * 390));
+      }
+    }
+    const kaynak = ses.createBufferSource();
+    kaynak.buffer = tampon;
+    kaynak.connect(ses.destination);
+    kaynak.start();
+  } catch { /* Ses hatası hamleyi durdurmasın. */ }
+}
+
+export function dagitimSesi(oyun, eski, s, yeniHamle, kod) {
+  if (!['pisti', 'batak', 'poker', 'yuzbir'].includes(oyun) || s.faz === 'dagit') return;
+  if (!eski || eski.faz === 'dagit' || eski.el !== s.el) {
+    if (!s.bitti) masaSesi(oyun === 'yuzbir' ? 'tas' : 'kart', oyun === 'yuzbir' ? 4 : 6);
+  } else if (oyun === 'poker' && s.tahta > eski.tahta) masaSesi('kart', s.tahta - eski.tahta);
+  else if (yeniHamle && oyun === 'yuzbir' && s.tas?.some((el,i) => el.length !== eski.tas?.[i]?.length)) masaSesi('tas');
+  else if (yeniHamle && ['batak','pisti'].includes(oyun) && kod?.startsWith('o|')) masaSesi('kart');
+}

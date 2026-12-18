@@ -1,5 +1,5 @@
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
-import { kasaSesi, zarSesi } from './kasa-sesi.js';
+import { kasaSesi, zarSesi, masaSesi } from './kasa-sesi.js';
 import { davetAlani } from './davet.js';
 import { onlineMumkun, yaz as yazB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
@@ -109,6 +109,11 @@ export function masaSayfasi(dis, id, ort = {}) {
       if (sonZarTuru === null ? o.s.n === 0 : o.s.n > sonZarTuru) zarSesi();
       sonZarTuru = o.s.n;
     }
+    if (oncekiN >= 0 && o.n > oncekiN && o.s.son) {
+      if (m.oyun === 'tavla') {
+        if (o.s.son.kim !== benTaraf()) masaSesi('tas', o.s.son.yol.length);
+      } else if (['dama', 'satranc'].includes(m.oyun)) masaSesi('tas');
+    }
     if (o.n !== oncekiN) { oncekiN = o.n; yol = []; terfi = null; seciliHane = null; if (gonderilen < o.n) gonderilen = -1; }
     kok.innerHTML = cerceve(oyun.ad, `${oyunHtml(m)}${uyari}`); otomatik(m, u);
   }
@@ -134,7 +139,7 @@ export function masaSayfasi(dis, id, ort = {}) {
   }
   function haneSec(h) {
     if (!siram()) return; const a = adimlar(); const x = a.liste.filter((y) => y.a === seciliHane && y.b === h).sort((p, q) => p.zar - q.zar)[0];
-    if (x) { yol = [...yol, x.kod]; const kalan = tavlaAra(o.s, yol).adim; seciliHane = kalan.some((y) => y.a === h) && h > 0 ? h : null; } else { seciliHane = a.oynar.has(h) && seciliHane !== h ? h : null; const tek = a.liste.filter((y) => y.a === seciliHane); if (seciliHane !== null && h === 25 && tek.length === 1) { yol = [...yol, tek[0].kod]; seciliHane = null; } }
+    if (x) { masaSesi('tas'); yol = [...yol, x.kod]; const kalan = tavlaAra(o.s, yol).adim; seciliHane = kalan.some((y) => y.a === h) && h > 0 ? h : null; } else { seciliHane = a.oynar.has(h) && seciliHane !== h ? h : null; const tek = a.liste.filter((y) => y.a === seciliHane); if (seciliHane !== null && h === 25 && tek.length === 1) { yol = [...yol, tek[0].kod]; seciliHane = null; } }
     ciz();
   }
 
@@ -148,7 +153,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     const is = {
       otur: async () => { oturuyor = true; await dene(() => yaz(`${KOK}/${id}/katilim`, { uye: u.id, zaman: ZAMAN, ...imza() })); oturuyor = false; ciz(); },
       iptal: () => { if (confirm('Masa kapatılsın mı?')) dene(() => yaz(`${KOK}/${id}/iptal`, ZAMAN)); },
-      onay: () => oyna(yol.join(',')), geri: () => { yol = yol.slice(0, -1); seciliHane = null; ciz(); },
+      onay: () => oyna(yol.join(',')), geri: () => { if (yol.length) masaSesi('tas'); yol = yol.slice(0, -1); seciliHane = null; ciz(); },
       cekil: () => { if (confirm(m.bahis ? `Çekilirsen ${sayi(m.bahis)} coini rakibin alır. Çekilelim mi?` : 'Oyundan çekilmek istiyor musun?')) dene(() => sonucYaz(o.kim[1 - benTaraf()], 'cekildi')); },
       sure: () => dene(() => sonucYaz(u.id, 'sure')), teklif: () => dene(() => yaz(`${KOK}/${id}/teklif/${u.id}`, o.n)), kabul: () => dene(() => sonucYaz('berabere', 'anlasma')),
       paylas: async () => { const url = `${location.origin}${location.pathname}#${misafir ? 'misafir' : 'masa'}/${id}`; const metin = misafir ? `${MASA_OYUNLARI[m.oyun].ad} oynayalım mı? Linke dokun, adını yaz, gel. Üyelik gerekmez.` : `Garaj'da ${MASA_OYUNLARI[m.oyun].ad} masası açtım (${bahisYaz(m.bahis)}), gel!`; try { if (navigator.share) await navigator.share({ title: 'Garaj', text: metin, url }); else window.open(`https://wa.me/?text=${encodeURIComponent(`${metin} ${url}`)}`, '_blank', 'noopener'); } catch { /* vazgeçildi */ } },

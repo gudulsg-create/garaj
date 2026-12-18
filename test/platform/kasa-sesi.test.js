@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sesiHazirla, kasaSesi, zarSesi } from '../../src/platform/kasa-sesi.js';
+import { sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi } from '../../src/platform/kasa-sesi.js';
 
 test('Kasa sesi sadece yeni galibiyette ve bir defa çalar', (t) => {
   const handlers = {};
@@ -25,6 +25,18 @@ test('Kasa sesi sadece yeni galibiyette ve bir defa çalar', (t) => {
   assert.ok(samples.every(x => Math.abs(x) < 1));
   zarSesi();
   assert.equal(rolls, 2);
+  masaSesi('tas');
+  assert.ok(samples.some(v => Math.abs(v) > 0.15));
+  const el = { el: 1, faz: 'oyna', tahta: 0 };
+  dagitimSesi('pisti', { faz: 'dagit' }, el, false);
+  assert.equal(rolls, 4);
+  assert.ok(samples.slice(24000).some(v => Math.abs(v) > 0.05));
+  dagitimSesi('pisti', el, el, false);
+  assert.equal(rolls, 4);
+  dagitimSesi('poker', el, { ...el, tahta: 3 }, true);
+  dagitimSesi('batak', el, el, true, 'o|1-2');
+  dagitimSesi('yuzbir', { ...el, tas: [[1]] }, { ...el, tas: [[]] }, true);
+  assert.equal(rolls, 7);
   kasaSesi('kayip', false);
   kasaSesi('eski', true, 30000);
   assert.equal(notes, 0);
