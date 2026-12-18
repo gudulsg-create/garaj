@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-18T19:39:23.408Z",
+ "okuma": "2026-12-18T23:32:10.796Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -49,7 +49,10 @@
     "kisa": "Bremen"
    },
    "tarih": "2026-12-18T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.22,
     "MSX": 5.51,
@@ -78,7 +81,10 @@
     "kisa": "Inter"
    },
    "tarih": "2026-12-18T19:45:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 5
+   },
    "oran": {
     "MS1": 4.47,
     "MSX": 4.72,
