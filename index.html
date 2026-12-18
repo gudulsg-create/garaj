@@ -234,21 +234,7 @@ body.kapida{overflow:hidden}
 .tahmin-sec button.secili{background:var(--primary);color:#fff}
 .tahmin-liste em.p0{background:var(--acc)}
 
-/* Haftanın Kumarbazı */
-.kumarbaz{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 20px;margin:0 0 clamp(18px,3vw,28px);border-radius:20px;background:linear-gradient(135deg,#141210 0 60%,#2a2418);color:#fff6d6;border:3px solid #141210;box-shadow:6px 6px 0 var(--acc);text-decoration:none}
-.kumarbaz .etiket{font-weight:800;font-family:Manrope,sans-serif;font-size:20px;letter-spacing:1px;text-transform:uppercase;color:#ffd23f}
-.kumarbaz-kisiler{display:flex;flex-wrap:wrap;justify-content:center;gap:18px}
-.kumarbaz .kisi{display:flex;flex-direction:column;align-items:center;gap:6px}
-.kumarbaz .kisi .avatar{border:3px solid #ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}
-.kumarbaz .kisi b{font-weight:800;font-family:Manrope,sans-serif;font-size:20px}
-.kumarbaz .not{color:#c9bf9f}
-.kumarbaz .odul{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#ffd23f;color:#141210;font-weight:800}.kumarbaz .odul .coin{width:18px;height:18px}
-.avatar-kupa{position:relative;display:inline-flex;flex:none}
-.kupa-rozet{position:absolute;right:-6px;bottom:-4px;display:inline-flex;align-items:center;gap:1px;padding:2px 4px 2px 2px;border-radius:999px;background:#141210;box-shadow:0 0 0 2px var(--bg,#fff);line-height:1}
-.kupa-rozet svg{width:15px;height:15px}.kupa-rozet b{font-size:11px;font-weight:800;color:#ffd23f}
-.avatar-kupa:has(.avatar.buyuk) .kupa-rozet svg{width:22px;height:22px}
-
-/* Garaj İddaa */
+/* Ortak maç ve salon bileşenleri */
 .id-vitrin{margin-bottom:16px}
 .id-cuzdan{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;padding:14px 18px;border-radius:18px;background:#141210;color:#fff6d6;border:3px solid light-dark(#141210,#ffd23f)}
 .id-cuzdan span{display:block;font-size:14px;font-weight:700}
@@ -511,7 +497,7 @@ body.kapida{overflow:hidden}
 /* Yeni ana sayfa: duruma göre yollar */
 .ana-soru{font-size:clamp(34px,9vw,64px);line-height:1;letter-spacing:-.5px;margin:0 0 18px;text-wrap:balance}
 .ana-bolum{display:grid;gap:12px;margin:0 0 30px}.ana-bolum>h3{font-size:22px;margin:0}.ana-bolum .bolumler{margin:0;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))}.ana-bolum .bolumler .bolum-kart{grid-template-columns:60px minmax(0,1fr);padding:8px 10px;border-radius:14px;box-shadow:var(--shadow)}.ana-bolum .bolumler .logo-kutu{width:60px;height:60px;border-radius:12px}.ana-bolum .bolumler .bolum-kart b{font-size:18px}
-.ana-bolum .bolum-kart div>span{font-size:15px}.ana-bolum .kumarbaz{margin:6px 0 0}
+.ana-bolum .bolum-kart div>span{font-size:15px}
 .bekleyen{display:grid;margin:0 0 30px;border-radius:18px;background:#141210;color:#fff6d6;padding:14px 14px 6px;border:3px solid light-dark(#141210,#ffd23f)}.bekleyen h3{font-size:18px;color:#ffd23f;margin:0 0 4px}
 .bekleyen a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:62px;padding:8px 0;color:inherit;text-decoration:none}.bekleyen a+a{border-top:2px solid #fff6d626}.bekleyen b{display:block;font-weight:800;line-height:1.2}.bekleyen small{display:block;font-size:14px;line-height:1.3;color:#d8cda9}.bekleyen em{font-style:normal;font-weight:800;font-size:15px;background:#ffd23f;color:#141210;border-radius:9px;padding:6px 10px;white-space:nowrap}.bekleyen a.hepsi{display:block;min-height:0;padding:12px 0;font-weight:700}.bekleyen a:focus-visible{outline-color:#ffd23f}
 .sl-simge.takvim{font:800 24px/1 Manrope,sans-serif;color:#141210}
@@ -820,42 +806,6 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .by-siklar button.elendi{text-decoration:line-through;opacity:.4}
 .by-siklar button.dogru{background:var(--ok);color:#fff;opacity:1}
 .by-siklar button.dogru b{color:#fff}
-
-.irt{max-width:510px;margin:auto}
-.irt .oyunust{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.irt h2{font-size:clamp(19px,5vw,25px);margin:0}
-.ir-veri,#ir-turlar,.irt label{display:flex;gap:7px;text-align:center;align-items:center;justify-content:space-between}
-.ir-veri span,#ir-turlar span{flex:1;border-radius:12px;background:var(--panel);border:1px solid var(--line);color:var(--mut);padding:6px 0;font-size:13px;font-weight:700}
-.ir-veri b{display:block;color:var(--ink);font-size:19px}
-.ir-gok{position:relative;border-radius:20px;overflow:hidden;margin:10px auto;color:white;box-shadow:var(--shadow)}
-.ir-gok svg{display:block;width:100%;height:auto}
-#ir-x{position:absolute;left:6%;top:7%;font:900 clamp(38px,11vw,62px)/1.2 system-ui;letter-spacing:-.055em;font-variant-numeric:tabular-nums}
-.ir-gok[data-son=kacti] #ir-jet{opacity:0}
-.ir-gok[data-son=kacti] #ir-x{color:#ffac9a}
-.ir-gok[data-son=aldi] #ir-x{color:#8dffd0}
-#ir-turlar .aldi{color:var(--ok)}#ir-turlar .kacti{color:var(--acc)}
-.irt [role=status]{font-size:15px;font-weight:800;text-align:center;margin:12px 0}
-.irt label{font-size:14px;font-weight:700}
-.irt select{font:inherit;width:auto;padding:9px;border-radius:10px;color:var(--ink);background:var(--panel);border:1px solid var(--line)}
-.irt .ir-go{display:block;width:100%;margin:12px 0;min-height:58px;border:0;border-radius:15px;color:#151d37;background:#ffca52;box-shadow:0 4px #b87b16;font:900 19px system-ui;touch-action:manipulation;cursor:pointer}
-.irt .ir-go.havada{background:#67edba;box-shadow:0 4px #20926b}
-.irt .ir-go:active{transform:translateY(2px)}
-@media(max-height:740px){.ir-gok{max-width:325px}.irt .ir-go{min-height:49px}.irt [role=status]{margin:6px 0}}
-.irt #ir-giris[hidden]{display:none}
-.ir-sec{display:flex;gap:6px;margin:10px 0}
-.ir-sec button{flex:1;padding:9px 0;border:1px solid var(--line);background:var(--panel);border-radius:10px;color:var(--ink);font-weight:800}
-.ir-sec button[aria-pressed=true]{color:#151d37;background:#ffca52}
-.ir-sec button:disabled,.irt .ir-go:disabled{opacity:.56;cursor:default}
-.ir-liste{margin:18px 0 12px;background:var(--panel);padding:12px;border-radius:16px;border:1px solid var(--line)}
-.ir-liste h3{display:flex;align-items:center;justify-content:space-between;font-size:17px;margin:0 0 6px}
-#ir-say,.ir-liste summary{font-size:13px;font-weight:700;color:var(--mut)}
-.ir-satir{display:grid;grid-template-columns:minmax(0,1fr) 22% 23% 19%;align-items:center;border-top:1px solid var(--line);padding:9px 4px;font-size:clamp(12px,3.4vw,15px);text-align:right;font-variant-numeric:tabular-nums}
-.ir-satir>:first-child{text-align:left;overflow-wrap:anywhere}
-.ir-satir small,.ir-bas{color:var(--mut);font-size:12px}
-.ir-ben{background:color-mix(in srgb,var(--brand) 13%,transparent)}
-.ir-aldi{color:var(--ok)}.ir-kacti{color:var(--acc)}
-.ir-liste summary{cursor:pointer;padding-top:8px}
-@media(max-width:380px){.ir-satir small{display:none}}
 </style>
 </head>
 <body>
@@ -870,7 +820,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.4.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.5.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -6185,202 +6135,90 @@ function baslat(kok, ortam) {
 
 return { baslat };
 })();
-M["../oyunlar/irtifa/oyun.js"] = (() => {
-const CARPAN = 0.19;
-function sinir(r) {
-  return Math.max(100, Math.min(1501, Math.floor(98 / (1 - r))));
-}
+M["oyunlar.js"] = (() => {
+// Garaj — oyun kaydı. Yeni oyun: src/oyunlar/<id>/ui.js içinde baslat(kok, ortam) yaz, buraya ekle.
+const { baslat: kapisBaslat } = M["../oyunlar/kapis/ui.js"];
+const { baslat: soylemeBaslat } = M["../oyunlar/soyleme/ui.js"];
+const { baslat: sucortagiBaslat } = M["../oyunlar/sucortagi/ui.js"];
+const { baslat: kimfarkliBaslat } = M["../oyunlar/kimfarkli/ui.js"];
+const { baslat: yarismaBaslat } = M["../oyunlar/yarisma/ui.js"];
+const { baslat: ajanBaslat } = M["../oyunlar/ajansensin/ui.js"];
 
-// Yüzde bir hassasiyetinde, 100 taban puan. Eşitlikte uçuş sona erer.
-function durum(saniye, son, hedef, al = false) {
-  const an = Math.floor(100 * Math.exp(Math.max(0, saniye) * CARPAN));
-  const otomatik = hedef || 1500;
-  if (an >= son && son <= otomatik) return { deger: son, puan: 0 };
-  if (an >= otomatik) return { deger: otomatik, puan: otomatik };
-  return { deger: an, puan: al ? an : null };
-}
+const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
+const BALON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM8 8l8 6m0-6-8 6"/></svg>';
+const MASKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7q5-2 10 0 5-2 10 0c0 11-6 14-10 9C8 21 2 18 2 7zM6 11l2 1m10-1-2 1"/></svg>';
+const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6M8 10h4"/></svg>';
+const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
+const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
 
-const HEDEFLER = [0, 150, 200, 300, 500];
-function ucusHesabi(k, r) {
-  const son = sinir(r);
-  const basla = k.z + 1500;
-  const hedef = k.hedef || 1500;
-  const limit = Math.min(son, hedef);
-  const sonAn = basla + Math.ceil(1000 * Math.log(limit / 100) / CARPAN);
-  const elle = Number.isSafeInteger(k.al) && k.al >= basla && k.al < sonAn;
-  const bitis = elle ? k.al : sonAn;
-  const kat = elle ? durum((bitis - basla) / 1000, son, hedef, true).deger : limit;
-  const odeme = kat < son ? Math.floor(k.b * kat / 100) : 0;
-  return { bahis: k.b, basla, bitis, kat, odeme, hedef: k.hedef };
-}
 
-// Her turun anahtarı UTC başlangıç zamanıdır. Giriş kapandıktan sonra
-// Firebase'in kabul ettiği ilk zaman damgası tüm oyuncular için ortaktır.
-const TUR_MS = 30000;
-const GIRIS_MS = 10000;
-const KALKIS_MS = 14000;
-const turZamani = an => Math.floor(an / TUR_MS) * TUR_MS;
-const turId = tur => 'u' + tur;
+const OYUNLAR = [
+  {
+    id: 'kapis',
+    ad: 'Kapış!',
+    aciklama: 'Eşit bütçeyle açık artırma: her turda bir kategori, en güçlü 5\'li takımı kuran kazanır.',
+    oyuncu: '2–8 oyuncu',
+    resim: TOKMAK,
+    baslat: kapisBaslat,
+  },
+  {
+    id: 'soyleme',
+    ad: 'Söyleme!',
+    aciklama: 'Kelimeyi takımına anlat ama 5 yasak kelimeyi ağzından kaçırma. Süre işliyor!',
+    oyuncu: '2 takım · 4+ kişi',
+    resim: BALON,
+    baslat: soylemeBaslat,
+  },
+  {
+    id: 'sucortagi',
+    ad: 'Suç Ortağı',
+    aciklama: 'Aranızda gizli bir hırsız ve azmettirici var. Tartışın, oylayın, kaybeden taraf hakimin cezasını çeker.',
+    oyuncu: '5–16 oyuncu · tek telefon',
+    resim: MASKE,
+    baslat: sucortagiBaslat,
+  },
+  {
+    id: 'kimfarkli',
+    ad: 'Kim Farklı?',
+    aciklama: 'Herkesin kelimesi aynı, 2-3 kişininki çok yakın ama farklı. Onlar bile bilmiyor! Tek kelimeyle anlatın, imposter\'ları bulun.',
+    oyuncu: '6–16 oyuncu · tek telefon',
+    resim: BUYUTEC,
+    baslat: kimfarkliBaslat,
+  },
+  {
+    id: 'yarisma',
+    ad: 'Güncel Bilgi Yarışı',
+    aciklama: "Takımlar kapışıyor: 2026'nın sporu, magazini, dizileri, gündemi. Bilemezsen rakip çalar!",
+    oyuncu: '2–4 takım · tek telefon',
+    resim: SORU,
+    baslat: yarismaBaslat,
+  },
+  {
+    id: 'ajansensin',
+    ad: 'Ajan Sensin',
+    aciklama: "Herkesin kelimesi aynı, ajanların kartında sadece 'Ajan sensin' yazıyor. Tek kelimeyle anlatın, ajanları bulun!",
+    oyuncu: '6–16 oyuncu · tek telefon',
+    resim: AJAN,
+    baslat: ajanBaslat,
+  },
+];
 
-function ortakHesap(k, damga, rastgele) {
-  const basla = k.tur + KALKIS_MS;
-  if (!Number.isSafeInteger(damga) || damga < k.tur + GIRIS_MS || damga >= basla) {
-    return { bahis: k.b, hedef: k.hedef, basla, bitis: basla, odeme: k.b, iade: true, kat: 0 };
-  }
-  const r = rastgele(damga);
-  const sonuc = ucusHesabi({ ...k, z: basla - 1500 }, r);
-  const son = Math.min(1500, sinir(r));
-  const inis = basla + Math.ceil(1000 * Math.log(son / 100) / CARPAN);
-  return { ...sonuc, son, inis };
-}
-
-function yolcular(defter, uyeler, id) {
-  const liste = [];
-  for (const [uye, kayit] of Object.entries(defter.kasa)) {
-    const k = kayit[id];
-    if (k?.o === 'ucus') liste.push({ ...k, uye, ad: String(uyeler[uye]?.ad ?? uye) });
-  }
-  return liste.sort((a,b) => a.z - b.z || a.uye.localeCompare(b.uye));
-}
-
-return { CARPAN, sinir, durum, HEDEFLER, ucusHesabi, TUR_MS, GIRIS_MS, KALKIS_MS, turZamani, turId, ortakHesap, yolcular };
+return { OYUNLAR };
 })();
-M["../masa/ortak.js"] = (() => {
-// Garaj — oyunların ortak küçük yardımcıları.
+M["kapali-masa.js"] = (() => {
+// Geçmiş hareketler hesaplanır, bu masalar yeniden açılmaz.
+const kapaliMasa = oyun => oyun === 'poker' || oyun === 'zar';
 
-/** Metinden 53 bitlik karma (cyrb53). */
-function karma(metin) {
-  let a = 0xdeadbeef; let b = 0x41c6ce57;
-  for (let i = 0; i < metin.length; i++) { const c = metin.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
-  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
-  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
-  return 4294967296 * (2097151 & b) + (a >>> 0);
-}
-
-/** Ortadaki coini kazananlara böler; küsurat ilk sıradakilere gider. */
-function bol(top, kim, n) { const pay = Array(n).fill(0); kim.forEach((i, x) => { pay[i] = Math.floor(top / kim.length) + (x < top % kim.length ? 1 : 0); }); return pay; }
-
-return { karma, bol };
-})();
-M["../masa/kasa-mantik.js"] = (() => {
-// Garaj — kasaya karşı oyunlar (saf): slot, rulet, blackjack.
-// Sonuç, kaydın sunucu zamanından türetilir: bahis yazıldıktan sonra belli olur, önceden bilinemez, sonradan değiştirilemez.
-const { HEDEFLER, ucusHesabi, ortakHesap, turZamani, turId, GIRIS_MS } = M["../oyunlar/irtifa/oyun.js"];
-const { karma } = M["../masa/ortak.js"];
-
-const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş' };
-const GUNLUK_OYUN = 250; // kişi başına günde en çok kasa oyunu
-const KASA_BAHIS = [10, 50, 100, 250, 500];
-/** Bağımsız çekilişler: karma iki kez karıştırılır, 32 bitlik tam karışım yapılır. */
-function sans(u, id, n, z, i) {
-  let x = Math.imul((karma(`${i}#${u}|${id}|${n}|${z}`) >>> 0) ^ Math.imul(i + 1, 0x9e3779b9), 0x85ebca6b);
-  x = Math.imul(x ^ (x >>> 16), 0x7feb352d); x = Math.imul(x ^ (x >>> 15), 0x846ca68b); return (x ^ (x >>> 16)) >>> 0;
-}
-
-// ---------- Slot ----------
-const SEMBOLLER = [['lastik', 6, 5], ['anahtar', 5, 8], ['buji', 4, 14], ['direksiyon', 3, 35], ['kupa', 2, 100]]; // ad, ağırlık (toplam 20), üçlü ödemesi
-const IKILI = { lastik: 1, kupa: 5 }; // tam iki tane gelince
-const MAKARA = SEMBOLLER.flatMap(([ad, n]) => Array(n).fill(ad));
-function slotKat(m) {
-  if (m[0] === m[1] && m[1] === m[2]) return SEMBOLLER.find(([a]) => a === m[0])[2];
-  for (const [ad, kat] of Object.entries(IKILI)) if (m.filter((x) => x === ad).length === 2) return kat;
-  return 0;
-}
-const slotCek = (u, id, z) => [0, 1, 2].map((i) => MAKARA[sans(u, id, 0, z, i) % MAKARA.length]);
-
-// ---------- Rulet ----------
-const CARK = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
-const KIRMIZI = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
-const RULET_ADI = { kir: 'Kırmızı', siy: 'Siyah', tek: 'Tek', cif: 'Çift', alt: '1–18', ust: '19–36', d1: '1–12', d2: '13–24', d3: '25–36' };
-/** Seçim tutarsa bahsin kaç katı ödenir (bahis dahil), tutmazsa 0; tanınmayan seçim null. */
-function ruletKat(secim, n) {
-  if (/^n([0-9]|[12][0-9]|3[0-6])$/.test(secim)) return Number(secim.slice(1)) === n ? 36 : 0;
-  const t = { kir: KIRMIZI.has(n), siy: n > 0 && !KIRMIZI.has(n), tek: n % 2 === 1, cif: n > 0 && n % 2 === 0, alt: n >= 1 && n <= 18, ust: n >= 19, d1: n >= 1 && n <= 12, d2: n >= 13 && n <= 24, d3: n >= 25 }[secim];
-  return t === undefined ? null : t ? (secim[0] === 'd' ? 3 : 2) : 0;
-}
-const ruletCevir = (u, id, z) => sans(u, id, 0, z, 0) % 37;
-
-// ---------- Blackjack (sonsuz deste; kasa 17'de durur, ikinci kartını sen durunca çeker) ----------
-const kartAdi = (k) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][k % 13];
-const kartRenk = (k) => Math.floor(k / 13); // 0 maça, 1 kupa, 2 karo, 3 sinek
-function elDegeri(el) {
-  let t = el.reduce((a, k) => a + Math.min(10, (k % 13) + 1), 0); const as = el.some((k) => k % 13 === 0);
-  if (as && t <= 11) t += 10;
-  return t;
-}
-const puan = (k) => Math.min(10, (k % 13) + 1);
-/** Eldeki ilk iki kart aynı değerdeyse el ikiye ayrılabilir (10, J, Q, K aynı sayılır). */
-const ayrilir = (el) => el.length === 2 && puan(el[0]) === puan(el[1]);
-
-/**
- * Ayrılmış el (h.a): her kart bir elin ilki olur, ikisine de birer kart gelir; eller sırayla oynanır.
- * As ayrılınca her ele yalnız bir kart gelir. Ayrılan elde 21 blackjack sayılmaz, katlama yoktur.
- * İkinci elin bahsi katlamadaki gibi ayrıca alınır; kat iki elin ortalamasıdır.
- */
-function ayriOyna(s, kart, kayit) {
-  const za = kayit.h.a.z; const [x, y] = s.ben; s.ayri = true; s.cift = true; s.ciftZaman = za; s.son = za; s.eller = [[x, kart(99, za, 0)], [y, kart(99, za, 1)]]; s.katlar = [null, null];
-  const bitti = [x % 13 === 0, x % 13 === 0]; const durum = () => { s.eller.forEach((e, i) => { if (elDegeri(e) >= 21) bitti[i] = true; }); s.aktif = bitti.indexOf(false); }; durum(); let sonN = 99; let i = 2;
-  for (let n = 0; kayit.h[n] && s.aktif >= 0; n++) {
-    const h = kayit.h[n]; s.n = n + 1; if (h.z < za || h.k === 'd') continue; s.son = h.z; sonN = n + 1; i = 1;
-    if (h.k === 'k') bitti[s.aktif] = true; else s.eller[s.aktif].push(kart(n + 1, h.z, 0)); durum();
-  }
-  s.ben = s.eller[Math.max(0, s.aktif)]; if (s.aktif >= 0) return s;
-  const v = s.eller.map(elDegeri); if (v.some((t) => t <= 21)) while (elDegeri(s.kasa) < 17) s.kasa.push(kart(sonN, s.son, i++));
-  const b = elDegeri(s.kasa); s.katlar = v.map((t) => (t > 21 ? 0 : b > 21 || t > b ? 2 : t === b ? 1 : 0)); s.kat = (s.katlar[0] + s.katlar[1]) / 2; s.bitti = true; s.neden = 'ayri'; return s;
-}
-
-/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. Ayırma ilk hamleden önce "a" anahtarıyla yazılır. */
-function bjOynat(u, id, kayit) {
-  const kart = (n, z, i) => sans(u, id, n, z, i) % 52; const z0 = kayit.z;
-  const s = { ben: [kart(0, z0, 0), kart(0, z0, 1)], kasa: [kart(0, z0, 2)], bitti: false, kat: 0, cift: false, ciftZaman: 0, n: 0, son: z0, neden: '' };
-  const bitir = (kat, neden) => { s.bitti = true; s.kat = kat; s.neden = neden; };
-  const kasaOyna = (n, z, i) => { while (elDegeri(s.kasa) < 17) s.kasa.push(kart(n, z, i++)); const a = elDegeri(s.ben); const b = elDegeri(s.kasa); if (b > 21) bitir(2, 'kasapatladi'); else bitir(a > b ? 2 : a === b ? 1 : 0, a > b ? 'kazandin' : a === b ? 'berabere' : 'kasa'); };
-  if (elDegeri(s.ben) === 21) { s.kasa.push(kart(0, z0, 3)); if (elDegeri(s.kasa) === 21) bitir(1, 'berabere'); else bitir(2.5, 'blackjack'); }
-  if (!s.bitti && kayit.h?.a && ayrilir(s.ben) && !(kayit.h[0]?.z < kayit.h.a.z)) return ayriOyna(s, kart, kayit);
-  for (let n = 0; kayit.h?.[n] && !s.bitti; n++) {
-    const h = kayit.h[n]; s.n = n + 1; s.son = h.z;
-    if (h.k === 'k') { kasaOyna(n + 1, h.z, 0); break; }
-    if (h.k === 'd' && n > 0) continue; // katlama yalnız ilk iki kartta
-    if (h.k === 'd') { s.cift = true; s.ciftZaman = h.z; }
-    s.ben.push(kart(n + 1, h.z, 0)); const t = elDegeri(s.ben);
-    if (t > 21) bitir(0, 'patladin'); else if (t === 21 || h.k === 'd') kasaOyna(n + 1, h.z, 1);
-  }
-  return s;
-}
-
-/** Kaydın coin karşılığı: bahis, ödeme, bitiş zamanı. Bozuk kayıtta null. */
-function kasaSonucu(u, id, k, ucuslar = {}) {
-  const tam = (x) => Number.isInteger(x) && x >= 10 && x <= 500;
-  if (k.o === 'ucus') {
-    if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
-    if (k.tur !== turZamani(k.z) || id !== turId(k.tur) || k.z >= k.tur + GIRIS_MS) return null;
-    return ortakHesap(k, ucuslar[id], z => sans('ortak', id, 'ucus', z, 0) / 4294967296);
-  }
-  if (k.o === 'irtifa') {
-    if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
-    return ucusHesabi(k, sans(u, id, 'irtifa', k.z, 0) / 4294967296);
-  }
-  if (k.o === 'slot') { if (!tam(k.b)) return null; const m = slotCek(u, id, k.z); return { bahis: k.b, odeme: k.b * slotKat(m), bitis: k.z, makara: m }; }
-  if (k.o === 'rulet') {
-    const l = Object.entries(k.s ?? {}); if (!l.length) return null; const n = ruletCevir(u, id, k.z); let bahis = 0; let odeme = 0;
-    for (const [s, b] of l) { const kat = ruletKat(s, n); if (kat === null || !tam(b)) return null; bahis += b; odeme += b * kat; }
-    return { bahis, odeme, bitis: k.z, sayi: n };
-  }
-  if (k.o === 'bj') { if (!tam(k.b)) return null; const s = bjOynat(u, id, k); return { bahis: k.b, odeme: Math.floor(k.b * s.kat), bitis: s.bitti ? s.son : null, el: s }; }
-  return null;
-}
-
-return { KASA_ADI, GUNLUK_OYUN, KASA_BAHIS, SEMBOLLER, IKILI, slotKat, slotCek, CARK, KIRMIZI, RULET_ADI, ruletKat, ruletCevir, kartAdi, kartRenk, elDegeri, ayrilir, bjOynat, kasaSonucu };
+return { kapaliMasa };
 })();
 M["logo.js"] = (() => {
 // Garaj — ana sayfadaki bölüm logoları. Hazır çizimler; yönetici Profil sayfasından kendi resmini koyabilir (logolar/{ad}).
 const { onlineMumkun, dinle } = M["bulut.js"];
 
-const LOGO_ADI = { salon: 'Oyun Salonu', iddaa: 'Garaj İddaa', mac: 'Maç Merkezi', onbir: 'Haftanın 11’i' };
+const LOGO_ADI = { salon: 'Oyun Salonu', mac: 'Maç Merkezi', onbir: 'Haftanın 11’i' };
 const LOGO_SINIR = 90000;
 const HAZIR = {
   salon: '<g transform="rotate(-19 35 48)"><rect x="9" y="15" width="48" height="66" rx="8" fill="#202020"/><path d="M22 23l6 9-6 9-6-9z" fill="#ffd23f"/></g><g transform="rotate(14 59 48)"><rect x="34" y="14" width="50" height="70" rx="9" fill="#fffdf7"/><path d="M59 66C26 44 52 32 59 43 66 32 92 44 59 66" fill="#e5352b"/></g>',
-  iddaa: '<rect width="96" height="96" fill="#e5352b"/><path d="M20 10h56v76l-7-6-7 6-7-6-7 6-7-6-7 6-7-6-7 6z" fill="#fffaf0" stroke="#141210" stroke-width="3.5" stroke-linejoin="round"/><g stroke="#141210" stroke-width="4" stroke-linecap="round"><path d="M30 24h20M30 38h20M30 52h20"/></g><g fill="none" stroke="#127a4a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M57 24l4 4 7-8M57 38l4 4 7-8M57 52l4 4 7-8"/></g><rect x="28" y="62" width="40" height="11" rx="5" fill="#ffd23f" stroke="#141210" stroke-width="3"/>',
   mac: '<rect width="96" height="96" fill="#127a4a"/><g fill="none" stroke="#d9f0df" stroke-width="3"><path d="M0 48h96"/><circle cx="48" cy="48" r="38"/></g><circle cx="48" cy="48" r="27" fill="#fffaf0" stroke="#141210" stroke-width="4"/><g fill="#141210" stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M48 37l10.5 7.6-4 12.300h-13l-4-12.300z"/><path d="M48 37V22M58.5 44.600l14-4.500M54.5 57l8.5 12M41.5 57L33 69M37.5 44.600l-14-4.5" fill="none"/></g>',
   onbir: '<rect width="96" height="96" fill="#ffd23f"/><path d="M32 16l-20 11 7 18 9-4v40h40V41l9 4 7-18-20-11c-3 8-29 8-32 0z" fill="#141210" stroke="#141210" stroke-width="3" stroke-linejoin="round"/><text x="48" y="64" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="30" fill="#ffd23f">11</text>',
 };
@@ -7188,19 +7026,13 @@ let lakaplar = {}; // üyeId → lakap
 /** Giriş yapan üyenin görünen adı lakabıdır; gerçek adı gercekAd'da durur. */
 const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = lakaplar[uye.id] || uye.gercekAd; };
 const lakaplariAl = () => lakaplar;
-let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
-/** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
-const kupaAyarla = (k) => { kupalar = k ?? {}; };
-const KUPA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3.5v1.5A3.5 3.5 0 0 0 7 10m10-5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 13v4m-4 4h8m-6-4h4l1 4H9z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const kupaRozet = (id) => (kupalar[id] ? `<span class="kupa-rozet" title="Haftanın Kumarbazı${kupalar[id] > 1 ? ` · ${kupalar[id]} kez` : ''}">${KUPA_SVG}${kupalar[id] > 1 ? `<b>${kupalar[id]}</b>` : ''}</span>` : '');
-
 /** Fotoğraf varsa resim, yoksa baş harfler. */
 function avatarHtml(id, ad, sinif = '') {
   const f = fotolar[id];
   const a = fotoGecerli(f)
     ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
     : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
-  return kupalar[id] ? `<span class="avatar-kupa">${a}${kupaRozet(id)}</span>` : a;
+  return a;
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
@@ -7505,7 +7337,7 @@ function odaSayfasi(kok, kod) {
   return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); lobiDurum({ oda: null, oyun: null }); };
 }
 
-return { lakaplariAl, kupaAyarla, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
+return { lakaplariAl, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
 })();
 M["iddaa-mantik.js"] = (() => {
 // Garaj İddaa — saf oyun mantığı: oranlar, kupon sonucu, haftalık tablolar. Coin bakiyesi coin-mantik.js'te hesaplanır.
@@ -7705,6 +7537,23 @@ function sezonTablosu(kupon, maclar) {
 }
 
 return { EN_AZ, ILK_HAFTA, PAZARLAR, secimAdi, secimTuttu, LIGLER, ARTI, cifteSans, gucHesapla, garajOrani, oranBirlestir, maclariHazirla, oynanabilir, toplamOran, kuponSonucu, haftalari, aktifHafta, haftaBitti, haftaAnahtari, haftaMaclari, haftaOzeti, haftaTablosu, sezonTablosu };
+})();
+M["../masa/ortak.js"] = (() => {
+// Garaj — oyunların ortak küçük yardımcıları.
+
+/** Metinden 53 bitlik karma (cyrb53). */
+function karma(metin) {
+  let a = 0xdeadbeef; let b = 0x41c6ce57;
+  for (let i = 0; i < metin.length; i++) { const c = metin.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return 4294967296 * (2097151 & b) + (a >>> 0);
+}
+
+/** Ortadaki coini kazananlara böler; küsurat ilk sıradakilere gider. */
+function bol(top, kim, n) { const pay = Array(n).fill(0); kim.forEach((i, x) => { pay[i] = Math.floor(top / kim.length) + (x < top % kim.length ? 1 : 0); }); return pay; }
+
+return { karma, bol };
 })();
 M["../masa/yuzbir.js"] = (() => {
 // Garaj — 101 (tek el, 4 kişi, tekli ya da eşli: karşılıklı oturanlar eş, 0-2 ve 1-3). Taş: 0–103 (renk = (t%52)/13, sayı = t%13+1, her taştan iki tane), 104–105 sahte okey.
@@ -8567,7 +8416,178 @@ const turAdi = (r, R) => ['Final', 'Yarı final', 'Çeyrek final', 'Son 16', 'So
 
 return { SAMPIYON, GIRIS, odul, EN_AZ_KISI, AYAR, IKI_KISILIK, baslama, kayitAcilis, bitisi, oyunlari, kayitTurnuvasi, sonTurnuva, katilanlar, macAdi, turnuvaMaclari, agac, oduller, girisler, maclarim, turAdi };
 })();
+M["../oyunlar/irtifa/oyun.js"] = (() => {
+const CARPAN = 0.19;
+function sinir(r) {
+  return Math.max(100, Math.min(1501, Math.floor(98 / (1 - r))));
+}
+
+// Yüzde bir hassasiyetinde, 100 taban puan. Eşitlikte uçuş sona erer.
+function durum(saniye, son, hedef, al = false) {
+  const an = Math.floor(100 * Math.exp(Math.max(0, saniye) * CARPAN));
+  const otomatik = hedef || 1500;
+  if (an >= son && son <= otomatik) return { deger: son, puan: 0 };
+  if (an >= otomatik) return { deger: otomatik, puan: otomatik };
+  return { deger: an, puan: al ? an : null };
+}
+
+const HEDEFLER = [0, 150, 200, 300, 500];
+function ucusHesabi(k, r) {
+  const son = sinir(r);
+  const basla = k.z + 1500;
+  const hedef = k.hedef || 1500;
+  const limit = Math.min(son, hedef);
+  const sonAn = basla + Math.ceil(1000 * Math.log(limit / 100) / CARPAN);
+  const elle = Number.isSafeInteger(k.al) && k.al >= basla && k.al < sonAn;
+  const bitis = elle ? k.al : sonAn;
+  const kat = elle ? durum((bitis - basla) / 1000, son, hedef, true).deger : limit;
+  const odeme = kat < son ? Math.floor(k.b * kat / 100) : 0;
+  return { bahis: k.b, basla, bitis, kat, odeme, hedef: k.hedef };
+}
+
+// Her turun anahtarı UTC başlangıç zamanıdır. Giriş kapandıktan sonra
+// Firebase'in kabul ettiği ilk zaman damgası tüm oyuncular için ortaktır.
+const TUR_MS = 30000;
+const GIRIS_MS = 10000;
+const KALKIS_MS = 14000;
+const turZamani = an => Math.floor(an / TUR_MS) * TUR_MS;
+const turId = tur => 'u' + tur;
+
+function ortakHesap(k, damga, rastgele) {
+  const basla = k.tur + KALKIS_MS;
+  if (!Number.isSafeInteger(damga) || damga < k.tur + GIRIS_MS || damga >= basla) {
+    return { bahis: k.b, hedef: k.hedef, basla, bitis: basla, odeme: k.b, iade: true, kat: 0 };
+  }
+  const r = rastgele(damga);
+  const sonuc = ucusHesabi({ ...k, z: basla - 1500 }, r);
+  const son = Math.min(1500, sinir(r));
+  const inis = basla + Math.ceil(1000 * Math.log(son / 100) / CARPAN);
+  return { ...sonuc, son, inis };
+}
+
+function yolcular(defter, uyeler, id) {
+  const liste = [];
+  for (const [uye, kayit] of Object.entries(defter.kasa)) {
+    const k = kayit[id];
+    if (k?.o === 'ucus') liste.push({ ...k, uye, ad: String(uyeler[uye]?.ad ?? uye) });
+  }
+  return liste.sort((a,b) => a.z - b.z || a.uye.localeCompare(b.uye));
+}
+
+return { CARPAN, sinir, durum, HEDEFLER, ucusHesabi, TUR_MS, GIRIS_MS, KALKIS_MS, turZamani, turId, ortakHesap, yolcular };
+})();
+M["../masa/kasa-mantik.js"] = (() => {
+// Garaj — kasaya karşı oyunlar (saf): slot, rulet, blackjack.
+// Sonuç, kaydın sunucu zamanından türetilir: bahis yazıldıktan sonra belli olur, önceden bilinemez, sonradan değiştirilemez.
+const { HEDEFLER, ucusHesabi, ortakHesap, turZamani, turId, GIRIS_MS } = M["../oyunlar/irtifa/oyun.js"];
+const { karma } = M["../masa/ortak.js"];
+
+const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş' };
+const GUNLUK_OYUN = 250; // kişi başına günde en çok kasa oyunu
+const KASA_BAHIS = [10, 50, 100, 250, 500];
+/** Bağımsız çekilişler: karma iki kez karıştırılır, 32 bitlik tam karışım yapılır. */
+function sans(u, id, n, z, i) {
+  let x = Math.imul((karma(`${i}#${u}|${id}|${n}|${z}`) >>> 0) ^ Math.imul(i + 1, 0x9e3779b9), 0x85ebca6b);
+  x = Math.imul(x ^ (x >>> 16), 0x7feb352d); x = Math.imul(x ^ (x >>> 15), 0x846ca68b); return (x ^ (x >>> 16)) >>> 0;
+}
+
+// ---------- Slot ----------
+const SEMBOLLER = [['lastik', 6, 5], ['anahtar', 5, 8], ['buji', 4, 14], ['direksiyon', 3, 35], ['kupa', 2, 100]]; // ad, ağırlık (toplam 20), üçlü ödemesi
+const IKILI = { lastik: 1, kupa: 5 }; // tam iki tane gelince
+const MAKARA = SEMBOLLER.flatMap(([ad, n]) => Array(n).fill(ad));
+function slotKat(m) {
+  if (m[0] === m[1] && m[1] === m[2]) return SEMBOLLER.find(([a]) => a === m[0])[2];
+  for (const [ad, kat] of Object.entries(IKILI)) if (m.filter((x) => x === ad).length === 2) return kat;
+  return 0;
+}
+const slotCek = (u, id, z) => [0, 1, 2].map((i) => MAKARA[sans(u, id, 0, z, i) % MAKARA.length]);
+
+// ---------- Rulet ----------
+const CARK = [0, 32, 15, 19, 4, 21, 2, 25, 17, 34, 6, 27, 13, 36, 11, 30, 8, 23, 10, 5, 24, 16, 33, 1, 20, 14, 31, 9, 22, 18, 29, 7, 28, 12, 35, 3, 26];
+const KIRMIZI = new Set([1, 3, 5, 7, 9, 12, 14, 16, 18, 19, 21, 23, 25, 27, 30, 32, 34, 36]);
+const RULET_ADI = { kir: 'Kırmızı', siy: 'Siyah', tek: 'Tek', cif: 'Çift', alt: '1–18', ust: '19–36', d1: '1–12', d2: '13–24', d3: '25–36' };
+/** Seçim tutarsa bahsin kaç katı ödenir (bahis dahil), tutmazsa 0; tanınmayan seçim null. */
+function ruletKat(secim, n) {
+  if (/^n([0-9]|[12][0-9]|3[0-6])$/.test(secim)) return Number(secim.slice(1)) === n ? 36 : 0;
+  const t = { kir: KIRMIZI.has(n), siy: n > 0 && !KIRMIZI.has(n), tek: n % 2 === 1, cif: n > 0 && n % 2 === 0, alt: n >= 1 && n <= 18, ust: n >= 19, d1: n >= 1 && n <= 12, d2: n >= 13 && n <= 24, d3: n >= 25 }[secim];
+  return t === undefined ? null : t ? (secim[0] === 'd' ? 3 : 2) : 0;
+}
+const ruletCevir = (u, id, z) => sans(u, id, 0, z, 0) % 37;
+
+// ---------- Blackjack (sonsuz deste; kasa 17'de durur, ikinci kartını sen durunca çeker) ----------
+const kartAdi = (k) => ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'][k % 13];
+const kartRenk = (k) => Math.floor(k / 13); // 0 maça, 1 kupa, 2 karo, 3 sinek
+function elDegeri(el) {
+  let t = el.reduce((a, k) => a + Math.min(10, (k % 13) + 1), 0); const as = el.some((k) => k % 13 === 0);
+  if (as && t <= 11) t += 10;
+  return t;
+}
+const puan = (k) => Math.min(10, (k % 13) + 1);
+/** Eldeki ilk iki kart aynı değerdeyse el ikiye ayrılabilir (10, J, Q, K aynı sayılır). */
+const ayrilir = (el) => el.length === 2 && puan(el[0]) === puan(el[1]);
+
+/**
+ * Ayrılmış el (h.a): her kart bir elin ilki olur, ikisine de birer kart gelir; eller sırayla oynanır.
+ * As ayrılınca her ele yalnız bir kart gelir. Ayrılan elde 21 blackjack sayılmaz, katlama yoktur.
+ * İkinci elin bahsi katlamadaki gibi ayrıca alınır; kat iki elin ortalamasıdır.
+ */
+function ayriOyna(s, kart, kayit) {
+  const za = kayit.h.a.z; const [x, y] = s.ben; s.ayri = true; s.cift = true; s.ciftZaman = za; s.son = za; s.eller = [[x, kart(99, za, 0)], [y, kart(99, za, 1)]]; s.katlar = [null, null];
+  const bitti = [x % 13 === 0, x % 13 === 0]; const durum = () => { s.eller.forEach((e, i) => { if (elDegeri(e) >= 21) bitti[i] = true; }); s.aktif = bitti.indexOf(false); }; durum(); let sonN = 99; let i = 2;
+  for (let n = 0; kayit.h[n] && s.aktif >= 0; n++) {
+    const h = kayit.h[n]; s.n = n + 1; if (h.z < za || h.k === 'd') continue; s.son = h.z; sonN = n + 1; i = 1;
+    if (h.k === 'k') bitti[s.aktif] = true; else s.eller[s.aktif].push(kart(n + 1, h.z, 0)); durum();
+  }
+  s.ben = s.eller[Math.max(0, s.aktif)]; if (s.aktif >= 0) return s;
+  const v = s.eller.map(elDegeri); if (v.some((t) => t <= 21)) while (elDegeri(s.kasa) < 17) s.kasa.push(kart(sonN, s.son, i++));
+  const b = elDegeri(s.kasa); s.katlar = v.map((t) => (t > 21 ? 0 : b > 21 || t > b ? 2 : t === b ? 1 : 0)); s.kat = (s.katlar[0] + s.katlar[1]) / 2; s.bitti = true; s.neden = 'ayri'; return s;
+}
+
+/** hamleler: {0:{k:'c'|'k'|'d', z}} c: kart çek, k: kal, d: ikiye katla. Ayırma ilk hamleden önce "a" anahtarıyla yazılır. */
+function bjOynat(u, id, kayit) {
+  const kart = (n, z, i) => sans(u, id, n, z, i) % 52; const z0 = kayit.z;
+  const s = { ben: [kart(0, z0, 0), kart(0, z0, 1)], kasa: [kart(0, z0, 2)], bitti: false, kat: 0, cift: false, ciftZaman: 0, n: 0, son: z0, neden: '' };
+  const bitir = (kat, neden) => { s.bitti = true; s.kat = kat; s.neden = neden; };
+  const kasaOyna = (n, z, i) => { while (elDegeri(s.kasa) < 17) s.kasa.push(kart(n, z, i++)); const a = elDegeri(s.ben); const b = elDegeri(s.kasa); if (b > 21) bitir(2, 'kasapatladi'); else bitir(a > b ? 2 : a === b ? 1 : 0, a > b ? 'kazandin' : a === b ? 'berabere' : 'kasa'); };
+  if (elDegeri(s.ben) === 21) { s.kasa.push(kart(0, z0, 3)); if (elDegeri(s.kasa) === 21) bitir(1, 'berabere'); else bitir(2.5, 'blackjack'); }
+  if (!s.bitti && kayit.h?.a && ayrilir(s.ben) && !(kayit.h[0]?.z < kayit.h.a.z)) return ayriOyna(s, kart, kayit);
+  for (let n = 0; kayit.h?.[n] && !s.bitti; n++) {
+    const h = kayit.h[n]; s.n = n + 1; s.son = h.z;
+    if (h.k === 'k') { kasaOyna(n + 1, h.z, 0); break; }
+    if (h.k === 'd' && n > 0) continue; // katlama yalnız ilk iki kartta
+    if (h.k === 'd') { s.cift = true; s.ciftZaman = h.z; }
+    s.ben.push(kart(n + 1, h.z, 0)); const t = elDegeri(s.ben);
+    if (t > 21) bitir(0, 'patladin'); else if (t === 21 || h.k === 'd') kasaOyna(n + 1, h.z, 1);
+  }
+  return s;
+}
+
+/** Kaydın coin karşılığı: bahis, ödeme, bitiş zamanı. Bozuk kayıtta null. */
+function kasaSonucu(u, id, k, ucuslar = {}) {
+  const tam = (x) => Number.isInteger(x) && x >= 10 && x <= 500;
+  if (k.o === 'ucus') {
+    if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
+    if (k.tur !== turZamani(k.z) || id !== turId(k.tur) || k.z >= k.tur + GIRIS_MS) return null;
+    return ortakHesap(k, ucuslar[id], z => sans('ortak', id, 'ucus', z, 0) / 4294967296);
+  }
+  if (k.o === 'irtifa') {
+    if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
+    return ucusHesabi(k, sans(u, id, 'irtifa', k.z, 0) / 4294967296);
+  }
+  if (k.o === 'slot') { if (!tam(k.b)) return null; const m = slotCek(u, id, k.z); return { bahis: k.b, odeme: k.b * slotKat(m), bitis: k.z, makara: m }; }
+  if (k.o === 'rulet') {
+    const l = Object.entries(k.s ?? {}); if (!l.length) return null; const n = ruletCevir(u, id, k.z); let bahis = 0; let odeme = 0;
+    for (const [s, b] of l) { const kat = ruletKat(s, n); if (kat === null || !tam(b)) return null; bahis += b; odeme += b * kat; }
+    return { bahis, odeme, bitis: k.z, sayi: n };
+  }
+  if (k.o === 'bj') { if (!tam(k.b)) return null; const s = bjOynat(u, id, k); return { bahis: k.b, odeme: Math.floor(k.b * s.kat), bitis: s.bitti ? s.son : null, el: s }; }
+  return null;
+}
+
+return { KASA_ADI, GUNLUK_OYUN, KASA_BAHIS, SEMBOLLER, IKILI, slotKat, slotCek, CARK, KIRMIZI, RULET_ADI, ruletKat, ruletCevir, kartAdi, kartRenk, elDegeri, ayrilir, bjOynat, kasaSonucu };
+})();
 M["coin-mantik.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Sevap Coin paraya çevrilmez, parayla alınmaz.
 const { oturanlar } = M["../masa/kmasa-mantik.js"];
@@ -8575,6 +8595,7 @@ const { oduller, girisler, GIRIS } = M["turnuva-mantik.js"];
 const { kasaSonucu, GUNLUK_OYUN } = M["../masa/kasa-mantik.js"];
 const { kuponSonucu, haftaMaclari, EN_AZ } = M["iddaa-mantik.js"];
 
+const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 const BASLANGIC = 1000;
 const GUNLUK = 100;
 const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
@@ -8582,12 +8603,6 @@ const BOT_BAHIS = [10, 25, 50];
 const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 const gunNo = (t) => Math.floor((t + TR) / GUN);
-// Haftanın Kumarbazı: hafta salı 00:00 (TR) başlar. Biten haftanın oyunlardan en çok net coin kazananına ödül verilir.
-const haftaNo = (t) => Math.floor((gunNo(t) - 5) / 7);
-const haftaBas = (h) => (h * 7 + 5) * GUN - TR;
-const KUMARBAZ_ODUL = 1500;
-const ODUL_BASLA = haftaNo(Date.parse('2026-12-15T00:00:00+03:00')); // ilk ödül 22 Aralık 2026'da
-const KAZANC_DISI = new Set(['gunluk', 'hediye', 'odul']);
 
 /**
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
@@ -8596,8 +8611,7 @@ const KAZANC_DISI = new Set(['gunluk', 'hediye', 'odul']);
 function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
-  const haftalik = {}; const kumarbaz = []; const kupa = {}; // haftalik: {hafta: {uye: oyunlardan net coin}}
-  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (su && !KAZANC_DISI.has(su.t)) { const h = haftalik[haftaNo(su.zaman)] ??= {}; h[u] = (h[u] ?? 0) + n; } if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
+  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
   tur = 'gunluk';
@@ -8685,22 +8699,21 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
       if (k.o !== 'bj') continue;
       // İkiye katlama: o anda coini yetmiyorsa el kaybedilmiş sayılır
       if (s.el.cift) sirala(s.el.ciftZaman, 1, `${id}d`, () => { if (!kayit) return; if (al(u) < s.bahis) kayit.odeme = 0; else { ekle(u, -s.bahis); kayit.bahis += s.bahis; kayit.odeme *= 2; if (!kayit.bitti) kilit(u, s.bahis); } });
+      // Kapanışta bitmemiş elin yalnızca geçerli girişini iade et.
+      if (s.bitis === null) sirala(Math.max(KASA_KAPANIS, k.z + 1, (s.el.ciftZaman ?? 0) + 1), 2, id + 'iade', () => {
+        if (!kayit || (simdi ?? 0) < KASA_KAPANIS) return;
+        kayit.bitti = true;
+        kayit.odeme = kayit.bahis;
+        kilit(u, -kayit.bahis);
+        ekle(u, kayit.bahis);
+      });
       if (s.bitis !== null) sirala(s.bitis, 2, `${id}z`, () => { if (kayit) ekle(u, kayit.odeme); });
     }
   }
 
-  // Biten her haftanın sonunda (o haftanın bütün olaylarından sonra) en çok net kazanana ödül
-  tur = 'odul'; kimlik = null;
-  for (let h = ODUL_BASLA; haftaBas(h + 1) <= (simdi ?? 0); h++) sirala(haftaBas(h + 1), -1, `k${h}`, () => {
-    const l = haftalik[h] ?? {}; const n = Math.max(0, ...Object.values(l)); if (n <= 0) return;
-    const kazananlar = Object.keys(l).filter((u) => l[u] === n).sort();
-    for (const u of kazananlar) { ekle(u, KUMARBAZ_ODUL); kupa[u] = (kupa[u] ?? 0) + 1; }
-    kumarbaz.push({ hafta: h, kazananlar, n, bas: haftaBas(h), bit: haftaBas(h + 1) });
-  });
-
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
-  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir, son: kumarbaz.at(-1) ?? null, kumarbaz, kupa };
+  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
@@ -8708,7 +8721,7 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
 const ACIK_SURE = 3 * 3600_000;
 const tazeMi = (z, simdi) => simdi === undefined || typeof z !== 'number' || simdi - z <= ACIK_SURE;
 const ayrilan = (masalar, u, kmasalar, simdi) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal && tazeMi(m.olusturma, simdi) ? m.bahis : 0), 0)
-  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && tazeMi(m.z, simdi) && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
+  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!kapaliMasa(m.oyun) && !m.tur && !m.basla && !m.iptal && tazeMi(m.z, simdi) && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
 
 /** Üyenin uygulamaya en son hangi gün girdiği. kayit: {gunNo: o günün ilk giriş zamanı} */
 function sonGiris(kayit, t) {
@@ -8716,13 +8729,12 @@ function sonGiris(kayit, t) {
   if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
 }
 
-return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, haftaNo, haftaBas, KUMARBAZ_ODUL, ODUL_BASLA, defter, ACIK_SURE, ayrilan, sonGiris };
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ACIK_SURE, ayrilan, sonGiris };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
-const { turZamani, turId, GIRIS_MS, KALKIS_MS } = M["../oyunlar/irtifa/oyun.js"];
-const { onlineMumkun, dinle, yaz, bulut } = M["bulut.js"];
-const { uyeDinle, aktifUye, kupaAyarla, lakaplariAl } = M["online.js"];
+const { onlineMumkun, dinle, yaz } = M["bulut.js"];
+const { uyeDinle, aktifUye, lakaplariAl } = M["online.js"];
 const { lakapli } = M["hesap.js"];
 const { maclariHazirla } = M["iddaa-mantik.js"];
 const { defter, gunNo, ayrilan } = M["coin-mantik.js"];
@@ -8739,25 +8751,14 @@ const simdi = () => Date.now() + d.fark; // sunucu saati
 const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
 const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 
-// Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
-const onaysiz = new Set(); // "id" ya da "id/hamle"
-const onayBekle = (k) => onaysiz.add(k);
-function onayla(k) { onaysiz.delete(k); hesapla(); }
 let ucusSaati;
-function kasaOnayli() {
-  if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
-  for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
-  for (const [id, k] of Object.entries(l)) if ((k.o === 'irtifa' || k.o === 'ucus') && onaysiz.has(id + '/al')) l[id] = { ...k, al: null };
-  return { ...d.kasa, [u]: l };
-}
-
 function hesapla() {
   if (bekleyen) return; bekleyen = true;
   queueMicrotask(() => {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
-    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
+    d.defter = defter({ ...d, simdi: simdi() }); gunlukAl();
     clearTimeout(ucusSaati);
     let bitis = Infinity;
     for (const liste of Object.values(d.defter.kasa)) for (const x of Object.values(liste)) {
@@ -8795,23 +8796,8 @@ function yenidenBaglan() { if (!aktifUye()) return; birak(); canliyaBagla(); if 
 const baglantiHatasi = (ne) => `<section class="kart bag-hata" role="alert"><h3>${ne}</h3><p>Bağlantı koptu. Coinlerin ve masaların duruyor.</p><button class="ana" data-baglan>Yeniden dene</button></section>`;
 
 /** Uygulama açılışında bir kez çağrılır. */
-let damgaBekliyor = false;
-async function ortakKalkis() {
-  const u = aktifUye();
-  if (!u || !d.hazir || damgaBekliyor || d.kasaHata) return;
-  const an = simdi(), tur = turZamani(an), id = turId(tur);
-  if (an < tur + GIRIS_MS || an >= tur + KALKIS_MS || d.ucuslar[id] || d.kasa[u.id]?.[id]?.o !== 'ucus') return;
-  damgaBekliyor = true;
-  try {
-    const b = await bulut();
-    const ref = b.f.ref(b.db, 'ucuslar/' + id);
-    await b.f.runTransaction(ref, v => v == null ? { '.sv': 'timestamp' } : undefined, { applyLocally: false });
-  } catch { /* Süre dolana kadar tekrar dene. Damga oluşmazsa giriş iade edilir. */ }
-  finally { damgaBekliyor = false; }
-}
-
 function coinBaslat() {
-  if (basladi) return; basladi = true; setInterval(ortakKalkis, 400); let kim = null;
+  if (basladi) return; basladi = true; let kim = null;
   setInterval(() => { if (document.visibilityState === 'visible' && Object.keys(d.turnuva).length) hesapla(); }, 60_000); // turnuva saatle ilerler
   maclariGetir(); setInterval(() => { if (document.visibilityState === 'visible') maclariGetir(); }, 5 * 60_000);
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-baglan]')) yenidenBaglan(); });
@@ -8821,445 +8807,7 @@ function coinBaslat() {
 function coinDinle(f) { dinleyenler.add(f); f(d); return () => dinleyenler.delete(f); }
 const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffd23f" stroke="#141210" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#141210" stroke-width="1.6"/><path d="M12 8.6v6.8" stroke="#141210" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
-return { coinVerisi, simdi, kullanilabilir, ayrilanCoin, onayBekle, onayla, yenidenBaglan, baglantiHatasi, coinBaslat, coinDinle, COIN_SVG };
-})();
-M["tehlike.js"] = (() => {
-// Garaj — oyun hakkı ya da coin bitince çıkan "tehlike" uyarısı ve salondaki oyunların mini emojileri.
-
-const OYUN_EMOJI = {
-  yuzbir: '🀄', batak: '♠️', poker: '💰', pisti: '🃏', tavla: '🪵', antep: '🗺️', tombala: '🎟️', satranc: '♟️', dama: '⚪',
-  sudoku: '🔢', zar: '🎲', penalti: '⚽', kapak: '🥤', istif: '🧱', slot: '🎰', rulet: '🎡', blackjack: '♦️',
-};
-
-const SOZLER = [
-  'Kasa her zaman kazanır. Bugünlük sen dinlen.',
-  'Bir el daha derken gün bitti. Yarın yeni hak, yeni umut.',
-  'Kazanınca bırakmak zor, kaybedince bırakmak daha zor. Ara ver.',
-  'Coinler gerçek para değil ama bu his gerçek. Mola zamanı.',
-  'Şans dönmedi, sadece yoruldu. Yarın tekrar dene.',
-];
-
-/** hak: bugün kalan oyun hakkı, elde: oynanabilir coin, enAz: en küçük bahis. Sorun yoksa null. */
-function tehlikeMesaji({ hak, elde, enAz, tohum = Math.floor(Date.now() / 86400000) }) {
-  const tur = hak < 1 ? 'hak' : elde < enAz ? 'coin' : null; if (!tur) return null;
-  return { tur, baslik: tur === 'hak' ? 'Bugünlük oyun hakkın bitti' : 'Sevap Coinin bitti', metin: SOZLER[Math.abs(tohum) % SOZLER.length] };
-}
-
-function tehlikeHtml(m) {
-  if (!m) return '';
-  return `<section class="tehlike" role="alert"><div class="tehlike-serit" aria-hidden="true"></div>
-    <div class="tehlike-ic"><span class="tehlike-isaret" aria-hidden="true">⚠️</span><div><b>${m.baslik}</b><strong>Kumar oynamak böyle bir şey işte.</strong><p>${m.metin}</p>${m.tur === 'coin' ? '<p class="tehlike-not">Her gün 100 coin hakkın geliyor.</p>' : '<p class="tehlike-not">Hakkın gece 00:00\'da yenilenir.</p>'}</div></div>
-    <div class="tehlike-serit" aria-hidden="true"></div></section>`;
-}
-
-return { OYUN_EMOJI, tehlikeMesaji, tehlikeHtml };
-})();
-M["kasa.js"] = (() => {
-// Garaj — kasaya karşı oyun ekranları: slot, rulet, blackjack.
-const { kasaSesi, masaSesi } = M["kasa-sesi.js"];
-const { onlineMumkun, yaz } = M["bulut.js"];
-const { aktifUye, uyeDinle } = M["online.js"];
-const { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } = M["coin.js"];
-const { gunNo } = M["coin-mantik.js"];
-const { tehlikeMesaji, tehlikeHtml } = M["tehlike.js"];
-const { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, ayrilir, kasaSonucu } = M["../masa/kasa-mantik.js"];
-
-const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
-const bekle = (ms) => new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? Math.min(ms, 150) : ms));
-const kayitlar = (u) => coinVerisi().defter.kasa[u] ?? {};
-const kalanOyun = (u) => { const g = gunNo(simdi()); return Math.max(0, GUNLUK_OYUN - Object.values(kayitlar(u)).filter((k) => gunNo(k.z) === g).length); };
-
-const S = { // slot simgeleri
-  lastik: '<circle cx="32" cy="32" r="25" fill="#141210"/><circle cx="32" cy="32" r="13" fill="#d8d2c0"/><circle cx="32" cy="32" r="4.5" fill="#141210"/><path d="M32 7v8M32 49v8M7 32h8M49 32h8M14 14l6 6M44 44l6 6M50 14l-6 6M20 44l-6 6" stroke="#6b6250" stroke-width="3.5"/>',
-  anahtar: '<path d="M45 8a14 14 0 0 0-17 18L9 45a7 7 0 0 0 10 10l19-19A14 14 0 0 0 56 19l-9 8-8-2-2-8z" fill="#4c83b6" stroke="#141210" stroke-width="3.5" stroke-linejoin="round"/>',
-  buji: '<path d="M27 5h10v9H27z" fill="#d8d2c0"/><path d="M24 14h16v18H24z" fill="#fffaf0"/><path d="M19 32h26v9H19z" fill="#c98a12"/><path d="M25 41h14v13H25z" fill="#a9a290"/><path d="M32 54v5h8" fill="none"/>',
-  direksiyon: '<circle cx="32" cy="32" r="22" fill="none" stroke="#141210" stroke-width="10"/><circle cx="32" cy="32" r="22" fill="none" stroke="#e5352b" stroke-width="4.5"/><circle cx="32" cy="32" r="7" fill="#e5352b"/><path d="M11 29h15M38 29h15M32 39v14" stroke-width="6"/>',
-  kupa: '<path d="M18 9h28v14c0 10-6 17-14 17s-14-7-14-17z" fill="#ffd23f"/><path d="M18 14H8c0 10 4 15 12 16M46 14h10c0 10-4 15-12 16" fill="none"/><path d="M28 40h8v8h-8z" fill="#ffd23f"/><path d="M20 48h24v8H20z" fill="#141210"/>',
-};
-const ad = { lastik: 'Lastik', anahtar: 'Anahtar', buji: 'Buji', direksiyon: 'Direksiyon', kupa: 'Kupa' };
-const sembol = (k) => `<svg class="ks-sembol" viewBox="0 0 64 64" role="img" aria-label="${ad[k]}"><g stroke="#141210" stroke-width="3" stroke-linejoin="round">${S[k]}</g></svg>`;
-const RENK = ['♠', '♥', '♦', '♣'];
-const kartHtml = (k) => `<span class="ks-kart ${[1, 2].includes(kartRenk(k)) ? 'kirmizi' : ''}" role="img" aria-label="${['maça', 'kupa', 'karo', 'sinek'][kartRenk(k)]} ${kartAdi(k)}"><b>${kartAdi(k)}</b><i>${RENK[kartRenk(k)]}︎</i></span>`;
-const KASA_SIMGE = {
-  irtifa: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffc54f" stroke="#232742" stroke-linejoin="round" d="M22 2Q23 3 20 7L16 11L19 20L17 22L12 14L7 18L7 21L5 22L3 18L1 16L2 14L5 15L9 10L2 5L4 3L13 6L17 3Q20 1 22 2Z"/></svg>',
-  slot: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round">${S.kupa}</g></svg>`,
-  rulet: '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="26" fill="#141210"/><circle cx="32" cy="32" r="20" fill="none" stroke="#e5352b" stroke-width="9" stroke-dasharray="7.85 7.85"/><circle cx="32" cy="32" r="11" fill="#ffd23f" stroke="#141210" stroke-width="3"/><circle cx="46" cy="18" r="4" fill="#fffaf0"/></svg>',
-  blackjack: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3"><rect x="10" y="14" width="28" height="40" rx="5" fill="#fffaf0" transform="rotate(-10 24 34)"/><rect x="26" y="10" width="28" height="40" rx="5" fill="#fffaf0" transform="rotate(8 40 30)"/></g><path d="M41 20c5 6 9 8 9 13a5 5 0 0 1-8 3l2 6h-6l2-6a5 5 0 0 1-8-3c0-5 4-7 9-13z" fill="#e5352b"/></svg>',
-};
-
-/** Ortak iskelet: sayfa bir kez kurulur, parçalar güncellenir. */
-function iskelet(kok, baslik, govde, guncelle) {
-  let kapandi = false; let kuruldu = false;
-  const ust = `<div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>${baslik}</h2></div>`; const kutu = (ic) => { kuruldu = false; kok.innerHTML = `<div class="on-sayfa ks-sayfa">${ust}${ic}</div>`; };
-  const ciz = () => {
-    if (kapandi) return; const d = coinVerisi(); const u = aktifUye();
-    if (!onlineMumkun()) { kutu('<section class="kart"><p>Bu oyun yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
-    if (!u) { kutu('<section class="kart"><p>Coinlerin profiline bağlı.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>'); return; }
-    if (d.hata || d.kasaHata) { kutu(baglantiHatasi('Oyun açılamadı')); return; }
-    if (!d.hazir) { kutu('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
-    if (!kuruldu) { kutu(`<div data-tehlike></div>${govde}<p class="not" data-hak></p>`); kuruldu = true; }
-    const hak = kalanOyun(u.id); kok.querySelector('[data-hak]').textContent = `Bugün ${hak} oyun hakkın kaldı (günde ${GUNLUK_OYUN}). Sonucu sunucu saati belirler, kimse önceden bilemez. Gerçek para yoktur, coin paraya çevrilmez.`;
-    const th = tehlikeHtml(tehlikeMesaji({ hak, elde: kullanilabilir(u.id), enAz: KASA_BAHIS[0] })); const $t = kok.querySelector('[data-tehlike]'); if ($t.dataset.son !== th) { $t.innerHTML = th; $t.dataset.son = th; }
-    guncelle(u, { elde: kullanilabilir(u.id), hak });
-  };
-  const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);
-  return { ciz, $: (s) => kok.querySelector(s), kapat: () => { kapandi = true; k1(); k2(); } };
-}
-const yeniId = () => `${Math.floor(simdi()).toString(36)}${Math.random().toString(36).slice(2, 5)}`;
-const bahisHtml = (secili, elde, kilit) => KASA_BAHIS.map((n) => `<button class="kucuk ${secili === n ? 'secili' : ''}" data-bahis="${n}" aria-pressed="${secili === n}" ${n > elde || kilit ? 'disabled' : ''}>${n}</button>`).join('');
-const hataMetni = (e) => (/permission/i.test(e.message) ? 'Oynanamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Oynanamadı, bağlantını kontrol et.');
-const yazdir = (el, html, sinif = '') => { el.innerHTML = html; el.className = `ks-sonuc ${sinif}`; };
-let bahis = 50;
-
-// ---------- Slot ----------
-function slotSayfasi(kok) {
-  let donuyor = false; let makara = ['kupa', 'kupa', 'kupa'];
-  const sayfa = iskelet(kok, 'Slot', `<section class="ks-makine"><div class="ks-makaralar" data-m></div><p class="ks-sonuc" data-s aria-live="polite">Bahsini seç, çevir.</p></section>
-    <div class="sl-secenek bes5" data-b role="group" aria-label="Bahis"></div><button class="ana id-yatir" data-is="cevir">Çevir</button>
-    <details class="kart ks-odeme"><summary>Ne kaç kat kazandırır?</summary><ul>${[...SEMBOLLER].reverse().map(([k, , o]) => `<li><span>${sembol(k).repeat(3)}</span><b>${o} kat</b></li>`).join('')}${Object.entries(IKILI).reverse().map(([k, o]) => `<li><span>${sembol(k).repeat(2)}</span><b>${o === 1 ? 'Bahsin geri gelir' : `${o} kat`}</b></li>`).join('')}</ul></details>`, (u, { elde, hak }) => {
-    sayfa_('[data-b]').innerHTML = bahisHtml(bahis, elde, donuyor); const b = sayfa_('[data-is]'); b.disabled = donuyor || bahis > elde || !hak; b.textContent = !hak ? 'Bugünlük hakkın bitti' : bahis > elde ? 'Coinin yetmiyor' : `${bahis} coinle çevir`;
-    if (!sayfa_('[data-m]').children.length) makaraCiz();
-  });
-  function sayfa_(s) { return kok.querySelector(s); }
-  function makaraCiz(donen = -1) { sayfa_('[data-m]').innerHTML = makara.map((k, i) => `<div class="ks-makara ${donen >= 0 && i >= donen ? 'doner' : ''}">${donen >= 0 && i >= donen ? SEMBOLLER.map(([x]) => sembol(x)).join('') + sembol('lastik') : sembol(k)}</div>`).join(''); }
-  kok.addEventListener('click', async (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled || donuyor) return;
-    if (b.dataset.bahis) { bahis = Number(b.dataset.bahis); sayfa.ciz(); return; }
-    if (b.dataset.is !== 'cevir') return;
-    const u = aktifUye(); const id = yeniId(); donuyor = true; onayBekle(id); sayfa.ciz(); makaraCiz(0); yazdir(sayfa_('[data-s]'), 'Dönüyor…');
-    try {
-      await Promise.all([yaz(`kasa/${u.id}/${id}`, { o: 'slot', b: bahis, z: ZAMAN }), bekle(700)]);
-      const m = await sonuc(u.id, id);
-      for (let i = 1; i <= 3; i++) { makara = [...m.makara.slice(0, i), ...makara.slice(i)]; if (kok.isConnected && sayfa_('[data-m]')) makaraCiz(i === 3 ? -1 : i); await bekle(i === 3 ? 0 : 450); }
-      onayla(id); kasaSesi('slot/' + id, m.odeme > m.bahis); if (sayfa_('[data-s]')) yazdir(sayfa_('[data-s]'), m.odeme > m.bahis ? `<b>+${sayi(m.odeme)}</b> coin kazandın!` : m.odeme ? 'Bahsin geri geldi.' : 'Bu sefer olmadı.', m.odeme > m.bahis ? 'kazandi' : '');
-    } catch (err) { onayla(id); if (sayfa_('[data-m]')) { makaraCiz(); yazdir(sayfa_('[data-s]'), hataMetni(err), 'kotu'); } }
-    donuyor = false; sayfa.ciz();
-  });
-  return sayfa.kapat;
-}
-/** Sunucunun onayladığı kaydı okuyup sonucunu hesaplar (bakiye ancak gösterim bitince güncellenir). */
-async function sonuc(u, id) {
-  for (let i = 0; i < 60; i++) { const k = coinVerisi().kasa[u]?.[id]; if (k) return kasaSonucu(u, id, k); await new Promise((r) => setTimeout(r, 50)); }
-  throw new Error('kayıt gelmedi');
-}
-
-// ---------- Rulet ----------
-const renk = (n) => (n === 0 ? 'yesil' : KIRMIZI.has(n) ? 'kirmizi' : 'siyah');
-const DIL = 360 / 37;
-const carkSvg = () => { const p = (r, a) => [100 + r * Math.sin(a * Math.PI / 180), 100 - r * Math.cos(a * Math.PI / 180)].map((x) => x.toFixed(2)).join(' ');
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><g data-cark><circle cx="100" cy="100" r="98" fill="#6b4a1c"/>${CARK.map((n, i) => { const a = i * DIL; return `<path class="d-${renk(n)}" d="M${p(92, a - DIL / 2)}A92 92 0 0 1 ${p(92, a + DIL / 2)}L${p(58, a + DIL / 2)}A58 58 0 0 0 ${p(58, a - DIL / 2)}z"/><text x="100" y="20" transform="rotate(${a.toFixed(2)} 100 100)">${n}</text>`; }).join('')}<circle cx="100" cy="100" r="58" fill="#b9802c"/><circle cx="100" cy="100" r="20" fill="#ffd23f" stroke="#141210" stroke-width="4"/><path d="M100 58v84M58 100h84" stroke="#141210" stroke-width="4"/></g><path d="M100 2l9-2h-18z M91 0h18l-9 16z" fill="#fffaf0" stroke="#141210" stroke-width="1.5"/></svg>`; };
-function ruletSayfasi(kok) {
-  let donuyor = false; let pul = 10; let s = {}; let aci = 0; let gecen = null; const $ = (x) => kok.querySelector(x);
-  const toplam = () => Object.values(s).reduce((a, b) => a + b, 0);
-  const alan = (k, l, sinif = '') => `<button data-sec="${k}" class="${sinif}">${l}<em hidden></em></button>`;
-  const sayfa = iskelet(kok, 'Rulet', `<div class="ks-cark">${carkSvg()}</div><p class="ks-sonuc" data-s aria-live="polite">Çipini seç, masaya dokun.</p>
-    <div class="ks-son" data-son></div>
-    <div class="sl-secenek bes5" data-b role="group" aria-label="Çip değeri"></div>
-    <div class="ks-masa"><div class="sifir">${alan('n0', '0', 'yesil')}</div><div class="sayilar">${Array.from({ length: 36 }, (_, i) => alan(`n${i + 1}`, i + 1, renk(i + 1))).join('')}</div>
-      <div class="uclu">${['d1', 'd2', 'd3'].map((k) => alan(k, RULET_ADI[k])).join('')}</div><div class="uclu">${alan('kir', 'Kırmızı', 'kirmizi')}${alan('tek', 'Tek')}${alan('alt', '1–18')}${alan('siy', 'Siyah', 'siyah')}${alan('cif', 'Çift')}${alan('ust', '19–36')}</div></div>
-    <div class="ms-dugme"><button class="ana id-yatir" data-is="cevir">Çevir</button><button data-is="temizle">Temizle</button><button data-is="tekrar">Aynısını koy</button></div>
-    <p class="not">Tek sayı 36 kat, 12'li grup 3 kat, kırmızı/siyah, tek/çift ve yarılar 2 kat öder (bahsin dahil). 0 gelirse yalnız 0'a konan kazanır.</p>`, (u, { elde, hak }) => {
-    const t = toplam(); $('[data-b]').innerHTML = bahisHtml(pul, elde - t, donuyor);
-    kok.querySelectorAll('[data-sec]').forEach((b) => { const v = s[b.dataset.sec]; const e = b.querySelector('em'); e.hidden = !v; e.textContent = v ?? ''; b.disabled = donuyor; });
-    const c = $('[data-is=cevir]'); c.disabled = donuyor || !t || t > elde || !hak; c.textContent = !hak ? 'Bugünlük hakkın bitti' : t ? `${sayi(t)} coinle çevir` : 'Çevir'; $('[data-is=temizle]').disabled = donuyor || !t; $('[data-is=tekrar]').disabled = donuyor || !gecen || !!t || Object.values(gecen).reduce((a, b) => a + b, 0) > elde;
-    $('[data-son]').innerHTML = Object.values(kayitlar(u.id)).filter((k) => k.o === 'rulet').sort((a, b) => b.z - a.z).slice(0, 10).map((k) => `<span class="${renk(k.sayi)}">${k.sayi}</span>`).join('');
-  });
-  kok.addEventListener('click', async (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled || donuyor) return; const u = aktifUye(); const x = b.dataset;
-    if (x.bahis) { pul = Number(x.bahis); sayfa.ciz(); return; }
-    if (x.sec) { const v = (s[x.sec] ?? 0) + pul; if (toplam() + pul > kullanilabilir(u.id)) yazdir($('[data-s]'), 'Coinin yetmiyor.', 'kotu'); else if (v > 500) yazdir($('[data-s]'), 'Bir yere en çok 500 coin konur.', 'kotu'); else { s[x.sec] = v; yazdir($('[data-s]'), `${x.sec[0] === 'n' ? x.sec.slice(1) : RULET_ADI[x.sec]}: ${sayi(v)} coin`); } sayfa.ciz(); return; }
-    if (x.is === 'temizle') { s = {}; sayfa.ciz(); return; } if (x.is === 'tekrar') { s = { ...gecen }; sayfa.ciz(); return; }
-    if (x.is !== 'cevir') return;
-    const id = yeniId(); donuyor = true; onayBekle(id); sayfa.ciz(); yazdir($('[data-s]'), 'Çark dönüyor…'); $('.ks-cark').scrollIntoView({ block: 'center', behavior: 'smooth' });
-    try {
-      await yaz(`kasa/${u.id}/${id}`, { o: 'rulet', s, z: ZAMAN }); const r = await sonuc(u.id, id);
-      const hedef = -CARK.indexOf(r.sayi) * DIL; aci = hedef - 360 * 5 + Math.floor(aci / 360) * 360; const c = $('[data-cark]'); if (c) c.style.transform = `rotate(${aci}deg)`; await bekle(4200);
-      gecen = s; s = {}; onayla(id); kasaSesi('rulet/' + id, r.odeme > r.bahis); const a = { yesil: 'yeşil', kirmizi: 'kırmızı', siyah: 'siyah' }[renk(r.sayi)]; if ($('[data-s]')) yazdir($('[data-s]'), `<b>${r.sayi}</b> ${a}. ${r.odeme > r.bahis ? `+${sayi(r.odeme)} coin aldın!` : r.odeme ? `${sayi(r.odeme)} coin geri geldi.` : 'Bu sefer olmadı.'}`, r.odeme > r.bahis ? 'kazandi' : '');
-    } catch (err) { onayla(id); if ($('[data-s]')) yazdir($('[data-s]'), hataMetni(err), 'kotu'); }
-    donuyor = false; sayfa.ciz();
-  });
-  return sayfa.kapat;
-}
-
-// ---------- Blackjack ----------
-const BJ = { blackjack: 'Blackjack!', kazandin: 'Kazandın!', kasapatladi: 'Kasa 21’i geçti, kazandın!', berabere: 'Berabere, bahsin geri geldi.', kasa: 'Kasa kazandı.', patladin: '21’i geçtin.' };
-const elSonucu = (kat, el) => (elDegeri(el) > 21 ? '21’i geçti' : kat === 2 ? 'Kazandı' : kat === 1 ? 'Berabere' : 'Kaybetti');
-const ayriOzet = (k) => (k.odeme > k.bahis ? 'Kazandın!' : k.odeme === k.bahis ? 'Başa baş, bahsin geri geldi.' : k.odeme ? `Bir elden ${sayi(k.odeme)} coin geri geldi.` : 'Kasa kazandı.');
-function bjSayfasi(kok) {
-  let mesgul = false; let hata = ''; let gosterilen = null; const $ = (x) => kok.querySelector(x);
-  const sayfa = iskelet(kok, 'Blackjack', '<section class="ks-bj"><p>Kasa <b data-kt></b></p><div class="ks-el" data-k></div><p class="ks-sonuc" data-s aria-live="polite"></p><div class="ks-el" data-e></div><p>Sen <b data-et></b></p></section><div data-alt></div><p class="not">21’e en yakın el kazanır. Kazanan bahsinin 2 katını, ilk iki kartta 21 yapan 2,5 katını alır. Kasa 17’de durur. İlk iki kartın aynıysa (10, J, Q, K aynı sayılır) elini ikiye ayırabilirsin.</p>', (u, { elde, hak }) => {
-    const l = Object.entries(kayitlar(u.id)).filter(([, k]) => k.o === 'bj').sort((a, b) => b[1].z - a[1].z); const acik = l.find(([, k]) => !k.bitti); const [id, k] = acik ?? (gosterilen ? l.find(([i]) => i === gosterilen) ?? [] : []);
-    const el = k?.el; const bos = '<span class="ks-kart bos"></span>';
-    $('[data-k]').innerHTML = el ? el.kasa.map(kartHtml).join('') + (el.kasa.length === 1 ? bos : '') : bos + bos; $('[data-e]').classList.toggle('ayri', !!el?.ayri); $('[data-e]').innerHTML = el?.ayri ? el.eller.map((e, i) => `<div class="ks-yari ${el.aktif === i ? 'sirada' : ''}"><p>${i + 1}. el <b>${elDegeri(e)}</b>${k.bitti ? ` <span>${elSonucu(el.katlar[i], e)}</span>` : ''}</p><div class="ks-el">${e.map(kartHtml).join('')}</div></div>`).join('') : el ? el.ben.map(kartHtml).join('') : bos + bos;
-    $('[data-kt]').textContent = el ? elDegeri(el.kasa) : ''; $('[data-et]').textContent = el && !el.ayri ? elDegeri(el.ben) : '';
-    const kazandi = k?.bitti && k.odeme > k.bahis; kasaSesi('bj/' + id, kazandi && !mesgul && !hata && gosterilen === id); yazdir($('[data-s]'), hata || (!el ? 'Bahsini seç, kartlar dağılsın.' : mesgul ? 'Kart geliyor…' : !k.bitti ? `${sayi(k.bahis)} coin masada. ${el.ayri ? `Sıra ${el.aktif + 1}. elde.` : 'Sıra sende.'}` : el.ayri ? `<b>${ayriOzet(k)}</b>${k.odeme > k.bahis ? ` +${sayi(k.odeme)} coin` : k.odeme ? '' : ` ${sayi(k.bahis)} coin gitti.`}` : `<b>${BJ[el.neden]}</b> ${k.odeme > k.bahis ? `+${sayi(k.odeme)} coin` : k.odeme ? '' : `${sayi(k.bahis)} coin gitti.`}`), hata ? 'kotu' : kazandi ? 'kazandi' : '');
-    $('[data-alt]').innerHTML = acik ? `<div class="ms-dugme"><button class="ana" data-h="c" ${mesgul ? 'disabled' : ''}>Kart çek</button><button class="ana id-yatir" data-h="k" ${mesgul ? 'disabled' : ''}>Kal</button>${el.n === 0 && !el.ayri ? `<button data-h="d" ${mesgul || elde < k.bahis ? 'disabled' : ''}>İkiye katla</button>${ayrilir(el.ben) ? `<button data-h="a" ${mesgul || elde < k.bahis ? 'disabled' : ''}>Ayır</button>` : ''}` : ''}</div>${el.n === 0 && !el.ayri && ayrilir(el.ben) ? `<p class="not">${elde < k.bahis ? `Ayırmak için ${sayi(k.bahis)} coin daha gerekli.` : `Ayırırsan ikinci el için ${sayi(k.bahis)} coin daha konur.`}</p>` : ''}`
-      : `<div class="sl-secenek bes5" role="group" aria-label="Bahis">${bahisHtml(bahis, elde, mesgul)}</div><button class="ana id-yatir" data-is="dagit" ${mesgul || bahis > elde || !hak ? 'disabled' : ''}>${!hak ? 'Bugünlük hakkın bitti' : bahis > elde ? 'Coinin yetmiyor' : `${bahis} coinle dağıt`}</button>`;
-    kok.dataset.el = id ?? '';
-  });
-  async function gonder(anahtar, yol, v) { mesgul = true; hata = ''; onayBekle(anahtar); sayfa.ciz(); try { await Promise.all([yaz(yol, v), bekle(350)]); } catch (e) { hata = hataMetni(e); } mesgul = false; onayla(anahtar); sayfa.ciz(); }
-  kok.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.disabled || mesgul) return; const u = aktifUye();
-    if (b.dataset.bahis) { bahis = Number(b.dataset.bahis); sayfa.ciz(); return; }
-    if (b.dataset.is === 'dagit') { const id = yeniId(); gosterilen = id; masaSesi('kart', 4); gonder(id, `kasa/${u.id}/${id}`, { o: 'bj', b: bahis, z: ZAMAN }); return; }
-    if (b.dataset.h) { if (b.dataset.h !== 'k') masaSesi('kart', b.dataset.h === 'a' ? 2 : 1); const id = kok.dataset.el; const a = b.dataset.h === 'a'; const n = a ? 'a' : kayitlar(u.id)[id].el.n; gosterilen = id; gonder(`${id}/${n}`, `kasa/${u.id}/${id}/h/${n}`, { k: a ? 'c' : b.dataset.h, z: ZAMAN }); /* ayırma "a" anahtarıyla durur */ }
-  });
-  return sayfa.kapat;
-}
-
-return { kalanOyun, KASA_SIMGE, slotSayfasi, ruletSayfasi, bjSayfasi };
-})();
-M["../oyunlar/irtifa/ui.js"] = (() => {
-const { durum, turZamani, turId, TUR_MS, GIRIS_MS, KALKIS_MS, yolcular } = M["../oyunlar/irtifa/oyun.js"];
-const { KASA_BAHIS } = M["../masa/kasa-mantik.js"];
-const { aktifUye, uyeDinle } = M["online.js"];
-const { dinle, yaz, onlineMumkun } = M["bulut.js"];
-const { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla } = M["coin.js"];
-const { kalanOyun } = M["kasa.js"];
-
-const carp = n => (n / 100).toFixed(2).replace('.', ',') + '×';
-const zaman = { '.sv': 'timestamp' };
-function baslat(kok, { anaSayfa }) {
-  kok.innerHTML = `<section class="irt">
-    <div class="oyunust"><button class="kucuk geri">← Garaj</button><h2>Yüksek İrtifa</h2></div>
-    <div class="ir-veri"><span>Sevap Coin<b id="ir-elde">—</b></span><span>Giriş<b id="ir-b">10</b></span><span>Kalan hak<b id="ir-hak">—</b></span></div>
-    <div class="ir-gok">
-      <svg viewBox="0 0 360 240" aria-hidden="true">
-        <defs>
-          <linearGradient id="ir-bg" x2="0" y2="1"><stop stop-color="#101b46"/><stop offset=".59" stop-color="#334684"/><stop offset="1" stop-color="#fc927a"/></linearGradient>
-          <pattern id="ir-grid" width="36" height="30" patternUnits="userSpaceOnUse"><path d="M36 0H0V30" fill="none" stroke="#c1daff" opacity=".13"/></pattern>
-          <linearGradient id="ir-tail"><stop stop-color="#ffe291" stop-opacity="0"/><stop offset="1" stop-color="#ffe291"/></linearGradient>
-        </defs>
-        <rect width="360" height="240" fill="url(#ir-bg)"/><rect width="360" height="240" fill="url(#ir-grid)"/>
-        <circle cx="270" cy="171" r="37" fill="#ffc18f"/><circle cx="270" cy="171" r="44" fill="none" stroke="#ffbf94" opacity=".4"/>
-        <path fill="#696598" d="M0 200L50 171 93 191 140 161 185 193 219 171 250 191 310 155 360 180V240H0Z"/>
-        <path fill="#333965" d="M0 176L69 205 108 193 141 212 231 185 286 201 360 161V240H0Z"/>
-        <path fill="#162248" d="M0 203L75 217 157 207 196 223 265 205 303 211 360 188V240H0Z"/>
-        <path d="M0 225H360" stroke="#ffdc87" stroke-dasharray="9 12" opacity=".6"/>
-        <path id="ir-iz" fill="none" stroke="url(#ir-tail)" stroke-width="3" stroke-linecap="round"/>
-        <g id="ir-jet" transform="translate(48 193) rotate(-12)">
-          <path fill="#fa7656" d="M-17 -3L-30 -13H-24L-8 -5L-4 -22H3L10 -4Z"/>
-          <path fill="#fff9e1" d="M-26 -4H10Q21 -3 25 2Q21 6 5 6L-23 3Z"/>
-          <path fill="#142654" d="M8 -4H14L20 0H8Z"/>
-          <path fill="#ffb337" d="M-25 0H24L18 3H-24ZM-8 2L-17 18H-9L10 2Z"/>
-          <path stroke="#fff" stroke-width="2" d="M25 -9V12"/>
-        </g>
-      </svg>
-      <strong id="ir-x">1,00×</strong>
-    </div>
-
-
-    <p role="status">Bağlanıyor…</p>
-    <a class="dugme ana" id="ir-giris" href="#giris" hidden>Giriş yap</a>
-    <div class="ir-sec" aria-label="Giriş tutarı">${KASA_BAHIS.map(n => `<button type="button" data-tutar="${n}">${n}</button>`).join('')}</div>
-    <label>Otomatik al<select><option value="0">Elle al · sınır 15×</option><option value="150">1,50×</option><option value="200">2,00×</option><option value="300">3,00×</option><option value="500">5,00×</option></select></label>
-    <button class="ir-go" disabled>Kalkış yap</button>
-    <section class="ir-liste">
-      <h3>Uçaktakiler <span id="ir-say"></span></h3>
-      <div class="ir-satir ir-bas"><span>Oyuncu</span><span>Giriş</span><span>Aldığı ×</span><span>Ödeme</span></div>
-      <div id="ir-yolcu"></div>
-      <details><summary>Önceki uçuş</summary><div id="ir-once"></div></details>
-    </section>
-    <p class="not">Her 30 saniyede bir ortak tur açılır. İlk 10 saniyede katıl. Uçuş başladıktan sonra da diğer oyuncuları izleyebilirsin.</p>
-    <p class="not">Her kalkış bir kasa hakkı kullanır ve giriş tutarı bakiyenden düşer. Uçak kaybolmadan alırsan giriş tutarı × çarpan kadar coin geri gelir. Küsurat aşağı yuvarlanır. Uçak önce kaybolursa giriş tutarını kaybedersin.</p>
-    <p class="not">Elle almada sunucuya ulaşma anı geçerlidir. Bağlantı gecikmesi sonucu etkileyebilir. Uçuş başlatılamazsa giriş iade edilir. Otomatik hedef seçmezsen üst sınır 15×. Coinler gerçek paraya çevrilemez.</p>
-  </section>`;
-  const $ = s => kok.querySelector(s);
-  const btn = $('.ir-go'), hedef = $('select'), mesaj = $('[role=status]');
-  const secimler = [...kok.querySelectorAll('[data-tutar]')];
-  let tutar = 10, bagli = false, bekle = false, kapali = false, hata = '', kes, sonId, hataTuru;
-  function ciz(deger) {
-    const t = Math.log(deger / 100) / Math.log(15);
-    const x = 48 + 275 * t, y = 193 - 36 * t - 120 * t * t;
-    $('#ir-iz').setAttribute('d', `M8 201L48 193 Q${48+137.5*t} ${193-18*t} ${x} ${y}`);
-    $('#ir-jet').setAttribute('transform', `translate(${x} ${y}) rotate(${-Math.atan((36+240*t)/275)*180/Math.PI})`);
-    $('#ir-x').textContent = carp(deger);
-  }
-  const esc = s => s.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-  const say = ms => Math.max(0, Math.ceil(ms / 1000)) + ' sn';
-  function satirlar(liste, ben, an) {
-    if (!liste.length) return '<p class="not">Bu turda henüz kimse yok.</p>';
-    return liste.map(k => {
-      const bitti = k.bitti && an >= k.bitis;
-      const etiket = bitti ? (k.iade ? 'İade' : k.odeme ? carp(k.kat) : 'Kaçırdı') : an < k.basla ? 'Hazır' : 'Havada';
-      return `<div class="ir-satir${ben === k.uye ? ' ir-ben' : ''}">
-        <b>${esc(k.ad)}${ben === k.uye ? ' (sen)' : ''}</b>
-        <span>${k.bahis} <small>coin</small></span>
-        <strong class="${bitti && !k.iade ? k.odeme ? 'ir-aldi' : 'ir-kacti' : ''}">${etiket}</strong>
-        <span>${bitti ? k.odeme : '—'}</span></div>`;
-    }).join('');
-  }
-  let etkinTur, liste = [], onceki = [], sonListe, sonOnceki;
-  function ekran(yenile = true) {
-    if (kapali) return;
-    const u = aktifUye(), d = coinVerisi(), an = simdi(), tur = turZamani(an), id = turId(tur);
-    const hazir = u && d.hazir && !d.hata && !d.kasaHata && !d.salonHata;
-    if (yenile || etkinTur !== tur) {
-      etkinTur = tur;
-      liste = hazir ? yolcular(d.defter, d.uyeler, id) : [];
-      onceki = hazir ? yolcular(d.defter, d.uyeler, turId(tur - TUR_MS)) : [];
-    }
-    const benim = liste.find(x => x.uye === u?.id);
-    const ortak = liste[0], basla = tur + KALKIS_MS;
-    const giris = an < tur + GIRIS_MS;
-    const havada = !!ortak && !ortak.iade && an >= basla && an < ortak.inis;
-    const al = havada && !!benim && !benim.bitti && an < benim.bitis;
-    const elde = hazir ? kullanilabilir(u.id) : 0;
-    const hak = hazir ? kalanOyun(u.id) : 0;
-    if (benim && sonId !== id) {
-      sonId = id; tutar = benim.bahis; hedef.value = String(benim.hedef);
-    }
-    const engel = !u ? 'Sevap Coin ile oynamak için giriş yap.' : !bagli ? 'Sunucuya bağlanılıyor…' : !hazir ? 'Bakiye bekleniyor…' : bekle ? 'Sunucu onayı bekleniyor…' : '';
-    const kilit = !!benim || !!engel;
-    $('#ir-giris').hidden = !!u;
-    $('#ir-elde').textContent = hazir ? elde : '—';
-    $('#ir-hak').textContent = hazir ? hak : '—';
-    $('#ir-b').textContent = tutar;
-    for (const b of secimler) {
-      b.disabled = kilit || Number(b.dataset.tutar) > elde;
-      b.setAttribute('aria-pressed', String(tutar === Number(b.dataset.tutar)));
-    }
-    hedef.disabled = kilit;
-    const x = havada ? Math.min(ortak.son, durum((an - basla) / 1000, 1501, 0).deger) : an >= basla && ortak?.son ? ortak.son : 100;
-    ciz(x);
-    $('.ir-gok').dataset.son = an >= basla && ortak?.son && !havada ? 'kacti' : '';
-    const sonraki = say(tur + TUR_MS - an);
-    let durumYazi;
-    if (giris) durumYazi = 'Katılım açık · ' + say(tur + GIRIS_MS - an);
-    else if (!ortak) durumYazi = 'Yeni tur · ' + sonraki;
-    else if (an < basla) durumYazi = 'Kalkışa ' + say(basla - an);
-    else if (ortak.iade) durumYazi = 'Uçuş başlamadı · Girişler iade edildi';
-    else if (havada) durumYazi = benim ? 'Ortak uçuş başladı' : 'Uçuşu izliyorsun';
-    else durumYazi = 'Uçuş bitti · Yeni tur ' + sonraki;
-    const sonuc = benim?.bitti && !benim.iade ? (benim.odeme ? carp(benim.kat) + ' aldın · ' + benim.odeme + ' coin' : 'Kaçırdın · −' + benim.bahis + ' coin') : '';
-    const uyari = giris && !benim && (!hak ? 'Günlük hakkın bitti.' : elde < tutar ? 'Bakiye yetersiz.' : '');
-    const yazi = engel || (hataTuru === tur && hata) || uyari || [durumYazi, sonuc].filter(Boolean).join(' · ');
-    if (mesaj.textContent !== yazi) mesaj.textContent = yazi;
-    btn.disabled = !!engel || !(al || (giris && !benim && hak && elde >= tutar));
-    btn.classList.toggle('havada', al);
-    btn.dataset.is = al ? 'al' : 'katil';
-    btn.dataset.tur = id;
-    btn.textContent = al ? 'Al · ' + Math.floor(tutar * x / 100) + ' coin'
-      : benim && an < basla ? 'Katıldın · ' + tutar + ' coin'
-      : giris ? 'Uçağa katıl · ' + tutar + ' coin'
-      : havada ? 'Uçuş sürüyor' : 'Yeni tur · ' + sonraki;
-    const html = satirlar(liste, u?.id, an), eski = satirlar(onceki, u?.id, an);
-    if (html !== sonListe) {
-      $('#ir-yolcu').innerHTML = sonListe = html;
-      $('#ir-say').textContent = liste.length + ' kişi';
-    }
-    if (eski !== sonOnceki) $('#ir-once').innerHTML = sonOnceki = eski;
-    return { u, id, tur, al };
-  }
-  for (const b of secimler) b.onclick = () => { tutar = Number(b.dataset.tutar); hata = ''; ekran(); };
-  btn.onclick = async () => {
-    if (bekle || btn.disabled || kapali) return;
-    const is = btn.dataset.is, once = btn.dataset.tur;
-    const { u, id, tur, al } = ekran();
-    if (!u || btn.disabled || once !== id || al !== (is === 'al')) return;
-    const yol = id + (al ? '/al' : '');
-    bekle = true; hata = ''; hataTuru = tur; onayBekle(yol); ekran();
-    try {
-      await yaz('kasa/' + u.id + '/' + yol, al ? zaman : { o: 'ucus', b: tutar, hedef: Number(hedef.value), tur, z: zaman });
-    } catch {
-      hata = 'İşlem onaylanmadı. Tur listesini kontrol et.';
-    } finally {
-      onayla(yol); await Promise.resolve();
-      bekle = false;
-      if (!hata && !al && !coinVerisi().defter.kasa[u.id]?.[id]) hata = 'Giriş kabul edilmedi. Bakiyeni ve günlük hakkını kontrol et.';
-      ekran();
-    }
-  };
-  $('.geri').onclick = anaSayfa;
-  const coinKapat = coinDinle(() => ekran()), uyeKapat = uyeDinle(() => ekran());
-  const saat = setInterval(() => { if (!document.hidden) ekran(false); }, 100);
-  const don = () => ekran();
-  document.addEventListener('visibilitychange', don);
-  if (onlineMumkun()) dinle('.info/connected', v => { bagli = v === true; ekran(); })
-    .then(f => { if (kapali) f(); else kes = f; }).catch(() => { mesaj.textContent = 'Bağlantı kurulamadı.'; });
-  return () => { kapali = true; clearInterval(saat); document.removeEventListener('visibilitychange', don); kes?.(); coinKapat(); uyeKapat(); };
-}
-
-return { baslat };
-})();
-M["oyunlar.js"] = (() => {
-// Garaj — oyun kaydı. Yeni oyun: src/oyunlar/<id>/ui.js içinde baslat(kok, ortam) yaz, buraya ekle.
-const { baslat: kapisBaslat } = M["../oyunlar/kapis/ui.js"];
-const { baslat: soylemeBaslat } = M["../oyunlar/soyleme/ui.js"];
-const { baslat: sucortagiBaslat } = M["../oyunlar/sucortagi/ui.js"];
-const { baslat: kimfarkliBaslat } = M["../oyunlar/kimfarkli/ui.js"];
-const { baslat: yarismaBaslat } = M["../oyunlar/yarisma/ui.js"];
-const { baslat: ajanBaslat } = M["../oyunlar/ajansensin/ui.js"];
-
-const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
-const BALON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM8 8l8 6m0-6-8 6"/></svg>';
-const MASKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7q5-2 10 0 5-2 10 0c0 11-6 14-10 9C8 21 2 18 2 7zM6 11l2 1m10-1-2 1"/></svg>';
-const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6M8 10h4"/></svg>';
-const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
-const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
-
-const { baslat: irtifaBaslat } = M["../oyunlar/irtifa/ui.js"];
-
-const OYUNLAR = [
-  {
-    id: 'kapis',
-    ad: 'Kapış!',
-    aciklama: 'Eşit bütçeyle açık artırma: her turda bir kategori, en güçlü 5\'li takımı kuran kazanır.',
-    oyuncu: '2–8 oyuncu',
-    resim: TOKMAK,
-    baslat: kapisBaslat,
-  },
-  {
-    id: 'soyleme',
-    ad: 'Söyleme!',
-    aciklama: 'Kelimeyi takımına anlat ama 5 yasak kelimeyi ağzından kaçırma. Süre işliyor!',
-    oyuncu: '2 takım · 4+ kişi',
-    resim: BALON,
-    baslat: soylemeBaslat,
-  },
-  {
-    id: 'sucortagi',
-    ad: 'Suç Ortağı',
-    aciklama: 'Aranızda gizli bir hırsız ve azmettirici var. Tartışın, oylayın, kaybeden taraf hakimin cezasını çeker.',
-    oyuncu: '5–16 oyuncu · tek telefon',
-    resim: MASKE,
-    baslat: sucortagiBaslat,
-  },
-  {
-    id: 'kimfarkli',
-    ad: 'Kim Farklı?',
-    aciklama: 'Herkesin kelimesi aynı, 2-3 kişininki çok yakın ama farklı. Onlar bile bilmiyor! Tek kelimeyle anlatın, imposter\'ları bulun.',
-    oyuncu: '6–16 oyuncu · tek telefon',
-    resim: BUYUTEC,
-    baslat: kimfarkliBaslat,
-  },
-  {
-    id: 'yarisma',
-    ad: 'Güncel Bilgi Yarışı',
-    aciklama: "Takımlar kapışıyor: 2026'nın sporu, magazini, dizileri, gündemi. Bilemezsen rakip çalar!",
-    oyuncu: '2–4 takım · tek telefon',
-    resim: SORU,
-    baslat: yarismaBaslat,
-  },
-  {
-    id: 'ajansensin',
-    ad: 'Ajan Sensin',
-    aciklama: "Herkesin kelimesi aynı, ajanların kartında sadece 'Ajan sensin' yazıyor. Tek kelimeyle anlatın, ajanları bulun!",
-    oyuncu: '6–16 oyuncu · tek telefon',
-    resim: AJAN,
-    baslat: ajanBaslat,
-  },
-  {
-    id: 'irtifa',
-    ad: 'Yüksek İrtifa',
-    aciklama: 'Uçak kaybolmadan çarpanı yakala. Herkes aynı uçakta, herkes kendi çarpanında alır.',
-    oyuncu: 'Online · Sevap Coin',
-    resim: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 2Q23 3 20 7L16 11L19 20L17 22L12 14L7 18L7 21L5 22L3 18L0 16L2 14L5 15L9 10L2 5L4 3L13 6L17 3Q20 1 22 2Z"/></svg>',
-    baslat: irtifaBaslat,
-  },
-];
-
-return { OYUNLAR };
+return { coinVerisi, simdi, kullanilabilir, ayrilanCoin, yenidenBaglan, baglantiHatasi, coinBaslat, coinDinle, COIN_SVG };
 })();
 M["../masa/satranc.js"] = (() => {
 // Garaj — satranç kuralları (saf). Kare: 0 = a8 … 63 = h1. Büyük harf beyaz (taraf 0), küçük harf siyah (taraf 1).
@@ -10521,6 +10069,7 @@ function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, yeni = 
 return { okunmayan, sohbetKur };
 })();
 M["davet-mantik.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — davet kuralları: kim çağrılabilir, hangi davet hâlâ geçerli. Saf işlevler.
 const { KMASA, kmasaDurumu, oturanlar, sinir } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI, masaDurumu } = M["../masa/masa-mantik.js"];
@@ -10529,7 +10078,7 @@ const SAAT = 3600_000;
 /** Davetin gösterdiği masa: {m, yol, kurucu, oturan: [üye]}; yer yoksa, başladıysa ya da kapandıysa null. */
 function acikMasa(yer, id, masalar, kmasalar) {
   if (yer === 'masa') { const m = masalar?.[id]; return m && MASA_OYUNLARI[m.oyun] && !m.tur && masaDurumu(m) === 'acik' ? { m, yol: `#masa/${id}`, oturan: [m.kurucu] } : null; }
-  const m = kmasalar?.[id]; if (!m || !KMASA[m.oyun] || m.tur || kmasaDurumu(m) !== 'acik') return null;
+  const m = kmasalar?.[id]; if (!m || kapaliMasa(m.oyun) || !KMASA[m.oyun] || m.tur || kmasaDurumu(m) !== 'acik') return null;
   const oturan = oturanlar(m).map((x) => x.u); return oturan.length < sinir(m).en ? { m, yol: `#oyun/${id}`, oturan } : null;
 }
 /** Üyeye gelen, hâlâ geçerli davetler; yeniden eskiye. */
@@ -10610,6 +10159,7 @@ const devamDugmesi = (geri) => `<div class="ms-dugme"><button class="ana" data-i
 return { devamId, oturIste, oturIstendi, devamDugmesi };
 })();
 M["kmasa.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, İstif, Kapak Maçı, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
 const { kasaSesi, zarSesi, dagitimSesi } = M["kasa-sesi.js"];
@@ -10638,7 +10188,7 @@ function kmasaSayfasi(dis, id, ort = {}) {
   const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'kmasa', HAMLE = 'khamle', misafir = false, bot = false, imza = () => ({}), baglan = null } = ort; const { yaz, sil, oku, dinle } = ort.depo ?? { yaz: yazB, sil: silB, oku: okuB, dinle: dinleB }; const bahsi = (m) => (m.tur ? 0 : m.bahis); const suresiz = (m) => bot && !TOPLU[m.oyun];
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri);
   let kapandi = false; let o = null; let hata = ''; let mesgul = false; let yolda = 0; let gelen = null; let bekleniyor = false; let kapatSohbet = null; let hamleler = null; let acik = null; const deste = {}; const gizli = {}; const kapat = []; const dinlenen = new Set(); const isler = new Map(); let oncekiN = -1; const yerel = {};
-  const masa = () => coinVerisi().kmasalar[id]; const ad = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
+  const masa = () => { const m = coinVerisi().kmasalar[id]; return kapaliMasa(m?.oyun) ? null : m; }; const ad = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
   const cerceve = (b, ic) => `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="${misafir && !uyeA() ? '#misafir' : masa()?.tur ? '#turnuva' : '#salon'}">← ${misafir && !uyeA() ? 'Misafir' : masa()?.tur ? 'Turnuva' : 'Salon'}</a><h2>${b}</h2></div>${ic}</div>`;
   const ben = () => o?.no[aktifUye()?.id] ?? -1; const oyundayim = () => ben() >= 0 && o.s.aktif[ben()];
 
@@ -10934,6 +10484,7 @@ function masaSayfasi(dis, id, ort = {}) {
 return { masaSayfasi };
 })();
 M["bot.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — botlu masalar: masa bu telefonda durur (veritabanına yazılmaz), ekranlar gerçek masalarla aynıdır.
 // Coinli oyunun yalnız başlangıcı ve sonucu deftere yazılır: bot/<üye>/<id> = {o, b, n, z, s: {p, z}}. Yarıda bırakılan oyunun coini gider.
 const { onlineMumkun, yaz: uzagaYaz } = M["bulut.js"];
@@ -10957,7 +10508,7 @@ const acilis = (m) => m.z ?? m.olusturma;
 const kalanBot = (u) => { const g = gunNo(simdi()); return Math.max(0, BOT_GUNLUK - Object.values(coinVerisi().bot?.[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
 const botRakipleri = (a, id) => { const m = a.masa[id]; return (KMASA[m.oyun] ? oturanlar(m).map((x) => x.u) : [m.katilim.uye]).filter(botMu).map(botAdi); };
 /** Bu telefonda yarım duran oyunlar, yeniden eskiye. */
-const surenBotlar = () => { const u = aktifUye()?.id ?? 'ben'; return hepsi().filter(([id, a]) => !a.masa[id].sonuc && a.ben.id === u).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])).slice(0, 5); };
+const surenBotlar = () => { const u = aktifUye()?.id ?? 'ben'; return hepsi().filter(([id, a]) => !kapaliMasa(a.masa[id].oyun) && !a.masa[id].sonuc && a.ben.id === u).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])).slice(0, 5); };
 
 const yolda = new Set(); // yazılmakta olan sonuçlar
 /** Bitmiş ama daha deftere yazılmamış sonuçları yazar (bağlantı koptuysa sonraki açılışta yeniden denenir). */
@@ -10970,14 +10521,14 @@ function temizle() { const bitmis = hepsi().filter(([id, a]) => a.masa[id].sonuc
 
 /** Oyunu kurar ve sayfasına gider. secim: {oyun, bahis, ek, bot}. Coinliyse önce deftere yazar. */
 async function botBaslat(secim, ad) {
-  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
+  const u = aktifUye(); if (kapaliMasa(secim.oyun) || !botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
   temizle(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 7)}`; const a = botAgaci(id, { ...secim, bahis }, u ? { id: u.id, ad: u.ad } : { id: 'ben', ad: ad || 'Sen' }, simdi()); a.coinli = !!bahis;
   if (bahis) await uzagaYaz(`bot/${u.id}/${id}`, { o: secim.oyun, b: bahis, n: secim.bot + 1, z: ZAMAN }); if (!sakla(id, a)) throw new Error('Telefonunda yer yok ya da gizli sekmedesin, oyun kaydedilemedi.'); location.hash = `#bot/${id}`;
 }
 
 function botSayfasi(dis, id) {
   const a = getir(id); let kapandi = false; let saat = null; let tur = false; const ekran = new Set(); const izleyen = new Set();
-  if (!a?.masa?.[id]) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="${aktifUye() ? '#salon' : '#misafir'}">Yeni oyun</a></section></div>`; return () => {}; }
+  if (!a?.masa?.[id] || kapaliMasa(a.masa[id].oyun)) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="${aktifUye() ? '#salon' : '#misafir'}">Yeni oyun</a></section></div>`; return () => {}; }
   const masa = () => a.masa[id]; const uyeler = { [a.ben.id]: { ad: a.ben.ad } }; for (const b of KMASA[masa().oyun] ? oturanlar(masa()).map((x) => x.u) : [masa().katilim.uye]) if (botMu(b)) uyeler[b] = { ad: botAdi(b) };
   const ilgili = (x, y) => x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`);
   const haber = (yol) => { for (const z of [...izleyen]) if (ilgili(z.yol, yol)) queueMicrotask(() => izleyen.has(z) && z.al(agacOku(a, z.yol))); if (yol.startsWith('masa/')) queueMicrotask(() => !kapandi && ekran.forEach((f) => f())); };
@@ -11114,6 +10665,7 @@ function bulusmaSayfasi(kok) {
 return { bulusmaDurumu, bulusmaSayfasi };
 })();
 M["bekleyen.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — ana sayfadaki "Seni bekleyenler": turnuva maçın, süren oyunların, boş koltuklar, işaretlenmemiş buluşma.
 const { aktifUye } = M["online.js"];
 const { coinVerisi, simdi } = M["coin.js"];
@@ -11131,10 +10683,10 @@ function bekleyenler() {
   const u = aktifUye(); const d = coinVerisi(); if (!u || !d.hazir) return ''; const t = simdi(); const ad = (x) => (d.uyeler[x]?.ad ?? x).split(' ')[0]; const l = []; const taze = (z) => t - z < 2 * 86400_000; const coin = (m) => (m.bahis ? `${m.bahis.toLocaleString('tr-TR')} coin` : 'coinsiz');
   for (const { oyun, m } of maclarim(u.id, d.turnuva, d.masalar, d.kmasalar, t)) l.push(['#turnuva', oyun, 'Turnuva maçın var', `${oyunAdi(oyun)}, rakibin ${ad(m.a === u.id ? m.b : m.a)}`, 'Oyna']);
   for (const [id, m] of Object.entries(d.masalar)) { if (m.tur) continue; const s = masaDurumu(m); if (s === 'oyun' && [m.kurucu, m.katilim.uye].includes(u.id)) l.push([`#masa/${id}`, m.oyun, 'Oyunun sürüyor', `${oyunAdi(m.oyun)}, ${ad(m.kurucu === u.id ? m.katilim.uye : m.kurucu)} ile`, 'Devam et']); }
-  for (const [id, m] of Object.entries(d.kmasalar)) { if (m.tur || !KMASA[m.oyun]) continue; if (kmasaDurumu(m) === 'oyun' && oturanlar(m).some((x) => x.u === u.id)) l.push([`#oyun/${id}`, m.oyun, 'Oyunun sürüyor', `${oyunAdi(m.oyun)}, ${oturanlar(m).filter((x) => x.u !== u.id).map((x) => ad(x.u)).join(', ')} ile`, 'Devam et']); }
+  for (const [id, m] of Object.entries(d.kmasalar)) { if (kapaliMasa(m.oyun) || m.tur || !KMASA[m.oyun]) continue; if (kmasaDurumu(m) === 'oyun' && oturanlar(m).some((x) => x.u === u.id)) l.push([`#oyun/${id}`, m.oyun, 'Oyunun sürüyor', `${oyunAdi(m.oyun)}, ${oturanlar(m).filter((x) => x.u !== u.id).map((x) => ad(x.u)).join(', ')} ile`, 'Devam et']); }
   const anket = bulusmaDurumu().bekler; if (anket) l.push(['#bulusma', null, anket, 'Anket açık, oyun bekleniyor', 'Oy ver']);
   for (const [id, m] of Object.entries(d.masalar)) if (!m.tur && masaDurumu(m) === 'acik' && m.kurucu !== u.id && taze(m.olusturma)) l.push([`#masa/${id}`, m.oyun, `${ad(m.kurucu)} rakip bekliyor`, `${oyunAdi(m.oyun)}, ${coin(m)}`, 'Otur']);
-  for (const [id, m] of Object.entries(d.kmasalar)) { if (m.tur || !KMASA[m.oyun] || kmasaDurumu(m) !== 'acik' || !taze(m.z)) continue; const o = oturanlar(m); if (!o.length || o.length >= sinir(m).en || o.some((x) => x.u === u.id)) continue; l.push([`#oyun/${id}`, m.oyun, `${ad(o[0].u)} oyuncu bekliyor`, `${oyunAdi(m.oyun)}, ${o.length}/${sinir(m).en} kişi, ${coin(m)}`, 'Otur']); }
+  for (const [id, m] of Object.entries(d.kmasalar)) { if (kapaliMasa(m.oyun) || m.tur || !KMASA[m.oyun] || kmasaDurumu(m) !== 'acik' || !taze(m.z)) continue; const o = oturanlar(m); if (!o.length || o.length >= sinir(m).en || o.some((x) => x.u === u.id)) continue; l.push([`#oyun/${id}`, m.oyun, `${ad(o[0].u)} oyuncu bekliyor`, `${oyunAdi(m.oyun)}, ${o.length}/${sinir(m).en} kişi, ${coin(m)}`, 'Otur']); }
   for (const [id, a] of surenBotlar()) l.push([`#bot/${id}`, a.masa[id].oyun, 'Bot oyunun yarım kaldı', oyunAdi(a.masa[id].oyun), 'Devam et']);
   if (!l.length) return ''; return `<section class="bekleyen"><h3>Seni bekleyenler</h3>${l.slice(0, 4).map(([h, o, b, m, e]) => `<a href="${h}">${o ? `<span class="sl-simge">${SIM[o] ?? ''}</span>` : '<span class="sl-simge takvim">?</span>'}<span><b>${esc(b)}</b><small>${esc(m)}</small></span><em>${e}</em></a>`).join('')}${l.length > 4 ? `<a class="hepsi" href="#salon">${l.length - 4} tane daha var, salona bak</a>` : ''}</section>`;
 }
@@ -11220,14 +10772,12 @@ const { KMASA } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI } = M["../masa/masa-mantik.js"];
 const { SIMGE } = M["../masa/tahta.js"];
 const { K_SIMGE } = M["kmasa-ekran.js"];
-const { KASA_SIMGE } = M["kasa.js"];
 
-const SIM = { ...SIMGE, ...K_SIMGE, ...KASA_SIMGE };
+const SIM = { ...SIMGE, ...K_SIMGE };
 /** [kaç kişi, amaç, [adımlar], [[başlık, değer]] ya da null, ipucu] */
 const YAZI = {
   yuzbir: ['4 kişi, tekli ya da eşli', 'Elindeki taşları per yapıp yere açmak ve son taşını ilk atan olmak.', ['Sıran gelince ortadan taş çek ya da soldakinin attığı taşı al, sonunda bir taş at.', 'Per iki türlü olur: aynı renkten en az üç ardışık sayı (4-5-6) ya da aynı sayının üç dört farklı rengi (7-7-7).', 'Elini ilk kez açmak için perlerinin toplamı en az 101 olmalı. İstersen bunun yerine 5 çift ile açarsın.', 'Elini açtıktan sonra taşlarını yerdeki perlere de ekleyebilirsin.', 'Soldan aldığın taşı o sırada kullanman gerekir, kullanamazsan geri koyarsın.', 'Son taşını atan kazanır. Ortada taş biterse elinde en az ceza kalan kazanır.'], [['Okey', 'Göstergenin bir fazlası, her taşın yerine geçer'], ['Elini açamayan', '202 ceza'], ['Elde kalan okey', '101 ceza'], ['Çiftle açan', 'Cezası iki kat']], '12-13-1 per sayılmaz.'],
   batak: ['4 kişi, herkes tek', 'Söylediğin sayı kadar el almak.', ['Herkese 13 kart dağıtılır. Sırayla kaç el alacağını söylersin, en az 5’ten başlar.', 'En yüksek sayıyı söyleyen kozu seçer ve başlar.', 'Yere atılan ilk kartın rengine uyarsın, elinde varsa daha büyüğünü atmak zorundasın.', 'O renkten kartın yoksa koz atarsın, kozun da yoksa istediğini.', 'Eli en büyük kart, koz varsa en büyük koz alır. Alan yeni eli başlatır.', 'Bir koz çıkana kadar kozla el başlatılmaz.'], [['İhaleyi tutturan', 'Dediği kadar puan'], ['Tutturamayan', 'Dediği kadar eksi'], ['Diğerleri', 'Aldıkları el kadar puan'], ['Hiç el alamayan', 'İhale kadar eksi']], 'Elinde uzun bir renk varsa kozu ondan seç.'],
-  poker: ['2–6 kişi', 'En iyi beş kartı yapmak ya da herkesi vazgeçirmek.', ['Herkese iki kapalı kart dağıtılır, ortaya zamanla beş açık kart gelir.', 'Her aşamada sıran gelince çekilir, görür ya da artırırsın.', 'Son karttan sonra kalanlar kartlarını açar. Yedi karttan en iyi beşi sayılır.', 'Koyduğun coin kadar fişle oturursun. Bütün eller bitince fişin kadar coin alırsın.'], [['En güçlüden zayıfa', 'Sıralı renk, kare, full, renk, kent, üçlü, döper, per, yüksek kart']], 'Kötü elle çekilmek de bir hamledir, fişini korur.'],
   pisti: ['2 kişi ya da 4 kişi eşli', 'Yerdeki kartları toplayıp çok puan yapmak.', ['Herkese dörder kart dağıtılır, yere dört kart açılır.', 'Üstteki kartla aynı değerde kart atarsan yerdekilerin hepsini alırsın.', 'Vale her şeyi alır.', 'Yerde tek kart varken aynısını atarsan pişti yaparsın.', 'Dört kişiyken karşındaki eşindir, puanlarınız birlikte sayılır.'], [['Pişti', '10 puan'], ['Valeyle valeye pişti', '20 puan'], ['Karo onlu', '3 puan'], ['Sinek ikili', '2 puan'], ['As ve vale', '1’er puan'], ['Çok kart alan', '3 puan']], 'Yer boşken daha önce çok çıkmış bir değeri at, rakibin eşini bulması zorlaşır.'],
   tavla: ['2 kişi', 'On beş pulunu kendi evine getirip rakibinden önce toplamak.', ['İki zar atılır, her zar için bir pul oynarsın. Çift gelirse dört kez oynarsın.', 'Rakibin iki ya da daha çok pulu olan haneye giremezsin.', 'Tek duran rakip pulu kırabilirsin, o pul baştan başlar.', 'Kırık pulun varken önce onu içeri sokman gerekir.', 'Bütün pulların evindeyken toplamaya başlarsın.'], null, 'Pullarını tek bırakmamaya çalış, yan yana kapılar rakibi durdurur.'],
   antep: ['2–6 kişi', 'Gaziantep’i gezip son turda en zengin olmak.', ['İki zar atılır. Birinci zarı, ikinci zarı ya da toplamı seçip o kadar ilerlersin.', 'Boş mekâna gelince satın alabilirsin. Başkasının mekânına gelince kira ödersin.', 'Her sırada kendi mekânlarından birine bina dikebilirsin: pansiyon, konak, otel.', 'Aynı gruptan mekânların çoğaldıkça kiran artar.', 'Kirasını ödediğin mekânı, oteli yoksa sahibinden devralabilirsin.', 'Turlar bitince para ve mekânların toplamı en yüksek olan kazanır.'], [['Başlangıç', '1.000 fıstık'], ['Antep Kalesi’nden geçiş', '50 fıstık ve mekânlarının kazancı'], ['Fıstıklık', '30–180 fıstık'], ['Tahmis Kahvesi', 'Haberlerde ödenen paralar burada birikir, gelen alır'], ['Tramvay', 'İstediğin durağa gidersin']], 'Önce aynı gruptan iki üç mekân topla, sonra bina dik.'],
@@ -11235,23 +10785,19 @@ const YAZI = {
   satranc: ['2 kişi', 'Rakibin şahını kaçamayacak duruma sokmak.', ['Taşına dokun, gidebileceği kareler yanar, birine dokun.', 'Şahın tehdit altındaysa önce onu kurtarman gerekir.', 'Piyon son sıraya ulaşınca başka taşa dönüşür.', 'Aynı durum üç kez tekrarlanırsa oyun berabere biter.', 'İstediğin an beraberlik teklif edebilirsin.'], null, 'Oyuna ortadaki piyonlar ve atlarla başla.'],
   dama: ['2 kişi', 'Rakibin bütün taşlarını almak ya da hareketsiz bırakmak.', ['Taşlar bir kare ileri ya da yana gider, geri ve çapraz gitmez.', 'Önündeki rakip taşın arkası boşsa üstünden atlayıp alırsın.', 'Alabiliyorsan almak zorundasın, en çok taşı alan yolu seçersin.', 'Son sıraya ulaşan taş dama olur ve her yöne istediği kadar kayar.'], null, null],
   sudoku: ['2–6 kişi', 'Aynı bulmacayı herkesten önce çözmek.', ['Her satırda, her sütunda ve her üçe üçlük kutuda 1’den 9’a kadar sayılar birer kez olmalı.', 'Boş kareye dokun, alttan sayıyı seç. Emin olmadığın sayıyı not olarak yazabilirsin.', 'Hepsini ilk doğru dolduran kazanır.', 'Süre 30 dakikadır.'], null, null],
-  zar: ['2–10 kişi', 'En yüksek zarı atmak.', ['Herkes iki zar atar, toplamı en yüksek olan turu alır.', 'Eşit kalanlar kendi aralarında yeniden atar.', '3 ya da 5 tur oynanırsa en çok tur alan kazanır.'], null, null],
   penalti: ['2 kişi', 'Rakibinden çok gol atmak.', ['Her turda hem vuruşunu hem kalecinin atlayacağı yeri gizlice seçersin.', 'İkiniz de seçince vuruşlar birlikte oynanır.', 'Eşitlik bozulmazsa en çok 5 atış daha yapılır, yine eşitse coinler geri döner.'], [['Plase vuruş', 'Auta gitmez, kaleci o yana atlarsa kurtarır'], ['Sert vuruş', 'Yalnız tam o köşeye atlayan kurtarır, yaklaşık beşte biri auta gider']], null],
   kapak: ['2 kişi', 'Misketi rakibin kalesine sokmak.', ['Gazoz kapağına dokun, geri çek ve bırak. Ne kadar çekersen o kadar hızlı gider.', 'Fiskeler sırayla atılır: bir sen, bir rakibin.', 'Golü yiyen başlar. Misket ortadayken direkt gol atmak fauldür: gol sayılmaz, misket ortaya döner, sıra rakibe geçer.', '2 gole ilk ulaşan kazanır. Fiske sınırı yoktur.'], null, 'Koyu lekeler yağdır, üstünden geçen daha uzağa kayar.'],
   istif: ['2–6 kişi', 'Yukarıdan inen yükleri dizip en çok puanı toplamak.', ['Herkese aynı yükler aynı sırayla gelir.', 'Parmağınla sağa sola sürükle, dokununca döner, hızla aşağı çekince iner.', 'Aynı maldan en az 8 kutu yan yana gelince sevk edilir ve yer açılır.', 'Kasa taşarsa senin oyunun biter, puanın kalır.'], [['Büyük sevkiyat', 'Daha çok puan'], ['Zincir', 'Bir sevk yenisini doğurursa puan katlanır'], ['Vinç', 'Üstüne konduğu malın hepsini kaldırır']], 'Salondan tek başına antrenman yapabilirsin.'],
-  slot: ['Kasaya karşı', 'Aynı işaretleri yan yana getirmek.', ['Bahsini seç ve çevir.', 'Üç aynı işaret en çok kazandırır.', 'İki lastik bahsini geri verir, iki kupa 5 katını öder.'], [['Üç kupa', '100 kat'], ['Üç direksiyon', '35 kat'], ['Üç buji', '14 kat'], ['Üç anahtar', '8 kat'], ['Üç lastik', '5 kat']], 'Uzun vadede kasa kazanır.'],
-  rulet: ['Kasaya karşı', 'Topun duracağı sayıyı bilmek.', ['Bir sayıya, renge ya da gruba coin koy ve çevir.', '0 gelirse yalnız 0’a konan kazanır.'], [['Tek sayı', '36 kat'], ['12’li grup', '3 kat'], ['Kırmızı, siyah, tek, çift, yarılar', '2 kat']], 'Uzun vadede kasa kazanır.'],
-  blackjack: ['Kasaya karşı', '21’i geçmeden kasadan yüksek el yapmak.', ['Kart çekebilir ya da durabilirsin. 21’i geçersen kaybedersin.', 'As 1 ya da 11, resimli kartlar 10 sayılır.', 'Kasa 17’ye gelince durur.', 'İlk iki kartın aynıysa elini ikiye ayırabilirsin.'], [['Kazanan', 'Bahsinin 2 katı'], ['İlk iki kartta 21', '2,5 katı']], null],
 };
 const BASKA = [
-  ['Sevap Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan, kuponlardan ve turnuvadan kazandıkların da eklenir. Sevap Coin gerçek para değildir, paraya çevrilmez.'],
+  ['Sevap Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan ve turnuvadan kazandıkların da eklenir. Sevap Coin gerçek para değildir, paraya çevrilmez.'],
   ['Haftalık turnuva', 'Her hafta iki oyunun turnuvası olur. Giriş 50 coin. Kayıt çarşamba 21.00’de kapanır, en az 4 kişi gerekir. Kaybeden elenir, şampiyon 500 coin ile bütün girişleri alır.'],
   ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Coinsiz oyunda sınır yok. Coinli oyun günde en çok 10 tane, 10, 25 ya da 50 coin.'],
   ['Davet', 'Masa açınca Davet et düğmesiyle üyeleri çağırabilirsin. Çağrılan kişi uygulamadayken kutuyu hemen, değilse açınca görür.'],
   ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
 ];
-const GRUP = [['Kart oyunları', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa oyunları', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı oyunlar', ['zar', 'penalti', 'kapak', 'istif']], ['Kasaya karşı', ['slot', 'rulet', 'blackjack']]];
-const KASA = { slot: 'Slot', rulet: 'Rulet', blackjack: 'Blackjack' }; const adi = (k) => KASA[k] ?? (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
+const GRUP = [['Kart oyunları', ['yuzbir', 'batak', 'pisti']], ['Masa oyunları', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı oyunlar', ['penalti', 'kapak', 'istif']]];
+const adi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
 const kuralVar = (k) => !!YAZI[k];
 
 function nasilSayfasi(kok, oyun) {
@@ -11264,7 +10810,7 @@ function nasilSayfasi(kok, oyun) {
     <section class="na-amac"><span class="sl-simge">${SIM[oyun] ?? ''}</span><div><small>${kim}</small><p>${amac}</p></div></section>
     <section class="kart na-adim"><ul>${adim.map((x) => `<li>${x}</li>`).join('')}</ul></section>
     ${puan ? `<section class="kart"><table class="na-tablo"><tbody>${puan.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></section>` : ''}
-    ${ipucu ? `<p class="na-ipucu"><b>İpucu:</b> ${ipucu}</p>` : ''}<a class="dugme ana" href="${KASA[oyun] ? `#${oyun}` : `#salon/${oyun}`}">${adi(oyun)} oyna</a></div>`; return () => {};
+    ${ipucu ? `<p class="na-ipucu"><b>İpucu:</b> ${ipucu}</p>` : ''}<a class="dugme ana" href="#salon/${oyun}">${adi(oyun)} oyna</a></div>`; return () => {};
 }
 
 return { kuralVar, nasilSayfasi };
@@ -11275,7 +10821,7 @@ M["denetim-mantik.js"] = (() => {
 const { KMASA, kmasaOynat, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI, masaOynat } = M["../masa/masa-mantik.js"];
 
-const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', odul: 'Haftanın Kumarbazı ödülü' };
+const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş' };
 const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 
 /** Kaynağa göre toplam: [{t, adet, gir, cik, net}], net kazanca göre sıralı. adet: ayrı oyun/kupon sayısı */
@@ -11362,7 +10908,7 @@ function dokumSayfasi(kok, param) {
     if (suphe.length) sonuc.push(['bak', 'Hep aynı kişiden kazanılmış', suphe.map((x) => `${kisa(x.r)}: ${x.oyun} oyunun ${x.kazandi} tanesi, ${isaretli(x.net)} coin${x.hizli ? `, ${x.hizli} tanesi bir dakika dolmadan bitmiş` : ''}`).join('. ') + '. Bilerek yenilme olabilir, iyi oyunculuk da olabilir.']);
     if (bk.oyun) sonuc.push(bk.kisa.length || bk.tuhaf.length ? ['bak', 'Botlu oyunlarda incelenecek kayıt var', `${bk.kisa.length ? `${bk.kisa.length} oyun olağandan çok kısa sürede kazanılmış (${bk.kisa.slice(0, 4).map((x) => `${oyunAdi(x.o)} ${Math.round((x.s.z - x.z) / 1000)} saniye`).join(', ')}). ` : ''}${bk.tuhaf.length ? `${bk.tuhaf.length} oyunun ödemesi kurala uymuyor.` : ''}`] : ['iyi', 'Botlu oyunlarda göze çarpan bir şey yok', `${bk.oyun} oyunun ${bk.kazandi} tanesini kazanmış, şansa kalsa yaklaşık ${Math.round(bk.beklenen)} olurdu. Bu sonucu telefon yazdığı için kesin kanıt yoktur.`]);
     if (kupon.length) sonuc.push(kk.length ? ['bak', `${kk.length} kuponun oranı şu anki orandan yüksek`, 'Oran kupondan sonra düşmüş olabilir. En çok dörtte bir fazlası kabul edilir.'] : ['iyi', 'Kuponlar kurala uygun', `${kupon.length} kupon. ${gec ? `${gec} tanesi geçersiz sayıldı, coin kazandırmadı. ` : ''}Maç başladıktan sonra yapılan kupon zaten sayılmaz.`]);
-    if (kasa.length) sonuc.push(['iyi', 'Slot, rulet, Yüksek İrtifa ve blackjack elle değiştirilemez', `Sonuçlar sunucu saatinden hesaplanır. Bu oyunlardan toplam ${isaretli(kz)} coin${kz > 0 ? ', yani şansı yaver gitmiş' : ''}.`]);
+    if (kasa.length) sonuc.push(['iyi', 'Geçmiş kasa hareketleri', `Sonuçlar sunucu saatinden hesaplanır. Bu oyunlardan toplam ${isaretli(kz)} coin.`]);
     const hd = kay.find((x) => x.t === 'hediye'); if (hd) sonuc.push(['iyi', 'Yönetici coin vermiş', `${Object.values(d.hediye).filter((h) => h.u === k).sort((a, b) => b.z - a.z).map((h) => `${zaman(h.z)}, ${kisa(h.v)} ${sayi(h.n)} coin verdi`).join('. ')}.`]);
     const hareket = [...D.satir].reverse(); const kotu = sonuc.some((x) => x[0] === 'kotu'); const bak = sonuc.some((x) => x[0] === 'bak');
     kok.innerHTML = cerceve(`<section class="stt-ozet">${avatarHtml(k, d.uyeler[k]?.ad ?? '?')}<div><b>${ad(k)}</b><span>${sayi(BASLANGIC)} coinle başladı, ${isaretli(net)}</span></div><strong>${sayi(c.bakiye)}<small>coin</small></strong></section>
@@ -11413,37 +10959,7 @@ const kilitliMi = (mac, simdi) => !!mac?.tarih && simdi >= Date.parse(mac.tarih)
 
 const tahminGecerli = (t) => SECENEKLER.includes(t?.sonuc);
 
-// ---------- Haftanın Kumarbazı ----------
-const TR = 3 * 3600_000; // Türkiye saati UTC+3 (yaz saati yok)
-const GUN = 24 * 3600_000;
-
-/** Açıklanan hafta: en son salı 00:00'dan (TR) önceki 7 gün. Salı günü yeni kazanan açıklanır. */
-function haftaPenceresi(simdi) {
-  const tr = simdi + TR;
-  const gunBas = Math.floor(tr / GUN) * GUN;
-  const haftaGunu = new Date(gunBas).getUTCDay(); // 0 pazar … 2 salı
-  const geri = (haftaGunu - 2 + 7) % 7;
-  const bit = gunBas - geri * GUN - TR;
-  return { bas: bit - 7 * GUN, bit };
-}
-
-/** Penceredeki oynanmış maçlarda en çok doğru tahmin yapan(lar). Hiç doğru yoksa null. */
-function haftaninKumarbazi(maclar, sonuclar, tahminler, simdi) {
-  const { bas, bit } = haftaPenceresi(simdi);
-  const sayim = {};
-  for (const m of maclar ?? []) {
-    const t = Date.parse(m.tarih);
-    if (!(t >= bas && t < bit) || !sonuclar?.[m.macId]) continue;
-    for (const [uyeId, th] of Object.entries(tahminler?.[m.macId] ?? {})) {
-      if (tahminPuani(th, sonuclar[m.macId]) === 1) sayim[uyeId] = (sayim[uyeId] ?? 0) + 1;
-    }
-  }
-  const enFazla = Math.max(0, ...Object.values(sayim));
-  if (!enFazla) return null;
-  return { kazananlar: Object.keys(sayim).filter((id) => sayim[id] === enFazla).sort(), dogru: enFazla, bas, bit };
-}
-
-return { SECENEKLER, macSonucu, tahminPuani, puanTablosu, kilitliMi, tahminGecerli, haftaPenceresi, haftaninKumarbazi };
+return { SECENEKLER, macSonucu, tahminPuani, puanTablosu, kilitliMi, tahminGecerli };
 })();
 M["mac.js"] = (() => {
 // Garaj — Maç Merkezi: GS, FB, BJK maçları (TFF verisi), hava durumu (Open-Meteo), skor tahmini ve puan tablosu.
@@ -11584,212 +11100,6 @@ function macSayfasi(kok) {
 }
 
 return { kisaAd, macSayfasi };
-})();
-M["iddaa.js"] = (() => {
-// Garaj İddaa — bülten, kupon, tablo ve yönetici ekranı (resmî oran / skor girişi).
-const { onlineMumkun, yaz } = M["bulut.js"];
-const { coinDinle, coinVerisi, kullanilabilir, simdi } = M["coin.js"];
-const { BASLANGIC } = M["coin-mantik.js"];
-const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
-const { kisaAd } = M["mac.js"];
-const { EN_AZ, PAZARLAR, secimAdi, oynanabilir, toplamOran, LIGLER, aktifHafta, haftalari, haftaBitti, haftaAnahtari, haftaOzeti, haftaTablosu, sezonTablosu } = M["iddaa-mantik.js"];
-
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
-const oranYaz = (o) => o.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const isaretli = (n) => `${n > 0 ? '+' : ''}${sayi(n)}`;
-const TZ = 'Europe/Istanbul';
-const gunYaz = (t) => new Date(t).toLocaleDateString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: TZ });
-const saatYaz = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', timeZone: TZ });
-const DURUM = { tuttu: 'Tuttu', yatti: 'Yattı', bekliyor: 'Bekliyor', iade: 'İade', gecersiz: 'Geçersiz' };
-
-let taslak = {}; // {macId: seçim kodu} — sayfa değişse de kupon kaybolmaz
-let miktar = 100;
-
-function iddaaSayfasi(kok) {
-  let kapandi = false; let bilgi = ''; let sekme = 'bulten'; let lig = ''; let acik = false; let gonderiliyor = false;
-  let yonetim = {}; let uyeler = {}; let bulutHata = false; let defter = coinVerisi().defter; const kapat = [];
-  const kaydedilen = {}; let maclar = []; let macMap = {}; let hafta = null; let izlenenHafta = null;
-
-  const hesapla = () => {
-    const d = coinVerisi(); ({ maclar, uyeler, defter } = d); yonetim = { ...d.yonetim, ...kaydedilen }; bulutHata = d.hata; macMap = Object.fromEntries(maclar.map((m) => [m.macId, m]));
-    hafta = aktifHafta(maclar);
-    for (const id of Object.keys(taslak)) if (!macMap[id] || (!macMap[id].lig && macMap[id].hafta !== hafta) || !oynanabilir(macMap[id], simdi()) || !macMap[id].oran[taslak[id]]) delete taslak[id];
-  };
-  const benim = (h = hafta) => { const liste = defter.kupon[haftaAnahtari(h)]?.[aktifUye()?.id] ?? []; return { liste, ...haftaOzeti(liste) }; };
-  const macAdi = (m) => `${esc(kisaAd(m.ev))} – ${esc(kisaAd(m.dep))}`;
-  const uyeAdi = (id) => esc(uyeler[id]?.ad ?? id);
-
-  // ---------- Bülten ----------
-  const ligMaclari = () => maclar.filter((m) => (lig ? m.lig === lig && !(m.skor && simdi() > Date.parse(m.tarih) + 3 * 24 * 3600_000) : !m.lig && m.hafta === hafta));
-  const ligSec = () => { const s = (k) => Object.keys(taslak).filter((id) => (macMap[id]?.lig ?? '') === k).length; return `<div class="id-haftalar id-ligler" role="group" aria-label="Lig seç">${LIGLER.filter(([k]) => !k || k === lig || maclar.some((m) => m.lig === k)).map(([k, l]) => `<button class="kucuk ${k === lig ? 'secili' : ''}" aria-pressed="${k === lig}" data-lig="${k}">${l}${s(k) ? ` (${s(k)})` : ''}</button>`).join('')}</div>`; };
-  function macHtml(m) {
-    const acikMi = oynanabilir(m, simdi());
-    return `<section class="kart id-mac">
-      <div class="id-mac-ust"><b>${macAdi(m)}</b><span class="id-saat">${m.skor ? `${m.skor.ev} - ${m.skor.dep}` : m.tarih ? saatYaz(m.tarih) : '—'}</span></div>
-      ${acikMi ? `<div class="id-pazarlar">${PAZARLAR.map((p) => `<div class="id-pazar" role="group" aria-label="${macAdi(m)}, ${p.ad}"><span>${p.ad}</span><div>${p.sec.map(([k, l]) => {
-    const o = m.oran[k]; const s = taslak[m.macId] === k;
-    return `<button data-sec="${k}" data-mac="${m.macId}" class="${s ? 'secili' : ''}" aria-pressed="${s}" ${o ? '' : 'disabled'}><small>${l}</small>${o ? oranYaz(o) : '–'}</button>`;
-  }).join('')}</div></div>`).join('')}</div>`
-    : `<p class="not">${m.iade ? 'Ertelendi: kuponlarda oranı 1,00 sayılır.' : m.skor ? 'Maç bitti.' : m.tarih ? 'Maç başladı, bahisler kapandı.' : 'Maç saati açıklanınca bahse açılır.'}</p>`}
-    </section>`;
-  }
-
-  function bultenHtml() {
-    const liste = ligMaclari();
-    if (!liste.length) return `${ligSec()}<section class="kart"><p>${lig ? 'Sıradaki maçlar açıklanınca burada görünür.' : 'Yeni haftanın maçları açıklanınca bülten burada açılır.'}</p></section>`;
-    const gunler = new Map();
-    const kapali = liste.filter((m) => m.tarih && !oynanabilir(m, simdi())); // başlayan ve biten maçlar en alta
-    for (const m of liste.filter((x) => !kapali.includes(x))) { const g = m.tarih ? gunYaz(m.tarih) : 'Saati açıklanmayanlar'; gunler.set(g, [...(gunler.get(g) ?? []), m]); }
-    if (kapali.length) gunler.set('Bahse kapananlar', kapali);
-    const resmi = liste.filter((m) => m.kaynak === 'iddaa').length;
-    return `${ligSec()}${[...gunler].map(([g, l]) => `<h3 class="bolum">${esc(g)}</h3><div class="id-izgara">${l.map(macHtml).join('')}</div>`).join('')}
-      <p class="not">${resmi === liste.length ? 'Oranlar iddaa bülteninin yüzde 10 üstündedir.' : `Oranlar takımların bu sezonki sonuçlarından hesaplanır ve yüzde 10 artırılır${resmi ? `; ${resmi} maçta iddaa bülteninin yüzde 10 fazlası kullanılıyor` : ''}.`} ${['sl', 'al', 'kl'].includes(lig) ? 'Eleme maçlarında 90 dakikanın skoru geçerlidir. Fikstür ve skorlar Vikipedi’den gelir. ' : lig ? 'Football data provided by the Football-Data.org API. ' : ''}Gerçek para yoktur, coin paraya çevrilmez. iddaa ile bağlantısı yoktur.</p>`;
-  }
-
-  // ---------- Kupon fişi ----------
-  function fisHtml() {
-    const ids = Object.keys(taslak); if (!ids.length || sekme !== 'bulten') return '';
-    const oran = toplamOran(ids.map((id) => macMap[id].oran[taslak[id]])); const uye = aktifUye();
-    const bakiye = uye ? kullanilabilir(uye.id) : BASLANGIC;
-    const ozet = `<button class="id-ozet" data-is="ac" aria-expanded="${acik}"><span>${ids.length} maç</span><b>Oran ${oranYaz(oran)}</b><span>${acik ? 'Kapat ↓' : 'Kupon ↑'}</span></button>`;
-    if (!acik) return `<div class="id-fis">${ozet}</div>`;
-    const yeter = miktar >= EN_AZ && miktar <= bakiye;
-    return `<div class="id-fis acik">${ozet}<div class="id-fis-ic">
-      <ul class="id-ayak">${ids.map((id) => `<li><span>${macAdi(macMap[id])}<small>${secimAdi(taslak[id])}</small></span><b>${oranYaz(macMap[id].oran[taslak[id]])}</b><button class="id-sil" data-is="cikar" data-mac="${id}" aria-label="${macAdi(macMap[id])} maçını çıkar">×</button></li>`).join('')}</ul>
-      ${!onlineMumkun() ? '<p class="not">Kupon yatırmak için Garaj sitesini aç.</p>' : !uye ? '<a class="dugme ana" href="#giris">Kupon için giriş yap</a>' : `
-      <label for="id-miktar">Kaç coin? <span class="not">(elinde ${sayi(bakiye)})</span></label>
-      <div class="id-miktar"><input id="id-miktar" type="text" inputmode="numeric" maxlength="7" value="${miktar || ''}">${[50, 100, 250].map((n) => `<button class="kucuk" data-miktar="${n}">${n}</button>`).join('')}<button class="kucuk" data-miktar="${bakiye}">Hepsi</button></div>
-      <p class="id-kazanc">Tutarsa <b id="id-kazanc">${sayi(Math.floor(miktar * oran + 1e-9))}</b> coin</p>
-      <button class="ana id-yatir" data-is="yatir" ${yeter && !gonderiliyor && !bulutHata ? '' : 'disabled'}>${gonderiliyor ? 'Yatırılıyor…' : 'Kuponu yatır'}</button>
-      <p class="not">En az ${EN_AZ} coin. Yatırılan kupon değiştirilemez ve geri alınamaz.</p>`}
-    </div></div>`;
-  }
-
-  // ---------- Kupon listesi ----------
-  const kuponHtml = (k, uyeId) => `<section class="kart id-kupon ${k.durum}">
-      <div class="id-kupon-ust">${uyeId ? `${avatarHtml(uyeId, uyeler[uyeId]?.ad ?? '?')}<b>${uyeAdi(uyeId)}</b>` : `<b>${new Date(k.zaman).toLocaleString('tr-TR', { weekday: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ })}</b>`}<em class="id-durum ${k.durum}">${DURUM[k.durum]}</em></div>
-      <ul class="id-ayak">${k.ayak.map((a) => `<li><span>${a.m ? macAdi(a.m) : 'Bilinmeyen maç'}${a.m?.skor ? ` <b>${a.m.skor.ev}-${a.m.skor.dep}</b>` : ''}<small>${esc(secimAdi(a.kod))}</small></span><b>${oranYaz(a.oran)}</b><i class="${a.durum}" role="img" aria-label="${DURUM[a.durum]}">${{ tuttu: '✓', yatti: '✗', iade: '↺' }[a.durum] ?? '·'}</i></li>`).join('')}</ul>
-      <p class="id-alt"><span>${sayi(k.yatir)} coin × ${oranYaz(k.oran)}</span><b>${k.durum === 'bekliyor' ? `${sayi(k.kazanc)} olabilir` : k.durum === 'gecersiz' ? 'Sayılmadı' : `${sayi(k.odenen)} coin`}</b></p>
-    </section>`;
-
-  function kuponlarimHtml() {
-    if (!aktifUye()) return '<section class="kart"><p>Kuponlarını görmek için giriş yap.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>';
-    const haftalar = haftalari(maclar).reverse();
-    const html = haftalar.map((h) => { const c = benim(h); return c.liste.length ? `<h3 class="bolum">${h}. hafta <span>${c.bekleyen ? `${sayi(c.bekleyen)} coin oyunda` : `${isaretli(c.kar)} coin`}</span></h3><div class="id-izgara">${[...c.liste].reverse().map((k) => kuponHtml(k)).join('')}</div>` : ''; }).join('');
-    return html || '<section class="kart"><p>Henüz kuponun yok. Bültenden maç seçerek başla.</p></section>';
-  }
-
-  // ---------- Tablo ----------
-  function tabloHtml() {
-    const haftalar = haftalari(maclar).reverse(); const h = izlenenHafta ?? hafta;
-    const tablo = haftaTablosu(defter.kupon[haftaAnahtari(h)]); const sezon = sezonTablosu(defter.kupon, maclar); const an = simdi();
-    // Başkasının kuponu, içindeki ilk maç başlayınca görünür
-    const gorunen = tablo.flatMap((s) => s.liste.filter((k) => k.durum !== 'gecersiz' && k.ayak.some((a) => a.m?.tarih && Date.parse(a.m.tarih) <= an)).map((k) => ({ ...k, uyeId: s.uyeId }))).sort((a, b) => b.zaman - a.zaman);
-    return `${haftalar.length > 1 ? `<div class="id-haftalar" role="group" aria-label="Hafta seç">${haftalar.map((x) => `<button class="kucuk ${x === h ? 'secili' : ''}" aria-pressed="${x === h}" data-hafta="${x}">${x}. hafta</button>`).join('')}</div>` : ''}
-      <h3 class="bolum">${h}. hafta <span>${haftaBitti(maclar, h) ? 'bitti' : 'sürüyor'}</span></h3>
-      <section class="kart">${tablo.length ? `<ol class="id-tablo">${tablo.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${avatarHtml(s.uyeId, uyeler[s.uyeId]?.ad ?? '?')}<span class="id-kim">${uyeAdi(s.uyeId)}<small>${s.oynanan} kupon, ${s.tutan} tuttu${s.bekleyen ? `, ${sayi(s.bekleyen)} coin oyunda` : ''}</small></span><b class="${s.kar > 0 ? 'arti' : s.kar < 0 ? 'eksi' : ''}">${isaretli(s.kar)}</b></li>`).join('')}</ol>` : '<p class="not">Bu hafta henüz kupon yok. İlk kupon senin olsun.</p>'}</section>
-      <h3 class="bolum">Sezon <span>biten haftalar</span></h3>
-      <section class="kart">${sezon.length ? `<ol class="id-tablo">${sezon.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${avatarHtml(s.uyeId, uyeler[s.uyeId]?.ad ?? '?')}<span class="id-kim">${uyeAdi(s.uyeId)}<small>${s.hafta} hafta, ${s.birinci} birincilik</small></span><b class="${s.kar > 0 ? 'arti' : s.kar < 0 ? 'eksi' : ''}">${isaretli(s.kar)}</b></li>`).join('')}</ol>` : '<p class="not">Sezon tablosu ilk hafta bitince oluşur.</p>'}</section>
-      <h3 class="bolum">Oynanan kuponlar</h3>
-      ${gorunen.length ? `<div class="id-izgara">${gorunen.map((k) => kuponHtml(k, k.uyeId)).join('')}</div>` : '<p class="not">Kuponlar, içindeki ilk maç başlayınca herkese açılır.</p>'}`;
-  }
-
-  // ---------- Yönetim ----------
-  function yonetimHtml() {
-    const alan = (m, k, l, v) => `<label>${l}<input data-alan="${k}" inputmode="${k.startsWith('skor') ? 'numeric' : 'decimal'}" value="${v ?? ''}" aria-label="${macAdi(m)} ${l}"></label>`;
-    const o = (m, k) => { const x = yonetim[m.macId]?.oran?.[k]; return x ? oranYaz(x) : ''; };
-    return `<section class="kart"><p>iddaa bültenindeki oranı olduğu gibi yaz, yüzde 10 kendiliğinden eklenir. Yazdığın oran o maçta Garaj oranının yerine geçer. Boş bıraktığın tür Garaj oranıyla kalır, çifte şans kendiliğinden hesaplanır.</p><p class="not">Skor otomatik gelir. Gecikirse maç bitince elle yaz; resmî skor gelince onun yerine geçer. Elemelerde uzatmayı sayma, 90 dakikanın skorunu yaz.</p><a class="dugme" href="https://www.iddaa.com/program/futbol" target="_blank" rel="noopener">iddaa bültenini aç</a></section>
-      ${ligSec()}${ligMaclari().length ? '' : '<p class="not">Bu ligde yayında maç yok.</p>'}
-      <div class="id-izgara">${ligMaclari().map((m) => `<form class="kart id-yon" data-yon="${m.macId}">
-        <b>${macAdi(m)}</b>
-        ${oynanabilir(m, simdi()) ? `<div class="id-alanlar uc">${[['MS1', '1'], ['MSX', 'X'], ['MS2', '2']].map(([k, l]) => alan(m, k, l, o(m, k))).join('')}</div>
-        <div class="id-alanlar">${[['ALT', '2,5 Alt'], ['UST', '2,5 Üst'], ['VAR', 'KG Var'], ['YOK', 'KG Yok']].map(([k, l]) => alan(m, k, l, o(m, k))).join('')}</div>`
-    : m.tarih ? `<div class="id-alanlar iki">${alan(m, 'skorEv', kisaAd(m.ev), m.skor?.ev)}${alan(m, 'skorDep', kisaAd(m.dep), m.skor?.dep)}</div>` : '<p class="not">Maç saati bekleniyor.</p>'}
-        <button class="kucuk">Kaydet</button></form>`).join('')}</div>`;
-  }
-
-  // ---------- Çizim ----------
-  function ciz() {
-    if (kapandi) return;
-    const ust = (alt) => `<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj İddaa</h2><p class="durum">${alt}</p></div>`;
-    if (coinVerisi().macHata && !coinVerisi().maclarHam) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<p class="hata">Bülten alınamadı. İnternetini kontrol edip sayfayı yenile.</p></div>`; return; }
-    if (!coinVerisi().maclarHam) { kok.innerHTML = `<div class="on-sayfa">${ust('')}<section class="kart on-bekle"><span class="donen"></span><p>Bülten yükleniyor…</p></section></div>`; return; }
-    hesapla();
-    const uye = aktifUye(); const c = benim(); const yonetici = !!uye?.yonetici;
-    if (sekme === 'yonetim' && !yonetici) sekme = 'bulten';
-    const sekmeler = [['bulten', 'Bülten'], ['kupon', 'Kuponlarım'], ['tablo', 'Tablo'], ...(yonetici ? [['yonetim', 'Yönetim']] : [])];
-    kok.innerHTML = `<div class="on-sayfa id-sayfa">${ust(`${hafta ?? ''}. hafta`)}
-      <section class="id-cuzdan"><div><span>Sevap Coin'in</span><b>${sayi(uye ? defter.uye(uye.id).bakiye : BASLANGIC)}</b></div><p>${uye ? (c.bekleyen ? `${sayi(c.bekleyen)} coin kuponda.` : 'Sonuç bekleyen kuponun yok.') : 'Giriş yapan herkes bu kadar coinle başlar.'} Coinlerin haftadan haftaya birikir, Oyun Salonu'nda da geçer.</p></section>
-      ${bulutHata ? '<p class="hata">Kuponlar okunamadı. Giriş yaptıysan yöneticinin veritabanı kurallarını güncellemesi gerekiyor.</p>' : ''}
-      <div class="id-bilgi" aria-live="polite">${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}</div>
-      <nav class="id-sekmeler">${sekmeler.map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
-      ${{ bulten: bultenHtml, kupon: kuponlarimHtml, tablo: tabloHtml, yonetim: yonetimHtml }[sekme]()}
-      ${fisHtml()}</div>`;
-  }
-  /** Canlı veri gelince: yazı yazılıyorsa ya da yönetimde kaydedilmemiş giriş varsa ekranı bozma. */
-  let bekleyenCizim = false; let kirli = false;
-  const yenile = () => { if (kirli && sekme === 'yonetim') return; if (kok.contains(document.activeElement) && document.activeElement.matches('input')) bekleyenCizim = true; else ciz(); };
-  kok.addEventListener('focusout', () => setTimeout(() => { if (bekleyenCizim && !kirli && !(kok.contains(document.activeElement) && document.activeElement.matches('input, form button, .id-fis button'))) { bekleyenCizim = false; ciz(); } }, 0));
-
-  async function yatir() {
-    const uye = aktifUye(); hesapla(); const ids = Object.keys(taslak);
-    if (!uye || !ids.length || gonderiliyor || miktar < EN_AZ || miktar > kullanilabilir(uye.id)) { ciz(); return; }
-    const sec = Object.fromEntries(ids.map((id) => [id, { s: taslak[id], o: macMap[id].oran[taslak[id]] }]));
-    const id = `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; const h = hafta; const yatan = miktar;
-    gonderiliyor = true; bilgi = ''; ciz();
-    try {
-      await yaz(`iddaa/kuponlar/${haftaAnahtari(h)}/${uye.id}/${id}`, { yatir: yatan, zaman: { '.sv': 'timestamp' }, sec });
-      taslak = {}; acik = false; miktar = 100; bilgi = `Kupon yatırıldı: ${ids.length} maç, ${sayi(yatan)} coin. Bol şans!`; sekme = 'kupon'; window.scrollTo(0, 0);
-    } catch (e) { alert(`Kupon yatırılamadı: ${e.message}`); }
-    gonderiliyor = false; ciz();
-  }
-
-  kok.addEventListener('click', (e) => {
-    const b = e.target.closest('button'); if (!b || b.closest('form')) return;
-    const d = b.dataset;
-    if (d.sekme) { sekme = d.sekme; kirli = false; bilgi = ''; acik = false; ciz(); return; }
-    if (d.lig !== undefined) { if (kok.querySelector('[data-kirli]') && !confirm('Kaydetmediğin oranlar silinsin mi?')) return; kirli = false; lig = d.lig; ciz(); kok.querySelector(`[data-lig="${lig}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.hafta) { izlenenHafta = Number(d.hafta); ciz(); return; }
-    if (d.sec) { if (taslak[d.mac] === d.sec) delete taslak[d.mac]; else taslak[d.mac] = d.sec; bilgi = ''; ciz(); kok.querySelector(`[data-mac="${d.mac}"][data-sec="${d.sec}"]`)?.focus({ preventScroll: true }); return; }
-    if (d.miktar) { miktar = Number(d.miktar); ciz(); return; }
-    if (d.is === 'ac') { acik = !acik; ciz(); kok.querySelector('.id-ozet')?.focus({ preventScroll: true }); return; }
-    if (d.is === 'cikar') { delete taslak[d.mac]; ciz(); return; }
-    if (d.is === 'yatir') yatir();
-  });
-  kok.addEventListener('input', (e) => {
-    if (e.target.dataset.alan) { kirli = true; e.target.closest('form').dataset.kirli = '1'; }
-    if (e.target.id !== 'id-miktar') return;
-    miktar = Number(e.target.value.replace(/\D/g, '')) || 0; e.target.value = miktar || '';
-    const oran = toplamOran(Object.entries(taslak).map(([id, k]) => macMap[id].oran[k]));
-    kok.querySelector('#id-kazanc').textContent = sayi(Math.floor(miktar * oran + 1e-9));
-    kok.querySelector('.id-yatir').disabled = bulutHata || miktar < EN_AZ || miktar > kullanilabilir(aktifUye().id);
-  });
-  kok.addEventListener('submit', async (e) => {
-    e.preventDefault(); const f = e.target.closest('[data-yon]'); const m = macMap[f?.dataset.yon]; if (!m) return;
-    const al = (k) => { const t = f.querySelector(`[data-alan="${k}"]`)?.value.trim().replace(',', '.'); return t ? Number(t) : null; };
-    const y = { ...(yonetim[m.macId] ?? {}) };
-    if (f.querySelector('[data-alan="MS1"]')) {
-      const oran = {};
-      for (const p of [['MS1', 'MSX', 'MS2'], ['ALT', 'UST'], ['VAR', 'YOK']]) {
-        const v = p.map(al); if (v.every((x) => x === null)) continue;
-        if (!v.every((x) => x > 1 && x <= 100)) { alert('Bir oyun türünün bütün oranlarını 1,01 ile 100 arasında yaz ya da hepsini boş bırak.'); return; }
-        p.forEach((k, i) => { oran[k] = v[i]; });
-      }
-      y.oran = oran;
-    } else {
-      const ev = al('skorEv'); const dep = al('skorDep');
-      if (ev === null && dep === null) delete y.skor;
-      else if (![ev, dep].every((x) => Number.isInteger(x) && x >= 0 && x <= 20)) { alert('İki takımın golünü de yaz.'); return; } else y.skor = { ev, dep };
-    }
-    try { await yaz(`iddaa/yonetim/${m.macId}`, y); kaydedilen[m.macId] = y; bilgi = ''; delete f.dataset.kirli; const b = f.querySelector('button'); b.textContent = 'Kaydedildi ✓'; } catch (err) { alert(`Kaydedilemedi: ${err.message}`); }
-  });
-
-  kapat.push(coinDinle(yenile), uyeDinle(yenile));
-  return () => { kapandi = true; kapat.forEach((k) => k()); };
-}
-
-return { iddaaSayfasi };
 })();
 M["turnuva.js"] = (() => {
 // Garaj — haftalık turnuva sayfası: kayıt, eleme ağacı, maçını başlatma.
@@ -11933,7 +11243,39 @@ const misafirSatiri = ([id, m]) => `<a class="sl-masa" href="#misafir/${id}"><sp
 
 return { MISAFIR_OYUNLARI, misafirSayfasi, misafirMasasi, misafirMasalariDinle, misafirSatiri };
 })();
+M["tehlike.js"] = (() => {
+// Garaj — oyun hakkı ya da coin bitince çıkan "tehlike" uyarısı ve salondaki oyunların mini emojileri.
+
+const OYUN_EMOJI = {
+  yuzbir: '🀄', batak: '♠️', pisti: '🃏', tavla: '🪵', antep: '🗺️', tombala: '🎟️', satranc: '♟️', dama: '⚪',
+  sudoku: '🔢', penalti: '⚽', kapak: '🥤', istif: '🧱',
+};
+
+const SOZLER = [
+  'Kasa her zaman kazanır. Bugünlük sen dinlen.',
+  'Bir el daha derken gün bitti. Yarın yeni hak, yeni umut.',
+  'Kazanınca bırakmak zor, kaybedince bırakmak daha zor. Ara ver.',
+  'Coinler gerçek para değil ama bu his gerçek. Mola zamanı.',
+  'Şans dönmedi, sadece yoruldu. Yarın tekrar dene.',
+];
+
+/** hak: bugün kalan oyun hakkı, elde: oynanabilir coin, enAz: en küçük bahis. Sorun yoksa null. */
+function tehlikeMesaji({ hak, elde, enAz, tohum = Math.floor(Date.now() / 86400000) }) {
+  const tur = hak < 1 ? 'hak' : elde < enAz ? 'coin' : null; if (!tur) return null;
+  return { tur, baslik: tur === 'hak' ? 'Bugünlük oyun hakkın bitti' : 'Sevap Coinin bitti', metin: SOZLER[Math.abs(tohum) % SOZLER.length] };
+}
+
+function tehlikeHtml(m) {
+  if (!m) return '';
+  return `<section class="tehlike" role="alert"><div class="tehlike-serit" aria-hidden="true"></div>
+    <div class="tehlike-ic"><span class="tehlike-isaret" aria-hidden="true">⚠️</span><div><b>${m.baslik}</b><strong>Kumar oynamak böyle bir şey işte.</strong><p>${m.metin}</p>${m.tur === 'coin' ? '<p class="tehlike-not">Her gün 100 coin hakkın geliyor.</p>' : '<p class="tehlike-not">Hakkın gece 00:00\'da yenilenir.</p>'}</div></div>
+    <div class="tehlike-serit" aria-hidden="true"></div></section>`;
+}
+
+return { OYUN_EMOJI, tehlikeMesaji, tehlikeHtml };
+})();
 M["salon.js"] = (() => {
+const { kapaliMasa } = M["kapali-masa.js"];
 // Garaj — Oyun Salonu: coin hesabı, masa aç / katıl, süren oyunlar, coin sıralaması.
 const { onlineMumkun, yaz, dinle } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
@@ -11948,7 +11290,6 @@ const { botSayilari } = M["../masa/bot-masa.js"];
 const { BOT_BAHIS, sonGiris } = M["coin-mantik.js"];
 const { kuralVar } = M["nasil.js"];
 const { sohbetKur, okunmayan } = M["sohbet.js"];
-const { KASA_SIMGE, kalanOyun } = M["kasa.js"];
 const { tehlikeMesaji, tehlikeHtml, OYUN_EMOJI } = M["tehlike.js"];
 const { KMASA, KNEDEN, SUDOKU_SURE, TOPLU, kmasaDurumu, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { K_SIMGE } = M["kmasa-ekran.js"];
@@ -11959,7 +11300,7 @@ const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
 const bahisYaz = (n) => (n ? `${sayi(n)} coin` : 'Coinsiz');
 const sureAdi = (sn) => SURELER.find((s) => s.sn === sn)?.ad ?? `Hamle başına ${sn} sn`;
 let secim = { oyun: 'yuzbir', bahis: 100, sure: 120, ek: 1, kim: 'arkadas', bot: 3, botBahis: 0 };
-const GRUPLAR = [['Kart', ['yuzbir', 'batak', 'poker', 'pisti']], ['Masa', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı', ['zar', 'penalti', 'kapak', 'istif']]]; const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k; let sekme = 'oyna'; let ayar = false; // ayar: oyun seçildi, masa ayarları açık
+const GRUPLAR = [['Kart', ['yuzbir', 'batak', 'pisti']], ['Masa', ['tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku']], ['Hızlı', ['penalti', 'kapak', 'istif']]]; const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k; let sekme = 'oyna'; let ayar = false; // ayar: oyun seçildi, masa ayarları açık
 
 function oyunSec(k) { secim.oyun = k; if (!sureleri(k).some((s) => s.sn === secim.sure)) secim.sure = 120; const ek = KMASA[k]?.ek; if (ek && !ek.some(([x]) => x === secim.ek)) secim.ek = ek[0][0]; }
 
@@ -11989,7 +11330,7 @@ function salonSayfasi(dis, param) {
     const siraBende = (id, x) => { const o = masaOynat(id, x, hamle[id]); return o.kim[o.s.sira] === u.id; };
     const satir = (id, x, sag, alt) => `<a class="sl-masa" href="#masa/${id}"><span class="sl-simge">${SIMGE[x.oyun] ?? ''}</span><span class="id-kim">${esc(MASA_OYUNLARI[x.oyun]?.ad ?? x.oyun)}<small>${alt}</small></span>${sag}</a>`;
     const sirali = Object.keys(d.uyeler).map((id) => { const x = d.defter.uye(id); return { id, top: x.bakiye + x.oyunda }; }).sort((a, b) => b.top - a.top || ad(a.id).localeCompare(ad(b.id), 'tr'));
-    const km = Object.entries(d.kmasalar).filter(([, x]) => !x.tur || (kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id))).sort((a, b) => b[1].z - a[1].z); const kacik = km.filter(([, x]) => KMASA[x.oyun] && kmasaDurumu(x) === 'acik' && oturanlar(x).length); const ksuren = km.filter(([, x]) => kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id)); const kbiten = km.filter(([, x]) => x.sonuc);
+    const km = Object.entries(d.kmasalar).filter(([, x]) => !kapaliMasa(x.oyun)).filter(([, x]) => !x.tur || (kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id))).sort((a, b) => b[1].z - a[1].z); const kacik = km.filter(([, x]) => KMASA[x.oyun] && kmasaDurumu(x) === 'acik' && oturanlar(x).length); const ksuren = km.filter(([, x]) => kmasaDurumu(x) === 'oyun' && oturanlar(x).some((y) => y.u === u.id)); const kbiten = km.filter(([, x]) => x.sonuc);
     const ksatir = (id, x, sag, alt) => `<a class="sl-masa" href="#oyun/${id}"><span class="sl-simge">${SIM[x.oyun] ?? ''}</span><span class="id-kim">${esc(oyunAdi(x.oyun))}<small>${alt}</small></span>${sag}</a>`; const otur = (x) => oturanlar(x).some((y) => y.u === u.id);
     const kacikHtml = kacik.map(([id, x]) => ksatir(id, x, otur(x) ? '<em class="id-durum">Oturdun</em>' : oturanlar(x).length >= KMASA[x.oyun].en ? '<em class="id-durum">Dolu</em>' : '<em class="id-durum sira">Otur</em>', `${oturanlar(x).length}/${KMASA[x.oyun].en} kişi, ${bahisYaz(x.bahis)}, ${esc(ekAdi(x).toLocaleLowerCase('tr'))}`)).join('');
     const ksurenHtml = ksuren.map(([id, x]) => ksatir(id, x, '<em class="id-durum sira">Devam et</em>', `${oturanlar(x).filter((y) => y.u !== u.id).map((y) => ad(y.u).split(' ')[0]).join(', ')} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('');
@@ -12000,15 +11341,15 @@ function salonSayfasi(dis, param) {
         <div class="id-sekmeler sl-kim" role="group" aria-label="Kiminle oynayacaksın?">${[['arkadas', 'Arkadaşlarla'], ['bot', 'Botlarla']].map(([k, l]) => `<button data-kim="${k}" aria-pressed="${secim.kim === k}" class="${secim.kim === k ? 'secili' : ''}">${l}</button>`).join('')}</div>
         <div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${(botlu ? [0, ...BOT_BAHIS] : [0, 50, 100, 250, 500]).map((n) => `<button class="kucuk ${tutar === n ? 'secili' : ''}" aria-pressed="${tutar === n}" data-bahis="${n}" ${n > elde || (botlu && n && !hak) ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div>${botlu ? `<p class="not">Bugün ${hak} coinli bot oyunu hakkın var. Coinsiz oyunda sınır yok.</p>${tehlikeHtml(tehlikeMesaji({ hak, elde, enAz: BOT_BAHIS[0] }))}` : ''}</div>
         ${botlu && bs.length > 1 ? `<div><b id="sl-k">Kaç bot?</b><div class="sl-secenek" role="group" aria-labelledby="sl-k">${bs.map((n) => `<button class="kucuk ${secim.bot === n ? 'secili' : ''}" aria-pressed="${secim.bot === n}" data-bot="${n}">${n}</button>`).join('')}</div></div>` : ''}
-        ${KMASA[secim.oyun]?.ek.length > 1 ? `<div><b id="sl-e">${{ sudoku: 'Zorluk', antep: 'Kaç tur?', zar: 'Kaç tur?', istif: 'Kaç yük?', kapak: 'Kaç gol?', penalti: 'Kaç atış?', pisti: 'Kaça kadar?', tombala: 'Kişi başı kaç kart?' }[secim.oyun] ?? 'Kaç el?'}</b><div class="sl-secenek" role="group" aria-labelledby="sl-e">${KMASA[secim.oyun].ek.map(([k, l]) => `<button class="kucuk ${secim.ek === k ? 'secili' : ''}" aria-pressed="${secim.ek === k}" data-ek="${k}">${l}</button>`).join('')}</div></div>` : ''}
-        ${TOPLU[secim.oyun] || botlu ? '' : `<div><b id="sl-s">Süre</b><div class="sl-secenek" role="group" aria-labelledby="sl-s">${sureleri(secim.oyun).map((s) => `<button class="kucuk ${secim.sure === s.sn ? 'secili' : ''}" aria-pressed="${secim.sure === s.sn}" data-sure="${s.sn}">${s.ad.replace('Hamle başına ', '')}</button>`).join('')}</div><p class="not">Hamle başına verilen süre. ${KENDI_GECER.includes(secim.oyun) ? (secim.oyun === 'yuzbir' ? 'Süre dolunca taş kendiliğinden atılır.' : secim.oyun === 'kapak' ? 'Süre dolunca sıra karşıya geçer.' : secim.oyun === 'zar' ? 'Süresi dolanın zarı onun yerine atılır.' : 'Süre dolunca zar kendiliğinden atılır.') : 'Süresi dolan kaybeder.'}</p></div>`}
+        ${KMASA[secim.oyun]?.ek.length > 1 ? `<div><b id="sl-e">${{ sudoku: 'Zorluk', antep: 'Kaç tur?', istif: 'Kaç yük?', kapak: 'Kaç gol?', penalti: 'Kaç atış?', pisti: 'Kaça kadar?', tombala: 'Kişi başı kaç kart?' }[secim.oyun] ?? 'Kaç el?'}</b><div class="sl-secenek" role="group" aria-labelledby="sl-e">${KMASA[secim.oyun].ek.map(([k, l]) => `<button class="kucuk ${secim.ek === k ? 'secili' : ''}" aria-pressed="${secim.ek === k}" data-ek="${k}">${l}</button>`).join('')}</div></div>` : ''}
+        ${TOPLU[secim.oyun] || botlu ? '' : `<div><b id="sl-s">Süre</b><div class="sl-secenek" role="group" aria-labelledby="sl-s">${sureleri(secim.oyun).map((s) => `<button class="kucuk ${secim.sure === s.sn ? 'secili' : ''}" aria-pressed="${secim.sure === s.sn}" data-sure="${s.sn}">${s.ad.replace('Hamle başına ', '')}</button>`).join('')}</div><p class="not">Hamle başına verilen süre. ${KENDI_GECER.includes(secim.oyun) ? (secim.oyun === 'yuzbir' ? 'Süre dolunca taş kendiliğinden atılır.' : secim.oyun === 'kapak' ? 'Süre dolunca sıra karşıya geçer.' : 'Süre dolunca zar kendiliğinden atılır.') : 'Süresi dolan kaybeder.'}</p></div>`}
         ${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
         ${secim.oyun === 'istif' ? '<a class="dugme" href="#istif">Tek başına antrenman yap</a>' : ''}
         <button class="ana id-yatir" data-is="${botlu ? 'bot' : 'ac'}" ${mesgul || tutar > elde ? 'disabled' : ''}>${botlu ? (tutar ? `${tutar} coine botlarla başla` : 'Coinsiz başla') : secim.bahis ? `${sayi(secim.bahis)} coine masa aç` : 'Coinsiz masa aç'}</button>
-        <p class="not">${{ yuzbir: '4 kişi, tek el, tekli ya da eşli. Eşlide karşılıklı oturanlar takım olur. ', batak: '4 kişi, ihaleli, herkes tek. ', poker: '2–6 kişi, Texas Hold’em. Koyduğun coin kadar fişle oturursun. ', pisti: '2 kişi ya da 4 kişi eşli. ', tombala: `2–10 kişi. Ortadaki coinin yüzde 20’si ilk, yüzde 30’u ikinci çinkoya, yüzde 50’si tombalaya gider. `, penalti: '2 kişi. Vuruşunu ve atlayışını gizlice seç. ', zar: '2–10 kişi, en yüksek zarı atan kazanır. ', antep: '2–6 kişi. Gaziantep’i gez, mekân al, en zengin ol. ', kapak: '2 kişi. Gazoz kapaklarını fiskele, misketi kaleye sok. ', istif: `2–6 kişi aynı yükleri aynı anda dizer, en çok ${TOPLU.istif / 60} dakika, en çok puan kazanır. `, sudoku: `2–6 kişi aynı bulmacayı çözer, ${SUDOKU_SURE / 60} dakika. ` }[secim.oyun] ?? '2 kişi. '}Herkes aynı coini koyar${['poker', 'tombala'].includes(secim.oyun) ? '' : ', kazanan hepsini alır'}. ${botlu && tutar ? 'Yarım bıraktığın oyunun coini gider, oyunu bu telefondan sürdürebilirsin. ' : ''}Gerçek para yoktur, coin paraya çevrilmez.</p>
+        <p class="not">${{ yuzbir: '4 kişi, tek el, tekli ya da eşli. Eşlide karşılıklı oturanlar takım olur. ', batak: '4 kişi, ihaleli, herkes tek. ', pisti: '2 kişi ya da 4 kişi eşli. ', tombala: `2–10 kişi. Ortadaki coinin yüzde 20’si ilk, yüzde 30’u ikinci çinkoya, yüzde 50’si tombalaya gider. `, penalti: '2 kişi. Vuruşunu ve atlayışını gizlice seç. ', antep: '2–6 kişi. Gaziantep’i gez, mekân al, en zengin ol. ', kapak: '2 kişi. Gazoz kapaklarını fiskele, misketi kaleye sok. ', istif: `2–6 kişi aynı yükleri aynı anda dizer, en çok ${TOPLU.istif / 60} dakika, en çok puan kazanır. `, sudoku: `2–6 kişi aynı bulmacayı çözer, ${SUDOKU_SURE / 60} dakika. ` }[secim.oyun] ?? '2 kişi. '}Herkes aynı coini koyar${['tombala'].includes(secim.oyun) ? '' : ', kazanan hepsini alır'}. ${botlu && tutar ? 'Yarım bıraktığın oyunun coini gider, oyunu bu telefondan sürdürebilirsin. ' : ''}Gerçek para yoktur, coin paraya çevrilmez.</p>
         <button data-is="geri">Başka oyun seç</button></section>`;
     const listeHtml = () => `<h3 class="bolum">Oyun seç</h3>
-      <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span><small class="mini-emoji" aria-hidden="true">${OYUN_EMOJI[k] ?? ''}</small></button>`).join('')}</div></div>`).join('')}<div class="sl-grup"><b>Kasaya karşı <small>${kalanOyun(u.id)} hakkın kaldı</small></b><div class="sl-oyunlar">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack'], ['irtifa', 'Yüksek İrtifa']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<span>${l}</span><small class="mini-emoji" aria-hidden="true">${OYUN_EMOJI[k] ?? ''}</small></a>`).join('')}</div></div></section>
+      <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span><small class="mini-emoji" aria-hidden="true">${OYUN_EMOJI[k] ?? ''}</small></button>`).join('')}</div></div>`).join('')}</section>
       <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama, sudoku ya da Kapak Maçı masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
     const oyna = () => (ayar ? ayarHtml() : `${turnuvaKutusu(u.id, simdi())}
       ${benim.length || ksuren.length || sb.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${botHtml}${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('')}</section>` : ''}
@@ -12022,7 +11363,7 @@ function salonSayfasi(dis, param) {
       ${hediyeler.length ? `<h3 class="bolum">${yonetici ? 'Verilen coinler' : 'Sana verilen coinler'}</h3><section class="kart"><ol class="id-tablo">${hediyeler.map((h) => `<li>${av(h.u)}<span class="id-kim">${ad(h.u)}<small>${new Date(h.z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })}, veren ${ad(h.v)}</small></span><b>+${sayi(h.n)}</b></li>`).join('')}</ol></section>` : ''}
       ${biten.length || kbiten.length ? `<h3 class="bolum">Son oyunlar</h3><section class="kart sl-liste">${[...kbitenHtml, ...biten.map(([id, x]) => satir(id, x, `<b>${x.bahis && d.defter.masa[id] ? (x.sonuc.kazanan === 'berabere' ? 'İade' : `+${sayi(x.bahis)}`) : ''}</b>`, x.sonuc.kazanan === 'berabere' ? `${ad(x.kurucu)} ve ${ad(x.katilim.uye)} berabere` : `${ad(x.sonuc.kazanan)}, ${ad(x.sonuc.kazanan === x.kurucu ? x.katilim.uye : x.kurucu)} karşısında kazandı. ${esc(NEDEN[x.sonuc.neden] ?? '')}`)).map((h, i) => ({ z: biten[i][1].sonuc.zaman, h }))].sort((a, b) => b.z - a.z).slice(0, 10).map((x) => x.h).join('')}</section>` : ''}`;
     const okunmamis = sekme === 'sohbet' ? 0 : okunmayan('salon');
-    sohbetYeri.hidden = sekme !== 'sohbet'; if (!kapatSohbet) kapatSohbet = sohbetKur(sohbetYeri, 'salon', { baslik: 'Salon sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Pokere kim var?', 'Tavlaya kim var?'], gorunur: () => sekme === 'sohbet', yeni: ciz });
+    sohbetYeri.hidden = sekme !== 'sohbet'; if (!kapatSohbet) kapatSohbet = sohbetKur(sohbetYeri, 'salon', { baslik: 'Salon sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Tavlaya kim var?'], gorunur: () => sekme === 'sohbet', yeni: ciz });
     kok.innerHTML = cerceve(`
       <section class="id-cuzdan"><div><span>Sevap Coin'in</span><b>${sayi(c.bakiye)}</b></div><p>${c.oyunda ? `Ayrıca ${sayi(c.oyunda)} coin oyunda. ` : ''}${ayrilanCoin(u.id) ? `${sayi(ayrilanCoin(u.id))} coin açık masanda ayrılı, masa kapanınca ya da 3 saat dolunca serbest kalır. ` : ''}${d.gunlukGeldi ? `Bugünkü +${GUNLUK} coinin geldi.` : `Uygulamaya girdiğin her gün +${GUNLUK} coin gelir.`}</p></section>
       <nav class="id-sekmeler">${[['oyna', 'Oyna'], ['sohbet', `Sohbet${okunmamis ? ` <em class="sl-yeni">${okunmamis}</em>` : ''}`], ['sira', 'Sıralama']].map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
@@ -12034,7 +11375,7 @@ function salonSayfasi(dis, param) {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset;
     if (x.sekme) { sekme = x.sekme; ciz(); if (sekme === 'sohbet') sohbetYeri.dispatchEvent(new Event('goster')); return; }
     if (x.is === 'geri') { ayar = false; hata = ''; ciz(); kok.querySelector(`[data-oyun="${secim.oyun}"]`)?.focus({ preventScroll: true }); return; }
-    if (x.oyun) { oyunSec(x.oyun); ayar = true; hata = ''; ciz(); const y = kok.querySelector('.sl-ac'); y.scrollIntoView({ block: 'start' }); kok.querySelector('[data-is="geri"]')?.focus({ preventScroll: true }); return; } else if (x.kim) secim.kim = x.kim; else if (x.bot) secim.bot = Number(x.bot); else if (x.ek) secim.ek = Number(x.ek); else if (x.bahis) secim[secim.kim === 'bot' ? 'botBahis' : 'bahis'] = Number(x.bahis); else if (x.sure) secim.sure = Number(x.sure);
+    if (x.oyun) { if (kapaliMasa(x.oyun)) return; oyunSec(x.oyun); ayar = true; hata = ''; ciz(); const y = kok.querySelector('.sl-ac'); y.scrollIntoView({ block: 'start' }); kok.querySelector('[data-is="geri"]')?.focus({ preventScroll: true }); return; } else if (x.kim) secim.kim = x.kim; else if (x.bot) secim.bot = Number(x.bot); else if (x.ek) secim.ek = Number(x.ek); else if (x.bahis) secim[secim.kim === 'bot' ? 'botBahis' : 'bahis'] = Number(x.bahis); else if (x.sure) secim.sure = Number(x.sure);
     if (x.is === 'bot') { mesgul = true; hata = ''; ciz(); try { await botBaslat({ oyun: secim.oyun, bahis: secim.botBahis, ek: secim.ek, bot: secim.bot }); mesgul = false; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Oyun açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : err.message; mesgul = false; ciz(); return; } }
     if (x.is === 'ac') {
       mesgul = true; hata = ''; ciz(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -12314,9 +11655,7 @@ const { nasilSayfasi } = M["nasil.js"];
 const { dokumSayfasi } = M["dokum.js"];
 const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } = M["online.js"];
 const { onlineMumkun } = M["bulut.js"];
-const { haftaNo, haftaBas, KUMARBAZ_ODUL } = M["coin-mantik.js"];
 const { macSayfasi } = M["mac.js"];
-const { iddaaSayfasi } = M["iddaa.js"];
 const { salonSayfasi } = M["salon.js"];
 const { masaSayfasi } = M["masa.js"];
 const { kmasaSayfasi } = M["kmasa.js"];
@@ -12324,11 +11663,10 @@ const { istifSayfasi } = M["istif-ekran.js"];
 const { turnuvaSayfasi } = M["turnuva.js"];
 const { botSayfasi } = M["bot.js"];
 const { misafirSayfasi, misafirMasasi } = M["misafir.js"];
-const { slotSayfasi, ruletSayfasi, bjSayfasi } = M["kasa.js"];
 const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
 const { logoHtml, logoDinle, LOGO_ADI } = M["logo.js"];
 const { davetBaslat } = M["davet.js"];
-const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
+const { coinBaslat, coinDinle, COIN_SVG } = M["coin.js"];
 
 const { lobiVarlik } = M["bulut.js"];
 const { cagriKatmani } = M["lobi.js"];
@@ -12368,7 +11706,7 @@ const $coin = document.getElementById('coin');
 sesiHazirla();
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -12385,31 +11723,17 @@ function anaSayfa() {
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
-      ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
+      ${bolumKart('salon', '12 masa oyunu ve haftalık turnuvalar. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Maç günü</h3>
-      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig, Avrupa kupaları ve büyük liglere kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
-      <div id="kumarbaz"></div></section>
+      <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
+      </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
   if (site && u) bildirimKur($app, u.id);
-}
-
-/** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */
-function kumarbazGoster(d = coinVerisi()) {
-  const $k = document.getElementById('kumarbaz');
-  if (!$k || !aktifUye() || !d.hazir) return;
-  const k = d.defter.son;
-  if (!k || k.bit !== haftaBas(haftaNo(simdi()))) { $k.innerHTML = ''; return; }
-  const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
-  const sayi = (n) => n.toLocaleString('tr-TR');
-  $k.innerHTML = `<a class="kumarbaz" href="#salon"><span class="etiket">Haftanın Kumarbazı</span>
-    <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, d.uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(d.uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
-    <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası oyunlardan +${sayi(k.n)} coin kazandı</span>
-    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} Sevap Coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
 }
 
 // ---------- Yönlendirme ----------
@@ -12418,20 +11742,16 @@ const SAYFALAR = {
   profil: (kok) => profilSayfasi(kok),
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
-  iddaa: (kok) => iddaaSayfasi(kok),
   salon: (kok, p) => salonSayfasi(kok, p),
   bulusma: (kok) => bulusmaSayfasi(kok),
   istatistik: (kok) => istatistikSayfasi(kok),
   dokum: (kok, uye) => dokumSayfasi(kok, uye),
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
-  slot: (kok) => slotSayfasi(kok),
   istif: (kok) => istifSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),
   misafir: (kok, id) => (id ? misafirMasasi(kok, id) : misafirSayfasi(kok)),
-  rulet: (kok) => ruletSayfasi(kok),
-  blackjack: (kok) => bjSayfasi(kok),
 };
 
 function yonlendir() {
@@ -12441,7 +11761,7 @@ function yonlendir() {
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : id === 'oyun' && param ? (kok) => kmasaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
-  if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }
+  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
@@ -12452,7 +11772,7 @@ function yonlendir() {
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
-uyeYukle().then(() => { if (anadayim()) { anaSayfa(); kumarbazGoster(); } });
+uyeYukle().then(() => { if (anadayim()) { anaSayfa(); } });
 logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
 coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 

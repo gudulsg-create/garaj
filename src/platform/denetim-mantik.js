@@ -3,7 +3,7 @@
 import { KMASA, kmasaOynat, oturanlar } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI, masaOynat } from '../masa/masa-mantik.js';
 
-export const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', odul: 'Haftanın Kumarbazı ödülü' };
+export const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş' };
 export const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 
 /** Kaynağa göre toplam: [{t, adet, gir, cik, net}], net kazanca göre sıralı. adet: ayrı oyun/kupon sayısı */

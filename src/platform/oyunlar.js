@@ -13,7 +13,6 @@ const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stro
 const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
 const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
 
-import { baslat as irtifaBaslat } from '../oyunlar/irtifa/ui.js';
 
 export const OYUNLAR = [
   {
@@ -63,13 +62,5 @@ export const OYUNLAR = [
     oyuncu: '6–16 oyuncu · tek telefon',
     resim: AJAN,
     baslat: ajanBaslat,
-  },
-  {
-    id: 'irtifa',
-    ad: 'Yüksek İrtifa',
-    aciklama: 'Uçak kaybolmadan çarpanı yakala. Herkes aynı uçakta, herkes kendi çarpanında alır.',
-    oyuncu: 'Online · Sevap Coin',
-    resim: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 2Q23 3 20 7L16 11L19 20L17 22L12 14L7 18L7 21L5 22L3 18L0 16L2 14L5 15L9 10L2 5L4 3L13 6L17 3Q20 1 22 2Z"/></svg>',
-    baslat: irtifaBaslat,
   },
 ];

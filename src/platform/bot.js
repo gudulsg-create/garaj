@@ -1,3 +1,4 @@
+import { kapaliMasa } from './kapali-masa.js';
 // Garaj — botlu masalar: masa bu telefonda durur (veritabanına yazılmaz), ekranlar gerçek masalarla aynıdır.
 // Coinli oyunun yalnız başlangıcı ve sonucu deftere yazılır: bot/<üye>/<id> = {o, b, n, z, s: {p, z}}. Yarıda bırakılan oyunun coini gider.
 import { onlineMumkun, yaz as uzagaYaz } from './bulut.js';
@@ -21,7 +22,7 @@ const acilis = (m) => m.z ?? m.olusturma;
 export const kalanBot = (u) => { const g = gunNo(simdi()); return Math.max(0, BOT_GUNLUK - Object.values(coinVerisi().bot?.[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
 export const botRakipleri = (a, id) => { const m = a.masa[id]; return (KMASA[m.oyun] ? oturanlar(m).map((x) => x.u) : [m.katilim.uye]).filter(botMu).map(botAdi); };
 /** Bu telefonda yarım duran oyunlar, yeniden eskiye. */
-export const surenBotlar = () => { const u = aktifUye()?.id ?? 'ben'; return hepsi().filter(([id, a]) => !a.masa[id].sonuc && a.ben.id === u).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])).slice(0, 5); };
+export const surenBotlar = () => { const u = aktifUye()?.id ?? 'ben'; return hepsi().filter(([id, a]) => !kapaliMasa(a.masa[id].oyun) && !a.masa[id].sonuc && a.ben.id === u).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])).slice(0, 5); };
 
 const yolda = new Set(); // yazılmakta olan sonuçlar
 /** Bitmiş ama daha deftere yazılmamış sonuçları yazar (bağlantı koptuysa sonraki açılışta yeniden denenir). */
@@ -34,14 +35,14 @@ function temizle() { const bitmis = hepsi().filter(([id, a]) => a.masa[id].sonuc
 
 /** Oyunu kurar ve sayfasına gider. secim: {oyun, bahis, ek, bot}. Coinliyse önce deftere yazar. */
 export async function botBaslat(secim, ad) {
-  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
+  const u = aktifUye(); if (kapaliMasa(secim.oyun) || !botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
   temizle(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 7)}`; const a = botAgaci(id, { ...secim, bahis }, u ? { id: u.id, ad: u.ad } : { id: 'ben', ad: ad || 'Sen' }, simdi()); a.coinli = !!bahis;
   if (bahis) await uzagaYaz(`bot/${u.id}/${id}`, { o: secim.oyun, b: bahis, n: secim.bot + 1, z: ZAMAN }); if (!sakla(id, a)) throw new Error('Telefonunda yer yok ya da gizli sekmedesin, oyun kaydedilemedi.'); location.hash = `#bot/${id}`;
 }
 
 export function botSayfasi(dis, id) {
   const a = getir(id); let kapandi = false; let saat = null; let tur = false; const ekran = new Set(); const izleyen = new Set();
-  if (!a?.masa?.[id]) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="${aktifUye() ? '#salon' : '#misafir'}">Yeni oyun</a></section></div>`; return () => {}; }
+  if (!a?.masa?.[id] || kapaliMasa(a.masa[id].oyun)) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="${aktifUye() ? '#salon' : '#misafir'}">Yeni oyun</a></section></div>`; return () => {}; }
   const masa = () => a.masa[id]; const uyeler = { [a.ben.id]: { ad: a.ben.ad } }; for (const b of KMASA[masa().oyun] ? oturanlar(masa()).map((x) => x.u) : [masa().katilim.uye]) if (botMu(b)) uyeler[b] = { ad: botAdi(b) };
   const ilgili = (x, y) => x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`);
   const haber = (yol) => { for (const z of [...izleyen]) if (ilgili(z.yol, yol)) queueMicrotask(() => izleyen.has(z) && z.al(agacOku(a, z.yol))); if (yol.startsWith('masa/')) queueMicrotask(() => !kapandi && ekran.forEach((f) => f())); };

@@ -1,7 +1,6 @@
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
-import { turZamani, turId, GIRIS_MS, KALKIS_MS } from '../oyunlar/irtifa/oyun.js';
-import { onlineMumkun, dinle, yaz, bulut } from './bulut.js';
-import { uyeDinle, aktifUye, kupaAyarla, lakaplariAl } from './online.js';
+import { onlineMumkun, dinle, yaz } from './bulut.js';
+import { uyeDinle, aktifUye, lakaplariAl } from './online.js';
 import { lakapli } from './hesap.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan } from './coin-mantik.js';
@@ -18,25 +17,14 @@ export const simdi = () => Date.now() + d.fark; // sunucu saati
 export const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
 export const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 
-// Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
-const onaysiz = new Set(); // "id" ya da "id/hamle"
-export const onayBekle = (k) => onaysiz.add(k);
-export function onayla(k) { onaysiz.delete(k); hesapla(); }
 let ucusSaati;
-function kasaOnayli() {
-  if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
-  for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
-  for (const [id, k] of Object.entries(l)) if ((k.o === 'irtifa' || k.o === 'ucus') && onaysiz.has(id + '/al')) l[id] = { ...k, al: null };
-  return { ...d.kasa, [u]: l };
-}
-
 function hesapla() {
   if (bekleyen) return; bekleyen = true;
   queueMicrotask(() => {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
-    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
+    d.defter = defter({ ...d, simdi: simdi() }); gunlukAl();
     clearTimeout(ucusSaati);
     let bitis = Infinity;
     for (const liste of Object.values(d.defter.kasa)) for (const x of Object.values(liste)) {
@@ -74,23 +62,8 @@ export function yenidenBaglan() { if (!aktifUye()) return; birak(); canliyaBagla
 export const baglantiHatasi = (ne) => `<section class="kart bag-hata" role="alert"><h3>${ne}</h3><p>Bağlantı koptu. Coinlerin ve masaların duruyor.</p><button class="ana" data-baglan>Yeniden dene</button></section>`;
 
 /** Uygulama açılışında bir kez çağrılır. */
-let damgaBekliyor = false;
-async function ortakKalkis() {
-  const u = aktifUye();
-  if (!u || !d.hazir || damgaBekliyor || d.kasaHata) return;
-  const an = simdi(), tur = turZamani(an), id = turId(tur);
-  if (an < tur + GIRIS_MS || an >= tur + KALKIS_MS || d.ucuslar[id] || d.kasa[u.id]?.[id]?.o !== 'ucus') return;
-  damgaBekliyor = true;
-  try {
-    const b = await bulut();
-    const ref = b.f.ref(b.db, 'ucuslar/' + id);
-    await b.f.runTransaction(ref, v => v == null ? { '.sv': 'timestamp' } : undefined, { applyLocally: false });
-  } catch { /* Süre dolana kadar tekrar dene. Damga oluşmazsa giriş iade edilir. */ }
-  finally { damgaBekliyor = false; }
-}
-
 export function coinBaslat() {
-  if (basladi) return; basladi = true; setInterval(ortakKalkis, 400); let kim = null;
+  if (basladi) return; basladi = true; let kim = null;
   setInterval(() => { if (document.visibilityState === 'visible' && Object.keys(d.turnuva).length) hesapla(); }, 60_000); // turnuva saatle ilerler
   maclariGetir(); setInterval(() => { if (document.visibilityState === 'visible') maclariGetir(); }, 5 * 60_000);
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-baglan]')) yenidenBaglan(); });

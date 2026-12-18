@@ -9,9 +9,7 @@ import { nasilSayfasi } from './nasil.js';
 import { dokumSayfasi } from './dokum.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
 import { onlineMumkun } from './bulut.js';
-import { haftaNo, haftaBas, KUMARBAZ_ODUL } from './coin-mantik.js';
 import { macSayfasi } from './mac.js';
-import { iddaaSayfasi } from './iddaa.js';
 import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
@@ -19,11 +17,10 @@ import { istifSayfasi } from './istif-ekran.js';
 import { turnuvaSayfasi } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
-import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
-import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
+import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
@@ -63,7 +60,7 @@ const $coin = document.getElementById('coin');
 sesiHazirla();
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -80,31 +77,17 @@ function anaSayfa() {
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
-      ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
+      ${bolumKart('salon', '12 masa oyunu ve haftalık turnuvalar. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Maç günü</h3>
-      <div class="bolumler">${bolumKart('iddaa', 'Süper Lig, Avrupa kupaları ve büyük liglere kupon yap.')}${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
-      <div id="kumarbaz"></div></section>
+      <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
+      </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
   if (site && u) bildirimKur($app, u.id);
-}
-
-/** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */
-function kumarbazGoster(d = coinVerisi()) {
-  const $k = document.getElementById('kumarbaz');
-  if (!$k || !aktifUye() || !d.hazir) return;
-  const k = d.defter.son;
-  if (!k || k.bit !== haftaBas(haftaNo(simdi()))) { $k.innerHTML = ''; return; }
-  const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
-  const sayi = (n) => n.toLocaleString('tr-TR');
-  $k.innerHTML = `<a class="kumarbaz" href="#salon"><span class="etiket">Haftanın Kumarbazı</span>
-    <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, d.uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(d.uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
-    <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası oyunlardan +${sayi(k.n)} coin kazandı</span>
-    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} Sevap Coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
 }
 
 // ---------- Yönlendirme ----------
@@ -113,20 +96,16 @@ const SAYFALAR = {
   profil: (kok) => profilSayfasi(kok),
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
-  iddaa: (kok) => iddaaSayfasi(kok),
   salon: (kok, p) => salonSayfasi(kok, p),
   bulusma: (kok) => bulusmaSayfasi(kok),
   istatistik: (kok) => istatistikSayfasi(kok),
   dokum: (kok, uye) => dokumSayfasi(kok, uye),
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
-  slot: (kok) => slotSayfasi(kok),
   istif: (kok) => istifSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),
   misafir: (kok, id) => (id ? misafirMasasi(kok, id) : misafirSayfasi(kok)),
-  rulet: (kok) => ruletSayfasi(kok),
-  blackjack: (kok) => bjSayfasi(kok),
 };
 
 function yonlendir() {
@@ -136,7 +115,7 @@ function yonlendir() {
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : id === 'oyun' && param ? (kok) => kmasaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
-  if (!oyun && !sayfa) { anaSayfa(); kumarbazGoster(); window.scrollTo(0, 0); return; }
+  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);
@@ -147,7 +126,7 @@ function yonlendir() {
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
-uyeYukle().then(() => { if (anadayim()) { anaSayfa(); kumarbazGoster(); } });
+uyeYukle().then(() => { if (anadayim()) { anaSayfa(); } });
 logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
 coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 

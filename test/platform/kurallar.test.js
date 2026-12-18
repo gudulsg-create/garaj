@@ -31,19 +31,19 @@ test('günlük coin: yalnız kendine, günde bir, sunucu saatiyle', () => {
   const d = kur(); assert.ok(d.yaz('ua', 'coin/gunluk/a/20803', TS));
   for (const x of [['ua', 'coin/gunluk/a/20803', TS], ['ua', 'coin/gunluk/b/20803', TS], ['ub', 'coin/gunluk/b/20803', 12345], ['ub', 'coin/gunluk/b/abc', TS]]) assert.equal(d.yaz(...x), false);
 });
-test('iddaa kuponu ve yönetici girişi; eski kurallar bozulmadı', () => {
-  const d = kur(); const k = (ek = {}) => ({ yatir: 50, zaman: TS, sec: { 317919: { s: 'MS1', o: 1.58 } }, ...ek });
-  assert.ok(d.yaz('ub', 'iddaa/kuponlar/h16/b/x', k()));
-  for (const x of [['ub', 'iddaa/kuponlar/h16/b/x', k()], ['ub', 'iddaa/kuponlar/h16/b/x', null], ['ub', 'iddaa/kuponlar/h16/a/y', k()], ['ub', 'iddaa/kuponlar/h16/b/y', k({ zaman: 5 })], ['ub', 'iddaa/kuponlar/h16/b/y', k({ yatir: 5 })], ['ub', 'iddaa/yonetim/1', { skor: { ev: 1, dep: 0 } }]]) assert.equal(d.yaz(...x), false);
-  assert.ok(d.yaz('ua', 'iddaa/yonetim/1', { skor: { ev: 1, dep: 0 } })); assert.ok(d.yaz('ub', 'tahminler/1/b', { sonuc: 'X' })); assert.equal(d.yaz('ub', 'uyeler/b', { yonetici: true }), false);
-  for (const p of ['masalar', 'hamleler/m', 'coin/gunluk', 'iddaa/kuponlar', 'iddaa/yonetim', 'tahminler']) { assert.ok(d.oku('ub', p), p); assert.equal(d.oku('ux', p), false, p); }
-});
-test('kasa: bahis sonradan değişmez, başkası adına oynanmaz, saat sunucunun', () => {
-  const d = kur(); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]); const slot = (ek = {}) => ({ o: 'slot', b: 50, z: TS, ...ek });
-  assert.ok(d.yaz('ub', 'kasa/b/1', slot())); assert.ok(d.yaz('ub', 'kasa/b/2', { o: 'rulet', s: { n17: 10, kir: 50 }, z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3', { o: 'bj', b: 10, z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3/h/0', { k: 'c', z: TS })); assert.ok(d.yaz('ub', 'kasa/b/3/h/1', { k: 'k', z: TS }));
-  h('ub', 'kasa/b/1', slot()); h('ub', 'kasa/b/1', null); h('ub', 'kasa/b/1/b', 10); h('ub', 'kasa/a/4', slot()); h('ub', 'kasa/b/4', slot({ z: 5 })); h('ub', 'kasa/b/4', slot({ b: 501 })); h('ub', 'kasa/b/4', slot({ b: 10.5 })); h('ub', 'kasa/b/4', slot({ odeme: 9 })); h('ub', 'kasa/b/4', { o: 'rulet', s: { n17: 9999 }, z: TS });
-  h('ub', 'kasa/b/3/h/0', { k: 'k', z: TS }); h('ua', 'kasa/b/3/h/2', { k: 'k', z: TS }); h('ub', 'kasa/b/3/h/2', { k: 'x', z: TS }); h('ub', 'kasa/b/3/h/2', { k: 'c', z: 7 }); h('ub', 'kasa/b/1/h/0', { k: 'c', z: TS }); h('ub', 'kasa/b/5', { o: 'bj', b: 10, z: TS, h: { 0: { k: 'c', z: TS } } });
-  assert.ok(d.oku('ua', 'kasa')); assert.equal(d.oku('ux', 'kasa'), false);
+test('Kapanan oyunlar okunur, yeni giriş ve hamle kabul edilmez', () => {
+  const d = kur();
+  for (const p of ['kasa','ucuslar','iddaa/kuponlar','iddaa/yonetim']) {
+    assert.ok(d.oku('ua',p)); assert.ok(!d.oku('ux',p));
+  }
+  for (const o of ['slot','bj','irtifa','ucus','rulet']) {
+    assert.ok(!d.yaz('ua','kasa/a/1',{o,z:TS,b:10,hedef:0,s:{n17:10}}));
+  }
+  for (const p of ['kasa/a/1/al','kasa/a/1/h/0','ucuslar/u1','iddaa/yonetim/1','iddaa/kuponlar/h16/a/1']) assert.ok(!d.yaz('ua',p,TS));
+  for (const oyun of ['poker','zar']) {
+    assert.ok(!d.yaz('ua','kmasa/m',{oyun,bahis:50,sure:120,ek:1,kurucu:'a',z:TS,oyuncu:{0:{u:'a',z:TS}}}));
+    assert.ok(!d.yaz('ua','bot/a/x',{o:oyun,b:10,n:2,z:TS}));
+  }
 });
 test('sohbet: kendi adına yazılır, değiştirilemez, yalnız yönetici siler', () => {
   const d = kur(); const m = (u, ek = {}) => ({ u, m: 'Selam', z: TS, ...ek }); const h = (...x) => assert.equal(d.yaz(...x), false, x[1]);
@@ -79,33 +79,4 @@ test('lobi çağrısı yalnız kurucudan, açık oda için ve sunucu zamanıyla 
   assert.ok(d.yaz('ua', 'cagrilar/ABCD', c));
   assert.ok(d.yaz('ua', 'odalar/ABCD/durum', 'oyun'));
   assert.ok(!d.yaz('ua', 'cagrilar/ABCD', c));
-});
-
-test('İrtifa: giriş sabit, yalnız sahibi sunucu saatiyle bir kez alabilir', () => {
-  const d=kur(), p='kasa/a/ucus', z=1800000000000;
-  const k={o:'irtifa',b:50,hedef:200,z:TS};
-  for(const ek of [{b:11},{b:0},{hedef:999},{al:TS},{odeme:500},{z:1}]) assert.ok(!d.yaz('ua',p,{...k,...ek},z));
-  assert.ok(d.yaz('ua',p,k,z));
-  assert.ok(!d.yaz('ua',p+'/hedef',150,z+1));
-  assert.ok(!d.yaz('ua',p+'/al',TS,z+100));
-  assert.ok(!d.yaz('ub',p+'/al',TS,z+2000));
-  assert.ok(!d.yaz('ua',p+'/al',z+1500,z+2000));
-  assert.ok(d.yaz('ua',p+'/al',TS,z+2000));
-  assert.ok(!d.yaz('ua',p+'/al',TS,z+2100));
-});
-
-test('Ortak uçuşta tek giriş, tek damga, geç giriş ve çift ödeme yok', () => {
-  const d=kur(), t=1800000000000, id='u'+t, p='kasa/a/'+id, g='ucuslar/'+id;
-  const k={o:'ucus',tur:t,z:TS,b:10,hedef:0};
-  assert.ok(!d.yaz('ua',p+'x',k,t));
-  assert.ok(d.yaz('ua',p,k,t+9000));
-  assert.ok(!d.yaz('ua',p,k,t+9200));
-  assert.ok(!d.yaz('ua',g,TS,t+9900));
-  assert.ok(!d.yaz('ub','kasa/b/'+id,k,t+10000));
-  assert.ok(!d.yaz('ub',g,TS,t+11000));
-  assert.ok(d.yaz('ua',g,TS,t+11500));
-  assert.ok(!d.yaz('ua',g,TS,t+12000));
-  assert.ok(!d.yaz('ua',p+'/al',TS,t+13000));
-  assert.ok(d.yaz('ua',p+'/al',TS,t+15000));
-  assert.ok(!d.yaz('ua',p+'/al',TS,t+16000));
 });

@@ -1,3 +1,4 @@
+import { kapaliMasa } from './kapali-masa.js';
 // Garaj — davet kuralları: kim çağrılabilir, hangi davet hâlâ geçerli. Saf işlevler.
 import { KMASA, kmasaDurumu, oturanlar, sinir } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI, masaDurumu } from '../masa/masa-mantik.js';
@@ -6,7 +7,7 @@ const SAAT = 3600_000;
 /** Davetin gösterdiği masa: {m, yol, kurucu, oturan: [üye]}; yer yoksa, başladıysa ya da kapandıysa null. */
 export function acikMasa(yer, id, masalar, kmasalar) {
   if (yer === 'masa') { const m = masalar?.[id]; return m && MASA_OYUNLARI[m.oyun] && !m.tur && masaDurumu(m) === 'acik' ? { m, yol: `#masa/${id}`, oturan: [m.kurucu] } : null; }
-  const m = kmasalar?.[id]; if (!m || !KMASA[m.oyun] || m.tur || kmasaDurumu(m) !== 'acik') return null;
+  const m = kmasalar?.[id]; if (!m || kapaliMasa(m.oyun) || !KMASA[m.oyun] || m.tur || kmasaDurumu(m) !== 'acik') return null;
   const oturan = oturanlar(m).map((x) => x.u); return oturan.length < sinir(m).en ? { m, yol: `#oyun/${id}`, oturan } : null;
 }
 /** Üyeye gelen, hâlâ geçerli davetler; yeniden eskiye. */

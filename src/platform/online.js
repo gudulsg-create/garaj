@@ -19,19 +19,13 @@ let lakaplar = {}; // üyeId → lakap
 /** Giriş yapan üyenin görünen adı lakabıdır; gerçek adı gercekAd'da durur. */
 const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = lakaplar[uye.id] || uye.gercekAd; };
 export const lakaplariAl = () => lakaplar;
-let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
-/** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
-export const kupaAyarla = (k) => { kupalar = k ?? {}; };
-const KUPA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3.5v1.5A3.5 3.5 0 0 0 7 10m10-5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 13v4m-4 4h8m-6-4h4l1 4H9z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/></svg>';
-const kupaRozet = (id) => (kupalar[id] ? `<span class="kupa-rozet" title="Haftanın Kumarbazı${kupalar[id] > 1 ? ` · ${kupalar[id]} kez` : ''}">${KUPA_SVG}${kupalar[id] > 1 ? `<b>${kupalar[id]}</b>` : ''}</span>` : '');
-
 /** Fotoğraf varsa resim, yoksa baş harfler. */
 export function avatarHtml(id, ad, sinif = '') {
   const f = fotolar[id];
   const a = fotoGecerli(f)
     ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
     : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
-  return kupalar[id] ? `<span class="avatar-kupa">${a}${kupaRozet(id)}</span>` : a;
+  return a;
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
