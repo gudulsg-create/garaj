@@ -1,4 +1,5 @@
 // Garaj — kasaya karşı oyun ekranları: slot, rulet, blackjack.
+import { kasaSesi } from './kasa-sesi.js';
 import { onlineMumkun, yaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } from './coin.js';
@@ -72,7 +73,7 @@ export function slotSayfasi(kok) {
       await Promise.all([yaz(`kasa/${u.id}/${id}`, { o: 'slot', b: bahis, z: ZAMAN }), bekle(700)]);
       const m = await sonuc(u.id, id);
       for (let i = 1; i <= 3; i++) { makara = [...m.makara.slice(0, i), ...makara.slice(i)]; if (kok.isConnected && sayfa_('[data-m]')) makaraCiz(i === 3 ? -1 : i); await bekle(i === 3 ? 0 : 450); }
-      onayla(id); if (sayfa_('[data-s]')) yazdir(sayfa_('[data-s]'), m.odeme > m.bahis ? `<b>+${sayi(m.odeme)}</b> coin kazandın!` : m.odeme ? 'Bahsin geri geldi.' : 'Bu sefer olmadı.', m.odeme > m.bahis ? 'kazandi' : '');
+      onayla(id); kasaSesi('slot/' + id, m.odeme > m.bahis); if (sayfa_('[data-s]')) yazdir(sayfa_('[data-s]'), m.odeme > m.bahis ? `<b>+${sayi(m.odeme)}</b> coin kazandın!` : m.odeme ? 'Bahsin geri geldi.' : 'Bu sefer olmadı.', m.odeme > m.bahis ? 'kazandi' : '');
     } catch (err) { onayla(id); if (sayfa_('[data-m]')) { makaraCiz(); yazdir(sayfa_('[data-s]'), hataMetni(err), 'kotu'); } }
     donuyor = false; sayfa.ciz();
   });
@@ -115,7 +116,7 @@ export function ruletSayfasi(kok) {
     try {
       await yaz(`kasa/${u.id}/${id}`, { o: 'rulet', s, z: ZAMAN }); const r = await sonuc(u.id, id);
       const hedef = -CARK.indexOf(r.sayi) * DIL; aci = hedef - 360 * 5 + Math.floor(aci / 360) * 360; const c = $('[data-cark]'); if (c) c.style.transform = `rotate(${aci}deg)`; await bekle(4200);
-      gecen = s; s = {}; onayla(id); const a = { yesil: 'yeşil', kirmizi: 'kırmızı', siyah: 'siyah' }[renk(r.sayi)]; if ($('[data-s]')) yazdir($('[data-s]'), `<b>${r.sayi}</b> ${a}. ${r.odeme > r.bahis ? `+${sayi(r.odeme)} coin aldın!` : r.odeme ? `${sayi(r.odeme)} coin geri geldi.` : 'Bu sefer olmadı.'}`, r.odeme > r.bahis ? 'kazandi' : '');
+      gecen = s; s = {}; onayla(id); kasaSesi('rulet/' + id, r.odeme > r.bahis); const a = { yesil: 'yeşil', kirmizi: 'kırmızı', siyah: 'siyah' }[renk(r.sayi)]; if ($('[data-s]')) yazdir($('[data-s]'), `<b>${r.sayi}</b> ${a}. ${r.odeme > r.bahis ? `+${sayi(r.odeme)} coin aldın!` : r.odeme ? `${sayi(r.odeme)} coin geri geldi.` : 'Bu sefer olmadı.'}`, r.odeme > r.bahis ? 'kazandi' : '');
     } catch (err) { onayla(id); if ($('[data-s]')) yazdir($('[data-s]'), hataMetni(err), 'kotu'); }
     donuyor = false; sayfa.ciz();
   });
@@ -133,7 +134,7 @@ export function bjSayfasi(kok) {
     const el = k?.el; const bos = '<span class="ks-kart bos"></span>';
     $('[data-k]').innerHTML = el ? el.kasa.map(kartHtml).join('') + (el.kasa.length === 1 ? bos : '') : bos + bos; $('[data-e]').classList.toggle('ayri', !!el?.ayri); $('[data-e]').innerHTML = el?.ayri ? el.eller.map((e, i) => `<div class="ks-yari ${el.aktif === i ? 'sirada' : ''}"><p>${i + 1}. el <b>${elDegeri(e)}</b>${k.bitti ? ` <span>${elSonucu(el.katlar[i], e)}</span>` : ''}</p><div class="ks-el">${e.map(kartHtml).join('')}</div></div>`).join('') : el ? el.ben.map(kartHtml).join('') : bos + bos;
     $('[data-kt]').textContent = el ? elDegeri(el.kasa) : ''; $('[data-et]').textContent = el && !el.ayri ? elDegeri(el.ben) : '';
-    const kazandi = k?.bitti && k.odeme > k.bahis; yazdir($('[data-s]'), hata || (!el ? 'Bahsini seç, kartlar dağılsın.' : mesgul ? 'Kart geliyor…' : !k.bitti ? `${sayi(k.bahis)} coin masada. ${el.ayri ? `Sıra ${el.aktif + 1}. elde.` : 'Sıra sende.'}` : el.ayri ? `<b>${ayriOzet(k)}</b>${k.odeme > k.bahis ? ` +${sayi(k.odeme)} coin` : k.odeme ? '' : ` ${sayi(k.bahis)} coin gitti.`}` : `<b>${BJ[el.neden]}</b> ${k.odeme > k.bahis ? `+${sayi(k.odeme)} coin` : k.odeme ? '' : `${sayi(k.bahis)} coin gitti.`}`), hata ? 'kotu' : kazandi ? 'kazandi' : '');
+    const kazandi = k?.bitti && k.odeme > k.bahis; kasaSesi('bj/' + id, kazandi && !mesgul && !hata && gosterilen === id); yazdir($('[data-s]'), hata || (!el ? 'Bahsini seç, kartlar dağılsın.' : mesgul ? 'Kart geliyor…' : !k.bitti ? `${sayi(k.bahis)} coin masada. ${el.ayri ? `Sıra ${el.aktif + 1}. elde.` : 'Sıra sende.'}` : el.ayri ? `<b>${ayriOzet(k)}</b>${k.odeme > k.bahis ? ` +${sayi(k.odeme)} coin` : k.odeme ? '' : ` ${sayi(k.bahis)} coin gitti.`}` : `<b>${BJ[el.neden]}</b> ${k.odeme > k.bahis ? `+${sayi(k.odeme)} coin` : k.odeme ? '' : `${sayi(k.bahis)} coin gitti.`}`), hata ? 'kotu' : kazandi ? 'kazandi' : '');
     $('[data-alt]').innerHTML = acik ? `<div class="ms-dugme"><button class="ana" data-h="c" ${mesgul ? 'disabled' : ''}>Kart çek</button><button class="ana id-yatir" data-h="k" ${mesgul ? 'disabled' : ''}>Kal</button>${el.n === 0 && !el.ayri ? `<button data-h="d" ${mesgul || elde < k.bahis ? 'disabled' : ''}>İkiye katla</button>${ayrilir(el.ben) ? `<button data-h="a" ${mesgul || elde < k.bahis ? 'disabled' : ''}>Ayır</button>` : ''}` : ''}</div>${el.n === 0 && !el.ayri && ayrilir(el.ben) ? `<p class="not">${elde < k.bahis ? `Ayırmak için ${sayi(k.bahis)} coin daha gerekli.` : `Ayırırsan ikinci el için ${sayi(k.bahis)} coin daha konur.`}</p>` : ''}`
       : `<div class="sl-secenek bes5" role="group" aria-label="Bahis">${bahisHtml(bahis, elde, mesgul)}</div><button class="ana id-yatir" data-is="dagit" ${mesgul || bahis > elde || !hak ? 'disabled' : ''}>${!hak ? 'Bugünlük hakkın bitti' : bahis > elde ? 'Coinin yetmiyor' : `${bahis} coinle dağıt`}</button>`;
     kok.dataset.el = id ?? '';

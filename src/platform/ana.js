@@ -1,4 +1,5 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
+import { sesiHazirla } from './kasa-sesi.js';
 import { bildirimKur } from './bildirim.js';
 import { OYUNLAR } from './oyunlar.js';
 import { bekleyenler } from './bekleyen.js';
@@ -55,6 +56,7 @@ uyeDinle((u) => {
 
 // ---------- Başlıktaki coin ----------
 const $coin = document.getElementById('coin');
+sesiHazirla();
 coinBaslat();
 davetBaslat();
 coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
