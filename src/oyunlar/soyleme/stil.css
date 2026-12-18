@@ -1,17 +1,17 @@
 /* Söyleme! */
 .sy-skor{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
-.sy-skor div{flex:1;min-width:140px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:10px 14px}
+.sy-skor div{flex:1;min-width:140px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .sy-skor div.sira{outline:4px solid var(--acc);outline-offset:2px}
 .sy-skor span{font-weight:800}.sy-skor b{font-family:"Archivo Black",sans-serif;font-size:28px}
 .sy-skor small{align-self:center;color:var(--mut);font-weight:700}
 .sy-hazir{text-align:center}.sy-hazir .dev{font-size:clamp(32px,6vw,60px);margin:10px 0}
 .sy-kart{text-align:center;transition:background .2s}
-.sy-kart.acil{background:var(--acc);color:#fff}
+.sy-kart.acil{background:var(--primary);color:#fff}
 .sy-ust{display:flex;justify-content:space-between;align-items:center;font-weight:800}
 .sy-ust b{font-family:"Archivo Black",sans-serif;font-size:clamp(34px,5vw,52px)}
 .sy-kelime{font-family:"Archivo Black",sans-serif;font-size:clamp(40px,8vw,84px);line-height:1.05;margin:4px 0 12px;overflow-wrap:anywhere}
 .sy-yasak{list-style:none;margin:0 auto;padding:0;display:grid;gap:6px;max-width:520px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
-.sy-yasak li{border:3px solid currentColor;border-radius:12px;padding:5px 12px;font-size:clamp(17px,2.4vw,22px);font-weight:800}
+.sy-yasak li{border:1px solid currentColor;border-radius:12px;padding:5px 12px;font-size:clamp(17px,2.4vw,22px);font-weight:800}
 .sy-butonlar{position:sticky;bottom:8px;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .sy-butonlar button{min-height:84px;font-size:clamp(18px,3vw,26px)}
 .sy-butonlar .sy-dogru{background:var(--ok);color:#fff}

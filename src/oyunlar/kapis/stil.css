@@ -1,7 +1,7 @@
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
-.sirapanel{border:3px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
+.sirapanel{border:1px solid var(--line);border-radius:14px;padding:12px;background:var(--bg)}
 .sirapanel .kimde{font-size:clamp(20px,3vw,26px);margin-bottom:8px}
 .sirapanel .satir{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .sirapanel .satir button{min-height:56px;white-space:nowrap;padding:6px}
