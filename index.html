@@ -242,6 +242,11 @@ body.kapida{overflow:hidden}
 .kumarbaz .kisi .avatar{border:3px solid #ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}
 .kumarbaz .kisi b{font-weight:800;font-family:Manrope,sans-serif;font-size:20px}
 .kumarbaz .not{color:#c9bf9f}
+.kumarbaz .odul{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#ffd23f;color:#141210;font-weight:800}.kumarbaz .odul .coin{width:18px;height:18px}
+.avatar-kupa{position:relative;display:inline-flex;flex:none}
+.kupa-rozet{position:absolute;right:-6px;bottom:-4px;display:inline-flex;align-items:center;gap:1px;padding:2px 4px 2px 2px;border-radius:999px;background:#141210;box-shadow:0 0 0 2px var(--bg,#fff);line-height:1}
+.kupa-rozet svg{width:15px;height:15px}.kupa-rozet b{font-size:11px;font-weight:800;color:#ffd23f}
+.avatar-kupa:has(.avatar.buyuk) .kupa-rozet svg{width:22px;height:22px}
 
 /* Garaj İddaa */
 .id-vitrin{margin-bottom:16px}
@@ -784,7 +789,7 @@ body[data-sayfa=ana] main{max-width:1120px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.0.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.1.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -6626,13 +6631,19 @@ const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2
 let uye = null; // giriş yapmış üye (önbellek)
 let fotolar = {}; // üyeId → küçük JPEG (data URL)
 let fotoDinleniyor = false;
+let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
+/** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
+const kupaAyarla = (k) => { kupalar = k ?? {}; };
+const KUPA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3.5v1.5A3.5 3.5 0 0 0 7 10m10-5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 13v4m-4 4h8m-6-4h4l1 4H9z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const kupaRozet = (id) => (kupalar[id] ? `<span class="kupa-rozet" title="Haftanın Kumarbazı${kupalar[id] > 1 ? ` · ${kupalar[id]} kez` : ''}">${KUPA_SVG}${kupalar[id] > 1 ? `<b>${kupalar[id]}</b>` : ''}</span>` : '');
 
 /** Fotoğraf varsa resim, yoksa baş harfler. */
 function avatarHtml(id, ad, sinif = '') {
   const f = fotolar[id];
-  return fotoGecerli(f)
+  const a = fotoGecerli(f)
     ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
     : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
+  return kupalar[id] ? `<span class="avatar-kupa">${a}${kupaRozet(id)}</span>` : a;
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
@@ -6901,7 +6912,7 @@ function odaSayfasi(kok, kod) {
   return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); };
 }
 
-return { avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
+return { kupaAyarla, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
 })();
 M["iddaa-mantik.js"] = (() => {
 // Garaj İddaa — saf oyun mantığı: oranlar, kupon sonucu, haftalık tablolar. Coin bakiyesi coin-mantik.js'te hesaplanır.
@@ -8092,6 +8103,12 @@ const BOT_BAHIS = [10, 25, 50];
 const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 const gunNo = (t) => Math.floor((t + TR) / GUN);
+// Haftanın Kumarbazı: hafta salı 00:00 (TR) başlar. Biten haftanın oyunlardan en çok net coin kazananına ödül verilir.
+const haftaNo = (t) => Math.floor((gunNo(t) - 5) / 7);
+const haftaBas = (h) => (h * 7 + 5) * GUN - TR;
+const KUMARBAZ_ODUL = 1500;
+const ODUL_BASLA = haftaNo(Date.parse('2026-12-15T00:00:00+03:00')); // ilk ödül 22 Aralık 2026'da
+const KAZANC_DISI = new Set(['gunluk', 'hediye', 'odul']);
 
 /**
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
@@ -8100,7 +8117,8 @@ const gunNo = (t) => Math.floor((t + TR) / GUN);
 function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
-  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
+  const haftalik = {}; const kumarbaz = []; const kupa = {}; // haftalik: {hafta: {uye: oyunlardan net coin}}
+  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (su && !KAZANC_DISI.has(su.t)) { const h = haftalik[haftaNo(su.zaman)] ??= {}; h[u] = (h[u] ?? 0) + n; } if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
   tur = 'gunluk';
@@ -8183,9 +8201,18 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
     }
   }
 
+  // Biten her haftanın sonunda (o haftanın bütün olaylarından sonra) en çok net kazanana ödül
+  tur = 'odul'; kimlik = null;
+  for (let h = ODUL_BASLA; haftaBas(h + 1) <= (simdi ?? 0); h++) sirala(haftaBas(h + 1), -1, `k${h}`, () => {
+    const l = haftalik[h] ?? {}; const n = Math.max(0, ...Object.values(l)); if (n <= 0) return;
+    const kazananlar = Object.keys(l).filter((u) => l[u] === n).sort();
+    for (const u of kazananlar) { ekle(u, KUMARBAZ_ODUL); kupa[u] = (kupa[u] ?? 0) + 1; }
+    kumarbaz.push({ hafta: h, kazananlar, n, bas: haftaBas(h), bit: haftaBas(h + 1) });
+  });
+
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
-  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir, son: kumarbaz.at(-1) ?? null, kumarbaz, kupa };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
@@ -8198,12 +8225,12 @@ function sonGiris(kayit, t) {
   if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
 }
 
-return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ayrilan, sonGiris };
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, haftaNo, haftaBas, KUMARBAZ_ODUL, ODUL_BASLA, defter, ayrilan, sonGiris };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
 const { onlineMumkun, dinle, yaz } = M["bulut.js"];
-const { uyeDinle, aktifUye } = M["online.js"];
+const { uyeDinle, aktifUye, kupaAyarla } = M["online.js"];
 const { maclariHazirla } = M["iddaa-mantik.js"];
 const { defter, gunNo, ayrilan } = M["coin-mantik.js"];
 
@@ -8232,7 +8259,7 @@ function hesapla() {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
-    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); gunlukAl();
+    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
   });
 }
@@ -10367,7 +10394,7 @@ M["denetim-mantik.js"] = (() => {
 const { KMASA, kmasaOynat, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI, masaOynat } = M["../masa/masa-mantik.js"];
 
-const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack' };
+const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', odul: 'Haftanın Kumarbazı ödülü' };
 const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 
 /** Kaynağa göre toplam: [{t, adet, gir, cik, net}], net kazanca göre sıralı. adet: ayrı oyun/kupon sayısı */
@@ -10459,7 +10486,7 @@ function dokumSayfasi(kok, param) {
     const hareket = [...D.satir].reverse(); const kotu = sonuc.some((x) => x[0] === 'kotu'); const bak = sonuc.some((x) => x[0] === 'bak');
     kok.innerHTML = cerceve(`<section class="stt-ozet">${avatarHtml(k, d.uyeler[k]?.ad ?? '?')}<div><b>${ad(k)}</b><span>${sayi(BASLANGIC)} coinle başladı, ${isaretli(net)}</span></div><strong>${sayi(c.bakiye)}<small>coin</small></strong></section>
       <p class="dk-karar ${kotu ? 'dk-kotu' : bak ? 'dk-bak' : bitti || !l.length ? 'dk-iyi' : ''}" role="status">${!bitti && l.length ? 'Kontrol sürüyor…' : kotu ? 'Uyuşmayan kayıt var, aşağıda yazıyor.' : bak ? 'Kesin bir hile izi yok, ama bakılacak yer var.' : 'Kayıtlarda hile izi bulunmadı.'}</p>
-      <h3 class="bolum">Coin nereden geldi?</h3><section class="kart"><table class="dk-tablo"><thead><tr><th scope="col">Kaynak</th><th scope="col">Gelen</th><th scope="col">Giden</th><th scope="col">Kalan</th></tr></thead><tbody>${kay.map((x) => `<tr><th scope="row">${TUR[x.t]}<small>${sayi(x.adet)} ${x.t === 'gunluk' ? 'gün' : x.t === 'iddaa' ? 'kupon' : x.t === 'hediye' ? 'kez' : x.t === 'turnuva' ? 'kayıt' : 'oyun'}</small></th><td>${sayi(x.gir)}</td><td>${sayi(x.cik)}</td><td class="${x.net > 0 ? 'arti' : x.net < 0 ? 'eksi' : ''}">${isaretli(x.net)}</td></tr>`).join('')}</tbody></table></section>
+      <h3 class="bolum">Coin nereden geldi?</h3><section class="kart"><table class="dk-tablo"><thead><tr><th scope="col">Kaynak</th><th scope="col">Gelen</th><th scope="col">Giden</th><th scope="col">Kalan</th></tr></thead><tbody>${kay.map((x) => `<tr><th scope="row">${TUR[x.t]}<small>${sayi(x.adet)} ${x.t === 'gunluk' ? 'gün' : x.t === 'iddaa' ? 'kupon' : x.t === 'hediye' || x.t === 'odul' ? 'kez' : x.t === 'turnuva' ? 'kayıt' : 'oyun'}</small></th><td>${sayi(x.gir)}</td><td>${sayi(x.cik)}</td><td class="${x.net > 0 ? 'arti' : x.net < 0 ? 'eksi' : ''}">${isaretli(x.net)}</td></tr>`).join('')}</tbody></table></section>
       <h3 class="bolum">Kontroller</h3><section class="kart dk-kontrol">${sonuc.map(([t, b, m]) => `<div class="dk-${t}"><b>${b}</b><p>${m}</p></div>`).join('')}</section>
       ${enBuyukler(D.satir).length ? `<h3 class="bolum">En çok kazandıranlar</h3><section class="kart dk-liste">${enBuyukler(D.satir).map((x) => `<div><span>${anlat(x)}<small>${zaman(x.z)}</small></span><b>+${sayi(x.net)}</b></div>`).join('')}</section>` : ''}
       ${hareket.length ? `<h3 class="bolum">Son hareketler</h3><section class="kart dk-liste">${hareket.slice(0, hepsi ? 300 : 15).map((x) => `<div><span>${anlat(x)}<small>${zaman(x.z)}, sonra ${sayi(x.b)} coin</small></span><b class="${x.n < 0 ? 'eksi' : ''}">${isaretli(x.n)}</b></div>`).join('')}${!hepsi && hareket.length > 15 ? '<button data-hepsi>Daha fazlasını göster</button>' : ''}</section>` : ''}
@@ -11357,8 +11384,8 @@ const { istatistikSayfasi } = M["istatistik.js"];
 const { nasilSayfasi } = M["nasil.js"];
 const { dokumSayfasi } = M["dokum.js"];
 const { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } = M["online.js"];
-const { onlineMumkun, oku } = M["bulut.js"];
-const { haftaninKumarbazi } = M["tahmin.js"];
+const { onlineMumkun } = M["bulut.js"];
+const { haftaNo, haftaBas, KUMARBAZ_ODUL } = M["coin-mantik.js"];
 const { macSayfasi } = M["mac.js"];
 const { iddaaSayfasi } = M["iddaa.js"];
 const { salonSayfasi } = M["salon.js"];
@@ -11372,7 +11399,7 @@ const { slotSayfasi, ruletSayfasi, bjSayfasi } = M["kasa.js"];
 const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
 const { logoHtml, logoDinle, LOGO_ADI } = M["logo.js"];
 const { davetBaslat } = M["davet.js"];
-const { coinBaslat, coinDinle, COIN_SVG } = M["coin.js"];
+const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
@@ -11407,7 +11434,7 @@ uyeDinle((u) => {
 const $coin = document.getElementById('coin');
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -11435,21 +11462,18 @@ function anaSayfa() {
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
 }
 
-/** Haftanın Kumarbazı: bir önceki haftanın (salı–pazartesi) en çok doğru tahmin yapanı. Yalnız giriş yapanlar görür. */
-async function kumarbazGoster() {
+/** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */
+function kumarbazGoster(d = coinVerisi()) {
   const $k = document.getElementById('kumarbaz');
-  if (!$k || !aktifUye() || !onlineMumkun()) return;
-  try {
-    const [veri, tahminler, uyeler] = await Promise.all([
-      fetch(`data/maclar.json?v=${Math.floor(Date.now() / 60000)}`).then((r) => r.json()), oku('tahminler'), oku('uyeler'),
-    ]);
-    const k = haftaninKumarbazi(veri.maclar, veri.sonuclar, tahminler, Date.now());
-    if (!k || !document.body.contains($k)) return;
-    const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
-    $k.innerHTML = `<a class="kumarbaz" href="#mac"><span class="etiket">Haftanın Kumarbazı</span>
-      <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
-      <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası · ${k.dogru} doğru tahmin</span></a>`;
-  } catch { /* veri yoksa kutu çıkmaz */ }
+  if (!$k || !aktifUye() || !d.hazir) return;
+  const k = d.defter.son;
+  if (!k || k.bit !== haftaBas(haftaNo(simdi()))) { $k.innerHTML = ''; return; }
+  const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+  const sayi = (n) => n.toLocaleString('tr-TR');
+  $k.innerHTML = `<a class="kumarbaz" href="#salon"><span class="etiket">Haftanın Kumarbazı</span>
+    <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, d.uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(d.uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
+    <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası oyunlardan +${sayi(k.n)} coin kazandı</span>
+    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
 }
 
 // ---------- Yönlendirme ----------

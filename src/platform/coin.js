@@ -1,6 +1,6 @@
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
 import { onlineMumkun, dinle, yaz } from './bulut.js';
-import { uyeDinle, aktifUye } from './online.js';
+import { uyeDinle, aktifUye, kupaAyarla } from './online.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan } from './coin-mantik.js';
 
@@ -29,7 +29,7 @@ function hesapla() {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
-    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); gunlukAl();
+    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
   });
 }

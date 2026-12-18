@@ -224,6 +224,11 @@ body.kapida{overflow:hidden}
 .kumarbaz .kisi .avatar{border:3px solid #ffd23f;box-shadow:0 0 0 4px rgba(255,210,63,.25)}
 .kumarbaz .kisi b{font-weight:800;font-family:Manrope,sans-serif;font-size:20px}
 .kumarbaz .not{color:#c9bf9f}
+.kumarbaz .odul{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;background:#ffd23f;color:#141210;font-weight:800}.kumarbaz .odul .coin{width:18px;height:18px}
+.avatar-kupa{position:relative;display:inline-flex;flex:none}
+.kupa-rozet{position:absolute;right:-6px;bottom:-4px;display:inline-flex;align-items:center;gap:1px;padding:2px 4px 2px 2px;border-radius:999px;background:#141210;box-shadow:0 0 0 2px var(--bg,#fff);line-height:1}
+.kupa-rozet svg{width:15px;height:15px}.kupa-rozet b{font-size:11px;font-weight:800;color:#ffd23f}
+.avatar-kupa:has(.avatar.buyuk) .kupa-rozet svg{width:22px;height:22px}
 
 /* Garaj İddaa */
 .id-vitrin{margin-bottom:16px}

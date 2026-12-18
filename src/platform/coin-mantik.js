@@ -12,6 +12,12 @@ export const BOT_BAHIS = [10, 25, 50];
 export const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
 const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
 export const gunNo = (t) => Math.floor((t + TR) / GUN);
+// Haftanın Kumarbazı: hafta salı 00:00 (TR) başlar. Biten haftanın oyunlardan en çok net coin kazananına ödül verilir.
+export const haftaNo = (t) => Math.floor((gunNo(t) - 5) / 7);
+export const haftaBas = (h) => (h * 7 + 5) * GUN - TR;
+export const KUMARBAZ_ODUL = 1500;
+export const ODUL_BASLA = haftaNo(Date.parse('2026-12-15T00:00:00+03:00')); // ilk ödül 22 Aralık 2026'da
+const KAZANC_DISI = new Set(['gunluk', 'hediye', 'odul']);
 
 /**
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
@@ -20,7 +26,8 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
 export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
-  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
+  const haftalik = {}; const kumarbaz = []; const kupa = {}; // haftalik: {hafta: {uye: oyunlardan net coin}}
+  const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (su && !KAZANC_DISI.has(su.t)) { const h = haftalik[haftaNo(su.zaman)] ??= {}; h[u] = (h[u] ?? 0) + n; } if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
   tur = 'gunluk';
@@ -103,9 +110,18 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     }
   }
 
+  // Biten her haftanın sonunda (o haftanın bütün olaylarından sonra) en çok net kazanana ödül
+  tur = 'odul'; kimlik = null;
+  for (let h = ODUL_BASLA; haftaBas(h + 1) <= (simdi ?? 0); h++) sirala(haftaBas(h + 1), -1, `k${h}`, () => {
+    const l = haftalik[h] ?? {}; const n = Math.max(0, ...Object.values(l)); if (n <= 0) return;
+    const kazananlar = Object.keys(l).filter((u) => l[u] === n).sort();
+    for (const u of kazananlar) { ekle(u, KUMARBAZ_ODUL); kupa[u] = (kupa[u] ?? 0) + 1; }
+    kumarbaz.push({ hafta: h, kazananlar, n, bas: haftaBas(h), bit: haftaBas(h + 1) });
+  });
+
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
-  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir, son: kumarbaz.at(-1) ?? null, kumarbaz, kupa };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */

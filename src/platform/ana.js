@@ -6,8 +6,8 @@ import { istatistikSayfasi } from './istatistik.js';
 import { nasilSayfasi } from './nasil.js';
 import { dokumSayfasi } from './dokum.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
-import { onlineMumkun, oku } from './bulut.js';
-import { haftaninKumarbazi } from './tahmin.js';
+import { onlineMumkun } from './bulut.js';
+import { haftaNo, haftaBas, KUMARBAZ_ODUL } from './coin-mantik.js';
 import { macSayfasi } from './mac.js';
 import { iddaaSayfasi } from './iddaa.js';
 import { salonSayfasi } from './salon.js';
@@ -21,7 +21,7 @@ import { slotSayfasi, ruletSayfasi, bjSayfasi } from './kasa.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
-import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
+import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
@@ -56,7 +56,7 @@ uyeDinle((u) => {
 const $coin = document.getElementById('coin');
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -84,21 +84,18 @@ function anaSayfa() {
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
 }
 
-/** Haftanın Kumarbazı: bir önceki haftanın (salı–pazartesi) en çok doğru tahmin yapanı. Yalnız giriş yapanlar görür. */
-async function kumarbazGoster() {
+/** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */
+function kumarbazGoster(d = coinVerisi()) {
   const $k = document.getElementById('kumarbaz');
-  if (!$k || !aktifUye() || !onlineMumkun()) return;
-  try {
-    const [veri, tahminler, uyeler] = await Promise.all([
-      fetch(`data/maclar.json?v=${Math.floor(Date.now() / 60000)}`).then((r) => r.json()), oku('tahminler'), oku('uyeler'),
-    ]);
-    const k = haftaninKumarbazi(veri.maclar, veri.sonuclar, tahminler, Date.now());
-    if (!k || !document.body.contains($k)) return;
-    const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
-    $k.innerHTML = `<a class="kumarbaz" href="#mac"><span class="etiket">Haftanın Kumarbazı</span>
-      <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
-      <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası · ${k.dogru} doğru tahmin</span></a>`;
-  } catch { /* veri yoksa kutu çıkmaz */ }
+  if (!$k || !aktifUye() || !d.hazir) return;
+  const k = d.defter.son;
+  if (!k || k.bit !== haftaBas(haftaNo(simdi()))) { $k.innerHTML = ''; return; }
+  const gun = (t) => new Date(t).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+  const sayi = (n) => n.toLocaleString('tr-TR');
+  $k.innerHTML = `<a class="kumarbaz" href="#salon"><span class="etiket">Haftanın Kumarbazı</span>
+    <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, d.uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(d.uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
+    <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası oyunlardan +${sayi(k.n)} coin kazandı</span>
+    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
 }
 
 // ---------- Yönlendirme ----------
