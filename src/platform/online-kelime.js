@@ -1,5 +1,6 @@
 // Garaj Online — Ajan Sensin / Kim Farklı? oda içi oynanış. Her oyuncu kendi telefonunda kendi kartını görür ve oy verir.
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
+import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay } from './online-mantik.js';
 import { CIFTLER, KATEGORILER } from '../oyunlar/kimfarkli/deste.js';
@@ -128,7 +129,7 @@ export function kelimeOyunu(kok, kod, uye) {
         <div class="eylem">${hazir[uye.id] ? '' : '<button id="ok-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="ok-ipucu"${n ? '' : ' disabled'}>${n >= a.ipucuSira.length ? 'Herkes baktı, başlayalım' : 'Yine de başlat'}</button>` : ''}</div></section>`;
     }
     if (a.faz === 'ipucu') {
-      return `${sonucKutusu(a)}<section class="kart kf-merkez"><div class="not">${a.tur}. tur</div><div class="dev">Sırayla tek kelime</div>
+      return `${sonucKutusu(a)}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><div class="dev">Sırayla tek kelime</div>
         <ol class="kf-sira">${a.ipucuSira.map((id, i) => `<li${i === 0 ? ' class="ilk"' : ''}>${esc(ad(id))}${id === uye.id ? ' (sen)' : ''}</li>`).join('')}</ol>
         ${kurucu() ? '<div class="eylem"><button id="ok-oylama" class="ana">Herkes söyledi, oylamaya geç</button></div>' : '<p class="not">Herkes söyleyince kurucu oylamayı açacak.</p>'}</section>${kartBolum}${elenenHtml}`;
     }
@@ -137,7 +138,7 @@ export function kelimeOyunu(kok, kod, uye) {
       const benim = oylar[uye.id];
       const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
       const kalan = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
-      return `<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${a.tur}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
+      return `<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
           ${kalan != null ? `<b class="kf-sayac" id="ok-sayac">${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}</b>` : ''}
           <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : `Kim ${kimler}?`}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
         ${benCanli ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>

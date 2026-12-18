@@ -40,6 +40,19 @@
     ".validate": "newData.isBoolean() && newData.val() === root.child('pinler').child($uye).exists()"
    }
   },
+  "cevrimici": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$uye": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+   }
+  },
+  "cagrilar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$kod": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && ((!newData.exists() && (!root.child('odalar').child($kod).exists() || root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val())) || (root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val() && newData.child('kimden').val() === root.child('uidler').child(auth.uid).val()))",
+    ".validate": "newData.child('zaman').val() === now && root.child('odalar').child($kod).child('durum').val() === 'lobi' && newData.child('oyun').val() === root.child('odalar').child($kod).child('oyun').val()"
+   }
+  },
   "odalar": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$kod": {
@@ -57,6 +70,7 @@
   "oylar": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$kod": {
+    ".write": "auth != null && !newData.exists() && root.child('uidler').child(auth.uid).exists() && (root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val() || !root.child('odalar').child($kod).exists())",
     "$tur": {
      "$uye": {
       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"

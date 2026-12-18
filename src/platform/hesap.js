@@ -49,3 +49,5 @@ export function kirpmaAlani(w, h) {
 }
 
 export const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
+
+export const sayi = (v) => { const n = typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; return Number.isFinite(n) ? n : 0; };

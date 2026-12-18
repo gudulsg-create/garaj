@@ -68,3 +68,15 @@ test('haftanın 11’i ve logolar', () => {
   assert.ok(d.yaz('ub', 'onbir/oy/h16/b', { k: 'x', z: TS })); assert.ok(d.yaz('ub', 'onbir/oy/h16/b', { k: 'y', z: TS })); h('ub', 'onbir/oy/h16/a', { k: 'x', z: TS }); h('ub', 'onbir/oy/h16/b', { k: 'x', z: 5 }); h('ub', 'onbir/oy/h16/b', null); h('ub', 'onbir/kadro/gs-x', { gizli: true }); assert.ok(d.yaz('ua', 'onbir/kadro/gs-x', { gizli: true })); assert.ok(d.yaz('ua', 'onbir/kadro/gs-x', null));
   h('ub', 'logolar/salon', L); h('ua', 'logolar/salon', 'http://x'); assert.ok(d.yaz('ua', 'logolar/salon', L)); assert.ok(d.yaz('ua', 'logolar/salon', null)); assert.ok(d.oku('ux', 'logolar')); assert.equal(d.oku('ux', 'onbir/oy'), false);
 });
+
+test('lobi çağrısı yalnız kurucudan, açık oda için ve sunucu zamanıyla kabul edilir', () => {
+  const d = kur();
+  assert.ok(d.yaz('ua', 'odalar/ABCD', { kurucu: 'a', durum: 'lobi', oyun: 'kapis' }));
+  const c = { kimden: 'a', oyun: 'kapis', zaman: TS };
+  assert.ok(!d.yaz('ub', 'cagrilar/ABCD', c));
+  assert.ok(!d.yaz('ua', 'cagrilar/ABCD', { ...c, zaman: 1 }));
+  assert.ok(!d.yaz('ua', 'cagrilar/ABCD', { ...c, oyun: 'baska' }));
+  assert.ok(d.yaz('ua', 'cagrilar/ABCD', c));
+  assert.ok(d.yaz('ua', 'odalar/ABCD/durum', 'oyun'));
+  assert.ok(!d.yaz('ua', 'cagrilar/ABCD', c));
+});

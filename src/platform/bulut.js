@@ -1,3 +1,4 @@
+import { eskiOdalar } from './lobi-mantik.js';
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
 import { FIREBASE_AYAR } from './firebase-ayar.js';
@@ -72,6 +73,7 @@ export async function girisYap(uyeId, pin) {
 }
 
 export async function cikisYap() {
+  await lobiBirak();
   const { uid } = await bulut();
   await sil(`uidler/${uid}`);
 }
@@ -168,4 +170,59 @@ export async function islem(p, fn) {
     try { hata = null; return fn(simdiki); } catch (e) { hata = e; return undefined; }
   });
   if (hata) throw hata;
+}
+
+// ---------- Lobi: Garajdakiler ve Herkesi çağır ----------
+let lobi = null; // { id, ad, oda, oyun, yaz, kapat }
+
+/** Uygulama açıkken cevrimici/{uyeId} kaydını tutar; bağlantı kopunca ya da uygulama arka plana geçince silinir. */
+export async function lobiVarlik(uye) {
+  if (lobi?.id === uye.id) { lobi.ad = uye.ad; lobi.yaz(); return; }
+  await lobiBirak();
+  const b = await bulut();
+  const r = b.f.ref(b.db, `cevrimici/${uye.id}`);
+  const bu = {
+    id: uye.id, ad: uye.ad, oda: null, oyun: null,
+    yaz() {
+      if (lobi !== bu || document.visibilityState === 'hidden') return;
+      b.f.onDisconnect(r).remove().then(() => lobi === bu && document.visibilityState !== "hidden" && b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, son: Date.now() })).catch(() => {});
+    },
+    async kapat() {
+      kapatBag(); document.removeEventListener('visibilitychange', gorunurluk); window.removeEventListener('pagehide', gizle);
+      await b.f.onDisconnect(r).cancel().catch(() => {});
+      await b.f.remove(r).catch(() => {});
+    },
+  };
+  const gizle = () => { b.f.remove(r).catch(() => {}); };
+  const gorunurluk = () => { if (document.visibilityState === 'visible') bu.yaz(); else gizle(); };
+  lobi = bu;
+  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) bu.yaz(); });
+  document.addEventListener('visibilitychange', gorunurluk);
+  window.addEventListener('pagehide', gizle);
+}
+
+/** Çıkışta: lobi kaydını siler ve dinlemeyi bırakır. */
+export async function lobiBirak() {
+  const l = lobi; lobi = null;
+  await l?.kapat();
+}
+
+/** Lobide "… oynuyor" bilgisi. */
+export async function lobiDurum({ oda = null, oyun = null } = {}) {
+  if (!lobi) return;
+  lobi.oda = oda; lobi.oyun = oyun;
+  lobi.yaz();
+}
+
+export async function cagriGonder(kod, uye, oyun) {
+  await yaz(`cagrilar/${kod}`, { kimden: uye.id, ad: uye.ad, oyun, zaman: { '.sv': 'timestamp' } });
+}
+
+/** 24 saatten eski odaları ve bağlı kayıtlarını siler (en iyi çaba). Önce oda: kurallar diğerlerini oda yokken siler. */
+export async function lobiTemizle(odalar) {
+  for (const kod of eskiOdalar(odalar, Date.now())) {
+    for (const p of [`odalar/${kod}`, `cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) {
+      try { await sil(p); } catch { /* yok say */ }
+    }
+  }
 }

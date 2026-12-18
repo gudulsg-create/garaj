@@ -25,6 +25,9 @@ import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
 import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
 
+import { lobiVarlik } from './bulut.js';
+import { cagriKatmani } from './lobi.js';
+
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -49,6 +52,7 @@ let temizle = null;
 // ---------- Başlıktaki profil düğmesi ----------
 uyeDinle((u) => {
   if (!onlineMumkun()) { $profil.innerHTML = ''; return; }
+  if (u) { lobiVarlik(u).catch(() => {}); cagriKatmani(); }
   $profil.innerHTML = u
     ? `<a class="profil-cip" href="#profil" aria-label="Profil: ${esc(u.ad)}">${avatarHtml(u.id, u.ad)}<span class="profil-ad">${esc(u.ad.split(' ')[0])}</span></a>`
     : '<a class="profil-cip giris" href="#giris">Giriş yap</a>';

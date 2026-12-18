@@ -1,5 +1,6 @@
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
+import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil, islem } from './bulut.js';
 import { kapisKur, kapisKategori, kapisHamle, kapisSonraki } from './online-kapis-mantik.js';
 import { teklifTavani, gerekenSecenek } from '../oyunlar/kapis/oyun.js';
@@ -55,9 +56,9 @@ export function kapisOyunu(kok, kod, uye) {
       const lider = t?.teklif?.oyuncu === p.ad; const sirada = k.ekran === 'artirma' && t?.siradaki === p.ad;
       const bos = Array.from({ length: Math.max(0, boy - p.takim.length) }, () => '<span class="bos">boş</span>').join('');
       return `<section class="kart oy${lider ? ' lider' : ''}${sirada ? ' sirada' : ''}${id === uye.id ? ' ben' : ''}">
-        <div class="bas"><h3>${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</h3><span class="para">${p.butce} TL</span></div>
-        <div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)} · ${x.fiyat}</span>`).join('')}${bos}</div>
-        <div class="not">Toplam puan: ${p.toplamPuan}</div>
+        <div class="bas"><h3>${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</h3><span class="para">${sayi(p.butce)} TL</span></div>
+        <div class="takim">${p.takim.map((x) => `<span>${esc(x.secenek)} · ${sayi(x.fiyat)}</span>`).join('')}${bos}</div>
+        <div class="not">Toplam puan: ${sayi(p.toplamPuan)}</div>
       </section>`;
     }).join('')}</div>`;
   };
@@ -78,18 +79,18 @@ export function kapisOyunu(kok, kod, uye) {
       const lot = t.secenekler[t.sira];
       const benimAd = o.oyuncular[k.ids.indexOf(uye.id)]?.ad;
       const benSiradayim = t.siradaki === benimAd;
-      const mevcut = t.teklif?.miktar ?? 0;
-      const tavan = benimAd ? teklifTavani(o, benimAd) : 0;
-      const onceki = t.sira > 0 ? (() => { const sec = t.secenekler[t.sira - 1]; const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec)); return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${alan.takim.find((x) => x.secenek === sec).fiyat} TL)` : 'satılmadı'}</p>`; })() : '';
+      const mevcut = sayi(t.teklif?.miktar);
+      const tavan = benimAd ? sayi(teklifTavani(o, benimAd)) : 0;
+      const onceki = t.sira > 0 ? (() => { const sec = t.secenekler[t.sira - 1]; const alan = o.oyuncular.find((p) => p.takim.some((x) => x.secenek === sec)); return `<p class="not">Önceki: ${esc(sec)} → ${alan ? `${esc(alan.ad)} (${sayi(alan.takim.find((x) => x.secenek === sec).fiyat)} TL)` : 'satılmadı'}</p>`; })() : '';
       const btn = (n) => `<button data-artir="${n}"${mevcut + n <= tavan && !mesgul ? '' : ' disabled'}>+${n} (${mevcut + n} TL)</button>`;
       const panel = benSiradayim
         ? `<div class="sirapanel"><div class="kimde"><b>Sıra sende!</b> <span class="not">· en fazla ${tavan} TL</span></div>
             <div class="satir">${btn(1)}${btn(2)}${btn(5)}<button data-artir="tumu"${tavan > mevcut && !mesgul ? '' : ' disabled'}>Tümü (${tavan})</button></div>
             <div class="ara"></div><button id="kp-pas" class="ana"${mesgul ? ' disabled' : ''}>Pas geç</button></div>`
         : `<div class="sirapanel"><div class="kimde">Sıra: <b>${esc(t.siradaki ?? '-')}</b></div><p class="not">Kalanlar: ${(t.aktif ?? []).map(esc).join(', ')}</p></div>`;
-      return `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${t.sira + 1} / ${t.secenekler.length}</div>
+      return `<section class="kart lot"><div class="sira">${esc(t.kategori)} · ${sayi(t.sira) + 1} / ${sayi(t.secenekler?.length)}</div>
           <div class="dev">${esc(lot)}</div>
-          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${t.teklif.miktar} TL</em>` : 'Henüz teklif yok'}</div>
+          <div class="teklif">${t.teklif ? `En yüksek teklif: <em>${esc(t.teklif.oyuncu)} — ${sayi(t.teklif.miktar)} TL</em>` : 'Henüz teklif yok'}</div>
           ${onceki}<div class="ara"></div>${panel}
           ${kurucu() ? '<div class="eylem"><button id="kp-atla" class="kucuk">Seçeneği atla</button></div>' : ''}</section>
         ${takimKartlari(k)}`;
@@ -100,10 +101,10 @@ export function kapisOyunu(kok, kod, uye) {
     const sirali = o.oyuncular.map((p, i) => ({ ...p, id: k.ids[i] })).sort((a, b) => b.toplamPuan - a.toplamPuan);
     return `<section class="kart kazanan"><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
       <div class="oyuncular">${sonuc.map((x) => `<section class="kart oy${(k.kazananlar ?? []).includes(x.id) ? ' lider' : ''}">
-        <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${x.toplam}</span></div>
-        <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${m.fiyat} TL</small><b>${m.deger}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
+        <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${sayi(x.toplam)}</span></div>
+        <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${sayi(m.fiyat)} TL</small><b>${sayi(m.deger)}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
       </section>`).join('')}</div>
-      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${p.toplamPuan}</td></tr>`).join('')}</table>
+      <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${sayi(p.toplamPuan)}</td></tr>`).join('')}</table>
         <p class="not">Her seçeneğin gizli bir değeri var (1–100). Takımdaki değerlerin toplamı kategori puanıdır; boş yer 0 sayılır.</p></section>
       ${kurucu() ? '<div class="eylem"><button id="kp-sonraki" class="ana">Sonraki kategori</button><button id="kp-bitis" class="kucuk">Oyunu bitir</button></div>' : '<p class="not">Kurucu sonraki kategoriyi seçecek.</p>'}`;
   }

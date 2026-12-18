@@ -1,5 +1,6 @@
 // Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
+import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { sucKur, sucTurBaslat, sucOylamayiKapat } from './online-suc-mantik.js';
 import { oySay } from './online-mantik.js';
@@ -117,15 +118,15 @@ export function sucOyunu(kok, kod, uye) {
         ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}`;
     }
     if (a.faz === 'gunduz' || a.faz === 'sonuc') {
-      return `${sonHtml}<section class="kart kf-merkez"><div class="not">${a.tur}. tur</div><p>Kalan ${canli.length} kişi.</p>
-        ${kurucu() ? `<div class="eylem"><button id="os-gun" class="ana">${a.tur}. turu başlat</button></div>` : '<p class="not">Kurucu turu başlatacak.</p>'}</section>${kartBolum}${olenHtml}`;
+      return `${sonHtml}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><p>Kalan ${canli.length} kişi.</p>
+        ${kurucu() ? `<div class="eylem"><button id="os-gun" class="ana">${sayi(a.tur)}. turu başlat</button></div>` : '<p class="not">Kurucu turu başlatacak.</p>'}</section>${kartBolum}${olenHtml}`;
     }
     if (a.faz === 'oylama') {
       const { verilen } = oySay(oylar, canli, a.adaylar);
       const benim = oylar[uye.id];
       const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
       const k = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
-      return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${a.tur}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
+      return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
           ${k != null ? `<b class="kf-sayac" id="os-sayac">${mmss(k)}</b>` : ''}
           <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : 'Tartışın; kim ölsün? Oyunu telefonundan ver.'}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
         ${a.canli[uye.id] ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
