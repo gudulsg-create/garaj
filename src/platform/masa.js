@@ -1,5 +1,5 @@
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
-import { kasaSesi } from './kasa-sesi.js';
+import { kasaSesi, zarSesi } from './kasa-sesi.js';
 import { davetAlani } from './davet.js';
 import { onlineMumkun, yaz as yazB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
@@ -21,7 +21,7 @@ const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s
 export function masaSayfasi(dis, id, ort = {}) {
   const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'masalar', HAMLE = 'hamleler', misafir = false, bot = false, imza = () => ({}) } = ort; const { yaz, dinle } = ort.depo ?? { yaz: yazB, dinle: dinleB };
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri); let kapatSohbet = null;
-  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let oncekiN = -1;
+  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let oncekiN = -1; let sonZarTuru = null;
   const masa = () => coinVerisi().masalar[id]; const adi = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
   const cerceve = (baslik, ic) => `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="${misafir && !uyeA() ? '#misafir' : masa()?.tur ? '#turnuva' : '#salon'}">← ${misafir && !uyeA() ? 'Misafir' : masa()?.tur ? 'Turnuva' : 'Salon'}</a><h2>${baslik}</h2></div>${ic}</div>`;
 
@@ -104,7 +104,12 @@ export function masaSayfasi(dis, id, ort = {}) {
       return;
     }
     if (!kapatSohbet && !misafir) kapatSohbet = sohbetKur(sohbetYeri, id, { baslik: 'Masa sohbeti', hazir: ['İyi oyun!', 'Hadi oyna', 'Bravo', 'Rövanş?'] });
-    o = masaOynat(id, m, hamleler); if (o.n !== oncekiN) { oncekiN = o.n; yol = []; terfi = null; seciliHane = null; if (gonderilen < o.n) gonderilen = -1; }
+    o = masaOynat(id, m, hamleler);
+    if (m.oyun === 'tavla' && !mesgul && !o.s.bitti) {
+      if (sonZarTuru === null ? o.s.n === 0 : o.s.n > sonZarTuru) zarSesi();
+      sonZarTuru = o.s.n;
+    }
+    if (o.n !== oncekiN) { oncekiN = o.n; yol = []; terfi = null; seciliHane = null; if (gonderilen < o.n) gonderilen = -1; }
     kok.innerHTML = cerceve(oyun.ad, `${oyunHtml(m)}${uyari}`); otomatik(m, u);
   }
 

@@ -1,6 +1,6 @@
 // Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, İstif, Kapak Maçı, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
-import { kasaSesi } from './kasa-sesi.js';
+import { kasaSesi, zarSesi } from './kasa-sesi.js';
 import { onlineMumkun, yaz as yazB, sil as silB, oku as okuB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
 import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, simdi as simdiA, baglantiHatasi } from './coin.js';
@@ -39,7 +39,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
   const ac = (refler) => Promise.all(refler.filter((r) => o.deger(o.s.el, r) === null).map(async (r) => { const v = bak(r); if (v === null) throw new Error('Kart daha gelmedi'); await yaz(acYol(r), v); }));
 
   async function oyna(kod, refler = [], yarisli = false) {
-    const saatli = SAATLI.includes(masa().oyun); if ((mesgul && !yarisli) || (saatli && yolda)) return false; const u = aktifUye().id; if (!yarisli) { mesgul = true; hata = ''; ciz(); } let tamam = false; yolda++; if (saatli) ciz();
+    const saatli = SAATLI.includes(masa().oyun); if ((mesgul && !yarisli) || (saatli && yolda)) return false; if (saatli && kod === 'z') zarSesi(); const u = aktifUye().id; if (!yarisli) { mesgul = true; hata = ''; ciz(); } let tamam = false; yolda++; if (saatli) ciz();
     try { await ac(refler); let no_ = o.n; for (let d = 0; ; d++) { try { await yaz(`${HAMLE}/${id}/${no_}`, { h: kod, u, z: ZAMAN }); break; } catch (e) { if (!yarisli || d > 8) throw e; no_ = Math.max(no_ + 1, o.n); } } tamam = true; } catch (e) { if (!yarisli) hata = /permission/i.test(e.message) ? 'Hamle kaydedilmedi, tekrar dene.' : `Hamle kaydedilmedi: ${e.message}`; }
     yolda--; if (!yolda && gelen) hamleler = gelen; if (!yarisli) mesgul = false; ciz(); return tamam;
   }
@@ -109,7 +109,10 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     }
     izle(`${HAMLE}/${id}`, (v) => { gelen = v ?? []; if (!yolda || !SAATLI.includes(m.oyun)) hamleler = gelen; }); if (!TOPLU[m.oyun] && !GEC[m.oyun] && !oyun.kartsiz) izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
-    o = kmasaOynat(id, { ...m, sure: TOPLU[m.oyun] ?? m.sure }, hamleler, acik, deste); if (o.n !== oncekiN) { oncekiN = o.n; EKRAN[m.oyun].sifirla?.(yerel, o); }
+    o = kmasaOynat(id, { ...m, sure: TOPLU[m.oyun] ?? m.sure }, hamleler, acik, deste); if (o.n !== oncekiN) {
+      const son = hamleler[o.n - 1];
+      if (SAATLI.includes(m.oyun) && oncekiN >= 0 && o.n > oncekiN && son?.h === 'z' && son.u !== aktifUye()?.id) zarSesi();
+      oncekiN = o.n; EKRAN[m.oyun].sifirla?.(yerel, o); }
     const b = ben(); const gec = simdi() >= o.bitis && !TOPLU[m.oyun] && !(KENDI_GECER.includes(m.oyun) && (GEC[m.oyun] || o.s.faz === 'oyna')) ? o.bekleyen.filter((i) => i !== b) : []; const e = { o, s: o.s, b, m, yerel, bak, mesgul: mesgul || (yolda > 0 && SAATLI.includes(m.oyun)), ad: (i) => ad(o.kim[i].u), av: (i) => av(o.kim[i].u), sirada: (i) => !o.s.bitti && o.bekleyen.includes(i), saat: suresiz(m) ? '' : `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>`, oynar: oyundayim() && !o.s.bitti && !mesgul && !(yolda && SAATLI.includes(m.oyun)), id, simdi };
     const dusen = o.uyari.at(-1);
     kok.innerHTML = cerceve(oyun.ad, `<p class="not ms-bahis">${bahsi(m) ? `Ortada ${sayi(bahsi(m) * o.kim.length)} coin var.` : (m.tur ? 'Turnuva maçı.' : 'Coinsiz oyun.')}${d.defter.masa[id] === false ? ' Coin yetmediği için coinsiz sayılıyor.' : ''}${b < 0 ? ' İzliyorsun.' : ''}</p>${m.sonuc ? sonucHtml(m) : ''}${dusen && !m.sonuc ? `<p class="not">${e.ad(dusen.i)} ${dusen.k === 'gec' ? (m.oyun === 'zar' ? 'süresini kaçırdı, zarı onun yerine atıldı.' : 'süresini kaçırdı, sırası geçti.') : `${dusen.k === 'sure' ? 'süresi dolduğu için' : 'kural dışı hamle yüzünden'} oyundan düştü.`}</p>` : ''}

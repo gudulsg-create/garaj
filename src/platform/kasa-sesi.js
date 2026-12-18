@@ -45,3 +45,34 @@ export function kasaSesi(id, kazandi, yas = 0) {
     }
   } catch { /* Ses hatası sonuç ekranını engellemesin. */ }
 }
+
+// İki zarın farklı zamanlarda seken kısa darbeleri. Gürültü ve gövde rezonansı.
+export function zarSesi() {
+  if (!ses || document.hidden) return;
+  try {
+    if (ses.state !== 'running') ses.resume().catch(() => {});
+    const hz = ses.sampleRate;
+    const sesler = ses.createBuffer(1, Math.ceil(hz * 0.66), hz);
+    const dalga = sesler.getChannelData(0);
+    for (const [bas, ton] of [[0, 880], [0.043, 1140]]) {
+      let an = bas;
+      for (const ara of [0.16, 0.12, 0.09, 0.065, 0.049, 0.035, 0.026]) {
+        const ilk = Math.floor(an * hz);
+        const f = ton * (0.86 + Math.random() * 0.28);
+        const guc = 0.33 * Math.sqrt(ara / 0.16);
+        for (let i = 0; i < hz * 0.055; i++) {
+          const t = i / hz;
+          const aci = 2 * Math.PI * f * t;
+          const tik = (Math.random() * 2 - 1) * Math.exp(-490 * t);
+          const govde = Math.sin(aci) + 0.45 * Math.sin(2.27 * aci) + 0.3 * Math.sin(0.38 * aci);
+          dalga[ilk + i] += guc * (tik + govde * Math.exp(-126 * t));
+        }
+        an += ara;
+      }
+    }
+    const kaynak = ses.createBufferSource();
+    kaynak.buffer = sesler;
+    kaynak.connect(ses.destination);
+    kaynak.start();
+  } catch { /* Ses desteklenmese de zar atılabilsin. */ }
+}
