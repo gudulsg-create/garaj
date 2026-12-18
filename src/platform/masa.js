@@ -10,6 +10,7 @@ import { damaAdimlari, damaAdimla } from '../masa/dama.js';
 import { tavlaAra } from '../masa/tavla.js';
 import { kareTahta, tavlaTahta, SIMGE } from '../masa/tahta.js';
 import { sohbetKur } from './sohbet.js';
+import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
@@ -64,7 +65,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     const baslik = r.kazanan === 'berabere' ? 'Berabere' : r.kazanan === b ? 'Kazandın!' : oynadim ? 'Kaybettin' : `${adi(r.kazanan)} kazandı`;
     const kaybeden = r.kazanan !== 'berabere' && r.kazanan !== b && oynadim; const neden = { cekildi: kaybeden ? 'Sen çekildin' : null, sure: kaybeden ? 'Süren doldu' : null, hamlesiz: kaybeden ? 'Oynayacak hamlen kalmadı' : null, tastukendi: kaybeden ? 'Taşın kalmadı' : null, topladi: kaybeden ? 'Rakibin bütün taşları topladı' : null, gecersiz: kaybeden ? 'Kural dışı hamle gönderildi' : null }[r.neden] ?? NEDEN[r.neden] ?? '';
     const coin = m.tur ? (r.kazanan === 'berabere' ? 'Turnuvada yeni maç gerekiyor.' : '') : !m.bahis ? 'Coinsiz oyundu.' : !gecerli ? 'Coin yetmediği için bu masa coinsiz sayıldı.' : r.kazanan === 'berabere' ? `${sayi(m.bahis)} coin iade edildi.` : r.kazanan === b ? `${sayi(m.bahis * 2)} coin hesabına geçti (+${sayi(m.bahis)}).` : oynadim ? `${sayi(m.bahis)} coin gitti.` : `${sayi(m.bahis)} coin kazandı.`;
-    return `<section class="kart ms-sonuc ${r.kazanan === b ? 'kazandi' : ''}" role="status"><h3>${baslik}</h3><p>${esc(neden)}${neden && !/[.!]$/.test(neden) ? '.' : ''} ${coin}</p>${m.tur ? '<a class="dugme ana" href="#turnuva">Turnuvaya dön</a>' : `<a class="dugme ana" href="${misafir && !uyeA() ? '#misafir' : '#salon'}">Yeni oyun</a>`}</section>`;
+    return `<section class="kart ms-sonuc ${r.kazanan === b ? 'kazandi' : ''}" role="status"><h3>${baslik}</h3><p>${esc(neden)}${neden && !/[.!]$/.test(neden) ? '.' : ''} ${coin}</p>${m.tur ? '<a class="dugme ana" href="#turnuva">Turnuvaya dön</a>' : misafir && !ort.devam ? '<a class="dugme ana" href="#misafir">Yeni oyun</a>' : devamDugmesi(uyeA() ? '#salon' : '#misafir')}</section>`;
   }
 
   function oyunHtml(m) {
@@ -101,7 +102,7 @@ export function masaSayfasi(dis, id, ort = {}) {
         <h3>${benim ? 'Rakip bekleniyor' : `${adi(m.kurucu)} rakip arıyor`}</h3><p><b>${m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : bahisYaz(m.bahis)}</b>${m.bahis ? `, kazanan ${sayi(m.bahis * 2)} coin alır` : ''}<br>${sure}</p>
         ${benim ? `${misafir || m.tur ? '' : davetAlani('masa', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
     : `<button class="ana" data-is="otur" ${yeter && onun && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : m.bahis ? `${sayi(m.bahis)} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : !onun ? '<p class="not">Masayı açanın coini artık yetmiyor.</p>' : '<p class="not">Oturunca oyun hemen başlar. Kimin başlayacağı kurayla belli olur.</p>'}`}</section>${uyari}`);
-      return;
+      if (!benim && oturIstendi(id)) setTimeout(() => kok.querySelector('[data-is="otur"]:not([disabled])')?.click()); return;
     }
     if (!kapatSohbet && !misafir) kapatSohbet = sohbetKur(sohbetYeri, id, { baslik: 'Masa sohbeti', hazir: ['İyi oyun!', 'Hadi oyna', 'Bravo', 'Rövanş?'] });
     o = masaOynat(id, m, hamleler);
@@ -153,6 +154,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     const is = {
       otur: async () => { oturuyor = true; await dene(() => yaz(`${KOK}/${id}/katilim`, { uye: u.id, zaman: ZAMAN, ...imza() })); oturuyor = false; ciz(); },
       iptal: () => { if (confirm('Masa kapatılsın mı?')) dene(() => yaz(`${KOK}/${id}/iptal`, ZAMAN)); },
+      devam: () => dene(async () => { const mm = masa(); if (ort.devam) { try { await ort.devam(mm); } catch (err) { hata = err.message; } return; } const yeni = devamId(id); try { await yaz(`${KOK}/${yeni}`, { oyun: mm.oyun, bahis: mm.bahis, sure: mm.sure, kurucu: u.id, olusturma: ZAMAN }); } catch { oturIste(yeni); } location.hash = `#masa/${yeni}`; }),
       onay: () => oyna(yol.join(',')), geri: () => { if (yol.length) masaSesi('tas'); yol = yol.slice(0, -1); seciliHane = null; ciz(); },
       cekil: () => { if (confirm(m.bahis ? `Çekilirsen ${sayi(m.bahis)} coini rakibin alır. Çekilelim mi?` : 'Oyundan çekilmek istiyor musun?')) dene(() => sonucYaz(o.kim[1 - benTaraf()], 'cekildi')); },
       sure: () => dene(() => sonucYaz(u.id, 'sure')), teklif: () => dene(() => yaz(`${KOK}/${id}/teklif/${u.id}`, o.n)), kabul: () => dene(() => sonucYaz('berabere', 'anlasma')),

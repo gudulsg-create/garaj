@@ -63,7 +63,7 @@ const $coin = document.getElementById('coin');
 sesiHazirla();
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Coinin: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
+coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; kumarbazGoster(d); });
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -104,7 +104,7 @@ function kumarbazGoster(d = coinVerisi()) {
   $k.innerHTML = `<a class="kumarbaz" href="#salon"><span class="etiket">Haftanın Kumarbazı</span>
     <div class="kumarbaz-kisiler">${k.kazananlar.map((id) => `<span class="kisi">${avatarHtml(id, d.uyeler?.[id]?.ad ?? '?', 'buyuk')}<b>${esc(d.uyeler?.[id]?.ad ?? id)}</b></span>`).join('')}</div>
     <span class="not">${gun(k.bas)} – ${gun(k.bit - 1)} arası oyunlardan +${sayi(k.n)} coin kazandı</span>
-    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
+    <span class="odul">${COIN_SVG}${sayi(KUMARBAZ_ODUL)} Sevap Coin ödül${k.kazananlar.length > 1 ? ' (her birine)' : ''}</span></a>`;
 }
 
 // ---------- Yönlendirme ----------

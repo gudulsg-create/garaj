@@ -1,4 +1,4 @@
-// Garaj — 101 (tek el, 4 kişi, saf). Taş: 0–103 (renk = (t%52)/13, sayı = t%13+1, her taştan iki tane), 104–105 sahte okey.
+// Garaj — 101 (tek el, 4 kişi, tekli ya da eşli: karşılıklı oturanlar eş, 0-2 ve 1-3). Taş: 0–103 (renk = (t%52)/13, sayı = t%13+1, her taştan iki tane), 104–105 sahte okey.
 // Taşlara adla erişilir: "i-j" i. oyuncunun dağıtılan j. taşı, "p-j" ortadaki j. taş (p-0 gösterge). Değerler yalnız açılınca herkese görünür.
 import { bol } from './ortak.js';
 
@@ -76,16 +76,19 @@ export function atilacakTas(taslar, okey, acti = null) {
   return [...taslar].sort((a, b) => deger(a) - deger(b))[0].ref;
 }
 
-export function yuzbirKur({ ilk, bahis }) { return { oyun: 'yuzbir', n: 4, ilk, bahis, faz: 'dagit', el: 1, sira: ilk, aktif: [true, true, true, true], tas: null, p: 1, cekti: true, alinan: null, actiBu: false, acti: [null, null, null, null], kacirdi: [0, 0, 0, 0], yer: [], atilan: [[], [], [], []], son: null, okey: null, bitti: null, olay: null }; }
+export function yuzbirKur({ ilk, bahis, ek }) { return { oyun: 'yuzbir', n: 4, ilk, bahis, esli: ek === 2, faz: 'dagit', el: 1, sira: ilk, aktif: [true, true, true, true], tas: null, p: 1, cekti: true, alinan: null, actiBu: false, acti: [null, null, null, null], kacirdi: [0, 0, 0, 0], yer: [], atilan: [[], [], [], []], son: null, okey: null, bitti: null, olay: null }; }
 const sonraki = (s, i) => { do i = (i + 1) % 4; while (!s.aktif[i]); return i; };
-const bit = (s, i, neden) => { const pay = [0, 0, 0, 0]; pay[i] = 4 * s.bahis; s.bitti = { pay, kazanan: [i], neden }; s.sira = -1; };
+/** Oyuncunun takımı: eşlide kendisi ve karşısındaki, teklide yalnız kendisi. */
+export const yuzbirTakim = (s, i) => (s.esli ? [i % 2, (i % 2) + 2] : [i]);
+const bit = (s, i, neden) => { const k = yuzbirTakim(s, i).filter((j) => s.aktif[j]); s.bitti = { pay: bol(4 * s.bahis, k, 4), kazanan: k, neden }; s.sira = -1; };
 
 /** Ortada taş bitti: elini açanların kalan taşları sayılır (okey 101, çift açana iki kat), açmayan 202 ceza yer. En az ceza kazanır. */
 function say(s, deger) {
   const ceza = [0, 1, 2, 3].map((i) => { if (!s.aktif[i]) return Infinity; if (!s.acti[i]) return 202; let t = 0; for (const r of s.tas[i]) { const v = deger(1, r); if (v === null) return null; const y = yuz(v, s.okey); t += y.okey ? 101 : y.n; } return s.acti[i] === 'cift' ? t * 2 : t; });
-  if (ceza.includes(null)) return; s.ceza = ceza.map((x) => (x === Infinity ? null : x)); const az = Math.min(...ceza);
-  if (az === 202 && !s.acti.some((a, i) => a && s.aktif[i])) { s.bitti = { pay: Array(4).fill(s.bahis), kazanan: [], neden: 'kimseacmadi' }; return; }
-  const k = ceza.map((x, i) => (x === az ? i : -1)).filter((i) => i >= 0); s.bitti = { pay: bol(4 * s.bahis, k, 4), kazanan: k, neden: 'tasbitti' };
+  if (ceza.includes(null)) return; s.ceza = ceza.map((x) => (x === Infinity ? null : x));
+  if (!s.acti.some((a, i) => a && s.aktif[i])) { s.bitti = { pay: Array(4).fill(s.bahis), kazanan: [], neden: 'kimseacmadi' }; return; }
+  const top = (i) => { const l = yuzbirTakim(s, i).filter((j) => s.aktif[j]); return l.length ? l.reduce((t, j) => t + ceza[j], 0) : Infinity; }; const tc = [0, 1, 2, 3].map(top); const az = Math.min(...tc);
+  const k = tc.map((x, i) => (x === az && s.aktif[i] ? i : -1)).filter((i) => i >= 0); s.bitti = { pay: bol(4 * s.bahis, k, 4), kazanan: k, neden: 'tasbitti' };
 }
 export const yuzbirBekleyen = (s, deger) => (s.faz === 'say' ? [0, 1, 2, 3].filter((i) => s.aktif[i] && s.acti[i] && s.tas[i].some((r) => deger(1, r) === null)) : s.sira >= 0 ? [s.sira] : []);
 
@@ -136,4 +139,4 @@ export function yuzbirGec(s, i) {
   if (s.p > ORTA) { s.faz = 'say'; s.sira = -1; return false; }
   s.sira = sonraki(s, i); s.cekti = false; return false;
 }
-export function yuzbirDus(s, i) { if (!s.aktif[i]) return; s.aktif[i] = false; const k = s.aktif.map((a, j) => (a ? j : -1)).filter((j) => j >= 0); if (k.length === 1) { bit(s, k[0], 'kalan'); return; } if (s.sira === i) { s.sira = sonraki(s, i); s.cekti = false; s.alinan = null; s.actiBu = false; } }
+export function yuzbirDus(s, i) { if (!s.aktif[i]) return; s.aktif[i] = false; const k = s.aktif.map((a, j) => (a ? j : -1)).filter((j) => j >= 0); if (k.length === 1 || (s.esli && k.every((j) => j % 2 === k[0] % 2))) { bit(s, k[0], 'kalan'); return; } if (s.sira === i) { s.sira = sonraki(s, i); s.cekti = false; s.alinan = null; s.actiBu = false; } }

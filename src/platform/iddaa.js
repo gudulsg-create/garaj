@@ -132,7 +132,7 @@ export function iddaaSayfasi(kok) {
     if (sekme === 'yonetim' && !yonetici) sekme = 'bulten';
     const sekmeler = [['bulten', 'Bülten'], ['kupon', 'Kuponlarım'], ['tablo', 'Tablo'], ...(yonetici ? [['yonetim', 'Yönetim']] : [])];
     kok.innerHTML = `<div class="on-sayfa id-sayfa">${ust(`${hafta ?? ''}. hafta`)}
-      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(uye ? defter.uye(uye.id).bakiye : BASLANGIC)}</b></div><p>${uye ? (c.bekleyen ? `${sayi(c.bekleyen)} coin kuponda.` : 'Sonuç bekleyen kuponun yok.') : 'Giriş yapan herkes bu kadar coinle başlar.'} Coinlerin haftadan haftaya birikir, Oyun Salonu'nda da geçer.</p></section>
+      <section class="id-cuzdan"><div><span>Sevap Coin'in</span><b>${sayi(uye ? defter.uye(uye.id).bakiye : BASLANGIC)}</b></div><p>${uye ? (c.bekleyen ? `${sayi(c.bekleyen)} coin kuponda.` : 'Sonuç bekleyen kuponun yok.') : 'Giriş yapan herkes bu kadar coinle başlar.'} Coinlerin haftadan haftaya birikir, Oyun Salonu'nda da geçer.</p></section>
       ${bulutHata ? '<p class="hata">Kuponlar okunamadı. Giriş yaptıysan yöneticinin veritabanı kurallarını güncellemesi gerekiyor.</p>' : ''}
       <div class="id-bilgi" aria-live="polite">${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}</div>
       <nav class="id-sekmeler">${sekmeler.map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>

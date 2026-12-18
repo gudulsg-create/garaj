@@ -16,7 +16,7 @@ const SOZLER = [
 /** hak: bugün kalan oyun hakkı, elde: oynanabilir coin, enAz: en küçük bahis. Sorun yoksa null. */
 export function tehlikeMesaji({ hak, elde, enAz, tohum = Math.floor(Date.now() / 86400000) }) {
   const tur = hak < 1 ? 'hak' : elde < enAz ? 'coin' : null; if (!tur) return null;
-  return { tur, baslik: tur === 'hak' ? 'Bugünlük oyun hakkın bitti' : 'Coinin bitti', metin: SOZLER[Math.abs(tohum) % SOZLER.length] };
+  return { tur, baslik: tur === 'hak' ? 'Bugünlük oyun hakkın bitti' : 'Sevap Coinin bitti', metin: SOZLER[Math.abs(tohum) % SOZLER.length] };
 }
 
 export function tehlikeHtml(m) {
