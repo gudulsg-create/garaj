@@ -1,9 +1,9 @@
 // Garaj — kasaya karşı oyunlar (saf): slot, rulet, blackjack.
 // Sonuç, kaydın sunucu zamanından türetilir: bahis yazıldıktan sonra belli olur, önceden bilinemez, sonradan değiştirilemez.
-import { HEDEFLER, ucusHesabi } from '../oyunlar/irtifa/oyun.js';
+import { HEDEFLER, ucusHesabi, ortakHesap, turZamani, turId, GIRIS_MS } from '../oyunlar/irtifa/oyun.js';
 import { karma } from './ortak.js';
 
-export const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa' };
+export const KASA_ADI = { slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş' };
 export const GUNLUK_OYUN = 250; // kişi başına günde en çok kasa oyunu
 export const KASA_BAHIS = [10, 50, 100, 250, 500];
 /** Bağımsız çekilişler: karma iki kez karıştırılır, 32 bitlik tam karışım yapılır. */
@@ -84,8 +84,13 @@ export function bjOynat(u, id, kayit) {
 }
 
 /** Kaydın coin karşılığı: bahis, ödeme, bitiş zamanı. Bozuk kayıtta null. */
-export function kasaSonucu(u, id, k) {
+export function kasaSonucu(u, id, k, ucuslar = {}) {
   const tam = (x) => Number.isInteger(x) && x >= 10 && x <= 500;
+  if (k.o === 'ucus') {
+    if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
+    if (k.tur !== turZamani(k.z) || id !== turId(k.tur) || k.z >= k.tur + GIRIS_MS) return null;
+    return ortakHesap(k, ucuslar[id], z => sans('ortak', id, 'ucus', z, 0) / 4294967296);
+  }
   if (k.o === 'irtifa') {
     if (!KASA_BAHIS.includes(k.b) || !HEDEFLER.includes(k.hedef) || !Number.isSafeInteger(k.z)) return null;
     return ucusHesabi(k, sans(u, id, 'irtifa', k.z, 0) / 4294967296);

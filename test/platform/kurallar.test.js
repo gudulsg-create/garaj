@@ -93,3 +93,19 @@ test('İrtifa: giriş sabit, yalnız sahibi sunucu saatiyle bir kez alabilir', (
   assert.ok(d.yaz('ua',p+'/al',TS,z+2000));
   assert.ok(!d.yaz('ua',p+'/al',TS,z+2100));
 });
+
+test('Ortak uçuşta tek giriş, tek damga, geç giriş ve çift ödeme yok', () => {
+  const d=kur(), t=1800000000000, id='u'+t, p='kasa/a/'+id, g='ucuslar/'+id;
+  const k={o:'ucus',tur:t,z:TS,b:10,hedef:0};
+  assert.ok(!d.yaz('ua',p+'x',k,t));
+  assert.ok(d.yaz('ua',p,k,t+9000));
+  assert.ok(!d.yaz('ua',p,k,t+9200));
+  assert.ok(!d.yaz('ua',g,TS,t+9900));
+  assert.ok(!d.yaz('ub','kasa/b/'+id,k,t+10000));
+  assert.ok(!d.yaz('ub',g,TS,t+11000));
+  assert.ok(d.yaz('ua',g,TS,t+11500));
+  assert.ok(!d.yaz('ua',g,TS,t+12000));
+  assert.ok(!d.yaz('ua',p+'/al',TS,t+13000));
+  assert.ok(d.yaz('ua',p+'/al',TS,t+15000));
+  assert.ok(!d.yaz('ua',p+'/al',TS,t+16000));
+});

@@ -45,3 +45,25 @@ test('Coin defteri yalnız geçerli girişleri düşer ve ödeme anında tek kez
   assert.equal(d.uye('a').bakiye,0);
   assert.equal(d.kasa.a.c,undefined);
 });
+
+import { turId, yolcular } from '../../src/oyunlar/irtifa/oyun.js';
+test('Ortak uçuş aynı anda başlar, erken alan diğerinin uçuşunu durdurmaz', () => {
+  const tur = 1800000000000, id = turId(tur);
+  const a = {o:'ucus',tur,z:tur+1,b:10,hedef:150};
+  const b = {...a,z:tur+9000,b:50,hedef:0,al:tur+18000};
+  const kasa = { a:{[id]:a}, b:{[id]:b} };
+  let stamp=tur+10000;
+  while(stamp<tur+14000 && kasaSonucu('a',id,a,{[id]:stamp}).son<300)stamp++;
+  const hesap=ms=>defter({kasa,ucuslar:{[id]:stamp},simdi:tur+ms});
+  const liste=yolcular(hesap(17000),{a:{ad:'Ali'},b:{ad:'Can'}},id);
+  assert.deepEqual(liste.map(x=>[x.ad,x.bahis,x.bitti]),[['Ali',10,true],['Can',50,false]]);
+  assert.equal(liste[0].basla,liste[1].basla);
+  assert.equal(liste[0].inis,liste[1].inis);
+  assert.equal(liste[0].son,liste[1].son);
+  assert.equal(liste[0].kat,150);
+  assert.equal(hesap(17000).uye('a').bakiye,BASLANGIC+5);
+  assert.equal(hesap(17000).uye('b').bakiye,BASLANGIC-50);
+  assert.equal(hesap(19000).uye('b').bakiye,BASLANGIC-50+106);
+  assert.equal(defter({kasa,simdi:tur+15000}).uye('a').bakiye,BASLANGIC);
+  assert.equal(kasaSonucu('a',id,{...a,z:tur+10000}),null);
+});

@@ -1,12 +1,13 @@
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
-import { onlineMumkun, dinle, yaz } from './bulut.js';
+import { turZamani, turId, GIRIS_MS, KALKIS_MS } from '../oyunlar/irtifa/oyun.js';
+import { onlineMumkun, dinle, yaz, bulut } from './bulut.js';
 import { uyeDinle, aktifUye, kupaAyarla, lakaplariAl } from './online.js';
 import { lakapli } from './hesap.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan } from './coin-mantik.js';
 
-const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
-const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', kmasalar: 'kmasa' };
+const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, ucuslar: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', ucuslar: 'ucuslar', kmasalar: 'kmasa' };
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
 export const coinVerisi = () => d;
@@ -25,7 +26,7 @@ let ucusSaati;
 function kasaOnayli() {
   if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
   for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
-  for (const [id, k] of Object.entries(l)) if (k.o === 'irtifa' && onaysiz.has(id + '/al')) l[id] = { ...k, al: null };
+  for (const [id, k] of Object.entries(l)) if ((k.o === 'irtifa' || k.o === 'ucus') && onaysiz.has(id + '/al')) l[id] = { ...k, al: null };
   return { ...d.kasa, [u]: l };
 }
 
@@ -39,7 +40,7 @@ function hesapla() {
     clearTimeout(ucusSaati);
     let bitis = Infinity;
     for (const liste of Object.values(d.defter.kasa)) for (const x of Object.values(liste)) {
-      if (x.o === 'irtifa' && !x.bitti) bitis = Math.min(bitis, x.bitis);
+      if ((x.o === 'irtifa' || x.o === 'ucus') && !x.bitti) bitis = Math.min(bitis, x.bitis);
     }
     if (Number.isFinite(bitis)) ucusSaati = setTimeout(hesapla, Math.max(1, bitis - simdi() + 1));
     dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
@@ -61,7 +62,7 @@ async function maclariGetir() {
 
 async function canliyaBagla() {
   const nesil = ++baglanti; const eski = () => nesil !== baglanti;
-  const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
+  const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'ucuslar' || ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
   for (const [ad, yol] of [['hediye', 'coin/hediye'], ['turnuva', 'turnuva'], ['bot', 'bot'], ['bulusma', 'bulusma'], ['anket', 'anket']]) dinle(yol, (v) => { if (eski()) return; d[ad] = v ?? {}; hesapla(); }, () => {}).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
   try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { if (ad === 'uyeler') { d.uyelerHam = v ?? {}; d.uyeler = lakapli(d.uyelerHam, lakaplariAl()); } else d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
 }
@@ -73,8 +74,23 @@ export function yenidenBaglan() { if (!aktifUye()) return; birak(); canliyaBagla
 export const baglantiHatasi = (ne) => `<section class="kart bag-hata" role="alert"><h3>${ne}</h3><p>Bağlantı koptu. Coinlerin ve masaların duruyor.</p><button class="ana" data-baglan>Yeniden dene</button></section>`;
 
 /** Uygulama açılışında bir kez çağrılır. */
+let damgaBekliyor = false;
+async function ortakKalkis() {
+  const u = aktifUye();
+  if (!u || !d.hazir || damgaBekliyor || d.kasaHata) return;
+  const an = simdi(), tur = turZamani(an), id = turId(tur);
+  if (an < tur + GIRIS_MS || an >= tur + KALKIS_MS || d.ucuslar[id] || d.kasa[u.id]?.[id]?.o !== 'ucus') return;
+  damgaBekliyor = true;
+  try {
+    const b = await bulut();
+    const ref = b.f.ref(b.db, 'ucuslar/' + id);
+    await b.f.runTransaction(ref, v => v == null ? { '.sv': 'timestamp' } : undefined, { applyLocally: false });
+  } catch { /* Süre dolana kadar tekrar dene. Damga oluşmazsa giriş iade edilir. */ }
+  finally { damgaBekliyor = false; }
+}
+
 export function coinBaslat() {
-  if (basladi) return; basladi = true; let kim = null;
+  if (basladi) return; basladi = true; setInterval(ortakKalkis, 400); let kim = null;
   setInterval(() => { if (document.visibilityState === 'visible' && Object.keys(d.turnuva).length) hesapla(); }, 60_000); // turnuva saatle ilerler
   maclariGetir(); setInterval(() => { if (document.visibilityState === 'visible') maclariGetir(); }, 5 * 60_000);
   document.addEventListener('click', (e) => { if (e.target.closest?.('[data-baglan]')) yenidenBaglan(); });

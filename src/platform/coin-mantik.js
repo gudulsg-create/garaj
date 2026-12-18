@@ -23,7 +23,7 @@ const KAZANC_DISI = new Set(['gunluk', 'hediye', 'odul']);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum }) {
+export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const haftalik = {}; const kumarbaz = []; const kupa = {}; // haftalik: {hafta: {uye: oyunlardan net coin}}
@@ -97,18 +97,18 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, l] of Object.entries(kasa ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
-      const s = kasaSonucu(u, id, k); if (!s) continue; let kayit = null; tur = k.o; kimlik = id;
+      const s = kasaSonucu(u, id, k, ucuslar); if (!s) continue; let kayit = null; tur = k.o; kimlik = id;
       sirala(k.z, 1, id, () => {
         const g = gunNo(k.z); if (al(u) < s.bahis || (gunde[g] ?? 0) >= GUNLUK_OYUN) return;
         gunde[g] = (gunde[g] ?? 0) + 1; ekle(u, -s.bahis); kayit = { ...s, o: k.o, z: k.z, bitti: s.bitis !== null }; (kasaKayit[u] ??= {})[id] = kayit;
-        if (k.o === 'irtifa') {
+        if (k.o === 'irtifa' || k.o === 'ucus') {
           kayit.bitti = s.bitis <= (simdi ?? Date.now());
           if (!kayit.bitti) kilit(u, s.bahis);
           return;
         }
         if (!kayit.bitti) kilit(u, s.bahis); else if (k.o !== 'bj') ekle(u, s.odeme);
       });
-      if (k.o === 'irtifa') {
+      if (k.o === 'irtifa' || k.o === 'ucus') {
         sirala(s.bitis, 2, id + 'z', () => { if (kayit?.bitti) ekle(u, s.odeme); });
         continue;
       }

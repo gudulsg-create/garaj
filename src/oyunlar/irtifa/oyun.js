@@ -25,3 +25,32 @@ export function ucusHesabi(k, r) {
   const odeme = kat < son ? Math.floor(k.b * kat / 100) : 0;
   return { bahis: k.b, basla, bitis, kat, odeme, hedef: k.hedef };
 }
+
+// Her turun anahtarı UTC başlangıç zamanıdır. Giriş kapandıktan sonra
+// Firebase'in kabul ettiği ilk zaman damgası tüm oyuncular için ortaktır.
+export const TUR_MS = 30000;
+export const GIRIS_MS = 10000;
+export const KALKIS_MS = 14000;
+export const turZamani = an => Math.floor(an / TUR_MS) * TUR_MS;
+export const turId = tur => 'u' + tur;
+
+export function ortakHesap(k, damga, rastgele) {
+  const basla = k.tur + KALKIS_MS;
+  if (!Number.isSafeInteger(damga) || damga < k.tur + GIRIS_MS || damga >= basla) {
+    return { bahis: k.b, hedef: k.hedef, basla, bitis: basla, odeme: k.b, iade: true, kat: 0 };
+  }
+  const r = rastgele(damga);
+  const sonuc = ucusHesabi({ ...k, z: basla - 1500 }, r);
+  const son = Math.min(1500, sinir(r));
+  const inis = basla + Math.ceil(1000 * Math.log(son / 100) / CARPAN);
+  return { ...sonuc, son, inis };
+}
+
+export function yolcular(defter, uyeler, id) {
+  const liste = [];
+  for (const [uye, kayit] of Object.entries(defter.kasa)) {
+    const k = kayit[id];
+    if (k?.o === 'ucus') liste.push({ ...k, uye, ad: String(uyeler[uye]?.ad ?? uye) });
+  }
+  return liste.sort((a,b) => a.z - b.z || a.uye.localeCompare(b.uye));
+}

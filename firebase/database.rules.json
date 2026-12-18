@@ -380,16 +380,16 @@
    "$uye": {
     "$id": {
      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-     ".validate": "newData.hasChildren(['o', 'z']) && (newData.child('o').val() !== 'irtifa' || (newData.hasChildren(['b','hedef']) && !newData.child('s').exists() && !newData.child('h').exists() && (newData.child('b').val() === 10 || newData.child('b').val() === 50 || newData.child('b').val() === 100 || newData.child('b').val() === 250 || newData.child('b').val() === 500)))",
+     ".validate": "newData.hasChildren(['o', 'z']) && ((newData.child('o').val() !== 'irtifa' && newData.child('o').val() !== 'ucus') || (newData.hasChildren(['b','hedef']) && !newData.child('s').exists() && !newData.child('h').exists() && (newData.child('b').val() === 10 || newData.child('b').val() === 50 || newData.child('b').val() === 100 || newData.child('b').val() === 250 || newData.child('b').val() === 500))) && (newData.child('o').val() !== 'ucus' || newData.child('tur').exists())",
      "hedef": {
-      ".validate": "newData.parent().child('o').val() === 'irtifa' && (newData.val() === 0 || newData.val() === 150 || newData.val() === 200 || newData.val() === 300 || newData.val() === 500)"
+      ".validate": "(newData.parent().child('o').val() === 'irtifa' || newData.parent().child('o').val() === 'ucus') && (newData.val() === 0 || newData.val() === 150 || newData.val() === 200 || newData.val() === 300 || newData.val() === 500)"
      },
      "al": {
       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-      ".validate": "data.parent().child('o').val() === 'irtifa' && newData.val() === now && now >= data.parent().child('z').val() + 1500 && now <= data.parent().child('z').val() + 16000"
+      ".validate": "(data.parent().child('o').val() === 'irtifa' && newData.val() === now && now >= data.parent().child('z').val() + 1500 && now <= data.parent().child('z').val() + 16000) || (data.parent().child('o').val() === 'ucus' && newData.val() === now && root.child('ucuslar').child($id).exists() && now >= data.parent().child('tur').val() + 14000 && now < data.parent().child('tur').val() + 30000)"
      },
      "o": {
-      ".validate": "newData.isString() && newData.val().matches(/^(slot|rulet|bj|irtifa)$/)"
+      ".validate": "newData.isString() && newData.val().matches(/^(slot|rulet|bj|irtifa|ucus)$/)"
      },
      "z": {
       ".validate": "newData.val() === now || newData.val() === data.val()"
@@ -419,8 +419,18 @@
      },
      "$diger": {
       ".validate": false
+     },
+     "tur": {
+      ".validate": "newData.parent().child('o').val() === 'ucus' && newData.isNumber() && newData.val() % 30000 === 0 && $id === 'u' + newData.val() && newData.parent().child('z').val() >= newData.val() && newData.parent().child('z').val() < newData.val() + 10000"
      }
     }
+   }
+  },
+  "ucuslar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$id": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && !data.exists() && newData.exists() && root.child('kasa').child(root.child('uidler').child(auth.uid).val()).child($id).child('o').val() === 'ucus'",
+    ".validate": "newData.val() === now && now % 30000 >= 10000 && now % 30000 < 14000 && $id === 'u' + (now - now % 30000)"
    }
   },
   "sohbet": {
