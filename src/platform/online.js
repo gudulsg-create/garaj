@@ -2,9 +2,9 @@ import { lobiDurum, cagriGonder, lobiTemizle } from './bulut.js';
 import { garajdakiler, acikOdalar } from './lobi-mantik.js';
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
 import { bildirimKur, bildirimKapat } from './bildirim.js';
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } from './bulut.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil } from './bulut.js';
 import { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } from './logo.js';
-import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
+import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR, lakapTemizle, LAKAP_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
 import { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu } from './online-kapis.js';
@@ -15,6 +15,10 @@ const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2
 let uye = null; // giriş yapmış üye (önbellek)
 let fotolar = {}; // üyeId → küçük JPEG (data URL)
 let fotoDinleniyor = false;
+let lakaplar = {}; // üyeId → lakap
+/** Giriş yapan üyenin görünen adı lakabıdır; gerçek adı gercekAd'da durur. */
+const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = lakaplar[uye.id] || uye.gercekAd; };
+export const lakaplariAl = () => lakaplar;
 let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
 /** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
 export const kupaAyarla = (k) => { kupalar = k ?? {}; };
@@ -50,7 +54,7 @@ async function fotoHazirla(dosya, boy = 128, sinir = FOTO_SINIR) {
 }
 let uyeYuklendi = false;
 const dinleyiciler = new Set();
-const bildir = () => dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } });
+const bildir = () => { lakapUygula(); dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } }); };
 
 /** Başlıktaki profil düğmesi gibi yerler üye değişince haberdar olur. */
 export function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); return () => dinleyiciler.delete(f); }
@@ -58,7 +62,7 @@ export function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); retu
 export async function uyeYukle() {
   if (!onlineMumkun()) { uyeYuklendi = true; bildir(); return null; }
   try { uye = await mevcutUye(); } catch { uye = null; }
-  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); }
+  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); dinle('lakaplar', (v) => { lakaplar = v ?? {}; bildir(); }).catch(() => {}); }
   uyeYuklendi = true; bildir();
   return uye;
 }
@@ -137,6 +141,10 @@ export function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra'
 export function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let ekBilgi = ''; let yeniAd = ''; let ekleniyor = false; let coinBilgi = ''; let coinKime = ''; let coinKac = '1000'; let veriliyor = false; let logoBilgi = ''; let fotoMesgul = false;
+  kok.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'on-lakap') return; e.preventDefault(); const v = lakapTemizle(kok.querySelector('#on-lakap-g').value); hata = '';
+    try { await lakapKaydet(uye.id, v); lakaplar = { ...lakaplar, [uye.id]: v || undefined }; bildir(); } catch (err) { hata = /permission/i.test(err.message) ? 'Lakap kaydedilemedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Lakap kaydedilemedi.'; } ciz();
+  });
   kok.addEventListener('change', async (e) => {
     const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
@@ -153,7 +161,7 @@ export function profilSayfasi(kok) {
       ${liste ? `<label for="on-coinkime">Kime</label><select id="on-coinkime">${liste.map((u) => `<option value="${u.id}"${(coinKime || uye.id) === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select><label for="on-coinkac">Kaç coin</label><div class="oyuncu"><input id="on-coinkac" type="number" inputmode="numeric" min="1" max="10000" value="${esc(coinKac)}"><button id="on-coinver" class="ana"${veriliyor ? ' disabled' : ''}>Ver</button></div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
-    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
+    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.ad !== uye.gercekAd ? `<small class="not">${esc(uye.gercekAd)}</small>` : ''}<form class="lakap" id="on-lakap"><label for="on-lakap-g">Lakap</label><div><input id="on-lakap-g" maxlength="${LAKAP_SINIR}" placeholder="Örnek: Kara Şimşek" value="${esc(lakaplar[uye.id] ?? '')}" autocomplete="off"><button class="kucuk" type="submit">Kaydet</button></div><small class="not">Oyunlarda ve listelerde adın yerine görünür. Boş bırakıp kaydedersen silinir.</small></form>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
       <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart" data-bildirim><h3>Bildirimler</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section>${ekle}${coin}${pinler}${yon}`);
     bildirimKur(kok, uye.id);
   };

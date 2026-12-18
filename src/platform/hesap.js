@@ -51,3 +51,9 @@ export function kirpmaAlani(w, h) {
 export const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
 
 export const sayi = (v) => { const n = typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; return Number.isFinite(n) ? n : 0; };
+
+/** Lakap: boşluklar toparlanır, < > atılır, en çok 20 karakter. Boş dönerse lakap silinir. */
+export const LAKAP_SINIR = 20;
+export const lakapTemizle = (v) => String(v ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LAKAP_SINIR).trim();
+/** Üye listesine lakapları uygular: ad = lakap ya da gerçek ad, gercekAd her zaman gerçek ad. */
+export const lakapli = (uyeler, lakaplar) => Object.fromEntries(Object.entries(uyeler ?? {}).map(([id, u]) => [id, { ...u, ad: lakaplar?.[id] || u.ad, gercekAd: u.ad }]));

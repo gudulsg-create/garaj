@@ -709,6 +709,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .lobi-ust .lobi-baslik{margin:0}
 .km-per.takim{box-shadow:inset 0 0 0 2px #1c9a5b;background:rgba(28,154,91,.08)}.km-takim{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.km-takim>div{border:1px solid var(--line);border-radius:14px;padding:8px}.km-takim b{display:block;font-size:13px;margin-bottom:4px}.km-takim .km-oturan{grid-template-columns:1fr}
 .km-takim .km-oturan .bos{opacity:1}.km-takim .km-oturan .bos .avatar{opacity:.4}
+.on-profil .lakap{margin-top:10px;display:grid;gap:4px}.on-profil .lakap div{display:flex;gap:6px}.on-profil .lakap input{flex:1;min-width:0}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -833,7 +834,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.2.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.2.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -1077,7 +1078,13 @@ const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v
 
 const sayi = (v) => { const n = typeof v === 'number' || typeof v === 'string' ? Number(v) : NaN; return Number.isFinite(n) ? n : 0; };
 
-return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, yeniUye, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli, sayi };
+/** Lakap: boşluklar toparlanır, < > atılır, en çok 20 karakter. Boş dönerse lakap silinir. */
+const LAKAP_SINIR = 20;
+const lakapTemizle = (v) => String(v ?? '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, LAKAP_SINIR).trim();
+/** Üye listesine lakapları uygular: ad = lakap ya da gerçek ad, gercekAd her zaman gerçek ad. */
+const lakapli = (uyeler, lakaplar) => Object.fromEntries(Object.entries(uyeler ?? {}).map(([id, u]) => [id, { ...u, ad: lakaplar?.[id] || u.ad, gercekAd: u.ad }]));
+
+return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, yeniUye, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli, sayi, LAKAP_SINIR, lakapTemizle, lakapli };
 })();
 M["israr.js"] = (() => {
 // Garaj — kesilen canlı dinlemeyi yeniden kurar. Bağlantıdan bağımsızdır, testte sahte zamanla çalışır.
@@ -1269,6 +1276,7 @@ async function odadanCik(kod, uyeId) {
 // ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
 async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
 async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
+async function lakapKaydet(uyeId, lakap) { if (lakap) await yaz(`lakaplar/${uyeId}`, lakap); else await sil(`lakaplar/${uyeId}`); }
 
 /** Atomik güncelleme: fn mevcut değeri alır, yenisini döner; aynı anda gelen hamleler sırayla işlenir. fn hata atarsa hiçbir şey yazılmaz. */
 async function islem(p, fn) {
@@ -1336,7 +1344,7 @@ async function lobiTemizle(odalar) {
   }
 }
 
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem, lobiVarlik, lobiBirak, lobiDurum, cagriGonder, lobiTemizle };
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, lakapKaydet, islem, lobiVarlik, lobiBirak, lobiDurum, cagriGonder, lobiTemizle };
 })();
 M["bildirim.js"] = (() => {
 const { bulut } = M["bulut.js"];
@@ -7009,9 +7017,9 @@ const { lobiDurum, cagriGonder, lobiTemizle } = M["bulut.js"];
 const { garajdakiler, acikOdalar } = M["lobi-mantik.js"];
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
 const { bildirimKur, bildirimKapat } = M["bildirim.js"];
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } = M["bulut.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil } = M["bulut.js"];
 const { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } = M["logo.js"];
-const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
+const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR, lakapTemizle, LAKAP_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
 const { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } = M["online-suc.js"];
 const { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu } = M["online-kapis.js"];
@@ -7022,6 +7030,10 @@ const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2
 let uye = null; // giriş yapmış üye (önbellek)
 let fotolar = {}; // üyeId → küçük JPEG (data URL)
 let fotoDinleniyor = false;
+let lakaplar = {}; // üyeId → lakap
+/** Giriş yapan üyenin görünen adı lakabıdır; gerçek adı gercekAd'da durur. */
+const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = lakaplar[uye.id] || uye.gercekAd; };
+const lakaplariAl = () => lakaplar;
 let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
 /** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
 const kupaAyarla = (k) => { kupalar = k ?? {}; };
@@ -7057,7 +7069,7 @@ async function fotoHazirla(dosya, boy = 128, sinir = FOTO_SINIR) {
 }
 let uyeYuklendi = false;
 const dinleyiciler = new Set();
-const bildir = () => dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } });
+const bildir = () => { lakapUygula(); dinleyiciler.forEach((f) => { try { f(uye); } catch { /* yok say */ } }); };
 
 /** Başlıktaki profil düğmesi gibi yerler üye değişince haberdar olur. */
 function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); return () => dinleyiciler.delete(f); }
@@ -7065,7 +7077,7 @@ function uyeDinle(f) { dinleyiciler.add(f); if (uyeYuklendi) f(uye); return () =
 async function uyeYukle() {
   if (!onlineMumkun()) { uyeYuklendi = true; bildir(); return null; }
   try { uye = await mevcutUye(); } catch { uye = null; }
-  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); }
+  if (!fotoDinleniyor) { fotoDinleniyor = true; dinle('fotolar', (v) => { fotolar = v ?? {}; bildir(); }).catch(() => { fotoDinleniyor = false; }); dinle('lakaplar', (v) => { lakaplar = v ?? {}; bildir(); }).catch(() => {}); }
   uyeYuklendi = true; bildir();
   return uye;
 }
@@ -7144,6 +7156,10 @@ function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra') || '#
 function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
   let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let ekBilgi = ''; let yeniAd = ''; let ekleniyor = false; let coinBilgi = ''; let coinKime = ''; let coinKac = '1000'; let veriliyor = false; let logoBilgi = ''; let fotoMesgul = false;
+  kok.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'on-lakap') return; e.preventDefault(); const v = lakapTemizle(kok.querySelector('#on-lakap-g').value); hata = '';
+    try { await lakapKaydet(uye.id, v); lakaplar = { ...lakaplar, [uye.id]: v || undefined }; bildir(); } catch (err) { hata = /permission/i.test(err.message) ? 'Lakap kaydedilemedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Lakap kaydedilemedi.'; } ciz();
+  });
   kok.addEventListener('change', async (e) => {
     const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
@@ -7160,7 +7176,7 @@ function profilSayfasi(kok) {
       ${liste ? `<label for="on-coinkime">Kime</label><select id="on-coinkime">${liste.map((u) => `<option value="${u.id}"${(coinKime || uye.id) === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select><label for="on-coinkac">Kaç coin</label><div class="oyuncu"><input id="on-coinkac" type="number" inputmode="numeric" min="1" max="10000" value="${esc(coinKac)}"><button id="on-coinver" class="ana"${veriliyor ? ' disabled' : ''}>Ver</button></div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
-    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
+    kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.ad !== uye.gercekAd ? `<small class="not">${esc(uye.gercekAd)}</small>` : ''}<form class="lakap" id="on-lakap"><label for="on-lakap-g">Lakap</label><div><input id="on-lakap-g" maxlength="${LAKAP_SINIR}" placeholder="Örnek: Kara Şimşek" value="${esc(lakaplar[uye.id] ?? '')}" autocomplete="off"><button class="kucuk" type="submit">Kaydet</button></div><small class="not">Oyunlarda ve listelerde adın yerine görünür. Boş bırakıp kaydedersen silinir.</small></form>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
       <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart" data-bildirim><h3>Bildirimler</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section>${ekle}${coin}${pinler}${yon}`);
     bildirimKur(kok, uye.id);
   };
@@ -7335,7 +7351,7 @@ function odaSayfasi(kok, kod) {
   return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); lobiDurum({ oda: null, oyun: null }); };
 }
 
-return { kupaAyarla, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
+return { lakaplariAl, kupaAyarla, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };
 })();
 M["iddaa-mantik.js"] = (() => {
 // Garaj İddaa — saf oyun mantığı: oranlar, kupon sonucu, haftalık tablolar. Coin bakiyesi coin-mantik.js'te hesaplanır.
@@ -8659,7 +8675,8 @@ return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, haftaNo
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
 const { onlineMumkun, dinle, yaz } = M["bulut.js"];
-const { uyeDinle, aktifUye, kupaAyarla } = M["online.js"];
+const { uyeDinle, aktifUye, kupaAyarla, lakaplariAl } = M["online.js"];
+const { lakapli } = M["hesap.js"];
 const { maclariHazirla } = M["iddaa-mantik.js"];
 const { defter, gunNo, ayrilan } = M["coin-mantik.js"];
 
@@ -8668,6 +8685,8 @@ const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler:
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
 const coinVerisi = () => d;
+// Lakap değişince üye adları yenilenir.
+uyeDinle(() => { if (!d.uyelerHam) return; const y = lakapli(d.uyelerHam, lakaplariAl()); if (JSON.stringify(y) !== JSON.stringify(d.uyeler)) { d.uyeler = y; hesapla(); } });
 const simdi = () => Date.now() + d.fark; // sunucu saati
 /** Oynanabilir coin: bakiye − açtığı masalara ayırdığı. */
 const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
@@ -8711,7 +8730,7 @@ async function canliyaBagla() {
   const nesil = ++baglanti; const eski = () => nesil !== baglanti;
   const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
   for (const [ad, yol] of [['hediye', 'coin/hediye'], ['turnuva', 'turnuva'], ['bot', 'bot'], ['bulusma', 'bulusma'], ['anket', 'anket']]) dinle(yol, (v) => { if (eski()) return; d[ad] = v ?? {}; hesapla(); }, () => {}).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
-  try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
+  try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { if (ad === 'uyeler') { d.uyelerHam = v ?? {}; d.uyeler = lakapli(d.uyelerHam, lakaplariAl()); } else d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
 }
 function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; d.hediye = {}; d.turnuva = {}; d.bot = {}; d.bulusma = {}; d.anket = {}; }
 

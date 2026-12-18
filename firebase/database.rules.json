@@ -78,6 +78,13 @@
     }
    }
   },
+  "lakaplar": {
+   ".read": "auth != null",
+   "$uye": {
+    ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
+    ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 20 && !newData.val().contains('<') && !newData.val().contains('>')"
+   }
+  },
   "fotolar": {
    ".read": "auth != null",
    "$uye": {

@@ -160,6 +160,7 @@ export async function odadanCik(kod, uyeId) {
 // ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
 export async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
 export async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
+export async function lakapKaydet(uyeId, lakap) { if (lakap) await yaz(`lakaplar/${uyeId}`, lakap); else await sil(`lakaplar/${uyeId}`); }
 
 /** Atomik güncelleme: fn mevcut değeri alır, yenisini döner; aynı anda gelen hamleler sırayla işlenir. fn hata atarsa hiçbir şey yazılmaz. */
 export async function islem(p, fn) {

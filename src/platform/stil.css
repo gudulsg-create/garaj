@@ -691,3 +691,4 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .lobi-ust .lobi-baslik{margin:0}
 .km-per.takim{box-shadow:inset 0 0 0 2px #1c9a5b;background:rgba(28,154,91,.08)}.km-takim{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.km-takim>div{border:1px solid var(--line);border-radius:14px;padding:8px}.km-takim b{display:block;font-size:13px;margin-bottom:4px}.km-takim .km-oturan{grid-template-columns:1fr}
 .km-takim .km-oturan .bos{opacity:1}.km-takim .km-oturan .bos .avatar{opacity:.4}
+.on-profil .lakap{margin-top:10px;display:grid;gap:4px}.on-profil .lakap div{display:flex;gap:6px}.on-profil .lakap input{flex:1;min-width:0}
