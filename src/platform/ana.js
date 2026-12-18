@@ -1,7 +1,7 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { sesiHazirla } from './kasa-sesi.js';
 import { bildirimKur } from './bildirim.js';
-import { OYUNLAR } from './oyunlar.js';
+import { OYUNLAR, TEK_OYUNLAR } from './oyunlar.js';
 import { bekleyenler } from './bekleyen.js';
 import { bulusmaSayfasi, bulusmaDurumu } from './bulusma.js';
 import { istatistikSayfasi } from './istatistik.js';
@@ -82,6 +82,8 @@ function anaSayfa() {
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
+    <section class="ana-bolum"><h3>Tek başına</h3>
+      <div class="parti tek">${TEK_OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu)}</small></a>`).join('')}</div></section>
     <section class="ana-bolum"><h3>Maç günü</h3>
       <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       </section>
@@ -111,7 +113,7 @@ const SAYFALAR = {
 function yonlendir() {
   if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
   const [id, param] = location.hash.replace(/^#/, '').split('/');
-  const oyun = OYUNLAR.find((o) => o.id === id);
+  const oyun = [...OYUNLAR, ...TEK_OYUNLAR].find((o) => o.id === id);
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : id === 'oyun' && param ? (kok) => kmasaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');

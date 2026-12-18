@@ -5,6 +5,10 @@ import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
 import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
+import { baslat as ucusBaslat } from '../oyunlar/atari/ucus-ui.js';
+import { baslat as sapanBaslat } from '../oyunlar/atari/sapan-ui.js';
+import { baslat as parcaBaslat } from '../oyunlar/atari/parca-ui.js';
+import { baslat as tekerBaslat } from '../oyunlar/atari/teker-ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
 const BALON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM8 8l8 6m0-6-8 6"/></svg>';
@@ -63,4 +67,13 @@ export const OYUNLAR = [
     resim: AJAN,
     baslat: ajanBaslat,
   },
+];
+
+const cizgi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+/** Tek kişilik oyunlar: herkes kendi telefonunda kendi rekorunu kırar. */
+export const TEK_OYUNLAR = [
+  { id: 'ucankafa', ad: 'Uçan Kafa', oyuncu: 'Profil fotoğrafın uçar', resim: cizgi('M21 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0zM13 11v.1m4-.1v.1M13.5 14q1.500 1 3 0M9 10L2 7l3 7h4'), baslat: ucusBaslat },
+  { id: 'sapan', ad: 'Lastik Sapanı', oyuncu: 'Tenekeleri devir, 8 bölüm', resim: cizgi('M12 22v-8L6 4m6 10l6-10M6 5q6 8 12 0'), baslat: sapanBaslat },
+  { id: 'parca', ad: 'Parça Birleştir', oyuncu: 'Vidadan garaja', resim: cizgi('M3 3h8v8H3zM13 13h8v8h-8zM15 7h5m-2-2l2 2-2 2M9 17H4m2-2l-2 2 2 2'), baslat: parcaBaslat },
+  { id: 'teker', ad: 'Teker Düşür', oyuncu: 'Bilyeden traktöre', resim: cizgi('M22 15a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM17.5 15a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0zM8 5a3 3 0 1 1-6 0 3 3 0 1 1 6 0z'), baslat: tekerBaslat },
 ];

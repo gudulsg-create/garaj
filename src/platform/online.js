@@ -19,6 +19,7 @@ let lakaplar = {}; // üyeId → lakap
 /** Giriş yapan üyenin görünen adı lakabıdır; gerçek adı gercekAd'da durur. */
 const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = lakaplar[uye.id] || uye.gercekAd; };
 export const lakaplariAl = () => lakaplar;
+export const fotoAl = (id) => (fotoGecerli(fotolar[id]) ? fotolar[id] : null);
 /** Fotoğraf varsa resim, yoksa baş harfler. */
 export function avatarHtml(id, ad, sinif = '') {
   const f = fotolar[id];
