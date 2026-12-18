@@ -820,7 +820,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.5.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.5.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -8729,7 +8729,14 @@ function sonGiris(kayit, t) {
   if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
 }
 
-return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ACIK_SURE, ayrilan, sonGiris };
+/** Herkese birden verilen coinler. Yönetici hediyesi gibi deftere girer; yeni toplu hediye için satır eklenir, eski satır silinmez. */
+const TOPLU_HEDIYE = [{ id: 'toplu1', n: 1000, z: 1797629195162 }]; // 19 Aralık 2026
+function topluHediye(uyeler) {
+  const l = Object.entries(uyeler ?? {}); const v = l.find(([, u]) => u.yonetici)?.[0] ?? null;
+  return Object.fromEntries(TOPLU_HEDIYE.flatMap((t) => l.map(([u]) => [`${t.id}-${u}`, { u, n: t.n, v, z: t.z }])));
+}
+
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, defter, ACIK_SURE, ayrilan, sonGiris, topluHediye };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
@@ -8737,7 +8744,7 @@ const { onlineMumkun, dinle, yaz } = M["bulut.js"];
 const { uyeDinle, aktifUye, lakaplariAl } = M["online.js"];
 const { lakapli } = M["hesap.js"];
 const { maclariHazirla } = M["iddaa-mantik.js"];
-const { defter, gunNo, ayrilan } = M["coin-mantik.js"];
+const { defter, gunNo, ayrilan, topluHediye } = M["coin-mantik.js"];
 
 const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, ucuslar: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', ucuslar: 'ucuslar', kmasalar: 'kmasa' };
@@ -8758,6 +8765,7 @@ function hesapla() {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
+    d.hediye = { ...d.hediye, ...topluHediye(d.uyeler) };
     d.defter = defter({ ...d, simdi: simdi() }); gunlukAl();
     clearTimeout(ucusSaati);
     let bitis = Infinity;

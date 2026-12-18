@@ -139,3 +139,10 @@ export function sonGiris(kayit, t) {
   const z = Math.max(0, ...Object.values(kayit ?? {})); if (!z) return 'henüz giriş kaydı yok'; const fark = gunNo(t) - gunNo(z);
   if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
 }
+
+/** Herkese birden verilen coinler. Yönetici hediyesi gibi deftere girer; yeni toplu hediye için satır eklenir, eski satır silinmez. */
+const TOPLU_HEDIYE = [{ id: 'toplu1', n: 1000, z: 1797629195162 }]; // 19 Aralık 2026
+export function topluHediye(uyeler) {
+  const l = Object.entries(uyeler ?? {}); const v = l.find(([, u]) => u.yonetici)?.[0] ?? null;
+  return Object.fromEntries(TOPLU_HEDIYE.flatMap((t) => l.map(([u]) => [`${t.id}-${u}`, { u, n: t.n, v, z: t.z }])));
+}

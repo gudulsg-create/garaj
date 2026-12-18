@@ -3,7 +3,7 @@ import { onlineMumkun, dinle, yaz } from './bulut.js';
 import { uyeDinle, aktifUye, lakaplariAl } from './online.js';
 import { lakapli } from './hesap.js';
 import { maclariHazirla } from './iddaa-mantik.js';
-import { defter, gunNo, ayrilan } from './coin-mantik.js';
+import { defter, gunNo, ayrilan, topluHediye } from './coin-mantik.js';
 
 const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, ucuslar: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', ucuslar: 'ucuslar', kmasalar: 'kmasa' };
@@ -24,6 +24,7 @@ function hesapla() {
     bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
+    d.hediye = { ...d.hediye, ...topluHediye(d.uyeler) };
     d.defter = defter({ ...d, simdi: simdi() }); gunlukAl();
     clearTimeout(ucusSaati);
     let bitis = Infinity;
