@@ -52,6 +52,7 @@ export class Garaj extends DurableObject {
     if(jobs.size>1)await this.db.setAlarm(Date.now()+1000);
   }
   async fetch(req){
+    let stage='request';
     try{
       if(req.method==='GET') return answer(this.keys.publicKey);
       if(req.method!=='POST'||Number(req.headers.get('Content-Length'))>4096) return answer(false,400);
@@ -60,19 +61,26 @@ export class Garaj extends DurableObject {
       if(!valid(uid)||!token) return answer(false,401);
       const read=async path=>{
         const res=await fetch('https://garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json?auth='+encodeURIComponent(token),{redirect:'manual'});
-        if(!res.ok) throw Error();
+        if(!res.ok){ stage='firebase-'+res.status; throw Error(); }
         return res.json();
       };
+      stage='firebase';
       const user=await read('uidler/'+uid);
-      if(!valid(user)) return answer(false,403);
+      if(!valid(user)) return answer({error:'member'},403);
       if(type==='subscribe'){
+        stage='subscription';
         const url=new URL(sub.endpoint);
-        if(url.protocol!=='https:'||url.port||url.username||url.password||!(/^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/.test(url.hostname))||!valid(sub.keys.auth)||!valid(sub.keys.p256dh)) return answer(false,400);
+        for(const name of ['auth','p256dh']){
+          sub.keys[name]=sub.keys[name].replace(/=+$/,'').replaceAll('+','-').replaceAll('/','_');
+        }
+        if(url.protocol!=='https:'||url.port||url.username||url.password||!(/^(fcm\.googleapis\.com|([a-z0-9-]+\.)*push\.apple\.com|updates\.push\.services\.mozilla\.com|([a-z0-9-]+\.)+notify\.windows\.com)$/.test(url.hostname))||!valid(sub.keys.auth)||!valid(sub.keys.p256dh)) return answer({error:'subscription'},400);
         const previous=await this.db.get('sub:'+uid);
         if(previous?.sub.endpoint!==sub.endpoint){
+          stage='encryption';
           const check=await this.send(sub,{type:'test',room:''});
-          if(!check.ok)return answer(false,502);
+          if(!check.ok)return answer({error:'push-'+check.status},502);
         }
+        stage='storage';
         await this.db.put('sub:'+uid,{user,sub});
         return answer(true);
       }
@@ -108,6 +116,6 @@ export class Garaj extends DurableObject {
       });
       this.ctx.waitUntil(this.sendAll(targets.slice(0,35),data));
       return answer(true);
-    }catch{return answer(false,400);}
+    }catch{return answer({error:stage},400);}
   }
 }
