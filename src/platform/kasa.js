@@ -3,6 +3,7 @@ import { onlineMumkun, yaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } from './coin.js';
 import { gunNo } from './coin-mantik.js';
+import { tehlikeMesaji, tehlikeHtml } from './tehlike.js';
 import { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, ayrilir, kasaSonucu } from '../masa/kasa-mantik.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
@@ -37,8 +38,9 @@ function iskelet(kok, baslik, govde, guncelle) {
     if (!u) { kutu('<section class="kart"><p>Coinlerin profiline bağlı.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>'); return; }
     if (d.hata || d.kasaHata) { kutu(baglantiHatasi('Oyun açılamadı')); return; }
     if (!d.hazir) { kutu('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
-    if (!kuruldu) { kutu(`${govde}<p class="not" data-hak></p>`); kuruldu = true; }
+    if (!kuruldu) { kutu(`<div data-tehlike></div>${govde}<p class="not" data-hak></p>`); kuruldu = true; }
     const hak = kalanOyun(u.id); kok.querySelector('[data-hak]').textContent = `Bugün ${hak} oyun hakkın kaldı (günde ${GUNLUK_OYUN}). Sonucu sunucu saati belirler, kimse önceden bilemez. Gerçek para yoktur, coin paraya çevrilmez.`;
+    const th = tehlikeHtml(tehlikeMesaji({ hak, elde: kullanilabilir(u.id), enAz: KASA_BAHIS[0] })); const $t = kok.querySelector('[data-tehlike]'); if ($t.dataset.son !== th) { $t.innerHTML = th; $t.dataset.son = th; }
     guncelle(u, { elde: kullanilabilir(u.id), hak });
   };
   const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);

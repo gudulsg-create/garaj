@@ -666,6 +666,19 @@ body[data-sayfa=ana] main{max-width:1120px}
 @keyframes belir{from{opacity:0;translate:0 5px}}
 @media(prefers-reduced-motion:reduce){*::before,*::after{animation:none!important;transition:none!important}}
 
+/* Oyun hakkı ya da coin bitince: tehlike bandı */
+.tehlike{margin:0 0 14px;border-radius:16px;overflow:hidden;background:#141210;color:#fff6d6;border:2px solid #141210;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tehlike-serit{height:12px;background:repeating-linear-gradient(-45deg,#ffd23f 0 14px,#141210 14px 28px)}
+.tehlike-ic{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.tehlike-isaret{font-size:30px;line-height:1;animation:tehlike-nabiz 1.4s ease-in-out infinite}
+.tehlike b{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#ff5a4e}
+.tehlike strong{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:19px;color:#ffd23f;margin:2px 0 4px}
+.tehlike p{margin:0;color:#e8dfc4}.tehlike .tehlike-not{margin-top:6px;font-size:13px;color:#a99f84}
+@keyframes tehlike-nabiz{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.tehlike-isaret{animation:none}}
+.mini-emoji{font-size:15px;line-height:1;opacity:.9}
+.sl-oyunlar a{display:grid;justify-items:center;gap:2px}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -789,7 +802,7 @@ body[data-sayfa=ana] main{max-width:1120px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.1.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10182,12 +10195,44 @@ function istatistikSayfasi(kok, secilen) {
 
 return { istatistikSayfasi };
 })();
+M["tehlike.js"] = (() => {
+// Garaj — oyun hakkı ya da coin bitince çıkan "tehlike" uyarısı ve salondaki oyunların mini emojileri.
+
+const OYUN_EMOJI = {
+  yuzbir: '🀄', batak: '♠️', poker: '💰', pisti: '🃏', tavla: '🪵', antep: '🗺️', tombala: '🎟️', satranc: '♟️', dama: '⚪',
+  sudoku: '🔢', zar: '🎲', penalti: '⚽', kapak: '🥤', istif: '🧱', slot: '🎰', rulet: '🎡', blackjack: '♦️',
+};
+
+const SOZLER = [
+  'Kasa her zaman kazanır. Bugünlük sen dinlen.',
+  'Bir el daha derken gün bitti. Yarın yeni hak, yeni umut.',
+  'Kazanınca bırakmak zor, kaybedince bırakmak daha zor. Ara ver.',
+  'Coinler gerçek para değil ama bu his gerçek. Mola zamanı.',
+  'Şans dönmedi, sadece yoruldu. Yarın tekrar dene.',
+];
+
+/** hak: bugün kalan oyun hakkı, elde: oynanabilir coin, enAz: en küçük bahis. Sorun yoksa null. */
+function tehlikeMesaji({ hak, elde, enAz, tohum = Math.floor(Date.now() / 86400000) }) {
+  const tur = hak < 1 ? 'hak' : elde < enAz ? 'coin' : null; if (!tur) return null;
+  return { tur, baslik: tur === 'hak' ? 'Bugünlük oyun hakkın bitti' : 'Coinin bitti', metin: SOZLER[Math.abs(tohum) % SOZLER.length] };
+}
+
+function tehlikeHtml(m) {
+  if (!m) return '';
+  return `<section class="tehlike" role="alert"><div class="tehlike-serit" aria-hidden="true"></div>
+    <div class="tehlike-ic"><span class="tehlike-isaret" aria-hidden="true">⚠️</span><div><b>${m.baslik}</b><strong>Kumar oynamak böyle bir şey işte.</strong><p>${m.metin}</p>${m.tur === 'coin' ? '<p class="tehlike-not">Her gün 100 coin hakkın geliyor.</p>' : '<p class="tehlike-not">Hakkın gece 00:00\'da yenilenir.</p>'}</div></div>
+    <div class="tehlike-serit" aria-hidden="true"></div></section>`;
+}
+
+return { OYUN_EMOJI, tehlikeMesaji, tehlikeHtml };
+})();
 M["kasa.js"] = (() => {
 // Garaj — kasaya karşı oyun ekranları: slot, rulet, blackjack.
 const { onlineMumkun, yaz } = M["bulut.js"];
 const { aktifUye, uyeDinle } = M["online.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, baglantiHatasi } = M["coin.js"];
 const { gunNo } = M["coin-mantik.js"];
+const { tehlikeMesaji, tehlikeHtml } = M["tehlike.js"];
 const { SEMBOLLER, IKILI, CARK, KIRMIZI, RULET_ADI, KASA_BAHIS, GUNLUK_OYUN, kartAdi, kartRenk, elDegeri, ayrilir, kasaSonucu } = M["../masa/kasa-mantik.js"];
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
@@ -10222,8 +10267,9 @@ function iskelet(kok, baslik, govde, guncelle) {
     if (!u) { kutu('<section class="kart"><p>Coinlerin profiline bağlı.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>'); return; }
     if (d.hata || d.kasaHata) { kutu(baglantiHatasi('Oyun açılamadı')); return; }
     if (!d.hazir) { kutu('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
-    if (!kuruldu) { kutu(`${govde}<p class="not" data-hak></p>`); kuruldu = true; }
+    if (!kuruldu) { kutu(`<div data-tehlike></div>${govde}<p class="not" data-hak></p>`); kuruldu = true; }
     const hak = kalanOyun(u.id); kok.querySelector('[data-hak]').textContent = `Bugün ${hak} oyun hakkın kaldı (günde ${GUNLUK_OYUN}). Sonucu sunucu saati belirler, kimse önceden bilemez. Gerçek para yoktur, coin paraya çevrilmez.`;
+    const th = tehlikeHtml(tehlikeMesaji({ hak, elde: kullanilabilir(u.id), enAz: KASA_BAHIS[0] })); const $t = kok.querySelector('[data-tehlike]'); if ($t.dataset.son !== th) { $t.innerHTML = th; $t.dataset.son = th; }
     guncelle(u, { elde: kullanilabilir(u.id), hak });
   };
   const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);
@@ -11068,6 +11114,7 @@ const { BOT_BAHIS, sonGiris } = M["coin-mantik.js"];
 const { kuralVar } = M["nasil.js"];
 const { sohbetKur, okunmayan } = M["sohbet.js"];
 const { KASA_SIMGE, kalanOyun } = M["kasa.js"];
+const { tehlikeMesaji, tehlikeHtml, OYUN_EMOJI } = M["tehlike.js"];
 const { KMASA, KNEDEN, SUDOKU_SURE, TOPLU, kmasaDurumu, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { K_SIMGE } = M["kmasa-ekran.js"];
 const { ekAdi } = M["kmasa.js"];
@@ -11116,7 +11163,7 @@ function salonSayfasi(dis, param) {
     const sb = surenBotlar(); const botHtml = sb.map(([id, a]) => { const x = a.masa[id]; return `<a class="sl-masa" href="#bot/${id}"><span class="sl-simge">${SIM[x.oyun] ?? ''}</span><span class="id-kim">${esc(oyunAdi(x.oyun))}<small>${botRakipleri(a, id).map((y) => y.split(' ')[0]).join(', ')} (bot) ile, ${bahisYaz(x.bahis)}</small></span><em class="id-durum sira">Devam et</em></a>`; }).join(''); const botlu = secim.kim === 'bot'; const hak = kalanBot(u.id); const bs = botSayilari(secim.oyun); if (!bs.includes(secim.bot)) secim.bot = bs.at(-1) > 3 ? 3 : bs.at(-1); if (secim.botBahis && (!hak || secim.botBahis > elde)) secim.botBahis = 0; const tutar = botlu ? secim.botBahis : secim.bahis;
     const ayarHtml = () => `<section class="kart sl-ac"><div class="sl-secili"><span class="sl-simge">${SIM[secim.oyun]}</span><h3>${oyunAdi(secim.oyun)}</h3>${kuralVar(secim.oyun) ? `<a href="#nasil/${secim.oyun}">Nasıl oynanır?</a>` : ''}</div>
         <div class="id-sekmeler sl-kim" role="group" aria-label="Kiminle oynayacaksın?">${[['arkadas', 'Arkadaşlarla'], ['bot', 'Botlarla']].map(([k, l]) => `<button data-kim="${k}" aria-pressed="${secim.kim === k}" class="${secim.kim === k ? 'secili' : ''}">${l}</button>`).join('')}</div>
-        <div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${(botlu ? [0, ...BOT_BAHIS] : [0, 50, 100, 250, 500]).map((n) => `<button class="kucuk ${tutar === n ? 'secili' : ''}" aria-pressed="${tutar === n}" data-bahis="${n}" ${n > elde || (botlu && n && !hak) ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div>${botlu ? `<p class="not">Bugün ${hak} coinli bot oyunu hakkın var. Coinsiz oyunda sınır yok.</p>` : ''}</div>
+        <div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${(botlu ? [0, ...BOT_BAHIS] : [0, 50, 100, 250, 500]).map((n) => `<button class="kucuk ${tutar === n ? 'secili' : ''}" aria-pressed="${tutar === n}" data-bahis="${n}" ${n > elde || (botlu && n && !hak) ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div>${botlu ? `<p class="not">Bugün ${hak} coinli bot oyunu hakkın var. Coinsiz oyunda sınır yok.</p>${tehlikeHtml(tehlikeMesaji({ hak, elde, enAz: BOT_BAHIS[0] }))}` : ''}</div>
         ${botlu && bs.length > 1 ? `<div><b id="sl-k">Kaç bot?</b><div class="sl-secenek" role="group" aria-labelledby="sl-k">${bs.map((n) => `<button class="kucuk ${secim.bot === n ? 'secili' : ''}" aria-pressed="${secim.bot === n}" data-bot="${n}">${n}</button>`).join('')}</div></div>` : ''}
         ${KMASA[secim.oyun]?.ek.length > 1 ? `<div><b id="sl-e">${{ sudoku: 'Zorluk', antep: 'Kaç tur?', zar: 'Kaç tur?', istif: 'Kaç yük?', kapak: 'Kaç gol?', penalti: 'Kaç atış?', pisti: 'Kaça kadar?', tombala: 'Kişi başı kaç kart?' }[secim.oyun] ?? 'Kaç el?'}</b><div class="sl-secenek" role="group" aria-labelledby="sl-e">${KMASA[secim.oyun].ek.map(([k, l]) => `<button class="kucuk ${secim.ek === k ? 'secili' : ''}" aria-pressed="${secim.ek === k}" data-ek="${k}">${l}</button>`).join('')}</div></div>` : ''}
         ${TOPLU[secim.oyun] || botlu ? '' : `<div><b id="sl-s">Süre</b><div class="sl-secenek" role="group" aria-labelledby="sl-s">${sureleri(secim.oyun).map((s) => `<button class="kucuk ${secim.sure === s.sn ? 'secili' : ''}" aria-pressed="${secim.sure === s.sn}" data-sure="${s.sn}">${s.ad.replace('Hamle başına ', '')}</button>`).join('')}</div><p class="not">Hamle başına verilen süre. ${KENDI_GECER.includes(secim.oyun) ? (secim.oyun === 'yuzbir' ? 'Süre dolunca taş kendiliğinden atılır.' : secim.oyun === 'kapak' ? 'Süre dolunca sıra karşıya geçer.' : secim.oyun === 'zar' ? 'Süresi dolanın zarı onun yerine atılır.' : 'Süre dolunca zar kendiliğinden atılır.') : 'Süresi dolan kaybeder.'}</p></div>`}
@@ -11126,7 +11173,7 @@ function salonSayfasi(dis, param) {
         <p class="not">${{ yuzbir: '4 kişi, tek el. ', batak: '4 kişi, ihaleli, herkes tek. ', poker: '2–6 kişi, Texas Hold’em. Koyduğun coin kadar fişle oturursun. ', pisti: '2 kişi ya da 4 kişi eşli. ', tombala: `2–10 kişi. Ortadaki coinin yüzde 20’si ilk, yüzde 30’u ikinci çinkoya, yüzde 50’si tombalaya gider. `, penalti: '2 kişi. Vuruşunu ve atlayışını gizlice seç. ', zar: '2–10 kişi, en yüksek zarı atan kazanır. ', antep: '2–6 kişi. Gaziantep’i gez, mekân al, en zengin ol. ', kapak: '2 kişi. Gazoz kapaklarını fiskele, misketi kaleye sok. ', istif: `2–6 kişi aynı yükleri aynı anda dizer, en çok ${TOPLU.istif / 60} dakika, en çok puan kazanır. `, sudoku: `2–6 kişi aynı bulmacayı çözer, ${SUDOKU_SURE / 60} dakika. ` }[secim.oyun] ?? '2 kişi. '}Herkes aynı coini koyar${['poker', 'tombala'].includes(secim.oyun) ? '' : ', kazanan hepsini alır'}. ${botlu && tutar ? 'Yarım bıraktığın oyunun coini gider, oyunu bu telefondan sürdürebilirsin. ' : ''}Gerçek para yoktur, coin paraya çevrilmez.</p>
         <button data-is="geri">Başka oyun seç</button></section>`;
     const listeHtml = () => `<h3 class="bolum">Oyun seç</h3>
-      <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span></button>`).join('')}</div></div>`).join('')}<div class="sl-grup"><b>Kasaya karşı <small>${kalanOyun(u.id)} hakkın kaldı</small></b><div class="sl-oyunlar">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<span>${l}</span></a>`).join('')}</div></div></section>
+      <section class="kart sl-ac">${GRUPLAR.map(([g, l]) => `<div class="sl-grup"><b>${g}</b><div class="sl-oyunlar" role="group" aria-label="${g} oyunları">${l.map((k) => `<button data-oyun="${k}">${SIM[k]}<span>${oyunAdi(k)}</span><small class="mini-emoji" aria-hidden="true">${OYUN_EMOJI[k] ?? ''}</small></button>`).join('')}</div></div>`).join('')}<div class="sl-grup"><b>Kasaya karşı <small>${kalanOyun(u.id)} hakkın kaldı</small></b><div class="sl-oyunlar">${[['slot', 'Slot'], ['rulet', 'Rulet'], ['blackjack', 'Blackjack']].map(([k, l]) => `<a href="#${k}">${KASA_SIMGE[k]}<span>${l}</span><small class="mini-emoji" aria-hidden="true">${OYUN_EMOJI[k] ?? ''}</small></a>`).join('')}</div></div></section>
       <a class="misafir-kart" href="#misafir"><b>Üye olmayan biriyle oyna</b><span>Tavla, satranç, dama, sudoku ya da Kapak Maçı masası aç, linki gönder. Coin kullanılmaz.</span></a>`;
     const oyna = () => (ayar ? ayarHtml() : `${turnuvaKutusu(u.id, simdi())}
       ${benim.length || ksuren.length || sb.length ? `<h3 class="bolum">Süren oyunların</h3><section class="kart sl-liste">${botHtml}${ksurenHtml}${benim.map(([id, x]) => satir(id, x, siraBende(id, x) ? '<em class="id-durum sira">Sıra sende</em>' : '<em class="id-durum">Rakipte</em>', `${ad(rakipId(x))} ile, ${x.tur ? 'turnuva' : bahisYaz(x.bahis)}`)).join('')}</section>` : ''}

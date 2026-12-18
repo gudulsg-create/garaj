@@ -647,3 +647,16 @@ body[data-sayfa=ana] main{max-width:1120px}
 }
 @keyframes belir{from{opacity:0;translate:0 5px}}
 @media(prefers-reduced-motion:reduce){*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Oyun hakkı ya da coin bitince: tehlike bandı */
+.tehlike{margin:0 0 14px;border-radius:16px;overflow:hidden;background:#141210;color:#fff6d6;border:2px solid #141210;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.tehlike-serit{height:12px;background:repeating-linear-gradient(-45deg,#ffd23f 0 14px,#141210 14px 28px)}
+.tehlike-ic{display:flex;gap:12px;align-items:flex-start;padding:14px 16px}
+.tehlike-isaret{font-size:30px;line-height:1;animation:tehlike-nabiz 1.4s ease-in-out infinite}
+.tehlike b{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:13px;letter-spacing:1.5px;text-transform:uppercase;color:#ff5a4e}
+.tehlike strong{display:block;font-family:Manrope,sans-serif;font-weight:800;font-size:19px;color:#ffd23f;margin:2px 0 4px}
+.tehlike p{margin:0;color:#e8dfc4}.tehlike .tehlike-not{margin-top:6px;font-size:13px;color:#a99f84}
+@keyframes tehlike-nabiz{50%{transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.tehlike-isaret{animation:none}}
+.mini-emoji{font-size:15px;line-height:1;opacity:.9}
+.sl-oyunlar a{display:grid;justify-items:center;gap:2px}
