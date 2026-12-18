@@ -1,13 +1,13 @@
 /* Kim Farklı? */
 .kf-merkez{text-align:center}
-.kf-merkez .dev{font-family:"Archivo Black",sans-serif;font-size:clamp(28px,6vw,52px);line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+.kf-merkez .dev{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(28px,6vw,52px);line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
 .kf-merkez .eylem{justify-content:center}
-.kf-kelime{font-family:"Archivo Black",sans-serif;font-size:clamp(40px,10vw,84px);line-height:1.05;margin:10px 0 14px;overflow-wrap:anywhere;color:var(--acc)}
+.kf-kelime{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(40px,10vw,84px);line-height:1.05;margin:10px 0 14px;overflow-wrap:anywhere;color:var(--acc)}
 .kf-sira{list-style:none;counter-reset:s;padding:0;margin:12px auto;max-width:420px;display:grid;gap:8px}
 .kf-sira li{counter-increment:s;border:1px solid var(--line);border-radius:12px;padding:8px 14px;font-weight:800;font-size:20px;text-align:left;background:var(--bg)}
 .kf-sira li::before{content:counter(s) ". ";color:var(--mut)}
 .kf-sira li.ilk{outline:4px solid var(--acc);outline-offset:2px}
-.kf-sayac{font-family:"Archivo Black",sans-serif;font-size:clamp(56px,14vw,110px);line-height:1;display:block}
+.kf-sayac{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(56px,14vw,110px);line-height:1;display:block}
 .kf-saat{transition:background .2s}
 .kf-saat.acil{background:var(--primary);color:#fff}
 .kf-saat.acil .not{color:#fff}
@@ -23,10 +23,10 @@
 .kf-kart.acik .ic{transform:rotateY(180deg)}
 .kf-kart .on,.kf-kart .arka{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow-wrap:anywhere;text-align:center}
 .kf-kart .on{background:var(--ink);color:var(--bg)}
-.kf-kart .on b{font-family:"Archivo Black",sans-serif;font-size:20px}
+.kf-kart .on b{font-weight:800;font-family:Manrope,sans-serif;font-size:20px}
 .kf-kart.goruldu .on{background:var(--panel);color:var(--ink)}
 .kf-kart .arka{background:var(--primary);color:#fff;transform:rotateY(180deg)}
-.kf-kart .arka b{font-family:"Archivo Black",sans-serif;font-size:clamp(20px,4vw,28px)}
+.kf-kart .arka b{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(20px,4vw,28px)}
 .kf-kart small{font-size:12px;font-weight:700;opacity:.85}
 .kf-ortala{justify-content:center}
 .kf-kart .arka .kf-ipucu{font-size:14px;opacity:1}.kf-kart .arka .kf-ipucu b{font-family:inherit;font-size:16px}

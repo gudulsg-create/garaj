@@ -60,18 +60,18 @@ coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a cl
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
-  bulusma: '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="9" y="13" width="46" height="42" rx="6" fill="#fffaf0" stroke="#141210" stroke-width="4"/><path d="M9 27V19a6 6 0 0 1 6-6h34a6 6 0 0 1 6 6v8z" fill="#e5352b" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M21 7v11M43 7v11" stroke="#141210" stroke-width="5" stroke-linecap="round"/><path d="M22 41l7 7 14-14" fill="none" stroke="#127a4a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  istatistik: '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="4" stroke-linejoin="round"><path d="M8 32h15v24H8z" fill="#fffaf0"/><path d="M24.500 14h15v42h-15z" fill="#e5352b"/><path d="M41 38h15v18H41z" fill="#127a4a"/></g></svg>',
-  sohbet: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 12h48v32H31L19 55V44H8z" fill="#fffaf0" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M18 23h28M18 33h18" stroke="#141210" stroke-width="5" stroke-linecap="round"/></svg>',
-  nasil: '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 16c-7-6-16-6-24-4v38c8-2 17-2 24 4 7-6 16-6 24-4V12c-8-2-17-2-24 4z" fill="#fffaf0" stroke="#141210" stroke-width="4" stroke-linejoin="round"/><path d="M32 16v38M16 24c4 0 7 .500 10 2M16 34c4 0 7 .500 10 2M48 24c-4 0-7 .500-10 2M48 34c-4 0-7 .500-10 2" fill="none" stroke="#141210" stroke-width="3.500" stroke-linecap="round"/></svg>',
+  bulusma: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v16H3zM7 3v4m10-4v4M3 10h18M8 15l3 3 5-5"/></svg>',
+  istatistik: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10m7 10V4m7 16v-7"/></svg>',
+  sohbet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H9l-6 4zM8 9h8m-8 4h4"/></svg>',
+  nasil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>',
 };
 const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
 const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
   const u = aktifUye(); const site = onlineMumkun();
-  $app.innerHTML = `<h2 class="ana-soru">Bugün ne oynuyoruz?</h2>
+  $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
     <div id="bekleyen">${bekleyenler()}</div>
-    <section class="ana-bolum"><h3>Herkes kendi evinde</h3>
+    <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
