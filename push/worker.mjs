@@ -29,7 +29,7 @@ export class Garaj extends DurableObject {
   }
   async send(sub,data){
     const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:300}},sub,this.keys);
-    return fetch(sub.endpoint,{...payload,redirect:'error'});
+    return fetch(sub.endpoint,{...payload,redirect:'manual'});
   }
   async sendAll(targets,data){
     await Promise.allSettled(targets.map(async ([key,{sub}])=>{
@@ -59,7 +59,7 @@ export class Garaj extends DurableObject {
       const token=req.headers.get('Authorization')?.split(' ')[1];
       if(!valid(uid)||!token) return answer(false,401);
       const read=async path=>{
-        const res=await fetch('https://garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json?auth='+encodeURIComponent(token),{redirect:'error'});
+        const res=await fetch('https://garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app/'+path+'.json?auth='+encodeURIComponent(token),{redirect:'manual'});
         if(!res.ok) throw Error();
         return res.json();
       };
