@@ -1,6 +1,7 @@
 // Garaj — Teker Düşür ekranı.
 import { W, H, CIZGI, BIRAKMA_Y, TEKER, tekerKur, tekerAdim, birak, sigdir } from './teker.js';
 import { cerceve, kutu, perde, tuval, dongu, lastik, daire, rekorAl, rekorYaz, sayi } from './sahne.js';
+import { siraKur } from './sira.js';
 
 const RENK = ['#c9d2d6', '#e8785a', '#58b09c', '#f0b93a', '#6c9bd2', '#d4574a', '#a7b4bb', '#8fa35a', '#e08a3c', '#ffd23f'];
 const teker = (g, k, x, y, a = 0) => { if (k) lastik(g, x, y, TEKER[k].r, a, RENK[k], 3 + (k % 5)); else { daire(g, x, y, TEKER[0].r, '#7f8c93'); daire(g, x - 4, y - 4, 4, '#fff'); } };
@@ -11,9 +12,10 @@ export function baslat(kok) {
   const { c, g, nokta } = tuval(kok.querySelector('.at-alan'), W, H); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = sayi(v); }; yaz('rekor', rekorAl('teker'));
   const sg = kok.querySelector('[data-sirada]').getContext('2d');
   perde(kok, 'Tekerleri büyüt', 'Parmağını kaydırıp bırak. Aynı iki teker değince bir büyüğü olur. Yığın çizgiyi aşmasın.', [['basla', 'Başla']]);
+  const sira = siraKur(kok, 'teker', () => rekorAl('teker'), (p) => { rekorYaz('teker', p); yaz('rekor', rekorAl('teker')); });
   const dur = dongu(1 / 120, (dt) => {
     if (!basladi) return; const once = s.bitti; tekerAdim(s, dt); if (once || !s.bitti) return;
-    const yeni = rekorYaz('teker', s.puan); yaz('rekor', rekorAl('teker')); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
+    const yeni = rekorYaz('teker', s.puan); yaz('rekor', rekorAl('teker')); sira.gonder(); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
   }, () => {
     g.fillStyle = '#f1e6d0'; g.fillRect(0, 0, W, H); g.fillStyle = '#e5d6b8'; for (let y = CIZGI + 50; y < H; y += 68) g.fillRect(0, y, W, 5);
     const tehlike = s.tasma > 0.2; g.strokeStyle = tehlike ? '#c82c23' : '#b49a6a'; g.lineWidth = tehlike ? 4 : 2; g.setLineDash([10, 8]); g.beginPath(); g.moveTo(0, CIZGI); g.lineTo(W, CIZGI); g.stroke(); g.setLineDash([]);
@@ -27,5 +29,5 @@ export function baslat(kok) {
   c.addEventListener('pointerup', (e) => { if (!basti) return; basti = false; x = nokta(e).x; birak(s, x); }); c.addEventListener('pointercancel', () => { basti = false; });
   kok.addEventListener('click', (e) => { if (!e.target.closest('[data-is]')) return; s = tekerKur(); basladi = true; perde(kok); });
   const tus = (e) => { if (!basladi || s.bitti || e.target.closest?.('a,button')) return; if (e.key === 'ArrowLeft') x = Math.max(0, x - 14); else if (e.key === 'ArrowRight') x = Math.min(W, x + 14); else if (e.code === 'Space' || e.key === 'ArrowDown') birak(s, x); else return; e.preventDefault(); };
-  document.addEventListener('keydown', tus); return () => { dur(); document.removeEventListener('keydown', tus); };
+  document.addEventListener('keydown', tus); return () => { dur(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }

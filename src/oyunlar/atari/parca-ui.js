@@ -1,6 +1,7 @@
 // Garaj — Parça Birleştir ekranı.
 import { PARCALAR, HEDEF, parcaKur, parcaEkle, kaydir, parcaBitti } from './parca.js';
 import { cerceve, kutu, perde, rekorAl, rekorYaz, sayi } from './sahne.js';
+import { siraKur } from './sira.js';
 
 const SEKIL = [
   '<path d="M9 5h14v6H9zM13 11v13l3 4 3-4V11M13 16l6-2m-6 7 6-2"/>',
@@ -33,13 +34,13 @@ export function baslat(kok) {
   };
   const oyna = (yon) => {
     if (!kok.querySelector('.at-perde').hidden) return; const r = kaydir(s, yon); if (!r) return; parcaEkle(s); const rekor = rekorYaz('parca', s.puan); ciz(r.giden, r.yeni);
-    if (!hedefte && s.taslar.some((t) => t.k >= HEDEF)) { hedefte = true; perde(kok, 'Garajı kurdun!', `${sayi(s.puan)} puan. Devam edip puanını büyütebilirsin.`, [['devam', 'Devam et'], ['basla', 'Baştan başla']]); } else if (parcaBitti(s)) perde(kok, rekor ? 'Yeni rekor!' : 'Tezgâh doldu', `${sayi(s.puan)} puan.`, [['basla', 'Tekrar oyna']]);
+    if (!hedefte && s.taslar.some((t) => t.k >= HEDEF)) { hedefte = true; perde(kok, 'Garajı kurdun!', `${sayi(s.puan)} puan. Devam edip puanını büyütebilirsin.`, [['devam', 'Devam et'], ['basla', 'Baştan başla']]); } else if (parcaBitti(s)) { sira.gonder(); perde(kok, rekor ? 'Yeni rekor!' : 'Tezgâh doldu', `${sayi(s.puan)} puan.`, [['basla', 'Tekrar oyna']]); }
   };
-  ciz();
+  ciz(); const sira = siraKur(kok, 'parca', () => rekorAl('parca'), (p) => { rekorYaz('parca', p); yaz('rekor', sayi(rekorAl('parca'))); });
   tez.addEventListener('pointerdown', (e) => { e.preventDefault(); ilk = { x: e.clientX, y: e.clientY }; tez.setPointerCapture(e.pointerId); });
   tez.addEventListener('pointermove', (e) => { if (!ilk) return; const x = e.clientX - ilk.x; const y = e.clientY - ilk.y; if (Math.max(Math.abs(x), Math.abs(y)) < 28) return; ilk = null; oyna(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'asagi' : 'yukari'); });
   for (const o of ['pointerup', 'pointercancel']) tez.addEventListener(o, () => { ilk = null; });
-  kok.addEventListener('click', (e) => { const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'basla') { s = parcaKur(); hedefte = false; ciz(); } });
+  kok.addEventListener('click', (e) => { const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'basla') { sira.gonder(); s = parcaKur(); hedefte = false; ciz(); } });
   const tus = (e) => { if (!YON[e.key]) return; e.preventDefault(); oyna(YON[e.key]); }; document.addEventListener('keydown', tus);
-  return () => { clearTimeout(saat); document.removeEventListener('keydown', tus); };
+  return () => { clearTimeout(saat); sira.kapat(); document.removeEventListener('keydown', tus); };
 }

@@ -1,0 +1,35 @@
+// Garaj — grup sıralaması kutusu: puanı gönderir, herkesin en iyisini canlı gösterir.
+import { onlineMumkun, dinle, yaz } from '../../platform/bulut.js';
+import { aktifUye, uyeDinle, avatarHtml } from '../../platform/online.js';
+import { coinVerisi, coinDinle } from '../../platform/coin.js';
+import { skorSirala, gonderilir } from './sira-mantik.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const bos = { gonder: () => {}, kapat: () => {} };
+
+/**
+ * kok içindeki .at-sira kutusunu yönetir. puanAl(): bu telefondaki en iyi puan. geldi(p): üyenin gruptaki puanı okununca çağrılır.
+ * → { gonder(): puan daha iyiyse gruba yazar, kapat() }
+ */
+export function siraKur(kok, oyun, puanAl, geldi = () => {}) {
+  const kutu = kok.querySelector('.at-sira'); if (!onlineMumkun()) { kutu.remove(); return bos; }
+  let kayit = null; let durum = 'bekle'; let kapandi = false; let birak = null; let dinlenen = null; let yolda = 0; let son = '';
+  const ciz = () => {
+    if (kapandi) return; const u = aktifUye(); const l = skorSirala(kayit); const ad = (x) => esc(coinVerisi().uyeler[x]?.ad ?? (x === u?.id ? u.ad : x));
+    const ic = !u ? '<p class="not">Sıralamaya girmek için <a href="#giris">giriş yap</a>.</p>' : durum === 'hata' ? '<p class="not">Sıralama şu an açılamıyor. Puanın bu telefonda saklanıyor.</p>' : durum === 'bekle' ? '<p class="not">Yükleniyor…</p>' : !l.length ? '<p class="not">Henüz puan yok. İlk sen yaz!</p>'
+      : `<ol class="id-tablo">${l.map((x) => `<li${x.u === u.id ? ' class="ben" aria-current="true"' : ''}><i>${x.sira}</i>${avatarHtml(x.u, coinVerisi().uyeler[x.u]?.ad ?? '?')}<span class="id-kim">${ad(x.u)}${x.u === u.id ? ' (sen)' : ''}</span><b>${x.p.toLocaleString('tr-TR')}</b></li>`).join('')}</ol>`;
+    if (ic !== son) { son = ic; kutu.innerHTML = `<h3>Grup sıralaması</h3>${ic}`; }
+  };
+  const gonder = () => {
+    const u = aktifUye(); const p = puanAl(); if (!u || durum !== 'hazir' || p <= yolda || !gonderilir(kayit, u.id, p)) return;
+    yolda = p; yaz(`skor/${oyun}/${u.id}`, { p, z: { '.sv': 'timestamp' } }).catch(() => { yolda = 0; });
+  };
+  const bagla = () => {
+    const u = aktifUye(); ciz(); if (kapandi || (u?.id ?? null) === dinlenen) return; birak?.(); birak = null; dinlenen = u?.id ?? null; kayit = null; durum = 'bekle'; yolda = 0; ciz(); if (!u) return;
+    const kim = u.id; const eski = () => kapandi || dinlenen !== kim;
+    dinle(`skor/${oyun}`, (v) => { if (eski()) return; kayit = v ?? {}; durum = 'hazir'; geldi(kayit[kim]?.p ?? 0); ciz(); gonder(); }, () => { if (eski()) return; durum = 'hata'; ciz(); })
+      .then((k) => { if (eski()) k(); else birak = k; }).catch(() => { if (eski()) return; durum = 'hata'; ciz(); });
+  };
+  const k1 = uyeDinle(bagla); const k2 = coinDinle(ciz); bagla();
+  return { gonder, kapat: () => { gonder(); kapandi = true; k1(); k2(); birak?.(); } };
+}

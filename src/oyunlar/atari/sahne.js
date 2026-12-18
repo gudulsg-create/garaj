@@ -7,7 +7,7 @@ export const rekorAl = (id) => { try { return Number(localStorage.getItem(rekorA
 export function rekorYaz(id, puan) { if (puan <= rekorAl(id)) return false; try { localStorage.setItem(rekorAdi(id), String(puan)); } catch { /* yok say */ } return true; }
 export const sayi = (n) => n.toLocaleString('tr-TR');
 
-export const cerceve = (ad, gosterge, ic, not) => `<div class="at-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>${ad}</h2></div><div class="at-gosterge">${gosterge}</div>${ic}<p class="not at-not">${not}</p></div>`;
+export const cerceve = (ad, gosterge, ic, not) => `<div class="at-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>${ad}</h2></div><div class="at-gosterge">${gosterge}</div>${ic}<p class="not at-not">${not}</p><section class="kart at-sira"></section></div>`;
 export const kutu = (ad, veri) => `<span>${ad}<b data-${veri}>0</b></span>`;
 /** Oyun alanının üstündeki başlangıç/bitiş kartı. dugmeler: [[veri, yazı], ...]; başlık yoksa kapanır. */
 export function perde(kok, baslik, metin, dugmeler) {
@@ -32,12 +32,13 @@ export function kutuCiz(g, x, y, w, h, r, renk, cizgi) { g.beginPath(); g.roundR
 
 /** Oyuncunun kafası: profil fotoğrafı, yoksa adının baş harfi. ciz(g, r) başlangıç noktasına çizer. */
 export function kafa() {
-  const u = aktifUye(); const f = u && fotoAl(u.id); const im = f ? new Image() : null; if (im) im.src = f; const harf = (u?.ad ?? 'G').trim().charAt(0).toLocaleUpperCase('tr');
-  const ciz = (g, r) => {
+  let im = null; let son = null; const foto = () => { const u = aktifUye(); return u ? fotoAl(u.id) : null; };
+  const ciz = (g, r) => { // üye ve fotoğraf oyun açıldıktan sonra da gelebilir
+    const f = foto(); if (f !== son) { son = f; im = f ? new Image() : null; if (im) im.src = f; } const harf = (aktifUye()?.ad ?? 'G').trim().charAt(0).toLocaleUpperCase('tr');
     if (im?.complete && im.naturalWidth) { g.save(); g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.clip(); g.drawImage(im, -r, -r, r * 2, r * 2); g.restore(); return; }
     daire(g, 0, 0, r, '#ffd23f'); g.fillStyle = '#191919'; g.font = `800 ${r * 1.15}px Manrope,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(harf, 0, r * 0.08);
   };
-  return { foto: !!f, ciz };
+  return { foto, ciz };
 }
 /** Önden görünen lastik; kol: jant kolu sayısı. */
 export function lastik(g, x, y, r, aci, renk, kol = 5) {
