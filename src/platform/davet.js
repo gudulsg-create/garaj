@@ -1,4 +1,5 @@
 // Garaj — üyeyi masaya davet: bekleme ekranındaki liste, çağrılanın ekranındaki kutu ve "şu an Garaj'da" ışığı.
+import { haberVer } from './bildirim.js';
 import { onlineMumkun, dinle, yaz, varlikTut } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, simdi } from './coin.js';
@@ -33,7 +34,7 @@ async function tikla(e) {
   if (x.davetAc) { if (!acik.delete(x.davetAc)) acik.add(x.davetAc); hata = ''; ciz(); document.querySelector('[data-davet-ac]')?.focus({ preventScroll: true }); return; }
   if (x.davetRed) { gizli.add(`${x.davetRed}/${x.z}`); kutu(); yaz(`davet/${u.id}/${x.davetRed}/c`, 'red').catch(() => {}); return; }
   const [yer, id] = x.davet.split('/'); const k = `${x.kime}/${id}`; yolda.add(k); hata = ''; ciz();
-  try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
+  try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x.kime, id); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
 }
 /** Uygulama açılışında bir kez çağrılır. */
 export function davetBaslat() {

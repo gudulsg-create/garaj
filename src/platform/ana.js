@@ -1,4 +1,5 @@
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
+import { bildirimKur } from './bildirim.js';
 import { OYUNLAR } from './oyunlar.js';
 import { bekleyenler } from './bekleyen.js';
 import { bulusmaSayfasi, bulusmaDurumu } from './bulusma.js';
@@ -70,6 +71,7 @@ const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" hre
 function anaSayfa() {
   const u = aktifUye(); const site = onlineMumkun();
   $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
+    ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
@@ -82,6 +84,7 @@ function anaSayfa() {
       <div id="kumarbaz"></div></section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
+  if (site && u) bildirimKur($app, u.id);
 }
 
 /** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */

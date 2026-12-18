@@ -1,4 +1,5 @@
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
+import { bildirimKur, bildirimKapat } from './bildirim.js';
 import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } from './bulut.js';
 import { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } from './logo.js';
 import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
@@ -151,7 +152,8 @@ export function profilSayfasi(kok) {
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${ekle}${coin}${pinler}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart" data-bildirim><h3>Bildirimler</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section>${ekle}${coin}${pinler}${yon}`);
+    bildirimKur(kok, uye.id);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; if (e.target.id === 'on-coinkac') coinKac = e.target.value; if (e.target.id === 'on-coinkime') coinKime = e.target.value; });
@@ -170,7 +172,7 @@ export function profilSayfasi(kok) {
     }
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
-      if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.id === 'on-cikis') { await bildirimKapat().catch(() => {}); await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
       if (b.dataset.logosil) { await sil(`logolar/${b.dataset.logosil}`); logoBilgi = 'Hazır logoya dönüldü.'; ciz(); return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);

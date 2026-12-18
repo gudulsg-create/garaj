@@ -21,7 +21,7 @@ export function bulut() {
       const a = auth.getAuth(uygulama);
       await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
       if (!a.currentUser) await auth.signInAnonymously(a);
-      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
+      return { uid: a.currentUser.uid, token: () => a.currentUser.getIdToken(), db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
     })().catch((e) => { hazir = null; throw e; });
   }
   return hazir;

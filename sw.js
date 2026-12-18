@@ -23,3 +23,26 @@ self.addEventListener('fetch', (e) => {
       .catch(() => caches.match(istek).then((c) => c || caches.match('./index.html'))),
   );
 });
+
+self.addEventListener('push', (e) => {
+  const { type, room } = e.data.json();
+  if (type === 'test') {
+    e.waitUntil(self.registration.showNotification('Garaj • Bildirimler açık', {
+      body: 'Oyun davetleri ve sohbet bildirimleri bu cihaza gelecek.',
+      icon: './ikon/ikon-192.png', tag: 'test', data: '#profil',
+    }));
+    return;
+  }
+  const davet = type === 'davet';
+  const salon = room === 'salon';
+  e.waitUntil(self.registration.showNotification(davet ? 'Garaj • Oyun daveti' : 'Garaj • Yeni mesaj', {
+    body: davet ? 'Bir oyuncu seni masaya çağırıyor.' : salon ? 'Salon sohbetinde yeni mesaj var.' : 'Masa sohbetinde yeni mesaj var.',
+    icon: './ikon/ikon-192.png', tag: type + room, data: salon ? '#salon/sohbet' : '#salon',
+  }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL('./', self.registration.scope);
+  url.hash = e.notification.data;
+  e.waitUntil(clients.openWindow(url.href));
+});

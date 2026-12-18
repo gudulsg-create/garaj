@@ -1,4 +1,5 @@
 // Garaj — sohbet kutusu (salon ve masa). Kendi alanını çizer; sayfa yeniden çizilse de yazılan yazı kaybolmaz.
+import { haberVer } from './bildirim.js';
 import { yaz, sil, dinleSon } from './bulut.js';
 import { aktifUye, avatarHtml } from './online.js';
 import { coinVerisi, simdi } from './coin.js';
@@ -31,7 +32,7 @@ export function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, 
     const m = metin.trim().slice(0, SINIR); const u = aktifUye(); if (!m || !u) return false;
     const id = `${Math.floor(simdi()).toString(36).padStart(9, '0')}${Math.random().toString(36).slice(2, 6)}`;
     hata(''); requestAnimationFrame(alta);
-    try { await yaz(`sohbet/${oda}/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); alta(); return true; } catch (e) { hata(/permission/i.test(e.message) ? 'Mesaj gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Mesaj gitmedi, bağlantını kontrol et.'); return false; }
+    try { await yaz(`sohbet/${oda}/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); haberVer('sohbet', oda, id); alta(); return true; } catch (e) { hata(/permission/i.test(e.message) ? 'Mesaj gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Mesaj gitmedi, bağlantını kontrol et.'); return false; }
   }
   yer.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); const m = $i.value; if (!m.trim()) return; $i.value = ''; if (!(await gonder(m)) && !$i.value) $i.value = m; }, olay);
   yer.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.hazir) gonder(b.dataset.hazir); if (b?.dataset.sil && confirm('Bu mesaj silinsin mi?')) sil(`sohbet/${oda}/${b.dataset.sil}`).catch(() => hata('Mesaj silinemedi.')); }, olay);

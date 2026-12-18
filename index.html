@@ -806,6 +806,345 @@ body[data-sayfa=ana] main{max-width:1120px}
 <script>
 {
 const M = {};
+M["firebase-ayar.js"] = (() => {
+// Garaj Online — Firebase istemci yapılandırması.
+// Bu değerler tasarım gereği herkese açıktır (gizli anahtar değildir); erişimi veritabanı kuralları korur (firebase/database.rules.json).
+const FIREBASE_AYAR = {
+  apiKey: 'AIzaSyC8Eziaq9NT3Nk1OEk24ow5PkXFlO0EGaw',
+  authDomain: 'garaj-oyun.firebaseapp.com',
+  databaseURL: 'https://garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'garaj-oyun',
+  storageBucket: 'garaj-oyun.firebasestorage.app',
+  messagingSenderId: '459834298462',
+  appId: '1:459834298462:web:46a4818f00cf4f3c9de4cf',
+};
+
+return { FIREBASE_AYAR };
+})();
+M["hesap.js"] = (() => {
+// Garaj Online — saf yardımcılar: PIN, oda kodu, üye listesi.
+
+const HARFLER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // I ve O yok (1 ve 0 ile karışmasın)
+
+const pinGecerli = (pin) => typeof pin === 'string' && /^\d{4}$/.test(pin);
+
+/** PIN düz metin saklanmaz: SHA-256(üyeId + ':' + PIN), hex. */
+async function pinHash(uyeId, pin) {
+  const veri = new TextEncoder().encode(`${uyeId}:${pin}`);
+  const ozet = await globalThis.crypto.subtle.digest('SHA-256', veri);
+  return [...new Uint8Array(ozet)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+function odaKodu(rastgele = Math.random) {
+  return Array.from({ length: 4 }, () => HARFLER[Math.floor(rastgele() * HARFLER.length)]).join('');
+}
+
+function kodGecerli(metin) {
+  const k = String(metin ?? '').trim().toUpperCase();
+  return k.length === 4 && [...k].every((c) => HARFLER.includes(c)) ? k : null;
+}
+
+function uyeSirala(uyeler) {
+  return Object.entries(uyeler ?? {})
+    .map(([id, u]) => ({ id, ad: u.ad, sira: u.sira ?? 99, yonetici: !!u.yonetici }))
+    .sort((a, b) => a.sira - b.sira);
+}
+
+const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
+const sade = (ad) => ad.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => TR[c]).normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
+/** Yeni üyenin kaydını hazırlar: kimlik addan türetilir, sıra listenin sonudur. */
+function yeniUye(ham, uyeler) {
+  const ad = String(ham ?? '').trim().replace(/\s+/g, ' '); const id = sade(ad);
+  if (ad.length < 3 || ad.length > 40 || id.length < 2) throw new Error('Adı ve soyadı yaz (en çok 40 harf).');
+  const l = Object.entries(uyeler ?? {});
+  if (l.some(([k, u]) => k === id || sade(String(u.ad ?? '')) === id)) throw new Error(`${ad} zaten listede.`);
+  return { id, ad, sira: Math.min(998, l.reduce((a, [, u]) => Math.max(a, u.sira ?? 0), 0) + 1) };
+}
+
+// ---------- Profil fotoğrafı ----------
+const FOTO_SINIR = 40000; // karakter; 128×128 JPEG genelde 6–15 bin
+const FOTO_ONEK = 'data:image/jpeg;base64,';
+
+/** Resmin ortasından en büyük kare. */
+function kirpmaAlani(w, h) {
+  const s = Math.min(w, h);
+  return { sx: Math.round((w - s) / 2), sy: Math.round((h - s) / 2), s };
+}
+
+const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
+
+return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, yeniUye, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli };
+})();
+M["israr.js"] = (() => {
+// Garaj — kesilen canlı dinlemeyi yeniden kurar. Bağlantıdan bağımsızdır, testte sahte zamanla çalışır.
+
+const BEKLEMELER = [400, 1500, 4000];
+const SAGLAM = 30_000; // bu kadar süre ayakta kalan dinleme için deneme hakkı baştan sayılır
+
+/**
+ * ac(al, kes): dinlemeyi açar, kapatma fonksiyonunu döner. kes çağrılırsa oturum tazelenip yeniden açılır;
+ * denemeler biterse hata(e) bir kez çağrılır.
+ */
+function israrliDinle(ac, cb, hata, { yenile, bekle = setTimeout, iptal = clearTimeout, saat = Date.now, beklemeler = BEKLEMELER } = {}) {
+  let bitti = false; let kapat = null; let sayac = null; let deneme = 0; let acilis = 0;
+  const kur = () => {
+    if (bitti) return; acilis = saat();
+    kapat = ac((v) => { if (!bitti) cb(v); }, (e) => {
+      if (bitti) return;
+      if (saat() - acilis > SAGLAM) deneme = 0;
+      if (deneme >= beklemeler.length) { bitti = true; hata?.(e); return; }
+      sayac = bekle(async () => { try { await yenile?.(); } catch { /* internet yoksa dinleme yine kurulur, gelince bağlanır */ } kur(); }, beklemeler[deneme++]);
+    });
+  };
+  kur();
+  return () => { bitti = true; iptal(sayac); kapat?.(); };
+}
+
+return { BEKLEMELER, israrliDinle };
+})();
+M["bulut.js"] = (() => {
+// Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
+// SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
+const { FIREBASE_AYAR } = M["firebase-ayar.js"];
+const { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } = M["hesap.js"];
+const { israrliDinle } = M["israr.js"];
+
+const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
+let hazir = null;
+
+/** Online kullanılabilir mi? (claude.ai görünümü dış bağlantıya izin vermez) */
+const onlineMumkun = () => /^https?:$/.test(location.protocol) && !window.claude;
+
+/** Firebase'i bir kez yükler, anonim oturum açar. */
+function bulut() {
+  if (!hazir) {
+    hazir = (async () => {
+      const [app, auth, db] = await Promise.all([
+        import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-auth.js`), import(`${SDK}/firebase-database.js`),
+      ]);
+      const uygulama = app.initializeApp(FIREBASE_AYAR);
+      const a = auth.getAuth(uygulama);
+      await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
+      if (!a.currentUser) await auth.signInAnonymously(a);
+      return { uid: a.currentUser.uid, token: () => a.currentUser.getIdToken(), db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
+    })().catch((e) => { hazir = null; throw e; });
+  }
+  return hazir;
+}
+
+async function yol(p) { const b = await bulut(); return { b, r: b.f.ref(b.db, p) }; }
+async function oku(p) { const { b, r } = await yol(p); return (await b.f.get(r)).val(); }
+async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
+async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
+async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
+/** Canlı dinleme; kapatma fonksiyonu döner. Sunucu dinlemeyi keserse (telefon uykudan dönünce olur) önce yeniden dener, olmazsa hata çağrılır. */
+async function dinle(p, cb, hata) { const { b, r } = await yol(p); return israrliDinle((al, kes) => b.f.onValue(r, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
+
+/** Son n kaydı canlı dinler (anahtar sırasıyla). */
+async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); const q = b.f.query(r, b.f.limitToLast(n)); return israrliDinle((al, kes) => b.f.onValue(q, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
+
+// ---------- Profil ----------
+
+async function uyeleriGetir() {
+  const [uyeler, pinVar] = await Promise.all([oku('uyeler'), oku('pinVar')]);
+  return uyeSirala(uyeler).map((u) => ({ ...u, pinVar: !!pinVar?.[u.id] }));
+}
+
+/** Bu telefonun adsız kimliği (misafir masaları için). */
+async function kimlikAl() { return (await bulut()).uid; }
+
+/** Bu cihazda giriş yapılmış üye (yoksa null). */
+async function mevcutUye() {
+  const { uid } = await bulut();
+  const id = await oku(`uidler/${uid}`);
+  if (!id) return null;
+  const u = await oku(`uyeler/${id}`);
+  return u ? { id, ad: u.ad, yonetici: !!u.yonetici } : null;
+}
+
+/** İlk girişte PIN belirler, sonra PIN'i doğrular ve cihazı üyeye bağlar. */
+async function girisYap(uyeId, pin) {
+  if (!pinGecerli(pin)) throw new Error('PIN 4 rakam olmalı.');
+  const { uid } = await bulut();
+  const h = await pinHash(uyeId, pin);
+  if (!(await oku(`pinVar/${uyeId}`))) {
+    try { await yaz(`pinler/${uyeId}`, h); } catch { /* bu arada başkası belirlemiş olabilir; aşağıda doğrulanır */ }
+    try { await yaz(`pinVar/${uyeId}`, true); } catch { /* yok say */ }
+  }
+  try { await yaz(`kanit/${uyeId}/${uid}`, h); } catch { throw new Error('PIN yanlış.'); }
+  await yaz(`uidler/${uid}`, uyeId);
+  return mevcutUye();
+}
+
+async function cikisYap() {
+  const { uid } = await bulut();
+  await sil(`uidler/${uid}`);
+}
+
+/** Yönetici: üyenin PIN'ini siler; üye bir sonraki girişte yeni PIN belirler. */
+async function pinSifirla(uyeId) {
+  await sil(`pinler/${uyeId}`);
+  await yaz(`pinVar/${uyeId}`, false);
+}
+
+/** Yönetici: gruba yeni kişi ekler; kişi ilk girişinde PIN'ini kendisi belirler. */
+async function uyeEkle(ad) {
+  const u = yeniUye(ad, await oku('uyeler'));
+  await yaz(`uyeler/${u.id}`, { ad: u.ad, sira: u.sira });
+  return u;
+}
+
+// ---------- Odalar ----------
+
+async function odaKur(uye, oyun) {
+  for (let i = 0; i < 8; i++) {
+    const kod = odaKodu();
+    if (await oku(`odalar/${kod}/kurucu`)) continue;
+    await yaz(`odalar/${kod}`, {
+      oyun, kurucu: uye.id, olusturma: Date.now(), durum: 'lobi',
+      oyuncular: { [uye.id]: { ad: uye.ad, katilma: Date.now(), cevrimici: true } },
+    });
+    await cevrimiciTut(kod, uye.id);
+    return kod;
+  }
+  throw new Error('Oda kodu üretilemedi, tekrar dene.');
+}
+
+async function odayaKatil(kod, uye) {
+  const oda = await oku(`odalar/${kod}`);
+  if (!oda?.kurucu) throw new Error('Bu kodla bir oda yok.');
+  if (!oda.oyuncular?.[uye.id]) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
+  await cevrimiciTut(kod, uye.id);
+  return oda;
+}
+
+// Çevrimiçi (yeşil ışık): telefon başka uygulamaya geçince bağlantı kopar ve sunucu false yazar.
+// Bağlantı her yeniden kurulduğunda ya da sayfa yeniden görünür olduğunda tekrar true yazılır.
+let varlik = null;
+
+async function cevrimiciTut(kod, uyeId) {
+  if (varlik?.kod === kod && varlik?.uyeId === uyeId) return;
+  await cevrimiciBirak();
+  const b = await bulut();
+  const r = b.f.ref(b.db, `odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
+  const isaretle = () => b.f.onDisconnect(r).set(false).then(() => b.f.set(r, true)).catch(() => {});
+  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) isaretle(); });
+  const gorunur = () => { if (document.visibilityState === 'visible') isaretle(); };
+  document.addEventListener('visibilitychange', gorunur);
+  varlik = {
+    kod, uyeId,
+    async kapat(dusur) {
+      kapatBag(); document.removeEventListener('visibilitychange', gorunur);
+      await b.f.onDisconnect(r).cancel().catch(() => {});
+      if (dusur) await b.f.set(r, false).catch(() => {});
+    },
+  };
+}
+
+/** "Şu an Garaj'da" ışığı: uygulama ekrandayken yazılı durur, arka plana geçince ya da bağlantı kopunca silinir. Kapatma işlevi döner. */
+async function varlikTut(uyeId) {
+  const b = await bulut(); const r = b.f.ref(b.db, `burada/${uyeId}/${b.uid}`); let bagli = false; let bitti = false;
+  const isle = () => { if (!bagli || bitti) return; if (document.visibilityState === 'visible') b.f.onDisconnect(r).remove().then(() => (bitti ? null : b.f.set(r, { '.sv': 'timestamp' }))).catch(() => {}); else b.f.remove(r).catch(() => {}); };
+  const kapat = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { const y = s.val() === true; if (y === bagli) return; bagli = y; isle(); }); document.addEventListener('visibilitychange', isle);
+  return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
+}
+
+/** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
+async function cevrimiciBirak(dusur = true) {
+  const v = varlik; varlik = null;
+  await v?.kapat(dusur);
+}
+
+async function odadanCik(kod, uyeId) {
+  await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
+  await sil(`odalar/${kod}/oyuncular/${uyeId}`);
+}
+
+// ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
+async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
+async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
+
+/** Atomik güncelleme: fn mevcut değeri alır, yenisini döner; aynı anda gelen hamleler sırayla işlenir. fn hata atarsa hiçbir şey yazılmaz. */
+async function islem(p, fn) {
+  const { b, r } = await yol(p);
+  let hata = null;
+  await b.f.runTransaction(r, (simdiki) => {
+    if (simdiki == null) return simdiki; // önbellek boşsa sunucu gerçek değerle yeniden çağırır
+    try { hata = null; return fn(simdiki); } catch (e) { hata = e; return undefined; }
+  });
+  if (hata) throw hata;
+}
+
+return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
+})();
+M["bildirim.js"] = (() => {
+const { bulut } = M["bulut.js"];
+
+const api = 'https://garaj-bildirim.gudul-sg.workers.dev';
+const anahtar = 'garaj-push';
+async function istek(veri) {
+  const b = await bulut();
+  const r = await fetch(api, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + await b.token(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ...veri, uid: b.uid }), keepalive: true, signal: AbortSignal.timeout(12000),
+  });
+  if (!r.ok) throw Error('Bildirim sunucusuna ulaşılamadı.');
+}
+
+function haberVer(type, room, id) {
+  istek({ type, room, id }).catch(() => {}); // Bildirim hatası oyun akışını durdurmasın.
+}
+
+async function bildirimKapat() {
+  if (!localStorage.getItem(anahtar)) return;
+  const kayit = await navigator.serviceWorker.getRegistration();
+  const sub = await kayit?.pushManager?.getSubscription();
+  if (sub) await sub.unsubscribe();
+  localStorage.removeItem(anahtar);
+  await istek({ type: 'off' }).catch(() => {});
+}
+
+function bildirimKur(kok, uye) {
+  const alan = kok.querySelector('[data-bildirim]');
+  const buton = alan.querySelector('button');
+  const bilgi = alan.querySelector('p');
+  if (!('PushManager' in window && 'Notification' in window && 'serviceWorker' in navigator && isSecureContext)) {
+    bilgi.textContent = 'iPhone’da Safari’den Paylaş → Ana Ekrana Ekle’yi seçip Garaj’ı simgesinden aç. Diğer cihazlarda bildirim destekleyen bir tarayıcı kullan.';
+    buton.hidden = true;
+    return;
+  }
+  const acik = () => localStorage.getItem(anahtar) === uye && Notification.permission === 'granted';
+  function goster() {
+    buton.textContent = acik() ? 'Bildirimleri kapat' : 'Bildirimleri aç';
+    bilgi.textContent = Notification.permission === 'denied' ? 'Bu siteye tarayıcı ayarlarından bildirim izni ver.' :
+      'Bu cihazda oyun davetleri, salon ve masa sohbetleri için uyarı al. Mesaj içeriği gizli kalır.';
+    buton.disabled = Notification.permission === 'denied';
+  }
+  goster();
+  buton.onclick = async () => {
+    buton.disabled = true;
+    try {
+      if (acik()) await bildirimKapat();
+      else {
+        if (await Notification.requestPermission() !== 'granted') { goster(); return; }
+        const kayit = await navigator.serviceWorker.register('sw.js');
+        await navigator.serviceWorker.ready;
+        const publicKey = await (await fetch(api)).json();
+        const sub = await kayit.pushManager.getSubscription() || await kayit.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: publicKey });
+        await istek({ type: 'subscribe', sub });
+        localStorage.setItem(anahtar, uye);
+      }
+      goster();
+    } catch {
+      goster();
+      bilgi.textContent = 'İşlem tamamlanamadı. Bağlantını ve bildirim iznini kontrol edip tekrar dene.';
+    }
+  };
+}
+
+return { haberVer, bildirimKapat, bildirimKur };
+})();
 M["../oyunlar/kapis/oyun.js"] = (() => {
 // Kapış! — saf oyun mantığı. Tüm fonksiyonlar yeni nesne döner.
 
@@ -5566,278 +5905,6 @@ const OYUNLAR = [
 
 return { OYUNLAR };
 })();
-M["firebase-ayar.js"] = (() => {
-// Garaj Online — Firebase istemci yapılandırması.
-// Bu değerler tasarım gereği herkese açıktır (gizli anahtar değildir); erişimi veritabanı kuralları korur (firebase/database.rules.json).
-const FIREBASE_AYAR = {
-  apiKey: 'AIzaSyC8Eziaq9NT3Nk1OEk24ow5PkXFlO0EGaw',
-  authDomain: 'garaj-oyun.firebaseapp.com',
-  databaseURL: 'https://garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app',
-  projectId: 'garaj-oyun',
-  storageBucket: 'garaj-oyun.firebasestorage.app',
-  messagingSenderId: '459834298462',
-  appId: '1:459834298462:web:46a4818f00cf4f3c9de4cf',
-};
-
-return { FIREBASE_AYAR };
-})();
-M["hesap.js"] = (() => {
-// Garaj Online — saf yardımcılar: PIN, oda kodu, üye listesi.
-
-const HARFLER = 'ABCDEFGHJKLMNPQRSTUVWXYZ'; // I ve O yok (1 ve 0 ile karışmasın)
-
-const pinGecerli = (pin) => typeof pin === 'string' && /^\d{4}$/.test(pin);
-
-/** PIN düz metin saklanmaz: SHA-256(üyeId + ':' + PIN), hex. */
-async function pinHash(uyeId, pin) {
-  const veri = new TextEncoder().encode(`${uyeId}:${pin}`);
-  const ozet = await globalThis.crypto.subtle.digest('SHA-256', veri);
-  return [...new Uint8Array(ozet)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function odaKodu(rastgele = Math.random) {
-  return Array.from({ length: 4 }, () => HARFLER[Math.floor(rastgele() * HARFLER.length)]).join('');
-}
-
-function kodGecerli(metin) {
-  const k = String(metin ?? '').trim().toUpperCase();
-  return k.length === 4 && [...k].every((c) => HARFLER.includes(c)) ? k : null;
-}
-
-function uyeSirala(uyeler) {
-  return Object.entries(uyeler ?? {})
-    .map(([id, u]) => ({ id, ad: u.ad, sira: u.sira ?? 99, yonetici: !!u.yonetici }))
-    .sort((a, b) => a.sira - b.sira);
-}
-
-const TR = { ç: 'c', ğ: 'g', ı: 'i', ö: 'o', ş: 's', ü: 'u', â: 'a', î: 'i', û: 'u' };
-const sade = (ad) => ad.toLocaleLowerCase('tr').replace(/[çğıöşüâîû]/g, (c) => TR[c]).normalize('NFD').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-
-/** Yeni üyenin kaydını hazırlar: kimlik addan türetilir, sıra listenin sonudur. */
-function yeniUye(ham, uyeler) {
-  const ad = String(ham ?? '').trim().replace(/\s+/g, ' '); const id = sade(ad);
-  if (ad.length < 3 || ad.length > 40 || id.length < 2) throw new Error('Adı ve soyadı yaz (en çok 40 harf).');
-  const l = Object.entries(uyeler ?? {});
-  if (l.some(([k, u]) => k === id || sade(String(u.ad ?? '')) === id)) throw new Error(`${ad} zaten listede.`);
-  return { id, ad, sira: Math.min(998, l.reduce((a, [, u]) => Math.max(a, u.sira ?? 0), 0) + 1) };
-}
-
-// ---------- Profil fotoğrafı ----------
-const FOTO_SINIR = 40000; // karakter; 128×128 JPEG genelde 6–15 bin
-const FOTO_ONEK = 'data:image/jpeg;base64,';
-
-/** Resmin ortasından en büyük kare. */
-function kirpmaAlani(w, h) {
-  const s = Math.min(w, h);
-  return { sx: Math.round((w - s) / 2), sy: Math.round((h - s) / 2), s };
-}
-
-const fotoGecerli = (v) => typeof v === 'string' && v.startsWith(FOTO_ONEK) && v.length < FOTO_SINIR && /^[A-Za-z0-9+/=]*$/.test(v.slice(FOTO_ONEK.length));
-
-return { pinGecerli, pinHash, odaKodu, kodGecerli, uyeSirala, yeniUye, FOTO_SINIR, FOTO_ONEK, kirpmaAlani, fotoGecerli };
-})();
-M["israr.js"] = (() => {
-// Garaj — kesilen canlı dinlemeyi yeniden kurar. Bağlantıdan bağımsızdır, testte sahte zamanla çalışır.
-
-const BEKLEMELER = [400, 1500, 4000];
-const SAGLAM = 30_000; // bu kadar süre ayakta kalan dinleme için deneme hakkı baştan sayılır
-
-/**
- * ac(al, kes): dinlemeyi açar, kapatma fonksiyonunu döner. kes çağrılırsa oturum tazelenip yeniden açılır;
- * denemeler biterse hata(e) bir kez çağrılır.
- */
-function israrliDinle(ac, cb, hata, { yenile, bekle = setTimeout, iptal = clearTimeout, saat = Date.now, beklemeler = BEKLEMELER } = {}) {
-  let bitti = false; let kapat = null; let sayac = null; let deneme = 0; let acilis = 0;
-  const kur = () => {
-    if (bitti) return; acilis = saat();
-    kapat = ac((v) => { if (!bitti) cb(v); }, (e) => {
-      if (bitti) return;
-      if (saat() - acilis > SAGLAM) deneme = 0;
-      if (deneme >= beklemeler.length) { bitti = true; hata?.(e); return; }
-      sayac = bekle(async () => { try { await yenile?.(); } catch { /* internet yoksa dinleme yine kurulur, gelince bağlanır */ } kur(); }, beklemeler[deneme++]);
-    });
-  };
-  kur();
-  return () => { bitti = true; iptal(sayac); kapat?.(); };
-}
-
-return { BEKLEMELER, israrliDinle };
-})();
-M["bulut.js"] = (() => {
-// Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
-// SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
-const { FIREBASE_AYAR } = M["firebase-ayar.js"];
-const { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } = M["hesap.js"];
-const { israrliDinle } = M["israr.js"];
-
-const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
-let hazir = null;
-
-/** Online kullanılabilir mi? (claude.ai görünümü dış bağlantıya izin vermez) */
-const onlineMumkun = () => /^https?:$/.test(location.protocol) && !window.claude;
-
-/** Firebase'i bir kez yükler, anonim oturum açar. */
-function bulut() {
-  if (!hazir) {
-    hazir = (async () => {
-      const [app, auth, db] = await Promise.all([
-        import(`${SDK}/firebase-app.js`), import(`${SDK}/firebase-auth.js`), import(`${SDK}/firebase-database.js`),
-      ]);
-      const uygulama = app.initializeApp(FIREBASE_AYAR);
-      const a = auth.getAuth(uygulama);
-      await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
-      if (!a.currentUser) await auth.signInAnonymously(a);
-      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
-    })().catch((e) => { hazir = null; throw e; });
-  }
-  return hazir;
-}
-
-async function yol(p) { const b = await bulut(); return { b, r: b.f.ref(b.db, p) }; }
-async function oku(p) { const { b, r } = await yol(p); return (await b.f.get(r)).val(); }
-async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
-async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
-async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
-/** Canlı dinleme; kapatma fonksiyonu döner. Sunucu dinlemeyi keserse (telefon uykudan dönünce olur) önce yeniden dener, olmazsa hata çağrılır. */
-async function dinle(p, cb, hata) { const { b, r } = await yol(p); return israrliDinle((al, kes) => b.f.onValue(r, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
-
-/** Son n kaydı canlı dinler (anahtar sırasıyla). */
-async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); const q = b.f.query(r, b.f.limitToLast(n)); return israrliDinle((al, kes) => b.f.onValue(q, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
-
-// ---------- Profil ----------
-
-async function uyeleriGetir() {
-  const [uyeler, pinVar] = await Promise.all([oku('uyeler'), oku('pinVar')]);
-  return uyeSirala(uyeler).map((u) => ({ ...u, pinVar: !!pinVar?.[u.id] }));
-}
-
-/** Bu telefonun adsız kimliği (misafir masaları için). */
-async function kimlikAl() { return (await bulut()).uid; }
-
-/** Bu cihazda giriş yapılmış üye (yoksa null). */
-async function mevcutUye() {
-  const { uid } = await bulut();
-  const id = await oku(`uidler/${uid}`);
-  if (!id) return null;
-  const u = await oku(`uyeler/${id}`);
-  return u ? { id, ad: u.ad, yonetici: !!u.yonetici } : null;
-}
-
-/** İlk girişte PIN belirler, sonra PIN'i doğrular ve cihazı üyeye bağlar. */
-async function girisYap(uyeId, pin) {
-  if (!pinGecerli(pin)) throw new Error('PIN 4 rakam olmalı.');
-  const { uid } = await bulut();
-  const h = await pinHash(uyeId, pin);
-  if (!(await oku(`pinVar/${uyeId}`))) {
-    try { await yaz(`pinler/${uyeId}`, h); } catch { /* bu arada başkası belirlemiş olabilir; aşağıda doğrulanır */ }
-    try { await yaz(`pinVar/${uyeId}`, true); } catch { /* yok say */ }
-  }
-  try { await yaz(`kanit/${uyeId}/${uid}`, h); } catch { throw new Error('PIN yanlış.'); }
-  await yaz(`uidler/${uid}`, uyeId);
-  return mevcutUye();
-}
-
-async function cikisYap() {
-  const { uid } = await bulut();
-  await sil(`uidler/${uid}`);
-}
-
-/** Yönetici: üyenin PIN'ini siler; üye bir sonraki girişte yeni PIN belirler. */
-async function pinSifirla(uyeId) {
-  await sil(`pinler/${uyeId}`);
-  await yaz(`pinVar/${uyeId}`, false);
-}
-
-/** Yönetici: gruba yeni kişi ekler; kişi ilk girişinde PIN'ini kendisi belirler. */
-async function uyeEkle(ad) {
-  const u = yeniUye(ad, await oku('uyeler'));
-  await yaz(`uyeler/${u.id}`, { ad: u.ad, sira: u.sira });
-  return u;
-}
-
-// ---------- Odalar ----------
-
-async function odaKur(uye, oyun) {
-  for (let i = 0; i < 8; i++) {
-    const kod = odaKodu();
-    if (await oku(`odalar/${kod}/kurucu`)) continue;
-    await yaz(`odalar/${kod}`, {
-      oyun, kurucu: uye.id, olusturma: Date.now(), durum: 'lobi',
-      oyuncular: { [uye.id]: { ad: uye.ad, katilma: Date.now(), cevrimici: true } },
-    });
-    await cevrimiciTut(kod, uye.id);
-    return kod;
-  }
-  throw new Error('Oda kodu üretilemedi, tekrar dene.');
-}
-
-async function odayaKatil(kod, uye) {
-  const oda = await oku(`odalar/${kod}`);
-  if (!oda?.kurucu) throw new Error('Bu kodla bir oda yok.');
-  if (!oda.oyuncular?.[uye.id]) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
-  await cevrimiciTut(kod, uye.id);
-  return oda;
-}
-
-// Çevrimiçi (yeşil ışık): telefon başka uygulamaya geçince bağlantı kopar ve sunucu false yazar.
-// Bağlantı her yeniden kurulduğunda ya da sayfa yeniden görünür olduğunda tekrar true yazılır.
-let varlik = null;
-
-async function cevrimiciTut(kod, uyeId) {
-  if (varlik?.kod === kod && varlik?.uyeId === uyeId) return;
-  await cevrimiciBirak();
-  const b = await bulut();
-  const r = b.f.ref(b.db, `odalar/${kod}/oyuncular/${uyeId}/cevrimici`);
-  const isaretle = () => b.f.onDisconnect(r).set(false).then(() => b.f.set(r, true)).catch(() => {});
-  const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) isaretle(); });
-  const gorunur = () => { if (document.visibilityState === 'visible') isaretle(); };
-  document.addEventListener('visibilitychange', gorunur);
-  varlik = {
-    kod, uyeId,
-    async kapat(dusur) {
-      kapatBag(); document.removeEventListener('visibilitychange', gorunur);
-      await b.f.onDisconnect(r).cancel().catch(() => {});
-      if (dusur) await b.f.set(r, false).catch(() => {});
-    },
-  };
-}
-
-/** "Şu an Garaj'da" ışığı: uygulama ekrandayken yazılı durur, arka plana geçince ya da bağlantı kopunca silinir. Kapatma işlevi döner. */
-async function varlikTut(uyeId) {
-  const b = await bulut(); const r = b.f.ref(b.db, `burada/${uyeId}/${b.uid}`); let bagli = false; let bitti = false;
-  const isle = () => { if (!bagli || bitti) return; if (document.visibilityState === 'visible') b.f.onDisconnect(r).remove().then(() => (bitti ? null : b.f.set(r, { '.sv': 'timestamp' }))).catch(() => {}); else b.f.remove(r).catch(() => {}); };
-  const kapat = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { const y = s.val() === true; if (y === bagli) return; bagli = y; isle(); }); document.addEventListener('visibilitychange', isle);
-  return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
-}
-
-/** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
-async function cevrimiciBirak(dusur = true) {
-  const v = varlik; varlik = null;
-  await v?.kapat(dusur);
-}
-
-async function odadanCik(kod, uyeId) {
-  await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
-  await sil(`odalar/${kod}/oyuncular/${uyeId}`);
-}
-
-// ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
-async function fotoKaydet(uyeId, dataUrl) { await yaz(`fotolar/${uyeId}`, dataUrl); }
-async function fotoSil(uyeId) { await sil(`fotolar/${uyeId}`); }
-
-/** Atomik güncelleme: fn mevcut değeri alır, yenisini döner; aynı anda gelen hamleler sırayla işlenir. fn hata atarsa hiçbir şey yazılmaz. */
-async function islem(p, fn) {
-  const { b, r } = await yol(p);
-  let hata = null;
-  await b.f.runTransaction(r, (simdiki) => {
-    if (simdiki == null) return simdiki; // önbellek boşsa sunucu gerçek değerle yeniden çağırır
-    try { hata = null; return fn(simdiki); } catch (e) { hata = e; return undefined; }
-  });
-  if (hata) throw hata;
-}
-
-return { onlineMumkun, bulut, oku, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, islem };
-})();
 M["logo.js"] = (() => {
 // Garaj — ana sayfadaki bölüm logoları. Hazır çizimler; yönetici Profil sayfasından kendi resmini koyabilir (logolar/{ad}).
 const { onlineMumkun, dinle } = M["bulut.js"];
@@ -6631,6 +6698,7 @@ return { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu };
 })();
 M["online.js"] = (() => {
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
+const { bildirimKur, bildirimKapat } = M["bildirim.js"];
 const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } = M["bulut.js"];
 const { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } = M["logo.js"];
 const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } = M["hesap.js"];
@@ -6783,7 +6851,8 @@ function profilSayfasi(kok) {
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${ekle}${coin}${pinler}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart" data-bildirim><h3>Bildirimler</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section>${ekle}${coin}${pinler}${yon}`);
+    bildirimKur(kok, uye.id);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; if (e.target.id === 'on-coinkac') coinKac = e.target.value; if (e.target.id === 'on-coinkime') coinKime = e.target.value; });
@@ -6802,7 +6871,7 @@ function profilSayfasi(kok) {
     }
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
-      if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.id === 'on-cikis') { await bildirimKapat().catch(() => {}); await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
       if (b.dataset.logosil) { await sil(`logolar/${b.dataset.logosil}`); logoBilgi = 'Hazır logoya dönüldü.'; ciz(); return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
@@ -9495,6 +9564,7 @@ return { BOTLAR, botMu, botAdi, botSayilari, botAgaci, agacOku, agacYaz, botDuru
 })();
 M["sohbet.js"] = (() => {
 // Garaj — sohbet kutusu (salon ve masa). Kendi alanını çizer; sayfa yeniden çizilse de yazılan yazı kaybolmaz.
+const { haberVer } = M["bildirim.js"];
 const { yaz, sil, dinleSon } = M["bulut.js"];
 const { aktifUye, avatarHtml } = M["online.js"];
 const { coinVerisi, simdi } = M["coin.js"];
@@ -9527,7 +9597,7 @@ function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, yeni = 
     const m = metin.trim().slice(0, SINIR); const u = aktifUye(); if (!m || !u) return false;
     const id = `${Math.floor(simdi()).toString(36).padStart(9, '0')}${Math.random().toString(36).slice(2, 6)}`;
     hata(''); requestAnimationFrame(alta);
-    try { await yaz(`sohbet/${oda}/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); alta(); return true; } catch (e) { hata(/permission/i.test(e.message) ? 'Mesaj gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Mesaj gitmedi, bağlantını kontrol et.'); return false; }
+    try { await yaz(`sohbet/${oda}/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); haberVer('sohbet', oda, id); alta(); return true; } catch (e) { hata(/permission/i.test(e.message) ? 'Mesaj gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Mesaj gitmedi, bağlantını kontrol et.'); return false; }
   }
   yer.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); const m = $i.value; if (!m.trim()) return; $i.value = ''; if (!(await gonder(m)) && !$i.value) $i.value = m; }, olay);
   yer.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.hazir) gonder(b.dataset.hazir); if (b?.dataset.sil && confirm('Bu mesaj silinsin mi?')) sil(`sohbet/${oda}/${b.dataset.sil}`).catch(() => hata('Mesaj silinemedi.')); }, olay);
@@ -9568,6 +9638,7 @@ return { acikMasa, gelenDavetler, davetListesi };
 })();
 M["davet.js"] = (() => {
 // Garaj — üyeyi masaya davet: bekleme ekranındaki liste, çağrılanın ekranındaki kutu ve "şu an Garaj'da" ışığı.
+const { haberVer } = M["bildirim.js"];
 const { onlineMumkun, dinle, yaz, varlikTut } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
 const { coinDinle, coinVerisi, simdi } = M["coin.js"];
@@ -9602,7 +9673,7 @@ async function tikla(e) {
   if (x.davetAc) { if (!acik.delete(x.davetAc)) acik.add(x.davetAc); hata = ''; ciz(); document.querySelector('[data-davet-ac]')?.focus({ preventScroll: true }); return; }
   if (x.davetRed) { gizli.add(`${x.davetRed}/${x.z}`); kutu(); yaz(`davet/${u.id}/${x.davetRed}/c`, 'red').catch(() => {}); return; }
   const [yer, id] = x.davet.split('/'); const k = `${x.kime}/${id}`; yolda.add(k); hata = ''; ciz();
-  try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
+  try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x.kime, id); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
 }
 /** Uygulama açılışında bir kez çağrılır. */
 function davetBaslat() {
@@ -11424,6 +11495,7 @@ return { onbirDurumu, onbirSayfasi };
 })();
 M["ana.js"] = (() => {
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
+const { bildirimKur } = M["bildirim.js"];
 const { OYUNLAR } = M["oyunlar.js"];
 const { bekleyenler } = M["bekleyen.js"];
 const { bulusmaSayfasi, bulusmaDurumu } = M["bulusma.js"];
@@ -11495,6 +11567,7 @@ const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" hre
 function anaSayfa() {
   const u = aktifUye(); const site = onlineMumkun();
   $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
+    ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '14 masa oyunu, slot, rulet ve turnuva. Kimse yoksa botlarla oyna.')}
@@ -11507,6 +11580,7 @@ function anaSayfa() {
       <div id="kumarbaz"></div></section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
+  if (site && u) bildirimKur($app, u.id);
 }
 
 /** Haftanın Kumarbazı: geçen haftanın (salı–pazartesi) oyunlardan en çok net coin kazananı. Ödül coin defterine kendiliğinden yazılır. */
