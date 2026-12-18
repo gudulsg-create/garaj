@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-18T14:52:51.110Z",
+ "okuma": "2026-12-18T19:39:23.408Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -17,7 +17,10 @@
     "kisa": "Lazio"
    },
    "tarih": "2026-12-18T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 6
+   },
    "oran": {
     "MS1": 2.71,
     "MSX": 4.12,

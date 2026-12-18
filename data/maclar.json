@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-18T14:52:39.196Z",
+ "guncelleme": "2026-12-18T19:39:19.554Z",
  "kaynak": "tff.org",
  "takimlar": {
   "gs": {
@@ -67,7 +67,10 @@
     "id": "3592",
     "ad": "FENERBAHÇE A.Ş."
    },
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 0
+   },
    "stadyum": "RECEP TAYYİP ERDOĞAN STADYUMU",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-18T20:00:00+03:00",
@@ -106,6 +109,23 @@
    "sehir": "İSTANBUL",
    "tarih": "2026-12-20T19:00:00+03:00",
    "hakem": "BATUHAN KOLAK"
+  },
+  {
+   "hafta": 17,
+   "macId": "317934",
+   "ev": {
+    "id": "3592",
+    "ad": "FENERBAHÇE A.Ş."
+   },
+   "dep": {
+    "id": "3678",
+    "ad": "AMED SPORTİF FAALİYETLER"
+   },
+   "skor": null,
+   "stadyum": "CHOBANI STADYUMU FB ŞÜKRÜ SARACOĞLU SPOR KOMPLEKSİ",
+   "sehir": "İSTANBUL",
+   "tarih": "2027-01-16T19:00:00+03:00",
+   "hakem": null
   }
  ],
  "form": {
@@ -153,6 +173,14 @@
   ],
   "fb": [
    {
+    "hafta": 16,
+    "macId": "317920",
+    "evMi": false,
+    "rakip": "KASIMPAŞA A.Ş.",
+    "skor": "0-0",
+    "sonuc": "B"
+   },
+   {
     "hafta": 15,
     "macId": "317916",
     "evMi": true,
@@ -183,14 +211,6 @@
     "rakip": "KOCAELİSPOR",
     "skor": "2-2",
     "sonuc": "B"
-   },
-   {
-    "hafta": 11,
-    "macId": "317879",
-    "evMi": false,
-    "rakip": "ARCA ÇORUM FK",
-    "skor": "0-5",
-    "sonuc": "G"
    }
   ],
   "bjk": [
@@ -404,6 +424,10 @@
   "317916": {
    "ev": 3,
    "dep": 1
+  },
+  "317920": {
+   "ev": 0,
+   "dep": 0
   }
  }
 }
