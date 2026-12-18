@@ -1,7 +1,7 @@
 // Garaj — Oyun Salonu: coin hesabı, masa aç / katıl, süren oyunlar, coin sıralaması.
 import { onlineMumkun, yaz, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
-import { coinDinle, coinVerisi, kullanilabilir, simdi, COIN_SVG, baglantiHatasi } from './coin.js';
+import { coinDinle, coinVerisi, kullanilabilir, ayrilanCoin, simdi, COIN_SVG, baglantiHatasi } from './coin.js';
 import { GUNLUK } from './coin-mantik.js';
 import { MASA_OYUNLARI, SURELER, KENDI_GECER, sureleri, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
 import { SIMGE } from '../masa/tahta.js';
@@ -88,7 +88,7 @@ export function salonSayfasi(dis, param) {
     const okunmamis = sekme === 'sohbet' ? 0 : okunmayan('salon');
     sohbetYeri.hidden = sekme !== 'sohbet'; if (!kapatSohbet) kapatSohbet = sohbetKur(sohbetYeri, 'salon', { baslik: 'Salon sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Pokere kim var?', 'Tavlaya kim var?'], gorunur: () => sekme === 'sohbet', yeni: ciz });
     kok.innerHTML = cerceve(`
-      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(c.bakiye)}</b></div><p>${c.oyunda ? `Ayrıca ${sayi(c.oyunda)} coin oyunda. ` : ''}${d.gunlukGeldi ? `Bugünkü +${GUNLUK} coinin geldi.` : `Uygulamaya girdiğin her gün +${GUNLUK} coin gelir.`}</p></section>
+      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(c.bakiye)}</b></div><p>${c.oyunda ? `Ayrıca ${sayi(c.oyunda)} coin oyunda. ` : ''}${ayrilanCoin(u.id) ? `${sayi(ayrilanCoin(u.id))} coin açık masanda ayrılı, masa kapanınca ya da 3 saat dolunca serbest kalır. ` : ''}${d.gunlukGeldi ? `Bugünkü +${GUNLUK} coinin geldi.` : `Uygulamaya girdiğin her gün +${GUNLUK} coin gelir.`}</p></section>
       <nav class="id-sekmeler">${[['oyna', 'Oyna'], ['sohbet', `Sohbet${okunmamis ? ` <em class="sl-yeni">${okunmamis}</em>` : ''}`], ['sira', 'Sıralama']].map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
       ${sekme === 'oyna' ? oyna() : sekme === 'sira' ? siralama() : ''}`);
   }

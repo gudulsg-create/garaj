@@ -125,8 +125,11 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
-export const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal ? m.bahis : 0), 0)
-  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
+/** Rakip beklenen masa bu süreden eskiyse terk edilmiş sayılır, coini kilitlemez. */
+export const ACIK_SURE = 3 * 3600_000;
+const tazeMi = (z, simdi) => simdi === undefined || typeof z !== 'number' || simdi - z <= ACIK_SURE;
+export const ayrilan = (masalar, u, kmasalar, simdi) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal && tazeMi(m.olusturma, simdi) ? m.bahis : 0), 0)
+  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && tazeMi(m.z, simdi) && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
 
 /** Üyenin uygulamaya en son hangi gün girdiği. kayit: {gunNo: o günün ilk giriş zamanı} */
 export function sonGiris(kayit, t) {

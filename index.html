@@ -802,7 +802,7 @@ body[data-sayfa=ana] main{max-width:1120px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.1.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -8469,8 +8469,11 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
-const ayrilan = (masalar, u, kmasalar) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal ? m.bahis : 0), 0)
-  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
+/** Rakip beklenen masa bu süreden eskiyse terk edilmiş sayılır, coini kilitlemez. */
+const ACIK_SURE = 3 * 3600_000;
+const tazeMi = (z, simdi) => simdi === undefined || typeof z !== 'number' || simdi - z <= ACIK_SURE;
+const ayrilan = (masalar, u, kmasalar, simdi) => Object.values(masalar ?? {}).reduce((t, m) => t + (m.kurucu === u && !m.tur && !m.katilim && !m.iptal && tazeMi(m.olusturma, simdi) ? m.bahis : 0), 0)
+  + Object.values(kmasalar ?? {}).reduce((t, m) => t + (!m.tur && !m.basla && !m.iptal && tazeMi(m.z, simdi) && oturanlar(m).some((x) => x.u === u) ? m.bahis : 0), 0);
 
 /** Üyenin uygulamaya en son hangi gün girdiği. kayit: {gunNo: o günün ilk giriş zamanı} */
 function sonGiris(kayit, t) {
@@ -8478,7 +8481,7 @@ function sonGiris(kayit, t) {
   if (fark <= 0) return 'bugün girdi'; if (fark === 1) return 'dün girdi'; return `${fark} gün önce girdi (${new Date(z).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' })})`;
 }
 
-return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, haftaNo, haftaBas, KUMARBAZ_ODUL, ODUL_BASLA, defter, ayrilan, sonGiris };
+return { BASLANGIC, GUNLUK, HEDIYE_EN_COK, BOT_BAHIS, BOT_GUNLUK, gunNo, haftaNo, haftaBas, KUMARBAZ_ODUL, ODUL_BASLA, defter, ACIK_SURE, ayrilan, sonGiris };
 })();
 M["coin.js"] = (() => {
 // Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
@@ -8494,7 +8497,8 @@ let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null
 const coinVerisi = () => d;
 const simdi = () => Date.now() + d.fark; // sunucu saati
 /** Oynanabilir coin: bakiye − açtığı masalara ayırdığı. */
-const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar);
+const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
+const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 
 // Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
 const onaysiz = new Set(); // "id" ya da "id/hamle"
@@ -8555,7 +8559,7 @@ function coinBaslat() {
 function coinDinle(f) { dinleyenler.add(f); f(d); return () => dinleyenler.delete(f); }
 const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffd23f" stroke="#141210" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#141210" stroke-width="1.6"/><path d="M12 8.6v6.8" stroke="#141210" stroke-width="2.2" stroke-linecap="round"/></svg>';
 
-return { coinVerisi, simdi, kullanilabilir, onayBekle, onayla, yenidenBaglan, baglantiHatasi, coinBaslat, coinDinle, COIN_SVG };
+return { coinVerisi, simdi, kullanilabilir, ayrilanCoin, onayBekle, onayla, yenidenBaglan, baglantiHatasi, coinBaslat, coinDinle, COIN_SVG };
 })();
 M["../masa/satranc.js"] = (() => {
 // Garaj — satranç kuralları (saf). Kare: 0 = a8 … 63 = h1. Büyük harf beyaz (taraf 0), küçük harf siyah (taraf 1).
@@ -10213,7 +10217,7 @@ function temizle() { const bitmis = hepsi().filter(([id, a]) => a.masa[id].sonuc
 
 /** Oyunu kurar ve sayfasına gider. secim: {oyun, bahis, ek, bot}. Coinliyse önce deftere yazar. */
 async function botBaslat(secim, ad) {
-  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && (kalanBot(u.id) < 1 || kullanilabilir(u.id) < bahis)) throw new Error('Coinli bot hakkın ya da coinin yetmiyor.');
+  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
   temizle(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 7)}`; const a = botAgaci(id, { ...secim, bahis }, u ? { id: u.id, ad: u.ad } : { id: 'ben', ad: ad || 'Sen' }, simdi()); a.coinli = !!bahis;
   if (bahis) await uzagaYaz(`bot/${u.id}/${id}`, { o: secim.oyun, b: bahis, n: secim.bot + 1, z: ZAMAN }); if (!sakla(id, a)) throw new Error('Telefonunda yer yok ya da gizli sekmedesin, oyun kaydedilemedi.'); location.hash = `#bot/${id}`;
 }
@@ -11365,7 +11369,7 @@ M["salon.js"] = (() => {
 // Garaj — Oyun Salonu: coin hesabı, masa aç / katıl, süren oyunlar, coin sıralaması.
 const { onlineMumkun, yaz, dinle } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
-const { coinDinle, coinVerisi, kullanilabilir, simdi, COIN_SVG, baglantiHatasi } = M["coin.js"];
+const { coinDinle, coinVerisi, kullanilabilir, ayrilanCoin, simdi, COIN_SVG, baglantiHatasi } = M["coin.js"];
 const { GUNLUK } = M["coin-mantik.js"];
 const { MASA_OYUNLARI, SURELER, KENDI_GECER, sureleri, NEDEN, masaDurumu, masaOynat } = M["../masa/masa-mantik.js"];
 const { SIMGE } = M["../masa/tahta.js"];
@@ -11452,7 +11456,7 @@ function salonSayfasi(dis, param) {
     const okunmamis = sekme === 'sohbet' ? 0 : okunmayan('salon');
     sohbetYeri.hidden = sekme !== 'sohbet'; if (!kapatSohbet) kapatSohbet = sohbetKur(sohbetYeri, 'salon', { baslik: 'Salon sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Pokere kim var?', 'Tavlaya kim var?'], gorunur: () => sekme === 'sohbet', yeni: ciz });
     kok.innerHTML = cerceve(`
-      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(c.bakiye)}</b></div><p>${c.oyunda ? `Ayrıca ${sayi(c.oyunda)} coin oyunda. ` : ''}${d.gunlukGeldi ? `Bugünkü +${GUNLUK} coinin geldi.` : `Uygulamaya girdiğin her gün +${GUNLUK} coin gelir.`}</p></section>
+      <section class="id-cuzdan"><div><span>Coinin</span><b>${sayi(c.bakiye)}</b></div><p>${c.oyunda ? `Ayrıca ${sayi(c.oyunda)} coin oyunda. ` : ''}${ayrilanCoin(u.id) ? `${sayi(ayrilanCoin(u.id))} coin açık masanda ayrılı, masa kapanınca ya da 3 saat dolunca serbest kalır. ` : ''}${d.gunlukGeldi ? `Bugünkü +${GUNLUK} coinin geldi.` : `Uygulamaya girdiğin her gün +${GUNLUK} coin gelir.`}</p></section>
       <nav class="id-sekmeler">${[['oyna', 'Oyna'], ['sohbet', `Sohbet${okunmamis ? ` <em class="sl-yeni">${okunmamis}</em>` : ''}`], ['sira', 'Sıralama']].map(([k, l]) => `<button data-sekme="${k}" class="${sekme === k ? 'secili' : ''}" ${sekme === k ? 'aria-current="page"' : ''}>${l}</button>`).join('')}</nav>
       ${sekme === 'oyna' ? oyna() : sekme === 'sira' ? siralama() : ''}`);
   }

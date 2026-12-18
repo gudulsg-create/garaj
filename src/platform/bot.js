@@ -34,7 +34,7 @@ function temizle() { const bitmis = hepsi().filter(([id, a]) => a.masa[id].sonuc
 
 /** Oyunu kurar ve sayfasına gider. secim: {oyun, bahis, ek, bot}. Coinliyse önce deftere yazar. */
 export async function botBaslat(secim, ad) {
-  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && (kalanBot(u.id) < 1 || kullanilabilir(u.id) < bahis)) throw new Error('Coinli bot hakkın ya da coinin yetmiyor.');
+  const u = aktifUye(); if (!botOyunu(secim.oyun)) return; const bahis = u ? secim.bahis : 0; if (bahis && kalanBot(u.id) < 1) throw new Error('Bugünkü coinli bot hakkın bitti. Coinsiz oynayabilirsin.'); if (bahis && kullanilabilir(u.id) < bahis) throw new Error(`Bu bahse coinin yetmiyor: oynanabilir coinin ${kullanilabilir(u.id)}.`);
   temizle(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 7)}`; const a = botAgaci(id, { ...secim, bahis }, u ? { id: u.id, ad: u.ad } : { id: 'ben', ad: ad || 'Sen' }, simdi()); a.coinli = !!bahis;
   if (bahis) await uzagaYaz(`bot/${u.id}/${id}`, { o: secim.oyun, b: bahis, n: secim.bot + 1, z: ZAMAN }); if (!sakla(id, a)) throw new Error('Telefonunda yer yok ya da gizli sekmedesin, oyun kaydedilemedi.'); location.hash = `#bot/${id}`;
 }

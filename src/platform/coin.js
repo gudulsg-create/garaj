@@ -11,7 +11,8 @@ let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null
 export const coinVerisi = () => d;
 export const simdi = () => Date.now() + d.fark; // sunucu saati
 /** Oynanabilir coin: bakiye − açtığı masalara ayırdığı. */
-export const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar);
+export const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
+export const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 
 // Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
 const onaysiz = new Set(); // "id" ya da "id/hamle"

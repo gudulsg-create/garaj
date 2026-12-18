@@ -33,3 +33,10 @@ test('çok kişilik masa: paylar ortadaki coine eşitse dağıtılır, değilse 
 test('yöneticinin verdiği coin bakiyeye eklenir, bozuk kayıt sayılmaz', () => {
   const d = defter({ hediye: { a1: { u: 'a', n: 1000, v: 'y', z: T }, a2: { u: 'a', n: 2.5, v: 'y', z: T }, a3: { u: 'a', n: -500, v: 'y', z: T }, a4: { u: 'a', n: 99999, v: 'y', z: T } }, masalar: { m: masa(1000, T + 5) } }); assert.equal(d.uye('a').bakiye, 1000); assert.equal(d.uye('b').bakiye, 0);
 });
+
+test('eski açık masa coin kilitlemez: 3 saatten eski, rakip beklenen masa ayrılmaz', () => {
+  const S = 3 * 3600_000; const t = T + 10 * S;
+  const masalar = { taze: { kurucu: 'a', bahis: 50, olusturma: t - S + 1 }, eski: { kurucu: 'a', bahis: 70, olusturma: t - S - 1 } };
+  const kmasalar = { taze: { bahis: 20, z: t - 1000, oyuncu: { 0: { u: 'a' } } }, eski: { bahis: 40, z: t - S - 1, oyuncu: { 0: { u: 'a' } } } };
+  assert.equal(ayrilan(masalar, 'a', kmasalar, t), 70);
+});
