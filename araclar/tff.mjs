@@ -7,7 +7,7 @@ export const TAKIMLAR = {
   fb: { id: '3592', ad: 'Fenerbahçe' },
   bjk: { id: '3590', ad: 'Beşiktaş' },
 };
-const KOK = 'https://www.tff.org/Default.aspx';
+export const KOK = 'https://www.tff.org/Default.aspx';
 
 const temiz = (s) => String(s ?? '').replace(/&amp;/g, '&').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
 
@@ -54,7 +54,7 @@ export function ozetCikar(fikstur) {
   return { form, siradaki: [...siradaki.values()] };
 }
 
-async function getir(url) {
+export async function getir(url) {
   const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (Garaj arkadas grubu uygulamasi)' } });
   if (!r.ok) throw new Error(`${url} → ${r.status}`);
   return new TextDecoder('windows-1254').decode(await r.arrayBuffer());

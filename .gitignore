@@ -1,3 +1,6 @@
 node_modules/
 .superpowers/
 .claude/
+
+.wrangler/
+.dev.vars

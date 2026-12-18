@@ -1,0 +1,74 @@
+// Garaj — canlı coin defteri: kayıtları dinler, bakiyeyi hesaplar, günlük +100'ü yazar. Bütün coinli ekranlar buradan okur.
+import { onlineMumkun, dinle, yaz } from './bulut.js';
+import { uyeDinle, aktifUye, kupaAyarla } from './online.js';
+import { maclariHazirla } from './iddaa-mantik.js';
+import { defter, gunNo, ayrilan } from './coin-mantik.js';
+
+const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', kmasalar: 'kmasa' };
+let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
+
+export const coinVerisi = () => d;
+export const simdi = () => Date.now() + d.fark; // sunucu saati
+/** Oynanabilir coin: bakiye − açtığı masalara ayırdığı. */
+export const kullanilabilir = (u) => d.defter.uye(u).bakiye - ayrilan(d.masalar, u, d.kmasalar, simdi());
+export const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
+
+// Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
+const onaysiz = new Set(); // "id" ya da "id/hamle"
+export const onayBekle = (k) => onaysiz.add(k);
+export function onayla(k) { onaysiz.delete(k); hesapla(); }
+function kasaOnayli() {
+  if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
+  for (const [id, k] of Object.entries(d.kasa[u] ?? {})) if (!onaysiz.has(id)) l[id] = k.h ? { ...k, h: Object.fromEntries(Object.entries(k.h).filter(([n]) => !onaysiz.has(`${id}/${n}`))) } : k;
+  return { ...d.kasa, [u]: l };
+}
+
+function hesapla() {
+  if (bekleyen) return; bekleyen = true;
+  queueMicrotask(() => {
+    bekleyen = false;
+    d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
+    d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
+    d.defter = defter({ ...d, simdi: simdi(), kasa: kasaOnayli() }); if (d.hazir) kupaAyarla(d.defter.kupa); gunlukAl();
+    dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
+  });
+}
+
+async function gunlukAl() {
+  const u = aktifUye(); const gun = gunNo(simdi()); const k = `${u?.id}/${gun}`;
+  if (!u || d.salonHata || !gelen.has('gunluk') || !gelen.has('fark') || d.gunluk[u.id]?.[gun] || yazilan === k) return;
+  yazilan = k;
+  try { await yaz(`coin/gunluk/${k}`, { '.sv': 'timestamp' }); d.gunlukGeldi = true; hesapla(); } catch { /* kurallar eski ya da bağlantı yok; sonraki açılışta yeniden denenir */ }
+}
+
+async function maclariGetir() {
+  const al = async (ad) => { const r = await fetch(`data/${ad}.json?v=${Math.floor(Date.now() / 60000)}`); if (r.status === 404 && ad !== 'iddaa') return []; if (!r.ok) throw new Error(); return (await r.json()).maclar; };
+  try { const [a, b, c] = await Promise.all([al('iddaa'), al('avrupa'), al('ligler')]); d.avrupa = [...b, ...c]; d.maclarHam = a; d.macHata = false; } catch { d.macHata = true; }
+  hesapla();
+}
+
+async function canliyaBagla() {
+  const nesil = ++baglanti; const eski = () => nesil !== baglanti;
+  const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
+  for (const [ad, yol] of [['hediye', 'coin/hediye'], ['turnuva', 'turnuva'], ['bot', 'bot'], ['bulusma', 'bulusma'], ['anket', 'anket']]) dinle(yol, (v) => { if (eski()) return; d[ad] = v ?? {}; hesapla(); }, () => {}).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
+  try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
+}
+function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; d.hediye = {}; d.turnuva = {}; d.bot = {}; d.bulusma = {}; d.anket = {}; }
+
+const kopuk = () => d.hata || d.salonHata || d.kasaHata;
+/** Bağlantıyı baştan kurar ("Yeniden dene" düğmesi ve hata varken uygulamaya dönüş). */
+export function yenidenBaglan() { if (!aktifUye()) return; birak(); canliyaBagla(); if (d.macHata) maclariGetir(); hesapla(); }
+export const baglantiHatasi = (ne) => `<section class="kart bag-hata" role="alert"><h3>${ne}</h3><p>Bağlantı koptu. Coinlerin ve masaların duruyor.</p><button class="ana" data-baglan>Yeniden dene</button></section>`;
+
+/** Uygulama açılışında bir kez çağrılır. */
+export function coinBaslat() {
+  if (basladi) return; basladi = true; let kim = null;
+  setInterval(() => { if (document.visibilityState === 'visible' && Object.keys(d.turnuva).length) hesapla(); }, 60_000); // turnuva saatle ilerler
+  maclariGetir(); setInterval(() => { if (document.visibilityState === 'visible') maclariGetir(); }, 5 * 60_000);
+  document.addEventListener('click', (e) => { if (e.target.closest?.('[data-baglan]')) yenidenBaglan(); });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && kopuk()) yenidenBaglan(); });
+  if (onlineMumkun()) uyeDinle((u) => { if ((u?.id ?? null) === kim) return; kim = u?.id ?? null; birak(); if (u) canliyaBagla(); hesapla(); });
+}
+export function coinDinle(f) { dinleyenler.add(f); f(d); return () => dinleyenler.delete(f); }
+export const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="#ffd23f" stroke="#141210" stroke-width="2"/><circle cx="12" cy="12" r="6.5" fill="none" stroke="#141210" stroke-width="1.6"/><path d="M12 8.6v6.8" stroke="#141210" stroke-width="2.2" stroke-linecap="round"/></svg>';

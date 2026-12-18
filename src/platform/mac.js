@@ -9,7 +9,9 @@ const KISA = { gs: 'Galatasaray', fb: 'Fenerbahçe', bjk: 'Beşiktaş' };
 
 /** "GAZİANTEP FUTBOL KULÜBÜ A.Ş." → "Gaziantep" gibi okunur kısa ad. */
 export function kisaAd(takim) {
+  if (takim.kisa) return takim.kisa; // Avrupa maçlarında hazır gelir
   if (BIZIM[takim.id]) return BIZIM[takim.id];
+  if (takim.id === '3678' || /^AMED SPORT/.test(takim.ad ?? '')) return 'Diyarbakırspor'; // Garaj'da bu adla görünür
   const at = /^(A\.?Ş\.?|FK|SK|FUTBOL|KULÜBÜ|SPOR KULÜBÜ|CORENDON|TÜMOSAN|ÇAYKUR|ARCA|SPORTİF|FAALİYETLER)$/i;
   const kel = takim.ad.split(/\s+/).filter((k) => !at.test(k));
   const s = (kel.length ? kel : takim.ad.split(/\s+/)).slice(0, 2).join(' ');

@@ -1,6 +1,9 @@
-// Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, lobiDurum, cagriGonder, lobiTemizle } from './bulut.js';
+import { lobiDurum, cagriGonder, lobiTemizle } from './bulut.js';
 import { garajdakiler, acikOdalar } from './lobi-mantik.js';
+// Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
+import { bildirimKur, bildirimKapat } from './bildirim.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, cevrimiciBirak, yaz, sil } from './bulut.js';
+import { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } from './logo.js';
 import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
@@ -12,17 +15,23 @@ const basHarf = (ad) => String(ad ?? '').split(/\s+/).filter(Boolean).slice(0, 2
 let uye = null; // giriş yapmış üye (önbellek)
 let fotolar = {}; // üyeId → küçük JPEG (data URL)
 let fotoDinleniyor = false;
+let kupalar = {}; // üyeId → Haftanın Kumarbazı kaç kez oldu (coin defterinden)
+/** Coin defteri hesaplanınca kupalar güncellenir; avatarlar her ekranda rozeti gösterir. */
+export const kupaAyarla = (k) => { kupalar = k ?? {}; };
+const KUPA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h10v5a5 5 0 0 1-10 0zM7 5H3.5v1.5A3.5 3.5 0 0 0 7 10m10-5h3.5v1.5A3.5 3.5 0 0 1 17 10M12 13v4m-4 4h8m-6-4h4l1 4H9z" fill="#ffd23f" stroke="#141210" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+const kupaRozet = (id) => (kupalar[id] ? `<span class="kupa-rozet" title="Haftanın Kumarbazı${kupalar[id] > 1 ? ` · ${kupalar[id]} kez` : ''}">${KUPA_SVG}${kupalar[id] > 1 ? `<b>${kupalar[id]}</b>` : ''}</span>` : '');
 
 /** Fotoğraf varsa resim, yoksa baş harfler. */
 export function avatarHtml(id, ad, sinif = '') {
   const f = fotolar[id];
-  return fotoGecerli(f)
+  const a = fotoGecerli(f)
     ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`
     : `<span class="avatar ${sinif}" aria-hidden="true">${esc(basHarf(ad))}</span>`;
+  return kupalar[id] ? `<span class="avatar-kupa">${a}${kupaRozet(id)}</span>` : a;
 }
 
 /** Resmi ortadan kare kırpıp 128×128 JPEG'e küçültür. */
-async function fotoHazirla(dosya) {
+async function fotoHazirla(dosya, boy = 128, sinir = FOTO_SINIR) {
   if (!dosya || !/^image\//.test(dosya.type)) throw new Error('Bir resim dosyası seç.');
   const resim = await new Promise((tamam, hata) => {
     const img = new Image(); const url = URL.createObjectURL(dosya);
@@ -31,11 +40,11 @@ async function fotoHazirla(dosya) {
     img.src = url;
   });
   const { sx, sy, s } = kirpmaAlani(resim.naturalWidth, resim.naturalHeight);
-  const c = document.createElement('canvas'); c.width = 128; c.height = 128;
-  c.getContext('2d').drawImage(resim, sx, sy, s, s, 0, 0, 128, 128);
+  const c = document.createElement('canvas'); c.width = boy; c.height = boy;
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, boy, boy); g.drawImage(resim, sx, sy, s, s, 0, 0, boy, boy);
   for (const kalite of [0.82, 0.65, 0.5]) {
     const v = c.toDataURL('image/jpeg', kalite);
-    if (v.length < FOTO_SINIR) return v;
+    if (v.length < sinir) return v;
   }
   throw new Error('Resim küçültülemedi.');
 }
@@ -127,8 +136,9 @@ export function girisSayfasi(kok, { sonra = sessionStorage.getItem('garaj-sonra'
 
 export function profilSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
-  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let fotoMesgul = false;
+  let kapandi = false; let liste = null; let hata = ''; let bilgi = ''; let ekBilgi = ''; let yeniAd = ''; let ekleniyor = false; let coinBilgi = ''; let coinKime = ''; let coinKac = '1000'; let veriliyor = false; let logoBilgi = ''; let fotoMesgul = false;
   kok.addEventListener('change', async (e) => {
+    const l = e.target.dataset?.logo; if (l && e.target.files?.[0]) { hata = ''; logoBilgi = 'Yükleniyor…'; ciz(); try { await yaz(`logolar/${l}`, await fotoHazirla(e.target.files[0], 256, LOGO_SINIR)); logoBilgi = `${LOGO_ADI[l]} logosu değişti.`; } catch (err) { logoBilgi = ''; hata = /permission/i.test(err.message) ? 'Logo kaydedilemedi. Veritabanı kuralları güncellenmeli.' : err.message; } ciz(); return; }
     if (e.target.id !== 'on-foto' || !e.target.files?.[0]) return;
     fotoMesgul = true; hata = ''; ciz();
     try { await fotoKaydet(uye.id, await fotoHazirla(e.target.files[0])); } catch (err) { hata = err.message || 'Fotoğraf kaydedilemedi.'; }
@@ -137,17 +147,35 @@ export function profilSayfasi(kok) {
   const ciz = () => {
     if (kapandi) return;
     if (!uye) { kok.innerHTML = cerceve('Profil', `<section class="kart"><p>Giriş yapmadın.</p><a class="dugme ana" href="#giris">Giriş yap</a></section>`); return; }
-    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
+    const yon = uye.yonetici ? `<section class="kart"><h3>Yönetici: logolar</h3><p class="not">Ana sayfadaki bölümlerin logosu. Resim ortadan kare kırpılır, herkeste değişir.</p>${logoBilgi ? `<p class="iyi">${esc(logoBilgi)}</p>` : ''}<div class="on-yonetim">${Object.entries(LOGO_ADI).map(([k, a]) => `<div class="satir">${logoHtml(k)}<span style="flex:1">${a}</span><label class="dugme-etiket">Değiştir<input type="file" accept="image/*" data-logo="${k}" aria-label="${a} logosunu değiştir"></label>${ozelLogo(k) ? `<button class="kucuk" data-logosil="${k}">Hazır logoya dön</button>` : ''}</div>`).join('')}</div></section>` : '';
+    const ekle = uye.yonetici ? `<section class="kart"><h3>Yönetici: kişi ekle</h3><p class="not">Eklenen kişi giriş ekranında adını görür, ilk girişte PIN'ini kendisi belirler.</p>${ekBilgi ? `<p class="iyi" role="status">${esc(ekBilgi)}</p>` : ''}<label for="on-yeniad">Ad soyad</label><div class="oyuncu"><input id="on-yeniad" maxlength="40" autocomplete="off" autocapitalize="words" value="${esc(yeniAd)}"><button id="on-ekle" class="ana"${ekleniyor ? ' disabled' : ''}>Ekle</button></div></section>` : '';
+    const coin = uye.yonetici ? `<section class="kart"><h3>Yönetici: coin ver</h3><p class="not">Verdiğin coin hemen hesaba geçer, geri alınamaz. Bunu yalnız sen ve coini alan kişi görür.</p>${coinBilgi ? `<p class="iyi" role="status">${esc(coinBilgi)}</p>` : ''}
+      ${liste ? `<label for="on-coinkime">Kime</label><select id="on-coinkime">${liste.map((u) => `<option value="${u.id}"${(coinKime || uye.id) === u.id ? ' selected' : ''}>${esc(u.ad)}</option>`).join('')}</select><label for="on-coinkac">Kaç coin</label><div class="oyuncu"><input id="on-coinkac" type="number" inputmode="numeric" min="1" max="10000" value="${esc(coinKac)}"><button id="on-coinver" class="ana"${veriliyor ? ' disabled' : ''}>Ver</button></div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
+    const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label><div><div class="dev">${esc(uye.ad)}</div>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotolar[uye.id] ? '<div><button id="on-fotosil" class="kucuk">Fotoğrafı kaldır</button></div>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}${yon}`);
+      <div class="eylem"><a class="dugme ana" href="#online">Online oyna</a><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart" data-bildirim><h3>Bildirimler</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section>${ekle}${coin}${pinler}${yon}`);
+    bildirimKur(kok, uye.id);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
+  kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; if (e.target.id === 'on-coinkac') coinKac = e.target.value; if (e.target.id === 'on-coinkime') coinKime = e.target.value; });
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
+    if (b.id === 'on-ekle') {
+      ekleniyor = true; hata = ''; ekBilgi = ''; ciz();
+      try { const y = await uyeEkle(yeniAd); ekBilgi = `${y.ad} eklendi. Artık giriş ekranından adına dokunup girebilir.`; yeniAd = ''; yenile(); } catch (err) { hata = /permission/i.test(err.message) ? 'Kişi eklenemedi. Veritabanı kuralları güncellenmeli.' : err.message; }
+      ekleniyor = false; ciz(); return;
+    }
+    if (b.id === 'on-coinver') {
+      const n = Number(coinKac); const kime = liste.find((x) => x.id === (coinKime || uye.id)); hata = ''; coinBilgi = ''; if (!Number.isInteger(n) || n < 1 || n > 10000) { hata = 'Coin 1 ile 10.000 arası tam sayı olmalı.'; ciz(); return; }
+      const yazi = n.toLocaleString('tr-TR'); if (!confirm(`${kime.ad} adlı kişiye ${yazi} coin verilsin mi?`)) return; veriliyor = true; ciz();
+      try { await yaz(`coin/hediye/${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, { u: kime.id, n, v: uye.id, z: { '.sv': 'timestamp' } }); coinBilgi = `${kime.ad}: ${yazi} coin verildi.`; } catch (err) { hata = /permission/i.test(err.message) ? 'Coin verilemedi. Veritabanı kuralları güncellenmeli.' : err.message; }
+      veriliyor = false; ciz(); return;
+    }
     try {
       if (b.id === 'on-fotosil') { await fotoSil(uye.id); return; }
-      if (b.id === 'on-cikis') { await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.id === 'on-cikis') { await bildirimKapat().catch(() => {}); await cikisYap(); uye = null; bildir(); location.hash = ''; return; }
+      if (b.dataset.logosil) { await sil(`logolar/${b.dataset.logosil}`); logoBilgi = 'Hazır logoya dönüldü.'; ciz(); return; }
       if (b.dataset.sifirla) {
         const u = liste.find((x) => x.id === b.dataset.sifirla);
         if (!confirm(`${u.ad} için PIN sıfırlansın mı?`)) return;
@@ -155,8 +183,8 @@ export function profilSayfasi(kok) {
       }
     } catch (err) { hata = err.message; ciz(); }
   });
-  const kapat = uyeDinle(() => { ciz(); yenile(); });
-  return () => { kapandi = true; kapat(); };
+  const kapat = uyeDinle(() => { ciz(); yenile(); }); const kapatLogo = logoDinle(ciz);
+  return () => { kapandi = true; kapat(); kapatLogo(); };
 }
 
 // ---------- Online: oda kur / katıl ----------
@@ -268,7 +296,7 @@ export function odaSayfasi(kok, kod) {
     try {
       await odayaKatil(kod, uye);
       kapatDinle = await dinle(`odalar/${kod}`, (v) => {
-        oda = v;
+        if (kapandi) return; oda = v;
         if ((v?.oyun ?? null) !== durumOyun) { durumOyun = v?.oyun ?? null; lobiDurum({ oda: v ? kod : null, oyun: durumOyun }); }
         ciz();
       });

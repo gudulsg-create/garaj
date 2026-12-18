@@ -1,0 +1,9 @@
+name = "garaj-bildirim"
+main = "worker.mjs"
+compatibility_date = "2026-02-01"
+[[durable_objects.bindings]]
+name = "PUSH"
+class_name = "Garaj"
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Garaj"]

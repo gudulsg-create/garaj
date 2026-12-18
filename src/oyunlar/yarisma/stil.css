@@ -1,17 +1,17 @@
 /* Güncel Bilgi Yarışı */
 .by-skor{display:flex;gap:12px;flex-wrap:wrap}
-.by-skor div{flex:1;min-width:120px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:10px 14px}
+.by-skor div{flex:1;min-width:120px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
 .by-skor div.sira{outline:4px solid var(--acc);outline-offset:2px}
-.by-skor span{font-weight:800}.by-skor b{font-family:"Archivo Black",sans-serif;font-size:28px}
-.by-hazir{text-align:center}.by-hazir .dev{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,6vw,56px);margin:10px 0}
+.by-skor span{font-weight:800}.by-skor b{font-weight:800;font-family:Manrope,sans-serif;font-size:28px}
+.by-hazir{text-align:center}.by-hazir .dev{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(30px,6vw,56px);margin:10px 0}
 .by-hazir .eylem{justify-content:center}
-.by-kim{text-align:center;font-family:"Archivo Black",sans-serif;font-size:clamp(20px,4vw,30px)}
+.by-kim{text-align:center;font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(20px,4vw,30px)}
 .by-kim.calma{color:var(--acc)}.by-kim.iyi{color:var(--ok)}
 .by-soru{transition:background .2s}
-.by-soru.acil{background:var(--acc);color:#fff}
+.by-soru.acil{background:var(--primary);color:#fff}
 .by-ust{display:flex;justify-content:space-between;align-items:center;font-weight:800;gap:10px}
-.by-ust b{font-family:"Archivo Black",sans-serif;font-size:clamp(30px,5vw,46px)}
-.by-metin{font-family:"Archivo Black",sans-serif;font-size:clamp(22px,4.4vw,36px);line-height:1.2;margin:10px 0 14px;overflow-wrap:anywhere}
+.by-ust b{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(30px,5vw,46px)}
+.by-metin{font-weight:800;font-family:Manrope,sans-serif;font-size:clamp(22px,4.4vw,36px);line-height:1.2;margin:10px 0 14px;overflow-wrap:anywhere}
 .by-siklar{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
 .by-siklar button{text-align:left;min-height:64px;font-size:18px;color:var(--ink)}
 .by-siklar button b{display:inline-block;min-width:1.6em;color:var(--acc)}

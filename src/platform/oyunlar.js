@@ -6,15 +6,12 @@ import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
 import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
 
-const TOKMAK = '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-35 32 32)"><rect x="14" y="10" width="36" height="16" rx="4" fill="var(--ink)"/><rect x="18" y="12" width="28" height="4" rx="2" fill="var(--acc)"/><rect x="29" y="26" width="6" height="30" rx="3" fill="var(--ink)"/></g><rect x="6" y="54" width="30" height="6" rx="3" fill="var(--ink)"/></svg>';
-
-const BALON = '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M8 6h64a6 6 0 0 1 6 6v30a6 6 0 0 1-6 6H34l-14 12v-12H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="var(--panel)" stroke="var(--ink)" stroke-width="4"/><path d="M18 20h44M18 34h30" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><path d="M14 14l52 26" stroke="var(--acc)" stroke-width="6" stroke-linecap="round"/></svg>';
-
-const MASKE = '<svg viewBox="0 0 80 64" aria-hidden="true"><path d="M4 20c10-8 22-10 36-4 14-6 26-4 36 4-2 18-10 28-22 28-7 0-11-4-14-9-3 5-7 9-14 9C14 48 6 38 4 20z" fill="var(--ink)"/><ellipse cx="24" cy="28" rx="8" ry="5" fill="var(--acc)"/><ellipse cx="56" cy="28" rx="8" ry="5" fill="var(--acc)"/></svg>';
-
-const BUYUTEC = '<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="26" cy="26" r="16" fill="var(--panel)" stroke="var(--ink)" stroke-width="6"/><path d="M38 38l18 18" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><text x="26" y="33" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="20" fill="var(--acc)">?</text></svg>';
-
-const SORU = '<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="8" width="48" height="40" rx="8" fill="var(--panel)" stroke="var(--ink)" stroke-width="5"/><text x="32" y="39" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="28" fill="var(--acc)">?</text><path d="M22 48l-4 10 12-10" fill="var(--ink)"/></svg>';
+const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
+const BALON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-6 4zM8 8l8 6m0-6-8 6"/></svg>';
+const MASKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 7q5-2 10 0 5-2 10 0c0 11-6 14-10 9C8 21 2 18 2 7zM6 11l2 1m10-1-2 1"/></svg>';
+const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6M8 10h4"/></svg>';
+const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
+const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
 
 export const OYUNLAR = [
   {
@@ -62,11 +59,7 @@ export const OYUNLAR = [
     ad: 'Ajan Sensin',
     aciklama: "Herkesin kelimesi aynı, ajanların kartında sadece 'Ajan sensin' yazıyor. Tek kelimeyle anlatın, ajanları bulun!",
     oyuncu: '6–16 oyuncu · tek telefon',
-    resim: BUYUTEC,
+    resim: AJAN,
     baslat: ajanBaslat,
   },
-];
-
-export const YAKINDA = [
-  { ad: 'Buluşma oylaması', aciklama: '"Bu hafta buluşalım mı, hangi gün?" oylaması.' },
 ];

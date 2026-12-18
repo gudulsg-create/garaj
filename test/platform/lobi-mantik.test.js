@@ -64,6 +64,7 @@ test('eskiOdalar: 24 saatten eski ya da tarihsiz odalar', () => {
 test('cagriGoster: süresi geçen, kendi, geçilen çağrılar ve oyun sırasında gizli', () => {
   const simdi = 1000000;
   const cagrilar = {
+    GELECEK: { kimden: 'a', zaman: simdi + 60000 },
     TAZE: { kimden: 'a', ad: 'Ayşe', oyun: 'kimfarkli', zaman: simdi - 30000 },
     DAHA: { kimden: 'b', ad: 'Bora', oyun: 'kapis', zaman: simdi - 10000 },
     ESKI: { kimden: 'a', ad: 'Ayşe', oyun: 'kapis', zaman: simdi - 121000 },
@@ -76,4 +77,3 @@ test('cagriGoster: süresi geçen, kendi, geçilen çağrılar ve oyun sırasın
   assert.deepEqual(cagriGoster(cagrilar, { ...ayar, oyunda: true }), []);
   assert.deepEqual(cagriGoster(null, ayar), []);
 });
-

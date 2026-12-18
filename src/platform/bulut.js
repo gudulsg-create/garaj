@@ -1,8 +1,9 @@
+import { eskiOdalar } from './lobi-mantik.js';
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
 import { FIREBASE_AYAR } from './firebase-ayar.js';
-import { pinGecerli, pinHash, odaKodu, uyeSirala } from './hesap.js';
-import { eskiOdalar } from './lobi-mantik.js';
+import { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } from './hesap.js';
+import { israrliDinle } from './israr.js';
 
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.0';
 let hazir = null;
@@ -21,7 +22,7 @@ export function bulut() {
       const a = auth.getAuth(uygulama);
       await new Promise((r) => { const kapat = auth.onAuthStateChanged(a, () => { kapat(); r(); }); });
       if (!a.currentUser) await auth.signInAnonymously(a);
-      return { uid: a.currentUser.uid, db: db.getDatabase(uygulama), f: db };
+      return { uid: a.currentUser.uid, token: () => a.currentUser.getIdToken(), db: db.getDatabase(uygulama), f: db, yenile: () => a.currentUser?.getIdToken(true) };
     })().catch((e) => { hazir = null; throw e; });
   }
   return hazir;
@@ -32,8 +33,11 @@ export async function oku(p) { const { b, r } = await yol(p); return (await b.f.
 export async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
 export async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
 export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }
-/** Canlı dinleme; kapatma fonksiyonu döner. */
-export async function dinle(p, cb) { const { b, r } = await yol(p); return b.f.onValue(r, (s) => cb(s.val())); }
+/** Canlı dinleme; kapatma fonksiyonu döner. Sunucu dinlemeyi keserse (telefon uykudan dönünce olur) önce yeniden dener, olmazsa hata çağrılır. */
+export async function dinle(p, cb, hata) { const { b, r } = await yol(p); return israrliDinle((al, kes) => b.f.onValue(r, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
+
+/** Son n kaydı canlı dinler (anahtar sırasıyla). */
+export async function dinleSon(p, n, cb, hata) { const { b, r } = await yol(p); const q = b.f.query(r, b.f.limitToLast(n)); return israrliDinle((al, kes) => b.f.onValue(q, (s) => al(s.val()), kes), cb, hata, { yenile: b.yenile }); }
 
 // ---------- Profil ----------
 
@@ -41,6 +45,9 @@ export async function uyeleriGetir() {
   const [uyeler, pinVar] = await Promise.all([oku('uyeler'), oku('pinVar')]);
   return uyeSirala(uyeler).map((u) => ({ ...u, pinVar: !!pinVar?.[u.id] }));
 }
+
+/** Bu telefonun adsız kimliği (misafir masaları için). */
+export async function kimlikAl() { return (await bulut()).uid; }
 
 /** Bu cihazda giriş yapılmış üye (yoksa null). */
 export async function mevcutUye() {
@@ -66,7 +73,7 @@ export async function girisYap(uyeId, pin) {
 }
 
 export async function cikisYap() {
-  await lobiBirak(); // üye bağı silinmeden önce: kural cevrimici kaydını yalnız bağlı cihaza sildirir
+  await lobiBirak();
   const { uid } = await bulut();
   await sil(`uidler/${uid}`);
 }
@@ -75,6 +82,13 @@ export async function cikisYap() {
 export async function pinSifirla(uyeId) {
   await sil(`pinler/${uyeId}`);
   await yaz(`pinVar/${uyeId}`, false);
+}
+
+/** Yönetici: gruba yeni kişi ekler; kişi ilk girişinde PIN'ini kendisi belirler. */
+export async function uyeEkle(ad) {
+  const u = yeniUye(ad, await oku('uyeler'));
+  await yaz(`uyeler/${u.id}`, { ad: u.ad, sira: u.sira });
+  return u;
 }
 
 // ---------- Odalar ----------
@@ -124,6 +138,14 @@ async function cevrimiciTut(kod, uyeId) {
   };
 }
 
+/** "Şu an Garaj'da" ışığı: uygulama ekrandayken yazılı durur, arka plana geçince ya da bağlantı kopunca silinir. Kapatma işlevi döner. */
+export async function varlikTut(uyeId) {
+  const b = await bulut(); const r = b.f.ref(b.db, `burada/${uyeId}/${b.uid}`); let bagli = false; let bitti = false;
+  const isle = () => { if (!bagli || bitti) return; if (document.visibilityState === 'visible') b.f.onDisconnect(r).remove().then(() => (bitti ? null : b.f.set(r, { '.sv': 'timestamp' }))).catch(() => {}); else b.f.remove(r).catch(() => {}); };
+  const kapat = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { const y = s.val() === true; if (y === bagli) return; bagli = y; isle(); }); document.addEventListener('visibilitychange', isle);
+  return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
+}
+
 /** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
 export async function cevrimiciBirak(dusur = true) {
   const v = varlik; varlik = null;
@@ -163,7 +185,7 @@ export async function lobiVarlik(uye) {
     id: uye.id, ad: uye.ad, oda: null, oyun: null,
     yaz() {
       if (lobi !== bu || document.visibilityState === 'hidden') return;
-      b.f.onDisconnect(r).remove().then(() => b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, son: Date.now() })).catch(() => {});
+      b.f.onDisconnect(r).remove().then(() => lobi === bu && document.visibilityState !== "hidden" && b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, son: Date.now() })).catch(() => {});
     },
     async kapat() {
       kapatBag(); document.removeEventListener('visibilitychange', gorunurluk); window.removeEventListener('pagehide', gizle);
@@ -193,7 +215,7 @@ export async function lobiDurum({ oda = null, oyun = null } = {}) {
 }
 
 export async function cagriGonder(kod, uye, oyun) {
-  await yaz(`cagrilar/${kod}`, { kimden: uye.id, ad: uye.ad, oyun, zaman: Date.now() });
+  await yaz(`cagrilar/${kod}`, { kimden: uye.id, ad: uye.ad, oyun, zaman: { '.sv': 'timestamp' } });
 }
 
 /** 24 saatten eski odaları ve bağlı kayıtlarını siler (en iyi çaba). Önce oda: kurallar diğerlerini oda yokken siler. */

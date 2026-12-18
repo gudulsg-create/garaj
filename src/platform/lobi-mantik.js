@@ -30,11 +30,11 @@ export function eskiOdalar(odalar, simdi) {
 export function cagriGoster(cagrilar, { simdi, benId, gecilenler, oyunda }) {
   if (oyunda) return [];
   return Object.entries(cagrilar ?? {})
-    .filter(([kod, c]) => c && c.kimden !== benId && !gecilenler?.has(kod) && typeof c.zaman === 'number' && simdi - c.zaman < CAGRI_SURE)
+    .filter(([kod, c]) => c && c.kimden !== benId && !gecilenler?.has(kod) && typeof c.zaman === 'number' && c.zaman <= simdi && simdi - c.zaman < CAGRI_SURE)
     .sort((a, b) => b[1].zaman - a[1].zaman)
     .map(([kod, c]) => ({ kod, kimden: c.kimden, ad: c.ad, oyun: c.oyun, zaman: c.zaman }));
 }
 
 
 /** Çağrı kartı oyunu bölmesin: online oyun çalışıyor ya da tek telefon oyunu açık. */
-export const oyundaMi = ({ sayfa, oyunKabi }) => sayfa === 'oyun' || !!oyunKabi;
+export const oyundaMi = ({ sayfa, oyunKabi }) => ['oyun', 'masa'].includes(sayfa) || !!oyunKabi;
