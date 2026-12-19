@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-19T14:31:39.321Z",
+ "guncelleme": "2026-12-19T18:42:58.185Z",
  "kaynak": "tff.org",
  "takimlar": {
   "gs": {
@@ -87,7 +87,10 @@
     "id": "51",
     "ad": "CORENDON ALANYASPOR"
    },
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 1
+   },
    "stadyum": "ALİ SAMİ YEN SPOR KOMPLEKSİ RAMS PARK",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-19T19:00:00+03:00",
@@ -112,6 +115,23 @@
   },
   {
    "hafta": 17,
+   "macId": "317928",
+   "ev": {
+    "id": "3672",
+    "ad": "GAZİANTEP FUTBOL KULÜBÜ A.Ş."
+   },
+   "dep": {
+    "id": "3604",
+    "ad": "GALATASARAY A.Ş."
+   },
+   "skor": null,
+   "stadyum": "GAZİANTEP STADYUMU",
+   "sehir": "GAZİANTEP",
+   "tarih": "2027-01-15T20:00:00+03:00",
+   "hakem": null
+  },
+  {
+   "hafta": 17,
    "macId": "317934",
    "ev": {
     "id": "3592",
@@ -130,6 +150,14 @@
  ],
  "form": {
   "gs": [
+   {
+    "hafta": 16,
+    "macId": "317925",
+    "evMi": true,
+    "rakip": "CORENDON ALANYASPOR",
+    "skor": "1-1",
+    "sonuc": "B"
+   },
    {
     "hafta": 15,
     "macId": "317911",
@@ -160,14 +188,6 @@
     "evMi": true,
     "rakip": "SAMSUNSPOR A.Ş.",
     "skor": "2-1",
-    "sonuc": "G"
-   },
-   {
-    "hafta": 11,
-    "macId": "317880",
-    "evMi": true,
-    "rakip": "AMED SPORTİF FAALİYETLER",
-    "skor": "4-3",
     "sonuc": "G"
    }
   ],
@@ -428,6 +448,10 @@
   "317920": {
    "ev": 0,
    "dep": 0
+  },
+  "317925": {
+   "ev": 1,
+   "dep": 1
   }
  }
 }
