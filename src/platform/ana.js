@@ -1,3 +1,4 @@
+import { sozKartiniKur } from './gunun-sozu.js';
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { sesiHazirla } from './kasa-sesi.js';
 import { bildirimKur } from './bildirim.js';
@@ -72,9 +73,16 @@ const IKON = {
 const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
 const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
+  temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
   $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
+    <aside class="gun-soz" aria-label="Günün Sözü">
+      <span class="gun-isaret" aria-hidden="true">“</span>
+      <div><div class="gun-ust"><b>Günün Sözü</b><time></time></div>
+        <blockquote></blockquote><small role="status"></small></div>
+      <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+    </aside>
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve haftalık turnuvalar. Kimse yoksa botlarla oyna.')}
@@ -89,6 +97,7 @@ function anaSayfa() {
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
+  temizle = sozKartiniKur($app.querySelector('.gun-soz'));
   if (site && u) bildirimKur($app, u.id);
 }
 

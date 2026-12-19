@@ -697,6 +697,16 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .km-takim .km-oturan .bos{opacity:1}.km-takim .km-oturan .bos .avatar{opacity:.4}
 .on-profil .lakap{margin-top:10px;display:grid;gap:4px}.on-profil .lakap div{display:flex;gap:6px}.on-profil .lakap input{flex:1;min-width:0}
 
+/* Ana sayfa · Günün Sözü */
+.gun-soz{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:18px 0 22px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);background:color-mix(in srgb,var(--brand) 9%,var(--panel));text-align:left}
+.gun-soz .gun-isaret{align-self:start;display:grid;justify-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#211c0d;font:700 50px/1.25 Georgia,serif}
+.gun-ust{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.3}
+.gun-ust b{font-weight:850}.gun-ust time,.gun-soz small{color:var(--mut)}
+.gun-soz blockquote{font:500 clamp(18px,2.1vw,23px)/1.35 Georgia,serif;color:var(--ink);margin:5px 0 0;text-wrap:pretty;user-select:text}
+.gun-soz button{display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;width:44px;height:44px;padding:0;cursor:pointer}
+.gun-soz button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:520px){.gun-soz{gap:9px;padding:14px 10px 14px 14px;grid-template-columns:1fr auto;border-left:5px solid var(--brand)}.gun-soz .gun-isaret{display:none}.gun-ust{gap:6px}}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -848,10 +858,102 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 5.6.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 5.7.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
+M["gunun-sozu.js"] = (() => {
+// Garaj için yazılmış sözler. Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
+const SOZLER = [
+  'Bir dostun kapısını çalmak için kötü bir gün bekleme.',
+  'Masaya bir sandalye daha çekmek de bir davettir.',
+  'Kendine verdiğin küçük sözleri de tut.',
+  'En iyi hamlen bazen elindeki taşı bir kez daha düşünmektir.',
+  'Birlikte gülünce en uzun yolun bile bir kestirmesi olur.',
+  'İyi bir soru, uzun bir sessizliğe değebilir.',
+  'Bugün birine, onda sevdiğin bir şeyi söyle.',
+  'Bir oyunun en güzel yanı, ertesi gün hâlâ anlatılan yeridir.',
+  'Yarım saatini ayırdığın biri, o yarım saati yıllarca hatırlayabilir.',
+  'Bir fikrin değiştiyse öğrendiğin şeyi de kutla.',
+  'Sabır, sıra başkasındayken de oyunu görebilmektir.',
+  'Bir masada herkes konuşuyorsa biraz da sen dinle.',
+  'Özür dilerken son cümleyi kısa tut.',
+  'Bazen iki arkadaşın arasındaki bütün mesafe bir telefon kadardır.',
+  'Yanlışını ilk gören sen olursan ilk düzelten de sen olabilirsin.',
+  'Oyuna yeni katılanın ilk elini sen kolaylaştır.',
+  'Bir işi öğrenirken kendine acemi olma hakkı ver.',
+  'Çayı tazelemek, bazen biraz daha kal demenin en güzel yoludur.',
+  'Kazandığın gün rakibinin iyi oynadığı eli de hatırla.',
+  'İyi bir arkadaş, anlattığın hikâyenin devamını haftalar sonra sorar.',
+  'Bugün başlamanın ödülünü yarın bir gün ileride olarak alırsın.',
+  'Birinin yükünü hafifletmek için bazen tek bir poşeti tutmak yeter.',
+  'Sıra sana geldiğinde, senden öncekinin bıraktığı yeri de düşün.',
+  'Hatır sormanın takvimi yoktur.',
+  'Bir oyunu yeniden kurmak, kaybetmeyi öğrenmenin güzel bir yoludur.',
+  'En küçük masada bile yeni bir hikâyeye yer açılır.',
+  'Elindeki son taşı koymadan önce masanın keyfini çıkar.',
+  'Birinin sözünü tamamlamadan dinlemek de inceliktir.',
+  'Yapamadığın ilk denemeyi sakla. Bir gün ne kadar ilerlediğini gösterir.',
+  'Dostluğun en güzel sesi, kapıdan girince adının sevinçle söylenmesidir.',
+  'Aceleyle verdiğin cevabı, bazen bir nefes değiştirir.',
+  'İyi bir takımda herkes birbirinin en iyi hamlesini bilir.',
+  'Bugün bir işi, yarınki halin sana teşekkür edecek kadar ilerlet.',
+  'Küçük bir iyiliğin kime kadar ulaşacağını önceden bilemezsin.',
+  'Bir dostunla aynı masada yıllar sonra bile kaldığın yerden başlayabilirsin.',
+  'İlk adımın küçük olması, gideceğin yeri küçültmez.',
+  'Bir başkasına öğretirken kendi eksiklerini de görürsün.',
+  'Güzel bir günü fark etmek için bitmesini bekleme.',
+  'Herkesin bildiği bir oyunda bile her masa başka bir şey öğretir.',
+  'Sana vakit ayıran birine, acele etmeden teşekkür et.',
+  'Dinlenmek için her şeyi bitirmeyi beklersen kendine sıra gelmez.',
+  'Kaybettiğin bir elden öğrendiğin şey, bir sonraki elde yanında oturur.',
+  'İlk selamı veren, iki kişinin de çekingenliğini yenmiş olur.',
+  'Dostlarla geçen bir akşamın skorunu kimse tutmaz.',
+  'Küçük bir cesaret bazen bütün masayı güldüren ilk şakadır.',
+];
+const GUN = 86400000;
+const TR = 3 * 3600000;
+const tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', timeZone: 'Europe/Istanbul' });
+
+function gununSozu(an = Date.now()) {
+  const gun = Math.floor((an + TR) / GUN);
+  const metin = SOZLER[((gun % SOZLER.length) + SOZLER.length) % SOZLER.length];
+  return { metin, tarih: tarih.format(an), yenile: (gun + 1) * GUN - TR };
+}
+
+function sozKartiniKur(kart) {
+  if (!kart) return;
+  const alinti = kart.querySelector('blockquote');
+  const dugme = kart.querySelector('button');
+  const bilgi = kart.querySelector('[role=status]');
+  let saat, uyari;
+  function goster() {
+    clearTimeout(saat);
+    const soz = gununSozu();
+    alinti.textContent = soz.metin;
+    kart.querySelector('time').textContent = soz.tarih;
+    saat = setTimeout(goster, Math.max(1, soz.yenile - Date.now()));
+  }
+  dugme.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(alinti.textContent);
+      bilgi.textContent = 'Kopyalandı';
+    } catch { bilgi.textContent = 'Sözü seçerek kopyalayabilirsin.'; }
+    clearTimeout(uyari);
+    uyari = setTimeout(() => { bilgi.textContent = ''; }, 2500);
+  };
+  goster();
+  document.addEventListener('visibilitychange', goster);
+  window.addEventListener('pageshow', goster);
+  return () => {
+    clearTimeout(saat); clearTimeout(uyari);
+    document.removeEventListener('visibilitychange', goster);
+    window.removeEventListener('pageshow', goster);
+  };
+}
+
+return { gununSozu, sozKartiniKur };
+})();
 M["kasa-sesi.js"] = (() => {
 // İlk kullanıcı hareketinde ses çıkışını hazırla. Harici ses dosyası gerekmez.
 let ses;
@@ -12153,6 +12255,7 @@ function cagriKatmani() {
 return { cagriKatmani };
 })();
 M["ana.js"] = (() => {
+const { sozKartiniKur } = M["gunun-sozu.js"];
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { sesiHazirla } = M["kasa-sesi.js"];
 const { bildirimKur } = M["bildirim.js"];
@@ -12227,9 +12330,16 @@ const IKON = {
 const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
 const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
+  temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
   $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
+    <aside class="gun-soz" aria-label="Günün Sözü">
+      <span class="gun-isaret" aria-hidden="true">“</span>
+      <div><div class="gun-ust"><b>Günün Sözü</b><time></time></div>
+        <blockquote></blockquote><small role="status"></small></div>
+      <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
+    </aside>
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve haftalık turnuvalar. Kimse yoksa botlarla oyna.')}
@@ -12244,6 +12354,7 @@ function anaSayfa() {
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
+  temizle = sozKartiniKur($app.querySelector('.gun-soz'));
   if (site && u) bildirimKur($app, u.id);
 }
 

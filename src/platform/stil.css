@@ -678,3 +678,13 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .km-per.takim{box-shadow:inset 0 0 0 2px #1c9a5b;background:rgba(28,154,91,.08)}.km-takim{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}.km-takim>div{border:1px solid var(--line);border-radius:14px;padding:8px}.km-takim b{display:block;font-size:13px;margin-bottom:4px}.km-takim .km-oturan{grid-template-columns:1fr}
 .km-takim .km-oturan .bos{opacity:1}.km-takim .km-oturan .bos .avatar{opacity:.4}
 .on-profil .lakap{margin-top:10px;display:grid;gap:4px}.on-profil .lakap div{display:flex;gap:6px}.on-profil .lakap input{flex:1;min-width:0}
+
+/* Ana sayfa · Günün Sözü */
+.gun-soz{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:14px;margin:18px 0 22px;padding:16px 18px;border:1px solid var(--line);border-radius:20px;background:var(--panel);background:color-mix(in srgb,var(--brand) 9%,var(--panel));text-align:left}
+.gun-soz .gun-isaret{align-self:start;display:grid;justify-items:center;width:40px;height:40px;border-radius:50%;background:var(--brand);color:#211c0d;font:700 50px/1.25 Georgia,serif}
+.gun-ust{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;font-size:13px;line-height:1.3}
+.gun-ust b{font-weight:850}.gun-ust time,.gun-soz small{color:var(--mut)}
+.gun-soz blockquote{font:500 clamp(18px,2.1vw,23px)/1.35 Georgia,serif;color:var(--ink);margin:5px 0 0;text-wrap:pretty;user-select:text}
+.gun-soz button{display:grid;place-items:center;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:14px;width:44px;height:44px;padding:0;cursor:pointer}
+.gun-soz button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media(max-width:520px){.gun-soz{gap:9px;padding:14px 10px 14px 14px;grid-template-columns:1fr auto;border-left:5px solid var(--brand)}.gun-soz .gun-isaret{display:none}.gun-ust{gap:6px}}
