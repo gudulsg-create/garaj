@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-19T18:43:00.540Z",
+ "okuma": "2026-12-19T21:58:58.402Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -465,7 +465,10 @@
     "kisa": "Como 1907"
    },
    "tarih": "2026-12-19T17:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 1
+   },
    "oran": {
     "MS1": 1.94,
     "MSX": 3.37,
@@ -494,7 +497,10 @@
     "kisa": "Dortmund"
    },
    "tarih": "2026-12-19T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.72,
     "MSX": 3.95,
@@ -523,7 +529,10 @@
     "kisa": "Villarreal"
    },
    "tarih": "2026-12-19T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 3
+   },
    "oran": {
     "MS1": 3.65,
     "MSX": 3.67,
@@ -552,7 +561,10 @@
     "kisa": "Tottenham"
    },
    "tarih": "2026-12-19T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 1
+   },
    "oran": {
     "MS1": 1.83,
     "MSX": 3.03,
@@ -581,7 +593,10 @@
     "kisa": "Juventus"
    },
    "tarih": "2026-12-19T19:45:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 3
+   },
    "oran": {
     "MS1": 1.38,
     "MSX": 4.41,
