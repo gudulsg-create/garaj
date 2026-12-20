@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-19T21:58:58.402Z",
+ "okuma": "2026-12-20T00:42:20.164Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -625,7 +625,10 @@
     "kisa": "Real Sociedad"
    },
    "tarih": "2026-12-19T20:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.03,
     "MSX": 11.27,
