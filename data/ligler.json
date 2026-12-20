@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-20T17:09:10.117Z",
+ "okuma": "2026-12-20T20:40:11.767Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -913,7 +913,10 @@
     "kisa": "Atlético Madrid"
    },
    "tarih": "2026-12-20T15:15:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 2
+   },
    "oran": {
     "MS1": 3.79,
     "MSX": 3.48,
@@ -942,7 +945,10 @@
     "kisa": "Hoffenheim"
    },
    "tarih": "2026-12-20T16:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 5
+   },
    "oran": {
     "MS1": 2.51,
     "MSX": 3.67,
@@ -971,7 +977,10 @@
     "kisa": "Man. United"
    },
    "tarih": "2026-12-20T16:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 2
+   },
    "oran": {
     "MS1": 1.21,
     "MSX": 5.18,
@@ -1000,7 +1009,10 @@
     "kisa": "Udinese"
    },
    "tarih": "2026-12-20T17:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 2
+   },
    "oran": {
     "MS1": 1.76,
     "MSX": 3.59,
@@ -1029,7 +1041,10 @@
     "kisa": "Levante"
    },
    "tarih": "2026-12-20T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 0
+   },
    "oran": {
     "MS1": 3.12,
     "MSX": 3.19,
@@ -1058,7 +1073,10 @@
     "kisa": "Elche"
    },
    "tarih": "2026-12-20T17:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.74,
     "MSX": 3.6,
@@ -1087,7 +1105,10 @@
     "kisa": "Mönchengladbach"
    },
    "tarih": "2026-12-20T18:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 1
+   },
    "oran": {
     "MS1": 1.79,
     "MSX": 3.58,
@@ -1218,6 +1239,93 @@
    }
   },
   {
+   "lig": "sa",
+   "macId": "sa-558473",
+   "faz": "lig",
+   "ev": {
+    "id": "104",
+    "ad": "Cagliari Calcio",
+    "kisa": "Cagliari"
+   },
+   "dep": {
+    "id": "107",
+    "ad": "Genoa CFC",
+    "kisa": "Genoa"
+   },
+   "tarih": "2027-01-02T11:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.27,
+    "MSX": 2.83,
+    "MS2": 2.8,
+    "ALT": 1.29,
+    "UST": 2.67,
+    "VAR": 2.18,
+    "YOK": 1.45,
+    "CS1X": 1.25,
+    "CS12": 1.25,
+    "CSX2": 1.4
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558474",
+   "faz": "lig",
+   "ev": {
+    "id": "586",
+    "ad": "Torino FC",
+    "kisa": "Torino"
+   },
+   "dep": {
+    "id": "454",
+    "ad": "Venezia FC",
+    "kisa": "Venezia FC"
+   },
+   "tarih": "2027-01-02T14:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.57,
+    "MSX": 3.55,
+    "MS2": 4.32,
+    "ALT": 1.63,
+    "UST": 1.87,
+    "VAR": 1.83,
+    "YOK": 1.66,
+    "CS1X": 1.08,
+    "CS12": 1.15,
+    "CSX2": 1.94
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558478",
+   "faz": "lig",
+   "ev": {
+    "id": "99",
+    "ad": "ACF Fiorentina",
+    "kisa": "Fiorentina"
+   },
+   "dep": {
+    "id": "110",
+    "ad": "SS Lazio",
+    "kisa": "Lazio"
+   },
+   "tarih": "2027-01-02T14:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 5.79,
+    "MSX": 5.09,
+    "MS2": 1.28,
+    "ALT": 3.03,
+    "UST": 1.22,
+    "VAR": 1.39,
+    "YOK": 2.33,
+    "CS1X": 2.7,
+    "CS12": 1.04,
+    "CSX2": null
+   }
+  },
+  {
    "lig": "l1",
    "macId": "l1-559587",
    "faz": "lig",
@@ -1244,6 +1352,64 @@
     "CS1X": 1.36,
     "CS12": 1.14,
     "CSX2": 1.44
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558471",
+   "faz": "lig",
+   "ev": {
+    "id": "100",
+    "ad": "AS Roma",
+    "kisa": "Roma"
+   },
+   "dep": {
+    "id": "470",
+    "ad": "Frosinone Calcio",
+    "kisa": "Frosinone"
+   },
+   "tarih": "2027-01-02T17:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.31,
+    "MSX": 5.44,
+    "MS2": 4.86,
+    "ALT": 4.99,
+    "UST": 1.05,
+    "VAR": 1.17,
+    "YOK": 3.42,
+    "CS1X": 1.05,
+    "CS12": 1.03,
+    "CSX2": 2.56
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558475",
+   "faz": "lig",
+   "ev": {
+    "id": "5911",
+    "ad": "AC Monza",
+    "kisa": "Monza"
+   },
+   "dep": {
+    "id": "98",
+    "ad": "AC Milan",
+    "kisa": "Milan"
+   },
+   "tarih": "2027-01-02T19:45:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.4,
+    "MSX": 4.04,
+    "MS2": 1.64,
+    "ALT": 2.53,
+    "UST": 1.33,
+    "VAR": 1.35,
+    "YOK": 2.44,
+    "CS1X": 1.84,
+    "CS12": 1.1,
+    "CSX2": 1.16
    }
   },
   {
@@ -1363,6 +1529,35 @@
    }
   },
   {
+   "lig": "sa",
+   "macId": "sa-558476",
+   "faz": "lig",
+   "ev": {
+    "id": "108",
+    "ad": "FC Internazionale Milano",
+    "kisa": "Inter"
+   },
+   "dep": {
+    "id": "471",
+    "ad": "US Sassuolo Calcio",
+    "kisa": "Sassuolo"
+   },
+   "tarih": "2027-01-03T11:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.17,
+    "MSX": 6.62,
+    "MS2": 6.96,
+    "ALT": 5.99,
+    "UST": 1.03,
+    "VAR": 1.19,
+    "YOK": 3.25,
+    "CS1X": null,
+    "CS12": null,
+    "CSX2": 3.39
+   }
+  },
+  {
    "lig": "l1",
    "macId": "l1-559586",
    "faz": "lig",
@@ -1389,6 +1584,64 @@
     "CS1X": 1.48,
     "CS12": 1.17,
     "CSX2": 1.28
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558469",
+   "faz": "lig",
+   "ev": {
+    "id": "115",
+    "ad": "Udinese Calcio",
+    "kisa": "Udinese"
+   },
+   "dep": {
+    "id": "102",
+    "ad": "Atalanta BC",
+    "kisa": "Atalanta"
+   },
+   "tarih": "2027-01-03T14:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.93,
+    "MSX": 3.98,
+    "MS2": 1.79,
+    "ALT": 2.66,
+    "UST": 1.29,
+    "VAR": 1.3,
+    "YOK": 2.62,
+    "CS1X": 1.68,
+    "CS12": 1.11,
+    "CSX2": 1.23
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558470",
+   "faz": "lig",
+   "ev": {
+    "id": "7397",
+    "ad": "Como 1907",
+    "kisa": "Como 1907"
+   },
+   "dep": {
+    "id": "5890",
+    "ad": "US Lecce",
+    "kisa": "Lecce"
+   },
+   "tarih": "2027-01-03T14:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.29,
+    "MSX": 4.37,
+    "MS2": 6.75,
+    "ALT": 1.85,
+    "UST": 1.64,
+    "VAR": 1.88,
+    "YOK": 1.62,
+    "CS1X": null,
+    "CS12": 1.08,
+    "CSX2": 2.65
    }
   },
   {
@@ -1450,6 +1703,35 @@
    }
   },
   {
+   "lig": "sa",
+   "macId": "sa-558472",
+   "faz": "lig",
+   "ev": {
+    "id": "112",
+    "ad": "Parma Calcio 1913",
+    "kisa": "Parma"
+   },
+   "dep": {
+    "id": "113",
+    "ad": "SSC Napoli",
+    "kisa": "Napoli"
+   },
+   "tarih": "2027-01-03T17:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.95,
+    "MSX": 3.21,
+    "MS2": 1.71,
+    "ALT": 1.43,
+    "UST": 2.21,
+    "VAR": 2.02,
+    "YOK": 1.53,
+    "CS1X": 1.77,
+    "CS12": 1.19,
+    "CSX2": 1.11
+   }
+  },
+  {
    "lig": "l1",
    "macId": "l1-559585",
    "faz": "lig",
@@ -1476,6 +1758,412 @@
     "CS1X": 1.74,
     "CS12": 1.12,
     "CSX2": 1.19
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558477",
+   "faz": "lig",
+   "ev": {
+    "id": "103",
+    "ad": "Bologna FC 1909",
+    "kisa": "Bologna"
+   },
+   "dep": {
+    "id": "109",
+    "ad": "Juventus FC",
+    "kisa": "Juventus"
+   },
+   "tarih": "2027-01-03T19:45:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.39,
+    "MSX": 3.19,
+    "MS2": 2.39,
+    "ALT": 1.57,
+    "UST": 1.94,
+    "VAR": 1.73,
+    "YOK": 1.75,
+    "CS1X": 1.36,
+    "CS12": 1.19,
+    "CSX2": 1.36
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558461",
+   "faz": "lig",
+   "ev": {
+    "id": "107",
+    "ad": "Genoa CFC",
+    "kisa": "Genoa"
+   },
+   "dep": {
+    "id": "5911",
+    "ad": "AC Monza",
+    "kisa": "Monza"
+   },
+   "tarih": "2027-01-05T17:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.51,
+    "MSX": 3.57,
+    "MS2": 2.12,
+    "ALT": 2.03,
+    "UST": 1.52,
+    "VAR": 1.45,
+    "YOK": 2.16,
+    "CS1X": 1.47,
+    "CS12": 1.14,
+    "CSX2": 1.33
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558462",
+   "faz": "lig",
+   "ev": {
+    "id": "454",
+    "ad": "Venezia FC",
+    "kisa": "Venezia FC"
+   },
+   "dep": {
+    "id": "100",
+    "ad": "AS Roma",
+    "kisa": "Roma"
+   },
+   "tarih": "2027-01-05T17:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 6.92,
+    "MSX": 4.73,
+    "MS2": 1.26,
+    "ALT": 2.11,
+    "UST": 1.48,
+    "VAR": 1.73,
+    "YOK": 1.75,
+    "CS1X": 2.8,
+    "CS12": 1.06,
+    "CSX2": null
+   }
+  },
+  {
+   "lig": "sa",
+   "macId": "sa-558464",
+   "faz": "lig",
+   "ev": {
+    "id": "98",
+    "ad": "AC Milan",
+    "kisa": "Milan"
+   },
+   "dep": {
+    "id": "99",
+    "ad": "ACF Fiorentina",
+    "kisa": "Fiorentina"
+   },
+   "tarih": "2027-01-05T19:45:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.25,
+    "MSX": 5.14,
+    "MS2": 6.5,
+    "ALT": 2.73,
+    "UST": 1.28,
+    "VAR": 1.49,
+    "YOK": 2.1,
+    "CS1X": null,
+    "CS12": 1.04,
+    "CSX2": 2.87
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565908",
+   "faz": "lig",
+   "ev": {
+    "id": "4",
+    "ad": "Borussia Dortmund",
+    "kisa": "Dortmund"
+   },
+   "dep": {
+    "id": "15",
+    "ad": "1. FSV Mainz 05",
+    "kisa": "Mainz"
+   },
+   "tarih": "2027-01-08T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.33,
+    "MSX": 4.63,
+    "MS2": 5.52,
+    "ALT": 2.44,
+    "UST": 1.35,
+    "VAR": 1.5,
+    "YOK": 2.06,
+    "CS1X": 1.03,
+    "CS12": 1.07,
+    "CSX2": 2.51
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565902",
+   "faz": "lig",
+   "ev": {
+    "id": "10",
+    "ad": "VfB Stuttgart",
+    "kisa": "Stuttgart"
+   },
+   "dep": {
+    "id": "16",
+    "ad": "FC Augsburg",
+    "kisa": "Augsburg"
+   },
+   "tarih": "2027-01-09T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.93,
+    "MSX": 4.22,
+    "MS2": 2.53,
+    "ALT": 3.6,
+    "UST": 1.15,
+    "VAR": 1.17,
+    "YOK": 3.37,
+    "CS1X": 1.32,
+    "CS12": 1.09,
+    "CSX2": 1.58
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565904",
+   "faz": "lig",
+   "ev": {
+    "id": "1",
+    "ad": "1. FC Köln",
+    "kisa": "1. FC Köln"
+   },
+   "dep": {
+    "id": "17",
+    "ad": "SC Freiburg",
+    "kisa": "Freiburg"
+   },
+   "tarih": "2027-01-09T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.31,
+    "MSX": 3.4,
+    "MS2": 2.36,
+    "ALT": 1.8,
+    "UST": 1.68,
+    "VAR": 1.56,
+    "YOK": 1.96,
+    "CS1X": 1.37,
+    "CS12": 1.16,
+    "CSX2": 1.39
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565905",
+   "faz": "lig",
+   "ev": {
+    "id": "19",
+    "ad": "Eintracht Frankfurt",
+    "kisa": "Frankfurt"
+   },
+   "dep": {
+    "id": "6",
+    "ad": "FC Schalke 04",
+    "kisa": "Schalke"
+   },
+   "tarih": "2027-01-09T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.48,
+    "MSX": 3.93,
+    "MS2": 4.54,
+    "ALT": 1.93,
+    "UST": 1.58,
+    "VAR": 1.63,
+    "YOK": 1.86,
+    "CS1X": 1.07,
+    "CS12": 1.11,
+    "CSX2": 2.1
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565906",
+   "faz": "lig",
+   "ev": {
+    "id": "2",
+    "ad": "TSG 1899 Hoffenheim",
+    "kisa": "Hoffenheim"
+   },
+   "dep": {
+    "id": "719",
+    "ad": "SV 07 Elversberg",
+    "kisa": "Elversberg"
+   },
+   "tarih": "2027-01-09T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.57,
+    "MSX": 4.51,
+    "MS2": 3.43,
+    "ALT": 3.71,
+    "UST": 1.14,
+    "VAR": 1.19,
+    "YOK": 3.21,
+    "CS1X": 1.16,
+    "CS12": 1.07,
+    "CSX2": 1.94
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565910",
+   "faz": "lig",
+   "ev": {
+    "id": "29",
+    "ad": "SC Paderborn 07",
+    "kisa": "SC Paderborn"
+   },
+   "dep": {
+    "id": "721",
+    "ad": "RB Leipzig",
+    "kisa": "RB Leipzig"
+   },
+   "tarih": "2027-01-09T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.41,
+    "MSX": 3.96,
+    "MS2": 2.07,
+    "ALT": 2.84,
+    "UST": 1.25,
+    "VAR": 1.25,
+    "YOK": 2.83,
+    "CS1X": 1.49,
+    "CS12": 1.11,
+    "CSX2": 1.35
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565907",
+   "faz": "lig",
+   "ev": {
+    "id": "18",
+    "ad": "Borussia Mönchengladbach",
+    "kisa": "Mönchengladbach"
+   },
+   "dep": {
+    "id": "5",
+    "ad": "FC Bayern München",
+    "kisa": "Bayern Münih"
+   },
+   "tarih": "2027-01-09T17:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 4.39,
+    "MSX": 4.53,
+    "MS2": 1.43,
+    "ALT": 2.87,
+    "UST": 1.25,
+    "VAR": 1.34,
+    "YOK": 2.48,
+    "CS1X": 2.22,
+    "CS12": 1.07,
+    "CSX2": 1.08
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565909",
+   "faz": "lig",
+   "ev": {
+    "id": "12",
+    "ad": "SV Werder Bremen",
+    "kisa": "Bremen"
+   },
+   "dep": {
+    "id": "28",
+    "ad": "1. FC Union Berlin",
+    "kisa": "Union Berlin"
+   },
+   "tarih": "2027-01-10T14:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.14,
+    "MSX": 6.15,
+    "MS2": 8.9,
+    "ALT": 3.09,
+    "UST": 1.21,
+    "VAR": 1.53,
+    "YOK": 2.01,
+    "CS1X": null,
+    "CS12": null,
+    "CSX2": 3.63
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565903",
+   "faz": "lig",
+   "ev": {
+    "id": "7",
+    "ad": "Hamburger SV",
+    "kisa": "HSV"
+   },
+   "dep": {
+    "id": "3",
+    "ad": "Bayer 04 Leverkusen",
+    "kisa": "Leverkusen"
+   },
+   "tarih": "2027-01-10T16:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.63,
+    "MSX": 4.09,
+    "MS2": 1.59,
+    "ALT": 2.49,
+    "UST": 1.34,
+    "VAR": 1.37,
+    "YOK": 2.38,
+    "CS1X": 1.92,
+    "CS12": 1.1,
+    "CSX2": 1.14
+   }
+  },
+  {
+   "lig": "bl",
+   "macId": "bl-565914",
+   "faz": "lig",
+   "ev": {
+    "id": "721",
+    "ad": "RB Leipzig",
+    "kisa": "RB Leipzig"
+   },
+   "dep": {
+    "id": "10",
+    "ad": "VfB Stuttgart",
+    "kisa": "Stuttgart"
+   },
+   "tarih": "2027-01-12T17:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.25,
+    "MSX": 5.61,
+    "MS2": 5.88,
+    "ALT": 4.12,
+    "UST": 1.1,
+    "VAR": 1.26,
+    "YOK": 2.8,
+    "CS1X": null,
+    "CS12": 1.03,
+    "CSX2": 2.87
    }
   }
  ]

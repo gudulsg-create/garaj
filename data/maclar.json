@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-20T17:08:59.659Z",
+ "guncelleme": "2026-12-20T20:40:10.345Z",
  "kaynak": "tff.org",
  "takimlar": {
   "gs": {
@@ -107,7 +107,10 @@
     "id": "3631",
     "ad": "ÇAYKUR RİZESPOR A.Ş."
    },
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 0
+   },
    "stadyum": "BEŞİKTAŞ PARK",
    "sehir": "İSTANBUL",
    "tarih": "2026-12-20T19:00:00+03:00",
@@ -145,6 +148,23 @@
    "stadyum": "CHOBANI STADYUMU FB ŞÜKRÜ SARACOĞLU SPOR KOMPLEKSİ",
    "sehir": "İSTANBUL",
    "tarih": "2027-01-16T19:00:00+03:00",
+   "hakem": null
+  },
+  {
+   "hafta": 17,
+   "macId": "317932",
+   "ev": {
+    "id": "3688",
+    "ad": "GÖZTEPE A.Ş."
+   },
+   "dep": {
+    "id": "3590",
+    "ad": "BEŞİKTAŞ A.Ş."
+   },
+   "skor": null,
+   "stadyum": "ISONEM PARK GÜRSEL AKSEL SPOR VE SAĞLIKLI YAŞAM M.",
+   "sehir": null,
+   "tarih": "2027-01-17T19:00:00+03:00",
    "hakem": null
   }
  ],
@@ -235,6 +255,14 @@
   ],
   "bjk": [
    {
+    "hafta": 16,
+    "macId": "317926",
+    "evMi": true,
+    "rakip": "ÇAYKUR RİZESPOR A.Ş.",
+    "skor": "3-0",
+    "sonuc": "G"
+   },
+   {
     "hafta": 15,
     "macId": "317910",
     "evMi": false,
@@ -264,14 +292,6 @@
     "evMi": false,
     "rakip": "TÜMOSAN KONYASPOR",
     "skor": "2-4",
-    "sonuc": "G"
-   },
-   {
-    "hafta": 11,
-    "macId": "317881",
-    "evMi": true,
-    "rakip": "GENÇLERBİRLİĞİ",
-    "skor": "3-0",
     "sonuc": "G"
    }
   ]
@@ -452,6 +472,10 @@
   "317925": {
    "ev": 1,
    "dep": 1
+  },
+  "317926": {
+   "ev": 3,
+   "dep": 0
   }
  }
 }
