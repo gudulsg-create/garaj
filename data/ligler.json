@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-20T11:57:01.853Z",
+ "okuma": "2026-12-20T17:09:10.117Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -657,7 +657,10 @@
     "kisa": "Bologna"
    },
    "tarih": "2026-12-20T11:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 3
+   },
    "oran": {
     "MS1": 2.71,
     "MSX": 3.46,
@@ -686,7 +689,10 @@
     "kisa": "Málaga"
    },
    "tarih": "2026-12-20T13:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 2
+   },
    "oran": {
     "MS1": 1.59,
     "MSX": 3.86,
@@ -715,7 +721,10 @@
     "kisa": "Ipswich Town"
    },
    "tarih": "2026-12-20T14:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 4,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.14,
     "MSX": 5.85,
@@ -744,7 +753,10 @@
     "kisa": "Everton"
    },
    "tarih": "2026-12-20T14:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 1
+   },
    "oran": {
     "MS1": 2.06,
     "MSX": 3.07,
@@ -773,7 +785,10 @@
     "kisa": "Crystal Palace"
    },
    "tarih": "2026-12-20T14:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 2
+   },
    "oran": {
     "MS1": 1.8,
     "MSX": 3.66,
@@ -802,7 +817,10 @@
     "kisa": "Cagliari"
    },
    "tarih": "2026-12-20T14:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.77,
     "MSX": 3.27,
@@ -831,7 +849,10 @@
     "kisa": "Monza"
    },
    "tarih": "2026-12-20T14:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 2
+   },
    "oran": {
     "MS1": 2.82,
     "MSX": 3.49,
@@ -860,7 +881,10 @@
     "kisa": "Stuttgart"
    },
    "tarih": "2026-12-20T14:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 1
+   },
    "oran": {
     "MS1": 1.28,
     "MSX": 4.91,
