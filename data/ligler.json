@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-20T20:40:11.767Z",
+ "okuma": "2026-12-21T00:20:19.643Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1137,7 +1137,10 @@
     "kisa": "Napoli"
    },
    "tarih": "2026-12-20T19:45:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 2
+   },
    "oran": {
     "MS1": 2.2,
     "MSX": 3.51,
@@ -1166,7 +1169,10 @@
     "kisa": "Real Madrid"
    },
    "tarih": "2026-12-20T20:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 3
+   },
    "oran": {
     "MS1": 5.25,
     "MSX": 4.24,
