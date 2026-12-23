@@ -1,0 +1,60 @@
+// Garaj — Gece Postası sahnesi: oyun durumunu 3B kareye çevirir (kamera, uçak, trafik, bulut, parçacık).
+import { ARALIK, bolge, pistNo, pisteKalan, zeplinYer, hizi, rastgele } from './gece.js';
+import { sehirKur, KUTU, NOKTA, TUR } from './sehir.js';
+import { ucakModeli, pervaneModeli, zeplinModeli, koliModeli, bulutModeli, agacModeli } from './model.js';
+import { motorKur, carp4, perspektif, bakis, yer } from './motor.js';
+
+const OLCEK = 1.25; const ACI = 0.66;
+const ters4 = (m) => { // genel 4×4 ters
+  const [a, b, c, d, e, f, g, h, i, j, k, l, n, o, p, q] = m; const A = a * f - b * e; const B = a * g - c * e; const C = a * h - d * e; const D = b * g - c * f; const E = b * h - d * f; const F = c * h - d * g; const G = i * o - j * n; const H = i * p - k * n; const I = i * q - l * n; const J = j * p - k * o; const K = j * q - l * o; const L = k * q - l * p; const t = 1 / (A * L - B * K + C * J + D * I - E * H + F * G);
+  return new Float32Array([(f * L - g * K + h * J) * t, (c * K - b * L - d * J) * t, (o * F - p * E + q * D) * t, (k * E - j * F - l * D) * t, (g * I - e * L - h * H) * t, (a * L - c * I + d * H) * t, (p * C - n * F - q * B) * t, (i * F - k * C + l * B) * t, (e * K - f * I + h * G) * t, (b * I - a * K - d * G) * t, (n * E - o * C + q * A) * t, (j * C - i * E - l * A) * t, (f * H - e * J - g * G) * t, (a * J - b * H + c * G) * t, (o * B - n * D - p * A) * t, (i * D - j * B + k * A) * t]);
+};
+const yumusak = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+export function sahneKur(tuval) {
+  const M = motorKur(tuval); if (!M) return null; const r = rastgele(99);
+  const A = { ucak: M.agKur(ucakModeli()), pervane: M.agKur(pervaneModeli()), zeplin: M.agKur(zeplinModeli()), koli: M.agKur(koliModeli()), agac: M.agKur(agacModeli()), bulut: [0, 1, 2].map(() => M.agKur(bulutModeli(r))) };
+  const araba = M.kutuVao(new Float32Array(KUTU), M.g.DYNAMIC_DRAW); const canli = M.noktaVao(new Float32Array(NOKTA), M.g.DYNAMIC_DRAW); const parca = []; const sehirler = new Map(); let tohum = null;
+  const kam = { d: 60, x: 0, y: 14, ilk: true }; let oran = 1; let piksel = 0; let ornek = 4; let kalite = 1; let agir = 0;
+
+  const boyut = () => { const e = tuval.getBoundingClientRect(); if (!e.width) return; const o = Math.min(2, window.devicePixelRatio || 1) * kalite; const w = Math.round(e.width * o); const h = Math.round(e.height * o); if (w * 10000 + h === piksel) return; piksel = w * 10000 + h; oran = w / h; M.boyutla(w, h, ornek); };
+  /** Yavaş telefonda çözünürlüğü kademeli düşürür. */
+  const olc = (ms) => { if (ms > 200) return; agir = agir * 0.96 + ms * 0.04; if (agir > 37 && kalite > 0.7) { kalite = Math.max(0.7, kalite - 0.15); ornek = 2; piksel = 0; agir = 16; } };
+  const sehir = (s, n) => { if (n < 0) return null; if (!sehirler.has(n)) { const v = sehirKur(bolge(s, n), n, s.tohum); sehirler.set(n, { k: M.kutuVao(v.kutu), p: M.noktaVao(v.nokta) }); for (const [i, q] of sehirler) if (i < n - 3) { M.sil(q.k); M.sil(q.p); sehirler.delete(i); } } return sehirler.get(n); };
+  const temizle = () => { for (const q of sehirler.values()) { M.sil(q.k); M.sil(q.p); } sehirler.clear(); parca.length = 0; kam.ilk = true; };
+  const serp = (x, y, z, n, hiz, renk, omur, cap, dusme = 0) => { for (let i = 0; i < n && parca.length < 260; i++) { const a = r() * 6.28; const b = (r() - 0.5) * 2; const v = hiz * (0.35 + r() * 0.65); parca.push({ x, y, z, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vz: b * v * 0.6, renk, omur, t: omur * (0.6 + r() * 0.4), cap: cap * (0.6 + r() * 0.8), dusme }); } };
+
+  function kare(s, dt, basili, sars) {
+    boyut(); if (!piksel) return; if (tohum !== s.tohum) { temizle(); tohum = s.tohum; } const t = s.t; const n = pistNo(s.x);
+    // ---------- kamera: yandan; yükselince uzaklaşır, inişte yaklaşır ----------
+    const dik = oran < 1 ? 1.2 : 0.86; const inis = pisteKalan(s) < 260 || s.x - n * ARALIK < 330; const uzak = s.durum === 'bekle' && s.teslim === 0 ? 46 : s.durum !== 'ucus' ? 62 : 80 + 52 * yumusak(10, 95, s.y) - (inis ? 10 : 0); const hd = uzak * dik; kam.d += (hd - kam.d) * (kam.ilk ? 1 : Math.min(1, dt * 1.25)); const hh = kam.d * Math.tan(ACI / 2); const hw = hh * oran;
+    const garajda = s.durum === 'bekle' && s.teslim === 0; const hx = s.x + hw * (garajda ? 0.02 : 0.42); const hy = Math.max(hh * 0.66, s.y + 2 - hh * 0.02 + Math.min(6, s.vy * 0.25)); kam.x += (hx - s.x - kam.x) * (kam.ilk ? 1 : Math.min(1, dt * 1.6)); kam.y += (hy - kam.y) * (kam.ilk ? 1 : Math.min(1, dt * 3)); kam.ilk = false;
+    const K = s.x; const sa = sars * 1.6; const bak = [kam.x + (r() - 0.5) * sa, kam.y + (r() - 0.5) * sa, 0]; const goz = [bak[0] - kam.d * 0.27, bak[1] + kam.d * 0.13, kam.d * 0.95]; const pv = carp4(perspektif(ACI, oran, 4, 1300), bakis(goz, bak));
+    // ---------- şehir ----------
+    const kutular = []; const noktalar = []; for (const i of [n - 1, n, n + 1]) { if (i > n && s.x - n * ARALIK < ARALIK - 760) continue; if (i < n && s.x - n * ARALIK > 560) continue; const q = sehir(s, i); if (q) { kutular.push({ o: q.k, x: i * ARALIK - K }); noktalar.push({ o: q.p, x: i * ARALIK - K }); } }
+    // ---------- trafik ----------
+    const kv = []; const nv = []; const isik = (x, y, z, c, a, b, d) => nv.push(x, y, z, c, a, b, d, 0);
+    for (let i = 0; i < 26; i++) { const ters = i % 2 ? -1 : 1; const v = (9 + (i * 7) % 6) * ters; const S = 460; const x = (((i * 71.7 + v * t - K) % S) + S) % S - 190; const z = ters > 0 ? 21.2 : 14.6; const c = [[0.86, 0.32, 0.27], [0.95, 0.74, 0.3], [0.26, 0.56, 0.62], [0.78, 0.8, 0.88], [0.3, 0.28, 0.5]][i % 5]; kv.push(x, 0.25, z, 4, 0.95, 1.9, ...c, TUR.duz, 0, x - 0.2 * ters, 1.2, z, 2.1, 0.8, 1.6, 0.16, 0.2, 0.32, TUR.duz, 0, x + 2 * ters, 0.6, z, 0.12, 0.3, 1.5, 1, 0.93, 0.7, TUR.isik, 0, x - 2 * ters, 0.65, z, 0.12, 0.28, 1.6, 1, 0.16, 0.14, TUR.isik, 0); isik(x + 2.6 * ters, 0.8, z, 6.5, 0.95, 0.85, 0.55); isik(x - 2.2 * ters, 0.8, z, 3.6, 0.9, 0.12, 0.1); }
+    // ---------- uçak ----------
+    const aglar = []; const G = [0, s.y - 0.1, 0]; const bur = s.aci; const c = Math.cos(bur); const si = Math.sin(bur); const ucakta = (x, y) => [G[0] + (x * c - y * si) * OLCEK, G[1] + (x * si + y * c) * OLCEK]; const yok = s.durum === 'dustu'; const yatis = s.durum === 'ucus' ? Math.sin(t * 1.3) * 0.05 + 0.1 : 0;
+    if (!yok) {
+      aglar.push({ o: A.ucak, m: yer(G[0], G[1], 0, bur, yatis, OLCEK), parlak: 0.8 }); const [px, py] = ucakta(3.98, 2.2); const don = s.durum === 'bekle' ? t * 5 : t * 31; aglar.push({ o: A.pervane, m: yer(px, py, 0, bur, don, OLCEK), parlak: 0.6 });
+      const [k1x, k1y] = ucakta(1.25, 4.35); isik(k1x, k1y, 5.4 * OLCEK, 5, 0.2, 1, 0.4); isik(k1x, k1y, -5.4 * OLCEK, 5, 1, 0.2, 0.15); const [kx, ky] = ucakta(-5.4, 4.2); if (Math.sin(t * 5.5) > 0.6) isik(kx, ky, 0, 11, 1, 1, 1); const [bx, by] = ucakta(3.2, 1.4); isik(bx, by, 0.6, 7, 1, 0.9, 0.62);
+      if (basili && s.yakit > 0 && s.durum !== 'bekle' && r() < dt * 60) { const [ex, ey] = ucakta(2.6, 1.1); parca.push({ x: K + ex, y: ey, z: 1.4, vx: 6, vy: -1, vz: 0, renk: [1, 0.55, 0.25], omur: 0.4, t: 0.4, cap: 2.6, dusme: 0 }); }
+      if (s.durum === 'ucus' && s.v > 30) for (const z of [-5.3, 5.3]) { const [ux, uy] = ucakta(0.2, 4.2); if (r() < dt * 40) parca.push({ x: K + ux, y: uy, z: z * OLCEK, vx: 0, vy: 0, vz: 0, renk: [0.25, 0.32, 0.5], omur: 0.8, t: 0.8, cap: 1.5, dusme: 0 }); }
+    }
+    // yer gölgesi ve iniş ışığı
+    const zem = ((q) => { let h = 0; for (const i of [n - 1, n]) for (const b of bolge(s, i)?.bina ?? []) if (q > b.x && q < b.x + b.w) h = Math.max(h, b.h); return h; })(s.x); if (!yok) kv.push(0, zem + 0.02 + (zem ? 0.06 : -0.08), 0, 9 * c + 1, 0.05, Math.max(2, 9 - s.y * 0.05), 0.05, 0.05, 0.1, TUR.duz, 0);
+    // ---------- koli, zeplin, bulut, ağaç ----------
+    for (const i of [n, n + 1]) { const b = bolge(s, i); if (!b) continue; for (const k of b.koli) { const x = k.x - K; if (k.alindi || x < -190 || x > 330) continue; const sal = Math.sin(t * 1.7 + k.x) * 0.9; aglar.push({ o: A.koli, m: yer(x, k.y + sal, 0, Math.sin(t * 1.1 + k.x) * 0.1, t * 0.5 + k.x, 1.1), parlak: 0.2 }); isik(x, k.y + 6 + sal, 0, 26, 0.75, 0.38, 0.14); } for (const z of b.zeplin) { const p = zeplinYer(z, t); const x = p.x - K; if (x < -220 || x > 360) continue; aglar.push({ o: A.zeplin, m: yer(x, p.y, 0, Math.sin(t * 0.4 + z.faz) * 0.04, 0, 1.12), parlak: 0.5 }); for (let q = -4; q <= 4; q++) isik(x + q * 3.2, p.y - 6.6 + Math.abs(q) * 0.28, 5.2, 3.4, ...(q % 2 ? [1, 0.7, 0.35] : [0.45, 0.85, 1])); if (Math.sin(t * 4) > 0) isik(x - 17, p.y + 8, 0, 10, 1, 0.2, 0.2); } }
+    const agacBas = Math.floor((K - 150) / 13) * 13; for (let q = 0; q < 28; q++) { const x = agacBas + q * 13 + 6; const o = Math.abs(Math.sin(x * 12.9898)) * 43758.5; const f = o - Math.floor(o); if (f > 0.28) aglar.push({ o: A.agac, m: yer(x - K, 0, 31 + f * 3, 0, 0, 0.7 + f * 0.55), parlak: 0 }); }
+    for (let i = 0; i < 13; i++) { const S = 900; const z = -70 - (i * 53) % 170; const x = ((((i * 137 + t * 1.4 - K * 0.93) % S) + S) % S) - 330; const y = 118 + (i * 37) % 95; aglar.push({ o: A.bulut[i % 3], m: yer(x, y, z, 0, 0, 0.9 + (i % 4) * 0.35), saydam: 0.36 }); }
+    if (s.y > 60) for (let i = 0; i < 4; i++) { const S = 620; const x = ((((i * 173 - K * 1.0) % S) + S) % S) - 210; aglar.push({ o: A.bulut[i % 3], m: yer(x, 150 + (i * 29) % 46, 26 + i * 5, 0, 0, 0.62), saydam: 0.2 * yumusak(60, 120, s.y) }); }
+    // ---------- parçacıklar ----------
+    for (let i = parca.length - 1; i >= 0; i--) { const p = parca[i]; p.t -= dt; if (p.t <= 0) { parca.splice(i, 1); continue; } p.vy -= p.dusme * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; if (p.y < 0.2 && p.dusme) { p.y = 0.2; p.vy *= -0.4; } const o = p.t / p.omur; isik(p.x - K, p.y, p.z, p.cap, p.renk[0] * o, p.renk[1] * o, p.renk[2] * o); }
+    M.yenile(araba, new Float32Array(kv), KUTU); M.yenile(canli, new Float32Array(nv), NOKTA); kutular.push({ o: araba, x: 0 }); noktalar.push({ o: canli, x: 0 });
+    const [fx, fy] = ucakta(-0.72, 3.72); const [lx] = ucakta(9, 0); const ay = [oran < 1 ? 0.5 : 0.62, 0.62 - Math.min(0.12, s.y * 0.0006)];
+    M.ciz({ pv, ters: ters4(pv), goz, t, kay: K * 0.00004, ay, isik: [lx, Math.max(1, s.y - 1), 2, yok ? 0 : 0.55], kutular, aglar, noktalar, pul: yok ? null : [fx, fy, 0.75, 1.02], odak: 1 / Math.tan(ACI / 2) / 2, sars: Math.max(0, sars - 0.75) * 1.4 });
+  }
+  return { kare, serp, olc, yuz: M.yuz, hizi, kapat: () => { temizle(); M.kapat(); } };
+}
