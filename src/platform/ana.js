@@ -21,6 +21,7 @@ import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
+import { borcSayfasi, kasaSeridi } from './borc.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
@@ -62,6 +63,8 @@ sesiHazirla();
 coinBaslat();
 davetBaslat();
 coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
+
+kasaSeridi(document.getElementById('kasa'));
 
 // ---------- Ana sayfa: duruma göre üç yol (herkes evinde, yan yana, maç günü) ve grup işleri ----------
 const IKON = {
@@ -108,6 +111,7 @@ const SAYFALAR = {
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
   salon: (kok, p) => salonSayfasi(kok, p),
+  borc: (kok) => borcSayfasi(kok),
   bulusma: (kok) => bulusmaSayfasi(kok),
   istatistik: (kok) => istatistikSayfasi(kok),
   dokum: (kok, uye) => dokumSayfasi(kok, uye),

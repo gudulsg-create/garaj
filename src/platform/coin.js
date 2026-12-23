@@ -6,7 +6,7 @@ import { lakapli } from './hesap.js';
 import { maclariHazirla } from './iddaa-mantik.js';
 import { defter, gunNo, ayrilan, topluHediye } from './coin-mantik.js';
 
-const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, ucuslar: {}, turlar: {}, turHata: false, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
+const d = { maclarHam: null, avrupa: [], macHata: false, maclar: [], kuponlar: {}, yonetim: {}, masalar: {}, kasa: {}, ucuslar: {}, turlar: {}, turHata: false, kmasalar: {}, gunluk: {}, hediye: {}, turnuva: {}, bot: {}, borc: {}, borcHata: false, bulusma: {}, anket: {}, uyeler: {}, defter: defter({}), hazir: false, hata: false, salonHata: false, kasaHata: false, fark: 0, gunlukGeldi: false };
 const dinleyenler = new Set(); const gelen = new Set(); const YOLLAR = { uyeler: 'uyeler', gunluk: 'coin/gunluk', kuponlar: 'iddaa/kuponlar', yonetim: 'iddaa/yonetim', masalar: 'masalar', kasa: 'kasa', ucuslar: 'ucuslar', turlar: 'turlar', kmasalar: 'kmasa' };
 let basladi = false; let kapatlar = []; let bekleyen = false; let yazilan = null; let baglanti = 0;
 
@@ -21,7 +21,7 @@ export const ayrilanCoin = (u) => ayrilan(d.masalar, u, d.kmasalar, simdi());
 // Yazılan kayıt sunucuya ulaşana kadar telefonda tahmini saat taşır; sonucu yanlış göstermemek için onaylanana dek sayılmaz.
 const onaysiz = new Set(); // "id" ya da "id/hamle"
 export const onayBekle = (k) => onaysiz.add(k);
-export function onayla(k) { onaysiz.delete(k); hesapla(); }
+export function onayla(k) { onaysiz.delete(k); hesapla(true); }
 let ucusSaati;
 function kasaOnayli() {
   if (!onaysiz.size) return d.kasa; const u = aktifUye()?.id; const l = {};
@@ -30,10 +30,14 @@ function kasaOnayli() {
   return { ...d.kasa, [u]: l };
 }
 
-function hesapla() {
-  if (bekleyen) return; bekleyen = true;
-  queueMicrotask(() => {
-    bekleyen = false;
+// Defter bütün kayıtlardan hesaplanır. Peş peşe gelen olaylarda telefonu kilitlemesin diye son hesabın dört katı kadar ara verilir (en çok 400 ms).
+// hemen: kullanıcının kendi işlemi ve biten uçuş beklemez.
+let sonSure = 0; let sonBitis = 0; let araSaati;
+function hesapla(hemen = false) {
+  if (bekleyen === 'simdi' || (bekleyen && hemen !== true)) return;
+  const ara = hemen === true ? 0 : Math.min(400, sonSure * 4) - (performance.now() - sonBitis); clearTimeout(araSaati);
+  const calis = () => {
+    const bas = performance.now(); bekleyen = false;
     d.maclar = maclariHazirla(d.maclarHam && [...d.maclarHam, ...d.avrupa], d.yonetim);
     d.hazir = !!d.maclarHam && Object.keys(YOLLAR).every((k) => gelen.has(k));
     d.hediye = { ...d.hediye, ...topluHediye(d.uyeler) };
@@ -43,9 +47,10 @@ function hesapla() {
     for (const liste of Object.values(d.defter.kasa)) for (const x of Object.values(liste)) {
       if (UCUS_TURU.has(x.o) && !x.bitti) bitis = Math.min(bitis, x.bitis);
     }
-    if (Number.isFinite(bitis)) ucusSaati = setTimeout(hesapla, Math.max(1, bitis - simdi() + 1));
-    dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } });
-  });
+    if (Number.isFinite(bitis)) ucusSaati = setTimeout(() => hesapla(true), Math.max(1, bitis - simdi() + 1));
+    dinleyenler.forEach((f) => { try { f(d); } catch (e) { console.error(e); } }); sonBitis = performance.now(); sonSure = sonBitis - bas;
+  };
+  if (ara > 4) { bekleyen = 'sonra'; araSaati = setTimeout(calis, ara); } else { bekleyen = 'simdi'; queueMicrotask(calis); }
 }
 
 async function gunlukAl() {
@@ -64,10 +69,10 @@ async function maclariGetir() {
 async function canliyaBagla() {
   const nesil = ++baglanti; const eski = () => nesil !== baglanti;
   const ac = async (ad, yol, al) => { const k = await dinle(yol, (v) => { if (eski()) return; al(v); gelen.add(ad); hesapla(); }, () => { if (eski()) return; if (ad === 'turlar') { d.turHata = true; gelen.add(ad); } else if (ad === 'ucuslar' || ad === 'kasa' || ad === 'kmasalar') { d.kasaHata = true; gelen.add(ad); } else if (ad === 'gunluk' || ad === 'masalar') { d.salonHata = true; gelen.add(ad); } else d.hata = true; hesapla(); }); if (eski()) k(); else kapatlar.push(k); }; // salon kuralları eskiyse iddaa yine çalışır
-  for (const [ad, yol] of [['hediye', 'coin/hediye'], ['turnuva', 'turnuva'], ['bot', 'bot'], ['bulusma', 'bulusma'], ['anket', 'anket']]) dinle(yol, (v) => { if (eski()) return; d[ad] = v ?? {}; hesapla(); }, () => {}).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
+  for (const [ad, yol] of [['hediye', 'coin/hediye'], ['turnuva', 'turnuva'], ['bot', 'bot'], ['borc', 'borc'], ['bulusma', 'bulusma'], ['anket', 'anket']]) dinle(yol, (v) => { if (eski()) return; d[ad] = v ?? {}; hesapla(); }, () => { if (ad === 'borc' && !eski()) { d.borcHata = true; hesapla(); } }).then((k) => { if (eski()) k(); else kapatlar.push(k); }).catch(() => {}); // kurallar eskiyse yalnız bu kısım boş kalır
   try { await Promise.all([ac('fark', '.info/serverTimeOffset', (v) => { d.fark = v ?? 0; }), ...Object.entries(YOLLAR).map(([ad, yol]) => ac(ad, yol, (v) => { if (ad === 'uyeler') { d.uyelerHam = v ?? {}; d.uyeler = lakapli(d.uyelerHam, lakaplariAl()); } else d[ad] = v ?? {}; }))]); } catch { if (!eski()) { d.hata = true; hesapla(); } }
 }
-function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, turHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; d.hediye = {}; d.turnuva = {}; d.bot = {}; d.bulusma = {}; d.anket = {}; }
+function birak() { baglanti++; kapatlar.forEach((k) => k()); kapatlar = []; gelen.clear(); yazilan = null; Object.assign(d, { hazir: false, hata: false, salonHata: false, kasaHata: false, turHata: false, borcHata: false, gunlukGeldi: false }); for (const k of Object.keys(YOLLAR)) d[k] = {}; d.hediye = {}; d.turnuva = {}; d.bot = {}; d.borc = {}; d.bulusma = {}; d.anket = {}; }
 
 const kopuk = () => d.hata || d.salonHata || d.kasaHata;
 /** Bağlantıyı baştan kurar ("Yeniden dene" düğmesi ve hata varken uygulamaya dönüş). */

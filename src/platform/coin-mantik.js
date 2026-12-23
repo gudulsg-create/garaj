@@ -20,7 +20,7 @@ export const gunNo = (t) => Math.floor((t + TR) / GUN);
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler }) {
+export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler, borc }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
@@ -40,6 +40,15 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   // Yanlış verilen hediyenin fazlası geri alınır; bakiye eksiye düşmez, geçmiş oyunlar değişmez
   tur = 'duzeltme';
   for (const t of DUZELTME) if (uyeler?.[t.u]) sirala(t.z, 0, t.id, () => ekle(t.u, -Math.min(t.n, Math.max(0, al(t.u)))));
+
+  // Borç: onay anında verenden alana geçer, ödemeler geri döner; toplam coin değişmez
+  tur = 'borc'; const borcHesap = {};
+  for (const [id, x] of Object.entries(borc ?? {})) {
+    if (!x.ok || x.red || x.a === x.v || !Number.isInteger(x.n) || x.n < 1) continue; const h = borcHesap[id] = { gecerli: false, kalan: x.n, odenen: 0 }; kimlik = id;
+    sirala(x.ok, 1, id, () => { if (al(x.v) < x.n) return; h.gecerli = true; ekle(x.v, -x.n); ekle(x.a, x.n); });
+    for (const [p, o] of Object.entries(x.o ?? {})) sirala(Math.max(o.z, x.ok + 1), 1, id + p, () => { const n = Math.min(o.n, h.kalan); if (!h.gecerli || (x.sil && x.sil <= o.z) || !Number.isInteger(n) || n < 1 || al(x.a) < n) return; h.kalan -= n; h.odenen += n; ekle(x.a, -n); ekle(x.v, n); });
+  }
+  kimlik = null;
 
   // Turnuva: giriş kayıt anında düşer, turnuva kurulamazsa geri gelir, şampiyona toplu ödenir
   tur = 'turnuva';
@@ -133,7 +142,8 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
 
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
-  return { uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  let kasaNet = 0; for (const l of Object.values(kasaKayit)) for (const x of Object.values(l)) if (x.bitti) kasaNet += x.bahis - x.odeme; // kaybedilenler eksi ödenenler
+  return { borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */

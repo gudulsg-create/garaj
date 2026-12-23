@@ -9,11 +9,13 @@ import { K_SIMGE } from './kmasa-ekran.js';
 import { maclarim } from './turnuva-mantik.js';
 import { surenBotlar } from './bot.js';
 import { bulusmaDurumu } from './bulusma.js';
+import { borcOzeti } from './borc-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 export function bekleyenler() {
   const u = aktifUye(); const d = coinVerisi(); if (!u || !d.hazir) return ''; const t = simdi(); const ad = (x) => (d.uyeler[x]?.ad ?? x).split(' ')[0]; const l = []; const taze = (z) => t - z < 2 * 86400_000; const coin = (m) => (m.bahis ? `${m.bahis.toLocaleString('tr-TR')} coin` : 'coinsiz');
+  for (const x of borcOzeti(d.borc, d.defter.borc, u.id).cevapla) l.push(['#borc', null, x.alan ? `${ad(x.kim)} sana borç vermek istiyor` : `${ad(x.kim)} senden borç istiyor`, `${x.n.toLocaleString('tr-TR')} coin${x.m ? `, “${x.m}”` : ''}`, 'Cevapla']);
   for (const { oyun, m } of maclarim(u.id, d.turnuva, d.masalar, d.kmasalar, t)) l.push(['#turnuva', oyun, 'Turnuva maçın var', `${oyunAdi(oyun)}, rakibin ${ad(m.a === u.id ? m.b : m.a)}`, 'Oyna']);
   for (const [id, m] of Object.entries(d.masalar)) { if (m.tur) continue; const s = masaDurumu(m); if (s === 'oyun' && [m.kurucu, m.katilim.uye].includes(u.id)) l.push([`#masa/${id}`, m.oyun, 'Oyunun sürüyor', `${oyunAdi(m.oyun)}, ${ad(m.kurucu === u.id ? m.katilim.uye : m.kurucu)} ile`, 'Devam et']); }
   for (const [id, m] of Object.entries(d.kmasalar)) { if (kapaliMasa(m.oyun) || m.tur || !KMASA[m.oyun]) continue; if (kmasaDurumu(m) === 'oyun' && oturanlar(m).some((x) => x.u === u.id)) l.push([`#oyun/${id}`, m.oyun, 'Oyunun sürüyor', `${oyunAdi(m.oyun)}, ${oturanlar(m).filter((x) => x.u !== u.id).map((x) => ad(x.u)).join(', ')} ile`, 'Devam et']); }
