@@ -2,8 +2,7 @@
 import { GIRIS, KOSU, AZAMI, TUTAR_COK, YUVALAR, asama, sonNo, turAdi, girisAdi, gecmis, yolcular, anKat, hedefOku, tutarOku, yarimPot, uyeOrani } from './tur.js';
 import { sesKur } from './ses.js';
 import { etkiKur, sonucYazisi } from './etki.js';
-import { turSansi, GUNLUK_OYUN } from '../../masa/kasa-mantik.js';
-import { gunNo } from '../../platform/coin-mantik.js';
+import { turSansi } from '../../masa/kasa-mantik.js';
 import { aktifUye, uyeDinle, avatarHtml } from '../../platform/online.js';
 import { dinle, yaz, sil, birKez, onlineMumkun } from '../../platform/bulut.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, COIN_SVG } from '../../platform/coin.js';
@@ -42,9 +41,8 @@ export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   const simdiki = () => { const an = simdi(); const A = asama(turlar, o, an, turSansi); const bitti = A.once && an - A.once.inis < SONUC && A.ad === 'acik'; return { an, A, bitti }; };
   const benim = (id, yuva) => { const u = aktifUye(); return u && id ? coinVerisi().defter.kasa[u.id]?.[girisAdi(id, yuva)] : null; };
   const hazirMi = () => { const d = coinVerisi(); return !!aktifUye() && d.hazir && !d.hata && !d.kasaHata && !d.salonHata && !d.turHata; };
-  const hakki = (u) => { const g = gunNo(simdi()); return Math.max(0, GUNLUK_OYUN - Object.values(coinVerisi().defter.kasa[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
   /** geri: değiştirilen girişin geri gelecek coini */
-  const engel = (q, geri = 0) => { const t = tutarOku(q.tutar.value); if (t === null) return `Giriş 10 ile ${sayi(TUTAR_COK)} arasında olmalı.`; if (hedefOku(q.hedef.value) === null) return `Otomatik al 1,01 ile ${AZAMI / 100} arasında olmalı, örneğin 2,5.`; const u = aktifUye(); if (!geri && !hakki(u.id)) return 'Günlük hakkın bitti.'; return kullanilabilir(u.id) + geri < t ? 'Coinin bu girişe yetmiyor.' : ''; };
+  const engel = (q, geri = 0) => { const t = tutarOku(q.tutar.value); if (t === null) return `Giriş 10 ile ${sayi(TUTAR_COK)} arasında olmalı.`; if (hedefOku(q.hedef.value) === null) return `Otomatik al 1,01 ile ${AZAMI / 100} arasında olmalı, örneğin 2,5.`; const u = aktifUye(); return kullanilabilir(u.id) + geri < t ? 'Coinin bu girişe yetmiyor.' : ''; };
 
   async function bin(q) {
     const e = engel(q); if (e) { uyar(e); return; } const u = aktifUye(); const { A } = simdiki(); if (A.ad !== 'acik' && A.ad !== 'giris') return; q.mesgul = 'Biniliyor…'; const yol = girisAdi(A.id ?? turAdi(o, A.n), q.yuva); const id = A.id ?? turAdi(o, A.n);

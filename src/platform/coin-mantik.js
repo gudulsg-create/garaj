@@ -1,5 +1,5 @@
 import { kapaliMasa } from './kapali-masa.js';
-import { UCUS_TURU } from '../oyunlar/ucus/tur.js';
+import { UCUS_TURU, KANAL } from '../oyunlar/ucus/tur.js';
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Sevap Coin paraya çevrilmez, parayla alınmaz.
 import { oturanlar } from '../masa/kmasa-mantik.js';
@@ -112,8 +112,9 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     for (const [id, k] of Object.entries(l)) {
       const s = kasaSonucu(u, id, k, ucuslar, turlar); if (!s) continue; let kayit = null; tur = k.o; kimlik = id;
       sirala(k.z, 1, id, () => {
-        const g = gunNo(k.z); if (al(u) < s.bahis || (gunde[g] ?? 0) >= GUNLUK_OYUN) return;
-        gunde[g] = (gunde[g] ?? 0) + 1; ekle(u, -s.bahis); kayit = { ...s, o: k.o, z: k.z, bitti: s.bitis !== null }; (kasaKayit[u] ??= {})[id] = kayit;
+        const g = gunNo(k.z); if (al(u) < s.bahis) return;
+        if (!KANAL[k.o]) { if ((gunde[g] ?? 0) >= GUNLUK_OYUN) return; gunde[g] = (gunde[g] ?? 0) + 1; } // ortak uçuşlarda günlük sınır yok
+        ekle(u, -s.bahis); kayit = { ...s, o: k.o, z: k.z, bitti: s.bitis !== null }; (kasaKayit[u] ??= {})[id] = kayit;
         if (UCUS_TURU.has(k.o)) {
           kayit.bitti = s.bitis <= (simdi ?? Date.now());
           if (!kayit.bitti) kilit(u, s.bahis);
