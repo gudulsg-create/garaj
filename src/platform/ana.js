@@ -9,7 +9,7 @@ import { istatistikSayfasi } from './istatistik.js';
 import { nasilSayfasi } from './nasil.js';
 import { dokumSayfasi } from './dokum.js';
 import { girisSayfasi, profilSayfasi, onlineSayfasi, odaSayfasi, uyeYukle, uyeDinle, aktifUye, avatarHtml } from './online.js';
-import { onlineMumkun } from './bulut.js';
+import { onlineMumkun, odaKur } from './bulut.js';
 import { macSayfasi } from './mac.js';
 import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
@@ -134,6 +134,11 @@ function yonlendir() {
   window.scrollTo(0, 0);
 }
 
+// Kurulum ekranındaki "Oda kur": giriş yoksa önce girişe gönderir, sonra oyuna döner.
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('[data-online-kur]'); if (!b || b.disabled) return; const oyun = b.dataset.onlineKur; const u = aktifUye(); if (!u) { sessionStorage.setItem('garaj-sonra', `#${oyun}`); location.hash = '#giris'; return; }
+  b.disabled = true; b.textContent = 'Oda kuruluyor…'; try { location.hash = `#oda/${await odaKur(u, oyun)}`; } catch { b.disabled = false; b.textContent = 'Kurulamadı, tekrar dene'; }
+});
 window.addEventListener('hashchange', yonlendir);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';

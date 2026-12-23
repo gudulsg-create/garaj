@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { oySay, oyunuKur, acikDurum, oylamayiKapat, sonrakiTur, sonuc } from '../../src/platform/online-mantik.js';
+import { oySay, oyunuKur, acikDurum, oylamayiKapat, sonrakiTur, sonuc, siradaki, soyledikleri } from '../../src/platform/online-mantik.js';
 
 const oyuncular = (n) => Array.from({ length: n }, (_, i) => ({ id: `u${i + 1}`, ad: `Ad${i + 1}` }));
 const kur = (ek = {}) => oyunuKur({ oyuncular: oyuncular(7), cift: ['Simit', 'Poğaça'], mod: 'ajan', imposter: 2, sure: 0, ipucu: ['Sabah', 'Vapur'], ...ek });
@@ -78,4 +78,15 @@ test('acikDurum ipucu sırası canlıları içerir', () => {
   const k = kur();
   assert.deepEqual(acikDurum(k.tam, k.ids, k.acik).ipucuSira, k.ids);
   assert.equal(sonuc(k.tam, k.ids).roller.u1.ad, 'Ad1');
+});
+
+test('aynı lakaplı iki oyuncu karışmaz', () => {
+  const o = oyuncular(7); o[3].ad = 'Ad1'; const k = kur({ oyuncular: o }); assert.deepEqual(k.acik.ipucuSira, k.ids); assert.equal(sonuc(k.tam, k.ids).roller.u4.ad, 'Ad1'); assert.equal(sonuc(k.tam, k.ids).roller.u2.ad, 'Ad2');
+});
+test('söz sırası: söyleyen geçer, odadan çıkan atlanır, tur değişince baştan başlar', () => {
+  const k = kur(); const a = k.acik; assert.equal(siradaki(a, null), 'u1'); const soz = { t1: { u1: { m: 'sıcak' }, u2: { m: '' } } }; assert.equal(siradaki(a, soz), 'u3'); assert.equal(siradaki(a, soz, (id) => id !== 'u3'), 'u4');
+  assert.equal(siradaki(a, { t1: Object.fromEntries(k.ids.map((id) => [id, { m: '' }])) }), null); assert.equal(siradaki({ ...a, tur: 2 }, soz), 'u1'); assert.deepEqual(soyledikleri({ ...soz, t2: { u1: { m: 'sabah' } }, t10: { u1: { m: 'son' } } }, 'u1'), ['sıcak', 'sabah', 'son']); assert.deepEqual(soyledikleri(soz, 'u2'), ['–']); assert.deepEqual(soyledikleri(null, 'u2'), []);
+});
+test('eleme sonrası kimin kime oy verdiği açılır, geçersiz oylar açılmaz', () => {
+  const k = kur(); const r = oylamayiKapat(k.tam, k.ids, { ...k.acik, faz: 'oylama', oylamaNo: 1 }, { u1: 'u2', u3: 'u2', u4: 'u5', u9: 'u2' }, 0); assert.deepEqual(r.acik.sonOy, { u1: 'u2', u3: 'u2', u4: 'u5' });
 });

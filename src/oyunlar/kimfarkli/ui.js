@@ -1,4 +1,5 @@
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
+import { onlineSecim } from '../../platform/online-secim.js';
 import { SURELER, IMPOSTER_SECENEK, SON_MASUM, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from './oyun.js';
 import { CIFTLER, KATEGORILER } from './deste.js';
 import { ciftIstemi, ciftCevabiniCoz } from './cift.js';
@@ -59,7 +60,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${CIFTLER.length + S.ekCiftler.length})`], ...KATEGORILER.map((k) => [k, k]), ...(S.ekCiftler.length ? [['claude', `Claude'un çiftleri (${S.ekCiftler.length})`]] : [])];
-    return `<div class="kurulum">
+    return `${onlineSecim('kimfarkli')}<div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="kf-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>

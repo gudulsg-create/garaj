@@ -2,7 +2,7 @@
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
 import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
-import { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay } from './online-mantik.js';
+import { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay, siradaki, soyledikleri, turAnahtari } from './online-mantik.js';
 import { CIFTLER, KATEGORILER } from '../oyunlar/kimfarkli/deste.js';
 import { ipuclari } from '../oyunlar/ajansensin/ipuclari.js';
 import { IMPOSTER_SECENEK, SURELER, SON_MASUM } from '../oyunlar/kimfarkli/oyun.js';
@@ -36,29 +36,37 @@ export function lobiOlaylari(kok, kod, oda, uye, hataGoster) {
   });
 }
 
+/** Bu telefonda son oynanan kelimeleri tekrar seçmez. */
+function yeniKelime(havuz) {
+  const AD = 'garaj-son-kelimeler'; const son = (() => { try { return JSON.parse(localStorage.getItem(AD)) ?? []; } catch { return []; } })(); const taze = havuz.filter((c) => !son.includes(c.cift.join('|'))); const l = taze.length ? taze : havuz;
+  const { cift } = l[Math.floor(Math.random() * l.length)]; try { localStorage.setItem(AD, JSON.stringify([cift.join('|'), ...son].slice(0, 80))); } catch { /* yok say */ } return cift;
+}
+
 async function oyunuBaslat(kod, oda, uye, ayar) {
   const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma).map(([id, p]) => ({ id, ad: p.ad }));
   const havuz = CIFTLER.filter((c) => ayar.kategori === 'karisik' || c.kategori === ayar.kategori);
-  const sec = havuz[Math.floor(Math.random() * havuz.length)].cift;
+  const sec = yeniKelime(havuz);
   const mod = KELIME_OYUNLARI[oda.oyun];
   const k = oyunuKur({ oyuncular, cift: sec, mod, imposter: ayar.imposter, sure: ayar.sure, ipucu: mod === 'ajan' ? ipuclari(sec) : null });
   const gizli = { ...k.gizli };
   gizli[uye.id] = { ...gizli[uye.id], tam: JSON.stringify({ tam: k.tam, ids: k.ids }) };
   await sil(`oylar/${kod}`).catch(() => {});
   await yaz(`gizli/${kod}`, gizli);
-  await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar, acik: JSON.stringify(k.acik), hazir: null });
+  await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar, acik: JSON.stringify(k.acik), hazir: null, soz: null });
 }
 
 /** Oyun ekranı. oda değiştikçe odaSayfasi çağırır; kendi kartını ve oyları kendisi dinler. */
-export function kelimeOyunu(kok, kod, uye) {
+export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
   let oda = null; let kart = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
-  let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false;
-  const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); });
+  let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false; let otoSaat = null; let otoIs = ''; let siraBende = false;
+  const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); if (oda) otomatikIlerle(); });
 
   const A = () => json(oda?.acik);
   const kurucu = () => oda?.kurucu === uye.id;
   const ad = (id) => oda?.oyuncular?.[id]?.ad ?? '?';
   const tamDurum = () => json(kart?.tam);
+  const odada = (id) => !!oda?.oyuncular?.[id];
+  const sirada = () => siradaki(A(), oda.soz, odada);
 
   async function ilerle(fn) {
     try {
@@ -83,7 +91,17 @@ export function kelimeOyunu(kok, kod, uye) {
     const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
     const { verilen } = oySay(oylar, canli, a.adaylar);
     const sureBitti = a.bitis != null && Date.now() >= a.bitis;
-    if (verilen >= canli.length || (sureBitti && verilen > 0)) oylamayiBitir();
+    if ((verilen && canli.filter(odada).every((id) => oylar[id])) || (sureBitti && verilen > 0)) oylamayiBitir();
+  }
+
+  /** Herkes hazır olunca ya da kelimesini söyleyince kurucunun telefonu bir sonraki adıma geçer. */
+  function otomatikIlerle() {
+    const a = A(); const bekle = (is, fn) => { if (otoIs === is) return; clearTimeout(otoSaat); otoIs = is; otoSaat = setTimeout(() => { otoIs = ''; if (!kapandi) fn(); }, 1100); };
+    if (kurucu() && a && tamDurum()) {
+      if (a.faz === 'kart' && a.ipucuSira.every((id) => oda.hazir?.[id] || !odada(id))) { bekle('kart', () => ilerle((tam, ids, x) => sonrakiTur(tam, ids, x))); return; }
+      if (a.faz === 'ipucu' && !sirada()) { bekle(`ipucu${a.tur}`, () => ilerle((tam, ids, x) => oylamaBaslat(tam, ids, x, Date.now()))); return; }
+    }
+    clearTimeout(otoSaat); otoIs = '';
   }
 
   async function oylamayiBitir() {
@@ -105,61 +123,69 @@ export function kelimeOyunu(kok, kod, uye) {
       <span class="arka">${acikKart ? arkaIcerik() : ''}</span></span></button>`;
   }
 
+  const kisi = (id, sag = '', sinif = '') => `<li class="${sinif}${id === uye.id ? ' ben' : ''}">${avatar(id, ad(id))}<span class="ok-ad">${esc(ad(id))}${id === uye.id ? ' <small>(sen)</small>' : ''}</span>${sag}</li>`;
+
   function sonucKutusu(a) {
     if (!a.son) return '';
-    const etiket = a.mod === 'ajan' ? ['Ajandı!', 'Ajan değildi.'] : ['İmposter\'dı!', 'Masumdu.'];
-    return `<section class="kart kf-merkez kf-sonuc ${a.son.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(ad(a.son.id))} elendi</div><p><b>${a.son.imposter ? etiket[0] : etiket[1]}</b></p></section>`;
+    const etiket = a.mod === 'ajan' ? ['Ajandı!', 'Ajan değildi.'] : ['İmposter\'dı!', 'Masumdu.']; const oy = Object.entries(a.sonOy ?? {}); const alan = [...new Set(oy.map(([, k]) => k))].map((k) => [k, oy.filter(([, x]) => x === k).map(([v]) => v)]).sort((x, y) => y[1].length - x[1].length);
+    return `<section class="kart kf-merkez kf-sonuc ${a.son.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(ad(a.son.id))} elendi</div><p><b>${a.son.imposter ? etiket[0] : etiket[1]}</b></p></section>
+      ${alan.length ? `<section class="kart"><h3>Kim kime oy verdi?</h3><ul class="ok-liste">${alan.map(([k, l]) => kisi(k, `<span class="ok-oylar"><b>${l.length} oy</b><small>${l.map((v) => esc(ad(v))).join(', ')}</small></span>`)).join('')}</ul></section>` : ''}`;
   }
+  /** Söylenen kelimeler: yazılanlar herkese açıktır. */
+  const sozler = (id) => { const l = soyledikleri(oda.soz, id); return l.length ? `<span class="ok-soz">${l.map((x) => `<i>${esc(x)}</i>`).join('')}</span>` : ''; };
 
   function govde() {
     const a = A();
     if (!a) return '<p class="not">Oyun yükleniyor…</p>';
     const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
-    const benCanli = !!a.canli[uye.id];
+    const oyunda = uye.id in a.canli; const benCanli = !!a.canli[uye.id];
     const kimler = a.mod === 'ajan' ? 'ajan' : 'imposter';
-    const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
+    const kartBolum = oyunda ? `<section class="ok-kartalan">${kartHtml()}</section>` : '<p class="not ok-izle">Bu oyun sen gelmeden başladı, şimdilik izliyorsun. Sonraki oyunda kart alırsın.</p>';
     const elenenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
     const elenenHtml = elenenler.length ? `<p class="not">Elenenler: ${elenenler.map((id) => `<s>${esc(ad(id))}</s>`).join(', ')}</p>` : '';
+    const kopuk = !kurucu() && a.faz !== 'bitti' && !oda.oyuncular?.[oda.kurucu]?.cevrimici ? `<p class="hata">${esc(ad(oda.kurucu))} adlı kurucunun telefonu bağlı değil. Oyunun ilerlemesi için Garaj'ı açık tutması gerekiyor.</p>` : '';
 
     if (a.faz === 'kart') {
-      const hazir = oda.hazir ?? {};
-      const n = Object.keys(hazir).length;
-      return `${kartBolum}<section class="kart kf-merkez"><p>Kartına dokun, ${a.mod === 'ajan' ? 'kelimene ya da ajan olduğuna' : 'kelimene'} bak, kapat.</p>
-        <p class="not">${n} / ${a.ipucuSira.length} kişi baktı</p>
-        <div class="eylem">${hazir[uye.id] ? '' : '<button id="ok-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="ok-ipucu"${n ? '' : ' disabled'}>${n >= a.ipucuSira.length ? 'Herkes baktı, başlayalım' : 'Yine de başlat'}</button>` : ''}</div></section>`;
+      const hazir = oda.hazir ?? {}; const l = a.ipucuSira.filter(odada); const n = l.filter((id) => hazir[id]).length;
+      return `${kopuk}<section class="kf-merkez"><div class="dev">${oyunda ? (hazir[uye.id] ? 'Kartını gördün' : 'Kartına bak') : 'Kartlar dağıtıldı'}</div><p class="not">${oyunda && !hazir[uye.id] ? 'Kimse görmesin. Dokun bak, tekrar dokun kapat.' : 'Herkes bakınca oyun kendiliğinden başlar.'}</p></section>${kartBolum}
+        <section class="kart"><h3>${n} / ${l.length} kişi baktı</h3><ul class="ok-liste ok-sik">${l.map((id) => kisi(id, `<em>${hazir[id] ? '✓' : '…'}</em>`, hazir[id] ? 'tamam' : '')).join('')}</ul>
+        ${kurucu() && n < l.length ? `<div class="eylem"><button id="ok-ipucu" class="kucuk"${n ? '' : ' disabled'}>Beklemeden başlat</button></div>` : ''}</section>`;
     }
     if (a.faz === 'ipucu') {
-      return `${sonucKutusu(a)}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><div class="dev">Sırayla tek kelime</div>
-        <ol class="kf-sira">${a.ipucuSira.map((id, i) => `<li${i === 0 ? ' class="ilk"' : ''}>${esc(ad(id))}${id === uye.id ? ' (sen)' : ''}</li>`).join('')}</ol>
-        ${kurucu() ? '<div class="eylem"><button id="ok-oylama" class="ana">Herkes söyledi, oylamaya geç</button></div>' : '<p class="not">Herkes söyleyince kurucu oylamayı açacak.</p>'}</section>${kartBolum}${elenenHtml}`;
+      const sr = sirada(); const bende = sr === uye.id; const buTur = oda.soz?.[turAnahtari(a.tur)] ?? {};
+      return `${kopuk}${sonucKutusu(a)}<section class="kart kf-merkez ok-sira ${bende ? 'bende' : ''}"><div class="not">${sayi(a.tur)}. tur · sırayla tek kelime</div><div class="dev">${bende ? 'Sıra sende!' : sr ? `Sıra: ${esc(ad(sr))}` : 'Herkes söyledi'}</div>
+        ${bende ? `<form id="ok-soz-f" class="ok-sozf"><input id="ok-soz" maxlength="24" autocomplete="off" placeholder="Kelimeni yaz (istersen)" aria-label="Söylediğin kelime"><button class="ana">Söyledim</button></form><p class="not">Sesli söyle. Yazarsan herkesin ekranında kalır.</p>` : sr ? '' : '<p class="not">Oylama açılıyor…</p>'}</section>
+        ${kartBolum}<section class="kart"><h3>Söylenenler</h3><ul class="ok-liste">${a.ipucuSira.map((id) => kisi(id, sozler(id) || (odada(id) ? '' : '<small>çıktı</small>'), id === sr ? 'sirada' : buTur[id] ? 'tamam' : '')).join('')}</ul>
+        ${kurucu() ? `<div class="eylem">${sr && !bende ? `<button id="ok-atla" class="kucuk">${esc(ad(sr))} söyledi, geç</button>` : ''}<button id="ok-oylama" class="kucuk">Oylamaya geç</button></div>` : ''}</section>${elenenHtml}`;
     }
     if (a.faz === 'oylama') {
       const { verilen } = oySay(oylar, canli, a.adaylar);
       const benim = oylar[uye.id];
       const secenek = canli.filter((id) => id !== uye.id && (!a.adaylar || a.adaylar.includes(id)));
-      const kalan = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
-      return `<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
+      const kalan = a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null; const bekleyen = canli.filter((id) => odada(id) && !oylar[id]);
+      return `${kopuk}<section class="kart kf-merkez kf-saat ${kalan != null && kalan <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur · oylama${a.adaylar ? ' · tekrar' : ''}</div>
           ${kalan != null ? `<b class="kf-sayac" id="ok-sayac">${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}</b>` : ''}
-          <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : `Kim ${kimler}?`}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
-        ${benCanli ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
-        <div class="kf-oyuncular">${secenek.map((id) => `<button data-oy="${id}" class="${benim === id ? 'secili' : ''}">${esc(ad(id))}</button>`).join('')}</div>` : '<p class="not">Elendin; oy veremezsin.</p>'}
-        ${kurucu() ? `<div class="eylem"><button id="ok-bitir"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}`;
+          <div class="dev">Kim ${kimler}?</div>${a.adaylar ? `<p>Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}</p>` : ''}<p class="not">${verilen} / ${canli.length} kişi oy verdi${bekleyen.length && bekleyen.length <= 4 ? ` · beklenen: ${bekleyen.map((id) => esc(ad(id))).join(', ')}` : ''}</p></section>
+        ${benCanli ? `<div class="ok-secenek" role="group" aria-label="Oyunu ver">${secenek.map((id) => `<button data-oy="${id}" aria-pressed="${benim === id}">${avatar(id, ad(id))}<span class="ok-ad">${esc(ad(id))}</span>${sozler(id)}</button>`).join('')}</div><p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b>. Oylama bitene kadar değiştirebilirsin.` : 'Şüphelendiğin kişiye dokun.'}</p>` : `<p class="not">${oyunda ? 'Elendin, oy veremezsin.' : ''}</p>`}
+        ${kurucu() ? `<div class="eylem"><button id="ok-bitir" class="kucuk"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}`;
     }
     if (a.faz === 'sonuc') {
-      return `${sonucKutusu(a)}${kurucu() ? '<div class="eylem"><button id="ok-tur" class="ana">Sonraki tur</button></div>' : '<p class="not">Kurucu sonraki turu başlatacak.</p>'}${kartBolum}${elenenHtml}`;
+      return `${kopuk}${sonucKutusu(a)}${kurucu() ? '<div class="eylem"><button id="ok-tur" class="ana">Sonraki tur</button></div>' : '<p class="not">Kurucu sonraki turu başlatacak.</p>'}${elenenHtml}`;
     }
     // bitti
-    const s = a.sonuc ?? { roller: {} };
-    const masum = a.kazanan === 'masum';
-    return `${sonucKutusu(a)}<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : (a.mod === 'ajan' ? 'Ajanlar kazandı!' : 'İmposter\'lar kazandı!')}</div>
+    const s = a.sonuc ?? { roller: {} }; const masum = a.kazanan === 'masum'; const ben = s.roller[uye.id]; const kazandim = ben && ben.imposter !== masum;
+    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
         <p>Kelime: <b>${esc(s.masumKelime)}</b>${a.mod === 'farkli' ? ` · imposter kelimesi: <b>${esc(s.impKelime)}</b>` : ''}</p></section>
-      <section class="kart"><h3>Kim neydi?</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${r.imposter ? 'kf-kirmizi' : ''}">${r.imposter ? (a.mod === 'ajan' ? 'Ajan' : `İmposter · ${esc(r.kelime)}`) : 'Masum'}</td></tr>`).join('')}</table></section>
-      ${kurucu() ? '<div class="eylem"><button id="ok-yeni" class="ana">Yeni oyun (aynı oda)</button></div>' : '<p class="not">Kurucu yeni oyun başlatabilir.</p>'}`;
+      ${kurucu() ? '<div class="eylem"><button id="ok-hemen" class="ana">Yeni oyun</button><button id="ok-yeni">Ayarlara dön</button></div>' : '<p class="not">Kurucu yeni oyunu başlatabilir.</p>'}
+      <section class="kart"><h3>Kim neydi?</h3><ul class="ok-liste">${Object.entries(s.roller).sort((x, y) => y[1].imposter - x[1].imposter).map(([id, x]) => `<li class="${id === uye.id ? 'ben' : ''}">${avatar(id, x.ad)}<span class="ok-ad">${a.canli[id] ? esc(x.ad) : `<s>${esc(x.ad)}</s>`}</span>${sozler(id)}<b class="${x.imposter ? 'kf-kirmizi' : 'ok-masum'}">${x.imposter ? (a.mod === 'ajan' ? 'Ajan' : 'İmposter') : 'Masum'}</b></li>`).join('')}</ul></section>${sonucKutusu(a)}`;
   }
 
   function ciz() {
     if (kapandi || !oda) return;
+    const g = kok.querySelector('#ok-soz'); const yazi = g ? { v: g.value, odak: document.activeElement === g, bas: g.selectionStart } : null; // yazarken gelen güncelleme kelimeyi silmesin
     kok.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
+    const y = kok.querySelector('#ok-soz'); if (y && yazi) { y.value = yazi.v; if (yazi.odak) { y.focus({ preventScroll: true }); y.setSelectionRange(yazi.bas, yazi.bas); } }
+    const a = A(); const bende = a?.faz === 'ipucu' && sirada() === uye.id; if (bende && !siraBende) { try { navigator.vibrate?.([60, 50, 60]); } catch { /* yok say */ } } siraBende = bende;
     saatKur();
   }
 
@@ -185,32 +211,38 @@ export function kelimeOyunu(kok, kod, uye) {
         // Ekranı yeniden çizmeden döndür ki animasyon görünsün.
         acikKart = !acikKart;
         const arka = b.querySelector('.arka');
-        if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); }
+        if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); if (A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); }
         return;
       }
       if (b.dataset.oy) { await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); return; }
       switch (b.id) {
-        case 'ok-hazir': await yaz(`odalar/${kod}/hazir/${uye.id}`, true); break;
+        case 'ok-atla': { const id = sirada(); if (id) await yaz(`odalar/${kod}/soz/${turAnahtari(A().tur)}/${id}`, { m: '' }); break; }
+        case 'ok-hemen': b.disabled = true; await oyunuBaslat(kod, oda, uye, oda.ayar ?? { imposter: 2, kategori: 'karisik', sure: 2 }); break;
         case 'ok-ipucu': await ilerle((tam, ids, a) => sonrakiTur(tam, ids, a)); break;
         case 'ok-oylama': await ilerle((tam, ids, a) => oylamaBaslat(tam, ids, a, Date.now())); break;
         case 'ok-bitir': await oylamayiBitir(); break;
         case 'ok-tur': await ilerle((tam, ids, a) => sonrakiTur(tam, ids, { ...a, son: null })); break;
         case 'ok-yeni':
           await sil(`gizli/${kod}`); await sil(`oylar/${kod}`);
-          await guncelle(`odalar/${kod}`, { durum: 'lobi', acik: null, hazir: null });
+          await guncelle(`odalar/${kod}`, { durum: 'lobi', acik: null, hazir: null, soz: null });
           break;
         default: break;
       }
     } catch (err) { hata = err.message; ciz(); }
   });
 
+  kok.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'ok-soz-f') return; e.preventDefault(); if (sirada() !== uye.id) return; const m = kok.querySelector('#ok-soz').value.replace(/\s+/g, ' ').trim().slice(0, 24);
+    try { await yaz(`odalar/${kod}/soz/${turAnahtari(A().tur)}/${uye.id}`, { m }); } catch (err) { hata = err.message; ciz(); }
+  });
+
   return {
     guncelle(yeniOda) {
       const once = A()?.faz; oda = yeniOda;
-      if (A()?.faz !== once) acikKart = false; // faz değişince kart kapanır
-      oylariDinle(); ciz(); otomatikKapat();
+      if (A()?.faz !== once) { acikKart = false; hata = ''; if (once) window.scrollTo({ top: 0 }); } // faz değişince kart kapanır
+      oylariDinle(); ciz(); otomatikKapat(); otomatikIlerle();
     },
-    kapat() { kapandi = true; clearInterval(saat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
+    kapat() { kapandi = true; clearInterval(saat); clearTimeout(otoSaat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
   };
 }
 

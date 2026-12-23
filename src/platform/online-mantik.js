@@ -18,6 +18,14 @@ export function oySay(oylar, canliIdler, adaylar = null) {
   return { sayim, enCok, verilen };
 }
 
+/** Sayılan oylar: {oy veren: oy verdiği}. Eleme sonrası herkese gösterilir. */
+export function gecerliOylar(oylar, canli, adaylar = null) { return Object.fromEntries(Object.entries(oylar ?? {}).filter(([a, b]) => canli.includes(a) && canli.includes(b) && (!adaylar || adaylar.includes(b)))); }
+export const turAnahtari = (tur) => `t${tur}`;
+/** Bu turda kelimesini söyleme sırası kimde? Herkes söylediyse null. soz: {t1: {uye: {m}}}, odada: odadan çıkanlar atlanır. */
+export function siradaki(acik, soz, odada = () => true) { const l = soz?.[turAnahtari(acik.tur)] ?? {}; return (acik.ipucuSira ?? []).find((id) => odada(id) && !l[id]) ?? null; }
+/** Bir oyuncunun bütün turlarda söyledikleri; sesli söyleyip yazmadıysa "–". */
+export const soyledikleri = (soz, id) => Object.keys(soz ?? {}).sort((a, b) => Number(a.slice(1)) - Number(b.slice(1))).filter((t) => soz[t]?.[id]).map((t) => soz[t][id].m || '–');
+
 const canliIdler = (tam, ids) => ids.filter((_, i) => tam.oyuncular[i].canli);
 
 /** Herkese açık durumu tam durumdan üretir (roller hariç). */
@@ -34,7 +42,8 @@ export function acikDurum(tam, ids, acik) {
 /** Oyunu kurar: tam durum, herkese özel kartlar (gizli) ve açık durum. */
 export function oyunuKur({ oyuncular, cift, mod, imposter = 2, sure = 0, ipucu = null, rastgele = Math.random }) {
   const ids = oyuncular.map((o) => o.id);
-  const tam = yeniOyun({ adlar: oyuncular.map((o) => o.ad), cift, sure, imposter, rastgele });
+  const tam = yeniOyun({ adlar: ids, cift, sure, imposter, rastgele }); // aynı lakaplı iki kişi karışmasın diye oyun kimlikle yürür
+  tam.isim = Object.fromEntries(oyuncular.map((o) => [o.id, o.ad]));
   const gizli = {};
   let k = 0;
   tam.oyuncular.forEach((p, i) => {
@@ -53,7 +62,7 @@ export function oylamaBaslat(tam, ids, acik, simdi) {
 /** Oylamayı kapatır: tek kişi en çok oyu aldıysa elenir; eşitlikte adaylar arasında tekrar; hiç oy yoksa oylama tekrarlanır. */
 export function oylamayiKapat(tam, ids, acik, oylar, simdi) {
   let t = tam.faz === 'oylama' ? tam : oylamayaGec(tam, simdi);
-  const { enCok } = oySay(oylar, canliIdler(t, ids), acik.adaylar);
+  const canli = canliIdler(t, ids); const { enCok } = oySay(oylar, canli, acik.adaylar);
   if (enCok.length !== 1) {
     if (enCok.length > 1) t = esitlik(t, enCok.map((id) => ids.indexOf(id)), simdi);
     else if (t.ayar.sure) t = { ...t, bitis: simdi + t.ayar.sure * 60_000 };
@@ -65,7 +74,7 @@ export function oylamayiKapat(tam, ids, acik, oylar, simdi) {
   const bitti = !!t.kazanan;
   return {
     tam: t,
-    acik: acikDurum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sonuc(t, ids) : null }),
+    acik: acikDurum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son, sonOy: gecerliOylar(oylar, canli, acik.adaylar), adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sonuc(t, ids) : null }),
   };
 }
 
@@ -78,6 +87,6 @@ export function sonuc(tam, ids) {
   return {
     masumKelime: tam.kelimeler.masum,
     impKelime: tam.kelimeler.imposter,
-    roller: Object.fromEntries(ids.map((id, i) => [id, { ad: tam.oyuncular[i].ad, imposter: tam.oyuncular[i].imposter, kelime: tam.oyuncular[i].kelime }])),
+    roller: Object.fromEntries(ids.map((id, i) => [id, { ad: tam.isim?.[id] ?? tam.oyuncular[i].ad, imposter: tam.oyuncular[i].imposter, kelime: tam.oyuncular[i].kelime }])),
   };
 }
