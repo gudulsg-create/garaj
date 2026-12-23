@@ -3,7 +3,7 @@ import { GIRIS, KOSU, AZAMI, TUTAR_COK, YUVALAR, asama, sonNo, turAdi, girisAdi,
 import { turSansi, GUNLUK_OYUN } from '../../masa/kasa-mantik.js';
 import { gunNo } from '../../platform/coin-mantik.js';
 import { aktifUye, uyeDinle, avatarHtml } from '../../platform/online.js';
-import { dinle, yaz, birKez, onlineMumkun } from '../../platform/bulut.js';
+import { dinle, yaz, sil, birKez, onlineMumkun } from '../../platform/bulut.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, COIN_SVG } from '../../platform/coin.js';
 
 const SIMDI = { '.sv': 'timestamp' }; const SONUC = 2800; // biten uçuşun ekranda kalma süresi
@@ -12,7 +12,7 @@ const sayi = (n) => n.toLocaleString('tr-TR');
 export const katYaz = (k) => `${(k / 100).toFixed(2).replace('.', ',')}×`;
 const TUTARLAR = [10, 50, 100, 250, 500, 1000]; const HEDEFLER = [120, 150, 200, 300, 500, 1000, 2000, 5000]; const kisa = (h) => String(h / 100).replace('.', ',');
 
-const kartHtml = (y) => `<div class="uc-kart" data-yuva="${y}"${y > 1 ? ' hidden' : ''}><button type="button" class="uc-is" disabled>…</button>
+const kartHtml = (y) => `<div class="uc-kart" data-yuva="${y}"${y > 1 ? ' hidden' : ''}><button type="button" class="uc-is" disabled>…</button><button type="button" class="uc-iptal" hidden>Girişi iptal et</button>
   <div class="uc-ayar"><label>Giriş<span><input class="uc-tutar" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="${y}. giriş tutarı"><i>coin</i></span></label>
   <div class="uc-secim" role="group" aria-label="Hazır tutarlar"><button type="button" data-yarim>Yarım pot</button>${TUTARLAR.map((t) => `<button type="button" data-tutar="${t}">${sayi(t)}</button>`).join('')}</div>
   <label>Oto al<span><input class="uc-hedef" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Kapalı" aria-label="${y}. giriş için otomatik alma çarpanı"><i>×</i></span></label>
@@ -24,10 +24,10 @@ export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
     <div class="uc-govde"><div class="uc-sahne"><div class="uc-gorsel"></div><strong class="uc-kat">1,00×</strong><div class="uc-gecmis" aria-label="Son uçuşlar"></div><div class="uc-sayac" hidden><b></b><span>saniye sonra kalkış</span></div></div>
     <div class="uc-yan"><p class="uc-durum" role="status">Bağlanıyor…</p><a class="dugme ana uc-gir" href="#giris" hidden>Giriş yap</a><div class="uc-kartlar">${YUVALAR.map(kartHtml).join('')}</div><button type="button" class="uc-ikinci" aria-expanded="false">+ 2. girişi ekle</button>
     <section class="uc-liste"><h3><span>Uçaktakiler</span><small></small></h3><div></div></section></div></div>
-    <p class="not">${not}</p><p class="not">Uçak biri binince ${GIRIS / 1000} saniye bekler, sonra kalkar. Aynı uçuşa iki ayrı girişle binebilirsin. Uçak kaybolmadan alırsan giriş × çarpan kadar coin gelir, kaçırırsan giriş gider. Üst sınır ${AZAMI / 100}×, girişler en çok ${sayi(TUTAR_COK)} coin. Elle almada sunucuya ulaşma anı geçerlidir. Sevap Coin gerçek para değildir, paraya çevrilemez.</p></section>`;
+    <p class="not">${not}</p><p class="not">Uçak biri binince ${GIRIS / 1000} saniye bekler, sonra kalkar. Kalkışa kadar girişini değiştirebilir ya da iptal edebilirsin. Aynı uçuşa iki ayrı girişle binebilirsin. Uçak kaybolmadan alırsan giriş × çarpan kadar coin gelir, kaçırırsan giriş gider. Üst sınır ${AZAMI / 100}×, girişler en çok ${sayi(TUTAR_COK)} coin. Elle almada sunucuya ulaşma anı geçerlidir. Sevap Coin gerçek para değildir, paraya çevrilemez.</p></section>`;
   const $ = (s) => kok.querySelector(s); const E = { durum: $('.uc-durum'), kat: $('.uc-kat'), sayac: $('.uc-sayac'), gecmis: $('.uc-gecmis'), liste: $('.uc-liste div'), baslik: $('.uc-liste h3 span'), kisi: $('.uc-liste small'), ikinci: $('.uc-ikinci'), sahne: $('.uc-sahne') };
   const kayit = `garaj-ucus-${o}`; let ayar = {}; try { ayar = JSON.parse(localStorage.getItem(kayit)) ?? {}; } catch { /* yok say */ }
-  const kartlar = YUVALAR.map((yuva, i) => { const k = $(`[data-yuva="${yuva}"]`); const a = ayar.k?.[i] ?? {}; const q = { yuva, el: k, is: k.querySelector('.uc-is'), tutar: k.querySelector('.uc-tutar'), hedef: k.querySelector('.uc-hedef'), mesgul: false, sirada: false }; q.tutar.value = a.tutar ?? '50'; q.hedef.value = a.hedef ?? ''; return q; });
+  const kartlar = YUVALAR.map((yuva, i) => { const k = $(`[data-yuva="${yuva}"]`); const a = ayar.k?.[i] ?? {}; const q = { yuva, el: k, is: k.querySelector('.uc-is'), iptal: k.querySelector('.uc-iptal'), tutar: k.querySelector('.uc-tutar'), hedef: k.querySelector('.uc-hedef'), mesgul: '', sirada: false }; q.tutar.value = a.tutar ?? '50'; q.hedef.value = a.hedef ?? ''; return q; });
   let ikili = !!ayar.ikili; const sakla = () => { try { localStorage.setItem(kayit, JSON.stringify({ ikili, k: kartlar.map((q) => ({ tutar: q.tutar.value, hedef: q.hedef.value })) })); } catch { /* yok say */ } };
   let kapali = false; let bagli = false; let turlar = {}; let kes = null; let hata = ''; let hataZaman = 0; let sonListe = ''; let sonGecmis = ''; let no = 0; const gorulen = new Set(); let ilkListe = true; const G = gorsel($('.uc-gorsel'));
   const uyar = (m) => { hata = m; hataZaman = performance.now(); };
@@ -38,23 +38,29 @@ export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   const benim = (id, yuva) => { const u = aktifUye(); return u && id ? coinVerisi().defter.kasa[u.id]?.[girisAdi(id, yuva)] : null; };
   const hazirMi = () => { const d = coinVerisi(); return !!aktifUye() && d.hazir && !d.hata && !d.kasaHata && !d.salonHata && !d.turHata; };
   const hakki = (u) => { const g = gunNo(simdi()); return Math.max(0, GUNLUK_OYUN - Object.values(coinVerisi().defter.kasa[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
-  const engel = (q) => { const t = tutarOku(q.tutar.value); if (t === null) return `Giriş 10 ile ${sayi(TUTAR_COK)} arasında olmalı.`; if (hedefOku(q.hedef.value) === null) return `Otomatik al 1,01 ile ${AZAMI / 100} arasında olmalı, örneğin 2,5.`; const u = aktifUye(); if (!hakki(u.id)) return 'Günlük hakkın bitti.'; return kullanilabilir(u.id) < t ? 'Coinin bu girişe yetmiyor.' : ''; };
+  /** geri: değiştirilen girişin geri gelecek coini */
+  const engel = (q, geri = 0) => { const t = tutarOku(q.tutar.value); if (t === null) return `Giriş 10 ile ${sayi(TUTAR_COK)} arasında olmalı.`; if (hedefOku(q.hedef.value) === null) return `Otomatik al 1,01 ile ${AZAMI / 100} arasında olmalı, örneğin 2,5.`; const u = aktifUye(); if (!geri && !hakki(u.id)) return 'Günlük hakkın bitti.'; return kullanilabilir(u.id) + geri < t ? 'Coinin bu girişe yetmiyor.' : ''; };
 
   async function bin(q) {
-    const e = engel(q); if (e) { uyar(e); return; } const u = aktifUye(); const { A } = simdiki(); if (A.ad !== 'acik' && A.ad !== 'giris') return; q.mesgul = true; const yol = girisAdi(A.id ?? turAdi(o, A.n), q.yuva); const id = A.id ?? turAdi(o, A.n);
+    const e = engel(q); if (e) { uyar(e); return; } const u = aktifUye(); const { A } = simdiki(); if (A.ad !== 'acik' && A.ad !== 'giris') return; q.mesgul = 'Biniliyor…'; const yol = girisAdi(A.id ?? turAdi(o, A.n), q.yuva); const id = A.id ?? turAdi(o, A.n);
     onayBekle(yol); panel();
     try {
       if (A.ad === 'acik') await birKez(`turlar/${id}`, { n: A.n, a: SIMDI }).catch(() => {}); // başkası aynı anda açtıysa onun turuna binilir
       await yaz(`kasa/${u.id}/${yol}`, { o, t: id, b: tutarOku(q.tutar.value), hedef: hedefOku(q.hedef.value), z: SIMDI });
-    } catch { uyar('Bu uçuşa yetişemedin. Sonrakine binebilirsin.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = false; panel(); }
+    } catch { uyar('Bu uçuşa yetişemedin. Sonrakine binebilirsin.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = ''; panel(); }
   }
-  async function al(q, id) { const u = aktifUye(); const yol = `${girisAdi(id, q.yuva)}/al`; q.mesgul = true; onayBekle(yol); panel(); try { await yaz(`kasa/${u.id}/${yol}`, SIMDI); } catch { uyar('Alma isteği sunucuya geç ulaştı.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = false; panel(); } }
+  /** Kalkışa kadar girişi değiştirir (yeni) ya da iptal eder (null). */
+  async function duzelt(q, id, g, iptal) {
+    if (!iptal) { const e = engel(q, g.bahis); if (e) { uyar(e); return; } } const u = aktifUye(); const yol = girisAdi(id, q.yuva); q.mesgul = iptal ? 'İptal ediliyor…' : 'Değiştiriliyor…'; onayBekle(yol); panel();
+    try { if (iptal) await sil(`kasa/${u.id}/${yol}`); else await yaz(`kasa/${u.id}/${yol}`, { o, t: id, b: tutarOku(q.tutar.value), hedef: hedefOku(q.hedef.value), z: SIMDI }); } catch { uyar('Süre doldu, girişin olduğu gibi kaldı.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = ''; panel(); }
+  }
+  async function al(q, id) { const u = aktifUye(); const yol = `${girisAdi(id, q.yuva)}/al`; q.mesgul = 'Alınıyor…'; onayBekle(yol); panel(); try { await yaz(`kasa/${u.id}/${yol}`, SIMDI); } catch { uyar('Alma isteği sunucuya geç ulaştı.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = ''; panel(); } }
 
   const yazi = (e, v) => { if (e.textContent !== v) e.textContent = v; };
   function kartCiz(q, A, kat, hazir) {
-    const g = A.ad === 'acik' ? null : benim(A.id, q.yuva); const b = q.is; let m = ''; let is = ''; let sinif = ''; const t = tutarOku(q.tutar.value); const tutar = t === null ? '' : ` · ${sayi(t)} coin`; const acik = A.ad === 'acik' || A.ad === 'giris';
-    if (!hazir) m = 'Bekle…'; else if (q.mesgul) m = g ? 'Alınıyor…' : 'Biniliyor…'; else if (g?.bitti) { m = g.iade ? 'İade edildi' : g.odeme ? `${katYaz(g.kat)} aldın · ${sayi(g.odeme)}` : 'Kaçırdın'; sinif = g.odeme ? 'aldi' : 'kacti'; } else if (g && A.ad === 'havada') { m = `Al · ${sayi(Math.floor(g.bahis * kat / 100))} coin`; is = 'al'; sinif = 'havada'; } else if (g) { m = `Bindin · ${sayi(g.bahis)} coin`; sinif = 'bindi'; } else if (acik) { m = `Uçağa bin${tutar}`; is = 'bin'; } else if (q.sirada) { m = 'Sıradasın · vazgeç'; is = 'sira'; sinif = 'bindi'; } else { m = `Sonraki uçuşa bin${tutar}`; is = 'sira'; sinif = 'sonra'; }
-    yazi(b, m); b.disabled = !is; b.dataset.is = is; if (b.dataset.hal !== sinif) { b.dataset.hal = sinif; } const kilit = !!g && !g.bitti; for (const e of [q.tutar, q.hedef]) e.disabled = kilit; q.el.classList.toggle('kilitli', kilit);
+    const g = A.ad === 'acik' ? null : benim(A.id, q.yuva); const b = q.is; let m = ''; let is = ''; let sinif = ''; const t = tutarOku(q.tutar.value); const tutar = t === null ? '' : ` · ${sayi(t)} coin`; const acik = A.ad === 'acik' || A.ad === 'giris'; const duzenle = !!g && A.ad === 'giris' && !q.mesgul;
+    if (!hazir) m = 'Bekle…'; else if (q.mesgul) m = q.mesgul; else if (g?.bitti) { m = g.iade ? 'İade edildi' : g.odeme ? `${katYaz(g.kat)} aldın · ${sayi(g.odeme)}` : 'Kaçırdın'; sinif = g.odeme ? 'aldi' : 'kacti'; } else if (g && A.ad === 'havada') { m = `Al · ${sayi(Math.floor(g.bahis * kat / 100))} coin`; is = 'al'; sinif = 'havada'; } else if (g && duzenle && t !== null && hedefOku(q.hedef.value) !== null && (t !== g.bahis || hedefOku(q.hedef.value) !== g.hedef)) { m = `Değiştir${tutar}`; is = 'degis'; } else if (g) { m = `Bindin · ${sayi(g.bahis)} coin`; sinif = 'bindi'; } else if (acik) { m = `Uçağa bin${tutar}`; is = 'bin'; } else if (q.sirada) { m = 'Sıradasın · vazgeç'; is = 'sira'; sinif = 'bindi'; } else { m = `Sonraki uçuşa bin${tutar}`; is = 'sira'; sinif = 'sonra'; }
+    yazi(b, m); b.disabled = !is; b.dataset.is = is; if (b.dataset.hal !== sinif) { b.dataset.hal = sinif; } const kilit = (!!g && !g.bitti && !duzenle) || !!q.mesgul; q.iptal.hidden = !(duzenle && hazir); for (const e of [q.tutar, q.hedef]) e.disabled = kilit; q.el.classList.toggle('kilitli', kilit);
     const h = hedefOku(q.hedef.value); q.tutar.setAttribute('aria-invalid', String(t === null)); q.hedef.setAttribute('aria-invalid', String(h === null)); for (const d of q.el.querySelectorAll('.uc-secim button')) { d.disabled = kilit; const s = d.dataset.tutar ? Number(d.dataset.tutar) === t : d.dataset.hedef ? Number(d.dataset.hedef) === h : false; d.setAttribute('aria-pressed', String(s)); }
     if (q.sirada && acik && hazir && !q.mesgul && !g) { q.sirada = false; bin(q); }
   }
@@ -77,7 +83,8 @@ export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   }
   kok.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; if (b.classList.contains('geri')) { anaSayfa(); return; } if (b === E.ikinci) { ikili = !ikili; kartlar[1].sirada = false; sakla(); panel(); return; } const q = kartlar.find((x) => x.el.contains(b)); if (!q) return; hata = '';
-    if (b === q.is) { if (q.mesgul) return; const { A } = simdiki(); if (b.dataset.is === 'al' && A.ad === 'havada') al(q, A.id); else if (b.dataset.is === 'bin') bin(q); else if (b.dataset.is === 'sira') { const m = q.sirada ? '' : engel(q); if (m) uyar(m); else q.sirada = !q.sirada; } panel(); return; }
+    if (b === q.iptal) { const { A } = simdiki(); const g = A.ad === 'giris' ? benim(A.id, q.yuva) : null; if (g && !q.mesgul) duzelt(q, A.id, g, true); return; }
+    if (b === q.is) { if (q.mesgul) return; const { A } = simdiki(); if (b.dataset.is === 'degis') { const g = A.ad === 'giris' ? benim(A.id, q.yuva) : null; if (g) duzelt(q, A.id, g, false); return; } if (b.dataset.is === 'al' && A.ad === 'havada') al(q, A.id); else if (b.dataset.is === 'bin') bin(q); else if (b.dataset.is === 'sira') { const m = q.sirada ? '' : engel(q); if (m) uyar(m); else q.sirada = !q.sirada; } panel(); return; }
     if (b.dataset.tutar) q.tutar.value = b.dataset.tutar; else if (b.dataset.hedef) q.hedef.value = b.dataset.hedef === '0' ? '' : kisa(Number(b.dataset.hedef)); else if ('yarim' in b.dataset) { const y = aktifUye() ? yarimPot(kullanilabilir(aktifUye().id)) : 0; if (y) q.tutar.value = String(y); else uyar('Yarım pot için en az 20 coinin olmalı.'); } sakla(); panel();
   });
   kok.addEventListener('input', () => { hata = ''; sakla(); panel(); }); const k1 = coinDinle(() => { topla(); panel(); }); const k2 = uyeDinle(() => panel()); const saat = setInterval(panel, 100);

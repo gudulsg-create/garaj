@@ -596,7 +596,7 @@
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$uye": {
     "$id": {
-     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && ((!data.exists() && newData.exists()) || ((data.child('o').val() === 'yi' || data.child('o').val() === 'gp') && root.child('turlar').child(data.child('t').val()).child('a').exists() && !root.child('turlar').child(data.child('t').val()).child('k').exists() && now < root.child('turlar').child(data.child('t').val()).child('a').val() + 6000))",
      ".validate": "newData.hasChildren(['o', 'b', 'hedef', 't', 'z'])",
      "o": {
       ".validate": "newData.val() === 'yi' || newData.val() === 'gp'"
