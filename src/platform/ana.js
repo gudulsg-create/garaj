@@ -21,7 +21,7 @@ import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
-import { borcSayfasi, kasaSeridi } from './borc.js';
+import { kasaSeridi } from './kasa-serit.js';
 import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
@@ -111,7 +111,6 @@ const SAYFALAR = {
   online: (kok) => onlineSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
   salon: (kok, p) => salonSayfasi(kok, p),
-  borc: (kok) => borcSayfasi(kok),
   bulusma: (kok) => bulusmaSayfasi(kok),
   istatistik: (kok) => istatistikSayfasi(kok),
   dokum: (kok, uye) => dokumSayfasi(kok, uye),

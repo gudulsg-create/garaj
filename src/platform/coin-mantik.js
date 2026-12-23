@@ -41,7 +41,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   tur = 'duzeltme';
   for (const t of DUZELTME) if (uyeler?.[t.u]) sirala(t.z, 0, t.id, () => ekle(t.u, -Math.min(t.n, Math.max(0, al(t.u)))));
 
-  // Borç: onay anında verenden alana geçer, ödemeler geri döner; toplam coin değişmez
+  // Borç özelliği kapalı (kodu kenar/borc dalında). Kapanmadan onaylanan borçlar bakiyelerde durur: coin verenden alana geçer, toplam değişmez
   tur = 'borc'; const borcHesap = {};
   for (const [id, x] of Object.entries(borc ?? {})) {
     if (!x.ok || x.red || x.a === x.v || !Number.isInteger(x.n) || x.n < 1) continue; const h = borcHesap[id] = { gecerli: false, kalan: x.n, odenen: 0 }; kimlik = id;

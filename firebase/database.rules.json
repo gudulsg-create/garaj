@@ -877,59 +877,7 @@
    }
   },
   "borc": {
-   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
-   "$id": {
-    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('y').val() === root.child('uidler').child(auth.uid).val() && (newData.child('a').val() === root.child('uidler').child(auth.uid).val() || newData.child('v').val() === root.child('uidler').child(auth.uid).val()) && newData.child('a').val() !== newData.child('v').val() && !newData.child('ok').exists() && !newData.child('red').exists() && !newData.child('sil').exists() && !newData.child('o').exists()",
-    ".validate": "newData.hasChildren(['a', 'v', 'n', 'y', 'z']) && $id.length <= 30",
-    "a": {
-     ".validate": "newData.isString() && root.child('uyeler').child(newData.val()).exists()"
-    },
-    "v": {
-     ".validate": "newData.isString() && root.child('uyeler').child(newData.val()).exists()"
-    },
-    "y": {
-     ".validate": "newData.isString() && root.child('uyeler').child(newData.val()).exists()"
-    },
-    "n": {
-     ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 10 && newData.val() <= 5000"
-    },
-    "m": {
-     ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 60"
-    },
-    "z": {
-     ".validate": "newData.val() === now"
-    },
-    "ok": {
-     ".write": "auth != null && !data.exists() && newData.exists() && data.parent().child('n').exists() && !data.parent().child('red').exists() && data.parent().child('y').val() !== root.child('uidler').child(auth.uid).val() && (data.parent().child('a').val() === root.child('uidler').child(auth.uid).val() || data.parent().child('v').val() === root.child('uidler').child(auth.uid).val())",
-     ".validate": "newData.val() === now"
-    },
-    "red": {
-     ".write": "auth != null && !data.exists() && newData.exists() && data.parent().child('n').exists() && !data.parent().child('ok').exists() && (data.parent().child('a').val() === root.child('uidler').child(auth.uid).val() || data.parent().child('v').val() === root.child('uidler').child(auth.uid).val())",
-     ".validate": "newData.val() === now"
-    },
-    "sil": {
-     ".write": "auth != null && !data.exists() && newData.exists() && data.parent().child('ok').exists() && data.parent().child('v').val() === root.child('uidler').child(auth.uid).val()",
-     ".validate": "newData.val() === now"
-    },
-    "o": {
-     "$p": {
-      ".write": "auth != null && !data.exists() && newData.exists() && data.parent().parent().child('ok').exists() && !data.parent().parent().child('sil').exists() && data.parent().parent().child('a').val() === root.child('uidler').child(auth.uid).val()",
-      ".validate": "newData.hasChildren(['n', 'z']) && $p.length <= 30",
-      "n": {
-       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1 && newData.val() <= root.child('borc').child($id).child('n').val()"
-      },
-      "z": {
-       ".validate": "newData.val() === now"
-      },
-      "$diger": {
-       ".validate": false
-      }
-     }
-    },
-    "$diger": {
-     ".validate": false
-    }
-   }
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()"
   }
  }
 }
