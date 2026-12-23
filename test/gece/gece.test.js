@@ -27,5 +27,11 @@ test('şehir kutuları: ön sıradaki binalar bire bir, arka sıralar kesilmez',
 });
 test('modeller: sonlu köşeler, tekerler yerde, pervane burunda', () => {
   const u = M.ucakModeli(); assert.equal(u.length % (M.KOSE * 3), 0); assert.ok(u.every(Number.isFinite)); let alt = 9; let on = -9; for (let i = 0; i < u.length; i += M.KOSE) { alt = Math.min(alt, u[i + 1]); on = Math.max(on, u[i]); } assert.ok(Math.abs(alt) < 0.06, String(alt)); assert.ok(on > 3.8 && on < 4.5);
-  for (const f of [M.pervaneModeli, M.zeplinModeli, M.koliModeli, M.agacModeli, () => M.bulutModeli(() => 0.5)]) { const v = f(); assert.ok(v.length > 100 && v.length % (M.KOSE * 3) === 0 && v.every(Number.isFinite)); }
+  for (const f of [M.pervaneModeli, M.zeplinModeli, M.koliModeli, M.agacModeli, M.atlayanModeli, () => M.parasutModeli(0xf2604a, 0xfff1d0), () => M.bulutModeli(() => 0.5)]) { const v = f(); assert.ok(v.length > 100 && v.length % (M.KOSE * 3) === 0 && v.every(Number.isFinite)); }
+});
+test('yolcu kafaları: herkese ayrı yer, çakışma yok, kalabalıkta üst üste, gövdenin üstünde', () => {
+  assert.deepEqual(G.koltuklar(0).yer, []); for (let n = 1; n <= 30; n++) {
+    const { r, yer } = G.koltuklar(n); assert.equal(yer.length, Math.min(n, G.EN_COK_KAFA)); assert.ok(r > 0.7 && r < 1.2);
+    yer.forEach((a, i) => { assert.ok(a.x > -6 && a.x < 3 && a.y > 2.8, `${n} ${i}`); for (const b of yer.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > r * 1.45, `${n}: ${i} çakışıyor`); });
+  } assert.ok(Math.max(...G.koltuklar(17).yer.map((k) => k.y)) > Math.max(...G.koltuklar(3).yer.map((k) => k.y)));
 });

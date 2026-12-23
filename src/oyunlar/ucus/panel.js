@@ -18,7 +18,7 @@ const kartHtml = (y) => `<div class="uc-kart" data-yuva="${y}"${y > 1 ? ' hidden
   <label>Oto al<span><input class="uc-hedef" inputmode="decimal" maxlength="5" autocomplete="off" placeholder="Kapalı" aria-label="${y}. giriş için otomatik alma çarpanı"><i>×</i></span></label>
   <div class="uc-secim" role="group" aria-label="Hazır çarpanlar"><button type="button" data-hedef="0">Kapalı</button>${HEDEFLER.map((h) => `<button type="button" data-hedef="${h}">${kisa(h)}×</button>`).join('')}</div></div></div>`;
 
-/** gorsel(alan) → { kare(durum), alindi(yolcu), kapat() } */
+/** gorsel(alan) → { kare(durum), yolcu(binenler), alindi(giriş, ben), kapat() } */
 export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   kok.innerHTML = `<section class="uc uc-${o}"><div class="oyunust"><button type="button" class="kucuk geri">← Garaj</button><h2>${ad}</h2></div>
     <div class="uc-govde"><div class="uc-sahne"><div class="uc-gorsel"></div><strong class="uc-kat">1,00×</strong><div class="uc-gecmis" aria-label="Son uçuşlar"></div><div class="uc-sayac" hidden><b></b><span>saniye sonra kalkış</span></div></div>
@@ -66,6 +66,7 @@ export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
     // liste: tur açılana kadar son uçuşu gösterir
     const gosterilen = A.ad === 'acik' ? A.once?.id : A.id; const l = d.hazir && gosterilen ? yolcular(d.defter.kasa, d.uyeler, gosterilen) : []; const kisi = [...new Set(l.map((x) => x.uye))]; yazi(E.baslik, A.ad === 'acik' && l.length ? 'Son uçuş' : 'Uçaktakiler'); yazi(E.kisi, kisi.length ? `${kisi.length} kişi` : '');
     const html = kisi.length ? kisi.map((k) => { const n = l.filter((x) => x.uye === k); const r = uyeOrani(d.defter.kasa[k], o); return `<article class="uc-yolcu${k === u?.id ? ' ben' : ''}">${avatarHtml(k, n[0].ad)}<div class="uc-kim"><b>${esc(n[0].ad)}</b><span title="Toplam coin">${COIN_SVG}${sayi(d.defter.uye(k).bakiye)}</span><span class="uc-oran" title="${r.n} girişin ${r.kazanc} tanesini aldı"><i style="--o:${r.yuzde}%"></i>%${r.yuzde} kazanma</span></div><div class="uc-girisler">${n.map((x) => `<span class="${!x.bitti ? 'hava' : x.iade ? '' : x.odeme ? 'aldi' : 'kacti'}"><em>${sayi(x.bahis)}</em>${!x.bitti ? (x.hedef ? `oto ${kisa(x.hedef)}×` : 'uçuyor') : x.iade ? 'iade' : x.odeme ? `${katYaz(x.kat)} <b>+${sayi(x.odeme)}</b>` : 'kaçırdı'}</span>`).join('')}</div></article>`; }).join('') : '<p class="not">Uçakta kimse yok. İlk sen bin!</p>'; if (html !== sonListe) { sonListe = html; E.liste.innerHTML = html; }
+    G.yolcu?.(A.ad === 'acik' ? [] : kisi.map((k) => { const n = l.filter((x) => x.uye === k); return { uye: k, ad: n[0].ad, ben: k === u?.id, indi: n.every((x) => x.bitti) && n.some((x) => x.odeme && !x.iade) }; }));
     for (const x of l) if (x.bitti && x.odeme && !x.iade) { const a = `${x.uye}/${girisAdi(gosterilen, x.yuva)}`; if (!gorulen.has(a)) { gorulen.add(a); if (!ilkListe && A.ad === 'havada') G.alindi?.(x, x.uye === u?.id); } } if (d.hazir) ilkListe = false;
     const gh = gecmis(turlar, o, an - (bitti ? 0 : 0), turSansi, 12).map((x) => `<span class="${x.kat >= 1000 ? 'cok' : x.kat >= 200 ? 'iyi' : ''}">${katYaz(x.kat)}</span>`).join(''); if (gh !== sonGecmis) { sonGecmis = gh; E.gecmis.innerHTML = gh; }
   }

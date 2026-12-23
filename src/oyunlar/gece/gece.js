@@ -30,3 +30,17 @@ export function rota(ms) {
   const t = ms / 1000; if (t <= -KOSU) return { x: GARAJ_X, y: 0, aci: 0, v: 0, durum: 'bekle' }; if (t < 0) { const k = t + KOSU; return { x: GARAJ_X + 11 * k * k, y: 0, aci: 0, v: 22 * k, durum: 'kos' }; }
   const e = 0.03; const dy = (yuksek(t + e) - yuksek(Math.max(0, t - e))) / (t < e ? t + e : 2 * e); const dx = 33 + 0.8 * t; return { x: ileri(t), y: Math.max(0, yuksek(t)), aci: Math.atan2(dy, dx), v: Math.hypot(dx, dy), durum: 'ucus' };
 }
+
+export const EN_COK_KAFA = 24;
+/**
+ * Yolcu kafalarının uçaktaki yerleri (model ölçüsünde). Önce gövde sırası, sonra üst kanat; dolunca üst üste binerler.
+ * → {r: yarıçap, yer: [{x, y}]}. Yer sırası biniş sırasıdır, ilk yer pilotundur.
+ */
+export function koltuklar(n) {
+  const r = n <= 3 ? 1.12 : n <= 7 ? 0.98 : 0.84; const ara = r * 1.94; const govde = Math.floor(3.9 / ara) + 1; const kanat = Math.floor(2.3 / ara) + 1; const yer = [];
+  for (let kat = 0; yer.length < Math.min(n, EN_COK_KAFA); kat++) {
+    for (let i = 0; i < govde; i++) { const x = -0.75 - i * ara - (kat % 2) * ara * 0.5; yer.push({ x, y: 2.95 + r * 0.8 + x * 0.12 + kat * ara * 0.9 }); }
+    for (let i = 0; i < kanat; i++) yer.push({ x: 2.35 - i * ara + (kanat === 1 ? -0.3 : 0), y: 4.3 + r * 0.95 + kat * ara * 0.9 + 0.12 });
+  }
+  return { r, yer: yer.slice(0, Math.min(n, EN_COK_KAFA)) };
+}

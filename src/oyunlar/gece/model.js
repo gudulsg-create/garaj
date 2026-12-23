@@ -76,3 +76,14 @@ export function koliModeli() {
 /** Yumuşak bulut kümesi. */
 export function bulutModeli(r) { const m = ag(); const n = 6; for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * 40; const b = 1 - Math.abs(x) / 30; m.kure(x + r() * 5, r() * 3 + b * 3, (r() - 0.5) * 10, 9 + r() * 6, 4 + b * 6, 7, renk(0x8fa0d8), 8, 12); } return m.bitir(); }
 export function agacModeli() { const m = ag(); m.cubuk([0, 0, 0], [0, 2.2, 0], 0.28, renk(0x5b4335)); m.kure(0, 3.9, 0, 1.9, 2.2, 1.9, renk(0x2f7a63), 7, 9).kure(0.9, 3.1, 0.6, 1.2, 1.2, 1.2, renk(0x3b8f70), 6, 8); return m.bitir(); }
+/** Paraşütçü: kafa ayrıca çizilir ve (0, 0) noktasındadır; gövde aşağıda, kubbe yukarıdadır. */
+export function atlayanModeli() {
+  const m = ag(); m.kure(0, -2.05, 0, 0.72, 1.05, 0.55, TURKUAZ, 7, 10); for (const z of [-0.3, 0.3]) { m.cubuk([0, -2.8, z], [0.35, -4.1, z * 1.3], 0.24, KOYU).kure(0.5, -4.2, z * 1.3, 0.38, 0.22, 0.24, MERCAN, 5, 7); }
+  for (const x of [-1, 1]) m.cubuk([x * 0.5, -1.45, 0], [x * 1.25, 0.5, 0], 0.17, TURKUAZ, 6).kure(x * 1.28, 0.6, 0, 0.22, 0.22, 0.22, KREM, 5, 7); return m.bitir();
+}
+/** Paraşüt kubbesi ve ipleri; ipler (±1.28, 0.6) noktasında elde toplanır. */
+export function parasutModeli(a, b) {
+  const m = ag(); const A = renk(a, 0.3); const B = renk(b, 0.3); const R = 4.3;
+  m.yuzey(7, 24, (u, w) => { const t = u * 1.42; const c = w * IKIPI; const dalga = 1 + 0.05 * Math.cos(c * 8) * u; return [R * Math.sin(t) * Math.cos(c) * dalga, 5.4 + R * 0.78 * Math.cos(t), R * Math.sin(t) * Math.sin(c) * dalga]; }, (u, w) => (Math.floor(w * 8) % 2 ? A : B));
+  for (let i = 0; i < 8; i++) { const c = (i / 8) * IKIPI; const x = R * 0.98 * Math.cos(c); m.cubuk([x, 5.95, R * 0.98 * Math.sin(c)], [x < 0 ? -1.28 : 1.28, 0.7, 0], 0.045, KREM, 3); } return m.bitir();
+}
