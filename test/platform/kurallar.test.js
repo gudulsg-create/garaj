@@ -36,7 +36,7 @@ test('Kapanan oyunlar okunur, yeni giriş ve hamle kabul edilmez', () => {
   for (const p of ['kasa','ucuslar','iddaa/kuponlar','iddaa/yonetim']) {
     assert.ok(d.oku('ua',p)); assert.ok(!d.oku('ux',p));
   }
-  for (const o of ['slot','bj','irtifa','rulet']) {
+  for (const o of ['slot','bj','irtifa','ucus','rulet']) {
     assert.ok(!d.yaz('ua','kasa/a/1',{o,z:TS,b:10,hedef:0,s:{n17:10}}));
   }
   for (const p of ['kasa/a/1/al','kasa/a/1/h/0','ucuslar/u1','iddaa/yonetim/1','iddaa/kuponlar/h16/a/1']) assert.ok(!d.yaz('ua',p,TS));
@@ -85,23 +85,16 @@ test('skor: üye yalnız kendi puanını, yalnız yükselterek yazar', () => {
   assert.ok(d.yaz('ua', 'skor/ucus/a', p(10))); assert.ok(d.yaz('ua', 'skor/ucus/a', p(11))); assert.ok(d.yaz('ub', 'skor/teker/b', p(5))); assert.ok(d.oku('uc', 'skor/ucus')); assert.ok(!d.oku('ux', 'skor/ucus'));
   hayir('ua', 'skor/ucus/a', p(11)); hayir('ua', 'skor/ucus/a', p(3)); hayir('ua', 'skor/ucus/a', null); hayir('ub', 'skor/ucus/a', p(99)); hayir('ux', 'skor/ucus/x', p(9)); hayir('ua', 'skor/baska/a', p(9)); hayir('ua', 'skor/sapan/a', p(1.5)); hayir('ua', 'skor/sapan/a', p(5, 123)); hayir('ua', 'skor/sapan/a', { ...p(5), x: 1 });
 });
-test('Ortak uçuşta tek giriş, tek damga, geç giriş ve çift ödeme yok', () => {
-  const d=kur(), t=1800000000000, id='u'+t, p='kasa/a/'+id, g='ucuslar/'+id;
-  const k={o:'ucus',tur:t,z:TS,b:10,hedef:0};
-  assert.ok(!d.yaz('ua',p+'x',k,t));
-  assert.ok(d.yaz('ua',p,k,t+9000));
-  assert.ok(!d.yaz('ua',p,k,t+9200));
-  assert.ok(!d.yaz('ua',g,TS,t+9900));
-  assert.ok(!d.yaz('ub','kasa/b/'+id,k,t+10000));
-  assert.ok(!d.yaz('ub',g,TS,t+11000));
-  assert.ok(d.yaz('ua',g,TS,t+11500));
-  assert.ok(!d.yaz('ua',g,TS,t+12000));
-  assert.ok(!d.yaz('ua',p+'/al',TS,t+13000));
-  assert.ok(d.yaz('ua',p+'/al',TS,t+15000));
-  assert.ok(!d.yaz('ua',p+'/al',TS,t+16000));
+test('Uçuş turu: ilk binen açar, 6 saniye sonra damgalanır, sıradaki tur ancak sonra açılır', () => {
+  const d = kur(); const t = 1800000000000; const g = 'turlar/y1000001'; const hayir = (...x) => assert.equal(d.yaz(...x), false, JSON.stringify(x));
+  hayir('ux', g, { n: 1000001, a: TS }, t); hayir('ua', g, { n: 1000001, a: 5 }, t); hayir('ua', g, { n: 1000002, a: TS }, t); hayir('ua', 'turlar/x1000001', { n: 1000001, a: TS }, t); hayir('ua', g, { n: 1000001, a: TS, k: TS }, t); hayir('ua', 'turlar/y1000002', { n: 1000002, a: TS }, t);
+  assert.ok(d.yaz('ua', g, { n: 1000001, a: TS }, t)); hayir('ub', g, { n: 1000001, a: TS }, t + 10); hayir('ub', g, null, t + 10); hayir('ub', `${g}/k`, TS, t + 5999); hayir('ub', `${g}/k`, t + 6000, t + 6500); hayir('ua', 'turlar/y1000002', { n: 1000002, a: TS }, t + 7000);
+  assert.ok(d.yaz('ub', `${g}/k`, TS, t + 6100)); hayir('ua', `${g}/k`, TS, t + 6200); hayir('ua', `${g}/a`, TS, t + 6200); assert.ok(d.yaz('ua', 'turlar/y1000002', { n: 1000002, a: TS }, t + 12000)); hayir('ua', 'turlar/y1000003', { n: 1000003, a: TS }, t + 13000);
+  hayir('ua', 'turlar/y1000002/k', TS, t + 32000); assert.ok(d.yaz('ua', 'turlar/y1000003', { n: 1000003, a: TS }, t + 32000)); assert.ok(d.yaz('ub', 'turlar/g1000001', { n: 1000001, a: TS }, t)); assert.ok(d.oku('uc', 'turlar')); assert.ok(!d.oku('ux', 'turlar')); hayir('ua', 'ucuslar/u1', TS, t);
 });
-test('Ortak uçuş: tutar ve hedef listeden, başkası adına ve sonradan değişiklik yok', () => {
-  const d = kur(), t = 1800000000000, p = 'kasa/a/u' + t; const k = { o: 'ucus', tur: t, z: TS, b: 50, hedef: 200 };
-  for (const ek of [{ b: 11 }, { b: 0 }, { b: 5000 }, { hedef: 999 }, { al: TS }, { odeme: 500 }, { z: 1 }, { o: 'slot' }, { s: { n17: 10 } }, { tur: t - 30000 }]) assert.equal(d.yaz('ua', p, { ...k, ...ek }, t + 5000), false, JSON.stringify(ek));
-  assert.equal(d.yaz('ub', p, k, t + 5000), false); assert.ok(d.yaz('ua', p, k, t + 5000)); for (const [y, v] of [['/hedef', 150], ['/b', 10], ['', null]]) assert.equal(d.yaz('ua', p + y, v, t + 6000), false, y);
+test('Uçuş girişi: iki yuva, 10–1000 coin, elle hedef; geç giriş, değişiklik ve başkası adına işlem yok', () => {
+  const d = kur(); const t = 1800000000000; d.yaz('ua', 'turlar/y1000001', { n: 1000001, a: TS }, t); const p = 'kasa/a/y1000001-'; const g = (ek = {}) => ({ o: 'yi', t: 'y1000001', b: 50, hedef: 0, z: TS, ...ek }); const hayir = (...x) => assert.equal(d.yaz(...x), false, JSON.stringify(x));
+  for (const ek of [{ b: 9 }, { b: 1001 }, { b: 10.5 }, { hedef: 100 }, { hedef: 5001 }, { z: 1 }, { o: 'slot' }, { o: 'gp' }, { t: 'y1000002' }, { al: TS }, { odeme: 5 }]) hayir('ua', `${p}1`, g(ek), t + 100);
+  hayir('ub', `${p}1`, g(), t + 100); hayir('ua', `${p}3`, g(), t + 100); hayir('ua', `${p}1`, g(), t + 6000); assert.ok(d.yaz('ua', `${p}1`, g({ b: 1000, hedef: 137 }), t + 100)); assert.ok(d.yaz('ua', `${p}2`, g({ b: 10 }), t + 200)); hayir('ua', `${p}1`, g(), t + 300); hayir('ua', `${p}1/b`, 10, t + 300); hayir('ua', `${p}1`, null, t + 300);
+  hayir('ua', `${p}1/al`, TS, t + 5000); d.yaz('ua', 'turlar/y1000001/k', TS, t + 6000); hayir('uc', 'kasa/c/y1000001-1', g(), t + 6050); hayir('ua', `${p}1/al`, TS, t + 7000); hayir('ub', `${p}1/al`, TS, t + 9000); hayir('ua', `${p}1/al`, t + 8000, t + 9000); assert.ok(d.yaz('ua', `${p}1/al`, TS, t + 9000)); hayir('ua', `${p}1/al`, TS, t + 9100); hayir('ua', `${p}2/al`, TS, t + 40000);
 });

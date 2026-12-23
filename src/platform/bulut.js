@@ -30,6 +30,8 @@ export function bulut() {
 
 async function yol(p) { const b = await bulut(); return { b, r: b.f.ref(b.db, p) }; }
 export async function oku(p) { const { b, r } = await yol(p); return (await b.f.get(r)).val(); }
+/** Yol boşsa yazar; doluysa dokunmaz. */
+export async function birKez(p, v) { const { b, r } = await yol(p); await b.f.runTransaction(r, (x) => (x === null ? v : undefined), { applyLocally: false }); }
 export async function yaz(p, v) { const { b, r } = await yol(p); await b.f.set(r, v); }
 export async function sil(p) { const { b, r } = await yol(p); await b.f.remove(r); }
 export async function guncelle(p, v) { const { b, r } = await yol(p); await b.f.update(r, v); }

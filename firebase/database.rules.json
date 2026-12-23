@@ -597,25 +597,25 @@
    "$uye": {
     "$id": {
      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-     ".validate": "newData.hasChildren(['o', 'b', 'hedef', 'tur', 'z'])",
+     ".validate": "newData.hasChildren(['o', 'b', 'hedef', 't', 'z'])",
      "o": {
-      ".validate": "newData.val() === 'ucus'"
+      ".validate": "newData.val() === 'yi' || newData.val() === 'gp'"
      },
      "b": {
-      ".validate": "newData.val() === 10 || newData.val() === 50 || newData.val() === 100 || newData.val() === 250 || newData.val() === 500"
+      ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 10 && newData.val() <= 1000"
      },
      "hedef": {
-      ".validate": "newData.val() === 0 || newData.val() === 150 || newData.val() === 200 || newData.val() === 300 || newData.val() === 500"
+      ".validate": "newData.isNumber() && newData.val() % 1 === 0 && (newData.val() === 0 || (newData.val() >= 101 && newData.val() <= 5000))"
      },
-     "tur": {
-      ".validate": "newData.parent().child('o').val() === 'ucus' && newData.isNumber() && newData.val() % 30000 === 0 && $id === 'u' + newData.val() && newData.parent().child('z').val() >= newData.val() && newData.parent().child('z').val() < newData.val() + 10000"
+     "t": {
+      ".validate": "newData.isString() && ($id === newData.val() + '-1' || $id === newData.val() + '-2') && ((newData.parent().child('o').val() === 'yi' && newData.val().beginsWith('y')) || (newData.parent().child('o').val() === 'gp' && newData.val().beginsWith('g'))) && root.child('turlar').child(newData.val()).child('a').exists()"
      },
      "z": {
-      ".validate": "newData.val() === now || newData.val() === data.val()"
+      ".validate": "newData.val() === data.val() || (newData.val() === now && root.child('turlar').child(newData.parent().child('t').val()).child('a').exists() && !root.child('turlar').child(newData.parent().child('t').val()).child('k').exists() && now < root.child('turlar').child(newData.parent().child('t').val()).child('a').val() + 6000)"
      },
      "al": {
       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists()",
-      ".validate": "data.parent().child('o').val() === 'ucus' && newData.val() === now && root.child('ucuslar').child($id).exists() && now >= data.parent().child('tur').val() + 14000 && now < data.parent().child('tur').val() + 30000"
+      ".validate": "newData.val() === now && root.child('turlar').child(newData.parent().child('t').val()).child('k').exists() && now >= root.child('turlar').child(newData.parent().child('t').val()).child('k').val() + 1500 && now < root.child('turlar').child(newData.parent().child('t').val()).child('k').val() + 23000"
      },
      "$diger": {
       ".validate": false
@@ -625,9 +625,25 @@
   },
   "ucuslar": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   ".write": false
+  },
+  "turlar": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$id": {
-    ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && !data.exists() && newData.exists() && root.child('kasa').child(root.child('uidler').child(auth.uid).val()).child($id).child('o').val() === 'ucus'",
-    ".validate": "newData.val() === now && now % 30000 >= 10000 && now % 30000 < 14000 && $id === 'u' + (now - now % 30000)"
+    ".write": "auth != null && root.child('uidler').child(auth.uid).exists() && newData.exists() && (!data.exists() || !data.child('k').exists())",
+    ".validate": "newData.hasChildren(['n', 'a'])",
+    "n": {
+     ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 1000001 && (data.val() === newData.val() || ($id === 'y' + newData.val() && (newData.val() === 1000001 || (root.child('turlar').child('y' + (newData.val() - 1)).child('a').exists() && (root.child('turlar').child('y' + (newData.val() - 1)).child('k').exists() || now >= root.child('turlar').child('y' + (newData.val() - 1)).child('a').val() + 20000)))) || ($id === 'g' + newData.val() && (newData.val() === 1000001 || (root.child('turlar').child('g' + (newData.val() - 1)).child('a').exists() && (root.child('turlar').child('g' + (newData.val() - 1)).child('k').exists() || now >= root.child('turlar').child('g' + (newData.val() - 1)).child('a').val() + 20000)))))"
+    },
+    "a": {
+     ".validate": "(!data.exists() && newData.val() === now) || (data.exists() && newData.val() === data.val())"
+    },
+    "k": {
+     ".validate": "!data.exists() && newData.val() === now && now >= newData.parent().child('a').val() + 6000 && now < newData.parent().child('a').val() + 20000"
+    },
+    "$diger": {
+     ".validate": false
+    }
    }
   },
   "sohbet": {
