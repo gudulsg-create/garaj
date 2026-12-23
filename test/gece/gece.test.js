@@ -29,9 +29,13 @@ test('modeller: sonlu köşeler, tekerler yerde, pervane burunda', () => {
   const u = M.ucakModeli(); assert.equal(u.length % (M.KOSE * 3), 0); assert.ok(u.every(Number.isFinite)); let alt = 9; let on = -9; for (let i = 0; i < u.length; i += M.KOSE) { alt = Math.min(alt, u[i + 1]); on = Math.max(on, u[i]); } assert.ok(Math.abs(alt) < 0.06, String(alt)); assert.ok(on > 3.8 && on < 4.5);
   for (const f of [M.pervaneModeli, M.zeplinModeli, M.koliModeli, M.agacModeli, M.atlayanModeli, () => M.parasutModeli(0xf2604a, 0xfff1d0), () => M.bulutModeli(() => 0.5)]) { const v = f(); assert.ok(v.length > 100 && v.length % (M.KOSE * 3) === 0 && v.every(Number.isFinite)); }
 });
-test('yolcu kafaları: herkese ayrı yer, çakışma yok, kalabalıkta üst üste, gövdenin üstünde', () => {
-  assert.deepEqual(G.koltuklar(0).yer, []); for (let n = 1; n <= 30; n++) {
-    const { r, yer } = G.koltuklar(n); assert.equal(yer.length, Math.min(n, G.EN_COK_KAFA)); assert.ok(r > 0.7 && r < 1.2);
-    yer.forEach((a, i) => { assert.ok(a.x > -6 && a.x < 3 && a.y > 2.8, `${n} ${i}`); for (const b of yer.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > r * 1.45, `${n}: ${i} çakışıyor`); });
-  } assert.ok(Math.max(...G.koltuklar(17).yer.map((k) => k.y)) > Math.max(...G.koltuklar(3).yer.map((k) => k.y)));
+test('yolcu kafaları: herkese ayrı yer, çakışma yok, en çok iki sıra, gövdenin üstünde', () => {
+  assert.deepEqual(G.koltuklar(0).yer, []); for (let bin = 1; bin <= 30; bin++) for (let n = 1; n <= bin; n++) { // bin: binen, n: uçakta kalan
+    const uzat = G.uzatma(bin); const { r, yer } = G.koltuklar(n, uzat); assert.equal(yer.length, Math.min(n, G.EN_COK_KAFA)); assert.ok(r > (n <= 17 ? 0.7 : 0.5) && r < 1.2, `${n} kişide yarıçap ${r}`);
+    yer.forEach((a, i) => { assert.ok(a.x > -6.2 - uzat && a.x < 3 && a.y > 2.7, `${n} ${i}`); for (const b of yer.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.y - b.y) > r * 1.45, `${n}: ${i} çakışıyor`); });
+    for (const a of yer) assert.ok(yer.filter((b) => Math.abs(b.x - a.x) < r * 0.5).length <= 2, 'üst üste en çok iki kafa');
+  } assert.ok(G.uzatma(17) > G.uzatma(3));
+});
+test('uzayan uçak: burun ve tekerler aynı yerde, kuyruk geride', () => {
+  const uc = (u) => { const v = M.ucakModeli(u); assert.ok(v.every(Number.isFinite)); let a = 9; let b = -9; for (let i = 0; i < v.length; i += M.KOSE) { a = Math.min(a, v[i]); b = Math.max(b, v[i]); } return [a, b]; }; const [k0, b0] = uc(0); const [k1, b1] = uc(5.2); assert.equal(b0, b1); assert.ok(Math.abs(k0 - 5.2 - k1) < 0.001);
 });

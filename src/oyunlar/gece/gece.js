@@ -32,15 +32,19 @@ export function rota(ms) {
 }
 
 export const EN_COK_KAFA = 24;
+export const EK_YERI = -1.19; // gövde buradan geriye doğru uzar
+/** Uçağın boyu biniş sayısına göre seçilir: gövdeye eklenen uzunluk. */
+export const uzatma = (n) => (n <= 4 ? 0 : n <= 9 ? 2.6 : 5.2);
 /**
- * Yolcu kafalarının uçaktaki yerleri (model ölçüsünde). Önce gövde sırası, sonra üst kanat; dolunca üst üste binerler.
+ * Yolcu kafalarının uçaktaki yerleri (model ölçüsünde): gövde ve üst kanat boyunca, en çok iki sıra. Kafalar sığan en büyük boydadır.
  * → {r: yarıçap, yer: [{x, y}]}. Yer sırası biniş sırasıdır, ilk yer pilotundur.
  */
-export function koltuklar(n) {
-  const r = n <= 3 ? 1.12 : n <= 7 ? 0.98 : 0.84; const ara = r * 1.94; const govde = Math.floor(3.9 / ara) + 1; const kanat = Math.floor(2.3 / ara) + 1; const yer = [];
-  for (let kat = 0; yer.length < Math.min(n, EN_COK_KAFA); kat++) {
-    for (let i = 0; i < govde; i++) { const x = -0.75 - i * ara - (kat % 2) * ara * 0.5; yer.push({ x, y: 2.95 + r * 0.8 + x * 0.12 + kat * ara * 0.9 }); }
-    for (let i = 0; i < kanat; i++) yer.push({ x: 2.35 - i * ara + (kanat === 1 ? -0.3 : 0), y: 4.3 + r * 0.95 + kat * ara * 0.9 + 0.12 });
+export function koltuklar(n, uzat = uzatma(n)) {
+  const say = Math.min(n, EN_COK_KAFA); let r = 1.16; let govde; let kanat; let ara;
+  do { r -= 0.02; ara = r * 1.94; govde = Math.floor((3.9 + uzat) / ara) + 1; kanat = Math.floor(2.3 / ara) + 1; } while ((govde + kanat) * 2 < say && r > 0.4);
+  const yer = []; for (let kat = 0; kat < 2; kat++) {
+    for (let i = 0; i < govde; i++) { const x = -0.75 - i * ara - kat * ara * 0.5; const sirt = x < EK_YERI ? Math.min(EK_YERI, x + uzat) : x; yer.push({ x, y: 2.95 + r * 0.8 + sirt * 0.12 + kat * ara * 0.9 }); }
+    for (let i = 0; i < kanat; i++) yer.push({ x: 2.35 - i * ara - (kanat === 1 ? 0.3 : 0), y: 4.42 + r * 0.95 + kat * ara * 0.95 });
   }
-  return { r, yer: yer.slice(0, Math.min(n, EN_COK_KAFA)) };
+  return { r, yer: yer.slice(0, say) };
 }

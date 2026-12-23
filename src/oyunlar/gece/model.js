@@ -1,4 +1,5 @@
 // Garaj — Gece Postası'nın 3B modelleri, kodla kurulur. Köşe: konum 3, normal 3, renk 3, ışıma 1. Uçakta burun +x, yukarı +y, kanat ±z.
+import { EK_YERI } from './gece.js';
 export const KOSE = 10;
 const IKIPI = Math.PI * 2;
 const cikar = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
@@ -39,8 +40,8 @@ export function ag() {
   return m;
 }
 
-/** Çift kanatlı posta uçağı. Tekerlerin altı y = 0. */
-export function ucakModeli() {
+/** Çift kanatlı posta uçağı. Tekerlerin altı y = 0. uzat: kokpitin arkasında gövdeye eklenen boy. */
+export function ucakModeli(uzat = 0) {
   const m = ag(); const Y = 2.2;
   m.govde([[-5.3, 0.1], [-4.4, 0.34], [-3, 0.62], [-1.5, 0.86], [0, 1], [1.4, 1.06], [2.6, 1.04], [3.3, 0.96], [3.7, 0.7], [3.8, 0.05]], Y, 0, (u, w, p) => (p[0] > 2.5 ? MERCAN : p[0] < -4.5 ? MERCAN : Math.cos(w * IKIPI) < -0.25 ? KREM : Math.abs(Math.cos(w * IKIPI) + 0.12) < 0.17 ? TURKUAZ : SARI), 30, 22);
   m.simit(0, 0, 0, 0.001, 0.001, KOYU);
@@ -52,10 +53,13 @@ export function ucakModeli() {
   for (const z of [-0.55, 0.55]) { m.cubuk([0.55, 3, z], [0.75, 4.1, z], 0.06, KREM); m.cubuk([1.9, 3, z], [1.8, 4.1, z], 0.06, KREM); }
   m.kanat(-4.55, Y + 0.28, 2.1, 1.25, 0.09, 0, uclu(MERCAN));
   m.levha([[-5.35, Y], [-3.7, Y + 0.3], [-4.3, Y + 1.5], [-4.75, Y + 1.95], [-5.3, Y + 1.85], [-5.6, Y + 1.2]], 0, 0.16, MERCAN); m.levha([[-5.3, Y + 0.85], [-4.4, Y + 0.85], [-4.4, Y + 1.4], [-5.3, Y + 1.4]], 0, 0.22, KREM); m.levha([[-5.25, Y + 1.36], [-4.85, Y + 1.05], [-4.45, Y + 1.36]], 0, 0.27, TURKUAZ); // kuyrukta zarf
-  m.kure(-0.75, Y + 0.92, 0, 0.85, 0.24, 0.62, KOYU); m.levha([[0.1, Y + 0.92], [0.3, Y + 0.92], [0.02, Y + 1.62], [-0.1, Y + 1.6]], 0, 0.95, renk(0xa9e4ff, 0.12));
+  m.levha([[0.1, Y + 0.92], [0.3, Y + 0.92], [0.02, Y + 1.62], [-0.1, Y + 1.6]], 0, 0.95, renk(0xa9e4ff, 0.12));
   for (const z of [-1.02, 1.02]) { m.levha([[-2.5, Y - 0.32], [-1.2, Y - 0.32], [-1.2, Y + 0.42], [-2.5, Y + 0.42]], z * 0.84, 0.1, KREM); m.levha([[-2.45, Y + 0.38], [-1.85, Y - 0.02], [-1.25, Y + 0.38]], z * 0.84, 0.16, MERCAN); }
   for (const z of [-1.15, 1.15]) { m.cubuk([1.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.cubuk([2.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.simit(1.7, 0.6, z, 0.42, 0.19, LASTIK); m.kure(1.7, 0.6, z, 0.34, 0.34, 0.14, KREM, 6, 10); }
   m.cubuk([-4.6, Y - 0.2, 0], [-4.9, 1.2, 0], 0.06, KREM); m.simit(-4.9, 1.05, 0, 0.17, 0.09, LASTIK); // kuyruk tekeri
+  for (let i = 0; i < m.v.length; i += KOSE) if (m.v[i] <= EK_YERI) m.v[i] -= uzat;
+  if (uzat) { m.kutu(-1.2 - uzat / 2, Y - 0.05, 0, uzat * 0.96, 0.16, 1.86, TURKUAZ); for (let i = 0; i < Math.round(uzat); i++) m.kure(-1.75 - i, Y + 0.38, 0.8, 0.24, 0.24, 0.12, renk(0xffe2a0, 0.9), 6, 10); } // ek gövde: kuşak ve lombozlar
+  m.kure(-0.75, Y + 0.92, 0, 0.85, 0.24, 0.62, KOYU);
   return m.bitir();
 }
 export function pervaneModeli() { const m = ag(); for (const y of [1, -1]) m.levha([[0, y * 0.1], [0, y * 0.1], [0.05, y * 1.9], [-0.05, y * 1.9]].map(([a, b]) => [a, b]), 0, 0.3, KOYU).kutu(0, y * 1.72, 0, 0.09, 0.3, 0.32, SARI); return m.bitir(); }
