@@ -1,18 +1,15 @@
 // Garaj — Gece Postası: ortak uçuş panelinin 3B gece şehri. Kurallar Yüksek İrtifa ile aynıdır, turları ayrıdır.
 import { rota, EN_COK_KAFA } from './gece.js';
 import { sahneKur } from './sahne.js';
-import { sesKur } from './ses.js';
 import { ucusPaneli, katYaz } from '../ucus/panel.js';
 import { aktifUye, fotoAl } from '../../platform/online.js';
 
-function gorsel(alan) {
-  alan.innerHTML = '<canvas aria-label="Gece Postası uçuşu"></canvas><button type="button" class="gp-ses" aria-label="Ses"></button><p class="gp-duyuru" role="status"></p>';
-  const c = alan.querySelector('canvas'); const dugme = alan.querySelector('.gp-ses'); const duyuru = alan.querySelector('.gp-duyuru'); const ses = sesKur();
+function gorsel(alan, ses) {
+  alan.innerHTML = '<canvas aria-label="Gece Postası uçuşu"></canvas><p class="gp-duyuru" role="status"></p>';
+  const c = alan.querySelector('canvas'); const duyuru = alan.querySelector('.gp-duyuru');
   let son = performance.now(); let sars = 0; let duyuruSaat = 0; let sonAd = ''; let sonTur = 0;
   const s = { tohum: 0, t: 0, x: 0, y: 0, vy: 0, aci: 0, v: 0, durum: 'bekle', bolgeler: new Map() }; let sahne = null; try { sahne = sahneKur(c); } catch (e) { console.error(e); }
   if (!sahne) c.replaceWith(Object.assign(document.createElement('p'), { className: 'gp-yok', textContent: '3B görüntü için tarayıcında WebGL 2 gerekiyor. Oyun görüntüsüz de oynanır.' }));
-  const sesYaz = () => { dugme.setAttribute('aria-pressed', String(ses.acik())); dugme.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM${ses.acik() ? '16.500 9q2 3 0 6m3-9q4 6 0 12' : '17 9l5 6m0-6l-5 6'}"/></svg>`; }; sesYaz();
-  const ilkDokunus = () => ses.baslat(); document.addEventListener('pointerdown', ilkDokunus, { once: true }); dugme.addEventListener('click', () => { ses.degistir(); sesYaz(); });
   const duyur = (m, sn = 2.4) => { duyuru.textContent = m; duyuru.classList.add('acik'); duyuruSaat = sn; };
   // ---------- yolcu kafaları: hepsi tek dokuda, 8×4 gözde ----------
   const SUT = 8; const SAT = 4; const GOZ = 128; const pafta = document.createElement('canvas'); pafta.width = SUT * GOZ; pafta.height = SAT * GOZ; const q = pafta.getContext('2d'); const resim = new Map(); const goz = new Map(); let kafalar = []; let imza = ''; let kirli = true; let binen = [];
@@ -40,9 +37,9 @@ function gorsel(alan) {
     yolcu(l) { for (const y of l) { const once = binen.find((x) => x.uye === y.uye); const i = goz.get(y.uye); if (y.indi && once && !once.indi && sonAd === 'havada' && i !== undefined) sahne?.atla(s.x, s.y, { id: y.uye, doku: doku(i), ben: y.ben }, i); } binen = l; },
     alindi(y, ben) {
       const atladi = binen.find((x) => x.uye === y.uye)?.indi; if (!atladi) sahne?.birak(s.x, s.y); // öbür girişi uçuyorsa kendisi kalır, kolisi iner
-      if (ben) { ses.cal('kusursuz'); duyur(`${katYaz(y.kat)} · +${y.odeme.toLocaleString('tr-TR')} coin`, 3); } else { ses.cal('koli'); duyur(`${y.ad.split(' ')[0]} ${katYaz(y.kat)} ${atladi ? 'atladı' : 'aldı'}`, 1.5); }
+      if (!ben) { ses.cal('koli'); duyur(`${y.ad.split(' ')[0]} ${katYaz(y.kat)} ${atladi ? 'atladı' : 'aldı'}`, 1.5); }
     },
-    kapat() { document.removeEventListener('pointerdown', ilkDokunus); ses.kapat(); sahne?.kapat(); },
+    kapat() { sahne?.kapat(); },
   };
 }
 

@@ -1,7 +1,6 @@
 
 /* Gece Postası */
 .uc-gp .uc-gorsel{height:clamp(300px,50dvh,540px)}
-.uc .gp-ses{position:absolute;right:10px;bottom:10px;width:44px;min-height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:14px;background:rgb(9 12 34/.66);color:#fff;box-shadow:none}.gp-ses svg{width:22px}.gp-ses[aria-pressed=false]{opacity:.65}
 .gp-duyuru{position:absolute;left:50%;bottom:16px;transform:translate(-50%,8px);width:max-content;max-width:calc(100% - 130px);margin:0;padding:7px 15px;border-radius:99px;background:rgb(9 12 34/.8);font-size:16px;font-weight:800;text-align:center;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none}.gp-duyuru.acik{opacity:1;transform:translate(-50%,0)}
 .gp-yok{margin:0;height:100%;display:grid;place-items:center;padding:90px 24px 24px;text-align:center}
 @media(min-width:900px){.uc-gp .uc-gorsel{height:clamp(440px,calc(100dvh - 200px),800px)}}
