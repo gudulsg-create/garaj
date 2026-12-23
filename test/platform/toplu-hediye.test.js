@@ -9,3 +9,7 @@ test('toplu hediyeler: her üyeye birer kez 1000 ve 2000 coin, veren yönetici',
   for (const u of ['a', 'b']) assert.equal(d.uye(u).bakiye, once.uye(u).bakiye + 3000);
   assert.deepEqual(topluHediye({}), {});
 });
+test('kişiye özel hediye yalnız o üyeye gider', () => {
+  const uyeler = { u01: { ad: 'A', yonetici: true }, u03: { ad: 'B' } }; const h = Object.values(topluHediye(uyeler)); const kisi = h.filter((x) => x.n === 5000);
+  assert.deepEqual(kisi.map((x) => x.u), ['u03']); assert.equal(kisi[0].v, 'u01'); const s = (l) => defter({ hediye: Object.fromEntries(l.map((x, i) => [i, x])) }); assert.equal(s(h).uye('u03').bakiye - s(h).uye('u01').bakiye, 5000);
+});

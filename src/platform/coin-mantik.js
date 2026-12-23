@@ -150,8 +150,9 @@ const TAMAMLAMA = [{ id: 'gece1', sinir: 3000, ek: 1200, z: 1798053675515 }]; //
 const TOPLU_HEDIYE = [
   { id: 'toplu1', n: 1000, z: 1797629195162 }, // 19 Aralık 2026
   { id: 'toplu2', n: 2000, z: 1798052552949 }, // 23 Aralık 2026, Gece Postası açılışı
+  { id: 'kisi1', n: 5000, z: 1798053899648, u: 'u03' }, // yalnız bu üyeye
 ];
 export function topluHediye(uyeler) {
   const l = Object.entries(uyeler ?? {}); const v = l.find(([, u]) => u.yonetici)?.[0] ?? null;
-  return Object.fromEntries(TOPLU_HEDIYE.flatMap((t) => l.map(([u]) => [`${t.id}-${u}`, { u, n: t.n, v, z: t.z }])));
+  return Object.fromEntries(TOPLU_HEDIYE.flatMap((t) => l.filter(([u]) => !t.u || t.u === u).map(([u]) => [`${t.id}-${u}`, { u, n: t.n, v, z: t.z }])));
 }
