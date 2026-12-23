@@ -5,6 +5,7 @@ import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
 import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
+import { baslat as irtifaBaslat } from '../oyunlar/irtifa/ui.js';
 import { baslat as ucusBaslat } from '../oyunlar/atari/ucus-ui.js';
 import { baslat as sapanBaslat } from '../oyunlar/atari/sapan-ui.js';
 import { baslat as parcaBaslat } from '../oyunlar/atari/parca-ui.js';
@@ -66,6 +67,14 @@ export const OYUNLAR = [
     oyuncu: '6–16 oyuncu · tek telefon',
     resim: AJAN,
     baslat: ajanBaslat,
+  },
+  {
+    id: 'irtifa',
+    ad: 'Yüksek İrtifa',
+    aciklama: 'Uçak kaybolmadan çarpanı yakala. Herkes aynı uçakta, herkes kendi çarpanında alır.',
+    oyuncu: 'Online · Sevap Coin',
+    resim: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 2Q23 3 20 7L16 11L19 20L17 22L12 14L7 18L7 21L5 22L3 18L0 16L2 14L5 15L9 10L2 5L4 3L13 6L17 3Q20 1 22 2Z"/></svg>',
+    baslat: irtifaBaslat,
   },
 ];
 
