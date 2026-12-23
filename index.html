@@ -910,7 +910,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </header>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 6.1.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 6.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -7762,6 +7762,10 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
   tur = 'gece';
   for (const t of TAMAMLAMA) for (const u of Object.keys(uyeler ?? {})) sirala(t.z, 0, `${t.id}-${u}`, () => ekle(u, al(u) < t.sinir ? t.sinir - al(u) : t.ek));
 
+  // Yanlış verilen hediyenin fazlası geri alınır; bakiye eksiye düşmez, geçmiş oyunlar değişmez
+  tur = 'duzeltme';
+  for (const t of DUZELTME) if (uyeler?.[t.u]) sirala(t.z, 0, t.id, () => ekle(t.u, -Math.min(t.n, Math.max(0, al(t.u)))));
+
   // Turnuva: giriş kayıt anında düşer, turnuva kurulamazsa geri gelir, şampiyona toplu ödenir
   tur = 'turnuva';
   const odul = oduller(turnuva, masalar, kmasalar, simdi ?? 0);
@@ -7871,6 +7875,7 @@ function sonGiris(kayit, t) {
 }
 
 const TAMAMLAMA = [{ id: 'gece1', sinir: 3000, ek: 1200, z: 1798053675515 }]; // 23 Aralık 2026
+const DUZELTME = [{ id: 'duzelt1', u: 'u03', n: 3500, z: 1798054320817 }]; // kisi1 5000 yerine 1500
 /** Herkese birden verilen coinler. Yönetici hediyesi gibi deftere girer; yeni toplu hediye için satır eklenir, eski satır silinmez. */
 const TOPLU_HEDIYE = [
   { id: 'toplu1', n: 1000, z: 1797629195162 }, // 19 Aralık 2026
@@ -12318,7 +12323,7 @@ M["denetim-mantik.js"] = (() => {
 const { KMASA, kmasaOynat, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI, masaOynat } = M["../masa/masa-mantik.js"];
 
-const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', gece: 'Geceye özel hediye', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', yi: 'Yüksek İrtifa', gp: 'Gece Postası' };
+const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', gece: 'Geceye özel hediye', duzeltme: 'Hediye düzeltmesi', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', yi: 'Yüksek İrtifa', gp: 'Gece Postası' };
 const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 
 /** Kaynağa göre toplam: [{t, adet, gir, cik, net}], net kazanca göre sıralı. adet: ayrı oyun/kupon sayısı */
@@ -12410,7 +12415,7 @@ function dokumSayfasi(kok, param) {
     const hareket = [...D.satir].reverse(); const kotu = sonuc.some((x) => x[0] === 'kotu'); const bak = sonuc.some((x) => x[0] === 'bak');
     kok.innerHTML = cerceve(`<section class="stt-ozet">${avatarHtml(k, d.uyeler[k]?.ad ?? '?')}<div><b>${ad(k)}</b><span>${sayi(BASLANGIC)} coinle başladı, ${isaretli(net)}</span></div><strong>${sayi(c.bakiye)}<small>coin</small></strong></section>
       <p class="dk-karar ${kotu ? 'dk-kotu' : bak ? 'dk-bak' : bitti || !l.length ? 'dk-iyi' : ''}" role="status">${!bitti && l.length ? 'Kontrol sürüyor…' : kotu ? 'Uyuşmayan kayıt var, aşağıda yazıyor.' : bak ? 'Kesin bir hile izi yok, ama bakılacak yer var.' : 'Kayıtlarda hile izi bulunmadı.'}</p>
-      <h3 class="bolum">Sevap Coin nereden geldi?</h3><section class="kart"><table class="dk-tablo"><thead><tr><th scope="col">Kaynak</th><th scope="col">Gelen</th><th scope="col">Giden</th><th scope="col">Kalan</th></tr></thead><tbody>${kay.map((x) => `<tr><th scope="row">${TUR[x.t]}<small>${sayi(x.adet)} ${x.t === 'gunluk' ? 'gün' : x.t === 'iddaa' ? 'kupon' : x.t === 'hediye' || x.t === 'gece' || x.t === 'odul' ? 'kez' : x.t === 'turnuva' ? 'kayıt' : 'oyun'}</small></th><td>${sayi(x.gir)}</td><td>${sayi(x.cik)}</td><td class="${x.net > 0 ? 'arti' : x.net < 0 ? 'eksi' : ''}">${isaretli(x.net)}</td></tr>`).join('')}</tbody></table></section>
+      <h3 class="bolum">Sevap Coin nereden geldi?</h3><section class="kart"><table class="dk-tablo"><thead><tr><th scope="col">Kaynak</th><th scope="col">Gelen</th><th scope="col">Giden</th><th scope="col">Kalan</th></tr></thead><tbody>${kay.map((x) => `<tr><th scope="row">${TUR[x.t]}<small>${sayi(x.adet)} ${x.t === 'gunluk' ? 'gün' : x.t === 'iddaa' ? 'kupon' : x.t === 'hediye' || x.t === 'gece' || x.t === 'duzeltme' || x.t === 'odul' ? 'kez' : x.t === 'turnuva' ? 'kayıt' : 'oyun'}</small></th><td>${sayi(x.gir)}</td><td>${sayi(x.cik)}</td><td class="${x.net > 0 ? 'arti' : x.net < 0 ? 'eksi' : ''}">${isaretli(x.net)}</td></tr>`).join('')}</tbody></table></section>
       <h3 class="bolum">Kontroller</h3><section class="kart dk-kontrol">${sonuc.map(([t, b, m]) => `<div class="dk-${t}"><b>${b}</b><p>${m}</p></div>`).join('')}</section>
       ${enBuyukler(D.satir).length ? `<h3 class="bolum">En çok kazandıranlar</h3><section class="kart dk-liste">${enBuyukler(D.satir).map((x) => `<div><span>${anlat(x)}<small>${zaman(x.z)}</small></span><b>+${sayi(x.net)}</b></div>`).join('')}</section>` : ''}
       ${hareket.length ? `<h3 class="bolum">Son hareketler</h3><section class="kart dk-liste">${hareket.slice(0, hepsi ? 300 : 15).map((x) => `<div><span>${anlat(x)}<small>${zaman(x.z)}, sonra ${sayi(x.b)} coin</small></span><b class="${x.n < 0 ? 'eksi' : ''}">${isaretli(x.n)}</b></div>`).join('')}${!hepsi && hareket.length > 15 ? '<button data-hepsi>Daha fazlasını göster</button>' : ''}</section>` : ''}

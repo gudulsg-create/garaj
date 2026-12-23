@@ -13,3 +13,8 @@ test('kişiye özel hediye yalnız o üyeye gider', () => {
   const uyeler = { u01: { ad: 'A', yonetici: true }, u03: { ad: 'B' } }; const h = Object.values(topluHediye(uyeler)); const kisi = h.filter((x) => x.n === 5000);
   assert.deepEqual(kisi.map((x) => x.u), ['u03']); assert.equal(kisi[0].v, 'u01'); const s = (l) => defter({ hediye: Object.fromEntries(l.map((x, i) => [i, x])) }); assert.equal(s(h).uye('u03').bakiye - s(h).uye('u01').bakiye, 5000);
 });
+test('düzeltme: 5000 hediyenin 3500ü geri alınır, bakiye eksiye düşmez, arada oynanan oyun geçerli kalır', () => {
+  const uyeler = { u01: { ad: 'A', yonetici: true }, u03: { ad: 'B' } }; const hediye = topluHediye(uyeler); const d = defter({ hediye, uyeler, dokum: 'u03' });
+  const e = d.satir.find((x) => x.t === 'duzeltme'); assert.equal(e.n, -3500); assert.equal(d.uye('u03').bakiye - defter({ hediye, uyeler }).uye('u01').bakiye, 1500 - 1200 + (d.satir.find((x) => x.t === 'gece')?.n ?? 0));
+  assert.ok(defter({ uyeler }).uye('u03').bakiye >= 0); assert.equal(defter({ hediye, uyeler, dokum: 'u01' }).satir.some((x) => x.t === 'duzeltme'), false);
+});

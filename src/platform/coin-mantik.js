@@ -37,6 +37,10 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   tur = 'gece';
   for (const t of TAMAMLAMA) for (const u of Object.keys(uyeler ?? {})) sirala(t.z, 0, `${t.id}-${u}`, () => ekle(u, al(u) < t.sinir ? t.sinir - al(u) : t.ek));
 
+  // Yanlış verilen hediyenin fazlası geri alınır; bakiye eksiye düşmez, geçmiş oyunlar değişmez
+  tur = 'duzeltme';
+  for (const t of DUZELTME) if (uyeler?.[t.u]) sirala(t.z, 0, t.id, () => ekle(t.u, -Math.min(t.n, Math.max(0, al(t.u)))));
+
   // Turnuva: giriş kayıt anında düşer, turnuva kurulamazsa geri gelir, şampiyona toplu ödenir
   tur = 'turnuva';
   const odul = oduller(turnuva, masalar, kmasalar, simdi ?? 0);
@@ -146,6 +150,7 @@ export function sonGiris(kayit, t) {
 }
 
 const TAMAMLAMA = [{ id: 'gece1', sinir: 3000, ek: 1200, z: 1798053675515 }]; // 23 Aralık 2026
+const DUZELTME = [{ id: 'duzelt1', u: 'u03', n: 3500, z: 1798054320817 }]; // kisi1 5000 yerine 1500
 /** Herkese birden verilen coinler. Yönetici hediyesi gibi deftere girer; yeni toplu hediye için satır eklenir, eski satır silinmez. */
 const TOPLU_HEDIYE = [
   { id: 'toplu1', n: 1000, z: 1797629195162 }, // 19 Aralık 2026
