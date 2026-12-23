@@ -142,7 +142,10 @@ export function sonGiris(kayit, t) {
 }
 
 /** Herkese birden verilen coinler. Yönetici hediyesi gibi deftere girer; yeni toplu hediye için satır eklenir, eski satır silinmez. */
-const TOPLU_HEDIYE = [{ id: 'toplu1', n: 1000, z: 1797629195162 }]; // 19 Aralık 2026
+const TOPLU_HEDIYE = [
+  { id: 'toplu1', n: 1000, z: 1797629195162 }, // 19 Aralık 2026
+  { id: 'toplu2', n: 2000, z: 1798052552949 }, // 23 Aralık 2026, Gece Postası açılışı
+];
 export function topluHediye(uyeler) {
   const l = Object.entries(uyeler ?? {}); const v = l.find(([, u]) => u.yonetici)?.[0] ?? null;
   return Object.fromEntries(TOPLU_HEDIYE.flatMap((t) => l.map(([u]) => [`${t.id}-${u}`, { u, n: t.n, v, z: t.z }])));
