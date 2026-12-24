@@ -1,5 +1,7 @@
 // Garaj Lobisi — saf mantık: garajdakiler, açık odalar, eski odalar, çağrılar.
 
+import { odayiDuzelt } from './oda-mantik.js';
+
 export const CAGRI_SURE = 120000; // 2 dakika
 export const ODA_OMUR = 86400000; // 24 saat
 
@@ -16,7 +18,7 @@ export function acikOdalar(odalar, simdi, cevrimici) {
   return Object.entries(odalar ?? {})
     .filter(([kod, o]) => o?.durum === 'lobi' && typeof o.olusturma === 'number' && simdi - o.olusturma < ODA_OMUR && cevrimici?.[o.kurucu]?.oda === kod)
     .sort((a, b) => b[1].olusturma - a[1].olusturma)
-    .map(([kod, o]) => ({ kod, oyun: o.oyun, kurucuAd: o.oyuncular?.[o.kurucu]?.ad ?? '?', kisi: Object.keys(o.oyuncular ?? {}).length }));
+    .map(([kod, o]) => ({ kod, oyun: o.oyun, kurucuAd: o.oyuncular?.[o.kurucu]?.ad ?? '?', kisi: Object.keys(odayiDuzelt(o)?.oyuncular ?? {}).length }));
 }
 
 /** Silinecek odaların kodları: tarihsiz ya da 24 saatten eski. */

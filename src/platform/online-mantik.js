@@ -1,6 +1,6 @@
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
 // "tam" oyun durumu yalnız kurucuda durur (gizli/{kod}/{kurucu}); "acik" durum herkese açıktır ve kimin imposter olduğunu içermez.
-import { yeniOyun, oylamayaGec, esitlik, ele, ipucuSirasi } from '../oyunlar/kimfarkli/oyun.js';
+import { yeniOyun, oylamayaGec, esitlik, ele, ipucuSirasi, kazananBul } from '../oyunlar/kimfarkli/oyun.js';
 
 /** Oyları sayar. Oy veren ve oy alan oyunda (canli) olmalı; adaylar varsa yalnız onlara verilen oy sayılır. */
 export function oySay(oylar, canliIdler, adaylar = null) {
@@ -76,6 +76,17 @@ export function oylamayiKapat(tam, ids, acik, oylar, simdi) {
     tam: t,
     acik: acikDurum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son, sonOy: gecerliOylar(oylar, canli, acik.adaylar), adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sonuc(t, ids) : null }),
   };
+}
+
+/** Kurucu bir oyuncuyu çıkardı: oylamasız elenir. Oylama sürüyorsa verilen oylar boşa düşmesin diye yeniden açılır. Oyunda değilse null. */
+export function oyundanCikar(tam, ids, acik, id, simdi) {
+  const i = ids.indexOf(id); if (tam.kazanan || !tam.oyuncular[i]?.canli) return null;
+  const t = JSON.parse(JSON.stringify(tam)); t.oyuncular[i].canli = false; t.olumler.push(i); t.elemeAdaylari = [...(t.elemeAdaylari ?? []), null]; t.adaylar = null; t.kazanan = kazananBul(t);
+  const cikan = { ...acik.cikan, [id]: t.oyuncular[i].imposter };
+  if (t.kazanan) return { tam: { ...t, bitis: null }, acik: acikDurum(t, ids, { ...acik, cikan, faz: 'bitti', son: null, sonOy: null, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: sonuc(t, ids) }) };
+  if (acik.faz !== 'oylama') return { tam: t, acik: acikDurum(t, ids, { ...acik, cikan }) };
+  t.bitis = t.ayar.sure ? simdi + t.ayar.sure * 60_000 : null;
+  return { tam: t, acik: acikDurum(t, ids, { ...acik, cikan, oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis }) };
 }
 
 export function sonrakiTur(tam, ids, acik) {

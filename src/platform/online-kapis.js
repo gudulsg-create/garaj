@@ -2,7 +2,7 @@
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
 import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil, islem } from './bulut.js';
-import { kapisKur, kapisKategori, kapisHamle, kapisSonraki } from './online-kapis-mantik.js';
+import { kapisKur, kapisKategori, kapisHamle, kapisSonraki, kapisCikar } from './online-kapis-mantik.js';
 import { teklifTavani, gerekenSecenek } from '../oyunlar/kapis/oyun.js';
 import { PAKETLER } from '../oyunlar/kapis/paketler.js';
 
@@ -140,6 +140,12 @@ export function kapisOyunu(kok, kod, uye) {
   });
 
   return {
+    /** Kurucu birini çıkarınca oyunu onsuz sürdürür; tek kişi kalırsa odaya dönülür. */
+    async cikar(id) {
+      let bitti = false;
+      await islem(`odalar/${kod}/kapis`, (s) => { const r = kapisCikar(JSON.parse(s), id); bitti = r === 'bitti'; return r && !bitti ? JSON.stringify(r) : s; });
+      if (bitti) await guncelle(`odalar/${kod}`, { durum: 'lobi', kapis: null });
+    },
     guncelle(yeniOda) { oda = yeniOda; ciz(); },
     kapat() { kapandi = true; },
   };

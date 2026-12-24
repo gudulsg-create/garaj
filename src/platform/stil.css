@@ -125,7 +125,7 @@ a.dugme.ana{background:var(--primary);color:#fff}
 
 /* online sayfaları */
 .on-sayfa{display:grid;gap:18px}
-.on-sayfa .oyunust{margin-bottom:0}
+.on-sayfa .oyunust{margin-bottom:0}.on-sayfa .oyunust .durum{flex:1 0 auto}
 .on-uyeler{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
 .on-uye{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:8px 12px}
 .on-uye span:nth-child(2){flex:1}
@@ -691,3 +691,5 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 @media(max-width:520px){.gun-soz{gap:9px;padding:14px 10px 14px 14px;grid-template-columns:1fr auto;border-left:5px solid var(--brand)}.gun-soz .gun-isaret{display:none}.gun-ust{gap:6px}}
 /* kasa şeridi */
 .kasa-serit{display:flex;justify-content:center;align-items:center;gap:8px 18px;min-height:36px;padding:0 16px;font-size:14px;font-weight:700;color:var(--mut);background:var(--panel);border-bottom:1px solid var(--line)}.kasa-serit:empty{display:none}.kasa-serit b{color:var(--ink);font-variant-numeric:tabular-nums}.kasa-serit b.eksi{color:var(--acc)}
+/* kurucu: odayı yönetme */
+.oda-emin,.oda-emin:hover{background:#c62828;border-color:#c62828;color:#fff}.oda-yonet:empty{display:none}.oda-atilan{margin-top:18px}.on-liste button{flex:none}#on-yonet{justify-self:start}#on-yonet[hidden]{display:none}

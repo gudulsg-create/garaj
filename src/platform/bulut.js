@@ -1,6 +1,7 @@
 import { eskiOdalar } from './lobi-mantik.js';
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
+import { atildiMi } from './oda-mantik.js';
 import { FIREBASE_AYAR } from './firebase-ayar.js';
 import { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } from './hesap.js';
 import { israrliDinle } from './israr.js';
@@ -112,7 +113,8 @@ export async function odaKur(uye, oyun) {
 export async function odayaKatil(kod, uye) {
   const oda = await oku(`odalar/${kod}`);
   if (!oda?.kurucu) throw new Error('Bu kodla bir oda yok.');
-  if (!oda.oyuncular?.[uye.id]) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
+  if (atildiMi(oda, uye.id)) throw new Error('Kurucu seni bu odadan çıkardı.');
+  if (!oda.oyuncular?.[uye.id]?.ad) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
   await cevrimiciTut(kod, uye.id);
   return oda;
 }
@@ -157,6 +159,21 @@ export async function cevrimiciBirak(dusur = true) {
 export async function odadanCik(kod, uyeId) {
   await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
+}
+
+/** Kurucu: oyuncuyu odadan çıkarır; geri alınana kadar bu odaya giremez. */
+export async function odadanAt(kod, uyeId, ad) {
+  await guncelle(`odalar/${kod}`, { [`oyuncular/${uyeId}`]: null, [`atilan/${uyeId}`]: { ad, z: Date.now() } });
+}
+export async function atilaniGeriAl(kod, uyeId) { await sil(`odalar/${kod}/atilan/${uyeId}`); }
+
+/** Odaya bağlı kayıtları siler. Oda önce silinmiş olmalı: kurallar bunlara oda yokken izin verir. */
+async function odaSil(kod) {
+  for (const p of [`cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) { try { await sil(p); } catch { /* yok say */ } }
+}
+export async function odayiKapat(kod) {
+  await cevrimiciBirak(false); // silinen oda bu telefondan yeniden oluşmasın
+  await sil(`odalar/${kod}`); await odaSil(kod);
 }
 
 // ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
@@ -224,8 +241,7 @@ export async function cagriGonder(kod, uye, oyun) {
 /** 24 saatten eski odaları ve bağlı kayıtlarını siler (en iyi çaba). Önce oda: kurallar diğerlerini oda yokken siler. */
 export async function lobiTemizle(odalar) {
   for (const kod of eskiOdalar(odalar, Date.now())) {
-    for (const p of [`odalar/${kod}`, `cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) {
-      try { await sil(p); } catch { /* yok say */ }
-    }
+    try { await sil(`odalar/${kod}`); } catch { /* yok say */ }
+    await odaSil(kod);
   }
 }

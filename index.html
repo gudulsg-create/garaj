@@ -143,7 +143,7 @@ a.dugme.ana{background:var(--primary);color:#fff}
 
 /* online sayfaları */
 .on-sayfa{display:grid;gap:18px}
-.on-sayfa .oyunust{margin-bottom:0}
+.on-sayfa .oyunust{margin-bottom:0}.on-sayfa .oyunust .durum{flex:1 0 auto}
 .on-uyeler{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr))}
 .on-uye{display:flex;align-items:center;gap:12px;text-align:left;min-height:60px;padding:8px 12px}
 .on-uye span:nth-child(2){flex:1}
@@ -709,6 +709,8 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 @media(max-width:520px){.gun-soz{gap:9px;padding:14px 10px 14px 14px;grid-template-columns:1fr auto;border-left:5px solid var(--brand)}.gun-soz .gun-isaret{display:none}.gun-ust{gap:6px}}
 /* kasa şeridi */
 .kasa-serit{display:flex;justify-content:center;align-items:center;gap:8px 18px;min-height:36px;padding:0 16px;font-size:14px;font-weight:700;color:var(--mut);background:var(--panel);border-bottom:1px solid var(--line)}.kasa-serit:empty{display:none}.kasa-serit b{color:var(--ink);font-variant-numeric:tabular-nums}.kasa-serit b.eksi{color:var(--acc)}
+/* kurucu: odayı yönetme */
+.oda-emin,.oda-emin:hover{background:#c62828;border-color:#c62828;color:#fff}.oda-yonet:empty{display:none}.oda-atilan{margin-top:18px}.on-liste button{flex:none}#on-yonet{justify-self:start}#on-yonet[hidden]{display:none}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -914,7 +916,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 <div id="kasa" class="kasa-serit"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 6.2.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 6.2.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -1136,8 +1138,24 @@ function dagitimSesi(oyun, eski, s, yeniHamle, kod) {
 
 return { sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi };
 })();
+M["oda-mantik.js"] = (() => {
+// Garaj Online — odayı yönetme: saf mantık.
+
+/** Bu üyeyi kurucu odadan çıkardı mı? Kurucu kendisi çıkarılamaz. */
+const atildiMi = (oda, id) => !!oda?.atilan?.[id] && oda.kurucu !== id;
+
+/** Odanın ekranda kullanılan hâli: kurucusuz (kapanmış) oda null olur; çıkarılanlar ve kopan telefondan kalan adsız kayıtlar listeden düşer. */
+function odayiDuzelt(oda) {
+  if (!oda?.kurucu) return null;
+  return { ...oda, oyuncular: Object.fromEntries(Object.entries(oda.oyuncular ?? {}).filter(([id, p]) => p?.ad && !atildiMi(oda, id))) };
+}
+
+return { atildiMi, odayiDuzelt };
+})();
 M["lobi-mantik.js"] = (() => {
 // Garaj Lobisi — saf mantık: garajdakiler, açık odalar, eski odalar, çağrılar.
+
+const { odayiDuzelt } = M["oda-mantik.js"];
 
 const CAGRI_SURE = 120000; // 2 dakika
 const ODA_OMUR = 86400000; // 24 saat
@@ -1155,7 +1173,7 @@ function acikOdalar(odalar, simdi, cevrimici) {
   return Object.entries(odalar ?? {})
     .filter(([kod, o]) => o?.durum === 'lobi' && typeof o.olusturma === 'number' && simdi - o.olusturma < ODA_OMUR && cevrimici?.[o.kurucu]?.oda === kod)
     .sort((a, b) => b[1].olusturma - a[1].olusturma)
-    .map(([kod, o]) => ({ kod, oyun: o.oyun, kurucuAd: o.oyuncular?.[o.kurucu]?.ad ?? '?', kisi: Object.keys(o.oyuncular ?? {}).length }));
+    .map(([kod, o]) => ({ kod, oyun: o.oyun, kurucuAd: o.oyuncular?.[o.kurucu]?.ad ?? '?', kisi: Object.keys(odayiDuzelt(o)?.oyuncular ?? {}).length }));
 }
 
 /** Silinecek odaların kodları: tarihsiz ya da 24 saatten eski. */
@@ -1289,6 +1307,7 @@ M["bulut.js"] = (() => {
 const { eskiOdalar } = M["lobi-mantik.js"];
 // Garaj Online — Firebase bağlantısı, profil girişi ve odalar.
 // SDK çalışma anında gstatic'ten yüklenir (paketleyiciye girmez). Erişimi firebase/database.rules.json korur.
+const { atildiMi } = M["oda-mantik.js"];
 const { FIREBASE_AYAR } = M["firebase-ayar.js"];
 const { pinGecerli, pinHash, odaKodu, uyeSirala, yeniUye } = M["hesap.js"];
 const { israrliDinle } = M["israr.js"];
@@ -1400,7 +1419,8 @@ async function odaKur(uye, oyun) {
 async function odayaKatil(kod, uye) {
   const oda = await oku(`odalar/${kod}`);
   if (!oda?.kurucu) throw new Error('Bu kodla bir oda yok.');
-  if (!oda.oyuncular?.[uye.id]) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
+  if (atildiMi(oda, uye.id)) throw new Error('Kurucu seni bu odadan çıkardı.');
+  if (!oda.oyuncular?.[uye.id]?.ad) await yaz(`odalar/${kod}/oyuncular/${uye.id}`, { ad: uye.ad, katilma: Date.now(), cevrimici: true });
   await cevrimiciTut(kod, uye.id);
   return oda;
 }
@@ -1445,6 +1465,21 @@ async function cevrimiciBirak(dusur = true) {
 async function odadanCik(kod, uyeId) {
   await cevrimiciBirak(false); // önce dinlemeyi bırak ki silinen oyuncu kaydı yeniden oluşmasın
   await sil(`odalar/${kod}/oyuncular/${uyeId}`);
+}
+
+/** Kurucu: oyuncuyu odadan çıkarır; geri alınana kadar bu odaya giremez. */
+async function odadanAt(kod, uyeId, ad) {
+  await guncelle(`odalar/${kod}`, { [`oyuncular/${uyeId}`]: null, [`atilan/${uyeId}`]: { ad, z: Date.now() } });
+}
+async function atilaniGeriAl(kod, uyeId) { await sil(`odalar/${kod}/atilan/${uyeId}`); }
+
+/** Odaya bağlı kayıtları siler. Oda önce silinmiş olmalı: kurallar bunlara oda yokken izin verir. */
+async function odaSil(kod) {
+  for (const p of [`cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) { try { await sil(p); } catch { /* yok say */ } }
+}
+async function odayiKapat(kod) {
+  await cevrimiciBirak(false); // silinen oda bu telefondan yeniden oluşmasın
+  await sil(`odalar/${kod}`); await odaSil(kod);
 }
 
 // ---------- Profil fotoğrafları (küçültülmüş JPEG, veritabanında) ----------
@@ -1512,13 +1547,12 @@ async function cagriGonder(kod, uye, oyun) {
 /** 24 saatten eski odaları ve bağlı kayıtlarını siler (en iyi çaba). Önce oda: kurallar diğerlerini oda yokken siler. */
 async function lobiTemizle(odalar) {
   for (const kod of eskiOdalar(odalar, Date.now())) {
-    for (const p of [`odalar/${kod}`, `cagrilar/${kod}`, `gizli/${kod}`, `oylar/${kod}`]) {
-      try { await sil(p); } catch { /* yok say */ }
-    }
+    try { await sil(`odalar/${kod}`); } catch { /* yok say */ }
+    await odaSil(kod);
   }
 }
 
-return { onlineMumkun, bulut, oku, birKez, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, fotoKaydet, fotoSil, lakapKaydet, islem, lobiVarlik, lobiBirak, lobiDurum, cagriGonder, lobiTemizle };
+return { onlineMumkun, bulut, oku, birKez, yaz, sil, guncelle, dinle, dinleSon, uyeleriGetir, kimlikAl, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, varlikTut, cevrimiciBirak, odadanCik, odadanAt, atilaniGeriAl, odayiKapat, fotoKaydet, fotoSil, lakapKaydet, islem, lobiVarlik, lobiBirak, lobiDurum, cagriGonder, lobiTemizle };
 })();
 M["bildirim.js"] = (() => {
 const { bulut } = M["bulut.js"];
@@ -1762,6 +1796,15 @@ function teklifVer(oyun, oyuncuAdi, miktar) {
   return o;
 }
 
+/** Oyuncuyu oyundan çıkarır. En yüksek teklif onunsa seçenek baştan açılır; sıra ondaysa sonrakine geçer. */
+function oyuncuCikar(oyun, ad) {
+  const o = kopya(oyun); bul(o, ad); const t = o.tur; const suruyor = t && !turBittiMi(o); const lider = suruyor && t.teklif?.oyuncu === ad;
+  if (suruyor && !lider) { t.aktif = t.aktif.filter((x) => x !== ad); if (t.siradaki === ad) ilerle(o, ad); }
+  o.oyuncular = o.oyuncular.filter((p) => p.ad !== ad);
+  if (suruyor && (lider || t.aktif.includes(ad) || turBittiMi(o))) lotHazirla(o);
+  return o;
+}
+
 /** Seçeneği kimseye satmadan atlar (moderatör). */
 function pas(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');
@@ -1796,7 +1839,7 @@ function deserialize(s) {
   return o;
 }
 
-return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, pasGec, teklifVer, pas, sat, puanEkle, serialize, deserialize };
+return { yeniOyun, turBaslat, gerekenSecenek, teklifTavani, turBittiMi, pasGec, teklifVer, oyuncuCikar, pas, sat, puanEkle, serialize, deserialize };
 })();
 M["../oyunlar/kapis/hakem.js"] = (() => {
 // Kapış! — Claude hakem istemleri ve cevap ayrıştırma.
@@ -6681,7 +6724,7 @@ return { LOGO_ADI, LOGO_SINIR, ozelLogo, logoHtml, logoDinle };
 M["online-mantik.js"] = (() => {
 // Garaj Online — kelime oyunlarının (Ajan Sensin / Kim Farklı?) oda mantığı. Saf fonksiyonlar.
 // "tam" oyun durumu yalnız kurucuda durur (gizli/{kod}/{kurucu}); "acik" durum herkese açıktır ve kimin imposter olduğunu içermez.
-const { yeniOyun, oylamayaGec, esitlik, ele, ipucuSirasi } = M["../oyunlar/kimfarkli/oyun.js"];
+const { yeniOyun, oylamayaGec, esitlik, ele, ipucuSirasi, kazananBul } = M["../oyunlar/kimfarkli/oyun.js"];
 
 /** Oyları sayar. Oy veren ve oy alan oyunda (canli) olmalı; adaylar varsa yalnız onlara verilen oy sayılır. */
 function oySay(oylar, canliIdler, adaylar = null) {
@@ -6759,6 +6802,17 @@ function oylamayiKapat(tam, ids, acik, oylar, simdi) {
   };
 }
 
+/** Kurucu bir oyuncuyu çıkardı: oylamasız elenir. Oylama sürüyorsa verilen oylar boşa düşmesin diye yeniden açılır. Oyunda değilse null. */
+function oyundanCikar(tam, ids, acik, id, simdi) {
+  const i = ids.indexOf(id); if (tam.kazanan || !tam.oyuncular[i]?.canli) return null;
+  const t = JSON.parse(JSON.stringify(tam)); t.oyuncular[i].canli = false; t.olumler.push(i); t.elemeAdaylari = [...(t.elemeAdaylari ?? []), null]; t.adaylar = null; t.kazanan = kazananBul(t);
+  const cikan = { ...acik.cikan, [id]: t.oyuncular[i].imposter };
+  if (t.kazanan) return { tam: { ...t, bitis: null }, acik: acikDurum(t, ids, { ...acik, cikan, faz: 'bitti', son: null, sonOy: null, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: sonuc(t, ids) }) };
+  if (acik.faz !== 'oylama') return { tam: t, acik: acikDurum(t, ids, { ...acik, cikan }) };
+  t.bitis = t.ayar.sure ? simdi + t.ayar.sure * 60_000 : null;
+  return { tam: t, acik: acikDurum(t, ids, { ...acik, cikan, oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis }) };
+}
+
 function sonrakiTur(tam, ids, acik) {
   return { tam, acik: acikDurum(tam, ids, { ...acik, faz: 'ipucu', adaylar: null, bitis: null }) };
 }
@@ -6772,14 +6826,14 @@ function sonuc(tam, ids) {
   };
 }
 
-return { oySay, gecerliOylar, turAnahtari, siradaki, soyledikleri, acikDurum, oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, sonuc };
+return { oySay, gecerliOylar, turAnahtari, siradaki, soyledikleri, acikDurum, oyunuKur, oylamaBaslat, oylamayiKapat, oyundanCikar, sonrakiTur, sonuc };
 })();
 M["online-kelime.js"] = (() => {
 // Garaj Online — Ajan Sensin / Kim Farklı? oda içi oynanış. Her oyuncu kendi telefonunda kendi kartını görür ve oy verir.
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
 const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil } = M["bulut.js"];
-const { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay, siradaki, soyledikleri, turAnahtari } = M["online-mantik.js"];
+const { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay, siradaki, soyledikleri, turAnahtari, oyundanCikar } = M["online-mantik.js"];
 const { CIFTLER, KATEGORILER } = M["../oyunlar/kimfarkli/deste.js"];
 const { ipuclari } = M["../oyunlar/ajansensin/ipuclari.js"];
 const { IMPOSTER_SECENEK, SURELER, SON_MASUM } = M["../oyunlar/kimfarkli/oyun.js"];
@@ -6840,7 +6894,7 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
 
   const A = () => json(oda?.acik);
   const kurucu = () => oda?.kurucu === uye.id;
-  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? '?';
+  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? oda?.atilan?.[id]?.ad ?? '?';
   const tamDurum = () => json(kart?.tam);
   const odada = (id) => !!oda?.oyuncular?.[id];
   const sirada = () => siradaki(A(), oda.soz, odada);
@@ -6848,7 +6902,7 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
   async function ilerle(fn) {
     try {
       const t = tamDurum(); if (!t) throw new Error('Oyun durumu bu telefonda yok.');
-      const r = fn(t.tam, t.ids, A());
+      const r = fn(t.tam, t.ids, A()); if (!r) return;
       await yaz(`gizli/${kod}/${uye.id}/tam`, JSON.stringify({ tam: r.tam, ids: t.ids }));
       await yaz(`odalar/${kod}/acik`, JSON.stringify(r.acik));
     } catch (e) { hata = e.message; ciz(); }
@@ -6919,14 +6973,14 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
     const kimler = a.mod === 'ajan' ? 'ajan' : 'imposter';
     const kartBolum = oyunda ? `<section class="ok-kartalan">${kartHtml()}</section>` : '<p class="not ok-izle">Bu oyun sen gelmeden başladı, şimdilik izliyorsun. Sonraki oyunda kart alırsın.</p>';
     const elenenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
-    const elenenHtml = elenenler.length ? `<p class="not">Elenenler: ${elenenler.map((id) => `<s>${esc(ad(id))}</s>`).join(', ')}</p>` : '';
+    const elenenHtml = elenenler.length ? `<p class="not">Elenenler: ${elenenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan && id in a.cikan ? ` (çıkarıldı, ${a.cikan[id] ? kimler : 'masum'})` : ''}`).join(', ')}</p>` : '';
     const kopuk = !kurucu() && a.faz !== 'bitti' && !oda.oyuncular?.[oda.kurucu]?.cevrimici ? `<p class="hata">${esc(ad(oda.kurucu))} adlı kurucunun telefonu bağlı değil. Oyunun ilerlemesi için Garaj'ı açık tutması gerekiyor.</p>` : '';
 
     if (a.faz === 'kart') {
       const hazir = oda.hazir ?? {}; const l = a.ipucuSira.filter(odada); const n = l.filter((id) => hazir[id]).length;
       return `${kopuk}<section class="kf-merkez"><div class="dev">${oyunda ? (hazir[uye.id] ? 'Kartını gördün' : 'Kartına bak') : 'Kartlar dağıtıldı'}</div><p class="not">${oyunda && !hazir[uye.id] ? 'Kimse görmesin. Dokun bak, tekrar dokun kapat.' : 'Herkes bakınca oyun kendiliğinden başlar.'}</p></section>${kartBolum}
         <section class="kart"><h3>${n} / ${l.length} kişi baktı</h3><ul class="ok-liste ok-sik">${l.map((id) => kisi(id, `<em>${hazir[id] ? '✓' : '…'}</em>`, hazir[id] ? 'tamam' : '')).join('')}</ul>
-        ${kurucu() && n < l.length ? `<div class="eylem"><button id="ok-ipucu" class="kucuk"${n ? '' : ' disabled'}>Beklemeden başlat</button></div>` : ''}</section>`;
+        ${kurucu() && n < l.length ? `<div class="eylem"><button id="ok-ipucu" class="kucuk"${n ? '' : ' disabled'}>Beklemeden başlat</button></div>` : ''}</section>${elenenHtml}`;
     }
     if (a.faz === 'ipucu') {
       const sr = sirada(); const bende = sr === uye.id; const buTur = oda.soz?.[turAnahtari(a.tur)] ?? {};
@@ -6944,7 +6998,7 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
           ${kalan != null ? `<b class="kf-sayac" id="ok-sayac">${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, '0')}</b>` : ''}
           <div class="dev">Kim ${kimler}?</div>${a.adaylar ? `<p>Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}</p>` : ''}<p class="not">${verilen} / ${canli.length} kişi oy verdi${bekleyen.length && bekleyen.length <= 4 ? ` · beklenen: ${bekleyen.map((id) => esc(ad(id))).join(', ')}` : ''}</p></section>
         ${benCanli ? `<div class="ok-secenek" role="group" aria-label="Oyunu ver">${secenek.map((id) => `<button data-oy="${id}" aria-pressed="${benim === id}">${avatar(id, ad(id))}<span class="ok-ad">${esc(ad(id))}</span>${sozler(id)}</button>`).join('')}</div><p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b>. Oylama bitene kadar değiştirebilirsin.` : 'Şüphelendiğin kişiye dokun.'}</p>` : `<p class="not">${oyunda ? 'Elendin, oy veremezsin.' : ''}</p>`}
-        ${kurucu() ? `<div class="eylem"><button id="ok-bitir" class="kucuk"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}`;
+        ${kurucu() ? `<div class="eylem"><button id="ok-bitir" class="kucuk"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}${elenenHtml}`;
     }
     if (a.faz === 'sonuc') {
       return `${kopuk}${sonucKutusu(a)}${kurucu() ? '<div class="eylem"><button id="ok-tur" class="ana">Sonraki tur</button></div>' : '<p class="not">Kurucu sonraki turu başlatacak.</p>'}${elenenHtml}`;
@@ -7014,6 +7068,8 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
   });
 
   return {
+    /** Kurucu birini çıkarınca oyunu onsuz sürdürür. */
+    async cikar(id) { await ilerle((tam, ids, a) => oyundanCikar(tam, ids, a, id, Date.now())); },
     guncelle(yeniOda) {
       const once = A()?.faz; oda = yeniOda;
       if (A()?.faz !== once) { acikKart = false; hata = ''; if (once) window.scrollTo({ top: 0 }); } // faz değişince kart kapanır
@@ -7029,7 +7085,7 @@ return { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu };
 M["online-suc-mantik.js"] = (() => {
 // Garaj Online — Suç Ortağı oda mantığı. Saf fonksiyonlar.
 // "tam" durum yalnız kurucuda; "acik" durum herkese açık ve rol bilgisi içermez (elenenin rolü oyun sonuna kadar gizli).
-const { yeniOyun, ortaklar, turBaslat, esitlik, idam, cezaEkibi } = M["../oyunlar/sucortagi/oyun.js"];
+const { yeniOyun, ortaklar, turBaslat, esitlik, idam, cezaEkibi, kazananBul } = M["../oyunlar/sucortagi/oyun.js"];
 const { oySay } = M["online-mantik.js"];
 
 const durum = (tam, ids, acik) => ({
@@ -7069,6 +7125,17 @@ function sucOylamayiKapat(tam, ids, acik, oylar, simdi) {
   };
 }
 
+/** Kurucu bir oyuncuyu çıkardı: oyundan düşer, rolü oyun sonuna kadar gizli kalır. Oylama sürüyorsa yeniden açılır. Oyunda değilse null. */
+function sucCikar(tam, ids, acik, id, simdi) {
+  const i = ids.indexOf(id); if (tam.kazanan || !tam.oyuncular[i]?.canli) return null;
+  const t = JSON.parse(JSON.stringify(tam)); t.oyuncular[i].canli = false; t.olumler.push(i); t.adaylar = null; t.kazanan = kazananBul(t);
+  const cikan = { ...acik.cikan, [id]: true };
+  if (t.kazanan) return { tam: { ...t, bitis: null }, acik: durum(t, ids, { ...acik, cikan, faz: 'bitti', son: null, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: sucSonuc(t, ids) }) };
+  if (acik.faz !== 'oylama') return { tam: t, acik: durum(t, ids, { ...acik, cikan }) };
+  t.bitis = simdi + t.ayar.sure * 60_000;
+  return { tam: t, acik: durum(t, ids, { ...acik, cikan, oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis }) };
+}
+
 function sucSonrakiTur(tam, ids, acik) {
   return { tam, acik: durum(tam, ids, { ...acik, faz: 'gunduz', adaylar: null, bitis: null }) };
 }
@@ -7082,14 +7149,14 @@ function sucSonuc(tam, ids) {
   };
 }
 
-return { sucKur, sucTurBaslat, sucOylamayiKapat, sucSonrakiTur, sucSonuc };
+return { sucKur, sucTurBaslat, sucOylamayiKapat, sucCikar, sucSonrakiTur, sucSonuc };
 })();
 M["online-suc.js"] = (() => {
 // Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
 const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil } = M["bulut.js"];
-const { sucKur, sucTurBaslat, sucOylamayiKapat } = M["online-suc-mantik.js"];
+const { sucKur, sucTurBaslat, sucOylamayiKapat, sucCikar } = M["online-suc-mantik.js"];
 const { oySay } = M["online-mantik.js"];
 const { SURELER, ROL_ADI, kotuMu, ayarHatasi } = M["../oyunlar/sucortagi/oyun.js"];
 const { CEZALAR } = M["../oyunlar/sucortagi/cezalar.js"];
@@ -7145,12 +7212,12 @@ function sucOyunu(kok, kod, uye) {
   const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); });
   const A = () => json(oda?.acik);
   const kurucu = () => oda?.kurucu === uye.id;
-  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? '?';
+  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? oda?.atilan?.[id]?.ad ?? '?';
 
   async function ilerle(fn) {
     try {
       const t = json(kart?.tam); if (!t) throw new Error('Oyun durumu bu telefonda yok.');
-      const r = fn(t.tam, t.ids, A());
+      const r = fn(t.tam, t.ids, A()); if (!r) return;
       await yaz(`gizli/${kod}/${uye.id}/tam`, JSON.stringify({ tam: r.tam, ids: t.ids }));
       await yaz(`odalar/${kod}/acik`, JSON.stringify(r.acik));
     } catch (e) { hata = e.message; ciz(); }
@@ -7194,15 +7261,15 @@ function sucOyunu(kok, kod, uye) {
     const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
     const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
     const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
-    const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>`).join(', ')}</p>` : '';
+    const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan?.[id] ? ' (çıkarıldı)' : ''}`).join(', ')}</p>` : '';
     const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
 
     if (a.faz === 'kart') {
-      const hazir = oda.hazir ?? {}; const n = Object.keys(hazir).length;
+      const hazir = oda.hazir ?? {}; const n = canli.filter((id) => hazir[id]).length;
       return `${kartBolum}<section class="kart kf-merkez"><p>Rolüne gizlice bak. ${ROL_ACIKLAMA[kart?.rol] ? `<br><span class="not">Kartı kapatınca kimse göremez.</span>` : ''}</p>
         <p class="not">${n} / ${canli.length} kişi baktı</p>
         <div class="eylem">${hazir[uye.id] ? '' : '<button id="os-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="os-gun"${n ? '' : ' disabled'}>${n >= canli.length ? 'Herkes baktı, gündüz başlasın' : 'Yine de başlat'}</button>` : ''}</div></section>
-        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}`;
+        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}${olenHtml}`;
     }
     if (a.faz === 'gunduz' || a.faz === 'sonuc') {
       return `${sonHtml}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><p>Kalan ${canli.length} kişi.</p>
@@ -7223,12 +7290,13 @@ function sucOyunu(kok, kod, uye) {
     // bitti + ceza
     const s = a.sonuc ?? { roller: {}, ceza: { karar: [], uygulayan: [] } };
     const masum = a.kazanan === 'masum';
-    const kararVeren = s.ceza.karar.includes(uye.id);
+    const odadaki = (l) => { const x = l.filter((id) => oda.oyuncular?.[id]); return x.length ? x : [oda.kurucu]; }; const karar = odadaki(s.ceza.karar); const uygulayan = odadaki(s.ceza.uygulayan); // odadan çıkanın yerine kurucu
+    const kararVeren = karar.includes(uye.id);
     const ceza = oda.ceza;
     return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
       <section class="kart kf-merkez"><h3>Ceza</h3>
-        <p>Cezaya <b>${s.ceza.karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${s.ceza.uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
+        <p>Cezaya <b>${karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
         ${ceza ? `<div class="so-ceza">${esc(ceza)}</div>` : '<p class="not">Ceza henüz seçilmedi.</p>'}
         ${kararVeren ? `<div class="ara"></div><div class="so-oneriler">${oneriler.map((x, i) => `<button data-ceza="${i}" class="${x === ceza ? 'secili' : ''}">${esc(x)}</button>`).join('')}</div>
           <div class="ara"></div><div class="satir"><button id="os-baska" class="kucuk">Başka öner</button></div>
@@ -7283,6 +7351,8 @@ function sucOyunu(kok, kod, uye) {
   });
 
   return {
+    /** Kurucu birini çıkarınca oyunu onsuz sürdürür. */
+    async cikar(id) { await ilerle((tam, ids, a) => sucCikar(tam, ids, a, id, Date.now())); },
     guncelle(yeniOda) {
       const once = A()?.faz; oda = yeniOda;
       if (A()?.faz !== once) acikKart = false;
@@ -7297,7 +7367,7 @@ return { sucLobiAyarlari, sucLobiOlaylari, sucOyunu };
 })();
 M["online-kapis-mantik.js"] = (() => {
 // Garaj Online — Kapış! oda mantığı. Gizli bilgi yok; durum herkese açık, her hamle bu saf fonksiyonlarla işlenir.
-const { yeniOyun, turBaslat, teklifVer, pasGec, pas, turBittiMi, puanEkle } = M["../oyunlar/kapis/oyun.js"];
+const { yeniOyun, turBaslat, teklifVer, pasGec, pas, turBittiMi, puanEkle, oyuncuCikar } = M["../oyunlar/kapis/oyun.js"];
 const { takimDegeri } = M["../oyunlar/kapis/degerler.js"];
 
 const karistir = (a, rastgele) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(rastgele() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
@@ -7340,16 +7410,26 @@ function kapisDegerle(K) {
   return { ...K, oyun: puanEkle(K.oyun, puanlar), ekran: 'skor', sonuc, kazananlar: enYuksek > 0 ? sonuc.filter((x) => x.toplam === enYuksek).map((x) => x.id) : [] };
 }
 
+/** Kurucu bir oyuncuyu çıkardı. Oyunda değilse null, tek kişi kalıyorsa 'bitti' döner. */
+function kapisCikar(K, id) {
+  const i = K.ids.indexOf(id); if (i < 0) return null; if (K.ids.length <= 2) return 'bitti';
+  const yeni = { ...K, oyun: oyuncuCikar(K.oyun, K.oyun.oyuncular[i].ad), ids: K.ids.filter((x) => x !== id) };
+  if (K.ekran === 'artirma') return turBittiMi(yeni.oyun) ? kapisDegerle(yeni) : yeni;
+  if (K.ekran !== 'skor') return yeni;
+  const sonuc = (K.sonuc ?? []).filter((x) => x.id !== id); const enYuksek = Math.max(...sonuc.map((x) => x.toplam));
+  return { ...yeni, sonuc, kazananlar: enYuksek > 0 ? sonuc.filter((x) => x.toplam === enYuksek).map((x) => x.id) : [] };
+}
+
 const kapisSonraki = (K) => ({ ...K, ekran: 'kategori', kazananlar: null, sonuc: null });
 
-return { kapisKur, kapisKategori, kapisHamle, kapisDegerle, kapisSonraki };
+return { kapisKur, kapisKategori, kapisHamle, kapisDegerle, kapisCikar, kapisSonraki };
 })();
 M["online-kapis.js"] = (() => {
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
 const { sayi } = M["hesap.js"];
 const { dinle, yaz, guncelle, sil, islem } = M["bulut.js"];
-const { kapisKur, kapisKategori, kapisHamle, kapisSonraki } = M["online-kapis-mantik.js"];
+const { kapisKur, kapisKategori, kapisHamle, kapisSonraki, kapisCikar } = M["online-kapis-mantik.js"];
 const { teklifTavani, gerekenSecenek } = M["../oyunlar/kapis/oyun.js"];
 const { PAKETLER } = M["../oyunlar/kapis/paketler.js"];
 
@@ -7487,6 +7567,12 @@ function kapisOyunu(kok, kod, uye) {
   });
 
   return {
+    /** Kurucu birini çıkarınca oyunu onsuz sürdürür; tek kişi kalırsa odaya dönülür. */
+    async cikar(id) {
+      let bitti = false;
+      await islem(`odalar/${kod}/kapis`, (s) => { const r = kapisCikar(JSON.parse(s), id); bitti = r === 'bitti'; return r && !bitti ? JSON.stringify(r) : s; });
+      if (bitti) await guncelle(`odalar/${kod}`, { durum: 'lobi', kapis: null });
+    },
     guncelle(yeniOda) { oda = yeniOda; ciz(); },
     kapat() { kapandi = true; },
   };
@@ -7499,7 +7585,8 @@ const { lobiDurum, cagriGonder, lobiTemizle } = M["bulut.js"];
 const { garajdakiler, acikOdalar } = M["lobi-mantik.js"];
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
 const { bildirimKur, bildirimKapat } = M["bildirim.js"];
-const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil } = M["bulut.js"];
+const { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil, odadanAt, atilaniGeriAl, odayiKapat } = M["bulut.js"];
+const { odayiDuzelt, atildiMi } = M["oda-mantik.js"];
 const { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } = M["logo.js"];
 const { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR, lakapTemizle, LAKAP_SINIR } = M["hesap.js"];
 const { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } = M["online-kelime.js"];
@@ -7757,23 +7844,37 @@ function odaSayfasi(kok, kod) {
   let oyun = null; // çalışan online oyun (kelimeOyunu)
   let cagrildi = false; let cagriZaman = null; let durumOyun = null;
   const oyunuKapat = () => { oyun?.kapat(); oyun = null; };
+  let atildi = false; let vardi = false; let yonet = false; let sorulan = null; let sorSaat = null; let islemde = false; // odayı yönetme
+  const oyuncuListesi = () => Object.entries(oda.oyuncular).sort((a, b) => a[1].katilma - b[1].katilma);
+  const cikarDugmesi = (id) => (id === uye.id ? '' : `<button class="kucuk ${sorulan === id ? 'oda-emin' : ''}" data-at="${esc(id)}"${islemde ? ' disabled' : ''}>${sorulan === id ? 'Emin misin?' : 'Çıkar'}</button>`);
+  const kapatDugmesi = () => `<button class="kucuk ${sorulan === '*oda' ? 'oda-emin' : ''}" id="on-kapat"${islemde ? ' disabled' : ''}>${sorulan === '*oda' ? 'Herkes çıkacak, emin misin?' : 'Odayı kapat'}</button>`;
+  const atilanlar = () => { const l = Object.entries(oda.atilan ?? {}).filter(([id]) => atildiMi(oda, id)); return l.length ? `<h3 class="oda-atilan">Çıkarılanlar</h3><ul class="on-liste">${l.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}</span><button class="kucuk" data-gerial="${esc(id)}"${islemde ? ' disabled' : ''}>Geri al</button></li>`).join('')}</ul>` : ''; };
+  /** Oyun sırasında kurucunun yönetim kutusu (oyun ekranından bağımsız çizilir). */
+  const yonetCiz = () => {
+    const y = kok.querySelector('.oda-yonet'); if (!y) return; const d = kok.querySelector('#on-yonet'); const benim = oda.kurucu === uye.id; d.hidden = !benim; d.setAttribute('aria-expanded', String(yonet)); d.textContent = yonet ? 'Yönetimi gizle' : 'Odayı yönet';
+    const h = benim && yonet ? `${hataKutusu(hata)}<section class="kart"><h3>Odadakiler</h3><ul class="on-liste">${oyuncuListesi().map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span>${cikarDugmesi(id)}</li>`).join('')}</ul>${atilanlar()}<div class="eylem">${kapatDugmesi()}</div></section>` : '';
+    if (y.dataset.son !== h) { y.dataset.son = h; y.innerHTML = h; }
+  };
+  /** İlk dokunuş sorar, 4 saniye içindeki ikinci dokunuş yapar. */
+  const eminMi = (anahtar) => { clearTimeout(sorSaat); if (sorulan === anahtar) { sorulan = null; return true; } sorulan = anahtar; sorSaat = setTimeout(() => { sorulan = null; ciz(); }, 4000); ciz(); return false; };
+  const yonetIsi = async (fn) => { if (islemde) return; islemde = true; hata = ''; ciz(); try { await fn(); } catch (e) { hata = e.message || 'Olmadı, tekrar dene.'; } islemde = false; ciz(); };
   const ciz = () => {
     if (kapandi) return;
     if (oda && uye && oda.durum === 'oyun' && OYUN_MOTORU[oda.oyun]) {
       if (!oyun) {
         const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
-        kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><div class="ok-oyun"></div></div>`;
+        kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><button id="on-yonet" class="kucuk" hidden>Odayı yönet</button><div class="oda-yonet"></div><div class="ok-oyun"></div></div>`;
         oyun = ({ suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml);
       }
-      oyun.guncelle(oda);
+      oyun.guncelle(oda); yonetCiz();
       return;
     }
     oyunuKapat();
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
     if (!uye) { sessionStorage.setItem('garaj-sonra', `#oda/${kod}`); location.hash = '#giris'; return; }
-    if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
+    if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>${atildi ? 'Kurucu seni bu odadan çıkardı.' : vardi ? 'Kurucu odayı kapattı.' : esc(hata || 'Bu oda kapanmış ya da hiç yok.')}</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
     const oyunBilgi = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
-    const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
+    const oyuncular = oyuncuListesi();
     const kurucu = oda.kurucu === uye.id;
     kok.innerHTML = cerceve(esc(oyunBilgi?.ad ?? 'Oda'), `<section class="kart on-oda">
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
@@ -7781,11 +7882,11 @@ function odaSayfasi(kok, kod) {
           <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
-        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
+        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i>${kurucu ? cikarDugmesi(id) : ''}</li>`).join('')}</ul>${kurucu ? atilanlar() : ''}
       </section>
       ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : oda.oyun === 'kapis' ? kapisLobiAyarlari(oda, kurucu) : ''}
       ${hataKutusu(hata)}
-      <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button></div>`);
+      <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button>${kurucu ? kapatDugmesi() : ''}</div>`);
     if (kurucu && KELIME_OYUNLARI[oda.oyun]) lobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'sucortagi') sucLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'kapis') kapisLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
@@ -7796,8 +7897,11 @@ function odaSayfasi(kok, kod) {
     try {
       await odayaKatil(kod, uye);
       kapatDinle = await dinle(`odalar/${kod}`, (v) => {
-        if (kapandi) return; oda = v;
-        if ((v?.oyun ?? null) !== durumOyun) { durumOyun = v?.oyun ?? null; lobiDurum({ oda: v ? kod : null, oyun: durumOyun }); }
+        if (kapandi) return;
+        const once = atildi; atildi = atildiMi(v, uye.id); oda = atildi ? null : odayiDuzelt(v); if (oda) vardi = true;
+        if (!oda) cevrimiciBirak(false); // silinen kayıt bu telefondan yeniden yazılmasın
+        else if (once) odayaKatil(kod, uye).catch(() => {}); // kurucu geri aldı
+        if ((oda?.oyun ?? null) !== durumOyun) { durumOyun = oda?.oyun ?? null; lobiDurum({ oda: oda ? kod : null, oyun: durumOyun }); }
         ciz();
       });
       if (kapandi) kapatDinle?.();
@@ -7806,6 +7910,10 @@ function odaSayfasi(kok, kod) {
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
+    if (b.id === 'on-yonet') { yonet = !yonet; sorulan = null; yonetCiz(); return; }
+    if (b.dataset.at) { const id = b.dataset.at; const ad = oda?.oyuncular?.[id]?.ad; if (oda?.kurucu === uye.id && ad && eminMi(id)) await yonetIsi(async () => { if (oyun) await oyun.cikar(id); await odadanAt(kod, id, ad); }); return; }
+    if (b.dataset.gerial) { await yonetIsi(() => atilaniGeriAl(kod, b.dataset.gerial)); return; }
+    if (b.id === 'on-kapat') { if (oda?.kurucu === uye.id && eminMi('*oda')) await yonetIsi(async () => { await odayiKapat(kod); location.hash = '#online'; }); return; }
     if (b.id === 'on-cagir') {
       try {
         await cagriGonder(kod, uye, oda.oyun);
@@ -7825,7 +7933,7 @@ function odaSayfasi(kok, kod) {
     }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); lobiDurum({ oda: null, oyun: null }); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); clearTimeout(sorSaat); lobiDurum({ oda: null, oyun: null }); };
 }
 
 return { lakaplariAl, fotoAl, avatarHtml, uyeDinle, uyeYukle, aktifUye, girisSayfasi, profilSayfasi, ONLINE_OYUNLAR, onlineSayfasi, odaSayfasi };

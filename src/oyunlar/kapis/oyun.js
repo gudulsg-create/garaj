@@ -127,6 +127,15 @@ export function teklifVer(oyun, oyuncuAdi, miktar) {
   return o;
 }
 
+/** Oyuncuyu oyundan çıkarır. En yüksek teklif onunsa seçenek baştan açılır; sıra ondaysa sonrakine geçer. */
+export function oyuncuCikar(oyun, ad) {
+  const o = kopya(oyun); bul(o, ad); const t = o.tur; const suruyor = t && !turBittiMi(o); const lider = suruyor && t.teklif?.oyuncu === ad;
+  if (suruyor && !lider) { t.aktif = t.aktif.filter((x) => x !== ad); if (t.siradaki === ad) ilerle(o, ad); }
+  o.oyuncular = o.oyuncular.filter((p) => p.ad !== ad);
+  if (suruyor && (lider || t.aktif.includes(ad) || turBittiMi(o))) lotHazirla(o);
+  return o;
+}
+
 /** Seçeneği kimseye satmadan atlar (moderatör). */
 export function pas(oyun) {
   if (turBittiMi(oyun)) throw new Error('Tur bitti.');

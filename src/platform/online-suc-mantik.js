@@ -1,6 +1,6 @@
 // Garaj Online — Suç Ortağı oda mantığı. Saf fonksiyonlar.
 // "tam" durum yalnız kurucuda; "acik" durum herkese açık ve rol bilgisi içermez (elenenin rolü oyun sonuna kadar gizli).
-import { yeniOyun, ortaklar, turBaslat, esitlik, idam, cezaEkibi } from '../oyunlar/sucortagi/oyun.js';
+import { yeniOyun, ortaklar, turBaslat, esitlik, idam, cezaEkibi, kazananBul } from '../oyunlar/sucortagi/oyun.js';
 import { oySay } from './online-mantik.js';
 
 const durum = (tam, ids, acik) => ({
@@ -38,6 +38,17 @@ export function sucOylamayiKapat(tam, ids, acik, oylar, simdi) {
     tam: t,
     acik: durum(t, ids, { ...acik, faz: bitti ? 'bitti' : 'sonuc', son: { id: enCok[0] }, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: bitti ? sucSonuc(t, ids) : null }),
   };
+}
+
+/** Kurucu bir oyuncuyu çıkardı: oyundan düşer, rolü oyun sonuna kadar gizli kalır. Oylama sürüyorsa yeniden açılır. Oyunda değilse null. */
+export function sucCikar(tam, ids, acik, id, simdi) {
+  const i = ids.indexOf(id); if (tam.kazanan || !tam.oyuncular[i]?.canli) return null;
+  const t = JSON.parse(JSON.stringify(tam)); t.oyuncular[i].canli = false; t.olumler.push(i); t.adaylar = null; t.kazanan = kazananBul(t);
+  const cikan = { ...acik.cikan, [id]: true };
+  if (t.kazanan) return { tam: { ...t, bitis: null }, acik: durum(t, ids, { ...acik, cikan, faz: 'bitti', son: null, adaylar: null, bitis: null, kazanan: t.kazanan, sonuc: sucSonuc(t, ids) }) };
+  if (acik.faz !== 'oylama') return { tam: t, acik: durum(t, ids, { ...acik, cikan }) };
+  t.bitis = simdi + t.ayar.sure * 60_000;
+  return { tam: t, acik: durum(t, ids, { ...acik, cikan, oylamaNo: acik.oylamaNo + 1, adaylar: null, bitis: t.bitis }) };
 }
 
 export function sucSonrakiTur(tam, ids, acik) {

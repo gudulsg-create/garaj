@@ -2,7 +2,7 @@
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
 import { sayi } from './hesap.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
-import { sucKur, sucTurBaslat, sucOylamayiKapat } from './online-suc-mantik.js';
+import { sucKur, sucTurBaslat, sucOylamayiKapat, sucCikar } from './online-suc-mantik.js';
 import { oySay } from './online-mantik.js';
 import { SURELER, ROL_ADI, kotuMu, ayarHatasi } from '../oyunlar/sucortagi/oyun.js';
 import { CEZALAR } from '../oyunlar/sucortagi/cezalar.js';
@@ -58,12 +58,12 @@ export function sucOyunu(kok, kod, uye) {
   const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); });
   const A = () => json(oda?.acik);
   const kurucu = () => oda?.kurucu === uye.id;
-  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? '?';
+  const ad = (id) => oda?.oyuncular?.[id]?.ad ?? oda?.atilan?.[id]?.ad ?? '?';
 
   async function ilerle(fn) {
     try {
       const t = json(kart?.tam); if (!t) throw new Error('Oyun durumu bu telefonda yok.');
-      const r = fn(t.tam, t.ids, A());
+      const r = fn(t.tam, t.ids, A()); if (!r) return;
       await yaz(`gizli/${kod}/${uye.id}/tam`, JSON.stringify({ tam: r.tam, ids: t.ids }));
       await yaz(`odalar/${kod}/acik`, JSON.stringify(r.acik));
     } catch (e) { hata = e.message; ciz(); }
@@ -107,15 +107,15 @@ export function sucOyunu(kok, kod, uye) {
     const canli = Object.keys(a.canli).filter((id) => a.canli[id]);
     const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
     const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
-    const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>`).join(', ')}</p>` : '';
+    const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan?.[id] ? ' (çıkarıldı)' : ''}`).join(', ')}</p>` : '';
     const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
 
     if (a.faz === 'kart') {
-      const hazir = oda.hazir ?? {}; const n = Object.keys(hazir).length;
+      const hazir = oda.hazir ?? {}; const n = canli.filter((id) => hazir[id]).length;
       return `${kartBolum}<section class="kart kf-merkez"><p>Rolüne gizlice bak. ${ROL_ACIKLAMA[kart?.rol] ? `<br><span class="not">Kartı kapatınca kimse göremez.</span>` : ''}</p>
         <p class="not">${n} / ${canli.length} kişi baktı</p>
         <div class="eylem">${hazir[uye.id] ? '' : '<button id="os-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="os-gun"${n ? '' : ' disabled'}>${n >= canli.length ? 'Herkes baktı, gündüz başlasın' : 'Yine de başlat'}</button>` : ''}</div></section>
-        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}`;
+        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}${olenHtml}`;
     }
     if (a.faz === 'gunduz' || a.faz === 'sonuc') {
       return `${sonHtml}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><p>Kalan ${canli.length} kişi.</p>
@@ -136,12 +136,13 @@ export function sucOyunu(kok, kod, uye) {
     // bitti + ceza
     const s = a.sonuc ?? { roller: {}, ceza: { karar: [], uygulayan: [] } };
     const masum = a.kazanan === 'masum';
-    const kararVeren = s.ceza.karar.includes(uye.id);
+    const odadaki = (l) => { const x = l.filter((id) => oda.oyuncular?.[id]); return x.length ? x : [oda.kurucu]; }; const karar = odadaki(s.ceza.karar); const uygulayan = odadaki(s.ceza.uygulayan); // odadan çıkanın yerine kurucu
+    const kararVeren = karar.includes(uye.id);
     const ceza = oda.ceza;
     return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
       <section class="kart kf-merkez"><h3>Ceza</h3>
-        <p>Cezaya <b>${s.ceza.karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${s.ceza.uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
+        <p>Cezaya <b>${karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
         ${ceza ? `<div class="so-ceza">${esc(ceza)}</div>` : '<p class="not">Ceza henüz seçilmedi.</p>'}
         ${kararVeren ? `<div class="ara"></div><div class="so-oneriler">${oneriler.map((x, i) => `<button data-ceza="${i}" class="${x === ceza ? 'secili' : ''}">${esc(x)}</button>`).join('')}</div>
           <div class="ara"></div><div class="satir"><button id="os-baska" class="kucuk">Başka öner</button></div>
@@ -196,6 +197,8 @@ export function sucOyunu(kok, kod, uye) {
   });
 
   return {
+    /** Kurucu birini çıkarınca oyunu onsuz sürdürür. */
+    async cikar(id) { await ilerle((tam, ids, a) => sucCikar(tam, ids, a, id, Date.now())); },
     guncelle(yeniOda) {
       const once = A()?.faz; oda = yeniOda;
       if (A()?.faz !== once) acikKart = false;

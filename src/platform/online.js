@@ -2,7 +2,8 @@ import { lobiDurum, cagriGonder, lobiTemizle } from './bulut.js';
 import { garajdakiler, acikOdalar } from './lobi-mantik.js';
 // Garaj Online — giriş, profil, yönetim, oda kur/katıl ve oda lobisi ekranları.
 import { bildirimKur, bildirimKapat } from './bildirim.js';
-import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil } from './bulut.js';
+import { onlineMumkun, uyeleriGetir, mevcutUye, girisYap, cikisYap, pinSifirla, uyeEkle, odaKur, odayaKatil, odadanCik, dinle, fotoKaydet, fotoSil, lakapKaydet, cevrimiciBirak, yaz, sil, odadanAt, atilaniGeriAl, odayiKapat } from './bulut.js';
+import { odayiDuzelt, atildiMi } from './oda-mantik.js';
 import { LOGO_ADI, LOGO_SINIR, logoHtml, ozelLogo, logoDinle } from './logo.js';
 import { kodGecerli, kirpmaAlani, fotoGecerli, FOTO_SINIR, lakapTemizle, LAKAP_SINIR } from './hesap.js';
 import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './online-kelime.js';
@@ -260,23 +261,37 @@ export function odaSayfasi(kok, kod) {
   let oyun = null; // çalışan online oyun (kelimeOyunu)
   let cagrildi = false; let cagriZaman = null; let durumOyun = null;
   const oyunuKapat = () => { oyun?.kapat(); oyun = null; };
+  let atildi = false; let vardi = false; let yonet = false; let sorulan = null; let sorSaat = null; let islemde = false; // odayı yönetme
+  const oyuncuListesi = () => Object.entries(oda.oyuncular).sort((a, b) => a[1].katilma - b[1].katilma);
+  const cikarDugmesi = (id) => (id === uye.id ? '' : `<button class="kucuk ${sorulan === id ? 'oda-emin' : ''}" data-at="${esc(id)}"${islemde ? ' disabled' : ''}>${sorulan === id ? 'Emin misin?' : 'Çıkar'}</button>`);
+  const kapatDugmesi = () => `<button class="kucuk ${sorulan === '*oda' ? 'oda-emin' : ''}" id="on-kapat"${islemde ? ' disabled' : ''}>${sorulan === '*oda' ? 'Herkes çıkacak, emin misin?' : 'Odayı kapat'}</button>`;
+  const atilanlar = () => { const l = Object.entries(oda.atilan ?? {}).filter(([id]) => atildiMi(oda, id)); return l.length ? `<h3 class="oda-atilan">Çıkarılanlar</h3><ul class="on-liste">${l.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}</span><button class="kucuk" data-gerial="${esc(id)}"${islemde ? ' disabled' : ''}>Geri al</button></li>`).join('')}</ul>` : ''; };
+  /** Oyun sırasında kurucunun yönetim kutusu (oyun ekranından bağımsız çizilir). */
+  const yonetCiz = () => {
+    const y = kok.querySelector('.oda-yonet'); if (!y) return; const d = kok.querySelector('#on-yonet'); const benim = oda.kurucu === uye.id; d.hidden = !benim; d.setAttribute('aria-expanded', String(yonet)); d.textContent = yonet ? 'Yönetimi gizle' : 'Odayı yönet';
+    const h = benim && yonet ? `${hataKutusu(hata)}<section class="kart"><h3>Odadakiler</h3><ul class="on-liste">${oyuncuListesi().map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span>${cikarDugmesi(id)}</li>`).join('')}</ul>${atilanlar()}<div class="eylem">${kapatDugmesi()}</div></section>` : '';
+    if (y.dataset.son !== h) { y.dataset.son = h; y.innerHTML = h; }
+  };
+  /** İlk dokunuş sorar, 4 saniye içindeki ikinci dokunuş yapar. */
+  const eminMi = (anahtar) => { clearTimeout(sorSaat); if (sorulan === anahtar) { sorulan = null; return true; } sorulan = anahtar; sorSaat = setTimeout(() => { sorulan = null; ciz(); }, 4000); ciz(); return false; };
+  const yonetIsi = async (fn) => { if (islemde) return; islemde = true; hata = ''; ciz(); try { await fn(); } catch (e) { hata = e.message || 'Olmadı, tekrar dene.'; } islemde = false; ciz(); };
   const ciz = () => {
     if (kapandi) return;
     if (oda && uye && oda.durum === 'oyun' && OYUN_MOTORU[oda.oyun]) {
       if (!oyun) {
         const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
-        kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><div class="ok-oyun"></div></div>`;
+        kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><button id="on-yonet" class="kucuk" hidden>Odayı yönet</button><div class="oda-yonet"></div><div class="ok-oyun"></div></div>`;
         oyun = ({ suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml);
       }
-      oyun.guncelle(oda);
+      oyun.guncelle(oda); yonetCiz();
       return;
     }
     oyunuKapat();
     if (!uyeYuklendi || oda === undefined) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, bekleKutusu('Odaya bağlanıyor…')); return; }
     if (!uye) { sessionStorage.setItem('garaj-sonra', `#oda/${kod}`); location.hash = '#giris'; return; }
-    if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>Bu oda kapanmış ya da hiç yok.</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
+    if (!oda) { kok.innerHTML = cerceve(`Oda ${esc(kod)}`, `<section class="kart"><p>${atildi ? 'Kurucu seni bu odadan çıkardı.' : vardi ? 'Kurucu odayı kapattı.' : esc(hata || 'Bu oda kapanmış ya da hiç yok.')}</p><a class="dugme ana" href="#online">Online'a dön</a></section>`); return; }
     const oyunBilgi = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun);
-    const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
+    const oyuncular = oyuncuListesi();
     const kurucu = oda.kurucu === uye.id;
     kok.innerHTML = cerceve(esc(oyunBilgi?.ad ?? 'Oda'), `<section class="kart on-oda">
         <div><div class="not">Oda kodu</div><div class="oda-kod">${esc(kod)}</div>
@@ -284,11 +299,11 @@ export function odaSayfasi(kok, kod) {
           <p class="not">Linke dokunan doğrudan bu odaya gelir. İstersen kodu da söyleyebilirsin: Online → Odaya katıl.</p></div>
       </section>
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
-        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i></li>`).join('')}</ul>
+        <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i>${kurucu ? cikarDugmesi(id) : ''}</li>`).join('')}</ul>${kurucu ? atilanlar() : ''}
       </section>
       ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : oda.oyun === 'kapis' ? kapisLobiAyarlari(oda, kurucu) : ''}
       ${hataKutusu(hata)}
-      <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button></div>`);
+      <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button>${kurucu ? kapatDugmesi() : ''}</div>`);
     if (kurucu && KELIME_OYUNLARI[oda.oyun]) lobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'sucortagi') sucLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'kapis') kapisLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
@@ -299,8 +314,11 @@ export function odaSayfasi(kok, kod) {
     try {
       await odayaKatil(kod, uye);
       kapatDinle = await dinle(`odalar/${kod}`, (v) => {
-        if (kapandi) return; oda = v;
-        if ((v?.oyun ?? null) !== durumOyun) { durumOyun = v?.oyun ?? null; lobiDurum({ oda: v ? kod : null, oyun: durumOyun }); }
+        if (kapandi) return;
+        const once = atildi; atildi = atildiMi(v, uye.id); oda = atildi ? null : odayiDuzelt(v); if (oda) vardi = true;
+        if (!oda) cevrimiciBirak(false); // silinen kayıt bu telefondan yeniden yazılmasın
+        else if (once) odayaKatil(kod, uye).catch(() => {}); // kurucu geri aldı
+        if ((oda?.oyun ?? null) !== durumOyun) { durumOyun = oda?.oyun ?? null; lobiDurum({ oda: oda ? kod : null, oyun: durumOyun }); }
         ciz();
       });
       if (kapandi) kapatDinle?.();
@@ -309,6 +327,10 @@ export function odaSayfasi(kok, kod) {
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     if (b.id === 'on-ayril') { try { await odadanCik(kod, uye.id); } catch { /* yok say */ } location.hash = '#online'; }
+    if (b.id === 'on-yonet') { yonet = !yonet; sorulan = null; yonetCiz(); return; }
+    if (b.dataset.at) { const id = b.dataset.at; const ad = oda?.oyuncular?.[id]?.ad; if (oda?.kurucu === uye.id && ad && eminMi(id)) await yonetIsi(async () => { if (oyun) await oyun.cikar(id); await odadanAt(kod, id, ad); }); return; }
+    if (b.dataset.gerial) { await yonetIsi(() => atilaniGeriAl(kod, b.dataset.gerial)); return; }
+    if (b.id === 'on-kapat') { if (oda?.kurucu === uye.id && eminMi('*oda')) await yonetIsi(async () => { await odayiKapat(kod); location.hash = '#online'; }); return; }
     if (b.id === 'on-cagir') {
       try {
         await cagriGonder(kod, uye, oda.oyun);
@@ -328,5 +350,5 @@ export function odaSayfasi(kok, kod) {
     }
   });
   const kapat = uyeDinle(() => { ciz(); baslat(); });
-  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); lobiDurum({ oda: null, oyun: null }); };
+  return () => { kapandi = true; kapat(); kapatDinle?.(); oyunuKapat(); cevrimiciBirak(); clearTimeout(cagriZaman); clearTimeout(sorSaat); lobiDurum({ oda: null, oyun: null }); };
 }
