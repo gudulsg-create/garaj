@@ -1,5 +1,5 @@
 // Garaj — Kafa Topu'nun 3B sahnesi. Oyun düzlemi z = 0; oyundaki y aşağı, sahnede yukarı doğrudur.
-import { W, H, ZEMIN, TOP_R, KALE, ayak, yon } from './kafatopu.js';
+import { W, H, ZEMIN, TOP_R, KALE, ayak, yon, kepenkli } from './kafatopu.js';
 import { motorKur } from '../../uc/motor.js';
 import { sekil, lastikModeli, diskModeli } from '../../uc/sekil.js';
 import { yerlestir, pencere } from '../../uc/matris.js';
@@ -32,18 +32,21 @@ function agModeli() {
 const krampon = () => { const s = sekil().kure(5, -3, 0, 17, 8.5, 9.5, 0xffffff, 12, 18).kure(-6, 1, 0, 9, 9, 8.5, 0xffffff, 10, 16).kutu(3, -9.5, 0, 34, 3.6, 17, 1.6, 0x22252a).simit(0, 0, 0, 0.1, 0.1, 0x22252a); for (const x of [-9, 3, 14]) s.kutu(x, -11.6, 0, 4, 3, 12, 1, 0x22252a); for (const x of [2, 6.5, 11]) s.kutu(x, 4.8 - (x - 2) * 0.16, 0, 1.8, 2, 9, 0.8, 0x22252a); return s.bitir(); };
 /** Birim kafa: kask gibi boyanan küre, yüzün çevresinde açık halka. */
 const kafaModeli = () => sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 22, 32).ekle(sekil().simit(0, 0, 0, 0.885, 0.045, 0xf6f3e8).bitir(), yerlestir(0, 0, 0.475)).bitir();
-export const KAFA_MODEL = { garajIci, kale, agModeli, krampon, kafaModeli };
+/** Kaleyi kapatan garaj kepengi; ağzı sol kaledeki çizgide. */
+const kepenk = () => { const s = sekil(); const boy = ZEMIN - KALE.ust; for (let i = 0; i < 7; i++) s.kutu(0, Y + ((i + 0.5) * boy) / 7, 0, 7, boy / 7 - 1.4, DERIN * 2 - 8, 2, i % 2 ? 0xffd23f : 0x2b3036); return s.bitir(); };
+export const KAFA_MODEL = { kepenk, garajIci, kale, agModeli, krampon, kafaModeli };
 
 /** Sahneyi kurar; 3B yoksa null. yuzler: iki oyuncunun kafası, seyirci: tribündeki kafalar. */
 export function kafaSahne(tuval, yuzler, seyirci = []) {
   const m = motorKur(tuval); if (!m) return null; const L = lastikModeli(5, 0.7, 14);
-  const A = { ic: m.ag(garajIci()), kale: m.ag(kale()), ag: m.ag(agModeli()), krampon: m.ag(krampon()), kafa: m.ag(kafaModeli()), yuz: m.ag(diskModeli(0.55)), top: m.ag(topModeli()), kaucuk: m.ag(L.kaucuk), jant: m.ag(L.jant), nokta: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 8, 12).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.07, 0xffffff).bitir()) };
-  const doku = yuzler.map((y) => yuzDokusu(m, y)); const izleyen = seyirci.slice(0, 8).map((y) => yuzDokusu(m, y)); const N = izleyen.length; const iz = []; let t = 0; let son = performance.now(); let sars = 0; let golSay = 0; let cosku = 0; const egim = [0, 0];
+  const A = { ic: m.ag(garajIci()), kale: m.ag(kale()), kepenk: m.ag(kepenk()), ag: m.ag(agModeli()), krampon: m.ag(krampon()), kafa: m.ag(kafaModeli()), yuz: m.ag(diskModeli(0.55)), top: m.ag(topModeli()), kaucuk: m.ag(L.kaucuk), jant: m.ag(L.jant), nokta: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 8, 12).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.07, 0xffffff).bitir()) };
+  const doku = yuzler.map((y) => yuzDokusu(m, y)); const izleyen = seyirci.slice(0, 8).map((y) => yuzDokusu(m, y)); const N = izleyen.length; const iz = []; const inis = [0, 0]; let t = 0; let son = performance.now(); let sars = 0; let golSay = 0; let cosku = 0; const egim = [0, 0];
   const kafaCiz = (l, M, d, renk, ek = {}) => { l.push({ a: A.kafa, m: M, r: renk, p: 0.55, ...ek }, { a: A.yuz, m: carp4(M, yerlestir(0, 0, 0.52, 0, 0, 0, [0.88, 0.88, 1])), d: d(), p: 0.25, i: 0.1, ...ek }); };
+  const parcacik = (l, x, y, r, renk, z = 0) => l.push({ a: A.nokta, m: yerlestir(x, y, z, 0, 0, 0, r), r: renk, i: 0.9, g: false }); const cember = (l, x, y, r, renk, ek = {}) => l.push({ a: A.halka, m: yerlestir(x, y, 4, 0, 0, 0, r), r: renk, i: 0.75, g: false, ...ek });
   function ciz(s) {
     const n = performance.now(); const dt = Math.min(0.05, (n - son) / 1000); son = n; t += dt; const l = [{ a: A.ic, m: yerlestir(0, 0, 0), p: 0.2 }];
     if (s.say.gol !== golSay) { if (s.say.gol > golSay) { sars = 0.4; cosku = 2.4; } golSay = s.say.gol; } sars = Math.max(0, sars - dt); cosku = Math.max(0, cosku - dt);
-    for (const y of [0, 1]) { const M = y ? yerlestir(W, 0, 0, 0, 0, 0, [-1, 1, 1]) : yerlestir(0, 0, 0); l.push({ a: A.kale, m: M, p: 0.8 }, { a: A.ag, m: M, p: 0.1 }); }
+    for (const y of [0, 1]) { const M = y ? yerlestir(W, 0, 0, 0, 0, 0, [-1, 1, 1]) : yerlestir(0, 0, 0); l.push({ a: A.kale, m: M, p: 0.8 }, { a: A.ag, m: M, p: 0.1 }); inis[y] += ((kepenkli(s, y) ? 1 : 0) - inis[y]) * Math.min(1, dt * 16); if (inis[y] > 0.02) l.push({ a: A.kepenk, m: yerlestir(y ? W - KALE.en : KALE.en, -KALE.ust * (1 - inis[y]), 0, 0, 0, 0, [1, inis[y], 1]), p: 0.6 }); }
     for (const [x, k] of [[14, 0], [14, 1], [W - 14, 0], [W - 14, 1], [W - 14, 2]]) { const M = yerlestir(x, Y + 12 + k * 21, -150, Math.PI / 2, 0, 0, [32, 32, 30]); l.push({ a: A.kaucuk, m: M, p: 0.25 }, { a: A.jant, m: M, r: k % 2 ? 0xffd23f : 0xd5dadd, p: 0.7, k: 0.5 }); }
     izleyen.forEach((d, i) => { const arka = i % 2; const x = W / 2 + (i - (N - 1) / 2) * Math.min(76, (W - 130) / Math.max(1, N)); const hop = Math.abs(Math.sin(t * (cosku ? 9 : 2.2) + i * 1.7)) * (cosku ? 22 : 2.5); const bak = Math.max(-0.5, Math.min(0.5, (s.top.x - x) / 500)); kafaCiz(l, yerlestir(x, Y + (arka ? 86 : 41) + hop, arka ? -162 : -128, 0, bak, Math.sin(t * 1.4 + i) * 0.07, 23), d, [0x4d8fd6, 0xf0b93a, 0x6fae9d, 0xc9583f][i % 4]); });
     s.o.forEach((p, i) => {
@@ -52,6 +55,10 @@ export function kafaSahne(tuval, yuzler, seyirci = []) {
       const renk = i ? 0x2b3a67 : 0xd8432f; l.push({ a: A.krampon, m: yerlestir(a.x, -a.y - 1 + (kos > 0 ? kos * 4 : 0), 13, 0, 0, y * a.k * 0.95, [y, 1, 1]), r: renk, p: 0.7 }, { a: A.krampon, m: yerlestir(p.x - y * 7, -(p.y + p.r + 2) - 1 + (kos < 0 ? -kos * 4 : 0), -12, 0, 0, p.vy < 0 ? -y * 0.4 : 0, [y, 1, 1]), r: renk, p: 0.7 });
       if (p.guc === 'turbo' && p.etki > 0) for (let k = 0; k < 7; k++) { const u = t * 7 + k * 0.9; l.push({ a: A.nokta, m: yerlestir(p.x + Math.cos(u) * (p.r + 9), -p.y + Math.sin(u) * (p.r + 9), 6, 0, 0, 0, 4.5 - k * 0.45), r: k % 2 ? 0xffd23f : 0xff7a2f, i: 0.9, g: false }); }
       if (p.yag > 0) l.push({ a: A.nokta, m: yerlestir(p.x, Y + 1.5, 4, 0, 0, 0, [p.r * 1.25, 2, 30]), r: 0x14120f, p: 1, k: 0.4 }, { a: A.nokta, m: yerlestir(p.x - 34, Y + 1.2, 18, 0, 0, 0, [13, 1.6, 9]), r: 0x14120f, p: 1, k: 0.4 });
+      const X = p.x; const Q = -p.y; if (p.guc === 'nitro' && p.etki > 0) for (let k = 0; k < 6; k++) { const u = (t * 5 + k / 6) % 1; parcacik(l, X - Math.sign(p.vx || y) * (p.r + u * 38), Q - 12 + Math.sin(k * 2.3 + t * 9) * 9, 8 * (1 - u) + 1, u < 0.35 ? 0x9fe3ff : u < 0.7 ? 0x3f9ff0 : 0xffd23f); }
+      if (p.guc === 'miknatis' && p.etki > 0) for (let k = 0; k < 3; k++) { const u = 1 - ((t * 1.6 + k / 3) % 1); cember(l, X + y * (p.r + 10), Q, 10 + u * 46, k % 2 ? 0xf6f3e8 : 0xe0452f); }
+      if (p.guc === 'korna' && p.etki > 0) for (let k = 0; k < 3; k++) cember(l, X, Q, p.r + (1 - p.etki / 0.45) * 190 - k * 22 + 20, k % 2 ? 0xffd23f : 0xffffff);
+      if (p.ters > 0) for (let k = 0; k < 8; k++) { const u = -t * 6 + (k * Math.PI) / 4; parcacik(l, X + Math.cos(u) * (p.r + 9), Q + p.r * 0.75 + Math.sin(u) * 9, k % 2 ? 4.5 : 3, k % 2 ? 0xb07cf0 : 0xf6f3e8, Math.sin(u) * p.r); }
       if (donuk) { const J = yerlestir(p.x, Y + 13, 0, Math.PI / 2, 0, t * 0.6, [p.r + 13, p.r + 13, 70]); l.push({ a: A.halka, m: J, r: 0xd8432f, p: 0.8, i: 0.25 }, { a: A.halka, m: yerlestir(p.x, -p.y, 0, Math.PI / 2, 0, 0, [p.r + 7, p.r + 7, 60]), r: 0xb9c3cc, p: 0.9, k: 0.8 }); }
       if (p.dolu >= 1 && s.faz === 'oyun') l.push({ a: A.halka, m: yerlestir(p.x, Y + 2, 0, Math.PI / 2, 0, 0, p.r + 6 + Math.sin(t * 6) * 3), r: TAKIM[i], i: 0.8, g: false });
     });

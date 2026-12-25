@@ -1,7 +1,7 @@
 // Garaj Online — Kafa Topu. Maçı soldaki oyuncunun telefonu yürütür, özetini saniyede ~14 kez yazar; sağdaki tuşlarını yollar ve kendi hareketini beklemeden görür.
 // Herkes yalnız kendi yerine yazar: oylar/{kod}/m{no}/{üye}.
 import { dinle, yaz, guncelle, sil } from './bulut.js';
-import { macKur, macAdim, kazanan, gucBul, paketle, ac, ADIM, GUCLER } from '../oyunlar/kafatopu/kafatopu.js';
+import { macKur, macAdim, kazanan, gucBul, yetenekBul, donanim, paketle, ac, ADIM, GUCLER, YETENEKLER } from '../oyunlar/kafatopu/kafatopu.js';
 import { SURELER, HAZIRLIK, baglilar, sonrakiIkili, yeniMac, koptuMu, ilerlet } from '../oyunlar/kafatopu/mac.js';
 import { sahaHtml, sahaKur } from '../oyunlar/kafatopu/ekran.js';
 import { yonetenKim, galibiyet } from '../oyunlar/atari/kacak-yaris.js';
@@ -33,7 +33,7 @@ export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
     O?.kapat(); M = oda.mac; const no = M.no; const kim = [M.ikili.a, M.ikili.b]; const ben = kim.indexOf(uye.id); const yurutur = ben === 0; const yol = `oylar/${kod}/m${no}`; const sahip = () => M;
     kok.innerHTML = `<div class="at-sayfa kt-sayfa kt-macta">${ben < 0 ? '<p class="not at-not">Tribündesin. Sıra sana gelince sahaya çıkarsın.</p>' : ''}${sahaHtml(ben >= 0)}<section class="kart kt-sonuc" hidden></section></div>`;
     const saha = sahaKur(kok, { kisi: kim.map((id) => ({ ad: adi(id).split(' ')[0], avatar: avatar(id, adi(id)) })), yuz: kim.map(kafa), seyirci: Object.keys(oda.oyuncular).filter((id) => !kim.includes(id)).slice(0, 8).map(kafa), ben });
-    let s = macKur(kim.map(gucBul), M.sure); let kayit = {}; let hazir = false; let kes = null; let bitti = false; let sonYaz = 0; let yolda = 0; let sonSay = ''; let n = 0; let sonG = -1; let islenen = 0; const gecmis = []; const kayma = { top: [0, 0], o: [[0, 0], [0, 0]] }; let sonuc = ''; let yazildi = false; let sesli = false; let ozetT = 0;
+    let s = macKur(kim.map(donanim), M.sure); let kayit = {}; let hazir = false; let kes = null; let bitti = false; let sonYaz = 0; let yolda = 0; let sonSay = ''; let n = 0; let sonG = -1; let islenen = 0; const gecmis = []; const kayma = { top: [0, 0], o: [[0, 0], [0, 0]] }; let sonuc = ''; let yazildi = false; let sesli = false; let ozetT = 0;
     const kaydir = (yeni) => { const f = (k, a, b) => { k[0] += a.x - b.x; k[1] += a.y - b.y; if (Math.hypot(...k) > 130) { k[0] = 0; k[1] = 0; } }; f(kayma.top, s.top, yeni.top); s.o.forEach((p, i) => f(kayma.o[i], p, yeni.o[i])); s = yeni; };
     dinle(yol, (v) => {
       if (bitti && kapandi) return; kayit = v ?? {}; const a = kayit[kim[0]]; const ilk = !hazir; hazir = true;
@@ -63,7 +63,7 @@ export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
         const son = ac(kayit[kim[0]]?.s ?? '') ?? s; const skor = `${son.skor[0]} – ${son.skor[1]}`; const ayrildi = kim.includes(g) && (!son.bitti || kim[kazanan(son)] !== g); const yon = yonetenKim(oda) === uye.id; const ikili = sonrakiIkili(oda);
         if (!sesli) { sesli = true; if (ben >= 0) efekt(g === uye.id ? 'kazan' : g === 'berabere' ? 'beraber' : 'kaybet'); }
         h = `<h3>${g === 'berabere' ? 'Berabere' : g === uye.id ? 'Kazandın!' : `${esc(adi(g))} kazandı`}</h3><p>${ayrildi ? 'Rakibi maçtan ayrıldı.' : skor}</p>${ikili ? `<p>Sıradaki maç: <b>${ikili.map((id) => esc(adi(id).split(' ')[0])).join(' – ')}</b></p>` : '<p>Rakip bekleniyor.</p>'}${yon ? `<button type="button" class="ana" data-kt="sonraki"${mesgul || !ikili ? ' disabled' : ''}>${ikili ? 'Sıradaki maç' : 'Rakip bekleniyor'}</button><button type="button" data-kt="lobi">Lobiye dön</button>` : '<p>Kurucu maçı başlatacak.</p>'}`;
-        const l = Object.entries(oda.oyuncular).map(([id, x]) => ({ id, ad: x.ad, g: galibiyet(oda.galip, id) })).sort((a, b) => b.g - a.g); tablo = `<h3>Bu odada galibiyet</h3><ol class="id-tablo kt-sira">${l.map((x) => `<li${x.id === uye.id ? ' class="ben"' : ''}>${avatar(x.id, x.ad)}<span class="id-kim">${esc(x.ad)}<small class="not"> ${GUCLER[gucBul(x.id)].ad}</small></span><b>${x.g}</b></li>`).join('')}</ol>`;
+        const l = Object.entries(oda.oyuncular).map(([id, x]) => ({ id, ad: x.ad, g: galibiyet(oda.galip, id) })).sort((a, b) => b.g - a.g); tablo = `<h3>Bu odada galibiyet</h3><ol class="id-tablo kt-sira">${l.map((x) => `<li${x.id === uye.id ? ' class="ben"' : ''}>${avatar(x.id, x.ad)}<span class="id-kim">${esc(x.ad)}<small class="not"> ${GUCLER[gucBul(x.id)].ad}, ${YETENEKLER[yetenekBul(x.id)].ad}</small></span><b>${x.g}</b></li>`).join('')}</ol>`;
       }
       if (h + tablo === sonuc) return; sonuc = h + tablo; p.hidden = !h; p.innerHTML = h ? `<div>${h}</div>` : ''; t.hidden = !tablo; t.innerHTML = tablo;
     };

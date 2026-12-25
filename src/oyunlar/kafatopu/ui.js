@@ -1,5 +1,5 @@
 // Garaj — Kafa Topu ekranı: üyelerden oyuncunu ve rakibini seç, bota karşı oyna.
-import { macKur, macAdim, kazanan, gucBul, GUCLER, ADIM } from './kafatopu.js';
+import { macKur, macAdim, kazanan, gucBul, yetenekBul, donanim, GUCLER, YETENEKLER, ADIM } from './kafatopu.js';
 import { botKur } from './bot.js';
 import { sahaHtml, sahaKur } from './ekran.js';
 import { dongu, perde, kafaKur } from '../atari/cizim.js';
@@ -9,7 +9,7 @@ import { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } from '../../platf
 import { efekt } from '../../platform/efekt.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const YEDEK = ['Usta', 'Kalfa', 'Çırak', 'Boyacı', 'Kaportacı', 'Lastikçi', 'Şoför', 'Yıkamacı'].map((ad) => ({ id: `yedek-${ad}`, ad })); // üye listesi açılmayan yerde
+const YEDEK = [['Usta', 17], ['Kalfa', 103], ['Çırak', 168], ['Boyacı', 29], ['Kaportacı', 115], ['Lastikçi', 12], ['Şoför', 59], ['Yıkamacı', 109], ['Elektrikçi', 24], ['Çekici', 89]].map(([ad, no]) => ({ id: `yedek-${no}`, ad })); // üye listesi açılmayan yerde; numaralar on gücün hepsini dağıtır
 const ZOR = [['Kolay', 0.2], ['Orta', 0.55], ['Zor', 0.92]]; const SURE = 60; const AYAR = 'garaj-kafatopu';
 const ayarAl = () => { try { return JSON.parse(localStorage.getItem(AYAR)) ?? {}; } catch { return {}; } };
 
@@ -21,17 +21,18 @@ export function baslat(kok) {
   const kartlar = (tur) => uyeler.map(({ id }) => `<button type="button" class="kt-uye" data-${tur}="${esc(id)}" aria-pressed="${ayar[tur] === id}"${tur === 'rakip' && id === ayar.ben ? ' disabled' : ''}>${avatarHtml(id, adi(id))}<b>${esc(kisa(id))}</b><small>${GUCLER[gucBul(id)].ad}</small></button>`).join('');
   const secim = () => {
     mac?.kapat(); mac = null; const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Kafa Topu</h2></div>';
-    if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const G = (id) => GUCLER[gucBul(id)];
+    if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const ozel = (id) => { const g = GUCLER[gucBul(id)]; const y = YETENEKLER[yetenekBul(id)]; return `<p class="not kt-ozel"><span><b>Gücü, ${g.ad}:</b> ${g.ne}</span><span><b>Yeteneği, ${y.ad}:</b> ${y.ne}</span></p>`; }; const liste = (l) => `<ul>${Object.values(l).map((x) => `<li><b>${x.ad}:</b> ${x.ne}</li>`).join('')}</ul>`;
     kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}
-      <section class="kart kt-secim"><h3>Oyuncun</h3><div class="kt-serit" role="group" aria-label="Oyuncun">${kartlar('ben')}</div><p class="not"><b>${G(ayar.ben).ad}:</b> ${G(ayar.ben).ne}</p>
-      <h3>Rakibin</h3><div class="kt-serit" role="group" aria-label="Rakibin">${kartlar('rakip')}</div><p class="not"><b>${G(ayar.rakip).ad}:</b> ${G(ayar.rakip).ne}</p>
+      <section class="kart kt-secim"><h3>Oyuncun</h3><div class="kt-serit" role="group" aria-label="Oyuncun">${kartlar('ben')}</div>${ozel(ayar.ben)}
+      <h3>Rakibin</h3><div class="kt-serit" role="group" aria-label="Rakibin">${kartlar('rakip')}</div>${ozel(ayar.rakip)}
       <div class="kl-parkur" role="group" aria-label="Zorluk">${ZOR.map(([ad], i) => `<button type="button" data-zor="${i}" aria-pressed="${ayar.zor === i}"><b>${ad}</b></button>`).join('')}</div><button type="button" class="ana kt-basla" data-basla>Maça çık</button></section>
       ${onlineMumkun() ? '<button type="button" class="kl-birlikte" data-online-kur="kafatopu">Arkadaşınla karşılıklı oyna</button>' : ''}
+      <details class="kart kt-guclar"><summary>Bütün güçler ve yetenekler</summary><h4>Güçler</h4><p class="not">Dolunca düğmesine basarsın.</p>${liste(GUCLER)}<h4>Yetenekler</h4><p class="not">Maç boyu kendiliğinden çalışır.</p>${liste(YETENEKLER)}</details>
       <p class="not at-not">Topu kafanla ya da ayağınla rakip kaleye sok. Gücün maç içinde dolar, dolunca düğmesi yanar. ${rekorAl('kafatopu') ? `En uzun galibiyet serin: ${rekorAl('kafatopu')}.` : ''}</p></div>`;
     kok.querySelectorAll('.kt-serit').forEach((e, i) => { if (kaydi[i] !== undefined) e.scrollLeft = kaydi[i]; else { const s = e.querySelector('[aria-pressed=true]'); if (s) e.scrollLeft = s.offsetLeft - e.offsetLeft - 60; } });
   };
   const oyna = () => {
-    mac?.kapat(); sakla(); const kim = [ayar.ben, ayar.rakip]; const s = macKur(kim.map(gucBul), SURE); const bot = botKur(1, ZOR[ayar.zor][1]); let bitti = false;
+    mac?.kapat(); sakla(); const kim = [ayar.ben, ayar.rakip]; const s = macKur(kim.map(donanim), SURE); const bot = botKur(1, ZOR[ayar.zor][1]); let bitti = false;
     kok.innerHTML = `<div class="at-sayfa kt-sayfa kt-macta"><div class="oyunust"><button type="button" class="kucuk" data-kadro>← Kadro</button><h2>Kafa Topu</h2></div>${sahaHtml()}<p class="not at-not kt-klavye">Klavyede: oklar gider ve zıplar, boşluk vurur, Shift gücü açar.</p></div>`;
     const tribun = uyeler.filter((u) => !kim.includes(u.id)); const bas = Math.floor(Math.random() * tribun.length); const saha = sahaKur(kok, { kisi: kim.map((id) => ({ ad: kisa(id), avatar: avatarHtml(id, adi(id)) })), yuz: kim.map(kafaAl), seyirci: [...tribun.slice(bas), ...tribun.slice(0, bas)].slice(0, 8).map((u) => kafaAl(u.id)), ben: 0 });
     const dur = dongu(ADIM, (dt) => {

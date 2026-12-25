@@ -17,7 +17,7 @@ export function botKur(i, zorluk = 0.5, rast = Math.random) {
     if (yukari && Math.abs(gelecek - p.x) < 58 && t.y > p.y - 150 && (t.vy > -80 || tehlike) && rast() < 0.45 + zorluk * 0.5) tus |= TUSLAR.zipla;
     if (uzak < 0 && yakin < 75 && t.y > p.y) tus |= TUSLAR.zipla; // topun üstünden atla
     if (uzak > 6 && uzak < p.r + TOP_R + 26 && t.y > p.y - 4 && !vurdu && rast() < 0.5 + zorluk * 0.5) { tus |= TUSLAR.vur; vurdu = true; } else vurdu = false;
-    if (p.dolu >= 1 && rast() < 0.25 + zorluk * 0.4) { const iyi = p.guc === 'turbo' ? uzak > 0 && yakin < 120 : p.guc === 'dev' ? tehlike || yakin < 130 : (r.x - t.x) * y > 0 && Math.abs(t.x - p.x) < 170; if (iyi) tus |= TUSLAR.guc; }
+    if (p.dolu >= 1 && rast() < 0.25 + zorluk * 0.4) { const iyi = p.guc === 'turbo' ? uzak > 0 && yakin < 120 : p.guc === 'dev' ? tehlike || yakin < 130 : p.guc === 'kepenk' ? t.vx * y < -120 && Math.abs(t.x - kale) < 230 : p.guc === 'korna' ? (tehlike && uzak > 0 && yakin < 170) || (uzak > 0 && yakin < 90) : p.guc === 'miknatis' ? yakin < 220 : p.guc === 'nitro' ? true : (r.x - t.x) * y > 0 && Math.abs(t.x - p.x) < 170; if (iyi) tus |= TUSLAR.guc; }
     return tus;
   };
 }
