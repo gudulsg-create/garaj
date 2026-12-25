@@ -40,7 +40,7 @@ test('Kapanan oyunlar okunur, yeni giriş ve hamle kabul edilmez', () => {
     assert.ok(!d.yaz('ua','kasa/a/1',{o,z:TS,b:10,hedef:0,s:{n17:10}}));
   }
   for (const p of ['kasa/a/1/al','kasa/a/1/h/0','ucuslar/u1','iddaa/yonetim/1','iddaa/kuponlar/h16/a/1']) assert.ok(!d.yaz('ua',p,TS));
-  for (const oyun of ['poker','zar']) {
+  for (const oyun of ['poker','zar','istif','antep']) {
     assert.ok(!d.yaz('ua','kmasa/m',{oyun,bahis:50,sure:120,ek:1,kurucu:'a',z:TS,oyuncu:{0:{u:'a',z:TS}}}));
     assert.ok(!d.yaz('ua','bot/a/x',{o:oyun,b:10,n:2,z:TS}));
   }

@@ -16,16 +16,16 @@ export const tabanOdul = (no) => OZEL[no]?.odul ?? (gunluk(no) ? SAMPIYON : 500)
 export const odul = (no, oyun, kayit) => tabanOdul(no) + katilanlar(no, oyun, kayit).reduce((n, u) => n + ucret(kayit[no]?.[oyun]?.[u]?.z, no), 0);
 export const EN_AZ_KISI = 4;
 const DK = 60_000; const UZATMA = SAAT; // son dakikada başlayan maçın bitmesi için
-const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'istif']]; // her hafta sıradaki ikili
-export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sure: 600, not: '2 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, istif: { ek: 2, sure: 600, not: '70 yük' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
+const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'pisti']]; // her hafta sıradaki ikili
+export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sure: 600, not: '2 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
 
 const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const ONE_ALINDI = Date.parse('2026-12-25T19:10:00+03:00'); // ilk günlük turnuva 26'sından 25'ine alındı, hepsi bir gün öne kaydı
 const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
-const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
+const GUNLUK = ['penalti', 'pisti', 'kapak', 'tombala']; // bir saate sığan oyunlar, sırayla
 /** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas, eski: ertelenmeden önceki başlangıç; o saatle yapılan kayıtlar geçerli kalır, ucretsiz: giriş coini yok, odul: şampiyonun taban ödülü, iptal: yarıda bırakıldı, ödülü yok, devral: kayıtları da geçerli sayılan turnuva}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
 const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:45:00+03:00'), eski: Date.parse('2026-12-25T22:30:00+03:00') }, 902: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:00:00+03:00'), bas: Date.parse('2026-12-25T23:20:00+03:00'), ucretsiz: true, odul: 1000, iptal: true }, 903: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:22:00+03:00'), bas: Date.parse('2026-12-25T23:30:00+03:00'), ucretsiz: true, odul: 1000, devral: 902 } };
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
-export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
+export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 export const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
 const PAY = 15_000; // iki taraf oturduktan sonra oyunun başlaması için
 const SON_UZATMA = 12 * DK; // tur bitince süren maçın tamamlanması için: oynanan maç kurayla kesilmesin

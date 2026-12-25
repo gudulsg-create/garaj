@@ -116,15 +116,3 @@ export const istif = {
   tikla() {},
   kapat: (yerel) => yerel.istif?.kapat(),
 };
-
-/** Tek başına antrenman: coinsiz, en iyi puan bu telefonda saklanır. */
-export function istifSayfasi(kok) {
-  let oyun = null; let uzun = 2; let kapandi = false; const rekor = () => Number(oku(`garaj-istif-rekor-${uzun}`)) || 0;
-  const cerceve = (ic) => { kok.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>İstif</h2></div>${ic}</div>`; };
-  const bas = () => { oyun?.kapat(); oyun = istifOyunu({ tohum: `tek${Math.random()}`, adet: UZUNLUK[uzun][1], bildir: () => { if (oyun.durum.bitti) setTimeout(() => { if (!kapandi && oyun?.durum.bitti) bitti(); }, 900); } }); cerceve(`<div data-istif></div>${mallar()}${YARDIM}`); kok.querySelector('[data-istif]').append(oyun.el); oyun.surdur(); };
-  const giris = (ust) => cerceve(`${ust}<section class="kart sl-ac"><div><b id="is-u">Kaç yük?</b><div class="sl-secenek" role="group" aria-labelledby="is-u">${Object.entries(UZUNLUK).map(([k, [a]]) => `<button class="kucuk ${uzun === Number(k) ? 'secili' : ''}" aria-pressed="${uzun === Number(k)}" data-uzun="${k}">${a}</button>`).join('')}</div></div><p>En iyi puanın: <b>${sayi(rekor())}</b></p><button class="ana id-yatir" data-bas>${ust ? 'Yeniden oyna' : 'Başla'}</button><p class="not">Antrenman coinsizdir, en iyi puanın bu telefonda saklanır. Coinle yarışmak için salondan İstif masası aç.</p></section>${mallar()}${YARDIM}`);
-  const bitti = () => { const p = oyun.durum.puan; const eski = rekor(); if (p > eski) { efekt('kazan'); gorsel('konfeti'); } if (p > eski) sakla(`garaj-istif-rekor-${uzun}`, String(p)); const tam = oyun.durum.n >= UZUNLUK[uzun][1]; oyun.kapat(); oyun = null; giris(`<section class="kart ms-sonuc ${p > eski ? 'kazandi' : ''}" role="status"><h3>${sayi(p)} puan</h3><p>${p > eski ? 'Yeni rekorun bu. ' : ''}${tam ? 'Bütün yükleri dizdin.' : 'Kasa taştı.'}</p></section>`); };
-  kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.uzun) { uzun = Number(b.dataset.uzun); giris(''); } if ('bas' in b.dataset) bas(); });
-  giris(''); return () => { kapandi = true; oyun?.kapat(); };
-}
-export const ISTIF_SIMGE = '<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><g stroke="#141210" stroke-width="2.4" stroke-linejoin="round"><path d="M3 14h25v21H3z" fill="#4a4436"/><path d="M5 25h10v10H5zM5 15h10v10H5z" fill="#d99a35"/><path d="M15 25h10v10H15z" fill="#c9332a"/><path d="M28 20h8l6 8v7H28z" fill="#ffd23f"/><path d="M14 2h10v10H14z" fill="#2f6db5"/></g><circle cx="11" cy="37" r="5" fill="#141210"/><circle cx="34" cy="37" r="5" fill="#141210"/><circle cx="11" cy="37" r="1.800" fill="#fffaf0"/><circle cx="34" cy="37" r="1.800" fill="#fffaf0"/></svg>';

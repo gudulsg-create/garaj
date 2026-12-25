@@ -7,6 +7,8 @@ import { muhur } from './penalti.js';
 import { hareket } from './kapak.js';
 import { istifKoy } from './istif.js';
 import { karma } from './ortak.js';
+import { lingoBot } from './lingo.js';
+import { kiBot, turu, SURE } from './kelimeislem.js';
 
 export const BOTLAR = ['Rıza', 'Nuri', 'Hacer', 'Dursun', 'Cemile', 'Şaban', 'Zeliha', 'İsmet', 'Nazmi'];
 export const botMu = (u) => /^bot\d$/.test(u);
@@ -62,11 +64,14 @@ export function botIsi(a, id, yaz, simdi) {
 
 /** Herkesin aynı anda oynadığı oyunlar: botun hızı baştan bellidir; sayfa kapalıyken geçen sürede yaptıkları dönünce eklenir. */
 function topluIs(a, id, m, o, yaz, simdi, hizli) {
-  const { s } = o; const t0 = m.basla.z; const gecen = hizli ? Infinity : simdi() - t0; const is = []; // [zaman, üye, hamle]
+  const { s } = o; const t0 = m.basla.z; const ben = o.kim.findIndex((x) => !botMu(x.u)); const bekler = ['lingo', 'kelimeislem'].includes(m.oyun) && ben >= 0 && s.oyuncu[ben].bitti; // oyuncu bitirdiyse botlar bekletmez
+  const gecen = hizli || bekler ? Infinity : simdi() - t0; let sayac = 0; const is = []; // [zaman, üye, hamle]
   o.kim.forEach(({ u }, i) => {
     if (!botMu(u) || !s.aktif[i]) return; const r = (k, n) => sans(`${id}|${u}|${k}`, n);
     if (m.oyun === 'istif') { const k = s.oyuncu[i]; if (k.bitti) return; const hiz = 3000 + r('hiz', 2300); const olan = Math.min(s.adet, Math.floor((gecen - 4000) / hiz)); if (olan < k.n + (olan >= s.adet ? 1 : 3)) return; const kopya = { ...k, kasa: k.kasa.map((x) => [...x]) }; let harf = ''; for (let n = k.n; n < olan && !kopya.bitti; n++) { const c = istifSec(kopya, s.tohum, Math.random); harf += c; const y = istifIleri(kopya, s, c); if (!y) break; } if (harf) is.push([Math.min(gecen, olan * hiz + 4000), u, `y|${k.n}|${harf}`]); }
     if (m.oyun === 'sudoku') { const bos = s.bulmaca.filter((x) => !x).length; const sure = [0, 420, 780, 1140][m.ek] * 1000 + r('sure', [0, 300, 420, 540][m.ek]) * 1000; if (gecen >= sure) { is.push([sure, u, `b|${s.cozum.join('')}`]); return; } const n = Math.floor((bos * Math.max(0, gecen - 15000)) / sure); if (n >= s.dolu[i] + 3) is.push([gecen, u, `i|${n}`]); }
+    if (m.oyun === 'lingo') { const k = s.oyuncu[i]; if (k.bitti) return; const g = k.tahmin.flat().length; const z = 6000 + (g + 1) * (10000 + r('hiz', 7000)) + r(`t${g}`, 3000); if (gecen >= z) is.push([z, u, `t|${k.k}|${k.tahmin[k.k].length}|${lingoBot(s, i, (n) => r(`w${g}-${sayac++}`, n))}`]); }
+    if (m.oyun === 'kelimeislem') { const k = s.oyuncu[i]; if (k.bitti) return; const z = k.ac ? k.ac - t0 + SURE[turu(k.q)] * (450 + r(`s${k.q}`, 500)) : (k.son ? k.son - t0 : 0) + 4000; if (gecen >= z) is.push([z, u, k.ac ? `c|${k.q}|${kiBot(s, k.q, (n) => r(`c${k.q}-${sayac++}`, n))}` : `s|${k.q}`]); }
     if (m.oyun === 'tombala') [0, 1, 2].forEach((p) => { const z = 6000 + (s.an[i][p] - 1) * 4000 + 1800 + r(`p${p}`, 3500); if (!s.odul[p] && gecen >= z && !s.istek.some((x) => x.i === i && x.p === p)) is.push([z, u, `c|${p}`]); });
   });
   if (!is.length) return { ms: 400, yap: null }; is.sort((x, y) => x[0] - y[0]); const [z, u, h] = is[0]; return { ms: 0, yap: () => yaz(`hamle/${id}/${o.n}`, { h, u, z: Number.isFinite(z) ? t0 + z : simdi() }) };
