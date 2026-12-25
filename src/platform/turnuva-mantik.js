@@ -20,8 +20,8 @@ export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 
 const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const ONE_ALINDI = Date.parse('2026-12-25T19:10:00+03:00'); // ilk günlük turnuva 26'sından 25'ine alındı, hepsi bir gün öne kaydı
 const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
 const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
-/** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
-const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:30:00+03:00') } };
+/** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas, eski: ertelenmeden önceki başlangıç; o saatle yapılan kayıtlar geçerli kalır}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
+const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:45:00+03:00'), eski: Date.parse('2026-12-25T22:30:00+03:00') } };
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
 export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 export const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
@@ -46,7 +46,7 @@ export const sonTurnuva = (t) => (t >= kapanis(ILK) ? Number(Object.keys(OZEL).f
 const surenler = (t) => [...(t >= BAZ && t < bitisi(1) + UZATMA ? [1] : []), ...(sonTurnuva(t) >= ILK ? [sonTurnuva(t)] : [])];
 
 /** Geçerli kayıtlar, kura sırasıyla. Takvim bir gün öne alınmadan önce eski kapanış saatiyle yapılan kayıtlar da sayılır. */
-export function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k && (k.b === kapanis(no) || (gunluk(no) && k.z < ONE_ALINDI && k.b === kapanis(no) + GUN)) && k.z < kapanis(no)).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
+export function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k && (k.b === kapanis(no) || k.b === OZEL[no]?.eski || (gunluk(no) && k.z < ONE_ALINDI && k.b === kapanis(no) + GUN)) && k.z < kapanis(no)).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
 export const macAdi = (no, oyun, r, j) => `${no}-${oyun}-${r}-${j}`;
 
 /** Masayı ortak biçime çevirir: {id, acildi, gelen: [üye], basladi, bitti, kazanan: üye | null (berabere)}. */
