@@ -1,4 +1,4 @@
-import { kapaliMasa } from './kapali-masa.js';
+import { kapaliMasa, iadeMasa } from './kapali-masa.js';
 import { UCUS_TURU, KANAL } from '../oyunlar/ucus/tur.js';
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Sevap Coin paraya çevrilmez, parayla alınmaz.
@@ -92,7 +92,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
 
   for (const [id, m] of Object.entries(kmasalar ?? {})) {
-    if (!m.basla || m.tur) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
+    if (!m.basla || m.tur || (!m.sonuc && iadeMasa(m.oyun, m.basla.z))) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
     sirala(m.basla.z, 1, id, () => {
       masa[id] = kim.length > 1 && Number.isInteger(m.bahis) && m.bahis >= 0 && kim.every((u) => al(u) >= m.bahis); if (!masa[id]) return;
       for (const u of kim) { ekle(u, -m.bahis); if (!m.sonuc) kilit(u, m.bahis); }
@@ -106,7 +106,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, l] of Object.entries(bot ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
-      let gecerli = false; if (!(k.z < BOT_COIN_SON) || !BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10) continue;
+      let gecerli = false; if (!(k.z < BOT_COIN_SON) || !BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10 || (!k.s && iadeMasa(k.o, k.z))) continue;
       sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= BOT_GUNLUK) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
       if (k.s && Number.isInteger(k.s.p) && k.s.p > 0 && k.s.p <= k.b * k.n) sirala(Math.max(k.s.z, k.z + 1), 0, id, () => { if (gecerli) ekle(u, k.s.p); });
     }

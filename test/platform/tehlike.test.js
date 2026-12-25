@@ -22,6 +22,6 @@ test('html tehlike bandı ve uyarı rolü taşır; boş mesajda boş', () => {
   assert.match(h, /class="tehlike"/); assert.match(h, /role="alert"/); assert.equal(tehlikeHtml(null), '');
 });
 test('salondaki her oyunun mini emojisi var', () => {
-  for (const k of ['yuzbir', 'batak', 'pisti', 'tavla', 'antep', 'tombala', 'satranc', 'dama', 'sudoku', 'penalti', 'kapak', 'istif']) assert.ok(OYUN_EMOJI[k], k);
-  for (const k of ['poker','zar','slot','rulet','blackjack','irtifa']) assert.equal(OYUN_EMOJI[k],undefined);
+  for (const k of ['yuzbir', 'batak', 'pisti', 'tavla', 'tombala', 'satranc', 'dama', 'sudoku', 'penalti', 'kapak']) assert.ok(OYUN_EMOJI[k], k);
+  for (const k of ['poker','zar','istif','antep','slot','rulet','blackjack','irtifa']) assert.equal(OYUN_EMOJI[k],undefined);
 });

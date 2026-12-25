@@ -1,8 +1,8 @@
 // Garaj — oyun hakkı ya da coin bitince çıkan "tehlike" uyarısı ve salondaki oyunların mini emojileri.
 
 export const OYUN_EMOJI = {
-  yuzbir: '🀄', batak: '♠️', pisti: '🃏', tavla: '🪵', antep: '🗺️', tombala: '🎟️', satranc: '♟️', dama: '⚪',
-  sudoku: '🔢', penalti: '⚽', kapak: '🥤', istif: '🧱',
+  yuzbir: '🀄', batak: '♠️', pisti: '🃏', tavla: '🪵', tombala: '🎟️', satranc: '♟️', dama: '⚪',
+  sudoku: '🔢', penalti: '⚽', kapak: '🥤',
 };
 
 const SOZLER = [
