@@ -5,16 +5,17 @@ import { UCUS_TURU, KANAL } from '../oyunlar/ucus/tur.js';
 import { oturanlar } from '../masa/kmasa-mantik.js';
 import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
+import { gunNo as gunNo0, seriHesapla, kazandi, CARK, EK_BOT } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
 const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 export const BASLANGIC = 1000;
-export const GUNLUK = 100;
 export const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
 export const BOT_BAHIS = [10, 25, 50];
 export const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
-const GUN = 24 * 3600_000; const TR = 3 * 3600_000;
-export const gunNo = (t) => Math.floor((t + TR) / GUN);
+export const botHakki = (seri, gun) => BOT_GUNLUK + (kazandi(seri, 'bot', gun) ? EK_BOT : 0);
+const GUN = 24 * 3600_000;
+export const gunNo = gunNo0;
 
 /**
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
@@ -27,7 +28,10 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
   tur = 'gunluk';
-  for (const [u, g] of Object.entries(gunluk ?? {})) for (const [gun, z] of Object.entries(g)) if (gunNo(z) === Number(gun)) sirala(z, 0, u + gun, () => ekle(u, GUNLUK));
+  const seri = Object.fromEntries(Object.entries(gunluk ?? {}).map(([u, g]) => [u, seriHesapla(u, g)]));
+  for (const [u, s] of Object.entries(seri)) for (const x of s.gunler) sirala(x.z, 0, u + x.gun, () => ekle(u, x.coin));
+  tur = 'cark';
+  for (const [u, s] of Object.entries(seri)) for (const x of s.gunler) if (x.cark !== null && CARK[x.cark].coin) sirala(x.z, 0, `${u}${x.gun}c`, () => ekle(u, CARK[x.cark].coin));
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
   tur = 'hediye';
@@ -102,7 +106,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
       let gecerli = false; if (!BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10) continue;
-      sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= BOT_GUNLUK) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
+      sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= botHakki(seri[u], g)) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
       if (k.s && Number.isInteger(k.s.p) && k.s.p > 0 && k.s.p <= k.b * k.n) sirala(Math.max(k.s.z, k.z + 1), 0, id, () => { if (gecerli) ekle(u, k.s.p); });
     }
   }
@@ -144,7 +148,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
   let kasaNet = 0; for (const l of Object.values(kasaKayit)) for (const x of Object.values(l)) if (x.bitti) kasaNet += x.bahis - x.odeme; // kaybedilenler eksi ödenenler
-  return { borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */

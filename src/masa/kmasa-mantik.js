@@ -34,6 +34,10 @@ export const sinir = (m) => (m.izin ? { az: 2, en: 2, sayilar: [2] } : KMASA[m.o
 export const yeterli = (m, n) => { const k = sinir(m); return n >= k.az && n <= k.en && (!k.sayilar || k.sayilar.includes(n)); };
 /** Gizli bilgisi olmayan sıralı oyunlar: süresi dolanın sırasını herkes geçirebilir. */
 export const GEC = { antep: antepGec, kapak: kapakGec, zar: zarGec };
+/** Turnuva maçından çıkan ya da bağlantısı kopan, hamle süresi bitince bu kadar daha beklenir (ms). Eski sayfalarla aynı sonucu versin diye bu andan önce başlayan maçlarda yoktur. */
+export const DONUS = 90_000;
+const DONUS_BASI = Date.parse('2026-12-25T23:12:00+03:00');
+const donusPayi = (m) => (m.tur && m.basla?.z >= DONUS_BASI && !TOPLU[m.oyun] && !GEC[m.oyun] && m.oyun !== 'yuzbir' ? DONUS : 0);
 const SURE_BITTI = { sudoku: sudokuSureBitti, istif: istifBitir, tombala: tombalaBitir };
 export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', istif: 'En çok puanı toplayan kazandı', gol: 'Hedefe ilk ulaşan kazandı', duduk: 'Fiskeler bitti, önde olan kazandı', tombala: 'Tombala yapan kazandı', penalti: 'Penaltılarda önde bitirdi', zar: 'En yüksek zarı attı', esit: 'Uzatmalarda da eşitlik bozulmadı', suredoldu: 'Süre doldu, kimse çözemedi' };
 
@@ -68,7 +72,7 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
     }
     if (h.h === 'x|9' && o.hazir) { o.hazir(s, k); continue; }
     if (h.h[0] === 'x') {
-      const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000) continue;
+      const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000 + donusPayi(m)) continue;
       if (TOPLU[m.oyun]) SURE_BITTI[m.oyun](s); else if (o.bekleyen(s, deger).includes(d)) { o.dus(s, d); uyari.push({ i: d, k: 'sure' }); son = h.z; ilerle(); } continue;
     }
     if (!s.aktif[k]) continue;
@@ -76,5 +80,5 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
     try { o.uygula(s, k, h.h, deger, h.z); } catch (e) { Object.assign(s, yedek); if (e.message === 'EKSIK') { eksik = true; break; } o.dus(s, k); uyari.push({ i: k, k: 'kural', neden: e.message }); }
     if (!TOPLU[m.oyun]) son = h.z; ilerle();
   }
-  return { s, n: i, son, kim, no, eksik, uyari, deger, bitis: son + m.sure * 1000, bekleyen: s.bitti ? [] : o.bekleyen(s, deger), acilacak: s.bitti ? [] : o.acilacak(s).filter((j) => deger(s.el, `p-${j}`) === null) };
+  return { s, n: i, son, kim, no, eksik, uyari, deger, bitis: son + m.sure * 1000, dusur: son + m.sure * 1000 + donusPayi(m), bekleyen: s.bitti ? [] : o.bekleyen(s, deger), acilacak: s.bitti ? [] : o.acilacak(s).filter((j) => deger(s.el, `p-${j}`) === null) };
 }

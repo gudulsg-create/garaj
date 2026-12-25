@@ -63,3 +63,8 @@ test('penaltı sıralı: topa vurulan nokta, güç ve kaleci', () => {
   assert.equal(v(1, 7, 60, 0, 0), 'kurtardi'); assert.equal(v(1, 7, 60, 3, 0), 'gol'); assert.equal(v(1, 7, 30, 3, 0), 'kurtardi', 'yavaş topa yetişir'); assert.equal(v(1, 7, 30, 2, 0), 'gol'); assert.equal(v(4, 8, 60, 1, 0), 'kurtardi'); assert.equal(v(4, 0, 60, 5, 0), 'gol');
   assert.equal(v(1, 7, 80, 2, 0), 'gol', 'temiz vuruş auta gitmez'); assert.equal(v(1, 7, 99, 2, 40), 'aut'); assert.ok(N.autSansi(0, 8, 99) > N.autSansi(1, 7, 99));
 });
+test('turnuvadan çıkana dönüş süresi: hamle süresi bitince 90 saniye daha düşürülemez', () => {
+  const z = Date.parse('2026-12-25T23:20:00+03:00'); const m = (ek, bz = z) => ({ oyun: 'penalti', bahis: 1, ek: 5, sure: 45, kurucu: 'a', z: bz - 9000, oyuncu: { 0: { u: 'a', z: bz - 8000 }, 1: { u: 'b', z: bz - 7000 } }, basla: { z: bz }, ...ek });
+  const oyna = (mm, sn) => { const bz = mm.basla.z; const l = { 0: { h: 'x|9', u: 'a', z: bz + 100 }, 1: { h: 'x|9', u: 'b', z: bz + 200 } }; const s = kmasaOynat('t', mm, l, {}, {}); const d = s.bekleyen[0]; const kalan = d ? 'a' : 'b'; return kmasaOynat('t', mm, { ...l, 2: { h: `x|${d}`, u: kalan, z: s.son + sn * 1000 } }, {}, {}); };
+  const tur = { tur: '902-penalti-0-0' }; assert.equal(!!oyna(m(tur), 46).s.bitti, false, 'süre biter bitmez elenmez'); assert.equal(!!oyna(m(tur), 134).s.bitti, false); assert.equal(!!oyna(m(tur), 136).s.bitti, true); assert.equal(!!oyna(m({}), 46).s.bitti, true, 'turnuva dışında eskisi gibi'); assert.equal(!!oyna(m(tur, z - 1800000), 46).s.bitti, true, 'eski sayfayla süren maç değişmez');
+});

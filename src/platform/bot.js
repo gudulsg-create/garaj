@@ -4,7 +4,7 @@ import { kapaliMasa } from './kapali-masa.js';
 import { onlineMumkun, yaz as uzagaYaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinVerisi, kullanilabilir, simdi } from './coin.js';
-import { BOT_GUNLUK, gunNo } from './coin-mantik.js';
+import { botHakki, gunNo } from './coin-mantik.js';
 import { botAgaci, agacYaz, agacOku, botIsi, botOdemesi, botMu, botAdi, botOyunu } from '../masa/bot-masa.js';
 import { KMASA, oturanlar } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
@@ -19,7 +19,7 @@ const hepsi = () => { const l = []; try { for (let i = 0; i < localStorage.lengt
 const acilis = (m) => m.z ?? m.olusturma;
 
 /** Bugün kalan coinli bot oyunu hakkı. */
-export const kalanBot = (u) => { const g = gunNo(simdi()); return Math.max(0, BOT_GUNLUK - Object.values(coinVerisi().bot?.[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
+export const kalanBot = (u) => { const g = gunNo(simdi()); return Math.max(0, botHakki(coinVerisi().defter.seri?.[u], g) - Object.values(coinVerisi().bot?.[u] ?? {}).filter((k) => gunNo(k.z) === g).length); };
 export const botRakipleri = (a, id) => { const m = a.masa[id]; return (KMASA[m.oyun] ? oturanlar(m).map((x) => x.u) : [m.katilim.uye]).filter(botMu).map(botAdi); };
 /** Bu telefonda yarım duran oyunlar, yeniden eskiye. */
 export const surenBotlar = () => { const u = aktifUye()?.id ?? 'ben'; return hepsi().filter(([id, a]) => !kapaliMasa(a.masa[id].oyun) && !a.masa[id].sonuc && a.ben.id === u).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])).slice(0, 5); };

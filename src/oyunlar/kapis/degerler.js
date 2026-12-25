@@ -1,6 +1,7 @@
 // Kapış! — her paket seçeneğinin gizli değeri (1–100). Artırma bitince takımın değer toplamı kategoriyi belirler.
 // Değerler oyun sırasında gösterilmez; kategori sonunda açılır. Satır biçimi: Seçenek=değer
 import { PAKETLER } from './paketler.js';
+import { HAFTALIK } from './haftalik.js';
 
 const PAKET_ADLARI = Object.fromEntries(PAKETLER.map((p) => [p.id, p.ad]));
 
@@ -220,9 +221,9 @@ Ant-Man=72`,
 
 export const VARSAYILAN_DEGER = 50; // değeri bilinmeyen (ör. Claude'un eklediği) seçenekler
 
-export const DEGERLER = Object.fromEntries(Object.entries(HAM).map(([id, metin]) => [id, Object.fromEntries(
+export const DEGERLER = Object.fromEntries([...HAFTALIK.map((p) => [p.id, p.degerler]), ...Object.entries(HAM).map(([id, metin]) => [id, Object.fromEntries(
   metin.trim().split('\n').map((s) => { const i = s.lastIndexOf('='); return [s.slice(0, i).trim(), Number(s.slice(i + 1))]; }),
-)]));
+)])]);
 
 /** Bir seçeneğin değeri; paket ya da seçenek bilinmiyorsa varsayılan. */
 export function degerBul(paketId, secenek) {
