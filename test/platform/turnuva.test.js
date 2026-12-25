@@ -94,3 +94,6 @@ test('ücretsiz özel turnuva: 23.20, giriş 0, şampiyon 1000; önceki turnuvan
   const s = T.agac(O, 'penalti', k, T.turnuvaMaclari({}, km), B + 8 * dk).sampiyon; const df = defter({ turnuva: k, kmasalar: km, simdi: B + 9 * dk }); assert.equal(df.uye(s.u).bakiye, 2000); assert.equal(kisiler(4).reduce((t, u) => t + df.uye(u).bakiye, 0), 5000);
   const E = T.baslama(901); const e = { 901: { penalti: Object.fromEntries(kisiler(4).map((u) => [u, { z: E - 5 * dk, b: E }])) } }; const [m] = T.agac(901, 'penalti', e, {}, E).turlar[0]; const x = T.siradakiMacim(m.a, e, {}, { q: gmac(m, null, E + 3 * dk) }, B + dk); assert.equal(x.no, 901); assert.ok(x.m.suruyor);
 });
+test('en üstteki şampiyon: son biten ücretli turnuvanınki, ücretsiz turnuva yerini almaz', () => {
+  const l = [{ u: 'a', no: 101, z: 10 }, { u: 'b', no: 901, z: 20 }, { u: 'c', no: 902, z: 30 }]; assert.equal(T.ucretliSampiyon(l).u, 'b'); assert.equal(T.ucretliSampiyon([...l, { u: 'd', no: 102, z: 40 }]).u, 'd'); assert.equal(T.ucretliSampiyon([l[2]]), null); assert.equal(T.ucretliSampiyon([]), null);
+});

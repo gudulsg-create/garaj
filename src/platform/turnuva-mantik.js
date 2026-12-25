@@ -99,6 +99,8 @@ export function oduller(kayit, masalar, kmasalar, t) {
   const l = []; const nolar = Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && oynanir(n) && kapanis(n) <= t); if (!nolar.length) return l; const m = turnuvaMaclari(masalar, kmasalar);
   for (const no of nolar) for (const oyun of oyunlari(no)) { const a = agac(no, oyun, kayit, m, t); if (a.sampiyon) l.push({ ...a.sampiyon, n: odul(no, oyun, kayit), no, oyun }); } return l;
 }
+/** Ödüllerden son biten ücretli turnuvanın şampiyonu ya da null; ücretsiz turnuvalar sayılmaz. */
+export const ucretliSampiyon = (l) => l.filter((x) => !OZEL[x.no]?.ucretsiz).sort((a, b) => b.z - a.z)[0] ?? null;
 /** Ödenen giriş coinleri: [{u, z, n: ücret, no, oyun, iade: geri verildiği an | null}]. Dört kişi olmazsa giriş geri verilir. */
 export function girisler(kayit, t) { return Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1).flatMap((no) => oyunlari(no).flatMap((oyun) => { const l = katilanlar(no, oyun, kayit); const iade = l.length < EN_AZ_KISI && t >= kapanis(no) ? kapanis(no) : null; return l.map((u) => { const z = kayit[no][oyun][u].z; return { u, z, n: ucret(z, no), no, oyun, iade: oynanir(no) ? iade : Math.max(z, GECIS) }; }).filter((g) => g.n); })); }
 /** Üyenin eşleşmesi belli, sonucu belli olmayan turnuva maçları: [{no, oyun, r, m, R}]. */
