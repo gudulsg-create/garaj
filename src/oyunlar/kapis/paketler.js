@@ -7,7 +7,10 @@
 //  - Diziler: Aralık 2026 reyting sonuçları + 2026 dijital yapımlar
 //  - Komedyenler: Aralık 2026 – Şubat 2027 stand-up bilet takvimleri
 
+import { HAFTALIK } from './haftalik.js';
+
 export const PAKETLER = [
+  ...HAFTALIK,
   {
     id: 'superlig-yildizlar',
     ad: 'Süper Lig yıldızları 2026-27',

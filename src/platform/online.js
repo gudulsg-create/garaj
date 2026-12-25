@@ -23,7 +23,11 @@ const lakapUygula = () => { if (!uye) return; uye.gercekAd ??= uye.ad; uye.ad = 
 export const lakaplariAl = () => lakaplar;
 export const fotoAl = (id) => (fotoGecerli(fotolar[id]) ? fotolar[id] : null);
 /** Fotoğraf varsa resim, yoksa baş harfler. */
+let cerceveli = () => false;
+/** Çarktan altın çerçeve kazananları gösterir. */
+export function cerceveAyarla(f) { cerceveli = f; }
 export function avatarHtml(id, ad, sinif = '') {
+  if (cerceveli(id)) sinif = `${sinif} altin`;
   const f = fotolar[id];
   const a = fotoGecerli(f)
     ? `<span class="avatar foto ${sinif}" aria-hidden="true"><img src="${f}" alt=""></span>`

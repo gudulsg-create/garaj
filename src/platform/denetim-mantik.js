@@ -3,7 +3,7 @@
 import { KMASA, kmasaOynat, oturanlar } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI, masaOynat } from '../masa/masa-mantik.js';
 
-export const TUR = { gunluk: 'Günlük coin', hediye: 'Yöneticinin verdiği', gece: 'Geceye özel hediye', duzeltme: 'Hediye düzeltmesi', borc: 'Borç', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', yi: 'Yüksek İrtifa', gp: 'Gece Postası' };
+export const TUR = { gunluk: 'Günlük giriş', cark: 'Şans çarkı', hediye: 'Yöneticinin verdiği', gece: 'Geceye özel hediye', duzeltme: 'Hediye düzeltmesi', borc: 'Borç', turnuva: 'Turnuva', iddaa: 'Garaj İddaa', masa: 'Arkadaşlarla masalar', bot: 'Botlu oyunlar', slot: 'Slot', rulet: 'Rulet', bj: 'Blackjack', irtifa: 'Yüksek İrtifa', ucus: 'Ortak uçuş', yi: 'Yüksek İrtifa', gp: 'Gece Postası' };
 export const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 
 /** Kaynağa göre toplam: [{t, adet, gir, cik, net}], net kazanca göre sıralı. adet: ayrı oyun/kupon sayısı */
@@ -12,7 +12,7 @@ export function kaynaklar(satir) {
   return Object.values(s).map(({ id, ...k }) => ({ ...k, adet: id.size, net: k.gir - k.cik })).sort((a, b) => b.net - a.net);
 }
 /** Tek tek oyunların net sonucu: {t, id, net, z}. En çok kazandıranlar önde. */
-export function enBuyukler(satir, n = 8) { const s = {}; for (const x of satir) { if (x.t === 'gunluk' || x.t === 'borc') continue; const k = s[`${x.t}/${x.id}`] ??= { t: x.t, id: x.id, net: 0, z: x.z }; k.net += x.n; k.z = Math.max(k.z, x.z); } return Object.values(s).filter((x) => x.net > 0).sort((a, b) => b.net - a.net).slice(0, n); }
+export function enBuyukler(satir, n = 8) { const s = {}; for (const x of satir) { if (x.t === 'gunluk' || x.t === 'cark' || x.t === 'borc') continue; const k = s[`${x.t}/${x.id}`] ??= { t: x.t, id: x.id, net: 0, z: x.z }; k.net += x.n; k.z = Math.max(k.z, x.z); } return Object.values(s).filter((x) => x.net > 0).sort((a, b) => b.net - a.net).slice(0, n); }
 
 /** İki kişilik masanın yazılan sonucu, hamleler baştan oynatılınca çıkanla aynı mı? → 'tamam' | 'farkli' */
 export function masaKontrol(id, m, hamleler) {

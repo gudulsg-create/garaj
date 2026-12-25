@@ -88,7 +88,7 @@
    "$oyun": {
     ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
     "$uye": {
-     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && $oyun.matches(/^(ucus|sapan|parca|teker|gece|kacak)$/)",
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && $oyun.matches(/^(ucus|sapan|parca|teker|gece|kacak|balik)$/)",
      ".validate": "newData.hasChildren(['p', 'z']) && (!data.exists() || newData.child('p').val() > data.child('p').val())",
      "p": {
       ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 10000000 && newData.val() % 1 === 0"

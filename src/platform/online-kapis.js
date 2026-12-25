@@ -75,7 +75,7 @@ export function kapisOyunu(kok, kod, uye, avatar, foto = () => null) {
       if (!kurucu()) return `<section class="kart kf-merkez"><div class="dev">Kategori seçiliyor</div><p class="not">Kurucu bir kategori seçince artırma başlayacak.</p></section>${takimKartlari(k)}`;
       const gerek = gerekenSecenek(o);
       return `<section class="kart"><h3>Kategori seç</h3><p class="not">Herkesin takımı için ${gerek} seçenek gerekir.</p><div class="izgara">
-        ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="not">${p.secenekler.length} seçenek${p.secenekler.length < gerek ? ' · bazı takımlar eksik kalabilir' : ''}</span></button>`).join('')}
+        ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b>${p.haftalik ? `<span class="rozet taze">${esc(p.guncellik)}</span>` : ''}<span class="not">${p.secenekler.length} seçenek${p.secenekler.length < gerek ? ' · bazı takımlar eksik kalabilir' : ''}</span></button>`).join('')}
       </div></section>`;
     }
     if (k.ekran === 'artirma') {
@@ -109,7 +109,7 @@ export function kapisOyunu(kok, kod, uye, avatar, foto = () => null) {
         <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${sayi(m.fiyat)} TL</small><b>${sayi(m.deger)}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
       </section>`).join('')}</div>
       <section class="kart"><h3>Genel puan</h3><table class="tablo">${sirali.map((p) => `<tr><td>${esc(p.ad)}</td><td>${sayi(p.toplamPuan)}</td></tr>`).join('')}</table>
-        <p class="not">Her seçeneğin gizli bir değeri var (1–100). Takımdaki değerlerin toplamı kategori puanıdır; boş yer 0 sayılır.</p></section>
+        <p class="not">Her seçeneğin bir değeri var (1–100); haftanın 11’lerinde bu, oyuncunun maç puanıdır (9,1 → 91). Takımdaki değerlerin toplamı kategori puanıdır; boş yer 0 sayılır.</p></section>
       ${kurucu() ? '<div class="eylem"><button id="kp-sonraki" class="ana">Sonraki kategori</button><button id="kp-bitis" class="kucuk">Oyunu bitir</button></div>' : '<p class="not">Kurucu sonraki kategoriyi seçecek.</p>'}`;
   }
 
