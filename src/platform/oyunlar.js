@@ -13,6 +13,7 @@ import { baslat as parcaBaslat } from '../oyunlar/atari/parca-ui.js';
 import { baslat as tekerBaslat } from '../oyunlar/atari/teker-ui.js';
 import { baslat as balikBaslat } from '../oyunlar/atari/balik-ui.js';
 import { baslat as kacakBaslat } from '../oyunlar/atari/kacak-ui.js';
+import { baslat as dovusBaslat } from '../oyunlar/dovus/ui.js';
 import { baslat as kafaBaslat } from '../oyunlar/kafatopu/ui.js';
 import { baslat as geceBaslat } from '../oyunlar/gece/ui.js';
 
@@ -102,6 +103,7 @@ export const OYUNLAR = [
 const cizgi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** Tek kişilik oyunlar: herkes kendi telefonunda kendi rekorunu kırar. */
 export const TEK_OYUNLAR = [
+  { id: 'dovus', ad: 'Garaj Dövüşü', oyuncu: 'Bota karşı ya da online', resim: cizgi('M7 11V6a2 2 0 0 1 4 0v4m0-5a2 2 0 0 1 4 0v5m0-3a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0v2'), baslat: dovusBaslat },
   { id: 'kafatopu', ad: 'Kafa Topu', oyuncu: 'Garaj üyeleriyle maç', resim: cizgi('M15 9A6 6 0 1 1 3 9a6 6 0 1 1 12 0zM7 8v.1m4-.1v.1M7 11.5q2 1.500 4 0M5 18h7l3 3H5zM22 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0z'), baslat: kafaBaslat },
   { id: 'cepbalik', ad: 'Cep Balığı', oyuncu: 'Eski telefon oyunu', resim: cizgi('M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l4-4v8zM8 11h.01'), baslat: balikBaslat },
   { id: 'kacaklastik', ad: 'Kaçak Lastik', oyuncu: 'Tek başına ya da yarış', resim: cizgi('M20 13a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM16 13a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM1 9h4M2 13h2M1 17h4'), baslat: kacakBaslat },

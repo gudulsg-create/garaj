@@ -10,6 +10,7 @@ import { KELIME_OYUNLARI, lobiAyarlari, lobiOlaylari, kelimeOyunu } from './onli
 import { sucLobiAyarlari, sucLobiOlaylari, sucOyunu } from './online-suc.js';
 import { kacakLobiAyarlari, kacakLobiOlaylari, kacakOyunu } from './online-kacak.js';
 import { kafaLobiAyarlari, kafaLobiOlaylari, kafaOyunu } from './online-kafatopu.js';
+import { dovusLobiAyarlari, dovusLobiOlaylari, dovusOyunu } from './online-dovus.js';
 import { kapisLobiAyarlari, kapisLobiOlaylari, kapisOyunu } from './online-kapis.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -206,8 +207,9 @@ export const ONLINE_OYUNLAR = [
   { id: 'kapis', ad: 'Kapış! (açık artırma)' },
   { id: 'kacaklastik', ad: 'Kaçak Lastik' },
   { id: 'kafatopu', ad: 'Kafa Topu' },
+  { id: 'dovus', ad: 'Garaj Dövüşü' },
 ];
-const OYUN_MOTORU = { kafatopu: 'kafa', kacaklastik: 'kacak', sucortagi: 'suc', kapis: 'kapis', ajansensin: 'kelime', kimfarkli: 'kelime' };
+const OYUN_MOTORU = { dovus: 'dovus', kafatopu: 'kafa', kacaklastik: 'kacak', sucortagi: 'suc', kapis: 'kapis', ajansensin: 'kelime', kimfarkli: 'kelime' };
 
 export function onlineSayfasi(kok) {
   if (!onlineMumkun()) return onlineYok(kok);
@@ -289,7 +291,7 @@ export function odaSayfasi(kok, kod) {
       if (!oyun) {
         const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
         kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><button id="on-yonet" class="kucuk" hidden>Odayı yönet</button><div class="oda-yonet"></div><div class="ok-oyun"></div></div>`;
-        oyun = ({ kafa: kafaOyunu, kacak: kacakOyunu, suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml, fotoAl);
+        oyun = ({ dovus: dovusOyunu, kafa: kafaOyunu, kacak: kacakOyunu, suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml, fotoAl);
       }
       oyun.guncelle(oda); yonetCiz();
       return;
@@ -309,12 +311,13 @@ export function odaSayfasi(kok, kod) {
       <section class="kart"><h3>Odadakiler (${oyuncular.length})</h3>
         <ul class="on-liste">${oyuncular.map(([id, p]) => `<li>${avatarHtml(id, p.ad)}<span style="flex:1">${esc(p.ad)}${id === oda.kurucu ? ' <small class="rozet">kurucu</small>' : ''}${id === uye.id ? ' <small class="not">(sen)</small>' : ''}</span><i class="nokta ${p.cevrimici ? 'acik' : ''}" title="${p.cevrimici ? 'bağlı' : 'bağlantı yok'}"></i>${kurucu ? cikarDugmesi(id) : ''}</li>`).join('')}</ul>${kurucu ? atilanlar() : ''}
       </section>
-      ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : oda.oyun === 'kapis' ? kapisLobiAyarlari(oda, kurucu) : oda.oyun === 'kacaklastik' ? kacakLobiAyarlari(oda, kurucu) : oda.oyun === 'kafatopu' ? kafaLobiAyarlari(oda, kurucu) : ''}
+      ${KELIME_OYUNLARI[oda.oyun] ? lobiAyarlari(oda, kurucu) : oda.oyun === 'sucortagi' ? sucLobiAyarlari(oda, kurucu) : oda.oyun === 'kapis' ? kapisLobiAyarlari(oda, kurucu) : oda.oyun === 'kacaklastik' ? kacakLobiAyarlari(oda, kurucu) : oda.oyun === 'kafatopu' ? kafaLobiAyarlari(oda, kurucu) : oda.oyun === 'dovus' ? dovusLobiAyarlari(oda, kurucu, uye) : ''}
       ${hataKutusu(hata)}
       <div class="eylem"><button id="on-ayril" class="kucuk">Odadan çık</button>${kurucu ? kapatDugmesi() : ''}</div>`);
     if (kurucu && KELIME_OYUNLARI[oda.oyun]) lobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'sucortagi') sucLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'kacaklastik') kacakLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
+    if (oda.oyun === 'dovus') dovusLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'kafatopu') kafaLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
     if (kurucu && oda.oyun === 'kapis') kapisLobiOlaylari(kok, kod, oda, uye, (m) => { hata = m; ciz(); });
   };
