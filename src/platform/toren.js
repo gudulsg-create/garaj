@@ -1,5 +1,4 @@
 import { marsKur } from './mars.js';
-import { muzikVar, muzikCal, MUZIK_SURE } from './muzik.js';
 import { sesCikisi, sesAcik, sesBaglami, sesDegistir, sesDinle } from './kasa-sesi.js';
 import { katilanlar, turAdi } from './turnuva-mantik.js';
 
@@ -126,13 +125,12 @@ export function baslikKur(kok) {
   function guncelle() {
     ses.setAttribute('aria-label', sesAcik() ? 'Sesleri kapat' : 'Sesleri aç');
     ses.classList.toggle('sessiz', !sesAcik());
-    cal.setAttribute('aria-label', caliyor ? 'Müziği durdur' : sesAcik() ? 'Müziği çal' : 'Sesleri aç ve müziği çal');
+    cal.setAttribute('aria-label', caliyor ? 'Marşı durdur' : sesAcik() ? 'Marşı çal' : 'Sesleri aç ve marşı çal');
     baslik.classList.toggle('tr-caliyor', caliyor);
   }
   function baslat(bicim) {
     dur = marsCal(bicim, (aktif) => {
       caliyor = aktif;
-      if (aktif && bicim === 'tam') goruldu('garaj-mars', true);
       guncelle();
     }, baslik);
   }
@@ -142,19 +140,12 @@ export function baslikKur(kok) {
     ilkDokunus = false;
     if (caliyor) return dur();
     if (!sesAcik()) sesDegistir();
-    if (muzikVar()) muzikAc(); else baslat('tam');
+    baslat('tam');
   };
-  // Seçilen müzik görünür bir YouTube oynatıcısında çalar; ■ ya da videonun sonu kapatır.
-  function muzikAc() {
-    dur?.(); const yer = document.createElement('div'); yer.className = 'tr-muzik'; baslik.after(yer);
-    const birak = muzikCal(yer, (d) => { if (d === 'bitti') dur(); });
-    dur = () => { birak(); yer.remove(); if (dur === kapa) dur = null; caliyor = false; guncelle(); }; const kapa = dur;
-    caliyor = true; guncelle();
-  }
   const dinleme = sesDinle(guncelle);
   guncelle();
   const konfetiKapat = patlat();
-  if (!muzikVar() && !goruldu('garaj-mars', true, false)) baslat('tam');
+  baslat('tam'); // her girişte; tarayıcı izin vermezse ilk dokunuşta
   return {
     kutla(no, oyun) {
       if (document.hidden || goruldu(`garaj-zafer-${no}-${oyun}`)) return;
@@ -172,21 +163,14 @@ export function takdim({ id, m, d, kim, uye, yas, av, ad, oyun }) {
   if (!d.turnuva?.[no]?.[m.oyun] || goruldu('garaj-takdim-' + id)) return;
   const R = Math.ceil(Math.log2(katilanlar(Number(no), m.oyun, d.turnuva).length));
   const kisi = ({ u }) => `<span>${av(u)}<b>${ad(u)}</b></span>`;
-  const muzik = muzikVar() && sesAcik();
-  const el = document.createElement(muzik ? 'div' : 'button');
+  const el = document.createElement('button');
   el.className = 'tr-takdim';
   el.innerHTML = `<span>Garaj Şampiyonlar Ligi</span><strong>${oyun} · ${turAdi(Number(r), R)}</strong><span class="tr-ikili">${kisi(kim[0])}<em>VS</em>${kisi(kim[1])}</span><small>Geçmek için dokun</small>`;
-  let birak; const gec = () => { el.remove(); clearTimeout(sayac); birak?.(); document.removeEventListener('visibilitychange', gec); };
-  let sayac = setTimeout(gec, 5600);
+  const gec = () => { el.remove(); clearTimeout(sayac); document.removeEventListener('visibilitychange', gec); };
+  const sayac = setTimeout(gec, 5600);
   el.onclick = gec;
   document.addEventListener('visibilitychange', gec);
   document.body.append(el);
-  const mars = () => marsCal('mac', undefined, null, 15000 - yas);
-  if (!muzik) { const dur = mars(); return () => { gec(); dur(); }; }
-  let dur; const yer = document.createElement('div'); yer.className = 'tr-muzik'; el.insertBefore(yer, el.lastElementChild);
-  birak = muzikCal(yer, (d) => {
-    if (d === 'bitti') { gec(); return; } clearTimeout(sayac);
-    if (d === 'caliyor') sayac = setTimeout(gec, MUZIK_SURE); else { birak(); yer.remove(); dur = mars(); sayac = setTimeout(gec, 3500); } // telefon kendiliğinden çaldırmadı
-  }, 4000);
-  return () => { gec(); dur?.(); };
+  const dur = marsCal('mac', undefined, null, 15000 - yas);
+  return () => { gec(); dur(); };
 }
