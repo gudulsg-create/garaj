@@ -13,7 +13,7 @@ import { sureYazi } from '../oyunlar/atari/kacak-yaris.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); const say = (n) => n.toLocaleString('tr-TR');
 /** Ölçütün değerini yazar. */
-export const degerYaz = (v, bicim) => ({ yuzde: `%${v}`, seri: `${say(v)} üst üste`, oyun: `${say(v)} oyun`, ucus: `${say(v)} uçuş`, kupa: `${say(v)} kupa`, gun: `${say(v)} gün`, coin: `${say(v)} coin`, net: `${v > 0 ? '+' : v < 0 ? '−' : ''}${say(Math.abs(v))}`, carpan: `${v.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}x`, sure: bicim === 'sure' ? sureYazi(v) : '', puan: `${say(v)} puan` })[bicim] ?? say(v);
+export const degerYaz = (v, bicim) => ({ yuzde: `%${v}`, seri: `${say(v)} üst üste`, oyun: `${say(v)} oyun`, ucus: `${say(v)} uçuş`, kupa: `${say(v)} kupa`, gun: `${say(v)} gün`, coin: `${say(v)} coin`, net: `${v > 0 ? '+' : v < 0 ? '−' : ''}${say(Math.abs(v))}`, carpan: `${v.toLocaleString('tr-TR', { minimumFractionDigits: 2 })}x`, sure: bicim === 'sure' ? sureYazi(v) : '', puan: `${say(v)} puan`, gol: `${say(v)} gol` })[bicim] ?? say(v);
 const TUR = [['oda', 'Birlikte, online'], ['salon', 'Salon oyunları'], ['ucus', 'Uçuşlar'], ['tek', 'Tek başına']]; const UC = { kacak: 'kacaklastik' };
 const simge = (b) => (b.tur === 'salon' ? `<span class="sl-simge">${{ ...SIMGE, ...K_SIMGE }[b.id] ?? ''}</span>` : simge3(b.tur === 'genel' ? 'siralama' : UC[b.id] ?? b.id));
 const madalyaYazi = (x) => [['altın', x.altin], ['gümüş', x.gumus], ['bronz', x.bronz]].filter(([, n]) => n).map(([a, n]) => `${n} ${a}`).join(', ');
