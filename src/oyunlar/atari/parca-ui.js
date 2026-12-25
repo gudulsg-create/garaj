@@ -2,6 +2,7 @@
 import { PARCALAR, HEDEF, parcaKur, parcaEkle, kaydir, parcaBitti } from './parca.js';
 import { cerceve, kutu, perde, rekorAl, rekorYaz, sayi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { parcaSahne } from './parca-uc.js';
 
 const SEKIL = [
   '<path d="M9 5h14v6H9zM13 11v13l3 4 3-4V11M13 16l6-2m-6 7 6-2"/>',
@@ -21,10 +22,10 @@ const YON = { ArrowLeft: 'sol', ArrowRight: 'sag', ArrowUp: 'yukari', ArrowDown:
 export function baslat(kok) {
   let s = parcaKur(); let ilk = null; let hedefte = false; let saat = null; const el = new Map();
   kok.innerHTML = cerceve('Parça Birleştir', kutu('Puan', 'puan') + kutu('En iyi parça', 'en') + kutu('Rekor', 'rekor'), '<div class="at-alan kare"><div class="at-tezgah" role="group" aria-label="Tezgâh"></div><div class="at-perde" hidden></div></div><button type="button" class="kucuk" data-is="basla">Baştan başla</button>', `Parmağınla kaydır; aynı iki parça bir üst parça olur. Sıra: ${PARCALAR.join(', ')}.`);
-  const tez = kok.querySelector('.at-tezgah'); tez.innerHTML = '<i></i>'.repeat(16); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = v; };
+  const tez = kok.querySelector('.at-tezgah'); tez.innerHTML = '<i></i>'.repeat(16); const tuval = document.createElement('canvas'); tuval.className = 'at-uc'; tuval.setAttribute('aria-hidden', 'true'); tez.after(tuval); const sahne = parcaSahne(tuval); if (sahne) tez.classList.add('gizli'); else tuval.remove(); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = v; };
   const koy = (e, yer) => { e.style.transform = `translate(${(yer % 4) * 100}%, ${Math.floor(yer / 4) * 100}%)`; }; const sil = () => tez.querySelectorAll('[data-giden]').forEach((x) => x.remove());
   const ciz = (giden = [], yeni = []) => {
-    clearTimeout(saat); sil(); for (const t of giden) { const e = el.get(t.id); if (!e) continue; koy(e, t.yer); e.dataset.giden = ''; el.delete(t.id); }
+    clearTimeout(saat); sil(); sahne?.guncelle(s.taslar, giden, yeni); for (const t of giden) { const e = el.get(t.id); if (!e) continue; koy(e, t.yer); e.dataset.giden = ''; el.delete(t.id); }
     const kalan = new Set(s.taslar.map((t) => t.id)); for (const [id, e] of el) if (!kalan.has(id)) { e.remove(); el.delete(id); }
     for (const t of s.taslar) {
       let e = el.get(t.id); if (e) { koy(e, t.yer); continue; } const n = Math.min(t.k, HEDEF);
@@ -42,5 +43,5 @@ export function baslat(kok) {
   for (const o of ['pointerup', 'pointercancel']) tez.addEventListener(o, () => { ilk = null; });
   kok.addEventListener('click', (e) => { const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'basla') { sira.gonder(); s = parcaKur(); hedefte = false; ciz(); } });
   const tus = (e) => { if (!YON[e.key]) return; e.preventDefault(); oyna(YON[e.key]); }; document.addEventListener('keydown', tus);
-  return () => { clearTimeout(saat); sira.kapat(); document.removeEventListener('keydown', tus); };
+  return () => { clearTimeout(saat); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }

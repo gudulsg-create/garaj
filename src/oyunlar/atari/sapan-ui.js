@@ -2,13 +2,14 @@
 import { W, H, YER, SAPAN, CEKME, TOP_R, BOLUMLER, sapanKur, sapanAdim, firlat, atisHizi } from './sapan.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, lastik, daire, kutuCiz, rekorAl, rekorYaz, sayi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { sapanSahne } from './sapan-uc.js';
 
 const toplam = () => BOLUMLER.reduce((t, _, b) => t + rekorAl(`sapan-p${b}`), 0); // bölümlerin en iyi puanları toplanır
 
 export function baslat(kok) {
   const yuz = kafa(); let acik = Math.min(BOLUMLER.length - 1, rekorAl('sapan')); let s = sapanKur(acik); let cek = null; let kaynak = null; let son = 'nisan';
   kok.innerHTML = cerceve('Lastik Sapanı', kutu('Bölüm', 'bolum') + kutu('Atış', 'atis') + kutu('Puan', 'puan'), '<div class="at-alan yatay"><canvas aria-label="Lastik Sapanı oyun alanı"></canvas><div class="at-perde"></div></div><div class="at-bolumler" role="group" aria-label="Bölüm seç"></div><button type="button" class="kucuk" data-is="tekrar">Bölümü baştan al</button>', 'Parmağını geriye çekip bırak. Bütün paslı tenekeleri devirince bölüm biter. Telefonu yan çevirirsen alan büyür. Sıralamada her bölümdeki en iyi puanların toplanır.');
-  const { c, g, nokta } = tuval(kok, W, H); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = sayi(v); };
+  const sahne = sapanSahne(kok.querySelector('canvas'), yuz); const { c, g, nokta } = tuval(kok, W, H, !sahne); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = sayi(v); };
   const bolumler = () => { kok.querySelector('.at-bolumler').innerHTML = BOLUMLER.map((b, i) => `<button type="button" data-bolum="${i}" aria-label="Bölüm ${i + 1}: ${b.ad}" ${i > acik ? 'disabled' : ''} ${i === s.bolum ? 'aria-current="true"' : ''}>${i + 1}</button>`).join(''); };
   const ac = (b) => { s = sapanKur(b); son = 'nisan'; cek = null; perde(kok); bolumler(); }; ac(acik); const sira = siraKur(kok, 'sapan', toplam);
 
@@ -36,17 +37,17 @@ export function baslat(kok) {
     if (s.durum !== 'kazandi') return; rekorYaz(`sapan-p${s.bolum}`, s.puan); sira.gonder(); const sonraki = s.bolum + 1; const var_ = sonraki < BOLUMLER.length; if (var_) { rekorYaz('sapan', sonraki); acik = Math.max(acik, sonraki); } bolumler();
     perde(kok, var_ ? 'Tezgâh temiz!' : 'Garajın ustası sensin!', `${sayi(s.puan)} puan, ${s.atis} atış arttı.`, var_ ? [['sonraki', 'Sonraki bölüm'], ['tekrar', 'Tekrar']] : [['tekrar', 'Tekrar oyna']]);
   }, () => {
+    yaz('bolum', s.bolum + 1); yaz('atis', s.atis); yaz('puan', s.puan); if (sahne) { sahne.ciz(s, cek); return; } // 3B açılmayan telefonda düz çizim
     arka(); const { x: X, y: Y } = SAPAN; const bekliyor = s.durum === 'nisan'; const m = cek ? { x: X - cek.x, y: Y - cek.y } : { x: X, y: Y }; const uc = [m.x - (bekliyor ? 8 : 0), m.y];
     g.lineCap = 'round'; cizgi('#3a4852', 10, [X, YER], [X, Y + 34], [X + 20, Y - 6]); cizgi('#c82c23', 6, [X + 20, Y - 6], uc); if (bekliyor) mermi(m.x, m.y, 0); cizgi('#c82c23', 6, [X - 20, Y - 6], uc); cizgi('#5d6f7a', 10, [X, Y + 34], [X - 20, Y - 6]);
     if (cek) { const v = atisHizi(cek.x, cek.y); for (let i = 1; i < 10; i++) { const z = i * 0.07; daire(g, X + v.vx * z, Y + v.vy * z + 310 * z * z, 4 - i * 0.25, '#58493f'); } }
     for (let i = 0; i < s.atis - (bekliyor ? 1 : 0); i++) lastik(g, 16 + i * 17, YER + 21, 8, 0, '#ffd23f', 4);
     s.cisim.forEach(cisim); if (s.top) mermi(s.top.x, s.top.y, s.top.aci);
     for (const p of s.pat) { g.globalAlpha = Math.max(0, 1 - p.t * 2); g.fillStyle = p.tur === 'teneke' ? '#b5482e' : '#c98f4e'; for (let i = 0; i < 7; i++) { const a = i * 0.9 + p.x; const u = p.t * 130; g.fillRect(p.x + Math.cos(a) * u - 4, p.y + Math.sin(a) * u + p.t * p.t * 200 - 4, 8, 8); } g.globalAlpha = 1; }
-    yaz('bolum', s.bolum + 1); yaz('atis', s.atis); yaz('puan', s.puan);
   });
   c.addEventListener('pointerdown', (e) => { if (s.durum !== 'nisan') return; e.preventDefault(); kaynak = nokta(e); cek = { x: 0, y: 0 }; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', (e) => { if (!cek) return; const n = nokta(e); const x = kaynak.x - n.x; const y = kaynak.y - n.y; const o = Math.min(1, CEKME / (Math.hypot(x, y) || 1)); cek = { x: x * o, y: y * o }; });
   c.addEventListener('pointerup', () => { if (cek && Math.hypot(cek.x, cek.y) > 14) firlat(s, cek.x, cek.y); cek = null; }); c.addEventListener('pointercancel', () => { cek = null; });
   kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bolum) ac(Number(b.dataset.bolum)); else if (b.dataset.is) ac(b.dataset.is === 'sonraki' ? s.bolum + 1 : s.bolum); });
-  return () => { dur(); sira.kapat(); };
+  return () => { dur(); sahne?.kapat(); sira.kapat(); };
 }

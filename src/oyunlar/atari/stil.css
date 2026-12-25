@@ -25,3 +25,4 @@
 @media(prefers-reduced-motion:reduce){.at-parca{transition:none}.at-parca>div{animation:none!important}}
 @media(min-width:900px){.parti.tek{grid-template-columns:repeat(4,1fr)}}
 .at-sira{width:100%;max-width:460px}.at-sira h3{margin-bottom:6px}.at-sira .id-tablo i{flex:none;width:22px;font-style:normal;font-weight:800;text-align:center;color:var(--mut)}.at-sira .id-kim{flex:1;font-weight:700;overflow-wrap:anywhere}.at-sira .ben{background:color-mix(in srgb,var(--brand) 22%,transparent);border-radius:10px;padding-inline:6px}
+.at-tezgah.gizli{opacity:0}.at-alan>.at-uc{position:absolute;inset:0;pointer-events:none}

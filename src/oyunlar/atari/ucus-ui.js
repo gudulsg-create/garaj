@@ -2,11 +2,12 @@
 import { W, H, ZEMIN, KAFA_X, KAFA_R, ENGEL_W, ucusKur, ucusAdim, zipla } from './ucus.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, daire, kutuCiz, rekorAl, rekorYaz, sayi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { ucusSahne } from './ucus-uc.js';
 
 export function baslat(kok) {
   const yuz = kafa(); let s = ucusKur(); let kapandi = 0;
   kok.innerHTML = cerceve('Uçan Kafa', kutu('Puan', 'puan') + kutu('Somun', 'somun') + kutu('Rekor', 'rekor'), '<div class="at-alan dik"><canvas aria-label="Uçan Kafa oyun alanı"></canvas><div class="at-perde"></div></div>', 'Uçan senin profil fotoğrafın; yoksa adının baş harfi. Her somun 2 puan.');
-  const { c, g } = tuval(kok, W, H); const yaz = (k, v) => { kok.querySelector(`[data-${k}]`).textContent = sayi(v); }; yaz('rekor', rekorAl('ucus'));
+  const sahne = ucusSahne(kok.querySelector('canvas'), yuz); const { c, g } = tuval(kok, W, H, !sahne); const yaz = (k, v) => { kok.querySelector(`[data-${k}]`).textContent = sayi(v); }; yaz('rekor', rekorAl('ucus'));
   perde(kok, 'Uçmaya hazır mısın?', 'Ekrana dokun, zıpla. Lastiklere, motorlara ve yere çarpma.', [['basla', 'Başla']]);
   const sira = siraKur(kok, 'ucus', () => rekorAl('ucus'), (p) => { rekorYaz('ucus', p); yaz('rekor', rekorAl('ucus')); });
   const basla = () => { s = ucusKur(); perde(kok); zipla(s); };
@@ -30,14 +31,14 @@ export function baslat(kok) {
     const once = s.bitti; ucusAdim(s, dt); if (once || !s.bitti) return;
     kapandi = performance.now(); const yeni = rekorYaz('ucus', s.puan); yaz('rekor', rekorAl('ucus')); sira.gonder(); perde(kok, yeni ? 'Yeni rekor!' : 'Çarptın', `${sayi(s.gecilen)} engel geçtin, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar uç']]);
   }, () => {
+    yaz('puan', s.puan); yaz('somun', s.somun); if (sahne) { sahne.ciz(s); return; } // 3B açılmayan telefonda düz çizim
     arka(); s.engel.forEach(engel); g.fillStyle = '#5c5048'; g.fillRect(0, ZEMIN, W, H - ZEMIN); g.fillStyle = '#ffd23f'; for (let i = -1; i < 10; i++) g.fillRect(i * 44 - (s.yol % 44), ZEMIN + 6, 24, 6);
     g.save(); g.translate(KAFA_X, s.y); g.rotate(Math.max(-0.35, Math.min(0.9, s.vy / 700)));
     g.fillStyle = '#d0523c'; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-42, s.vy < 0 ? -16 : 4); g.lineTo(-32, 14); g.closePath(); g.fill(); daire(g, 0, 0, KAFA_R + 3, '#f4f1e8'); yuz.ciz(g, KAFA_R); g.restore();
-    yaz('puan', s.puan); yaz('somun', s.somun);
   });
   const dokun = () => { if (s.basladi && !s.bitti) zipla(s); };
   c.addEventListener('pointerdown', (e) => { e.preventDefault(); dokun(); });
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });
   const tus = (e) => { if ((e.code !== 'Space' && e.code !== 'ArrowUp') || e.target.closest?.('a,button')) return; e.preventDefault(); if (e.repeat) return; if (!s.basladi || (s.bitti && performance.now() - kapandi > 500)) basla(); else dokun(); };
-  document.addEventListener('keydown', tus); return () => { dur(); sira.kapat(); document.removeEventListener('keydown', tus); };
+  document.addEventListener('keydown', tus); return () => { dur(); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }
