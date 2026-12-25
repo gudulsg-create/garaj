@@ -1,0 +1,85 @@
+// Garaj Ligi — canlı grup sezonu: veritabanı kayıtlarını oyunun beklediği biçime getirir. prova.js ile aynı işlevleri verir.
+// G: ana sayfadaki köprü (src/platform/lig.js): {ben, simdi, dinle, oku, guncelle, veri, kullanilabilir, istatistik, geri}
+import { KULUPLER } from './kadro.js';
+import { GIRIS } from './transfer.js';
+import { secimSirasi, coinHareketleri, menajerler, GUN_SAYISI } from './grup.js';
+import { puanDurumu } from './sezon.js';
+
+const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
+export const tarihYaz = (z) => new Date(z).toLocaleString('tr-TR', { ...TR, day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' });
+/** Bugünden sonraki n. günün 20.30'u (Türkiye). */
+export const aksam = (simdi, n) => { const t = new Date(simdi + 3 * 3600_000); return Date.UTC(t.getUTCFullYear(), t.getUTCMonth(), t.getUTCDate() + n, 17, 30); };
+/** Sezon kaydı: kulüp listeleri ilk maçtan bir gün önce kapanır (gun.0.a), her günün işlemleri k anında kilitlenir. */
+export const sezonKaydi = ({ bas, sira, onceki, tohum, v }) => ({ z: TS, v, tohum, sira: sira.join(','), ...(onceki ? { onceki: onceki.join(',') } : {}), gun: Object.fromEntries(Array.from({ length: GUN_SAYISI }, (_, g) => [`g${g}`, { a: bas + (g - 1) * GUN, k: bas + g * GUN }])) });
+
+export function canliKur(G) {
+  const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
+  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null;
+  const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
+  bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && S.gun[`g${g}`].k <= G.simdi()) g++; return g; };
+  const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
+  /** Oyunun okuduğu kayıt: coin eklemeleri de işlem olarak karışır. Katılım damgası olmayan liste sayılmaz. */
+  function L() {
+    if (kesit) return kesit; const islem = {}; const koy = (g, id, x) => { (islem[g] ??= {})[id] = x; };
+    for (const [g, l] of Object.entries(K.islem ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(g.slice(1)), id, x);
+    for (const [u, l] of Object.entries(K.coin ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(x.g.slice(1)), id, { u, z: x.z, tur: 'coin', n: x.n });
+    for (const [id, { g, x }] of bekleyen) if (!islem[g]?.[id]) koy(g, id, x);
+    const tercih = Object.fromEntries(Object.entries(K.tercih ?? {}).filter(([u]) => K.katilim?.[u]));
+    return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem };
+  }
+  const degisti = () => { kesit = null; bildir(); };
+  const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };
+  /** Saati gelen gizli kayıtları alır: önce kulüp listeleri, sonra kilitlenen günlerin taktikleri. */
+  function tik() {
+    if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
+    for (let g = 0; g < n; g++) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
+    if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && !secimAcik()) bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; }); degisti(); }
+  }
+  const hazirMi = () => !!S && gelen.size === 3 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every((g) => tamam.has(g));
+  const gelen = new Set(); let gelenBenim = false;
+  function sezonAc(yeni) {
+    sezonKapat.forEach((f) => f()); sezonKapat = []; gelen.clear(); gelenBenim = false; no = yeni; S = sezonlar[no]; bos(); const n = no;
+    for (const x of ['katilim', 'islem', 'coin']) G.dinle(`lig/${x}/${no}`, (v) => { if (n !== no) return; K[x] = v ?? {}; gelen.add(x); if (x !== 'katilim') for (const id of bekleyen.keys()) if (Object.values(K[x]).some((l) => l && id in l)) bekleyen.delete(id); degisti(); }, () => { hata = 'Lig kayıtları okunamadı.'; bildir(); }).then((k) => (n === no ? sezonKapat.push(k) : k()));
+    G.oku(`lig/tercih/${no}/${ben}`).then((v) => { if (n === no) { K.benim = typeof v === 'string' ? v : null; gelenBenim = true; degisti(); } }).catch(() => { gelenBenim = true; degisti(); }); tik();
+  }
+  const kimlik = () => `${Math.floor(G.simdi()).toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+  const yaz = async (v, geri) => { try { await G.guncelle(v); hata = ''; } catch { hata = 'Kaydedilemedi. Bağlantını denetleyip yeniden dene; saat 20.30’u geçtiyse o günün işlemleri kapanmıştır.'; geri?.(); degisti(); } };
+  const gonderKarar = () => { clearTimeout(kararSaati); kararSaati = null; const x = gonderKarar.x; if (!x) return; gonderKarar.x = null; yaz({ [`lig/karar/${x.no}/g${x.g}/${ben}`]: x.v }); };
+
+  const O = {
+    prova: false, ben, ad, L, gun, secimAcik, simdi: G.simdi, kilit: () => S.gun[`g${Math.min(gun(), GUN_SAYISI - 1)}`].k, geri: G.geri,
+    sirali: () => { const l = S.sira.split(','); const p = Object.fromEntries((sirala0()).map((x) => [x.u, x.puan])); return l.map((u) => ({ u, puan: S.onceki ? null : p[u] ?? 0 })); },
+    katilan: () => Object.keys(K.katilim ?? {}), listem: () => (K.benim ? K.benim.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)).filter((i) => i >= 0) : []),
+    secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
+    coin: () => G.kullanilabilir(ben), giris: GIRIS,
+    tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < GIRIS) { hata = `Giriş ${GIRIS} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
+    islemYaz(x) {
+      const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
+      bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...x, u: ben, z: TS } }, () => bekleyen.delete(id)); },
+    kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
+    /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */
+    ekran() {
+      if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
+      if (!S) return { baslik: 'İlk sezon yakında', yazi: yonetici() ? 'İlk maç gününü seç. Kulüp listeleri bir gün önce 20.30’da kapanır; seçim sırası şu anki Garaj istatistiğinden alınır ve sonra değişmez.' : 'Yönetici sezonu açınca kulüp listeni buradan göndereceksin.', ek: yonetici() ? acForm() : '' };
+      return hazirMi() ? null : { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
+    },
+    /** Sezon bitince yöneticinin işleri: ödüller, yeni sezon. */
+    serit(s) {
+      const h = hata ? `<p class="uyari" role="alert">${hata}</p>` : ''; if (!s || !yonetici() || gun() < GUN_SAYISI) return h; const kalan = odulKayit(s);
+      return `${h}<div class="onay"><p>${kalan.length ? `Sezon bitti. ${kalan.length} ödül dağıtılmayı bekliyor.` : 'Ödüller dağıtıldı. Yeni sezonun ilk maç gününü seç.'}</p>${kalan.length ? '<div><button class="ana" data-is="g-odul">Ödülleri dağıt</button></div>' : acForm()}</div>`;
+    },
+    eylem(x, s) {
+      if (x === 'odul') { const l = odulKayit(s); yaz(Object.fromEntries(l.map(([id, y]) => [`coin/hediye/${id}`, { ...y, v: ben, z: TS }]))); }
+      if (x === 'ac') { const n = Number(document.getElementById('g-gun').value); if (!(n >= 2 && n <= 8)) return; const bas = aksam(G.simdi(), n); const son = s && gun() >= GUN_SAYISI ? s : null; const tum = sirala0().map((y) => y.u); const once = son ? menajerler(son).map((y) => y.u) : []; const sira = [...once, ...tum.filter((u) => !once.includes(u))]; yaz({ [`lig/sezon/${no + 1}`]: sezonKaydi({ bas, sira, onceki: son ? puanDurumu(son.sonuc).map((y) => KULUPLER[y.k].id) : null, tohum: kimlik(), v: ben }) }); }
+    },
+    dinle(f) { bildir = f; },
+    kapat() { gonderKarar(); clearInterval(saat); sezonKapat.forEach((f) => f()); kapat.forEach((f) => f()); },
+  };
+  const sirala0 = () => { const { online, skor } = G.istatistik(); return secimSirasi(Object.keys(G.veri().uyeler ?? {}), online, skor); };
+  const acForm = () => `<label for="g-gun">İlk maç günü</label><select id="g-gun">${Array.from({ length: 7 }, (_, i) => i + 2).map((n) => `<option value="${n}">${tarihYaz(aksam(G.simdi(), n))}</option>`).join('')}</select><div><button class="ana" data-is="g-ac">Sezonu aç</button></div>`;
+  const odulKayit = (s) => coinHareketleri(s).filter((x) => x.n > 0).map((x, i) => [`lig${no}-${i}`, { u: x.u, n: Math.round(x.n) }]).filter(([id]) => !G.veri().hediye?.[id]);
+  G.dinle('lig/sezon', (v) => { sezonlar = v ?? {}; const son = Math.max(0, ...Object.keys(sezonlar).filter((x) => sezonlar[x]).map(Number)); if (son && son !== no) sezonAc(son); else { S = sezonlar[no] ?? null; } degisti(); }, () => { hata = 'Lig kayıtları okunamadı. Garaj güncellenmiş ama veritabanı kuralları henüz yüklenmemiş olabilir.'; bildir(); }).then((k) => kapat.push(k)).catch(() => { hata = 'Bağlantı kurulamadı.'; bildir(); });
+  const saat = setInterval(tik, 2000); return O;
+}
+/** Sınama ve ana sayfa kartı için: sezon kaydından o anki durum. */
+export const sezonDurumu = (s, simdi) => (!s ? 'yok' : simdi < s.gun.g0.a ? 'secim' : simdi < s.gun[`g${GUN_SAYISI - 1}`].k ? 'suruyor' : 'bitti');

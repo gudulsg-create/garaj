@@ -1,0 +1,66 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { Benzetim } from '../platform/kural-benzetim.js';
+import { canliKur, sezonKaydi, sezonDurumu, aksam } from '../../src/oyunlar/lig/canli.js';
+import { sezonuKur } from '../../src/oyunlar/lig/grup.js';
+import { defter, ligCoinleri } from '../../src/platform/coin-mantik.js';
+
+const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8'));
+const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const bekle = () => new Promise((r) => { setTimeout(r, 5); });
+const uyeler = { a: { ad: 'A', yonetici: true }, b: { ad: 'B' }, c: { ad: 'C' } };
+const kur = () => new Benzetim(K, { uyeler, uidler: { ua: 'a', ub: 'b', uc: 'c' } });
+const T0 = Date.now(); const BAS = aksam(T0, 2);
+const ac = (d) => d.yaz('ua', 'lig/sezon/1', sezonKaydi({ bas: BAS, sira: ['a', 'b', 'c'], tohum: 't1', v: 'a' }), T0);
+/** Kuralı `now` ile okuyan okuma: Benzetim.oku şimdiki saati kullanır. */
+const okur = (d, uid, p, now) => { const eski = Date.now; Date.now = () => now; try { return d.oku(uid, p); } finally { Date.now = eski; } };
+
+test('sezonu yalnız yönetici açar, açılan sezon değiştirilemez', () => {
+  const d = kur(); const k = (v) => sezonKaydi({ bas: BAS, sira: ['a'], tohum: 't', v });
+  assert.equal(d.yaz('ub', 'lig/sezon/1', k('b'), T0), false); assert.ok(ac(d)); assert.equal(ac(d), false); assert.equal(d.yaz('ua', 'lig/sezon/1', null, T0), false);
+  assert.equal(new Date(BAS).getUTCHours() * 60 + new Date(BAS).getUTCMinutes(), 17 * 60 + 30);
+  assert.deepEqual([sezonDurumu(null, T0), ...[T0, BAS, BAS + 39 * GUN].map((z) => sezonDurumu(d.veri.lig.sezon[1], z))], ['yok', 'secim', 'suruyor', 'bitti']);
+});
+test('kulüp listesi seçim kapanana kadar gizli, sonra değişmez', () => {
+  const d = kur(); ac(d); assert.ok(d.yaz('ub', 'lig/tercih/1/b', 'gs,fb', T0)); assert.ok(d.yaz('ub', 'lig/katilim/1/b', TS, T0));
+  assert.equal(d.yaz('uc', 'lig/tercih/1/b', 'bjk', T0), false); assert.equal(okur(d, 'uc', 'lig/tercih/1', T0), false); assert.equal(okur(d, 'uc', 'lig/tercih/1/b', T0), false); assert.ok(okur(d, 'ub', 'lig/tercih/1/b', T0));
+  assert.ok(okur(d, 'uc', 'lig/tercih/1', BAS - GUN + 1)); assert.equal(d.yaz('ub', 'lig/tercih/1/b', 'ts', BAS - GUN + 1), false); assert.equal(d.yaz('uc', 'lig/katilim/1/c', TS, BAS - GUN + 1), false);
+});
+test('taktik 20.30’a kadar gizli ve değişebilir, sonra kilitli', () => {
+  const d = kur(); ac(d); d.yaz('ub', 'lig/katilim/1/b', TS, T0); const y = 'lig/karar/1/g0/b';
+  assert.ok(d.yaz('ub', y, '{}', BAS - 9)); assert.ok(d.yaz('ub', y, '{"t":1}', BAS - 5)); assert.equal(d.yaz('ub', y, '{}', BAS + 1), false); assert.equal(d.yaz('uc', 'lig/karar/1/g0/c', '{}', BAS - 5), false); assert.equal(d.yaz('uc', y, '{}', BAS - 5), false);
+  assert.equal(okur(d, 'uc', 'lig/karar/1/g0', BAS - 5), false); assert.ok(okur(d, 'uc', 'lig/karar/1/g0', BAS + 1)); assert.equal(okur(d, 'uc', 'lig/karar/1', BAS + 1), false);
+});
+test('işlem ve coin: yalnız kendi adına, yalnız o günün saatinde', () => {
+  const d = kur(); ac(d); d.yaz('ub', 'lig/katilim/1/b', TS, T0); const x = { u: 'b', z: TS, tur: 'al', k: 3, i: 4 }; const z = BAS - 9;
+  assert.ok(d.yaz('ub', 'lig/islem/1/g0/x1', x, z)); assert.equal(d.yaz('ub', 'lig/islem/1/g0/x1', x, z), false);
+  for (const [u, p, v, t] of [['uc', 'lig/islem/1/g0/x2', x, z], ['ub', 'lig/islem/1/g1/x2', x, z], ['ub', 'lig/islem/1/g0/x2', x, BAS + 1], ['ub', 'lig/islem/1/g0/x2', { ...x, tur: 'hile' }, z], ['ub', 'lig/islem/1/g0/x2', { ...x, z: 5 }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g0', n: 5000, z: TS }, z], ['uc', 'lig/coin/1/b/c2', { g: 'g0', n: 500, z: TS }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g3', n: 500, z: TS }, z]]) assert.equal(d.yaz(u, p, v, t), false, JSON.stringify([p, v]));
+  assert.ok(d.yaz('ub', 'lig/coin/1/b/c1', { g: 'g0', n: 500, z: TS }, z));
+});
+test('defter: giriş 500, dönem başına en çok 1.000 ek coin, bakiye eksiye düşmez', () => {
+  const lig = { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g21', n: 250, z: 50 } } } } };
+  assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
+});
+
+/** Kuralları işleten sahte sunucu: iki üyenin telefonu aynı kayda bağlanır. */
+function sunucu() {
+  const d = kur(); const s = { d, z: T0, dinleyen: new Set(), ret: 0 }; const al = (p) => p.split('/').filter(Boolean).reduce((o, k) => o?.[k] ?? null, d.veri);
+  s.G = (uid, ben) => ({
+    ben, simdi: () => s.z, geri() {}, veri: () => ({ uyeler, hediye: d.veri.coin?.hediye ?? {} }), kullanilabilir: () => 1000, istatistik: () => ({ online: { c: { k: 3, b: 0 } }, skor: {} }),
+    async oku(p) { if (!okur(d, uid, p, s.z)) throw new Error('izin yok'); return structuredClone(al(p)); },
+    async guncelle(v) { for (const [p, x] of Object.entries(v)) if (!d.yaz(uid, p, x, s.z)) { s.ret++; throw new Error(`izin yok: ${p}`); } s.dinleyen.forEach((f) => f()); },
+    async dinle(p, f) { assert.ok(okur(d, uid, p, s.z), p); const g = () => f(structuredClone(al(p))); s.dinleyen.add(g); g(); return () => s.dinleyen.delete(g); },
+  }); return s;
+}
+test('canlı: sezon açma, liste, transfer, taktik ve maç iki telefonda aynı sonucu verir', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] }); const s = sunucu(); const A = canliKur(s.G('ua', 'a')); const B = canliKur(s.G('ub', 'b')); await bekle(); const ilerle = async () => { t.mock.timers.tick(2000); await bekle(); await bekle(); };
+  assert.match(A.ekran().ek, /Sezonu aç/); assert.equal(B.ekran().ek, ''); globalThis.document = { getElementById: () => ({ value: '2' }) }; A.eylem('ac', null); delete globalThis.document; await bekle(); await bekle();
+  assert.equal(A.ekran(), null); assert.equal(s.d.veri.lig.sezon[1].sira.split(',')[0], 'c'); assert.ok(B.secimAcik());
+  A.tercihYaz([0, 1]); B.tercihYaz([0, 2]); await bekle(); assert.deepEqual(B.katilan().sort(), ['a', 'b']); assert.deepEqual(B.listem(), [0, 2]);
+  s.z = BAS - GUN + 1000; await ilerle(); assert.equal(A.ekran(), null); let sa = sezonuKur(A.L(), A.gun(), 'a'); const sb = sezonuKur(B.L(), B.gun(), 'b'); assert.notEqual(sa.kulup, sb.kulup); assert.ok(sa.kulup >= 0 && sb.kulup >= 0);
+  B.islemYaz({ tur: 'coin', n: 500 }); await bekle(); assert.equal(A.L().islem[0] && Object.values(A.L().islem[0])[0].n, 500);
+  B.kararYaz({ t: {}, on: [] }); await new Promise((r) => { setTimeout(r, 760); }); assert.ok(s.d.veri.lig.karar[1].g0.b);
+  s.z = BAS + 1000; await ilerle(); assert.equal(A.gun(), 1); assert.equal(A.ekran(), null); assert.ok(A.L().karar[0].b); sa = sezonuKur(A.L(), 1, 'a'); assert.deepEqual(sa.sonuc, sezonuKur(B.L(), 1, 'b').sonuc); assert.equal(s.ret, 0);
+  s.z = BAS + 39 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 40, 'a'); assert.match(A.serit(sa), /ödül/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); assert.ok(Object.keys(s.d.veri.coin.hediye).length); assert.match(A.serit(sa), /Yeni sezon/);
+  globalThis.document = { getElementById: () => ({ value: '3' }) }; A.eylem('ac', sa); delete globalThis.document; await bekle(); await bekle(); assert.ok(s.d.veri.lig.sezon[2].onceki); assert.ok(B.secimAcik()); assert.equal(B.L().onceki.length, 18); A.kapat(); B.kapat();
+});

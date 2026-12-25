@@ -22,6 +22,7 @@ import { surumDenetle } from './surum.js';
 import { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
+import { ligSayfasi } from './lig.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, ozelLogo, LOGO_ADI } from './logo.js';
 import { simge3, simgeCanlandir, simgeBas } from './simge-uc.js';
@@ -120,6 +121,7 @@ function anaSayfa() {
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
+      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}"><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></a>` : ''}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
@@ -151,6 +153,7 @@ const SAYFALAR = {
   dokum: (kok, uye) => dokumSayfasi(kok, uye),
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
+  lig: (kok) => ligSayfasi(kok),
   gunluk: (kok) => gunlukSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),

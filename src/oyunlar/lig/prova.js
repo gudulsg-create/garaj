@@ -1,0 +1,35 @@
+// Garaj Ligi — grup provası: 16 hayalî arkadaşla grup sezonunun aynısı, bu telefonda. Saat düğmeyle ilerler. Garaj'da bunun yerini canlı bağlantı alır (aynı işlevler).
+import { KULUPLER, LIG_N } from './kadro.js';
+import { TARZ, DIZILIS, VARSAYILAN } from './motor.js';
+import { KULUP_BILGI } from './sezon.js';
+import { deger, donem, kadrosu, GIRIS } from './transfer.js';
+import { secimSirasi, sezonuKur, coinHareketleri, GUN_SAYISI } from './grup.js';
+import { zar, sec, karistir } from './ortak.js';
+
+const KAYIT = 'garaj-ligi-prova-1'; const BEN = 'sen'; const ILK_COIN = 2500;
+export function provaKur() {
+  const uyeler = { [BEN]: 'Sen', ...Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`a${i + 1}`, `${i + 1}. arkadaş`])) }; let v = null;
+  try { v = JSON.parse(localStorage.getItem(KAYIT)); if (v?.s !== 1) v = null; } catch { v = null; }
+  const yaz = () => { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch { /* yok say */ } };
+  const bastan = () => {
+    const tohum = `p${Date.now()}`; const r = zar(tohum); const on = Object.fromEntries(Object.keys(uyeler).map((u) => [u, { k: Math.floor(r() * 30), b: Math.floor(r() * 5) }])); on[BEN] = { k: 22, b: 3 };
+    const skor = Object.fromEntries(['ucus', 'sapan', 'parca'].map((o) => [o, Object.fromEntries(Object.keys(uyeler).map((u) => [u, { p: 50 + Math.floor(r() * 900) }]))])); const sirali = secimSirasi(Object.keys(uyeler), on, skor);
+    v = { s: 1, gun: 0, secim: true, sirali, L: { no: 1, tohum, onceki: null, sira: sirali.map((x) => x.u), tercih: {}, karar: {}, islem: {} } }; yaz();
+  };
+  if (!v) bastan(); const L = () => v.L; let sayac = 0;
+  const kayit = (x) => { const id = `${String(Object.keys(L().islem[v.gun] ?? {}).length + 1).padStart(4, '0')}${x.u}`; (L().islem[v.gun] ??= {})[id] = { ...x, z: Date.now() + sayac++ }; return id; };
+  /** Arkadaşların günü: taktik verirler, transfer döneminde bazen sana teklif yaparlar. */
+  const arkadaslar = () => {
+    const r = zar(`${L().tohum}|gun|${v.gun}`); const g = L().karar[v.gun] ??= {}; for (const u of Object.keys(uyeler)) if (u !== BEN && r() < 0.8) g[u] = JSON.stringify({ t: { ...VARSAYILAN, dizilis: sec(Object.keys(DIZILIS), () => 1, r), tarz: sec(Object.keys(TARZ), () => 1, r), baski: 20 + Math.round(r() * 60), tempo: 20 + Math.round(r() * 60) }, on: Array(11).fill(null) });
+    const s = sezonuKur(L(), v.gun, BEN); if (donem(s) < 0 || s.kulup < 0 || r() > 0.7) return; const o = sec(kadrosu(s.kulup).filter((x) => x.mv !== 'K'), () => 1, r); const p = Math.max(0.1, Math.round(deger(o) * (0.9 + r() * 0.6) * 10) / 10); const alici = karistir(Object.entries(s.sahip).filter(([u, k]) => u !== BEN && s.kasa[k] >= p && Math.abs(KULUP_BILGI[k].guc - o.guc) < 8), r)[0]; if (alici) kayit({ u: alici[0], tur: 'teklif', k: s.kulup, i: o.i, p });
+  };
+  return {
+    prova: true, ben: BEN, ad: (u) => uyeler[u] ?? u, L, sirali: () => v.sirali, gun: () => v.gun, secimAcik: () => v.secim, yerel: true,
+    coin: () => { if (v.secim) return ILK_COIN; return ILK_COIN + coinHareketleri(sezonuKur(L(), v.gun, BEN)).filter((x) => x.u === BEN).reduce((t, x) => t + x.n, 0); },
+    tercihYaz(l) { const r = zar(`${L().tohum}|tercih`); const guclu = KULUP_BILGI.map((_, i) => i).sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira); for (const u of Object.keys(uyeler)) L().tercih[u] = (u === BEN ? l : [...guclu].sort((a, b) => KULUP_BILGI[a].sira + (karistir([0, 3, 6], zar(`${u}${a}`))[0]) - KULUP_BILGI[b].sira - (karistir([0, 3, 6], zar(`${u}${b}`))[0]) + r() * 0.01)).map((k) => KULUPLER[k].id).join(','); v.secim = false; arkadaslar(); yaz(); },
+    islemYaz(x) {
+      const id = kayit({ ...x, u: BEN }); if (x.tur === 'teklif' && x.k < LIG_N) { const s = sezonuKur(L(), v.gun, BEN); const t = s.teklif.find((y) => y.id === id); const u = s.menajer[x.k]?.u; if (t && u) kayit({ u, tur: x.p >= deger(KULUPLER[x.k].oyuncular[x.i]) * 1.25 ? 'kabul' : 'ret', r: id }); if (sezonuKur(L(), v.gun, BEN).teklif.some((y) => y.id === id)) kayit({ u, tur: 'ret', r: id }); } yaz(); },
+    kararYaz(k) { (L().karar[v.gun] ??= {})[BEN] = JSON.stringify(k); yaz(); },
+    ilerle() { if (v.gun < GUN_SAYISI) { v.gun++; if (v.gun < GUN_SAYISI) arkadaslar(); yaz(); } }, sifirla: bastan, giris: GIRIS,
+  };
+}

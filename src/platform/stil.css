@@ -988,3 +988,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .sr-oyun .sr-pul{min-width:22px;height:22px;font-size:12px}.sl-simge{display:block;width:60px}.sl-simge svg{display:block;width:100%;height:auto}
 .sr-olcut{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 8px;scrollbar-width:none;position:relative}.sr-olcut button{flex:none;min-height:44px;border-radius:99px;padding:8px 16px;font-size:16px;white-space:nowrap}.sr-olcut [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .sr-karne>:is(a,div){display:flex;align-items:center;gap:12px;color:inherit;text-decoration:none}.sr-karne .id-kim{flex:1;font-weight:700}.sr-karne small{display:block;font-weight:500;color:var(--mut)}.sr-karne b{white-space:nowrap}
+
+/* Garaj Ligi: tam ekran çerçeve */
+.lig-cerceve{position:fixed;inset:0;z-index:60;width:100%;height:100dvh;border:0;background:#170a36}body.lig-acik{overflow:hidden}
+.ana-bolum .online-kart.lig-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);color:#fff;border:0}.ana-bolum .online-kart.lig-kart b{font-size:21px;color:#fff}.ana-bolum .online-kart.lig-kart span{color:#e9defc}

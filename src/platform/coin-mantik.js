@@ -22,7 +22,7 @@ export const gunNo = gunNo0;
  * gunluk: {uye: {gunNo: zaman}}, kuponlar: {h16: {uye: {id: kupon}}}, maclar: hazırlanmış iddaa maçları, masalar: {id: masa}
  * → { uye(id): {bakiye, oyunda}, kupon: {h16: {uye: [sonuçlu kupon]}}, masa: {id: coin geçerli mi}, kasa: {uye: {id: {bahis, odeme, bitti}}} (yalnız geçerliler) }
  */
-export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler, borc }) {
+export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler, borc, lig }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
   const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
@@ -64,6 +64,10 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
     if (g.iade) sirala(g.iade, 0, ad, () => ekle(g.u, odenen));
   }
   for (const o of odul) sirala(o.z, 0, `t${o.no}${o.oyun}`, () => ekle(o.u, o.n));
+
+  // Garaj Ligi: sezona giriş ve kulüp kasasına eklenen coin. Ödüller yönetici hediyesi olarak gelir. Bakiye eksiye düşmez.
+  tur = 'lig';
+  for (const x of ligCoinleri(lig)) sirala(x.z, 1, x.id, () => ekle(x.u, -Math.min(x.n, Math.max(0, al(x.u)))));
 
   tur = 'iddaa';
   for (const [h, uyeler] of Object.entries(kuponlar ?? {})) {
@@ -152,6 +156,15 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
+export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [20, 24]]; // transfer dönemlerinin günleri
+/** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 1.000. */
+export function ligCoinleri(lig) {
+  const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {
+    l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); const top = [0, 0];
+    for (const [id, x] of Object.entries(lig.coin?.[no]?.[u] ?? {}).sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1))) { const g = Number(String(x.g).slice(1)); const d = LIG_DONEM.findIndex(([a, b]) => g >= a && g <= b); const n = d < 0 || !Number.isInteger(x.n) || x.n < 1 ? 0 : Math.min(x.n, LIG_EK - top[d]); if (n > 0) { top[d] += n; l.push({ id, u, z: x.z, n }); } }
+  }
+  return l;
+}
 /** Açtığı ve henüz dolmayan masalara ayırdığı coin. */
 /** Rakip beklenen masa bu süreden eskiyse terk edilmiş sayılır, coini kilitlemez. */
 export const ACIK_SURE = 3 * 3600_000;

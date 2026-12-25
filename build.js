@@ -39,6 +39,13 @@ export function paketle(giris) {
   return `const M = {};\n${sira.join('\n')}`;
 }
 
+/** Garaj Ligi ayrı dosyadır: yalnız #lig açılınca iner. Stili içindedir. */
+function ligDerle(burasi) {
+  const js = paketle(join(burasi, 'src', 'oyunlar', 'lig', 'ana.js')); const css = readFileSync(join(burasi, 'src', 'oyunlar', 'lig', 'stil.css'), 'utf8');
+  const cikti = `{\nconst stil = document.createElement('style'); stil.textContent = ${JSON.stringify(css)}; document.head.append(stil);\n${js}\n}\n`;
+  writeFileSync(join(burasi, 'lig.js'), cikti); console.log(`lig.js yazıldı (${(cikti.length / 1024).toFixed(1)} KB)`);
+}
+
 function derle() {
   const burasi = dirname(fileURLToPath(import.meta.url));
   const p = (...x) => join(burasi, 'src', ...x);
@@ -52,6 +59,7 @@ function derle() {
   html = html.replace('<!--STIL-->', () => `<style>\n${css}</style>`).replace('<!--BETIK-->', () => `<script>\n{\n${js}\n}\n</script>`);
   writeFileSync(join(burasi, 'index.html'), html);
   writeFileSync(join(burasi, 'surum.json'), `${JSON.stringify({ surum: html.match(/Garaj (\d+\.\d+\.\d+)/)[1] })}\n`); // açık sayfalar yeni sürümü buradan öğrenir
+  ligDerle(burasi);
   console.log(`index.html yazıldı (${(html.length / 1024).toFixed(1)} KB)`);
 }
 
