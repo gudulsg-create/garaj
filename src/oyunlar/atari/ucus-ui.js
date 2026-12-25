@@ -36,7 +36,7 @@ export function baslat(kok) {
     if (s.somun > somun) { efekt('metal'); yerinde('kivilcim', c, KAFA_X/W, s.y/H); }
     if (once || !s.bitti) return;
     efekt('patlama'); gorsel('sars'); yerinde('toz', c, KAFA_X/W, s.y/H);
-    kapandi = performance.now(); const yeni = rekorYaz('ucus', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('ucus')); sira.gonder(); perde(kok, yeni ? 'Yeni rekor!' : 'Çarptın', `${sayi(s.gecilen)} engel geçtin, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar uç']]);
+    kapandi = performance.now(); const yeni = rekorYaz('ucus', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('ucus')); sira.bitti(s.puan); perde(kok, yeni ? 'Yeni rekor!' : 'Çarptın', `${sayi(s.gecilen)} engel geçtin, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar uç']]);
   }, () => {
     yaz('puan', s.puan); yaz('somun', s.somun); if (sahne) { sahne.ciz(s); return; } // 3B açılmayan telefonda düz çizim
     arka(); s.engel.forEach(engel); g.fillStyle = '#5c5048'; g.fillRect(0, ZEMIN, W, H - ZEMIN); g.fillStyle = '#ffd23f'; for (let i = -1; i < 10; i++) g.fillRect(i * 44 - (s.yol % 44), ZEMIN + 6, 24, 6);
