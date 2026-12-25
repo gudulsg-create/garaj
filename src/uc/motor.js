@@ -19,8 +19,8 @@ void main(){
 const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; void main(){ gl_Position = uPV * uM * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
 const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 
-/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). */
-export function motorKur(tuval) {
+/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel. */
+export function motorKur(tuval, sabit = null) {
   const g = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
   const derle = (vs, fs) => {
     const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
@@ -36,7 +36,7 @@ export function motorKur(tuval) {
   kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
 
   // çözünürlük: yavaş telefonda kendiliğinden düşer
-  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; const boyutla = () => { const w = Math.max(2, Math.round(tuval.clientWidth * oran)); const h = Math.max(2, Math.round(tuval.clientHeight * oran)); if (tuval.width !== w || tuval.height !== h) { tuval.width = w; tuval.height = h; } };
+  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; const boyutla = () => { const [w, h] = sabit ?? [tuval.clientWidth, tuval.clientHeight].map((x) => Math.max(2, Math.round(x * oran))); if (tuval.width !== w || tuval.height !== h) { tuval.width = w; tuval.height = h; } };
   const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 200) return; agir = agir * 0.96 + (f > 24 ? 1 : 0) * 0.04; if (agir > 0.7 && oran > 1) { oran = Math.max(1, oran - 0.35); agir = 0; } };
 
   /** kare: {pv, goz, gun: yön, gunR: güç, ust, alt: ortam renkleri, zemin: arka plan, golge: {m: merkez, r: yarıçap}, sis: [renk, güç, yakın, uzak], l: [{a: ağ, m: matris, r: 0xRRGGBB, p: parlaklık, k: metallik, i: ışıma, s: saydamlık, d: doku, dk: [u, v, en, boy], dm: 2 doku saydamlığı, g: false gölgesiz}]} */

@@ -1,10 +1,13 @@
 // Garaj — İstif ekranı: kamyon kasası, inen yük, dokunma ve klavye. Masada yarış, tek başına antrenman.
 import { EN, BOY, ESIK, MAL, VINC, UZUNLUK, ISTIF_SURE, yuk, kutular, genislik, yukseklik, konma, kodla, istifBasla, istifKoy } from '../masa/istif.js';
+import { istifSahne, yukResimleri } from './istif-uc.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const H = 40; const UST = 2; // kasanın üstündeki bekleme payı (kutu)
 const ZEMIN = ['#3b4a57', '#2f6db5', '#c9332a', '#d99a35', '#ffd23f'];
 /** Tek kutuluk yük resmi (40 × 40). Her malın rengi de biçimi de ayrıdır. */
+let resim; const resimler = () => (resim === undefined ? (resim = yukResimleri()) : resim); // 3B yük resimleri, bir kez çekilir
 function kutuCiz(c, m, x, y, b = H) {
+  if (resimler()) { c.drawImage(resim, m * 120, 0, 120, 120, x, y, b, b); return; }
   c.save(); c.translate(x, y); c.scale(b / 40, b / 40); c.lineWidth = 2.5; c.strokeStyle = '#141210'; c.lineJoin = 'round'; c.lineCap = 'round';
   const daire = (a, d, r, f) => { c.beginPath(); c.arc(a, d, r, 0, 7); c.fillStyle = f; c.fill(); }; const dik = (a, d, g, h, f) => { c.fillStyle = f; c.fillRect(a, d, g, h); };
   dik(0, 0, 40, 40, ZEMIN[m]);
@@ -16,7 +19,7 @@ function kutuCiz(c, m, x, y, b = H) {
   c.restore();
 }
 function yukCiz(c, y, l, sx, sy, b = H) {
-  for (const [a, d] of l) kutuCiz(c, y.m, sx + a * b, sy + d * b, b);
+  for (const [a, d] of l) kutuCiz(c, y.m, sx + a * b, sy + d * b, b); if (resim) return;
   c.strokeStyle = '#141210'; c.lineWidth = b / 13; c.lineCap = 'square'; const var_ = (a, d) => l.some(([p, q]) => p === a && q === d); c.beginPath();
   for (const [a, d] of l) { const X = sx + a * b; const Y = sy + d * b; if (!var_(a, d - 1)) { c.moveTo(X, Y); c.lineTo(X + b, Y); } if (!var_(a, d + 1)) { c.moveTo(X, Y + b); c.lineTo(X + b, Y + b); } if (!var_(a - 1, d)) { c.moveTo(X, Y); c.lineTo(X, Y + b); } if (!var_(a + 1, d)) { c.moveTo(X + b, Y); c.lineTo(X + b, Y + b); } } c.stroke();
 }
@@ -29,10 +32,10 @@ const malResmi = (m) => { const t = document.createElement('canvas'); t.width = 
 export function istifOyunu({ tohum, adet, log = '', bildir = () => {} }) {
   const el = document.createElement('div'); el.className = 'is-oyun'; const n = { log: '', durum: istifBasla(), el };
   for (const c of log) { if (n.durum.bitti) break; try { istifKoy(n.durum, tohum, adet, c); n.log += c; } catch { break; } }
-  el.innerHTML = `<div class="is-kamyon"><canvas width="${EN * H * 2}" height="${(BOY + UST) * H * 2}" role="img" aria-label="Kamyon kasası"></canvas><i></i><i></i></div>
+  el.innerHTML = `<div class="is-kamyon"><canvas width="${EN * H * 2}" height="${(BOY + UST) * H * 2}" role="img" aria-label="Kamyon kasası"></canvas><b class="is-arti" aria-hidden="true"></b><i></i><i></i></div>
     <div class="is-yan"><p>Puan<b data-p></b></p><p>Kalan yük<b data-n></b></p><div><span>Sıradaki</span><canvas class="is-sonra" width="200" height="280" aria-hidden="true"></canvas></div></div>
     <div class="is-tus"><button data-t="sol" aria-label="Sola"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button data-t="don" aria-label="Döndür"><svg viewBox="0 0 24 24"><path d="M19 8a8 8 0 1 0 1 6M20 3v6h-6"/></svg></button><button data-t="sag" aria-label="Sağa"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="ana" data-t="in">Bırak</button></div><p class="is-duyuru" aria-live="polite"></p>`;
-  const tuval = el.querySelector('canvas'); const c = tuval.getContext('2d'); c.scale(2, 2); const sc = el.querySelector('.is-sonra').getContext('2d'); const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tuval = el.querySelector('canvas'); const uc = istifSahne(tuval, H, UST); const c = uc ? null : tuval.getContext('2d'); c?.scale(2, 2); const arti = el.querySelector('.is-arti'); const sc = el.querySelector('.is-sonra').getContext('2d'); const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let p = null; let son = 0; let kosuyor = false; let gosteri = null; let kapandi = false; let yazi = null;
   const hiz = () => Math.max(170, 780 - n.durum.n * 9); const boyu = () => yukseklik(p.l);
   const kat = (l, x) => BOY - konma(n.durum.kasa, l, x) - yukseklik(l); // yükün duracağı satır (üstten)
@@ -47,7 +50,13 @@ export function istifOyunu({ tohum, adet, log = '', bildir = () => {} }) {
     if (top) { const kk = r.adim.length; el.querySelector('.is-duyuru').textContent = `${kk > 1 ? `${kk} kat zincir! ` : ''}${r.adim.reduce((a, y) => a + y.giden.length, 0)} kutu ${r.adim[0].vinc ? 'kaldırıldı' : 'sevk edildi'}, +${sayi(top)}`; }
     if (r.tasti) el.querySelector('.is-duyuru').textContent = 'Kasa taştı.'; gosteri = r.adim.length ? { adim: r.adim, t: performance.now() } : null; p = null; if (!gosteri) yeni(); yaz(); bildir();
   }
+  function ciz3(t) {
+    const g = gosteri; const sure = sakin ? 120 : 420; const a = g?.adim[Math.floor((t - g.t) / sure)]; if (g && !a) { gosteri = null; yeni(); } const oran = a ? ((t - g.t) % sure) / sure : 0; const h = p ? kat(p.l, p.x) : null;
+    uc.ciz({ kasa: a ? a.kasa : n.durum.kasa, gider: new Set(a?.giden.map(([x, y]) => x * 99 + y)), oran, p, h: p && h + boyu() > 0 ? h : null, t }); arti.hidden = !a; if (!a) return;
+    const [ox, oy] = a.giden.reduce(([q, w], [x, y]) => [q + x / a.giden.length, w + y / a.giden.length], [0, 0]); arti.textContent = `+${a.puan}`; arti.style.left = `${Math.min(82, Math.max(18, ((ox + 0.5) / EN) * 100))}%`; arti.style.top = `${((UST + BOY - oy) / (UST + BOY)) * 100 - oran * 6}%`;
+  }
   function ciz(t) {
+    if (uc) { ciz3(t); return; }
     c.clearRect(0, 0, EN * H, (BOY + UST) * H); c.save(); c.translate(0, UST * H); c.fillStyle = '#4a4436'; c.fillRect(0, 0, EN * H, BOY * H); c.fillStyle = '#423c2f'; for (let x = 0; x < EN; x += 2) c.fillRect(x * H, 0, H, BOY * H);
     const g = gosteri; const sure = sakin ? 120 : 420; const i = g ? Math.floor((t - g.t) / sure) : 0; const a = g?.adim[i]; const kasa = a ? a.kasa : n.durum.kasa; if (g && !a) { gosteri = null; yeni(); }
     const gider = new Set(a?.giden.map(([x, y]) => x * 99 + y)); const oran = a ? ((t - g.t) % sure) / sure : 0;
@@ -73,7 +82,7 @@ export function istifOyunu({ tohum, adet, log = '', bildir = () => {} }) {
   el.addEventListener('pointerup', kalk); el.addEventListener('pointercancel', kalk); window.addEventListener('pointerup', dur); el.addEventListener('contextmenu', (e) => e.preventDefault());
   el.addEventListener('click', (e) => { const t = e.target.closest('[data-t]')?.dataset.t; if (t && e.detail === 0) is[t](); }); // klavyeyle basılan düğme
   const tus = (e) => { if (!el.isConnected || e.target.closest?.('input,textarea,button')) return; const t = { ArrowLeft: 'sol', ArrowRight: 'sag', ArrowUp: 'don', ArrowDown: 'in', ' ': 'in' }[e.key]; if (t) { e.preventDefault(); is[t](); } }; document.addEventListener('keydown', tus);
-  n.kapat = () => { kapandi = true; dur(); document.removeEventListener('keydown', tus); window.removeEventListener('pointerup', dur); }; yeni(); yaz(); return n;
+  n.kapat = () => { kapandi = true; uc?.kapat(); dur(); document.removeEventListener('keydown', tus); window.removeEventListener('pointerup', dur); }; yeni(); yaz(); return n;
 }
 const YARDIM = `<p class="not">Parmağınla sağa sola sürükle, dokununca döner, hızla aşağı çekince iner. Aynı maldan en az ${ESIK} kutu yan yana gelince sevk edilir; büyük sevkiyat ve zincir daha çok puandır. Vinç, üstüne konduğu malın hepsini kaldırır.</p>`;
 let malHtml = null; const mallar = () => (malHtml ??= `<p class="is-mallar">${MAL.map((a, m) => `<span><img src="${malResmi(m)}" alt="" width="24" height="24">${a}</span>`).join('')}</p>`);

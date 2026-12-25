@@ -3,6 +3,7 @@ import { ODUL, GIRIS, cekilen, tamamMi, tombalaCoz } from '../masa/tombala.js';
 import { takimi } from '../masa/pisti.js';
 import { BOLGE, AUT, muhur } from '../masa/penalti.js';
 import { toplami } from '../masa/zar.js';
+import { penaltiSahne } from './penalti-uc.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const RENK = ['♠', '♥', '♦', '♣']; const RAD = ['maça', 'kupa', 'karo', 'sinek']; const DEGER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const kart = (c, { et = 'span', ek = '', sinif = '' } = {}) => (c === null || c === undefined ? `<span class="ks-kart kapali ${sinif}" aria-label="kapalı kart"></span>` : `<${et} class="ks-kart ${[1, 2].includes(Math.floor(c / 13)) ? 'kirmizi' : ''} ${sinif}" ${ek} aria-label="${RAD[Math.floor(c / 13)]} ${DEGER[c % 13]}"><b>${DEGER[c % 13]}</b><i>${RENK[Math.floor(c / 13)]}︎</i></${et}>`);
@@ -60,11 +61,14 @@ export const pisti = {
 const YER_X = [72, 160, 248]; const yerXY = (z) => [YER_X[z % 3], z < 3 ? 62 : 118]; const KICK = 1700;
 const tuzUret = () => [...crypto.getRandomValues(new Uint32Array(4))].map((x) => x.toString(36)).join('').slice(0, 24); const tuzAdi = (id) => `garaj-penalti-${id}`;
 const kaleci = (renk) => `<g stroke="#141210" stroke-width="2.5" stroke-linejoin="round"><path d="M-30-34l18 12M30-34L12-22" stroke-width="9" stroke="${renk}" stroke-linecap="round"/><circle cx="-33" cy="-37" r="8" fill="#ffd23f"/><circle cx="33" cy="-37" r="8" fill="#ffd23f"/><path d="M-13-26h26l3 34h-32z" fill="${renk}"/><path d="M-10 8l-3 22h10l3-15 3 15h10l-3-22z" fill="#3b4a57"/><circle cx="0" cy="-37" r="11" fill="#f0c79c"/><path d="M-12-40a12 12 0 0 1 24 0l5 1z" fill="${renk}"/></g>`;
+let uc = null; // açık masanın 3B sahnesi; yoksa SVG çizilir
 const sahne = ({ sec, secili, g, renk = '#c9281f', gec = 0 }) => {
   const [x, y] = g ? yerXY(g.bolge) : [160, 190]; const [kx] = g ? yerXY(g.atlama) : [160]; const kz = g ? (g.atlama < 3 ? 72 : 112) : 112; const aci = g ? (g.atlama % 3 - 1) * 62 : 0; const aut = g?.sonuc === 'aut'; const hx = aut ? x + (g.bolge % 3 - 1 || 1) * 64 : x; const hy = aut ? 6 : y;
+  const bolgeler = sec ? BOLGE.map((a, z) => { const [c, d] = yerXY(z); return `<g data-bolge="${z}" role="button" tabindex="0" aria-label="${a}" class="pn-bolge ${secili === z ? 'secili' : ''}"><rect x="${c - 42}" y="${d - 26}" width="84" height="52" rx="6"/></g>`; }).join('') : '';
+  if (uc) { uc.guncelle({ g: g && { sonuc: g.sonuc, sert: g.sert, hx, hy, kx, ky: kz, aci }, renk: parseInt(renk.slice(1), 16), gec }); queueMicrotask(() => { const yer = document.querySelector('.pn-kutu'); if (yer && uc && uc.el.parentNode !== yer) yer.prepend(uc.el); }); return `<svg class="pn-sahne uc" viewBox="0 0 320 210" role="img" aria-label="Kale">${bolgeler}</svg>`; }
   return `<svg class="pn-sahne" viewBox="0 0 320 210" role="img" aria-label="Kale"><path d="M0 0h320v150H0z" fill="#b9b3a3"/><path d="M0 150h320v60H0z" fill="#8f8b80"/><path d="M20 22h280v130H20z" fill="#141210"/><path d="M30 34h260v118H30z" fill="#4a4436"/>${Array.from({ length: 12 }, (_, i) => `<path d="M${30 + i * 23.6} 34v118" stroke="#5f584a"/>`).join('')}${Array.from({ length: 5 }, (_, i) => `<path d="M30 ${54 + i * 22}h260" stroke="#5f584a"/>`).join('')}
     <path d="M20 12h280v12H20z" fill="#ffd23f"/>${Array.from({ length: 14 }, (_, i) => `<path d="M${22 + i * 20} 24l8-12h9l-8 12z" fill="#141210"/>`).join('')}
-    ${sec ? BOLGE.map((a, z) => { const [c, d] = yerXY(z); return `<g data-bolge="${z}" role="button" tabindex="0" aria-label="${a}" class="pn-bolge ${secili === z ? 'secili' : ''}"><rect x="${c - 42}" y="${d - 26}" width="84" height="52" rx="6"/></g>`; }).join('') : ''}
+    ${bolgeler}
     <g class="${g ? 'pn-kaleci' : ''}" style="--x:${kx - 160}px;--y:${kz - 112}px;--a:${aci}deg;animation-delay:-${gec}ms"><g transform="translate(160 118)">${kaleci(renk)}</g></g>
     <g class="${g ? 'pn-top' : ''}" style="--x:${hx - 160}px;--y:${hy - 190}px;animation-delay:-${gec}ms;animation-duration:${g?.sert ? 420 : 620}ms"><circle cx="160" cy="190" r="13" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><path d="M160 182l7 5-3 8h-8l-3-8z" fill="#141210"/></g></svg>`;
 };
@@ -72,7 +76,7 @@ const YAZI = { gol: 'Gol!', kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
 export const penalti = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
-    const { s, b, yerel, m } = e; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
+    const { s, b, yerel, m } = e; if (yerel.uc === undefined) yerel.uc = penaltiSahne(); uc = yerel.uc; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
     const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const ilk = b < 0 ? 0 : b; const adim = gecen < KICK ? 0 : gecen < 2 * KICK ? 1 : null; const son = adim !== null ? g.at(-1) : null; const kim = adim === 0 ? ilk : 1 - ilk; const eskiSkor = (i) => s.skor[i] - (son && son[i].sonuc === 'gol' && (adim === 0 || i === kim) && !(adim === 0 && i === kim && gecen > 700) && !(adim === 1 && i === kim && gecen > KICK + 700) ? 1 : 0);
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, g.length) }, (_, k) => { const x = k === g.length - 1 && son && (adim === 0 || i === kim) ? null : g[k]?.[i]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
     const skor = `<div class="kp-skor">${[ilk, 1 - ilk].map((i, k) => `<div class="kp-kisi t${i}">${e.av(i)}<span>${kisa(e, i)}${nokta(i)}</span></div>${k ? '' : `<b>${eskiSkor(ilk)}<i>–</i>${eskiSkor(1 - ilk)}</b>`}`).join('')}</div>`; const renk = (i) => (i ? '#1b56a0' : '#c9281f');
@@ -94,7 +98,7 @@ export const penalti = {
     if (x.bolge) { if (yerel.vurus == null) yerel.vurus = Number(x.bolge); else if (yerel.atlama == null) yerel.atlama = Number(x.bolge); ciz(); return; } if ('gonder' in dugme.dataset) { yerel.gonderiliyor = true; penalti.muhurle(a, `${yerel.vurus}${yerel.sert ? 's' : 'p'}${yerel.atlama}`); }
   },
   oto(a) { const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
-  kapat: (yerel) => clearTimeout(yerel.zaman),
+  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); if (uc === yerel.uc) uc = null; },
 };
 
 // ---------- Zar ----------

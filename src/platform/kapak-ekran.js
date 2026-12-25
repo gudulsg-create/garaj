@@ -1,5 +1,6 @@
 // Garaj — Kapak Maçı ekranı: beton zemin, tebeşir çizgiler, gazoz kapakları. Kapağını geri çek, bırakınca fırlar.
 import { EN, BOY, KALE, MISKET, EN_COK, yaricap, hareket, santrada } from '../masa/kapak.js';
+import { kapakSahne } from './kapak-uc.js';
 
 const PAY = 26; // kale arkası boşluğu
 const RENK = [['#c9281f', '#ffd9c9', '#8d1611'], ['#1b56a0', '#d3e6fb', '#0f3769']];
@@ -25,10 +26,11 @@ function sahaCiz(c, yag) {
 /** Saha öğesi: sayfa yeniden çizilse de aynı tuval yerine takılır; hareket ve nişan kesilmez. */
 function saha(at) {
   const el = document.createElement('div'); el.className = 'kp-saha'; const K = 2.5; el.innerHTML = `<canvas width="${EN * K}" height="${(BOY + 2 * PAY) * K}" role="img" aria-label="Kapak Maçı sahası"></canvas><b class="kp-yazi" aria-hidden="true"></b>`;
-  const tuval = el.firstChild; const c = tuval.getContext('2d'); let zemin = null; let nisan = null; let kosuyor = false; let kapandi = false; const n = { el, s: null, b: -1, oynar: false, gorulen: null, oynatma: null, bitti: () => {} };
+  const tuval = el.firstChild; const uc = kapakSahne(tuval, { PAY, kapakCiz }); const c = uc ? null : tuval.getContext('2d'); let zemin = null; let nisan = null; let kosuyor = false; let kapandi = false; const n = { el, s: null, b: -1, oynar: false, gorulen: null, oynatma: null, bitti: () => {} };
   const ters = () => n.b === 1; const nokta = (e) => { const r = tuval.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * EN; const y = ((e.clientY - r.top) / r.height) * (BOY + 2 * PAY) - PAY; return ters() ? [EN - x, BOY - y] : [x, y]; };
   function ciz() {
-    const { s } = n; if (!s) return; const yag = s.yag.join(';'); if (zemin?.yag !== yag) { zemin = document.createElement('canvas'); zemin.width = tuval.width; zemin.height = tuval.height; zemin.yag = yag; const z = zemin.getContext('2d'); z.scale(K, K); z.translate(0, PAY); sahaCiz(z, s.yag); }
+    const { s } = n; if (!s) return; const yag = s.yag.join(';'); if (zemin?.yag !== yag) { zemin = document.createElement('canvas'); zemin.width = EN * K; zemin.height = (BOY + 2 * PAY) * K; zemin.yag = yag; const z = zemin.getContext('2d'); z.scale(K, K); z.translate(0, PAY); sahaCiz(z, s.yag); }
+    if (uc) { uc.ciz({ yer: n.oynatma ? n.oynatma.h.p : s.yer, zemin, ters: ters(), b: n.b, bende: n.oynar && !n.oynatma, nisan, uzak: ENUZAK }); return; }
     c.setTransform(1, 0, 0, 1, 0, 0); c.save(); if (ters()) { c.translate(tuval.width, tuval.height); c.rotate(Math.PI); } c.drawImage(zemin, 0, 0); c.scale(K, K); c.translate(0, PAY);
     const p = n.oynatma ? n.oynatma.h.p : s.yer; const bende = n.oynar && !n.oynatma;
     if (bende && !nisan) for (let k = 0; k < 4; k++) { const [x, y] = p[n.b * 4 + k]; c.strokeStyle = '#ffd23f'; c.lineWidth = 3.5; c.beginPath(); c.arc(x, y, yaricap(k) + 4, 0, 7); c.stroke(); }
@@ -45,7 +47,7 @@ function saha(at) {
   tuval.addEventListener('pointerdown', (e) => { if (!n.oynar || n.oynatma) return; const [x, y] = nokta(e); let en = 34 * 34; let i = -1; for (let k = 0; k < 4; k++) { const [a, d] = n.s.yer[n.b * 4 + k]; const q = (a - x) ** 2 + (d - y) ** 2; if (q < en) { en = q; i = k; } } if (i < 0) return; e.preventDefault(); nisan = { i, x, y, dx: 0, dy: 0 }; try { tuval.setPointerCapture(e.pointerId); } catch { /* yok say */ } });
   tuval.addEventListener('pointermove', (e) => { if (!nisan) return; const [x, y] = nokta(e); let dx = ((nisan.x - x) / ENUZAK) * 100; let dy = ((nisan.y - y) / ENUZAK) * 100; const g = Math.sqrt(dx * dx + dy * dy); if (g > 100) { dx *= 100 / g; dy *= 100 / g; } nisan.dx = Math.trunc(dx); nisan.dy = Math.trunc(dy); });
   tuval.addEventListener('pointerup', () => { const q = nisan; nisan = null; if (q && n.oynar && q.dx ** 2 + q.dy ** 2 >= 64) at(`f|${q.i}|${q.dx}|${q.dy}`); }); tuval.addEventListener('pointercancel', () => { nisan = null; });
-  n.kapat = () => { kapandi = true; }; return n;
+  n.kapat = () => { kapandi = true; uc?.kapat(); }; return n;
 }
 const SONUC = { santra: 'Santradan gol, faul. Sayılmadı, sıra geçti.', gol: 'Gol!', faul: 'Misketten önce rakibe değdi, sıra geçti.', devam: 'Misketi buldu, bir fiske daha.', hak: 'Fiske hakkı bitti, sıra geçti.', iska: 'Misketi bulamadı, sıra geçti.', buldu: 'Misketi buldu.' };
 export const kapak = {
