@@ -4,6 +4,7 @@ import { gorsel } from '../../platform/efekt-gorsel.js';
 import { rekorAl, rekorYaz } from '../atari/sahne.js';
 import { SURELER, EN_COK, yeniOyun, soruSec, basla, durdur, cevapla, duzelt, kalanSure, siradakiSoru, siralama, say, dogruMu, sade } from './oyun.js';
 import { HARFLER, SORULAR } from './sorular.js';
+import { tasSahnesi, tasKlavye, tasUst } from '../../parti/tas-uc.js';
 
 const BUTUN = new Set(HARFLER.flatMap((h) => SORULAR[h].flatMap((x) => x.c.map(sade))));
 const ADET = HARFLER.reduce((t, h) => t + SORULAR[h].length, 0);
@@ -18,7 +19,7 @@ export function baslat(kok, ortam) {
   const $ = (s) => $app.querySelector(s);
 
   let S = { ekran: 'kurulum', oyun: null, taslak: { adlar: ['Sen'], sure: 180, usul: 'yaz' }, kullanilan: [], rekor: false };
-  let hata = ''; let saat = null; let sonSaniye = Infinity; let kapandi = false;
+  let hata = ''; let saat = null; let sonSaniye = Infinity; let kapandi = false; let uc = null; let yazi = '';
   const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch { /* yok say */ } };
   try {
     const k = JSON.parse(localStorage.getItem(KAYIT) || 'null');
@@ -59,12 +60,11 @@ export function baslat(kok, ortam) {
       </section></div>`;
   }
 
-  // ---------- Oyun ekranı: iskelet bir kez kurulur, sonra parçalar güncellenir (telefonda klavye kapanmasın) ----------
-  const iskelet = () => `<div class="pp-oyun"><div class="pp-skor"></div>
-    <div class="pp-sahne">${HARFLER.map((h, i) => { const a = (i / HARFLER.length) * 2 * Math.PI; return `<span class="pp-harf" style="left:${(50 + 43.5 * Math.sin(a)).toFixed(2)}%;top:${(50 - 43.5 * Math.cos(a)).toFixed(2)}%">${h}</span>`; }).join('')}
-      <div class="pp-orta"><div class="pp-sayac" role="timer"></div><div class="pp-metin" aria-live="polite"></div></div></div>
-    <div class="pp-alt"></div><div class="pp-son" role="status"></div>
-    <div class="eylem"><button id="pp-bitir" class="kucuk">Oyunu bitir</button></div></div>`;
+  // ---------- Oyun ekranı: tam ekran 3B masa. İskelet bir kez kurulur, sonra parçalar güncellenir ----------
+  const iskelet = () => `<div class="to-tam pp-oyun">${tasUst({ geri: 'data-cik', geriAd: 'Garaja dön', ad: 'Pasaparolla', sag: '<button id="pp-bitir" class="to-metin">Oyunu bitir</button>' })}<ol class="to-kisi pp-skor"></ol>
+    <div class="to-govde"><div class="pp-kap"><div class="pp-sahne" data-t3="yazitahta" data-yuv data-yazisiz data-k="tahta" data-sabit data-z="-14">${HARFLER.map((h, i) => { const a = (i / HARFLER.length) * 2 * Math.PI; return `<span class="pp-harf" data-yuv data-don data-k="h${i}" data-g="0" style="left:${(50 + 44 * Math.sin(a)).toFixed(2)}%;top:${(50 - 44 * Math.cos(a)).toFixed(2)}%">${h}</span>`; }).join('')}
+      <div class="pp-orta"><div class="pp-sayac" role="timer"></div><div class="pp-metin" aria-live="polite"></div></div></div></div>
+    <div class="pp-taraf"><div class="pp-son to-yazi" role="status"></div><div class="pp-alt"></div></div></div></div>`;
 
   function sonHtml(o) {
     const x = o.son; if (!x) return '';
@@ -79,22 +79,25 @@ export function baslat(kok, ortam) {
     const o = S.oyun; const p = o.oyuncular[o.sira]; const q = siradakiSoru(o); const oynuyor = o.asama === 'oyun';
     if (!$('.pp-oyun')) $app.innerHTML = iskelet();
     const cok = o.oyuncular.length > 1;
-    $('.pp-skor').innerHTML = o.oyuncular.map((x, i) => `<div class="${i === o.sira ? 'sira' : ''} ${x.kalan <= 0 ? 'bitik' : ''}"><b>${esc(x.ad)}</b><span>${say(x, 'dogru')} doğru, ${say(x, 'yanlis')} yanlış${cok && i !== o.sira ? `<br>${dk(x.kalan)}` : ''}</span></div>`).join('');
-    $app.querySelectorAll('.pp-harf').forEach((e, i) => { const x = p.cember[i]; e.className = `pp-harf ${x.d ?? ''} ${i === p.yer ? 'simdi' : ''}`; e.setAttribute('aria-label', `${x.h}: ${DURUM[x.d ?? 'acik']}`); });
+    $('.pp-skor').innerHTML = o.oyuncular.map((x, i) => `<li class="${cok && i === o.sira ? 'ben' : ''} ${x.kalan <= 0 ? 'yok' : ''}"><div><span>${esc(x.ad)}</span><b>${say(x, 'dogru')}</b> <small>doğru, ${say(x, 'yanlis')} yanlış${cok && i !== o.sira ? `, ${dk(x.kalan)}` : ''}</small></div></li>`).join('');
+    $app.querySelectorAll('.pp-harf').forEach((e, i) => { const x = p.cember[i]; const simdi = i === p.yer; e.className = `pp-harf ${simdi ? 'simdi' : ''}`; e.dataset.t3 = simdi ? 'vurgu' : { dogru: 'dogru', yanlis: 'kirmizi', pas: 'yer' }[x.d] ?? 'mavi'; e.dataset.k = `${o.sira}-${i}`; e.dataset.z = simdi ? 20 : 4; e.toggleAttribute('data-canli', simdi && oynuyor); e.setAttribute('aria-label', `${x.h}: ${DURUM[x.d ?? 'acik']}`); });
     $('.pp-metin').innerHTML = oynuyor
       ? `<div class="pp-baslik">${esc(q.h)} ile başlıyor</div><p class="pp-soru">${esc(q.s)}</p>`
-      : `<div class="pp-baslik">${cok ? 'Sıra' : 'Hazır mısın?'}</div><div class="dev">${esc(p.ad)}</div><div class="ara"></div><button id="pp-devam" class="ana">${p.kalan < o.sure * 1000 ? 'Devam et' : 'Başla'}</button>`;
+      : `<div class="pp-baslik">${cok ? 'Sıra' : 'Hazır mısın?'}</div><div class="dev">${esc(p.ad)}</div><button id="pp-devam" data-t3="vurgu" data-k="devam" data-z="10">${p.kalan < o.sure * 1000 ? 'Devam et' : 'Başla'}</button>`;
     const $alt = $('.pp-alt'); const tur = oynuyor ? S.taslak.usul : 'bos';
     if ($alt.dataset.tur !== tur) {
       $alt.dataset.tur = tur;
-      $alt.innerHTML = tur === 'yaz' ? `<form class="pp-giris"><input id="pp-cevap" aria-label="Cevabın" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" maxlength="40"><div class="pp-dugme"><button type="button" id="pp-pas" class="pp-pas">Pas</button><button type="submit" class="ana">Cevapla</button></div></form>`
-        : tur === 'sunucu' ? '<div class="pp-giris"><p class="pp-cevap">Cevap: <b></b></p><div class="pp-dugme"><button id="pp-yanlis" class="pp-yanlis">Yanlış</button><button id="pp-pas" class="pp-pas">Pas</button><button id="pp-dogru" class="pp-dogru">Doğru</button></div></div>' : '';
+      $alt.innerHTML = tur === 'yaz' ? `<div class="pp-yaz"><p class="pp-cevabin" aria-live="polite"></p><button id="pp-pas" data-t3="yer" data-k="pas" data-sabit>Pas</button></div>${tasKlavye()}`
+        : tur === 'sunucu' ? '<p class="pp-cevap to-yazi">Cevap: <b></b></p><div class="to-dugmeler buyuk"><button id="pp-yanlis" data-t3="kirmizi" data-k="yanlis" data-sabit>Yanlış</button><button id="pp-pas" data-t3="yer" data-k="pas" data-sabit>Pas</button><button id="pp-dogru" data-t3="dogru" data-k="dogru" data-sabit>Doğru</button></div>' : '';
     }
-    if (tur === 'yaz') { const g = $('#pp-cevap'); g.value = ''; g.placeholder = `${q.h}…`; if (document.activeElement !== g) g.focus({ preventScroll: true }); }
+    yazi = ''; if (tur === 'yaz') yaziCiz();
     if (tur === 'sunucu') $('.pp-cevap b').textContent = q.c.join(' ya da ');
     $('.pp-son').innerHTML = sonHtml(o);
-    sayacYaz();
+    sayacYaz(); uc ??= tasSahnesi(); uc.bagla($('.to-tam'));
   }
+  const yaziCiz = () => { const e = $('.pp-cevabin'); if (!e) return; e.innerHTML = yazi ? esc(yazi.toLocaleUpperCase('tr')) : `<small>${esc(siradakiSoru(S.oyun).h)} ile başlayan cevabı yaz</small>`; };
+  /** Ekrandaki ya da bilgisayardaki klavyeden bir tuş: harf, 'sil' ya da 'gir'. */
+  const tusla = (t) => { if (S.oyun?.asama !== 'oyun' || !yaziyla()) return; if (t === 'gir') { yazilan(); return; } if (t === 'sil') yazi = yazi.slice(0, -1); else if (yazi.length < 40) { yazi += t; efekt('tik'); } yaziCiz(); };
 
   function sayacYaz() {
     const k = kalanSure(S.oyun, Date.now()); const e = $('.pp-sayac'); if (!e) return k;
@@ -116,6 +119,7 @@ export function baslat(kok, ortam) {
   function ciz() {
     const o = S.oyun; const oyunda = S.ekran === 'oyun' && o;
     $durum.textContent = oyunda ? '' : 'A’dan Z’ye harf çemberi';
+    if (!oyunda || o.asama === 'bitti') { uc?.kapat(); uc = null; }
     if (!oyunda) $app.innerHTML = kurulum(); else if (o.asama === 'bitti') bitisCiz(); else oyunCiz();
     const gerek = !kapandi && oyunda && o.asama === 'oyun';
     if (gerek && !saat) saat = setInterval(tik, 200); else if (!gerek && saat) { clearInterval(saat); saat = null; }
@@ -158,21 +162,19 @@ export function baslat(kok, ortam) {
   }
 
   function yazilan() {
-    const g = $('#pp-cevap'); const y = sade(g.value);
-    if (!y) { g.focus(); return; }
+    const y = sade(yazi); if (!y) return;
     if (y === 'pas' || y === 'pasaparola' || y === 'pasaparolla') { hamle((o) => cevapla(o, 'pas', Date.now())); return; }
-    const d = dogruMu(g.value, siradakiSoru(S.oyun).c, BUTUN);
+    const d = dogruMu(yazi, siradakiSoru(S.oyun).c, BUTUN);
     hamle((o) => cevapla(o, d ? 'dogru' : 'yanlis', Date.now()));
   }
 
   $app.addEventListener('input', (e) => { const i = e.target.dataset?.ad; if (i != null) { S.taslak.adlar[Number(i)] = e.target.value; kaydet(); } });
-  $app.addEventListener('submit', (e) => { e.preventDefault(); if (S.oyun?.asama === 'oyun') yazilan(); });
-  // Düğmeye basınca yazı kutusu odağını ve telefon klavyesini kaybetmesin.
-  $app.addEventListener('pointerdown', (e) => { if (e.target.closest('.pp-giris button')) e.preventDefault(); });
-  $app.addEventListener('mousedown', (e) => { if (e.target.closest('.pp-giris button')) e.preventDefault(); });
+  const klavye = (e) => { if (S.oyun?.asama !== 'oyun' || !yaziyla() || e.ctrlKey || e.metaKey || e.altKey || (e.key === 'Enter' && e.target.closest?.('button,a'))) return; const t = e.key === 'Enter' ? 'gir' : e.key === 'Backspace' ? 'sil' : /^[\p{L}\d ]$/u.test(e.key) ? e.key.toLocaleLowerCase('tr') : null; if (!t) return; e.preventDefault(); tusla(t); };
+  document.addEventListener('keydown', klavye);
   let bitirSor = null;
   $app.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const t = S.taslak; const simdi = Date.now();
+    if ('cik' in b.dataset) { ortam.anaSayfa(); return; } if (b.dataset.harf) { tusla(b.dataset.harf); return; } if ('gir' in b.dataset) { tusla('gir'); return; } if (b.dataset.sil === '') { tusla('sil'); return; }
     if (b.dataset.sil != null) { t.adlar.splice(Number(b.dataset.sil), 1); hata = ''; kaydet(); ciz(); return; }
     if (b.dataset.sure) { t.sure = Number(b.dataset.sure); kaydet(); ciz(); return; }
     if (b.dataset.usul) { t.usul = b.dataset.usul; kaydet(); ciz(); return; }
@@ -184,7 +186,7 @@ export function baslat(kok, ortam) {
       case 'pp-devam': hamle((o) => basla(o, Date.now()), false); break;
       case 'pp-duzelt': hamle((o) => duzelt(o, simdi)); break;
       case 'pp-bitir': // ikinci basışta biter (onay kutusu her yerde açılmıyor)
-        if (!bitirSor) { b.textContent = 'Emin misin? Bir daha bas'; bitirSor = setTimeout(() => { bitirSor = null; if (b.isConnected) b.textContent = 'Oyunu bitir'; }, 3000); break; }
+        if (!bitirSor) { b.textContent = 'Emin misin?'; bitirSor = setTimeout(() => { bitirSor = null; if (b.isConnected) b.textContent = 'Oyunu bitir'; }, 3000); break; }
         clearTimeout(bitirSor); bitirSor = null; hamle((o) => ({ ...durdur(o, simdi), asama: 'bitti' }), false); break;
       case 'pp-kurulum': S.oyun = null; S.ekran = 'kurulum'; kaydet(); ciz(); break;
       default: break;
@@ -196,5 +198,5 @@ export function baslat(kok, ortam) {
   const gorunum = () => { if (document.hidden) dur(); };
   document.addEventListener('visibilitychange', gorunum); window.addEventListener('pagehide', dur);
   ciz();
-  return () => { kapandi = true; dur(); if (saat) clearInterval(saat); clearTimeout(bitirSor); document.removeEventListener('visibilitychange', gorunum); window.removeEventListener('pagehide', dur); };
+  return () => { kapandi = true; dur(); if (saat) clearInterval(saat); clearTimeout(bitirSor); uc?.kapat(); document.removeEventListener('keydown', klavye); document.removeEventListener('visibilitychange', gorunum); window.removeEventListener('pagehide', dur); };
 }

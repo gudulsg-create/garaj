@@ -31,9 +31,9 @@ export function sahaKur(kok, { kisi, yuz, seyirci = [], ben = 0 }) {
   const L = [['pointermove', kay], ['pointerup', son], ['pointercancel', son], ['keydown', asagi], ['keyup', yukari]]; L.forEach(([a, f]) => document.addEventListener(a, f)); window.addEventListener('blur', hepsi);
 
   const sesler = (s) => {
-    const o = once; once = { ...s.say, skor: s.skor.join(), faz: s.faz, altin: s.altin }; if (!o || s.say.vurus < o.vurus) return; const x = s.top.x / W; const y = s.top.y / H;
+    const o = once; once = { ...s.say, skor: s.skor.join(), faz: s.faz, altin: s.altin }; if (!o || s.say.vurus < o.vurus) return; const yer = (px, py) => sahne?.yer(px, py) ?? [px / W, py / H]; const [x, y] = yer(s.top.x, s.top.y);
     if (s.say.vurus > o.vurus) efekt(s.alev > 1 ? 'patlama' : 'top', { perde: 0.9 + Math.min(0.5, Math.hypot(s.top.vx, s.top.vy) / 1200) }); if (s.say.sekme > o.sekme) efekt('tak'); if (s.say.direk > o.direk) { efekt('metal'); yerinde('kivilcim', c, x, y); } if (s.say.zipla > o.zipla) efekt('zipla');
-    if (s.say.guc > o.guc) { const i = s.sonGuc; const p = s.o[i]; if (p) { efekt(p.guc === 'korna' ? 'duduk' : p.guc === 'kepenk' ? 'metal' : 'firlat', p.guc === 'korna' ? { perde: 0.4 } : {}); yerinde('yildiz', c, p.x / W, p.y / H); duyuru.textContent = `${kisi[i].ad}: ${GUCLER[p.guc].ad}!`; duyuru.className = `kt-duyuru acik t${i}`; clearTimeout(duyuruSaat); duyuruSaat = setTimeout(() => duyuru.classList.remove('acik'), 1500); } }
+    if (s.say.guc > o.guc) { const i = s.sonGuc; const p = s.o[i]; if (p) { efekt(p.guc === 'korna' ? 'duduk' : p.guc === 'kepenk' ? 'metal' : 'firlat', p.guc === 'korna' ? { perde: 0.4 } : {}); yerinde('yildiz', c, ...yer(p.x, p.y)); duyuru.textContent = `${kisi[i].ad}: ${GUCLER[p.guc].ad}!`; duyuru.className = `kt-duyuru acik t${i}`; clearTimeout(duyuruSaat); duyuruSaat = setTimeout(() => duyuru.classList.remove('acik'), 1500); } }
     if (s.say.gol > o.gol) { efekt('file'); efekt('tribun'); gorsel('sars'); if (ben < 0 || s.golcu === ben) yerinde('konfeti', c, 0.5, 0.35); } if (o.faz === 'hazir' && s.faz === 'oyun') efekt('duduk');
   };
   return {

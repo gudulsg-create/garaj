@@ -13,8 +13,8 @@ const hali = (K, l, [r, rz], a, b) => { const g = K.ag('hali', () => sekil().tor
 const ampuller = (K, l, z, y, en) => { const n = 13; for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * en, y - Math.sin(((u * 3) % 1) * PI) * 0.45, z, 0, 0, 0, 0.09), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); } };
 
 /** Kanepe ya da berjer: en oturma genişliği; yastıklar serbest durur. */
-function koltukAgi(en, govde, minder, yastik) {
-  const n = en > 2 ? 2 : 1; const s = sekil().kutu(0, 0.27, 0, en + 0.3, 0.28, 1, 0.07, govde).kutu(0, 0.74, -0.4, en + 0.3, 0.92, 0.26, 0.11, govde); for (const x of [-1, 1]) { s.kutu(x * (en / 2 + 0.17), 0.5, 0.02, 0.3, 0.6, 1.04, 0.12, govde); for (const y of [-0.38, 0.38]) s.kutu(x * (en / 2 + 0.1), 0.06, y, 0.1, 0.14, 0.1, 0.02, 0x6b3f20); }
+export function koltukAgi(en, govde, minder, yastik) {
+  const n = en > 3.2 ? Math.round(en / 1.16) : en > 2 ? 2 : 1; const s = sekil().kutu(0, 0.27, 0, en + 0.3, 0.28, 1, 0.07, govde).kutu(0, 0.74, -0.4, en + 0.3, 0.92, 0.26, 0.11, govde); for (const x of [-1, 1]) { s.kutu(x * (en / 2 + 0.17), 0.5, 0.02, 0.3, 0.6, 1.04, 0.12, govde); for (const y of [-0.38, 0.38]) s.kutu(x * (en / 2 + 0.1), 0.06, y, 0.1, 0.14, 0.1, 0.02, 0x6b3f20); }
   for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (en / n); s.kutu(x, 0.49, 0.1, en / n - 0.03, 0.2, 0.84, 0.08, minder).kutu(x, 0.88, -0.24, en / n - 0.05, 0.6, 0.2, 0.09, minder); }
   yastik.forEach((r, i) => s.ekle(sekil().kutu(0, 0, 0, 0.46, 0.46, 0.16, 0.08, r).bitir(), yerlestir(n > 1 ? (i ? 1 : -1) * (en / 2 - 0.3) : 0, 0.82, 0, -0.25, 0, i ? -0.2 : 0.2))); return s.bitir();
 }

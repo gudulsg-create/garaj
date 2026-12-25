@@ -25,7 +25,7 @@ export function kafaLobiOlaylari(kok, kod, oda, uye, hataGoster) {
 }
 
 export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
-  let oda = null; let M = null; let kapandi = false; let fark = 0; let mesgul = false; let O = null; const birak = [];
+  let oda = null; let M = null; let kapandi = false; let fark = 0; let mesgul = false; let O = null; let kucuk = false; const birak = [];
   dinle('.info/serverTimeOffset', (v) => { fark = v ?? 0; }, () => {}).then((k) => (kapandi ? k() : birak.push(k))).catch(() => {});
   const simdi = () => Date.now() + fark; const odada = (id) => !!oda?.oyuncular?.[id]; const adi = (id) => M?.ad?.[id] ?? oda?.oyuncular?.[id]?.ad ?? '?'; const kafa = (id) => kafaKur(() => adi(id), () => foto(id));
   const galipYaz = (no, kim) => yaz(`odalar/${kod}/galip/g${no}`, kim);
@@ -33,7 +33,7 @@ export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
   /** Tek maçın ekranı ve ağı. */
   const kur = () => {
     O?.kapat(); M = oda.mac; const no = M.no; const kim = [M.ikili.a, M.ikili.b]; const ben = kim.indexOf(uye.id); const yurutur = ben === 0; const yol = `oylar/${kod}/m${no}`; const sahip = () => M;
-    kok.innerHTML = `<div class="at-sayfa kt-sayfa kt-macta">${ben < 0 ? '<p class="not at-not">Tribündesin. Sıra sana gelince sahaya çıkarsın.</p>' : ''}${sahaHtml(ben >= 0)}<section class="kart kt-sonuc" hidden></section></div>`;
+    kok.innerHTML = `<div class="at-sayfa kt-sayfa kt-macta ${kucuk ? 'kt-kucuk' : ''}"><button type="button" class="kt-boy" data-ktboy>${kucuk ? 'Tam ekran' : 'Küçült'}</button>${ben < 0 ? '<p class="not at-not">Tribündesin. Sıra sana gelince sahaya çıkarsın.</p>' : ''}${sahaHtml(ben >= 0)}<section class="kart kt-sonuc" hidden></section></div>`;
     const saha = sahaKur(kok, { kisi: kim.map((id) => ({ ad: adi(id).split(' ')[0], avatar: avatar(id, adi(id)) })), yuz: kim.map(kafa), seyirci: Object.keys(oda.oyuncular).filter((id) => !kim.includes(id)).slice(0, 8).map(kafa), ben });
     let s = macKur(kim.map(donanim), M.sure); let kayit = {}; let hazir = false; let kes = null; let bitti = false; let sonYaz = 0; let yolda = 0; let sonSay = ''; let n = 0; let sonG = -1; let islenen = 0; const gecmis = []; const kayma = { top: [0, 0], o: [[0, 0], [0, 0]] }; let sonuc = ''; let yazildi = false; let sesli = false; let ozetT = 0;
     const kaydir = (yeni) => { const f = (k, a, b) => { k[0] += a.x - b.x; k[1] += a.y - b.y; if (Math.hypot(...k) > 130) { k[0] = 0; k[1] = 0; } }; f(kayma.top, s.top, yeni.top); s.o.forEach((p, i) => f(kayma.o[i], p, yeni.o[i])); s = yeni; };
@@ -72,7 +72,7 @@ export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
     };
     const bu = { kapat() { bitti = true; dur(); saha.kapat(); kes?.(); } }; O = bu;
   };
-  const tikla = async (e) => { const b = e.target.closest('[data-kt]'); if (!b || mesgul) return; mesgul = true; try { if (b.dataset.kt === 'sonraki') await baslatMac(kod, oda, M.sure); else await guncelle(`odalar/${kod}`, { durum: 'lobi' }); } catch { /* düğme yeniden açılır */ } mesgul = false; }; kok.addEventListener('click', tikla);
+  const tikla = async (e) => { const boy = e.target.closest('[data-ktboy]'); if (boy) { kucuk = !kucuk; kok.querySelector('.kt-macta')?.classList.toggle('kt-kucuk', kucuk); boy.textContent = kucuk ? 'Tam ekran' : 'Küçült'; return; } const b = e.target.closest('[data-kt]'); if (!b || mesgul) return; mesgul = true; try { if (b.dataset.kt === 'sonraki') await baslatMac(kod, oda, M.sure); else await guncelle(`odalar/${kod}`, { durum: 'lobi' }); } catch { /* düğme yeniden açılır */ } mesgul = false; }; kok.addEventListener('click', tikla);
   return {
     guncelle(o) { oda = o; if (o.mac?.ikili && typeof o.mac.z === 'number') { if (o.mac.no !== M?.no) kur(); else M = o.mac; } },
     cikar: async () => {},

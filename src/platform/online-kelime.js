@@ -51,7 +51,7 @@ function yeniKelime(havuz) {
 
 async function oyunuBaslat(kod, oda, uye, ayar) {
   const oyuncular = Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma).map(([id, p]) => ({ id, ad: p.ad }));
-  const havuz = CIFTLER.filter((c) => ayar.kategori === 'karisik' || c.kategori === ayar.kategori);
+  const uyan = CIFTLER.filter((c) => c.kategori === ayar.kategori); const havuz = uyan.length ? uyan : CIFTLER; // eski kategoriyle kurulmuş oda karışık oynar
   const sec = yeniKelime(havuz);
   const mod = KELIME_OYUNLARI[oda.oyun];
   const k = oyunuKur({ oyuncular, cift: sec, mod, imposter: ayar.imposter, sure: ayar.sure, ipucu: mod === 'ajan' ? ipuclari(sec) : null });

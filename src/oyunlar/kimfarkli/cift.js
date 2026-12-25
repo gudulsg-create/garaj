@@ -5,8 +5,9 @@ const anahtar = (s) => String(s ?? '').trim().toLocaleLowerCase('tr');
 export function ciftIstemi(konu, adet = 15, mevcut = []) {
   return `Türkçe "imposter" kelime parti oyunu için "${konu}" konusunda ${adet} kelime çifti üret.
 Oyunda çoğunluk bir kelimeyi, iki kişi (imposter) diğer kelimeyi alır; kimse kimin imposter olduğunu bilmez, herkes sırayla tek kelimelik ipucu verir.
-- Çiftler ZOR olsun: iki kelime birbirine çok yakın olsun, ipuçları büyük ölçüde örtüşsün (örn. Simit–Poğaça, Ayran–Kefir, Kurt–Köpek). Zıt veya alakasız çift verme.
-- Türkiye'deki bir arkadaş grubunun bileceği, güncel kelimeler seç; her kelime en fazla 3 sözcük.
+- Çiftler hem KOMİK hem zor olsun: ilk ipuçları ikisine de uysun, konuştukça fark çıksın. İki tür karıştır: tanıdık anlar (örn. Aile grubu–Apartman grubu, Menemene soğan–Pizzaya ananas) ve ilgisiz görünüp aynı ipuçlarını paylaşanlar (örn. Penguen–Damat, Çamaşır makinesi–Gece kulübü).
+- Eş anlamlı verme, tek kelimelik ipucuyla anlatılamayacak söz verme. Siyaset, din, cinsellik, beden ve ölüm konusu kullanma.
+- Türkiye'deki bir arkadaş grubunun bileceği, güncel kelimeler seç; her kelime en fazla 3 sözcük ve 28 harf.
 ${mevcut.length ? `- Şunlar zaten var, tekrarlama: ${mevcut.slice(0, 150).join(', ')}.\n` : ''}
 Yalnızca JSON dizisi döndür, başka hiçbir şey yazma: [{"a":"...","b":"..."}]`;
 }

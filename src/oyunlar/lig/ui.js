@@ -236,7 +236,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     const GORDU = `garaj-ligi-izlenen-${g.ben}`; let listeAlindi = false; let bekleyen = false;
     const tazele = () => {
       if (canli || soru || document.activeElement?.matches?.('input,select')) { bekleyen = true; return; } bekleyen = false; const n = s?.gun; const sc = scrollY; const once = secili; yenile(); if (!g.prova && !listeAlindi && !g.ekran() && g.secimAcik()) { listeAlindi = true; secL = g.listem(); }
-      if (s && n === undefined) { try { const x = JSON.parse(localStorage.getItem(GORDU)); izlenen = x?.t === s.tohum ? x.g : s.gun - 1; } catch { izlenen = s.gun - 1; } } if (s && n !== undefined && s.gun !== n) mesaj = ''; secili = once; ciz(); scrollTo(0, sc);
+      if (s && n === undefined) { try { const x = JSON.parse(localStorage.getItem(GORDU)); izlenen = x?.t === s.tohum ? x.g : s.gun - 1; } catch { izlenen = s.gun - 1; } } if (s && s.gun !== n) mesaj = ''; secili = once; ciz(); scrollTo(0, sc);
     };
     g.dinle(tazele); setInterval(() => { if (bekleyen) tazele(); else if (sekme === 'mac' && s && !canli && !kalanEski(kalan())) ciz(); if (s && izlenen >= 0) try { localStorage.setItem(GORDU, JSON.stringify({ t: s.tohum, g: izlenen })); } catch { /* yok say */ } }, 3000); yenile();
   }

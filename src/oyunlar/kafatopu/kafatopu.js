@@ -15,14 +15,14 @@ const EN_HIZLI = 540; const TURBO_HIZ = 900; const VURUS = 0.24; const KAP = (x,
 export const GUCLER = {
   turbo: { ad: 'Turbo Şut', ne: 'İlk dokunuşun topu alev gibi yollar.', sure: 5 },
   dev: { ad: 'Şişme Kafa', ne: 'Kafan 5 saniye kocaman olur.', sure: 5 },
-  yag: { ad: 'Yağ Döktü', ne: 'Rakibin ayağı 5 saniye kayar.', sure: 5 },
-  fren: { ad: 'El Freni', ne: 'Rakibin 1,3 saniye yerinde kalır.', sure: 1.3 },
-  ters: { ad: 'Ters Vites', ne: 'Rakibin 3,5 saniye sağa basınca sola gider.', sure: 3.5 },
+  yag: { ad: 'Çay Döktü', ne: 'Rakibin ayağı 5 saniye kayar.', sure: 5 },
+  fren: { ad: 'Dondur', ne: 'Rakibin 1,3 saniye yerinde kalır.', sure: 1.3 },
+  ters: { ad: 'Ters Kumanda', ne: 'Rakibin 3,5 saniye sağa basınca sola gider.', sure: 3.5 },
   cuce: { ad: 'Cüce Rakip', ne: 'Rakibin kafası 5 saniye ufalır.', sure: 5 },
   kepenk: { ad: 'Kepenk', ne: 'Kalen 2 saniye kepenkle kapanır.', sure: 2 },
   miknatis: { ad: 'Mıknatıs', ne: 'Top 3 saniye ayağına çekilir.', sure: 3 },
-  nitro: { ad: 'Nitro', ne: '5 saniye çok hızlı koşar, sert vurursun.', sure: 5 },
-  korna: { ad: 'Korna', ne: 'Rakibi de topu da öteye savurur.', sure: 0.45 },
+  nitro: { ad: 'Enerji Dolu', ne: '5 saniye çok hızlı koşar, sert vurursun.', sure: 5 },
+  korna: { ad: 'Bas Patlaması', ne: 'Rakibi de topu da öteye savurur.', sure: 0.45 },
 };
 /** Özel yetenekler maç boyu kendiliğinden çalışır. */
 export const YETENEKLER = {

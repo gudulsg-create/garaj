@@ -2,26 +2,161 @@
 // Satır biçimi: kelime1|kelime2|ipucu1|ipucu2 (kelimeler Kim Farklı? destesindeki çiftle aynı)
 
 const HAM = `
+Sahte okey|Gösterge taşı|Renk|Başlangıç
+Kural uydurmak|Kural kitabına bakmak|İtiraz|Sayfa
+Mangal ustası|Mangal danışmanı|Önlük|Yorum
+Mangal kömürü|Torba buz|İs|Soğutucu
+Katlanır sandalye|Plastik tabure|Bagaj|Yığın
+Garaj kanepesi|Balkon sediri|Toz|Manzara
+Halı saha grubu|Okey grubu|Eksik|Dördüncü
+Penaltı beklemek|Ofsayt itirazı|Temas|Çizgi
+Mağlubiyet bahanesi|Rövanş talebi|Zemin|İnat
+Hesabı bölüşmek|Kaybedene ödetmek|Eşitlik|İddia
+İskambil karıştırmak|Okey taşı dizmek|Kesmek|Renk
+Kumarhane|Borsa|Fiş|Ekran
+Kötü kaybeden|Kötü kazanan|Bahane|Nispet
+Halı saha kalecisi|Halı saha forveti|Gönüllü|Bencil
+Karaoke|Konser|Cesaret|Bilet
+Tavla|Evlilik|Kıraathane|İmza
+Mangal|Nargile|Yelpaze|Hortum
+Süper kahraman|Anne|Pelerin|Terlik
+Uzaylı|Turist|Gemi|Harita
+Gizli ajan|Meraklı komşu|Gözlük|Perde
+Korsan|Balıkçı|Kanca|Sabır
+Sihirbaz|Dolandırıcı|Sahne|Telefon
+Hapishane|Yatılı okul|Avlu|Ranza
+Okey masası|Grup terapisi|Çay|Seans
+Halı saha maçı|Düğün|Yedek|Takı
+Mangal dumanı|Dedikodu|Rüzgâr|Fısıltı
+Şarjım bitti|Telefonum sessizdeydi|Priz|Titreşim
+Trafik vardı|Park bulamadım|Köprü|Tur
+Yarın spordayım|Pazartesi kursa başlıyorum|Antrenman|Kayıt
+Bir çay içelim|İki dakika konuşalım|Demlik|Kapı
+Üşendim|Uyuyakalmışım|Plan|Battaniye
+Şifremi unuttum|Hesabım kilitlendi|Hafıza|Deneme
+Televizyonu kapatma|Ben uyumuyorum|Kumanda|Horlama
+Beş dakika gecikeceğim|Bensiz başlayın|Trafik|Sofra
+Sadece tadına bakacağım|Yarısını yerim|Çatal|Pazarlık
+Alarm|Horoz|Erteleme|Köy
+Spor salonu üyeliği|Gitar kursu|Ocak|Akor
+Yer yatağı|Açılır kanepe|Yüklük|Mekanizma
+Tek kalan çorap|Kaybolan terlik|Makine|Koltuk
+Kumandayı aramak|Gözlüğü aramak|Minder|Kılıf
+Alarmı ertelemek|Beş dakika kestirmek|Tekrar|Kanepe
+Ütüyü kontrol etmek|Ocağı kontrol etmek|Kablo|Düğme
+Dondurma kutusunda sarma|Yoğurt kabında çorba|Hüsran|Kepçe
+Bisküvi kutusunda dikiş seti|Poşet dolu poşet|Makara|Çekmece
+Robot süpürge|Şarjlı süpürge|Engel|Kırıntı
+Matkap sesi|Mobilya sürükleme sesi|Pazar|Gece
+Topuklu komşu|Evde ip atlayan komşu|Parke|Tempo
+Duşta şarkı söylemek|Aynada konser vermek|Yankı|Tarak
+Kombi derecesi|Klima ayarı|Fatura|Kumanda
+Sandalye dolusu kıyafet|Koşu bandında çamaşır|Yarın|Heves
+Pijama|Eşofman|Rüya|Market
+Ev sahibi|Apartman yöneticisi|Zam|Aidat
+Asansör|Deneme kabini|Kat|Perde
+Elektrik kesintisi|Su kesintisi|Mum|Bidon
+Hamam böceği|Fare|Terlik|Kiler
+Sivrisinek|Üst komşu|Pencere|Tıkırtı
+Robot süpürge|Acemi şoför|Halı|Kurs
+Çamaşır makinesi|Gece kulübü|Program|Liste
+Düdüklü tencere|Maç hakemi|Nohut|Kart
+Şemsiye|Yağmurluk|Bulut|Islak
+Yastık|Yorgan|Uyku|Pamuk
+Gözlük|Lens|Numara|Doktor
+Saat|Bileklik|Kol|Hediye
+Cüzdan|Kartlık|Cep|Para
+Sırt çantası|Bavul|Yolculuk|Fermuar
+Mum|Fener|Elektrik|Karanlık
+Çatal|Kaşık|Tabak|Mutfak
+Kulaklık|Hoparlör|Ses|Müzik
+Kumanda|Joystick|Pil|Tuş
+Terlik|Sandalet|Yaz|Ayak
+Atkı|Bere|Kış|Yün
+Şampuan|Duş jeli|Banyo|Köpük
+Havlu|Bornoz|Banyo|Pamuk
+Battaniye|Pike|Koltuk|Kış
+Halı|Kilim|Zemin|Dokuma
+Tencere|Tava|Ocak|Mutfak
+Bıçak|Makas|Kesmek|Keskin
+Anahtar|Kilit|Kapı|Cep
+Şarj aleti|Powerbank|Kablo|Priz
+Eldiven|Çorap|Kış|Çift
+Ütü|Saç kurutma makinesi|Elektrik|Sıcak
+Süpürge|Paspas|Temizlik|Ev
+Çaydanlık|Cezve|Ocak|Demlemek
+Yanlış gruba yazmak|Yanlış kişiyi aramak|Silmek|Rehber
+Sesli mesaj|Cepten yanlışlıkla arama|Dinlemek|Hışırtı
+Grubu sessize almak|Gruptan çıkmak|Huzur|Veda
+Tek tik|Çift mavi tik|Şebeke|Bekleyiş
+Random atmak|Gülücük koymak|Klavye|Sarı
+Yazıyor bildirimi|Çevrim içi durumu|Sabır|Kontrol
+Ön kamera|Boy aynası|Açı|Kıyafet
+Eski sevgili|Platonik aşk|Arşiv|Hayal
+Stalk|Dedikodu|Profil|Çekirdek
+Selfie|Vesikalık|Filtre|Ciddiyet
+Aile grubu|Apartman grubu|Çiçek|Duyuru
+Görüldü atmak|Meşgule atmak|Sessizlik|Ton
+İlk mesaj|İlk buluşma|Cesaret|Parfüm
+Selfie çubuğu|Olta|Poz|Sabır
+Navigasyon|Arkadaki kayınvalide|Uydu|Akraba
+Instagram|TikTok|Telefon|Takipçi
+WhatsApp|Telegram|Grup|Bildirim
+Netflix|YouTube|Ekran|Abonelik
+Spotify|Radyo|Şarkı|Yol
+ChatGPT|Google|Soru|İnternet
+PlayStation|Xbox|Gece|Kol
+Selfie|Story|Telefon|Filtre
+Android|iPhone|Cep telefonu|Şarj
+Wi-Fi|Bluetooth|Kablosuz|Bağlantı
+Trendyol|Hepsiburada|Kargo|Sepet
+Yemeksepeti|Getir|Moto|Sipariş
+PUBG|Fortnite|Silah|Son kalan
+Minecraft|Roblox|Blok|Çocuk
+QR kod|Barkod|Tarama|Kare
+Emoji|Sticker|Mesajlaşma|Yüz
+Podcast|Sesli kitap|Dinleme|Bölüm
+Misafir terliği|Otel terliği|Antre|Bavul
+Altın günü|Beş çayı|Sıra|Kek
+Düğün konvoyu|Maç konvoyu|Kurdele|Bayrak
+Düğün pilavı|Düğün pastası|Kazan|Kat
+Aile fotoğrafı|Sınıf fotoğrafı|Albüm|Yıllık
+Akraba sorgusu|Mezunlar buluşması|Gelecek|Geçmiş
+Kolonya ikramı|Çikolata ikramı|Ferahlık|Tepsi
+Kına gecesi|Bekârlığa veda|Mum|Taç
+Enişte|Dayı|Mangal|Harçlık
+Kaynana|Görümce|Tencere|Fısıltı
+Halay|Horon|Düğün|Yayla
+Çeyrek altın|Bilezik|İğne|Şıngırtı
+Kolonya|Islak mendil|Limon|Paket
+Son dilim pizza|Son köfte|Kutu|Maşa
+Lahmacun|Çiğ köfte dürüm|Fırın|Yoğurma
+Sanayi tostu|Okul tostu|Usta|Harçlık
+Islak hamburger|Kumru|Gece|Sahil
+Ekmek arası döner|Pilav üstü döner|Paket|Çatal
+Seyyar pilavcı|Seyyar midyeci|Turşu|Saymak
+Köfte ekmek|Balık ekmek|Tribün|Rıhtım
+Açık büfe kahvaltı|Serpme kahvaltı|Tur|Kalabalık
+Menemene soğan|Pizzaya ananas|Kavurma|Tropik
+Tencere dibi|Tepsi köşesi|Kaşık|Kıtır
+Dubai çikolatası|Fıstıklı soğuk baklava|Kırmak|Şerbet
+Ketçap lekesi|Çay lekesi|Beyaz|Halı
+Cips|Çekirdek|Sos|Tribün
+Turşu suyu|Şalgam|Ekşi|Mor
+Islak kek|Mozaik pasta|Sos|Kırık
+Patlamış mısır|Havai fişek|Sinema|Kutlama
 Simit|Poğaça|Sabah|Vapur
 Lahmacun|Pide|Fırın|Akşam
 Baklava|Künefe|Bayram|Şerbet
-Döner|Dürüm|Gece|Büfe
 Mantı|Ravioli|Hamur|Sos
 Sucuk|Pastırma|Kayseri|Kahvaltı
-Kokoreç|Uykuluk|Mangal|Gece
 Menemen|Omlet|Tava|Sabah
 İskender|Hünkar beğendi|Bursa|Tereyağı
 Köfte|Hamburger|Mangal|Ekmek
-Börek|Gözleme|Hamur|Anneanne
-Sütlaç|Kazandibi|Tarçın|Muhallebici
 Lokum|Pişmaniye|Hediye|Tatlı
 Kumpir|Patates kızartması|Ortaköy|Ketçap
 Çiğ köfte|İçli köfte|Bulgur|Acı
-Tost|Sandviç|Kantin|Peynir
-Pizza|Calzone|İtalya|Fırın
 Waffle|Krep|Çikolata|Kafe
-Dondurma|Milkshake|Yaz|Külah
-Kaşar|Beyaz peynir|Kahvaltı|Süt
 Bal|Pekmez|Kahvaltı|Kavanoz
 Zeytin|Turşu|Kahvaltı|Kavanoz
 Ayran|Kefir|Bardak|Yoğurt
@@ -30,21 +165,89 @@ Türk kahvesi|Espresso|Köpük|Sabah
 Salep|Sıcak çikolata|Kış|Tarçın
 Boza|Şalgam|Kış|Leblebi
 Limonata|Ice tea|Yaz|Buz
-Rakı|Uzo|Meze|Akşam
 Kola|Gazoz|Şişe|Buz
-Kurt|Köpek|Ay|Havlamak
-Kaplan|Leopar|Orman|Benek
-Timsah|Kertenkele|Pul|Güneş
-Yunus|Balina|Deniz|Okyanus
-Tavşan|Hamster|Havuç|Kafes
-Kartal|Şahin|Dağ|Pençe
-Eşek|Katır|Köy|Yük
-Koyun|Keçi|Çoban|Yayla
-Kelebek|Güve|Kanat|Işık
-Arı|Eşek arısı|Çiçek|Vızıltı
-Penguen|Fok|Buz|Kutup
-Ahtapot|Kalamar|Mürekkep|Deniz
-Kaplumbağa|Salyangoz|Kabuk|Yavaş
+Sarma|Dolma|Bayram|Yaprak
+Cheesecake|Tiramisu|Tatlı|İtalya
+Makarna|Erişte|Haşlama|Sos
+Çikolata|Gofret|Paket|Atıştırmalık
+Karpuz|Kavun|Yaz|Plaj
+Aşure|Güllaç|Ramazan|Muharrem
+Hamsi|Sardalya|Karadeniz|Tava
+Midye|İstiridye|Limon|Deniz
+Nugget|Çıtır tavuk|Fast food|Menü
+Bira|Şarap|Akşam|Kadeh
+Meyve suyu|Smoothie|Vitamin|Blender
+Enerji içeceği|Protein shake|Spor|Kutu
+Açık unutulan mikrofon|Açık unutulan kamera|Dedikodu|Pijama
+İzin istemek|Zam istemek|Takvim|Cesaret
+Patronla asansör|Patronla öğle yemeği|Kat|Hesap
+Stajyerin ilk günü|Müdürün ilk günü|Kart|Konuşma
+Sunumda donmak|Sözlüde tutulmak|Slayt|Tahta
+Uzayan toplantı|Bitmeyen eğitim|Gündem|Sertifika
+İş görüşmesi|Vize görüşmesi|Tecrübe|Seyahat
+Masada uyuklamak|Serviste uyuklamak|Ekran|Cam
+Patron|Müstakbel kayınvalide|Mesai|Tanışma
+Toplantı|Terapi|Defter|Koltuk
+İstifa|Ayrılık|Kutu|Şarkı
+Stajyer|Ofis yazıcısı|Fotokopi|Sıkışma
+Kartvizit|Düğün davetiyesi|Cep|Zarf
+Fotokopi makinesi|Papağan|Sıkışma|Kafes
+İş görüşmesi|İlk buluşma|Referans|Parfüm
+Doktor|Hemşire|Önlük|Nöbet
+Polis|Bekçi|Gece|Düdük
+Avukat|Hakim|Adliye|Dosya
+Pilot|Hostes|Uçak|Üniforma
+Aşçı|Garson|Restoran|Önlük
+Öğretmen|Müdür|Okul|Toplantı
+Fotoğrafçı|Kameraman|Düğün|Lens
+Youtuber|Influencer|Takipçi|Video
+DJ|Şarkıcı|Gece|Sahne
+İtfaiyeci|Ambulans şoförü|Siren|Acil
+Veteriner|Hayvan bakıcısı|Pati|Aşı
+Tesisatçı|Elektrikçi|Usta|Tamir
+Taksici|Dolmuş şoförü|Yolcu|Ücret
+Kasap|Manav|Tezgah|Hal
+Terzi|Modacı|Kumaş|Dikiş
+Yazılımcı|Hacker|Kod|Klavye
+Astronot|Astronom|Gökyüzü|Bilim
+Futbolcu|Teknik direktör|Saha|Transfer
+Oyuncu|Sunucu|Set|Ekran
+Kurye|Kargocu|Paket|Motor
+Kargoyu takip etmek|Kuryeyi haritada izlemek|Şube|Sokak
+En kısa kuyruk|Yeni açılan kasa|Hesap|Koşu
+Tadım standı|Parfüm standı|Kürdan|Numune
+Son fiyat sormak|Takas teklif etmek|Nakit|Karşılık
+Artan vida|Eksik parça|Şüphe|Arayış
+Kurulum kılavuzu|Montaj videosu|Çizim|Duraklatma
+Semt pazarı|Bit pazarı|Bağırmak|Toz
+Kasiyer|Garson|Bant|Tepsi
+Berber|Taksi şoförü|Ayna|Trafik
+Çakma çanta|Taklit parfüm|Logo|Tester
+Yanlış otobüse binmek|Yanlış durakta inmek|Hat|Yürüyüş
+Dolmuşta para uzatmak|Dolmuşta para üstü istemek|Arka|Bozukluk
+Cam kenarı kavgası|Ön koltuk kavgası|Manzara|Navigasyon
+Taksimetreyi izlemek|Benzin göstergesini izlemek|Trafik|Menzil
+Park yeri tutmak|Masa kapmak|Dörtlü|Çanta
+Yokuşta kalkış|Dar sokakta dönüş|Debriyaj|Ayna
+Uzun far yakmak|Selektör yapmak|Karanlık|Uyarı
+Otoyol gişesi|Otopark çıkışı|Etiket|Bilet
+Sabah uçuşu|Gece otobüsü|Alarm|Mola
+Bavula oturmak|Bavulu tartmak|Fermuar|Kilo
+Açık büfe kuyruğu|Mangal sırası|Tabak|Duman
+Havluyla yer tutmak|Sahile çadır kurmak|Erkenci|Fermuar
+Denize yavaş girmek|Denize koşarak girmek|Alışmak|Sıçrama
+Deniz yatağı|Şişme simit|Keyif|Halka
+Çadır kurmak|Şemsiye dikmek|Kazık|Gölge
+Magnet koleksiyonu|Deniz kabuğu koleksiyonu|Dolap|Kum
+Tekne turu|Vapur gezisi|Koy|Martı
+Muavin|Hostes|Kolonya|Gülümseme
+Trafik polisi|Zabıta|Düdük|Tezgâh
+Ehliyet sınavı|Üniversite sınavı|Ayna|Kalem
+Tofaş Şahin|Vosvos|Hoparlör|Çiçek
+Şezlong|Hamak|Havlu|Ağaç
+Tatil aşkı|Yaz dizisi|Ayrılık|Kumsal
+Hostel|Öğrenci evi|Dolap|Bulaşık
+Her şey dahil otel|Anne evi|Bileklik|Terlik
 Kafe|Pastane|Masa|Sohbet
 Hastane|Eczane|Reçete|Beyaz
 Kütüphane|Kitapçı|Raf|Sessizlik
@@ -53,76 +256,49 @@ Plaj|Havuz|Havlu|Güneş
 Otel|Pansiyon|Resepsiyon|Anahtar
 Havalimanı|Otogar|Bavul|Bekleme
 Market|Bakkal|Poşet|Kasa
-Okul|Dershane|Teneffüs|Sıra
 Düğün salonu|Balo salonu|Dans|Takım elbise
 Spor salonu|Halı saha|Ter|Ayakkabı
 Kuaför|Berber|Makas|Ayna
 Hamam|Sauna|Buhar|Havlu
 Lunapark|Su parkı|Kaydırak|Bilet
 Kamp alanı|Mesire yeri|Ağaç|Mangal
-Şemsiye|Yağmurluk|Bulut|Islak
-Yastık|Yorgan|Uyku|Pamuk
-Kalem|Pastel boya|Kağıt|Okul
-Gözlük|Lens|Göz|Doktor
-Saat|Bileklik|Kol|Hediye
-Cüzdan|Kartlık|Cep|Para
-Sırt çantası|Bavul|Yolculuk|Fermuar
-Ayna|Makyaj aynası|Yansıma|Banyo
-Mum|Fener|Elektrik|Karanlık
-Bardak|Fincan|Mutfak|Tabak
-Çatal|Kaşık|Tabak|Mutfak
-Kulaklık|Hoparlör|Ses|Müzik
-Kumanda|Joystick|Pil|Tuş
-Terlik|Sandalet|Yaz|Ayak
-Atkı|Bere|Kış|Yün
-Instagram|TikTok|Telefon|Takipçi
-WhatsApp|Telegram|Grup|Bildirim
-Netflix|YouTube|Ekran|Abonelik
-Tablet|Laptop|Şarj|Ekran
-Spotify|Radyo|Şarkı|Yol
-ChatGPT|Google|Soru|İnternet
-PlayStation|Xbox|Gece|Kol
-Selfie|Story|Telefon|Filtre
-Futbol|Rugby|Çim|Top
-Basketbol|Voleybol|Salon|Smaç
-Tenis|Masa tenisi|Raket|File
-Yüzme|Su topu|Havuz|Bone
-Boks|Güreş|Ring|Kemer
-Kayak|Snowboard|Dağ|Kış
-Bisiklet|Spinning|Pedal|Kask
-Penaltı|Serbest vuruş|Hakem|Duvar
-Kaleci|Defans|Saha|Eldiven
-Derbi|Final|Tribün|Gerginlik
-Galatasaray|Fenerbahçe|İstanbul|Tribün
-Beşiktaş|Trabzonspor|Forma|Taraftar
-Messi|Ronaldo|Altın Top|Forma
-Doktor|Hemşire|Önlük|Nöbet
-Diş hekimi|Göz doktoru|Muayene|Randevu
-Polis|Bekçi|Gece|Düdük
-Avukat|Hakim|Adliye|Dosya
-Pilot|Hostes|Uçak|Üniforma
-Aşçı|Garson|Restoran|Önlük
-Öğretmen|Müdür|Okul|Toplantı
-Mimar|Mühendis|Proje|Bina
-Fotoğrafçı|Kameraman|Düğün|Lens
-Youtuber|Influencer|Takipçi|Video
-DJ|Şarkıcı|Gece|Sahne
-İtfaiyeci|Ambulans şoförü|Siren|Acil
-Düğün|Nişan|Yüzük|Aile
-Doğum günü|Yılbaşı|Pasta|Kutlama
-Bayram|Tatil|Aile|Yol
-Ramazan Bayramı|Kurban Bayramı|Ziyaret|Harçlık
-Sınav|Mülakat|Stres|Hazırlık
-Askerlik|Yatılı okul|Koğuş|Disiplin
-Taşınma|Ev tadilatı|Koli|Boya
-Kahvaltı|Brunch|Pazar|Yumurta
-Sahur|İftar|Davul|Oruç
-Kar|Dolu|Kış|Bulut
-Şimşek|Yıldırım|Fırtına|Gök
-Rüya|Kabus|Gece|Uyku
-Ayrılık|Kavga|Gözyaşı|Sinir
-Dedikodu|Yalan|Fısıltı|Arkadaş
-Hediye|Sürpriz|Paket|Kurdele
+İstanbul|İzmir|Deniz|Vapur
+Antalya|Muğla|Tatil|Sahil
+Eskişehir|Bursa|Öğrenci|Tren
+Paris|Roma|Avrupa|Aşk
+Müze|Sanat galerisi|Sergi|Bilet
+Meyhane|Pub|Akşam|Müzik
+Gece kulübü|Karaoke|Dans|Eğlence
+AVM|Outlet|İndirim|Mağaza
+Banka|PTT|Sıra|Para
+Mahkeme|Karakol|Dosya|İfade
+Yurt|Kışla|Koğuş|Nöbet
+Mağara|Tünel|Karanlık|Yankı
+Benzinlik|Oto yıkama|Araba|Depo
+Çiftlik|Ahır|Hayvan|Saman
+Bowling salonu|Bilardo salonu|Top|Oyun
+Ankara|Konya|Başkent|Bozkır
+Trabzon|Rize|Karadeniz|Çay
+Gaziantep|Hatay|Güneydoğu|Lezzet
+Kapadokya|Pamukkale|Turist|Doğal güzellik
+Bodrum|Marmaris|Yat|Yaz
+New York|Los Angeles|Amerika|Gökdelen
+Tokyo|Seul|Asya|Neon
+Venedik|Floransa|İtalya|Gondol
+Dublaj seçmek|Altyazı açmak|Ses|Gözlük
+Reklam müziği|Dizi müziği|Marka|Sahne
+Viral dans|Şarkı taklidi|Akım|Playback
+Kedi videosu|Bebek videosu|Kutu|Mama
+Yapay zekâya sormak|Foruma yazmak|Saniye|Üye
+Finali söylemek|Fragmanı anlatmak|Pişmanlık|Tahmin
+Canlı yayın kazası|Kamera arkası şakası|Sessizlik|Kahkaha
+Korku filmi|Kredi kartı ekstresi|Yastık|Rakam
+Türk dizisi|Komşu kavgası|Bakışma|Balkon
+Magazin programı|Akraba ziyareti|Flaş|Çay
+Hava durumu|Maç tahmini|Harita|Kupon
+Influencer|Pazarcı|Kod|Tezgâh
+Survivor|Askerlik|Ödül|Nöbet
+Kamera şakası|Sürpriz parti|Mikrofon|Pasta
 Harry Potter|Yüzüklerin Efendisi|Büyü|Kitap
 Batman|Örümcek Adam|Pelerin|Şehir
 Kurtlar Vadisi|Ezel|Dizi|İntikam
@@ -132,285 +308,102 @@ Sezen Aksu|Ajda Pekkan|Diva|Plak
 Eurovision|O Ses Türkiye|Jüri|Şarkı
 Survivor|MasterChef|Yarışma|Elenmek
 Keloğlan|Nasreddin Hoca|Masal|Eşek
-Noel Baba|Kardan adam|Kış|Kar
+Noel Baba|Kardan adam|Kış|Havuç
 Vampir|Zombi|Korku|Gece
 Şövalye|Samuray|Kılıç|Onur
 Sihirbaz|Palyaço|Gösteri|Çocuk
-Mona Lisa|Çığlık|Müze|Tablo
-İstanbul|İzmir|Deniz|Vapur
-Antalya|Muğla|Tatil|Sahil
-Eskişehir|Bursa|Öğrenci|Tren
-Paris|Roma|Avrupa|Aşk
-Londra|Amsterdam|Kanal|Bisiklet
-Dubai|Doha|Çöl|Gökdelen
-Mercimek çorbası|Ezogelin|Kış|Lokanta
-Karnıyarık|İmam bayıldı|Patlıcan|Tencere
-Sarma|Dolma|Bayram|Yaprak
-Cacık|Haydari|Meze|Salatalık
-Hummus|Babagannuş|Nohut|Ortadoğu
-Şiş kebap|Adana kebap|Mangal|Kıyma
-Cheesecake|Tiramisu|Tatlı|İtalya
-Brownie|Kek|Çikolata|Fırın
-Kruvasan|Açma|Kahvaltı|Tereyağı
-Makarna|Erişte|Haşlama|Sos
-Pilav|Bulgur pilavı|Yan|Tavuk
-Mısır|Patlamış mısır|Sinema|Tane
-Çikolata|Gofret|Paket|Atıştırmalık
-Cips|Kraker|Tuzlu|Film
-Elma|Armut|Meyve|Ağaç
-Çilek|Ahududu|Kırmızı|Reçel
-Karpuz|Kavun|Yaz|Plaj
-Portakal|Mandalina|Kış|Vitamin
-Fındık|Badem|Çerez|Kabuk
-Kuru üzüm|Kuru kayısı|Hoşaf|Kurutma
-Tereyağı|Margarin|Kahvaltı|Sürmek
-Yoğurt|Kaymak|Süt|Kahvaltı
-İrmik helvası|Revani|Dilim|Misafir
-Aşure|Güllaç|Ramazan|Muharrem
-Lokma|Tulumba|Şerbet|Kızartma
-Ekmek|Lavaş|Fırın|Sofra
-Tavuk şiş|Tavuk kanat|Mangal|Izgara
-Hamsi|Sardalya|Karadeniz|Tava
-Levrek|Çipura|Izgara|Meyhane
-Midye|İstiridye|Limon|Deniz
-Sushi|Onigiri|Japonya|Pirinç
-Nugget|Çıtır tavuk|Fast food|Menü
-Taco|Burrito|Meksika|Sos
-Granola|Müsli|Yulaf|Sabah
-Reçel|Marmelat|Kavanoz|Kahvaltı
-Maden suyu|Soda|Baloncuk|Limon
-Bira|Şarap|Akşam|Kadeh
-Votka|Cin|Kokteyl|Şişe
-Viski|Konyak|Buz|Şömine
-Nescafe|Filtre kahve|Sabah|Termos
-Latte|Cappuccino|Süt|Köpük
-Ihlamur|Adaçayı|Hasta|Şifa
-Meyve suyu|Smoothie|Vitamin|Blender
-Frappe|Iced latte|Buz|Yaz
-Enerji içeceği|Protein shake|Spor|Kutu
-Süt|Çikolatalı süt|Kahvaltı|Çocuk
-Vişne suyu|Şerbet|Ramazan|Kırmızı
-Aslan|Puma|Yırtıcı|Kedigil
-Kedi|Vaşak|Pati|Orman
-Zürafa|Deve|Boyun|Hörgüç
-Fil|Gergedan|Safari|Dev
-Su aygırı|Manda|Nehir|Çamur
-Ayı|Panda|Kürk|Çin
-Maymun|Goril|Muz|Orman
-Şempanze|Orangutan|Zeki|Tropik
-Tilki|Çakal|Kurnaz|Kuyruk
-Sincap|Fare|Kemirgen|Fındık
-Güvercin|Martı|Meydan|Simit
-Serçe|Saka kuşu|Cıvıltı|Pencere
-Papağan|Muhabbet kuşu|Kafes|Konuşmak
-Horoz|Tavuk|Çiftlik|Sabah
-Ördek|Kaz|Göl|Tüy
-Flamingo|Leylek|Uzun bacak|Göç
-Baykuş|Yarasa|Gece|Karanlık
-Yılan|Engerek|Sürüngen|Ot
-Kurbağa|Semender|Bataklık|Yağmur
-Karınca|Termit|Koloni|Yuva
-Sivrisinek|Karasinek|Yaz|Vızıltı
-Örümcek|Akrep|Ağ|Çöl
-Köpekbalığı|Orka|Deniz|Yüzgeç
-Ton balığı|Somon|Sushi|Konserve
-Yengeç|Istakoz|Kıskaç|Kırmızı
-İnek|Boğa|Süt|Boynuz
-Geyik|Ceylan|Orman|Hızlı
-At|Zebra|Çizgi|Nal
-Cami|Kilise|İbadet|Kubbe
-Müze|Sanat galerisi|Sergi|Bilet
-Park|Bahçe|Bank|Çimen
-Restoran|Lokanta|Menü|Rezervasyon
-Meyhane|Pub|Akşam|Müzik
-Gece kulübü|Karaoke|Dans|Eğlence
-Büfe|Kantin|Okul|Tost
-Çarşı|Pazar|Pazarlık|Kalabalık
-AVM|Outlet|İndirim|Mağaza
-Banka|PTT|Sıra|Para
-Belediye|Valilik|Resmi|Dilekçe
-Mahkeme|Karakol|Dosya|İfade
-Üniversite|Lise|Sınav|Kampüs
-Anaokulu|Kreş|Çocuk|Oyuncak
-Yurt|Kışla|Koğuş|Nöbet
-Villa|Apartman|Havuz|Asansör
-Yayla|Köy|Dağ|İnek
-Göl|Nehir|Su|Balık
-Dağ|Tepe|Zirve|Yürüyüş
-Mağara|Tünel|Karanlık|Yankı
-Çöl|Bozkır|Kum|Kurak
-Kale|Saray|Tarih|Kral
-Çeşme|Şadırvan|Su|Avlu
-Köprü|İskele|Boğaz|Vapur
-Metro|Tramvay|Ray|Durak
-Benzinlik|Oto yıkama|Araba|Depo
-Çiftlik|Ahır|Hayvan|Saman
-Mezarlık|Türbe|Ziyaret|Fatiha
-Bowling salonu|Bilardo salonu|Top|Oyun
-Konser salonu|Opera|Bilet|Sahne
-Tarak|Fırça|Saç|Banyo
-Diş fırçası|Misvak|Ağız|Sabah
-Şampuan|Duş jeli|Banyo|Köpük
-Sabun|Deterjan|Köpük|Temizlik
-Havlu|Bornoz|Banyo|Pamuk
-Çarşaf|Nevresim|Yatak|Ütü
-Battaniye|Pike|Koltuk|Kış
-Halı|Kilim|Zemin|Dokuma
-Perde|Jaluzi|Pencere|Güneş
-Vazo|Saksı|Çiçek|Dekor
-Tabak|Kase|Sofra|Çorba
-Tencere|Tava|Ocak|Mutfak
-Bıçak|Makas|Kesmek|Keskin
-Tornavida|Pense|Alet|Tamir
-Silgi|Düzeltme kalemi|Hata|Defter
-Defter|Ajanda|Okul|Not
-Mendil|Peçete|Cep|Sofra
-Anahtar|Kilit|Kapı|Cep
-Şarj aleti|Powerbank|Kablo|Priz
-Fotoğraf makinesi|Polaroid|Anı|Flaş
-Kolye|Küpe|Takı|Altın
-Yüzük|Alyans|Parmak|Taş
-Şapka|Kasket|Güneş|Başlık
-Kemer|Kravat|Pantolon|Takım
-Eldiven|Çorap|Kış|Çift
-Mont|Kaban|Kış|Fermuar
-Gömlek|Tişört|Yaka|Pamuk
-Ütü|Saç kurutma makinesi|Elektrik|Sıcak
-Süpürge|Paspas|Temizlik|Ev
-Çaydanlık|Cezve|Ocak|Demlemek
-Android|iPhone|Cep telefonu|Şarj
-Windows|macOS|Güncelleme|Masaüstü
-Wi-Fi|Bluetooth|Kablosuz|Bağlantı
-Twitter|Facebook|Hesap|Beğeni
-Discord|Twitch|Yayın|Oyuncu
-Trendyol|Hepsiburada|Kargo|Sepet
-Yemeksepeti|Getir|Moto|Sipariş
-Zoom|Google Meet|Toplantı|Kamera
-Apple Watch|Akıllı bileklik|Adım|Kol
-Gmail|Outlook|Mesaj|Kutu
-PUBG|Fortnite|Silah|Son kalan
-Minecraft|Roblox|Blok|Çocuk
-Hotspot|Modem|İnternet|Paket
-Excel|Google Sheets|Tablo|Formül
-Shazam|Google Lens|Tanıma|Arama
-QR kod|Barkod|Tarama|Kare
-Emoji|Sticker|Mesajlaşma|Yüz
-Telefon kılıfı|Ekran koruyucu|Çizik|Cam
-Podcast|Sesli kitap|Dinleme|Bölüm
-Badminton|Squash|Raket|Salon
-Hentbol|Futsal|Top|Kale
-Maraton|Yarı maraton|Koşu|Kilometre
-Pilates|Yoga|Esneme|Mat
-Halter|Vücut geliştirme|Ağırlık|Protein
-Okçuluk|Atıcılık|Hedef|Nişan
-Karate|Taekwondo|Kuşak|Dövüş
-Judo|Aikido|Kimono|Tatami
-Golf|Kriket|Sopa|Çim
-Formula 1|MotoGP|Pist|Yarış
-Ofsayt|Faul|Hakem|VAR
-Korner|Taç atışı|Kenar|Orta
-Hat-trick|Asist|Gol|Forvet
-Şampiyonlar Ligi|Avrupa Ligi|Kupa|Avrupa
-Dünya Kupası|Avrupa Şampiyonası|Milli takım|Dört yıl
-Olimpiyat|Paralimpik|Madalya|Meşale
-Anadolu Efes|Fenerbahçe Beko|Pota|Euroleague
-Filenin Sultanları|Potanın Perileri|Kadın sporcu|Milli
-Kobe Bryant|Michael Jordan|Basket|Efsane
-Neymar|Mbappé|Paris|Dribling
-Nadal|Federer|Raket|Kort
-Usain Bolt|Michael Phelps|Rekor|Altın
-Arda Turan|Hakan Şükür|Milli forma|Efsane
-Naim Süleymanoğlu|Taha Akgül|Türk sporcu|Şampiyon
-Dalış|Sörf|Deniz|Dalga
-Savcı|Noter|Mahkeme|Evrak
-Eczacı|Kimyager|Önlük|Formül
-Veteriner|Hayvan bakıcısı|Pati|Aşı
-Muhasebeci|Bankacı|Rakam|Maaş
-Tesisatçı|Elektrikçi|Usta|Tamir
-Marangoz|Doğramacı|Ahşap|Atölye
-Taksici|Dolmuş şoförü|Yolcu|Ücret
-Kasap|Manav|Tezgah|Hal
-Terzi|Modacı|Kumaş|Dikiş
-Psikolog|Psikiyatrist|Terapi|Seans
-Gazeteci|Muhabir|Haber|Mikrofon
-Yazılımcı|Hacker|Kod|Klavye
-Astronot|Astronom|Gökyüzü|Bilim
-Futbolcu|Teknik direktör|Saha|Transfer
-Oyuncu|Sunucu|Set|Ekran
-Yazar|Şair|Kalem|Kitap
-Ressam|Heykeltıraş|Sergi|Fırça
-Pazarlamacı|Satış temsilcisi|Müşteri|Hedef
-Kaymakam|Vali|Devlet|İl
-Belediye başkanı|Muhtar|Mahalle|Seçim
-Kurye|Kargocu|Paket|Motor
-Cerrah|Anestezi uzmanı|Ameliyat|Ekip
+Tom ve Jerry|Silvester ve Tweety|Kedi|Kovalamaca
+Kırmızı Başlıklı Kız|Pamuk Prenses|Masal|Orman
+Külkedisi|Uyuyan Güzel|Prenses|Prens
+Aslan Kral|Madagaskar|Hayvan|Animasyon
+Squid Game|La Casa de Papel|Dizi|Kırmızı
+Friends|How I Met Your Mother|Sitcom|Apartman
+Behzat Ç|Arka Sokaklar|Komiser|Suç
+Aşk-ı Memnu|Binbir Gece|Yasak|Konak
+Recep İvedik|Eyyvah Eyvah|Film|Komedi
+Kemal Sunal|Şener Şen|Yeşilçam|Kült
+Barış Manço|Cem Karaca|Anadolu rock|Efsane
+Joker|Darth Vader|Kötü|Film
+Superman|Iron Man|Süper güç|Marvel
+Düğün takısı|Karne hediyesi|Kurdele|Beklenti
+Kopya kâğıdı|Aşk mektubu|Sınav|Zarf
+Veli toplantısı|Mahkeme|Koridor|Tokmak
+Karne|Kredi notu|Tatil|Banka
+Düğün salonu|Spor salonu|Takı|Havlu
+Pazar günü|Emeklilik|Kahvaltı|Bank
+Bebek|Otel müşterisi|Ninni|Resepsiyon
+Düğün fotoğrafçısı|Teknik direktör|Tripod|Taktik
+Okul müdürü|Maç hakemi|Karne|Korner
+Düğün|Nişan|Yüzük|Aile
+Doğum günü|Yılbaşı|Pasta|Kutlama
+Sınav|Mülakat|Stres|Hazırlık
+Taşınma|Ev tadilatı|Koli|Boya
+Kahvaltı|Brunch|Pazar|Yumurta
+Kar|Dolu|Kış|Bulut
+Rüya|Kabus|Gece|Uyku
+Ayrılık|Kavga|Gözyaşı|Sinir
+Hediye|Sürpriz|Paket|Kurdele
 Mezuniyet|Karne günü|Okul|Tören
-Kına gecesi|Bekarlığa veda|Gelin|Eğlence
-Baby shower|Cinsiyet partisi|Bebek|Balon
 Piknik|Mangal|Çim|Ateş
 Kamp|Karavan|Çadır|Doğa
 Her şey dahil|Yarım pansiyon|Büfe|Rezervasyon
-Sevgililer Günü|Anneler Günü|Çiçek|Kutlama
-Cuma namazı|Bayram namazı|Cami|Hutbe
 Ev partisi|Kulüp gecesi|Müzik|Davet
-Kara Cuma|Yaz indirimi|Etiket|Kampanya
-Trafik cezası|Park cezası|Radar|Makbuz
 Kredi kartı|Banka kartı|Limit|Ödeme
 Kira|Aidat|Ev sahibi|Fatura
-Uykusuzluk|Yorgunluk|Gece|Göz altı
 Gün batımı|Gün doğumu|Güneş|Manzara
-Sis|Duman|Görüş|Gri
-Sıcak hava dalgası|Kuraklık|Yaz|Su
-Deprem|Sel|Afet|Hazırlık
-Fırtına|Hortum|Rüzgar|Bulut
-Hapşırık|Öksürük|Grip|Mendil
-Alerji|Astım|Nefes|Mevsim
-Diyet|Oruç|Kilo|Açlık
-Hırsızlık|Dolandırıcılık|Mağdur|Şikayet
 Mesai|Nöbet|İş|Vardiya
 Randevu|Flört|Akşam|Heyecan
 Alışkanlık|Hobi|Zaman|Tekrar
 Pişmanlık|Utanç|Keşke|Vicdan
 Sır|İtiraf|Saklamak|Arkadaş
-Tom ve Jerry|Silvester ve Tweety|Kedi|Kovalamaca
-Kırmızı Başlıklı Kız|Pamuk Prenses|Masal|Orman
-Külkedisi|Uyuyan Güzel|Prenses|Prens
-Hansel ve Gretel|Parmak Çocuk|Cadı|Kardeş
-Aslan Kral|Madagaskar|Hayvan|Animasyon
-Elsa|Rapunzel|Disney|Kız
-Game of Thrones|The Witcher|Ejderha|Kılıç
-Squid Game|La Casa de Papel|Dizi|Kırmızı
-Friends|How I Met Your Mother|Sitcom|Apartman
-Behzat Ç|Arka Sokaklar|Komiser|Suç
-Aşk-ı Memnu|Binbir Gece|Aşk|Konak
-Muhteşem Yüzyıl|Diriliş Ertuğrul|Tarih|Kostüm
-Recep İvedik|Eyyvah Eyvah|Film|Komedi
-Kemal Sunal|Şener Şen|Yeşilçam|Kült
-Barış Manço|Cem Karaca|Anadolu rock|Efsane
-Müslüm Gürses|İbrahim Tatlıses|Arabesk|Ses
-Sertab Erener|Hadise|Pop|Sahne
-Beatles|Rolling Stones|Grup|Plak
-Michael Jackson|Elvis Presley|Kral|Dans
-Taylor Swift|Beyoncé|Pop yıldızı|Turne
-Shakespeare|Dostoyevski|Klasik|Edebiyat
-Kral Arthur|Robin Hood|Orta çağ|Efsane
-Joker|Darth Vader|Kötü|Film
-Superman|Iron Man|Süper güç|Marvel
-Ankara|Konya|Başkent|Bozkır
-Trabzon|Rize|Karadeniz|Çay
-Gaziantep|Hatay|Güneydoğu|Lezzet
-Kapadokya|Pamukkale|Turist|Doğal güzellik
-Bodrum|Marmaris|Yat|Yaz
-Çanakkale|Gelibolu|Boğaz|Tarih
-Mardin|Şanlıurfa|Taş ev|Tarihi
-Edirne|Kırklareli|Trakya|Sınır
-Berlin|Münih|Almanya|Bira
-Barselona|Madrid|İspanya|Meydan
-New York|Los Angeles|Amerika|Gökdelen
-Tokyo|Seul|Asya|Neon
-Venedik|Floransa|İtalya|Gondol
-Viyana|Prag|Avrupa|Eski şehir
-Kahire|İskenderiye|Mısır|Nil
+Penguen|Damat|Buz|Ceket
+Tavus kuşu|Gelin|Tüy|Pist
+Koala|Yeni sevgili|Ağaç|Sarılmak
+Baykuş|Gece bekçisi|Dal|Fener
+Papağan|Küçük kardeş|Tekrar|Şikâyet
+Köstebek|Metro|Bahçe|Kart
+Kurt|Köpek|Ay|Havlamak
+Timsah|Kertenkele|Pul|Güneş
+Yunus|Balina|Deniz|Okyanus
+Eşek|Katır|Köy|Yük
+Koyun|Keçi|Çoban|Yayla
+Kelebek|Güve|Kanat|Işık
+Arı|Eşek arısı|Çiçek|Vızıltı
+Penguen|Fok|Buz|Kutup
+Ahtapot|Kalamar|Mürekkep|Deniz
+Kaplumbağa|Salyangoz|Kabuk|Yavaş
+Zürafa|Deve|Boyun|Hörgüç
+Fil|Gergedan|Safari|Dev
+Ayı|Panda|Kürk|Çin
+Maymun|Goril|Muz|Orman
+Tilki|Çakal|Kurnaz|Kuyruk
+Sincap|Fare|Kemirgen|Fındık
+Güvercin|Martı|Meydan|Simit
+Papağan|Muhabbet kuşu|Kafes|Konuşmak
+Horoz|Tavuk|Çiftlik|Sabah
+Flamingo|Leylek|Uzun bacak|Göç
+Sivrisinek|Karasinek|Yaz|Vızıltı
+Örümcek|Akrep|Ağ|Çöl
+Yengeç|Istakoz|Kıskaç|Kırmızı
+At|Zebra|Çizgi|Nal
+Basketbol|Voleybol|Salon|Smaç
+Tenis|Masa tenisi|Raket|File
+Yüzme|Su topu|Havuz|Bone
+Boks|Güreş|Ring|Kemer
+Kayak|Snowboard|Dağ|Kış
+Penaltı|Serbest vuruş|Hakem|Duvar
+Kaleci|Defans|Saha|Eldiven
+Derbi|Final|Tribün|Gerginlik
+Galatasaray|Fenerbahçe|İstanbul|Tribün
+Messi|Ronaldo|Altın Top|Forma
+Pilates|Yoga|Esneme|Mat
+Okçuluk|Atıcılık|Hedef|Nişan
+Formula 1|MotoGP|Pist|Yarış
+Ofsayt|Faul|Hakem|VAR
+Korner|Taç atışı|Kenar|Orta
+Olimpiyat|Paralimpik|Madalya|Meşale
+Kobe Bryant|Michael Jordan|Basket|Efsane
+Dalış|Sörf|Deniz|Dalga
 `;
 
 const anahtar = (a, b) => [a, b].map((x) => x.trim().toLocaleLowerCase('tr')).sort().join('|');
