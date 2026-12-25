@@ -17,6 +17,10 @@ const GECE = [
   { metin: 'Herkes gözünü açsın. Gündüz başladı!', sn: 0 },
 ];
 
+import { sahneBagla, tikla } from '../../parti/bagla.js';
+import { MASA } from '../../parti/masa-uc.js';
+import { sucDurumu } from '../../parti/durum.js';
+
 export function baslat(kok, ortam) {
   const KAYIT = 'sucortagi-v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,6 +28,16 @@ export function baslat(kok, ortam) {
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.so-icerik');
   const $durum = kok.querySelector('.durum');
+  const uc = sahneBagla(kok.firstElementChild, $app, MASA, (id) => {
+    if (S.ekran === 'kurulum') { kok.querySelector(`#so-ad-${id}`)?.focus(); return; }
+    if (S.ekran === 'dagitim') { if (id === 'kart' || Number(id) === S.dagitim.sira) tikla(kok, S.dagitim.acik ? '#so-gizle' : '#so-goster'); return; }
+    if (S.ekran === 'gunduz') tikla(kok, `[data-oy="${id}"]`);
+  });
+  const rolKarti = () => { const i = S.dagitim.sira; const p = S.oyun.oyuncular[i]; const ort = ortaklar(S.oyun, i); return { ust: p.ad, buyuk: ROL_ADI[p.rol], alt: kotuMu(p.rol) ? (ort.length ? `Ortakların: ${ort.join(', ')}` : 'Bu oyunda tek kötü sensin') : ROL_ACIKLAMA[p.rol] }; };
+  const ucGoster = (sus) => {
+    if (!uc) return; const a = S.ekran === 'gece' && S.gece ? GECE[S.gece.adim] : null;
+    uc.goster(sucDurumu(S, { k: S.oyun?.bitis != null ? kalanSure(S.oyun, Date.now()) : null, kart: S.ekran === 'dagitim' && S.dagitim.acik ? rolKarti() : null, sn: a?.sn ? Math.max(0, Math.ceil((S.gece.bitis - Date.now()) / 1000)) : null, geceMetin: a?.metin ?? '' }), sus);
+  };
 
   const karistir = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const yeniCeza = () => ({ oneriler: karistir(CEZALAR).slice(0, 6), secilen: '', ekler: [] });
@@ -59,7 +73,7 @@ export function baslat(kok, ortam) {
     const t = S.taslak;
     const adlar = t.adlar.map((x) => x.trim());
     const kotu = t.hirsiz + t.azmettirici;
-    return `<uc-nesne ad="hirsiz"></uc-nesne><div class="kurulum">
+    return `<div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="so-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -99,7 +113,7 @@ export function baslat(kok, ortam) {
       </section></div>`;
     }
     const ort = ortaklar(S.oyun, sira);
-    return `<div class="sahne"><section class="kart so-merkez so-rol ${kotuMu(p.rol) ? 'so-kotu' : ''}">${sayac}
+    return `<div class="sahne"><section class="kart so-merkez so-rol">${sayac}
       <p>${esc(p.ad)}, rolün:</p><div class="dev">${ROL_ADI[p.rol]}</div>
       <p>${ROL_ACIKLAMA[p.rol]}</p>
       ${kotuMu(p.rol) ? `<p><b>${ort.length ? `Ortakların: ${ort.map(esc).join(', ')}` : 'Bu oyunda tek kötü sensin.'}</b></p>` : ''}
@@ -110,14 +124,14 @@ export function baslat(kok, ortam) {
   function geceEkrani() {
     const g = S.gece;
     if (!g) {
-      return `<div class="sahne"><section class="kart so-merkez"><uc-nesne ad="ay"></uc-nesne><div class="dev">Gece</div>
+      return `<div class="sahne"><section class="kart so-merkez"><div class="dev">Gece</div>
         <p>Telefonu masaya koyun. Başlayınca telefon adımları sesli okur:</p>
         <ol class="kural so-sol">${GECE.map((a) => `<li>${a.metin}</li>`).join('')}</ol>
         <div class="eylem"><button id="so-gece" class="ana">Geceyi başlat</button><button id="so-geceatla">Atla</button></div>
       </section></div>`;
     }
     const a = GECE[g.adim];
-    return `<div class="sahne"><section class="kart so-merkez so-gece"><uc-nesne ad="ay"></uc-nesne><div class="dev">${esc(a.metin)}</div>
+    return `<div class="sahne"><section class="kart so-merkez so-gece"><div class="dev">${esc(a.metin)}</div>
       ${a.sn ? `<b id="so-sayac" class="so-sayac">${Math.max(0, Math.ceil((g.bitis - Date.now()) / 1000))}</b>` : `<div class="eylem"><button id="so-gunduz" class="ana">Gündüze geç</button></div>`}
     </section></div>`;
   }
@@ -165,7 +179,7 @@ export function baslat(kok, ortam) {
     const o = S.oyun;
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
-      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${kotuMu(p.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[p.rol]}</td></tr>`).join('')}</table>
       </section>
@@ -204,6 +218,7 @@ export function baslat(kok, ortam) {
       : `${o.oyuncular.filter((p) => p.canli).length} kişi hayatta`;
     const ekranlar = { kurulum, dagitim: dagitimEkrani, gece: geceEkrani, gunduz: gunduzEkrani, bitis: bitisEkrani, ceza: cezaEkrani };
     $app.innerHTML = (ekranlar[S.ekran] || kurulum)();
+    ucGoster();
     saatAyarla();
   }
 
@@ -221,13 +236,13 @@ export function baslat(kok, ortam) {
       if (simdi >= S.gece.bitis) { geceAdim(S.gece.adim + 1); return; }
       const $s = kok.querySelector('#so-sayac');
       const v = String(Math.ceil((S.gece.bitis - simdi) / 1000));
-      if ($s && $s.textContent !== v) $s.textContent = v;
+      if ($s && $s.textContent !== v) { $s.textContent = v; ucGoster(true); }
       return;
     }
     if (S.ekran !== 'gunduz' || S.oyun?.bitis == null) return;
     const k = kalanSure(S.oyun, simdi);
     const $s = kok.querySelector('#so-sayac');
-    if ($s && $s.textContent !== mmss(k)) $s.textContent = mmss(k);
+    if ($s && $s.textContent !== mmss(k)) { $s.textContent = mmss(k); ucGoster(true); }
     kok.querySelector('.so-saat')?.classList.toggle('acil', k <= 15);
     if (k === 0) {
       const $u = kok.querySelector('#so-uyari');
@@ -296,7 +311,7 @@ export function baslat(kok, ortam) {
 
   $app.addEventListener('input', (e) => {
     const i = e.target.dataset?.i;
-    if (i != null && S.ekran === 'kurulum') { S.taslak.adlar[Number(i)] = e.target.value; kaydet(); }
+    if (i != null && S.ekran === 'kurulum') { S.taslak.adlar[Number(i)] = e.target.value; kaydet(); ucGoster(); }
   });
   $app.addEventListener('change', (e) => {
     const v = Number(e.target.value);
@@ -356,5 +371,5 @@ export function baslat(kok, ortam) {
   ciz();
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && sample && S.ekran === 'ceza') ciz(); }).catch(() => { sample = null; });
 
-  return () => { kapandi = true; if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
+  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
 }

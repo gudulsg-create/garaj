@@ -6,6 +6,9 @@ import { sucKur, sucTurBaslat, sucOylamayiKapat, sucCikar } from './online-suc-m
 import { oySay } from './online-mantik.js';
 import { SURELER, ROL_ADI, kotuMu, ayarHatasi } from '../oyunlar/sucortagi/oyun.js';
 import { CEZALAR } from '../oyunlar/sucortagi/cezalar.js';
+import { sahneBagla, tikla } from '../parti/bagla.js';
+import { MASA } from '../parti/masa-uc.js';
+import { onlineDurum } from '../parti/durum.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -51,7 +54,9 @@ export function sucLobiOlaylari(kok, kod, oda, uye, hataGoster) {
   });
 }
 
-export function sucOyunu(kok, kod, uye) {
+export function sucOyunu(kok, kod, uye, avatar, foto = () => null) {
+  const alan = document.createElement('div'); kok.replaceChildren(alan);
+  const uc = sahneBagla(kok, alan, MASA, (id) => tikla(kok, id === 'kart' || id === uye.id ? '#os-kart' : `[data-oy="${id}"]`), { foto });
   let oda = null; let kart = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
   let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false;
   let oneriler = [...CEZALAR].sort(() => Math.random() - 0.5).slice(0, 6);
@@ -94,8 +99,14 @@ export function sucOyunu(kok, kod, uye) {
     const kotu = kotuMu(kart.rol);
     return `<small>Rolün</small><b>${esc(ROL_ADI[kart.rol])}</b>${kotu ? `<small class="kf-ipucu">${kart.ortaklar?.length ? `Ortakların: <b>${kart.ortaklar.map(esc).join(', ')}</b>` : 'Tek kötü sensin'}</small>` : ''}<small>kapatmak için dokun</small>`;
   }
+  const kartYazisi = () => ({ ust: uye.ad.split(' ')[0], buyuk: ROL_ADI[kart.rol], alt: kotuMu(kart.rol) ? (kart.ortaklar?.length ? `Ortakların: ${kart.ortaklar.join(', ')}` : 'Tek kötü sensin') : ROL_ACIKLAMA[kart.rol] });
+  function ucGoster(sus) {
+    const a = A(); if (!uc || !a) return; const k = a.faz === 'oylama' && a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
+    uc.goster(onlineDurum({ a, oda, ben: uye.id, ad, oylar, kart: acikKart && kart ? kartYazisi() : null, kartVar: uye.id in a.canli, k, suc: true }), sus);
+  }
   function kartHtml() {
     if (!kart) return '<p class="not">Rolün yükleniyor…</p>';
+    if (uc) return `<button class="ok-kartim${A()?.faz === 'kart' && !oda.hazir?.[uye.id] ? ' ana' : ''}" id="os-kart" aria-expanded="${acikKart}">${acikKart ? 'Kartı kapat' : 'Rolüme bak'}</button>`;
     return `<button class="kf-kart ok-kart${acikKart ? ' acik' : ''}" id="os-kart" aria-label="Rol kartım">
       <span class="ic"><span class="on"><b>${esc(uye.ad.split(' ')[0])}</b><small>rolüne bakmak için dokun</small></span>
       <span class="arka">${acikKart ? arkaIcerik() : ''}</span></span></button>`;
@@ -108,14 +119,14 @@ export function sucOyunu(kok, kod, uye) {
     const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
     const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
     const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan?.[id] ? ' (çıkarıldı)' : ''}`).join(', ')}</p>` : '';
-    const sonHtml = a.son ? `<section class="kart kf-merkez"><uc-nesne ad="mezar"></uc-nesne><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
+    const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
 
     if (a.faz === 'kart') {
       const hazir = oda.hazir ?? {}; const n = canli.filter((id) => hazir[id]).length;
       return `${kartBolum}<section class="kart kf-merkez"><p>Rolüne gizlice bak. ${ROL_ACIKLAMA[kart?.rol] ? `<br><span class="not">Kartı kapatınca kimse göremez.</span>` : ''}</p>
         <p class="not">${n} / ${canli.length} kişi baktı</p>
         <div class="eylem">${hazir[uye.id] ? '' : '<button id="os-hazir" class="ana">Baktım</button>'}${kurucu() ? `<button id="os-gun"${n ? '' : ' disabled'}>${n >= canli.length ? 'Herkes baktı, gündüz başlasın' : 'Yine de başlat'}</button>` : ''}</div></section>
-        ${kart?.rol ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}${olenHtml}`;
+        ${kart?.rol && !uc ? `<p class="not kf-merkez">${esc(ROL_ACIKLAMA[kart.rol])}</p>` : ''}${olenHtml}`;
     }
     if (a.faz === 'gunduz' || a.faz === 'sonuc') {
       return `${sonHtml}<section class="kart kf-merkez"><div class="not">${sayi(a.tur)}. tur</div><p>Kalan ${canli.length} kişi.</p>
@@ -129,7 +140,7 @@ export function sucOyunu(kok, kod, uye) {
       return `<section class="kart kf-merkez kf-saat ${k != null && k <= 15 ? 'acil' : ''}"><div class="not">${sayi(a.tur)}. tur${a.adaylar ? ' · tekrar oylama' : ''}</div>
           ${k != null ? `<b class="kf-sayac" id="os-sayac">${mmss(k)}</b>` : ''}
           <p>${a.adaylar ? `Berabere kaldılar: ${a.adaylar.map((id) => esc(ad(id))).join(', ')}` : 'Tartışın; kim ölsün? Oyunu telefonundan ver.'}</p><p class="not">${verilen} / ${canli.length} kişi oy verdi</p></section>
-        ${a.canli[uye.id] ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : 'Oyunu ver:'}</p>
+        ${a.canli[uye.id] ? `<p class="not">${benim ? `Oyun: <b>${esc(ad(benim))}</b> · değiştirebilirsin` : uc ? 'Oy vereceğin kişiye sahnede dokun.' : 'Oyunu ver:'}</p>
         <div class="kf-oyuncular">${secenek.map((id) => `<button data-oy="${id}" class="${benim === id ? 'secili' : ''}">${esc(ad(id))}</button>`).join('')}</div>` : '<p class="not">Öldün; oy veremezsin ama tartışmayı izleyebilirsin.</p>'}
         ${kurucu() ? `<div class="eylem"><button id="os-bitir"${verilen ? '' : ' disabled'}>Oylamayı şimdi bitir</button></div>` : ''}${kartBolum}${olenHtml}`;
     }
@@ -139,7 +150,7 @@ export function sucOyunu(kok, kod, uye) {
     const odadaki = (l) => { const x = l.filter((id) => oda.oyuncular?.[id]); return x.length ? x : [oda.kurucu]; }; const karar = odadaki(s.ceza.karar); const uygulayan = odadaki(s.ceza.uygulayan); // odadan çıkanın yerine kurucu
     const kararVeren = karar.includes(uye.id);
     const ceza = oda.ceza;
-    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
       <section class="kart kf-merkez"><h3>Ceza</h3>
         <p>Cezaya <b>${karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
@@ -153,8 +164,8 @@ export function sucOyunu(kok, kod, uye) {
 
   function ciz() {
     if (kapandi || !oda) return;
-    kok.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
-    saatKur();
+    alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
+    ucGoster(); saatKur();
   }
   function saatKur() {
     const a = A();
@@ -165,7 +176,7 @@ export function sucOyunu(kok, kod, uye) {
       const k = Math.max(0, Math.ceil((b.bitis - Date.now()) / 1000));
       const $s = kok.querySelector('#os-sayac'); if ($s) $s.textContent = mmss(k);
       kok.querySelector('.kf-saat')?.classList.toggle('acil', k <= 15);
-      if (k === 0) otomatikKapat();
+      ucGoster(true); if (k === 0) otomatikKapat();
     }, 500);
   }
 
@@ -175,6 +186,7 @@ export function sucOyunu(kok, kod, uye) {
     try {
       if (b.id === 'os-kart') {
         acikKart = !acikKart;
+        if (uc) { b.textContent = acikKart ? 'Kartı kapat' : 'Rolüme bak'; b.setAttribute('aria-expanded', String(acikKart)); ucGoster(); if (!acikKart && A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); return; }
         const arka = b.querySelector('.arka');
         if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); }
         return;
@@ -204,7 +216,7 @@ export function sucOyunu(kok, kod, uye) {
       if (A()?.faz !== once) acikKart = false;
       oylariDinle(); ciz(); otomatikKapat();
     },
-    kapat() { kapandi = true; clearInterval(saat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
+    kapat() { kapandi = true; uc?.kapat(); clearInterval(saat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
   };
 }
 

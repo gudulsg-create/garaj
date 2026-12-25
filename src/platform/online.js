@@ -281,7 +281,7 @@ export function odaSayfasi(kok, kod) {
       if (!oyun) {
         const ad = ONLINE_OYUNLAR.find((o) => o.id === oda.oyun)?.ad ?? 'Oyun';
         kok.innerHTML = `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#online">← Çık</a><h2>${esc(ad)}</h2><p class="durum">Oda ${esc(kod)}</p></div><button id="on-yonet" class="kucuk" hidden>Odayı yönet</button><div class="oda-yonet"></div><div class="ok-oyun"></div></div>`;
-        oyun = ({ suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml);
+        oyun = ({ suc: sucOyunu, kapis: kapisOyunu, kelime: kelimeOyunu })[OYUN_MOTORU[oda.oyun]](kok.querySelector('.ok-oyun'), kod, uye, avatarHtml, fotoAl);
       }
       oyun.guncelle(oda); yonetCiz();
       return;

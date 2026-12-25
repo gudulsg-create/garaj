@@ -1,4 +1,3 @@
-import { nesneTanimla } from './nesne-uc.js';
 import { sozKartiniKur } from './gunun-sozu.js';
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { sesiHazirla } from './kasa-sesi.js';
@@ -28,7 +27,6 @@ import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
 import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
 
-nesneTanimla();
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');

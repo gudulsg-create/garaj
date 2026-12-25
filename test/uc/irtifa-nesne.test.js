@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { yukselti, yol } from '../../src/oyunlar/irtifa/irtifa-uc.js';
-import { NESNE } from '../../src/platform/nesne-uc.js';
+import { NESNE } from '../../src/parti/nesne.js';
 
 test('irtifa arazisi dikişsiz tekrarlar, pist çevresi düzdür, yol geri gitmez', () => {
   for (const z of [-100, -300, -700, -1000]) assert.ok(Math.abs(yukselti(0, z) - yukselti(900, z)) < 1e-6, `z ${z}`);

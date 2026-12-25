@@ -2,6 +2,9 @@
 import { yeniMac, elBaslat, dogru, yasakDedi, pasGec, kalanSure, elSurdu, elBitir, kartEkle, deserialize, serialize, SURELER, HEDEFLER } from './oyun.js';
 import { kartIstemi, kartCevabiniCoz } from './kart.js';
 import { DESTE } from './deste.js';
+import { sahneBagla } from '../../parti/bagla.js';
+import { SOYLEME } from '../../parti/soyleme-uc.js';
+import { soylemeDurumu } from '../../parti/gosteri.js';
 
 export function baslat(kok, ortam) {
   const KAYIT = 'soyleme-v1';
@@ -10,6 +13,8 @@ export function baslat(kok, ortam) {
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.sy-icerik');
   const $durum = kok.querySelector('.durum');
+  const uc = sahneBagla(kok.firstElementChild, $app, SOYLEME, (id) => { if (!S.mac) kok.querySelector(`#sy-${id}`)?.focus(); });
+  const ucGoster = (sus) => uc?.goster(soylemeDurumu(S, S.mac?.el ? kalanSure(S.mac, Date.now()) : null), sus);
 
   let S = { ekran: 'kurulum', mac: null, gecmis: [], hata: '', ekKartlar: [], taslak: { takimlar: ['Mavi takım', 'Kırmızı takım'], sure: 60, pasHakki: 3, hedef: 30 } };
   let sample = null; let mesgul = false; let kapandi = false; let saat = null;
@@ -26,7 +31,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const sec = (id, deger, ops, eki = '') => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}${eki}</option>`).join('')}</select>`;
-    return `<uc-nesne ad="megafon"></uc-nesne><div class="kurulum">
+    return `<div class="kurulum">
       <section class="kart">
         <h3>Takımlar</h3><div class="ara"></div>
         <label for="sy-t0">1. takım</label><input id="sy-t0" data-takim="0" value="${esc(t.takimlar[0])}" maxlength="20" autocomplete="off">
@@ -61,7 +66,7 @@ export function baslat(kok, ortam) {
   function siraEkrani() {
     const ozet = S.mac.son ? `<p class="not">Son el — ${esc(takimAdi(S.mac.son.takim))}: ${S.mac.son.dogru} doğru, ${S.mac.son.yasak} yasak, ${S.mac.son.pas} pas</p>` : '';
     return `<div class="sahne">${skor()}
-      <section class="kart sy-hazir"><uc-nesne ad="megafon"></uc-nesne><div class="not">${S.mac.elSayisi + 1}. el</div>
+      <section class="kart sy-hazir"><div class="not">${S.mac.elSayisi + 1}. el</div>
         <div class="dev">${esc(takimAdi(S.mac.sira))} anlatıyor</div>
         <p>Cihazı anlatıcıya verin. Rakip takım ekranı görebilir, yasak kelimeleri kollasın.</p>
         ${ozet}
@@ -88,7 +93,7 @@ export function baslat(kok, ortam) {
   }
 
   function kazananEkrani() {
-    return `<div class="sahne">${skor()}<section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
+    return `<div class="sahne">${skor()}<section class="kart kazanan"><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
       <p>${S.mac.takimlar.map((t) => `${esc(t.ad)} ${t.puan}`).join(' — ')}</p></section>
       <div class="eylem"><button id="sy-rovans" class="ana">Rövanş</button><button id="sy-yeni">Yeni maç kur</button></div></div>`;
   }
@@ -97,6 +102,7 @@ export function baslat(kok, ortam) {
     $durum.textContent = S.mac ? `${S.mac.takimlar[0].ad} ${S.mac.takimlar[0].puan} – ${S.mac.takimlar[1].puan} ${S.mac.takimlar[1].ad}` : 'Yasak kelimeleri söylemeden anlat';
     const e = S.mac?.kazanan ? kazananEkrani : S.ekran === 'el' && S.mac?.el ? elEkrani : S.ekran === 'sira' && S.mac ? siraEkrani : kurulum;
     $app.innerHTML = e();
+    ucGoster();
     saatAyarla();
   }
 
@@ -114,7 +120,7 @@ export function baslat(kok, ortam) {
     if (elSurdu(S.mac, simdi)) { elSonu(); return; }
     const k = kalanSure(S.mac, simdi);
     const $s = kok.querySelector('#sy-sayac');
-    if ($s && $s.textContent !== String(k)) $s.textContent = String(k);
+    if ($s && $s.textContent !== String(k)) { $s.textContent = String(k); ucGoster(true); }
     kok.querySelector('.sy-kart')?.classList.toggle('acil', k <= 10);
   }
 
@@ -158,7 +164,7 @@ export function baslat(kok, ortam) {
 
   $app.addEventListener('input', (e) => {
     const i = e.target.dataset?.takim;
-    if (i != null) { S.taslak.takimlar[Number(i)] = e.target.value; kaydet(); }
+    if (i != null) { S.taslak.takimlar[Number(i)] = e.target.value; kaydet(); ucGoster(); }
   });
   $app.addEventListener('change', (e) => {
     const v = Number(e.target.value);
@@ -191,5 +197,5 @@ export function baslat(kok, ortam) {
 
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && sample && (!S.mac || S.ekran === 'kurulum')) ciz(); }).catch(() => { sample = null; });
 
-  return () => { kapandi = true; if (saat) { clearInterval(saat); saat = null; } };
+  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } };
 }

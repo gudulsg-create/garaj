@@ -1,5 +1,8 @@
 // Ajan Sensin — Kim Farklı?'nın kopyası; ajanlar kelime görmez, kartlarında "Ajan sensin" yazar. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
 import { onlineSecim } from '../../platform/online-secim.js';
+import { sahneBagla, tikla } from '../../parti/bagla.js';
+import { MASA } from '../../parti/masa-uc.js';
+import { kelimeDurumu } from '../../parti/durum.js';
 import { SURELER, IMPOSTER_SECENEK, SON_MASUM, ayarHatasi, yeniOyun, ipucuSirasi, oylamayaGec, ipucuyaDon, kalanSure, esitlik, ele, geriAl } from '../kimfarkli/oyun.js';
 import { CIFTLER, KATEGORILER } from '../kimfarkli/deste.js';
 import { ciftIstemi, ciftCevabiniCoz } from '../kimfarkli/cift.js';
@@ -12,6 +15,12 @@ export function baslat(kok, ortam) {
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.kf-icerik');
   const $durum = kok.querySelector('.durum');
+  const uc = sahneBagla(kok.firstElementChild, $app, MASA, (id) => {
+    if (S.ekran === 'kurulum') { kok.querySelector(`#kf-ad-${id}`)?.focus(); return; }
+    if (S.ekran === 'dagitim') { tikla(kok, `[data-kart="${id === 'kart' ? S.dagitim.acik : id}"]`); return; }
+    tikla(kok, `[data-oy="${id}"]`);
+  });
+  const ucGoster = (sus) => { if (!uc) return; const a = S.oyun?.oyuncular[S.dagitim.acik]; uc.goster(kelimeDurumu(S, { tema: 'ajan', kotu: 'ajan', k: S.oyun?.faz === 'oylama' ? kalanSure(S.oyun, Date.now()) : null, kart: a ? kartYazisi(a) : null }), sus); };
   const ck = ([a, b]) => [a, b].map((x) => x.toLocaleLowerCase('tr')).sort().join('|');
 
   let S = {
@@ -61,7 +70,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${CIFTLER.length + S.ekCiftler.length})`], ...KATEGORILER.map((k) => [k, k]), ...(S.ekCiftler.length ? [['claude', `Claude'un çiftleri (${S.ekCiftler.length})`]] : [])];
-    return `${onlineSecim('ajansensin')}<uc-nesne ad="ajan"></uc-nesne><div class="kurulum">
+    return `${onlineSecim('ajansensin')}<div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="kf-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -106,6 +115,8 @@ export function baslat(kok, ortam) {
     </div>`;
   }
 
+  // Ajanın ve masumun kartı aynı biçimde: uzaktan bakan farkı görmesin.
+  const kartYazisi = (p) => { const ip = p.imposter ? S.ajanIpucu?.[S.oyun.oyuncular.indexOf(p)] : null; return { ust: p.ad, buyuk: p.imposter ? 'Ajan sensin' : p.kelime, alt: p.imposter ? (ip ? `İpucun: ${ip}` : 'Kelimeyi bilmiyorsun, uyum sağla') : 'Ortak kelime bu, çok açık verme' }; };
   function arkaYuz(p) {
     const i = S.oyun.oyuncular.indexOf(p);
     const ip = p.imposter ? S.ajanIpucu?.[i] : null;
@@ -140,13 +151,14 @@ export function baslat(kok, ortam) {
     }
     const $s = kok.querySelector('#kf-sayi'); if ($s) $s.textContent = String(S.dagitim.gorulen.length);
     const $e = kok.querySelector('#kf-dag-eylem'); if ($e) $e.innerHTML = dagitimEylem();
+    ucGoster();
   }
 
   function sonucKutusu() {
     const o = S.oyun;
     if (o.son == null) return '';
     const p = o.oyuncular[o.son];
-    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><uc-nesne ad="${p.imposter ? 'ajan' : 'mezar'}"></uc-nesne><div class="dev">${esc(p.ad)} elendi</div>
+    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(p.ad)} elendi</div>
       <p><b>${p.imposter ? 'İmposter\'dı!' : 'Masumdu.'}</b> ${p.imposter ? `Geriye ${o.oyuncular.filter((x) => x.canli && x.imposter).length} ajan kaldı.` : ''}</p></section>`;
   }
 
@@ -203,7 +215,7 @@ export function baslat(kok, ortam) {
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
       ${sonucKutusu()}
-      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
+      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
         <p>Kelime: <b>${esc(o.kelimeler.masum)}</b></p></section>
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'Ajan' : `Masum · ${esc(p.kelime)}`}</td></tr>`).join('')}</table>
@@ -222,6 +234,7 @@ export function baslat(kok, ortam) {
     else if (o && o.kazanan) e = bitisEkrani;
     else if (o && S.ekran === 'oyun') e = o.faz === 'oylama' ? oylamaEkrani : ipucuEkrani;
     $app.innerHTML = e();
+    ucGoster();
     saatAyarla();
   }
 
@@ -237,7 +250,7 @@ export function baslat(kok, ortam) {
     if (!S.oyun || S.oyun.bitis == null) return;
     const k = kalanSure(S.oyun, Date.now());
     const $s = kok.querySelector('#kf-sayac');
-    if ($s && $s.textContent !== mmss(k)) $s.textContent = mmss(k);
+    if ($s && $s.textContent !== mmss(k)) { $s.textContent = mmss(k); ucGoster(true); }
     kok.querySelector('.kf-saat')?.classList.toggle('acil', k <= 15);
     if (k === 0) {
       const $u = kok.querySelector('#kf-uyari');
@@ -286,7 +299,7 @@ export function baslat(kok, ortam) {
 
   $app.addEventListener('input', (e) => {
     const i = e.target.dataset?.i;
-    if (i != null && S.ekran === 'kurulum') { S.taslak.adlar[Number(i)] = e.target.value; kaydet(); }
+    if (i != null && S.ekran === 'kurulum') { S.taslak.adlar[Number(i)] = e.target.value; kaydet(); ucGoster(); }
   });
   $app.addEventListener('change', (e) => {
     if (e.target.id === 'kf-sure') S.taslak.sure = Number(e.target.value);
@@ -339,5 +352,5 @@ export function baslat(kok, ortam) {
   ciz();
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && sample && S.ekran === 'kurulum') ciz(); }).catch(() => { sample = null; });
 
-  return () => { kapandi = true; if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
+  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
 }

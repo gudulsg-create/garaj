@@ -6,6 +6,9 @@ import { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay, siradaki, soy
 import { CIFTLER, KATEGORILER } from '../oyunlar/kimfarkli/deste.js';
 import { ipuclari } from '../oyunlar/ajansensin/ipuclari.js';
 import { IMPOSTER_SECENEK, SURELER, SON_MASUM } from '../oyunlar/kimfarkli/oyun.js';
+import { sahneBagla, tikla } from '../parti/bagla.js';
+import { MASA } from '../parti/masa-uc.js';
+import { onlineDurum } from '../parti/durum.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const enAz = (imp) => Math.max(imp * 2 + 1, imp + SON_MASUM + 1);
@@ -56,7 +59,9 @@ async function oyunuBaslat(kod, oda, uye, ayar) {
 }
 
 /** Oyun ekranı. oda değiştikçe odaSayfasi çağırır; kendi kartını ve oyları kendisi dinler. */
-export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
+export function kelimeOyunu(kok, kod, uye, avatar = () => '', foto = () => null) {
+  const alan = document.createElement('div'); kok.replaceChildren(alan);
+  const uc = sahneBagla(kok, alan, MASA, (id) => tikla(kok, id === 'kart' || id === uye.id ? '#ok-kart' : `[data-oy="${id}"]`), { foto });
   let oda = null; let kart = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
   let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false; let otoSaat = null; let otoIs = ''; let siraBende = false;
   const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); if (oda) otomatikIlerle(); });
@@ -116,8 +121,15 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
     return `${ust}<small>kapatmak için dokun</small>`;
   }
 
+  // Ajanın ve masumun kartı aynı biçimde: yandan bakan farkı görmesin.
+  const kartYazisi = () => ({ ust: uye.ad.split(' ')[0], buyuk: kart.ajan ? 'Ajan sensin' : kart.kelime, alt: kart.ajan ? (kart.ipucu ? `İpucun: ${kart.ipucu}` : 'Kelimeyi bilmiyorsun, uyum sağla') : A()?.mod === 'ajan' ? 'Ortak kelime bu, çok açık verme' : '' });
+  function ucGoster(sus) {
+    const a = A(); if (!uc || !a) return; const k = a.faz === 'oylama' && a.bitis ? Math.max(0, Math.ceil((a.bitis - Date.now()) / 1000)) : null;
+    uc.goster(onlineDurum({ a, oda, ben: uye.id, ad, oylar, kart: acikKart && kart ? kartYazisi() : null, kartVar: uye.id in a.canli, k, sirada: a.faz === 'ipucu' ? sirada() : null, son: (id) => soyledikleri(oda.soz, id).at(-1) ?? '' }), sus);
+  }
   function kartHtml() {
     if (!kart) return '<p class="not">Kartın yükleniyor…</p>';
+    if (uc) return `<button class="ok-kartim${A()?.faz === 'kart' && !oda.hazir?.[uye.id] ? ' ana' : ''}" id="ok-kart" aria-expanded="${acikKart}">${acikKart ? 'Kartı kapat' : 'Kartıma bak'}</button>`;
     return `<button class="kf-kart ok-kart${acikKart ? ' acik' : ''}" id="ok-kart" aria-label="Kartım">
       <span class="ic"><span class="on"><b>${esc(uye.ad.split(' ')[0])}</b><small>kartına bakmak için dokun</small></span>
       <span class="arka">${acikKart ? arkaIcerik() : ''}</span></span></button>`;
@@ -174,7 +186,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
     }
     // bitti
     const s = a.sonuc ?? { roller: {} }; const masum = a.kazanan === 'masum'; const ben = s.roller[uye.id]; const kazandim = ben && ben.imposter !== masum;
-    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
+    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
         <p>Kelime: <b>${esc(s.masumKelime)}</b>${a.mod === 'farkli' ? ` · imposter kelimesi: <b>${esc(s.impKelime)}</b>` : ''}</p></section>
       ${kurucu() ? '<div class="eylem"><button id="ok-hemen" class="ana">Yeni oyun</button><button id="ok-yeni">Ayarlara dön</button></div>' : '<p class="not">Kurucu yeni oyunu başlatabilir.</p>'}
       <section class="kart"><h3>Kim neydi?</h3><ul class="ok-liste">${Object.entries(s.roller).sort((x, y) => y[1].imposter - x[1].imposter).map(([id, x]) => `<li class="${id === uye.id ? 'ben' : ''}">${avatar(id, x.ad)}<span class="ok-ad">${a.canli[id] ? esc(x.ad) : `<s>${esc(x.ad)}</s>`}</span>${sozler(id)}<b class="${x.imposter ? 'kf-kirmizi' : 'ok-masum'}">${x.imposter ? (a.mod === 'ajan' ? 'Ajan' : 'İmposter') : 'Masum'}</b></li>`).join('')}</ul></section>${sonucKutusu(a)}`;
@@ -183,8 +195,9 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
   function ciz() {
     if (kapandi || !oda) return;
     const g = kok.querySelector('#ok-soz'); const yazi = g ? { v: g.value, odak: document.activeElement === g, bas: g.selectionStart } : null; // yazarken gelen güncelleme kelimeyi silmesin
-    kok.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
+    alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
     const y = kok.querySelector('#ok-soz'); if (y && yazi) { y.value = yazi.v; if (yazi.odak) { y.focus({ preventScroll: true }); y.setSelectionRange(yazi.bas, yazi.bas); } }
+    ucGoster();
     const a = A(); const bende = a?.faz === 'ipucu' && sirada() === uye.id; if (bende && !siraBende) { try { navigator.vibrate?.([60, 50, 60]); } catch { /* yok say */ } } siraBende = bende;
     saatKur();
   }
@@ -199,7 +212,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
       const k = Math.max(0, Math.ceil((b.bitis - Date.now()) / 1000));
       const $s = kok.querySelector('#ok-sayac'); if ($s) $s.textContent = `${Math.floor(k / 60)}:${String(k % 60).padStart(2, '0')}`;
       kok.querySelector('.kf-saat')?.classList.toggle('acil', k <= 15);
-      if (k === 0) otomatikKapat();
+      ucGoster(true); if (k === 0) otomatikKapat();
     }, 500);
   }
 
@@ -210,6 +223,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
       if (b.id === 'ok-kart') {
         // Ekranı yeniden çizmeden döndür ki animasyon görünsün.
         acikKart = !acikKart;
+        if (uc) { b.textContent = acikKart ? 'Kartı kapat' : 'Kartıma bak'; b.setAttribute('aria-expanded', String(acikKart)); ucGoster(); if (!acikKart && A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); return; }
         const arka = b.querySelector('.arka');
         if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); if (A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); }
         return;
@@ -244,7 +258,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
       if (A()?.faz !== once) { acikKart = false; hata = ''; if (once) window.scrollTo({ top: 0 }); } // faz değişince kart kapanır
       oylariDinle(); ciz(); otomatikKapat(); otomatikIlerle();
     },
-    kapat() { kapandi = true; clearInterval(saat); clearTimeout(otoSaat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
+    kapat() { kapandi = true; uc?.kapat(); clearInterval(saat); clearTimeout(otoSaat); kapatKart.then((f) => f?.()); kapatOy?.then((f) => f?.()); },
   };
 }
 
