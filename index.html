@@ -1122,7 +1122,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.6.5 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.6.6 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -14412,55 +14412,79 @@ const botOyunu = (oyun) => !!(KMASA[oyun] || MASA_OYUNLARI[oyun]);
 return { BOTLAR, botMu, botAdi, botSayilari, botAgaci, agacOku, agacYaz, botDurumu, botIsi, botOdemesi, botOyunu };
 })();
 M["mars.js"] = (() => {
-// Gece Tribünü. İki vuruşluk satırlar: bas, tenor, alto, soprano (MIDI).
-// İkinci ezgi notası varsa noktalı ritimle son yarım vuruşa düşer.
+// Gecenin Kupası: Garaj'ın kendi marşı. İki vuruşluk satırlar: bas, tenor, alto, sonra ezginin notaları [perde (MIDI), vuruş].
+// Fanfar (acilis), koronun girişi (soz), herkesin birlikte söylediği bölüm (nakarat), kapanış (bitis).
 const acilis = [
-  [38,53,57,62], [41,53,57,64,65], [43,50,58,67], [45,52,61,69],
+  [36, 51, 55, [67, 1], [72, 1]],
+  [36, 51, 55, [75, 1.5], [74, 0.5]],
+  [44, 51, 60, [72, 1], [75, 1]],
+  [38, 50, 58, [77, 2]],
 ];
-const cevap = [
-  [46,50,62,65,67], [45,53,60,69], [43,50,58,70,69], [41,57,60,69],
-  [40,55,60,67,65], [38,53,57,65], [40,55,58,64,62], [45,52,61,69],
+const soz = [
+  [36, 51, 60, [67, 1.5], [72, 0.5]],
+  [39, 55, 60, [75, 1], [74, 1]],
+  [44, 51, 60, [72, 1.5], [70, 0.5]],
+  [41, 53, 60, [68, 1], [72, 1]],
+  [43, 58, 63, [70, 1.5], [75, 0.5]],
+  [38, 58, 65, [74, 1], [70, 1]],
+  [41, 56, 65, [72, 1], [75, 1]],
+  [38, 53, 58, [77, 2]],
 ];
-const cagri = [
-  [38,53,62,69,65], [36,52,64,72], [34,53,62,74,72], [41,57,60,69],
-  [43,55,58,70,67], [46,50,62,65,67], [45,52,61,69], [43,52,61,76,73],
+const nakarat = [
+  [39, 51, 58, [79, 1.5], [75, 0.5]],
+  [43, 51, 58, [82, 2]],
+  [44, 51, 60, [80, 1], [79, 1]],
+  [41, 56, 60, [77, 1], [80, 1]],
+  [46, 58, 62, [77, 1.5], [79, 0.5]],
+  [38, 58, 62, [77, 1], [74, 1]],
+  [36, 60, 67, [75, 2]],
+  [43, 58, 67, [74, 1], [70, 1]],
+  [44, 56, 63, [72, 1], [75, 1]],
+  [37, 56, 61, [77, 1], [80, 1]],
 ];
 const bitis = [
-  [41,57,62,74,69], [43,55,58,70,72], [45,52,61,76,73], [38,54,57,74],
+  [44, 51, 60, [80, 1], [75, 1]],
+  [41, 56, 60, [77, 1], [80, 1]],
+  [46, 53, 62, [79, 1.5], [77, 0.5]],
+  [34, 53, 62, [82, 2]],
+  [39, 51, 58, [79, 2]],
 ];
-function beste(dizi, gir, doruk, vurus = 0.6) {
-  const partiler = { bas: [], tenor: [], alto: [], soprano: [], yay: [], bakir: [], davul: [] };
-  dizi.forEach(([b, t, a, s, ek], i) => {
-    const son = i === dizi.length - 1;
-    const n = son ? 4 : 2;
-    const kisa = ek ? 1.5 : n;
-    const vurgu = son ? 1.12 : i % 2 ? 0.86 : 1;
+
+function beste(bolumler, vurus) {
+  const partiler = { bas: [], tenor: [], alto: [], soprano: [], yay: [], bakir: [], bakir2: [], davul: [], trampet: [], can: [] };
+  const satirlar = bolumler.flatMap(([ad, dizi]) => dizi.map((r) => [ad, r]));
+  satirlar.forEach(([ad, [b, t, a, ...ezgi]], i) => {
+    const son = i === satirlar.length - 1; const n = son ? 4 : 2; const tek = i % 2;
+    const fanfar = ad === 'acilis'; const sakin = ad === 'soz'; const doruk = !fanfar && !sakin;
+    const vurgu = son ? 1.15 : (sakin ? 0.8 : 1) * (tek ? 0.92 : 1);
+    const notalar = son ? [[ezgi[0][0], n]] : ezgi;
     partiler.bas.push([b, n, vurgu]);
-    partiler.tenor.push([i >= gir ? t : null, n, 0.79]);
-    partiler.alto.push([i >= gir ? a : null, n, 0.85]);
-    partiler.soprano.push([i >= gir ? s : null, kisa, vurgu]);
-    if (ek) partiler.soprano.push([i >= gir ? ek : null, 0.5, 0.86]);
-    if (son) partiler.yay.push([s - 12, n, 1]);
-    else for (const p of i % 2 ? [a, t, s, a] : [t, a, s, a]) partiler.yay.push([p, 0.5, i < gir ? 0.85 : 0.54]);
-    if (i < doruk) {
-      partiler.bakir.push([null, n, 0]);
-      partiler.davul.push([null, n, 0]);
-    } else {
-      partiler.bakir.push([s, kisa, vurgu]);
-      if (ek) partiler.bakir.push([ek, 0.5, 0.78]);
-      if (i === dizi.length - 2) {
-        for (let j = 0; j < 8; j++) partiler.davul.push([33, 0.25, 0.32 + j * 0.08]);
-      } else partiler.davul.push([b > 41 ? b - 12 : b, n, vurgu]);
+    partiler.tenor.push([fanfar ? null : t, n, sakin ? 0.7 : 0.9]);
+    partiler.alto.push([fanfar ? null : a, n, sakin ? 0.72 : 0.92]);
+    for (const [k, sn] of notalar) {
+      partiler.soprano.push([fanfar ? null : k, sn, vurgu]);
+      partiler.bakir.push([fanfar || doruk ? k - (fanfar ? 0 : 12) : null, sn, fanfar ? 1.1 : 0.95]);
+      partiler.can.push([doruk ? Math.min(88, k + 12) : null, sn, son ? 1 : 0.6]);
     }
+    partiler.bakir2.push([sakin ? null : a, n, fanfar ? 0.75 : 0.7]);
+    if (son) partiler.yay.push([notalar[0][0] - 12, n, 1]);
+    else for (const k of tek ? [a, t, a, t + 12] : [t, a, t + 12, a]) partiler.yay.push([k, 0.5, sakin ? 0.6 : 0.72]);
+    // timpani: yürüyüş; bölüm sonlarında kabaran tremolo
+    const timpani = b > 41 ? b - 12 : b; const kabar = !son && satirlar[i + 1][0] !== ad;
+    if (kabar) for (let j = 0; j < 8; j++) partiler.davul.push([timpani, 0.25, 0.35 + j * 0.09]);
+    else if (doruk && !son) partiler.davul.push([timpani, 1.5, vurgu], [timpani, 0.5, 0.6]);
+    else partiler.davul.push([sakin && tek ? null : timpani, n, sakin ? 0.55 : 1.1]);
+    if (son) partiler.trampet.push([60, n, 1.1]);
+    else for (const [g, sn] of sakin ? [[0, 2]] : kabar ? Array.from({ length: 8 }, (_, j) => [0.3 + j * 0.09, 0.25]) : [[1, 0.5], [0.4, 0.25], [0.4, 0.25], [0.8, 0.5], [0.5, 0.5]]) partiler.trampet.push([g ? 60 : null, sn, g]);
   });
-  const toplam = dizi.length * 2 + 2;
+  const toplam = satirlar.length * 2 + 2;
   return { vurus, toplam, sure: toplam * vurus + 1.4, partiler };
 }
 const MARS = {
-  tam: beste([...acilis, ...cevap, ...cagri, ...bitis], 4, 12),
-  mac: beste([...cagri.slice(0, 6), ...bitis], 0, 0),
-  giris: beste(bitis.slice(-2), 1, 0, 0.48),
-  zafer: beste([cagri[0], ...bitis], 0, 0),
+  tam: beste([['acilis', acilis], ['soz', soz], ['nakarat', nakarat], ['bitis', bitis]], 0.55),
+  mac: beste([['nakarat', nakarat.slice(0, 6)], ['bitis', bitis]], 0.54),
+  giris: beste([['bitis', bitis.slice(-2)]], 0.45),
+  zafer: beste([['nakarat', nakarat.slice(0, 2)], ['bitis', bitis]], 0.5),
 };
 
 function marsKur(ctx, hedef, { bas = ctx.currentTime, bicim = 'tam' } = {}) {
@@ -14532,6 +14556,7 @@ function marsKur(ctx, hedef, { bas = ctx.currentTime, bicim = 'tam' } = {}) {
   const deri = tampon(1, 0.065);
   const d = deri.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (rast() * 2 - 1) * Math.exp(-80 * i / ctx.sampleRate);
+  const tel = tampon(1, 0.12); const td = tel.getChannelData(0); for (let i = 0; i < td.length; i++) td[i] = (rast() * 2 - 1) * Math.exp(-34 * i / ctx.sampleRate);
   function titresim(hz) {
     const o = ctx.createOscillator();
     o.frequency.value = hz;
@@ -14543,8 +14568,18 @@ function marsKur(ctx, hedef, { bas = ctx.currentTime, bicim = 'tam' } = {}) {
   }
   const vibrato = [titresim(4.65), titresim(5.13), titresim(5.42)];
   function nota(ad, p, an, sn, guc) {
+    if (ad === 'trampet') { // telli davul: kısa hışırtı
+      const liste = []; const g = kazanc(suz(karisim, 'highpass', 1400, 0.7, liste), 0, liste); const bit = an + 0.12;
+      g.gain.setValueAtTime(0.11 * guc, an); g.gain.exponentialRampToValueAtTime(0.0001, bit);
+      const o = ctx.createBufferSource(); o.buffer = tel; cal(o, g, an, bit, () => liste.forEach((x) => x.disconnect())); return;
+    }
+    if (ad === 'can') { // çan: tek sinüs, uzun sönüş
+      const liste = []; const g = kazanc(karisim, 0, liste); const bit = Math.min(son, an + Math.min(1.1, sn + 0.5));
+      g.gain.setValueAtTime(0, an); g.gain.linearRampToValueAtTime(0.03 * guc, an + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, bit);
+      const o = ctx.createOscillator(); o.frequency.setValueAtTime(440 * 2 ** ((p - 69) / 12), an); cal(o, g, an, bit, () => liste.forEach((x) => x.disconnect())); return;
+    }
     const davul = ad === 'davul';
-    const bakir = ad === 'bakir';
+    const bakir = ad === 'bakir' || ad === 'bakir2';
     const insan = !davul && !bakir && ad !== 'yay' && ad !== 'bas';
     const hz = 440 * 2 ** ((p - 69) / 12);
     const liste = [];
