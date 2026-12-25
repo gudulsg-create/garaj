@@ -2,7 +2,7 @@
 // Ağaç: {masa: {id: …}, hamle, kart, acik, kacek, tuz}; yollar veritabanındakilerle aynı biçimdedir, bu yüzden masa ekranları aynen kullanılır.
 import { KMASA, TOPLU, kmasaOynat, kmasaDurumu, karistir } from './kmasa-mantik.js';
 import { MASA_OYUNLARI, masaOynat, masaDurumu } from './masa-mantik.js';
-import { botHamle, acilanlar, istifSec, penaltiSec, satrancDurumu, damaDurumu } from './bot-zeka.js';
+import { botHamle, acilanlar, istifSec, penaltiSec, penaltiVur, penaltiAtla, satrancDurumu, damaDurumu } from './bot-zeka.js';
 import { muhur } from './penalti.js';
 import { hareket } from './kapak.js';
 import { istifKoy } from './istif.js';
@@ -54,7 +54,8 @@ export function botIsi(a, id, yaz, simdi) {
   const l = o.bekleyen.filter((i) => botMu(o.kim[i].u)); if (!l.length) return null;
   if (s.faz === 'goster' || s.faz === 'say') return { ms: ms(400), yap: () => ac(l.flatMap((i) => (s.faz === 'say' ? s.tas[i] : [`${i}-0`, `${i}-1`]))) };
   const i = l[0]; const u = o.kim[i].u;
-  if (m.oyun === 'penalti') return { ms: ms(s.faz === 'sec' ? 700 : 300), yap: () => { const yol = `tuz/${id}/${s.tur}`; let k = agacOku(a, yol); if (!k) { k = { v: penaltiSec(Math.random), t: Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('') }; yaz(yol, k); } hamle(u, s.faz === 'sec' ? `h|${muhur(k.v, k.t, s.tohum, s.tur)}` : `r|${k.v}|${k.t}`); } };
+  if (m.oyun === 'penalti' && !s.mod && !s.hazir[i]) return { ms: ms(100), yap: () => hamle(u, 'x|9') };
+  if (m.oyun === 'penalti') return { ms: ms(s.mod !== 'sirali' ? (s.faz === 'sec' ? 700 : 300) : s.faz === 'sec' ? (s.no > 1 ? 3600 : 1200) : 200), yap: () => { const sirali = s.mod === 'sirali'; const n = sirali ? `y${s.no}` : s.tur; const yol = `tuz/${id}/${n}`; let k = agacOku(a, yol); if (!k) { k = { v: (!sirali ? penaltiSec : i === s.vuran ? penaltiVur : penaltiAtla)(Math.random), t: Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('') }; yaz(yol, k); } hamle(u, s.faz === 'sec' ? `${sirali ? 'a' : 'h'}|${muhur(k.v, k.t, s.tohum, n)}` : `${sirali ? 'b' : 'r'}|${k.v}|${k.t}`); } };
   let bekle = GECIKME[m.oyun] + sans(`${id}|${o.n}`, 600); if (m.oyun === 'kapak') { bekle = 900; if (s.son) { const h = hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy); while (!h.dur) h.adimla(); bekle = 900 + (h.n * 1000) / 60 + (s.son.gol === null ? 0 : 1500); } } // son fiskenin hareketi ekranda bitsin
   return { ms: ms(bekle), yap: () => { const h = botHamle(m.oyun, s, i, t); ac(acilanlar(m.oyun, h)); hamle(u, h); } };
 }

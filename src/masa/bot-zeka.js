@@ -118,3 +118,6 @@ export function botHamle(oyun, s, i, t, r = Math.random) {
 }
 /** Hamlede açılması gereken kartlar. */
 export const acilanlar = (oyun, kod) => { const [k, v] = kod.split('|'); if (['pisti', 'batak'].includes(oyun)) return k === 'o' ? [v] : []; if (oyun !== 'yuzbir') return []; return k === 't' ? [v] : k === 'a' ? v.split(/[;,]/) : k === 'i' ? [v.split('>')[0]] : []; };
+/** Sıralı penaltı: vururken nokta ve güç, kalede atlayış. */
+export const penaltiVur = (r) => `${Math.floor(r() * 9)}${Math.floor(r() * 9)}${35 + Math.floor(r() * 55)}`;
+export const penaltiAtla = (r) => '01235'[Math.floor(r() * 5)];

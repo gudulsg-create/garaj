@@ -46,3 +46,20 @@ test('zar: en yüksek kazanır, eşitler yeniden atar, süresi dolanın zarı at
   const top = say.reduce((a, b) => a + b, 0); assert.ok(Math.abs(say[7] / top - 1 / 6) < 0.03 && Math.abs(say[2] / top - 1 / 36) < 0.015); assert.ok(uzadi > 10);
   const g = kmasaOynat('q', m(3, 1), [{ h: 'o|1', u: 'u0', z: 5000 }, { h: 'o|1', u: 'u0', z: 62000 }, { h: 'o|1', u: 'u2', z: 62100 }]); assert.ok(g.s.zar[1] && !g.s.zar[0]); assert.equal(g.uyari.length, 1); assert.ok(KNEDEN.zar);
 });
+const at = (s, sec, kac) => { const [v, k] = [s.vuran, 1 - s.vuran]; const n = `y${s.no}`; const [tv, tk] = [tuz(`v${s.no}`), tuz(`k${s.no}`)]; N.penaltiUygula(s, k, `a|${N.muhur(kac, tk, s.tohum, n)}`); N.penaltiUygula(s, v, `a|${N.muhur(sec, tv, s.tohum, n)}`); N.penaltiUygula(s, v, `b|${sec}|${tv}`); N.penaltiUygula(s, k, `b|${kac}|${tk}`); };
+const sirali = (ek = 3) => { const s = N.penaltiKur({ bahis: 100, ek, tohum: 'k' }); N.penaltiHazir(s, 0); assert.equal(s.mod, null); N.penaltiHazir(s, 1); assert.equal(s.mod, 'sirali'); return s; };
+test('penaltı sıralı: bir oyuncu vurur öbürü kurtarır, sonra yer değişir', () => {
+  const s = sirali(); const ilk = s.vuran; assert.throws(() => N.penaltiUygula(structuredClone(s), 0, `b|1660|${tuz('a')}`)); at(s, '1660', '1'); assert.equal(s.skor[ilk], 1); assert.equal(s.vuran, 1 - ilk); assert.deepEqual([s.son.i, s.son.sonuc], [ilk, 'gol']); at(s, '1630', '3'); assert.equal(s.skor[1 - ilk], 0); assert.equal(s.son.sonuc, 'kurtardi'); assert.equal(s.vuran, ilk);
+  const m = N.muhur('4', tuz('q'), 'k', 'y3'); N.penaltiUygula(s, 0, `a|${m}`); N.penaltiUygula(s, 1, `a|${N.muhur('0', tuz('w'), 'k', 'y3')}`); assert.throws(() => N.penaltiUygula(s, 0, `b|4|${tuz('q')}`)); N.penaltiUygula(s, 0, 'h|abcdef'); assert.equal(s.faz, 'ac', 'geç gelen klasik hamle yok sayılır');
+});
+test('penaltı sıralı: fark kapanmazsa biter, eşitlikte ikişer uzar, sonunda iade', () => {
+  const s = sirali(); const ilk = s.vuran; for (let i = 0; i < 4; i++) { assert.equal(s.bitti, null); at(s, '1660', s.vuran === ilk ? '1' : '0'); } assert.deepEqual(s.bitti.kazanan, [ilk]);
+  const u = sirali(); for (let i = 0; i < 6; i++) at(u, '1660', '0'); assert.equal(u.bitti, null); const v = u.vuran; at(u, '1660', '1'); assert.equal(u.bitti, null, 'öbürünün vuruş hakkı var'); at(u, '1660', '0'); assert.deepEqual(u.bitti.kazanan, [v]);
+  const e = sirali(); for (let i = 0; i < 16; i++) { assert.equal(e.bitti, null); at(e, '1660', '0'); } assert.deepEqual(e.bitti.pay, [100, 100]);
+});
+test('penaltı: rakibin sayfası eskiyse klasik düzen, hazır işareti eskisinde etkisiz', () => { const s = N.penaltiKur({ bahis: 0, ek: 3, tohum: 'k' }); N.penaltiHazir(s, 0); tur(s, '0p0', '0p1'); assert.equal(s.mod, 'klasik'); N.penaltiHazir(s, 1); assert.equal(s.mod, 'klasik'); assert.deepEqual(s.skor, [1, 0]); });
+test('penaltı sıralı: topa vurulan nokta, güç ve kaleci', () => {
+  assert.deepEqual([[0, 8], [4, 8], [8, 8], [0, 0], [4, 0], [8, 0]].map(([x, y]) => N.hedefBolge(x, y)), [0, 1, 2, 3, 4, 5]); const v = N.siraliVurus;
+  assert.equal(v(1, 7, 60, 0, 0), 'kurtardi'); assert.equal(v(1, 7, 60, 3, 0), 'gol'); assert.equal(v(1, 7, 30, 3, 0), 'kurtardi', 'yavaş topa yetişir'); assert.equal(v(1, 7, 30, 2, 0), 'gol'); assert.equal(v(4, 8, 60, 1, 0), 'kurtardi'); assert.equal(v(4, 0, 60, 5, 0), 'gol');
+  assert.equal(v(1, 7, 80, 2, 0), 'gol', 'temiz vuruş auta gitmez'); assert.equal(v(1, 7, 99, 2, 40), 'aut'); assert.ok(N.autSansi(0, 8, 99) > N.autSansi(1, 7, 99));
+});
