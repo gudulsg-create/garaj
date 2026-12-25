@@ -27,7 +27,7 @@ function saha() {
 }
 function tribun() {
   const s = sekil(); let t = 7; const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; const F = [0xd8433a, 0x2f6fc4, 0xf3c23c, 0xe9edf2, 0x3f9d63, 0x8a93a6, 0x24344f]; const K = [0xf0c79c, 0xc98d5f, 0x8a5a3a];
-  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -20; i <= 20; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; s.kutu(x, y + h / 2, z, 0.36, h, 0.24, 0, F[Math.floor(r() * F.length)]).kutu(x, y + h + 0.11, z, 0.2, 0.22, 0.2, 0, K[Math.floor(r() * 3)]); } }
+  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -30; i <= 30; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; s.kutu(x, y + h / 2, z, 0.36, h, 0.24, 0, F[Math.floor(r() * F.length)]).kutu(x, y + h + 0.11, z, 0.2, 0.22, 0.2, 0, K[Math.floor(r() * 3)]); } }
   s.kutu(0, 6.6, -15.2, 36, 1.2, 0.5, 0, 0x101a30); for (const x of [-5.2, 5.2]) { s.cubuk([x, 5, -14.6], [x, 9.1, -14.6], 0.14, 0x4a5876, 8); s.kutu(x, 9.5, -14.5, 3, 1.5, 0.25, 0.08, 0x27344f); } return s.bitir();
 }
 function lambalar() { const s = sekil(); for (const x of [-5.2, 5.2]) for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) s.kure(x - 1.12 + i * 0.56, 9.18 + j * 0.62, -14.3, 0.22, 0.22, 0.1, 0xfff6d8, 6, 10); return s.bitir(); }
@@ -69,6 +69,11 @@ function kaleciKareleri(g) {
 }
 function durus(l, t) { if (t <= l[0][0]) return l[0][1]; const i = l.findIndex((k) => k[0] > t); if (i < 0) return l.at(-1)[1]; const [a, b] = [l[i - 1], l[i]]; const u = (t - a[0]) / (b[0] - a[0]); const e = u * u * (3 - 2 * u); return a[1].map((x, k) => x + (b[1][k] - x) * e); }
 
+/** Tam ekranda tuval bütün ekranı kaplar; 4:5'lik asıl kare kutunun yerine oturur, saha ve tribün çevresine doğru sürer. */
+function kadraj(el) {
+  const kutu = el.parentNode?.classList.contains('pk-tam') && el.parentNode.querySelector('.pk-kutu'); if (!kutu) return PV; const k = kutu.getBoundingClientRect(); const c = el.getBoundingClientRect(); if (!k.width || !c.width) return PV;
+  return carp4(new Float32Array([k.width / c.width, 0, 0, 0, 0, k.height / c.height, 0, 0, 0, 0, 1, 0, (2 * (k.left - c.left) + k.width) / c.width - 1, 1 - (2 * (k.top - c.top) + k.height) / c.height, 0, 1]), PV);
+}
 /** Sahne; 3B yoksa null. guncelle({ g: son vuruş ya da null, vurucu, kaleci: renkler, gec }) */
 export function penaltiStadi() {
   const el = document.createElement('canvas'); el.className = 'pn-uc'; el.setAttribute('aria-hidden', 'true'); const m = motorKur(el); if (!m) return null;
@@ -88,12 +93,12 @@ export function penaltiStadi() {
   const u = uyanik(el, (n) => {
     if (!d) return; const g = d.g; const t = g ? n - bas : -1; const l = [{ a: A.saha, m: yerlestir(0, 0, 0), p: 0.12 }, { a: A.tribun, m: yerlestir(0, g?.sonuc === 'gol' && t > vurusAni(g) ? Math.abs(Math.sin(n / 95)) * 0.1 : 0, 0), p: 0.05, g: false }, { a: A.lamba, m: yerlestir(0, 0, 0), i: 1, g: false }];
     for (const x of [-5.2, 5.2]) for (const [r, s] of [[3.4, 0.1], [2, 0.16]]) l.push({ a: A.disk, m: yerlestir(x, 9.5, -14, 0, 0, 0, [r * 1.3, r, 1]), r: 0xfff1c4, i: 1, s, g: false });
-    for (let i = -2; i <= 2; i++) { l.push({ a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.6, 0, 0, 0, [2.02, 0.48, 1]), r: i % 2 ? 0xc9281f : 0x12326b, i: 0.35, g: false }, { a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.57, 0, 0, 0, [0.96, 0.48, 1]), d: yazi.doku, dk: yazi.bolge(i % 2 ? 2 : 3), dm: 2, i: 0.6, g: false }); }
+    for (let i = -4; i <= 4; i++) { l.push({ a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.6, 0, 0, 0, [2.02, 0.48, 1]), r: i % 2 ? 0xc9281f : 0x12326b, i: 0.35, g: false }, { a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.57, 0, 0, 0, [0.96, 0.48, 1]), d: yazi.doku, dk: yazi.bolge(i % 2 ? 2 : 3), dm: 2, i: 0.6, g: false }); }
     const kv = g ? durus([...VURUCU, ...(g.sonuc === 'gol' ? SEVINC : UZUNTU)], t) : VURUCU[0][1].map((x, i) => x + (i === 1 ? Math.sin(n / 420) * 0.008 : i === 5 ? Math.sin(n / 420) * 0.03 : 0)); const pv = [...kv]; pv[2] += TOPZ; oyuncu(l, V, pv, PI - kv[3], d.vurucu, d.vurucu, 0);
     const kk = g ? durus(kaleciKareleri(g), t) : HAZIR.map((x, i) => x + (i === 0 ? Math.sin(n / 520) * 0.16 : i === 1 ? Math.abs(Math.sin(n / 260)) * 0.035 : 0)); oyuncu(l, K, kk, 0, d.kaleci, 0x1c2a4c, 1);
     const [p, don] = topYeri(t); l.push({ a: A.top, m: carp4(yerlestir(...p), yerlestir(0, 0, 0, -don, don * 0.25, 0, R)), p: 0.6 });
     if (g && t > TEMAS && t < vurusAni(g) + 260) { let on = p; for (let i = 1; i < 13; i++) { const tt = t - i * 20; if (tt < TEMAS) break; const [q] = topYeri(tt); const uz = Math.hypot(q[0] - on[0], q[1] - on[1], q[2] - on[2]); if (uz > 0.02) l.push({ a: A.sil, m: arasi(q, on, R * (0.95 - i * 0.065)), r: 0xffe14a, i: 1, s: 0.5 - i * 0.036, g: false }); on = q; } }
-    m.ciz({ gun: [-0.5, 1, 0.55], gunR: [1.9, 1.86, 1.75], ust: [0.62, 0.72, 0.92], alt: [0.24, 0.34, 0.26], pv: PV, goz: GOZ, golge: { m: [0, 0.6, 4.2], r: 6.4 }, zemin: 0x0a1430, l });
+    m.ciz({ gun: [-0.5, 1, 0.55], gunR: [1.9, 1.86, 1.75], ust: [0.62, 0.72, 0.92], alt: [0.24, 0.34, 0.26], pv: kadraj(el), goz: GOZ, golge: { m: [0, 0.6, 4.2], r: 6.4 }, zemin: 0x0a1430, l });
   });
   return { el, guncelle: (y) => { d = y; bas = performance.now() - (y.gec ?? 0); u.uyan(y.g ? 3400 : 1500); }, kapat: () => { u.kapat(); m.kapat(); } };
 }

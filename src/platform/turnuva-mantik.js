@@ -59,7 +59,7 @@ export function turnuvaMaclari(masalar, kmasalar) { const g = {}; for (const l o
 
 /** Günlük turnuvada bir maç: saati gelince iki rakip kendi telefonundan girer. Beş dakika içinde gelmeyen elenir, berabere biten maç hemen yeniden oynanır. */
 function gunlukMac(m, l, t) {
-  const kura = (z) => ({ ...m, kazanan: karma(`${m.ad}|kura`) % 2 ? m.a : m.b, neden: 'kura', z }); let bas = m.acilis; let bekleyen = new Set(); let masa;
+  const kura = (z) => ({ ...m, kazanan: karma(`${m.ad}|kura`) % 2 ? m.a : m.b, neden: 'kura', z }); let bas = m.vade; let bekleyen = new Set(); let masa;
   for (const x of l) {
     const son = Math.min(bas + GELME, m.son); if (x.basladi && x.basladi <= son + PAY) {
       if (!x.bitti || x.bitti > m.son + SON_UZATMA) return t < m.son + SON_UZATMA ? { ...m, masa: x.id, suruyor: true } : kura(m.son + SON_UZATMA);
@@ -68,20 +68,20 @@ function gunlukMac(m, l, t) {
     }
     if (x.iptal) continue; for (const u of x.gelen) if ((x.oturma[u] ?? x.acildi) <= son) bekleyen.add(u); masa = x.id;
   }
-  const son = Math.min(bas + GELME, m.son); if (t < son + PAY) return { ...m, masa, gelme: son, tekrar: bas !== m.acilis }; return bekleyen.size === 1 ? { ...m, kazanan: [...bekleyen][0], neden: 'gelmedi', z: son + PAY } : kura(son + PAY);
+  const son = Math.min(bas + GELME, m.son); if (t < son + PAY) return { ...m, masa, gelme: son, tekrar: bas !== m.vade }; return bekleyen.size === 1 ? { ...m, kazanan: [...bekleyen][0], neden: 'gelmedi', z: son + PAY } : kura(son + PAY);
 }
 /**
  * Eleme ağacı: {kisi, iptal, turlar: [[{a, b, ad, son, kazanan, neden, masa, z}]], sampiyon: {u, z} | null}
- * acilis: günlük turnuvada maçın saati, gelme: masaya gelmek için son an
+ * acilis: günlük turnuvada maça girilebilen an; önceki turun bütün maçları bitince beklemeden açılır. vade: planlı saat, gelmeyen buna göre elenir (erken açılan tur kimseyi erken elemez). gelme: masaya gelmek için son an
  * neden: 'mac' oynandı, 'bay' rakipsiz geçti, 'gelmedi' rakibi masaya gelmedi, 'kura' maç oynanmadı.
  */
 export function agac(no, oyun, kayit, maclar, t) {
   const kisi = katilanlar(no, oyun, kayit); const bas = baslama(no); if (t < kapanis(no) || !oynanir(no)) return { kisi, turlar: [], sampiyon: null }; if (kisi.length < EN_AZ_KISI) return { kisi, iptal: true, turlar: [], sampiyon: null };
   const R = Math.ceil(Math.log2(kisi.length)); const bay = 2 ** R - kisi.length; const kuyruk = [...kisi]; const turlar = []; const aralik = (bitisi(no) - bas) / R;
   for (let r = 0; r < R; r++) {
-    const son = bas + (r + 1) * aralik; turlar.push(Array.from({ length: 2 ** (R - 1 - r) }, (_, j) => {
+    const son = bas + (r + 1) * aralik; const turBitti = r && turlar[r - 1].every((x) => x.kazanan) ? Math.max(...turlar[r - 1].map((x) => x.z)) : Infinity; turlar.push(Array.from({ length: 2 ** (R - 1 - r) }, (_, j) => {
       const ad = macAdi(no, oyun, r, j); const m = r ? { a: turlar[r - 1][2 * j].kazanan, b: turlar[r - 1][2 * j + 1].kazanan } : { a: kuyruk.shift(), b: j < bay ? undefined : kuyruk.shift() }; Object.assign(m, { ad, son });
-      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (gunluk(no)) m.son = Math.max(son, m.acilis + EN_KISA); if (!m.a || !m.b) return m;
+      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) { m.vade = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); m.acilis = Math.min(m.vade, turBitti); m.son = Math.max(son, m.vade + EN_KISA); } if (!m.a || !m.b) return m;
       const l = (maclar[ad] ?? []).filter((x) => x.izin === [m.a, m.b].sort().join('|') && x.gelen.every((u) => u === m.a || u === m.b)).filter((x) => gunluk(no) || !x.iptal); if (gunluk(no)) return gunlukMac(m, l, t); const oyn = l.find((x) => x.kazanan && x.basladi <= son && x.bitti <= son + UZATMA); if (oyn) return { ...m, kazanan: oyn.kazanan, neden: 'mac', masa: oyn.id, z: oyn.bitti };
       const acik = l.filter((x) => !x.bitti).at(-1); m.masa = acik?.id; m.suruyor = !!acik?.basladi; if (t < son || (m.suruyor && acik.basladi <= son && t < son + UZATMA)) return m;
       const bekleyen = [...new Set(l.filter((x) => !x.basladi && x.acildi <= son).flatMap((x) => x.gelen))]; const z = acik?.basladi && acik.basladi <= son ? son + UZATMA : son; if (bekleyen.length === 1) return { ...m, kazanan: bekleyen[0], neden: 'gelmedi', z };

@@ -19,7 +19,7 @@ test('günlük turnuva: rakip ve saat bir saat önceden belli, 4–18 kişi bir 
   assert.deepEqual(T.maclarim('u0', gkayit(4), {}, {}, D - S - 1), []); const [ben] = T.maclarim('u0', gkayit(4), {}, {}, D - S); assert.equal(ben.m.acilis, D); assert.ok(ben.m.a && ben.m.b); assert.equal(T.girilir(ben.m, D - 1), false); assert.equal(T.girilir(ben.m, D), true);
   for (let n = 4; n <= 18; n++) {
     const k = gkayit(n); const km = {}; const R = Math.ceil(Math.log2(n)); let a = T.agac(101, 'penalti', k, {}, D);
-    for (let r = 0; r < R; r++) { const ac = D + (r * S) / R; for (const m of a.turlar[r].filter((x) => x.neden !== 'bay')) { assert.equal(m.acilis, ac, 'turun saati sabit'); km[`${r}${m.ad}`] = gmac(m, m.b, ac + dk, ac + 4 * dk); } a = T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), ac + 5 * dk); }
+    for (let r = 0; r < R; r++) { const ac = D + (r * S) / R; for (const m of a.turlar[r].filter((x) => x.neden !== 'bay')) { assert.equal(m.acilis, r ? D + ((r - 1) * S) / R + 4 * dk : ac, 'önceki tur bitince açılır'); assert.equal(m.vade, ac); km[`${r}${m.ad}`] = gmac(m, m.b, ac + dk, ac + 4 * dk); } a = T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), ac + 5 * dk); }
     assert.equal(Object.keys(km).length, n - 1); assert.ok(a.sampiyon.z < T.bitisi(101)); assert.equal(defter({ turnuva: k, kmasalar: km, simdi: T.bitisi(101) }).uye(a.sampiyon.u).bakiye, 3250 + 250 * n);
   }
 });
@@ -82,4 +82,9 @@ test('özel akşam turnuvası: 25 Aralık 22.45 (22.30 ertelendi), kayıt başla
   for (let r = 0, t = B; r < 3; r++, t = B + (r * S) / 3) { const a = T.agac(O, 'penalti', k, T.turnuvaMaclari({}, km), t); for (const m of a.turlar[r].filter((x) => x.neden !== 'bay')) { assert.ok(T.girilir(m, t)); km[m.ad] = gmac(m, m.b, t + dk, t + 4 * dk); } }
   const s = T.agac(O, 'penalti', k, T.turnuvaMaclari({}, km), B + S).sampiyon; assert.equal(defter({ turnuva: k, kmasalar: km, simdi: B + S }).uye(s.u).bakiye, 1000 - 250 + 2500 + 1250);
   k[O].penalti = { u0: k[O].penalti.u0 }; assert.equal(defter({ turnuva: k, simdi: B + 1 }).uye('u0').bakiye, 1000, 'dört kişi olmazsa iade');
+});
+test('tur bitince sonraki tur beklemeden açılır, gelmeyen yine planlı saate göre elenir', () => {
+  const k = gkayit(4); const [x, y] = T.agac(101, 'penalti', k, {}, D).turlar[0]; const km = { x: gmac(x, x.a, D + dk, D + 4 * dk) }; const fin = (t) => T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), t).turlar[1][0];
+  assert.equal(fin(D + 5 * dk).acilis, D + 30 * dk, 'öbür maç sürerken beklenir'); km.y = gmac(y, y.b, D + 2 * dk, D + 6 * dk); const f = fin(D + 6 * dk); assert.equal(f.acilis, D + 6 * dk); assert.ok(T.girilir(f, D + 6 * dk)); assert.equal(f.gelme, D + 35 * dk);
+  assert.equal(fin(D + 20 * dk).kazanan, undefined, 'erken açıldı diye kimse elenmez'); km.f = gmac({ ...f }, y.b, D + 7 * dk, D + 10 * dk); assert.deepEqual(T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), D + 10 * dk).sampiyon, { u: y.b, z: D + 10 * dk });
 });
