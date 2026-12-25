@@ -29,11 +29,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Manrope,system
 .band{padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
 h1,h2,h3,.dev{font-weight:800;font-family:Manrope,system-ui,sans-serif;line-height:1.05;margin:0}
 h2{font-size:clamp(28px,4vw,44px)}h3{font-size:20px}
-.ust{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
+header.ust{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding-block:14px;border-bottom:1px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px}.logo svg{width:44px;height:44px}.logo h1{font-size:34px}
 .durum{margin:0;font-weight:600;color:var(--mut)}
 main{flex:1;padding-block:clamp(18px,3vw,40px);width:100%;max-width:1240px;margin:0 auto}
-.alt{padding:12px 16px;text-align:center;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
+footer.alt{padding:12px 16px;text-align:center;font-size:13px;color:var(--mut);border-top:1px solid var(--line)}
 button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);font-weight:800;cursor:pointer;box-shadow:var(--shadow)}
 @media(hover:hover){button:hover:not(:disabled){border-color:var(--mut)}}
@@ -103,7 +103,7 @@ a.kucuk{padding:6px 12px;font-size:15px}
 a.dugme.ana{background:var(--primary);color:#fff}
 
 /* başlık: garaj bandı */
-.ust{flex:none;background:#141210;color:#ffd23f;border-bottom:0;padding-block:12px;position:sticky;top:0;z-index:20}
+header.ust{flex:none;background:#141210;color:#ffd23f;border-bottom:0;padding-block:12px;position:sticky;top:0;z-index:20}
 .ust .logo{display:flex;align-items:center;gap:10px;color:#ffd23f;text-decoration:none}
 .ust .logo svg{width:38px;height:38px}
 .ust .logo h1{font-size:30px;letter-spacing:.5px}
@@ -301,7 +301,7 @@ body.kapida{overflow:hidden}
 
 /* Coin */
 .coin{width:20px;height:20px;flex:none}
-.coin-yer{margin-left:auto}.coin-yer+.profil{margin-left:0}.ust{gap:10px}
+.coin-yer{margin-left:auto}.coin-yer+.profil{margin-left:0}header.ust{gap:10px}
 .coin-cip{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 12px 4px 8px;border-radius:99px;background:#2d281c;color:#ffd23f;text-decoration:none;font-weight:800;font-variant-numeric:tabular-nums}
 @media (max-width:360px){.ust .logo h1{font-size:22px}}
 
@@ -460,7 +460,7 @@ body.kapida{overflow:hidden}
 .is-kamyon{position:relative;justify-self:end;margin-bottom:16px;border:solid #141210;border-width:0 5px 12px;border-radius:0 0 6px 6px;background:linear-gradient(transparent 14.2%,#141210 0)}.is-kamyon canvas{display:block;height:min(54vh,466px);height:min(54svh,466px);max-width:100%;aspect-ratio:7/14;cursor:grab}.is-kamyon i{position:absolute;bottom:-28px;left:12%;width:32px;height:32px;border-radius:50%;background:radial-gradient(circle,#141210 0 3px,#d8d2c0 4px 8px,#141210 9px);border:2px solid #fffaf0}.is-kamyon i+i{left:auto;right:12%}
 .is-yan{display:grid;align-content:end;gap:14px;padding-bottom:16px;font-weight:700;font-size:14px}.is-yan p{margin:0;display:grid}.is-yan b{font:800 24px/1.1 Manrope,sans-serif}.is-sonra{display:block;width:96px;height:134px;margin-top:4px;background:#4a4436;border:3px solid #141210;border-radius:6px}
 .is-tus{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr 1fr 1.5fr;gap:8px}.is-tus button{min-height:58px;padding:0;touch-action:none}.is-tus svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.is-duyuru{grid-column:1/-1;margin:0;min-height:24px;text-align:center;font-weight:800}
-.is-tablo{scroll-margin-top:80px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.is-tablo.iki{grid-template-columns:repeat(2,minmax(0,1fr))}.is-tablo li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 6px;align-items:center;padding:4px 6px;border:2px solid transparent;border-radius:8px;font-size:14px;font-weight:700}.is-tablo .avatar{width:30px;height:30px;font-size:11px;grid-row:1/3}.is-tablo li>span{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.is-tablo small{font-weight:600;font-size:12px}.is-tablo b{font:800 17px/1 Manrope,sans-serif}.is-tablo .ben{background:var(--panel);border-color:var(--line)}.is-tablo .yok{opacity:.5}
+.is-tablo{scroll-margin-top:80px;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.is-tablo.iki{grid-template-columns:repeat(2,minmax(0,1fr))}.is-tablo li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 6px;align-items:center;padding:4px 6px;border:2px solid transparent;border-radius:8px;font-size:14px;font-weight:700}.is-tablo .avatar{width:30px;height:30px;font-size:11px;grid-row:1/3}.is-tablo li>span:not(.avatar){display:flex;justify-content:space-between;gap:4px;white-space:nowrap}.is-tablo small{font-weight:600;font-size:12px}.is-tablo b{font:800 17px/1 Manrope,sans-serif}.is-tablo .ben{background:var(--panel);border-color:var(--line)}.is-tablo .yok{opacity:.5}
 .is-mallar{display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;margin:0;font-size:14px;font-weight:700}.is-mallar span{display:flex;align-items:center;gap:6px}.is-mallar img{border:2px solid #141210;border-radius:4px}
 
 /* Kapak Maçı */
@@ -588,7 +588,7 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--acc);outline-off
 .tablo td{padding-block:11px}
 .oy.lider{outline-width:2px}
 h2,h3{letter-spacing:-.025em;line-height:1.15}
-.alt{padding-block:20px}
+footer.alt{padding-block:20px}
 
 
 /* Navigation */
@@ -1033,7 +1033,7 @@ body:has(.tr-sayfa){background:#050a24}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.1.4 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.1.5 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};

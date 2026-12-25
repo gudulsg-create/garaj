@@ -31,3 +31,7 @@ test('gerçek Garaj paketi sözdizimi olarak geçerli', () => {
   const js = paketle(join(import.meta.dirname, '..', 'src', 'platform', 'ana.js'));
   assert.doesNotThrow(() => new Function(js));
 });
+test('sayfa üst ve alt çubuğunun stili oyun masasındaki .ust/.alt kart yerlerine bulaşmaz', async () => {
+  const { readFileSync } = await import('node:fs'); const css = readFileSync(new URL('../src/platform/stil.css', import.meta.url), 'utf8');
+  assert.deepEqual(css.match(/(^|[},])\s*\.(ust|alt)\{/gm) ?? [], []);
+});
