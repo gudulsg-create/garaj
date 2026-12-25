@@ -25,7 +25,7 @@ export function baslat(kok) {
     if (!basladi) return; const once = s.bitti; const yol = s.yol;
     kacakAdim(s, dt);
     kacakEfekti(s, yol);
-    if (once || !s.bitti) return; const p = puani(s); const yeni = rekorYaz('kacak', p); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('kacak')); sira.gonder();
+    if (once || !s.bitti) return; const p = puani(s); const yeni = rekorYaz('kacak', p); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('kacak')); sira.bitti(p);
     const bu = s; bekleyen = setTimeout(() => { if (s === bu) perde(kok, yeni ? 'Yeni rekor!' : CARPTI[s.carpan], `${sayi(Math.floor(s.yol))} metre kaçtın, ${sayi(s.somun)} somun topladın. Puanın ${sayi(p)}.`, [['basla', 'Tekrar kaç']]); }, 850);
   }, () => {
     yaz('metre', Math.floor(s.yol)); yaz('somun', s.somun); const y = s.miknatis > 0 ? 'Mıknatıs' : s.kalkan ? 'Kalkan' : ''; if (y !== sonGuc) { sonGuc = y; guc.hidden = !y; guc.firstChild.textContent = y; } if (y) guc.querySelector('u').style.width = `${s.miknatis > 0 ? (s.miknatis / GUC.miknatis) * 100 : 100}%`;

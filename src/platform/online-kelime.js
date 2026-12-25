@@ -3,6 +3,8 @@ import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Ajan Sensin / Kim Farklı? oda içi oynanış. Her oyuncu kendi telefonunda kendi kartını görür ve oy verir.
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
 import { sayi } from './hesap.js';
+import { sonucKaydet } from './sonuc-kayit.js';
+import { kelimeKaydi } from './siralama-mantik.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { oyunuKur, oylamaBaslat, oylamayiKapat, sonrakiTur, oySay, siradaki, soyledikleri, turAnahtari, oyundanCikar } from './online-mantik.js';
 import { CIFTLER, KATEGORILER } from '../oyunlar/kimfarkli/deste.js';
@@ -57,7 +59,7 @@ async function oyunuBaslat(kod, oda, uye, ayar) {
   gizli[uye.id] = { ...gizli[uye.id], tam: JSON.stringify({ tam: k.tam, ids: k.ids }) };
   await sil(`oylar/${kod}`).catch(() => {});
   await yaz(`gizli/${kod}`, gizli);
-  await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar, acik: JSON.stringify(k.acik), hazir: null, soz: null });
+  await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar, acik: JSON.stringify({ ...k.acik, no: Date.now() }), hazir: null, soz: null });
 }
 
 /** Oyun ekranı. oda değiştikçe odaSayfasi çağırır; kendi kartını ve oyları kendisi dinler. */
@@ -208,6 +210,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '', foto = () => null)
     const y = kok.querySelector('#ok-soz'); if (y && yazi) { y.value = yazi.v; if (yazi.odak) { y.focus({ preventScroll: true }); y.setSelectionRange(yazi.bas, yazi.bas); } }
     ucGoster();
     const a = A(); const bende = a?.faz === 'ipucu' && sirada() === uye.id; if (bende && siraBende === false) efekt('sira'); siraBende = bende;
+    if (kurucu() && a?.no && a.kazanan && a.sonuc) sonucKaydet(`${kod}-${a.no}`, () => kelimeKaydi(a, oda.oyun, uye.id));
     saatKur();
   }
 

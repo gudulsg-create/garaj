@@ -47,7 +47,7 @@ export function baslat(kok) {
   const yon = () => { const t = [...basili.values(), ...klavye]; let x = 0; let y = 0; for (const [n0, , a, b] of TUSLAR) if (t.includes(n0)) { x += a; y += b; } return { x, y }; };
   const dur = dongu(1 / 60, (dt) => {
     if (durdu) return; const once = s.bitti; balikAdim(s, dt, yon(), basili.size > 0 || klavye.size > 0); for (const e of s.ses.splice(0)) cal(NOTA[e] ?? []); if (once || !s.bitti) return;
-    kapandi = performance.now(); const yeni = rekorYaz(ID, s.puan); yaz('rekor', rekorAl(ID)); sira.gonder(); navigator.vibrate?.(80); perde(kok, yeni ? 'Yeni rekor!' : 'Yakalandın', `${s.bolum}. bölüme kadar yüzdün, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar dal']]);
+    kapandi = performance.now(); const yeni = rekorYaz(ID, s.puan); yaz('rekor', rekorAl(ID)); sira.bitti(s.puan); navigator.vibrate?.(80); perde(kok, yeni ? 'Yeni rekor!' : 'Yakalandın', `${s.bolum}. bölüme kadar yüzdün, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar dal']]);
   }, () => { yaz('puan', s.puan); yaz('bolum', s.bolum); ciz(); });
   const basla = () => { s = balikKur(); s.basladi = true; durdu = false; durYazi(); perde(kok); };
   const durYazi = () => { kok.querySelector('[data-dur] span').textContent = durdu ? 'Sürdür' : 'Durdur'; };

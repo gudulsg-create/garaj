@@ -3,6 +3,8 @@ import { efekt } from './efekt.js';
 import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Kaçak Lastik yarışı. Yol tohumdan kurulur, başlangıç sunucu saatine bağlıdır; her telefon yalnız kendi yerini yazar (oylar/{kod}/y{no}/{üye}).
 import { dinle, yaz, guncelle, sil } from './bulut.js';
+import { sonucKaydet } from './sonuc-kayit.js';
+import { yarisKaydi } from './siralama-mantik.js';
 import { kacakKur, kacakAdim, kacakHareket, DEPO, TURBO, GUC, SERIT } from '../oyunlar/atari/kacak.js';
 import { PARKUR, EN_COK, GERI_SAY, RENK, renkYazi, rastKur, katilanlar, yarisKur, yonetenKim, siralama, yarisBitti, tahmin, sureYazi, galibiyet } from '../oyunlar/atari/kacak-yaris.js';
 import { tuval, dongu, kafaKur } from '../oyunlar/atari/cizim.js';
@@ -65,7 +67,7 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
       else efekt('kaybet');
     }
     tabloCiz(l); if (!benim()) return; yolCiz(l);
-    if (bitti && l[0]?.durum === 'bitti' && galipYazildi !== Y.no && yonetenKim(oda) === uye.id) { galipYazildi = Y.no; if (!oda.galip?.[`g${Y.no}`]) yaz(`odalar/${kod}/galip/g${Y.no}`, l[0].id).catch(() => {}); }
+    if (bitti && l[0]?.durum === 'bitti' && galipYazildi !== Y.no && yonetenKim(oda) === uye.id) { galipYazildi = Y.no; const Q = Y; if (l.length > 1) sonucKaydet(`${kod}-${Q.z}`, () => yarisKaydi(Q, l, uye.id)); if (!oda.galip?.[`g${Y.no}`]) yaz(`odalar/${kod}/galip/g${Y.no}`, l[0].id).catch(() => {}); }
     const say = $('.kl-say'); const y = t < 0 ? (t > -3000 ? String(Math.ceil(-t / 1000)) : 'Hazır ol') : t < 700 ? 'Kaç!' : ''; if (say.textContent !== y) { say.textContent = y; say.classList.toggle('kisa', y.length > 1); } const sr = $('.kl-sira'); const yz = `${l.findIndex((x) => x.id === uye.id) + 1}.<small> / ${l.length}</small>`; if (sr.dataset.son !== yz) { sr.dataset.son = yz; sr.innerHTML = yz; }
     const u = $('.kl-depo u'); u.style.width = `${s.turbo > 0 ? (s.turbo / TURBO) * 100 : (s.depo / DEPO) * 100}%`; $('.kl-depo').classList.toggle('acik', s.turbo > 0); const gc = $('.kl-guc'); const gy = s.miknatis > 0 ? 'Mıknatıs' : s.kalkan ? 'Kalkan' : ''; if (gc.hidden === !!gy) gc.hidden = !gy; if (gy) { gc.firstChild.textContent = gy; gc.querySelector('u').style.width = `${s.miknatis > 0 ? (s.miknatis / GUC.miknatis) * 100 : 100}%`; }
     const rakipler = l.filter((x) => x.id !== uye.id && x.durum !== 'koptu').map((x) => { const k = kayit[x.id] ?? { d: 0, x: ((x.s % 3) - 1) * SERIT, t: n }; const h = tahmin(k, n); let o = yer.get(x.id); if (!o || Math.abs(o.d - h.d) > 14) { o = { d: h.d, y: h.y }; yer.set(x.id, o); } o.d += (h.d - o.d) * 0.2; o.y += (h.y - o.y) * 0.45; return { id: x.id, ad: x.ad, yuz: yuz(x.id), renk: RENK[x.s % RENK.length], renkYazi: renkYazi(x.s), h: k.h ?? 0, ...h, d: o.d, y: o.y }; });

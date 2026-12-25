@@ -41,8 +41,9 @@ export function baslat(kok) {
       else { efekt('tas'); yerinde('toz', c, p.x/W, p.y/H); }
     }
     if (s.durum === son) return; son = s.durum;
+    if (s.durum === 'kaybetti') sira.bitti(0);
     if (s.durum === 'kaybetti') perde(kok, 'Lastik bitti', `${s.cisim.filter((x) => x.tur === 'teneke').length} teneke ayakta kaldı.`, [['tekrar', 'Tekrar dene']]);
-    if (s.durum !== 'kazandi') return; if (rekorYaz(`sapan-p${s.bolum}`, s.puan)) { efekt('rekor'); gorsel('konfeti'); } sira.gonder(); const sonraki = s.bolum + 1; const var_ = sonraki < BOLUMLER.length; if (var_) { rekorYaz('sapan', sonraki); acik = Math.max(acik, sonraki); } bolumler();
+    if (s.durum !== 'kazandi') return; if (rekorYaz(`sapan-p${s.bolum}`, s.puan)) { efekt('rekor'); gorsel('konfeti'); } sira.bitti(s.puan); const sonraki = s.bolum + 1; const var_ = sonraki < BOLUMLER.length; if (var_) { rekorYaz('sapan', sonraki); acik = Math.max(acik, sonraki); } bolumler();
     perde(kok, var_ ? 'Tezgâh temiz!' : 'Garajın ustası sensin!', `${sayi(s.puan)} puan, ${s.atis} atış arttı.`, var_ ? [['sonraki', 'Sonraki bölüm'], ['tekrar', 'Tekrar']] : [['tekrar', 'Tekrar oyna']]);
   }, () => {
     yaz('bolum', s.bolum + 1); yaz('atis', s.atis); yaz('puan', s.puan); if (sahne) { sahne.ciz(s, cek); return; } // 3B açılmayan telefonda düz çizim

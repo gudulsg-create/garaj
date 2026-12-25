@@ -25,7 +25,7 @@ export function baslat(kok) {
       efekt('birles', { perde: 1.35 * .89 ** boy }); const p = s.pat.at(-1); if (p) yerinde('yildiz', c, p.x/W, p.y/H);
     }
     if (once || !s.bitti) return;
-    efekt('davul'); gorsel('sars'); const yeni = rekorYaz('teker', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('teker')); sira.gonder(); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
+    efekt('davul'); gorsel('sars'); const yeni = rekorYaz('teker', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('teker')); sira.bitti(s.puan); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
   }, () => {
     yaz('puan', s.puan); if (sonSira !== s.siradaki) { sonSira = s.siradaki; sg.clearRect(0, 0, 88, 88); teker(sg, sonSira, 44, 44); }
     if (sahne) { sahne.ciz(s, x, basladi && !s.bitti); return; } // 3B açılmayan telefonda düz çizim
