@@ -82,7 +82,7 @@ test('lobi çağrısı yalnız kurucudan, açık oda için ve sunucu zamanıyla 
 });
 test('skor: üye yalnız kendi puanını, yalnız yükselterek yazar', () => {
   const d = kur(); const p = (n, z = TS) => ({ p: n, z }); const hayir = (...x) => assert.equal(d.yaz(...x), false, JSON.stringify(x));
-  assert.ok(d.yaz('ua', 'skor/ucus/a', p(10))); assert.ok(d.yaz('ua', 'skor/ucus/a', p(11))); assert.ok(d.yaz('ub', 'skor/teker/b', p(5))); assert.ok(d.oku('uc', 'skor/ucus')); assert.ok(!d.oku('ux', 'skor/ucus'));
+  assert.ok(d.yaz('ua', 'skor/ucus/a', p(10))); assert.ok(d.yaz('ua', 'skor/ucus/a', p(11))); assert.ok(d.yaz('ub', 'skor/teker/b', p(5))); assert.ok(d.yaz('ub', 'skor/kacak/b', p(840))); assert.ok(d.oku('uc', 'skor/ucus')); assert.ok(!d.oku('ux', 'skor/ucus'));
   hayir('ua', 'skor/ucus/a', p(11)); hayir('ua', 'skor/ucus/a', p(3)); hayir('ua', 'skor/ucus/a', null); hayir('ub', 'skor/ucus/a', p(99)); hayir('ux', 'skor/ucus/x', p(9)); hayir('ua', 'skor/baska/a', p(9)); hayir('ua', 'skor/sapan/a', p(1.5)); hayir('ua', 'skor/sapan/a', p(5, 123)); hayir('ua', 'skor/sapan/a', { ...p(5), x: 1 });
 });
 test('Uçuş turu: ilk binen açar, 6 saniye sonra damgalanır, sıradaki tur ancak sonra açılır', () => {

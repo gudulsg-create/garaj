@@ -10,6 +10,7 @@ import { baslat as ucusBaslat } from '../oyunlar/atari/ucus-ui.js';
 import { baslat as sapanBaslat } from '../oyunlar/atari/sapan-ui.js';
 import { baslat as parcaBaslat } from '../oyunlar/atari/parca-ui.js';
 import { baslat as tekerBaslat } from '../oyunlar/atari/teker-ui.js';
+import { baslat as kacakBaslat } from '../oyunlar/atari/kacak-ui.js';
 import { baslat as geceBaslat } from '../oyunlar/gece/ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
@@ -90,6 +91,7 @@ export const OYUNLAR = [
 const cizgi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** Tek kişilik oyunlar: herkes kendi telefonunda kendi rekorunu kırar. */
 export const TEK_OYUNLAR = [
+  { id: 'kacaklastik', ad: 'Kaçak Lastik', oyuncu: 'Sanayide 3B kaçış', resim: cizgi('M20 13a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM16 13a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM1 9h4M2 13h2M1 17h4'), baslat: kacakBaslat },
   { id: 'ucankafa', ad: 'Uçan Kafa', oyuncu: 'Profil fotoğrafın uçar', resim: cizgi('M21 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0zM13 11v.1m4-.1v.1M13.5 14q1.500 1 3 0M9 10L2 7l3 7h4'), baslat: ucusBaslat },
   { id: 'sapan', ad: 'Lastik Sapanı', oyuncu: 'Tenekeleri devir, 8 bölüm', resim: cizgi('M12 22v-8L6 4m6 10l6-10M6 5q6 8 12 0'), baslat: sapanBaslat },
   { id: 'parca', ad: 'Parça Birleştir', oyuncu: 'Vidadan garaja', resim: cizgi('M3 3h8v8H3zM13 13h8v8h-8zM15 7h5m-2-2l2 2-2 2M9 17H4m2-2l-2 2 2 2'), baslat: parcaBaslat },
