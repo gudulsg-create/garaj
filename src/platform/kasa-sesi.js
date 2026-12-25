@@ -1,12 +1,37 @@
 // İlk kullanıcı hareketinde ses çıkışını hazırla. Harici ses dosyası gerekmez.
 let ses;
+let cikis;
+let acik = true;
+try { acik = localStorage.getItem('garaj-ses') !== '0'; } catch { /* Gizli sekme. */ }
+const dinleyen = new Set();
+export const sesAcik = () => acik;
+export const sesBaglami = () => ses;
+export function sesDinle(f) {
+  dinleyen.add(f);
+  return () => dinleyen.delete(f);
+}
+function bildir() { for (const f of dinleyen) f(); }
+export function sesDegistir() {
+  acik = !acik;
+  try { localStorage.setItem('garaj-ses', acik ? '1' : '0'); } catch { /* Gizli sekme. */ }
+  if (cikis) cikis.gain.value = acik ? 1 : 0;
+  bildir();
+  return acik;
+}
 const calinan = new Set();
 export function sesiHazirla() {
   function etkinlestir() {
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
-      ses ??= new Audio();
+      if (!ses) {
+        ses = new Audio();
+        cikis = ses.createGain();
+        cikis.gain.value = acik ? 1 : 0;
+        cikis.connect(ses.destination);
+        ses.addEventListener('statechange', bildir);
+        bildir();
+      }
       if (ses.state !== 'running') ses.resume().catch(() => {});
     } catch { /* Ses desteği oyun için zorunlu değil. */ }
   }
@@ -17,7 +42,7 @@ export function kasaSesi(id, kazandi, yas = 0) {
   if (!kazandi || !Number.isFinite(yas) || Math.abs(yas) > 15000 || calinan.has(id)) return;
   calinan.add(id);
   try {
-    if (!ses || ses.state !== 'running' || document.hidden) return;
+    if (!acik || !ses || ses.state !== 'running' || document.hidden) return;
     const an = ses.currentTime;
     function nota(t, hz, son, sure, seviye, tip) {
       const o = ses.createOscillator();
@@ -29,7 +54,8 @@ export function kasaSesi(id, kazandi, yas = 0) {
       g.gain.linearRampToValueAtTime(seviye, an + t + 0.003);
       g.gain.exponentialRampToValueAtTime(0.0001, an + t + sure);
       o.connect(g);
-      g.connect(ses.destination);
+      g.connect(cikis);
+      o.onended = () => { o.disconnect(); g.disconnect(); };
       o.start(an + t);
       o.stop(an + t + sure);
     }
@@ -48,7 +74,7 @@ export function kasaSesi(id, kazandi, yas = 0) {
 
 // İki zarın farklı zamanlarda seken kısa darbeleri. Gürültü ve gövde rezonansı.
 export function zarSesi() {
-  if (!ses || document.hidden) return;
+  if (!acik || !ses || document.hidden) return;
   try {
     if (ses.state !== 'running') ses.resume().catch(() => {});
     const hz = ses.sampleRate;
@@ -72,14 +98,15 @@ export function zarSesi() {
     }
     const kaynak = ses.createBufferSource();
     kaynak.buffer = sesler;
-    kaynak.connect(ses.destination);
+    kaynak.connect(cikis);
+    kaynak.onended = () => kaynak.disconnect();
     kaynak.start();
   } catch { /* Ses desteklenmese de zar atılabilsin. */ }
 }
 
 // Kartın sürtünmesi ve masaya değmesi, taşın kısa ahşap vuruşu.
 export function masaSesi(tur, adet = 1) {
-  if (!ses || document.hidden || !adet) return;
+  if (!acik || !ses || document.hidden || !adet) return;
   try {
     if (ses.state !== 'running') ses.resume().catch(() => {});
     const kart = tur === 'kart';
@@ -107,7 +134,8 @@ export function masaSesi(tur, adet = 1) {
     }
     const kaynak = ses.createBufferSource();
     kaynak.buffer = tampon;
-    kaynak.connect(ses.destination);
+    kaynak.connect(cikis);
+    kaynak.onended = () => kaynak.disconnect();
     kaynak.start();
   } catch { /* Ses hatası hamleyi durdurmasın. */ }
 }

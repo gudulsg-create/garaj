@@ -1,4 +1,5 @@
 // Garaj — günlük turnuva: kayıt, eleme ağacı, maç saati ve rakip duyurusu, maça tek dokunuşla girme.
+import { baslikKur, marsCal } from './toren.js';
 import { onlineMumkun, yaz, sil } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, simdi, baglantiHatasi, kullanilabilir } from './coin.js';
@@ -42,12 +43,13 @@ const sayacHtml = (h, t, ek = '') => (h ? `<strong class="tr-sayac" data-bitis="
 
 export function turnuvaSayfasi(kok) {
   let kapandi = false; let hata = ''; let mesgul = false; const ad = (u) => esc(adi(u)); const acikMasa = (m) => (m.masa ? `#oyun/${m.masa}` : null);
-  kok.innerHTML = `<div class="on-sayfa tr-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a></div><div class="cl-bas">${simge3('sampiyonlar', KUPA_CIZIM, 'surekli')}<h2>Garaj<span>Şampiyonlar Ligi</span></h2></div><div class="cl-ic"></div></div>`;
-  const ic = kok.querySelector('.cl-ic'); const simgeKapat = simgeCanlandir(kok); 
+  kok.innerHTML = `<div class="on-sayfa tr-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><button class="tr-ses" aria-label="Sesleri kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path d="m16 9 6 6m0-6-6 6"/></svg></button></div><div class="cl-bas"><i class="tr-isik" aria-hidden="true"></i><button class="tr-cal" aria-label="Marşı çal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/><path d="M5 5h14v14H5z"/></svg></button>${simge3('sampiyonlar', KUPA_CIZIM, 'surekli')}<h2>Garaj<span>Şampiyonlar Ligi</span></h2></div><div class="cl-ic"></div></div>`;
+  const toren = baslikKur(kok); const ic = kok.querySelector('.cl-ic'); const simgeKapat = simgeCanlandir(kok);
   const oyuncu = (u, m) => (u ? `<div class="cl-kisi ${m.kazanan ? (m.kazanan === u ? 'kazandi' : 'elendi') : ''}">${av(u)}<span>${isimlik(adi(u))}</span></div>` : '<div class="cl-kisi bos"><span class="avatar">?</span><span><b>Belli değil</b></span></div>');
   const kadro = (l) => `<ul class="cl-kadro">${l.map((u) => `<li>${av(u)}<span>${isimlik(adi(u))}</span></li>`).join('')}</ul>`;
   const agacHtml = (no, oyun, maclar, t) => {
-    const d = coinVerisi(); const a = agac(no, oyun, d.turnuva, maclar, t); const bas = `<h3 class="tr-baslik"><span class="sl-simge">${SIM[oyun]}</span>${turnuvaOyunAdi(oyun)}</h3>`; if (a.iptal) return `<section class="kart">${bas}<p>En az ${EN_AZ_KISI} kişi kaydolmadığı için oynanmadı. Giriş coinleri geri verildi.</p></section>`; const R = a.turlar.length; const b = aktifUye()?.id;
+    const d = coinVerisi(); const a = agac(no, oyun, d.turnuva, maclar, t); const bas = `<h3 class="tr-baslik"><span class="sl-simge">${SIM[oyun]}</span>${turnuvaOyunAdi(oyun)}</h3>`; if (a.iptal) return `<section class="kart">${bas}<p>En az ${EN_AZ_KISI} kişi kaydolmadığı için oynanmadı. Giriş coinleri geri verildi.</p></section>`; if (a.sampiyon) toren.kutla(no, oyun);
+    const R = a.turlar.length; const b = aktifUye()?.id;
     return `<section class="kart tr-agac">${bas}${a.sampiyon ? `<div class="cl-sampiyon">${resim('sampiyonkupa', 'cl-kupa')}${av(a.sampiyon.u)}<span>${isimlik(adi(a.sampiyon.u))}</span><p>Şampiyon, ${odul(no, oyun, d.turnuva)} coin kazandı</p></div>` : ''}${a.turlar.map((l, r) => `<div class="cl-tur ${r === R - 1 ? 'cl-final' : ''}">${r === R - 1 && !a.sampiyon ? resim('sampiyonkupa', 'cl-kupa') : ''}<h4>${turAdi(r, R)}<small>${gunluk(no) ? saat(Math.min(...l.map((m) => m.acilis ?? Infinity).filter(Number.isFinite), l[0].son)) : `${tarih(l[0].son, gunAy)} bitiyor`}</small></h4>${l.filter((m) => m.neden !== 'bay').map((m) => `<div class="cl-mac ${m.a === b || m.b === b ? 'ben' : ''}">${oyuncu(m.a, m)}<i aria-hidden="true">${m.kazanan ? '★' : 'VS'}</i>${oyuncu(m.b, m)}<small>${m.kazanan ? { mac: '', gelmedi: 'Rakibi maça gelmedi', kura: 'Maç tamamlanmadı, kura çekildi' }[m.neden] : m.suruyor ? 'Oynanıyor' : ''}</small>${m.suruyor && !m.kazanan && m.a !== b && m.b !== b ? `<a class="kucuk dugme" href="${acikMasa(m)}">İzle</a>` : ''}</div>`).join('')}${r === 0 && l.some((m) => m.neden === 'bay') ? `<p class="cl-not">Kurayla maçsız geçenler</p>${kadro(l.filter((m) => m.neden === 'bay').map((m) => m.a))}` : ''}</div>`).join('')}</section>`;
   };
   function ciz() {
@@ -73,7 +75,7 @@ export function turnuvaSayfasi(kok) {
     try { if (b.dataset.kayit) { const n = kayitTurnuvasi(t); const y = `turnuva/${n}/${b.dataset.kayit}/${u.id}`; if (katilanlar(n, b.dataset.kayit, d.turnuva).includes(u.id)) await sil(y); else await yaz(y, { z: ZAMAN, b: kapanis(n) }); } else await macaGir(b.dataset.gir != null ? benimMacim(t) : maclarim(u.id, d.turnuva, d.masalar, d.kmasalar, t).filter((y) => !gunluk(y.no))[Number(b.dataset.mac)]); } catch (err) { hata = /permission/i.test(err.message) ? 'Kaydedilmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Kaydedilmedi: ${err.message}`; }
     mesgul = false; ciz();
   });
-  const k = [coinDinle(ciz), uyeDinle(ciz)]; let onceki = ''; const tik = setInterval(() => { const t = simdi(); const x = benimMacim(t); const h = `${kayitTurnuvasi(t)}|${Math.floor(t / 30_000)}|${x?.m.ad}|${x && macDurumu(x, t)[0]}`; if (h !== onceki) { onceki = h; ciz(); } }, 1000); return () => { kapandi = true; clearInterval(tik); simgeKapat(); k.forEach((f) => f()); };
+  const k = [coinDinle(ciz), uyeDinle(ciz)]; let onceki = ''; const tik = setInterval(() => { const t = simdi(); const x = benimMacim(t); const h = `${kayitTurnuvasi(t)}|${Math.floor(t / 30_000)}|${x?.m.ad}|${x && macDurumu(x, t)[0]}`; if (h !== onceki) { onceki = h; ciz(); } }, 1000); return () => { kapandi = true; clearInterval(tik); toren.kapat(); simgeKapat(); k.forEach((f) => f()); };
 }
 /** Ana sayfa ve salondaki turnuva kutusu: maçın varsa rakibin ve saati, yoksa günün oyunu ve kaydı. */
 export function turnuvaKutusu(u, t) {
@@ -87,7 +89,7 @@ export function turnuvaDuyurusu(el) {
   const gir = async (x, b) => { b.disabled = true; try { await macaGir(x); } catch { b.disabled = false; b.textContent = 'Girilemedi, tekrar dene'; } };
   const duyur = (x, t) => {
     kapat?.(); const basladi = girilir(x.m, t); const k = document.createElement('dialog'); k.className = 'tr-duyuru'; k.innerHTML = `<h3>${basladi ? (x.m.tekrar ? 'Berabere! Yeniden' : 'Maçın başladı') : 'Rakibin belli oldu'}</h3><p>${turnuvaOyunAdi(x.oyun)}, ${turAdi(x.r, x.R).toLocaleLowerCase('tr')}</p>${karsi(x)}<p class="tr-an">${basladi ? '' : `<b>${gunAdi(x.m.acilis, t)} ${saat(x.m.acilis)}</b>`}${sayacHtml(basladi ? x.m.gelme : x.m.acilis, t, basladi ? ' içinde gir, yoksa elenirsin' : ' kaldı')}</p>${basladi ? '<button class="ana" data-d="gir">Maça gir</button>' : ''}<button data-d="kapat">${basladi ? 'Sonra' : 'Tamam'}</button>`;
-    const bit = () => { k.remove(); if (kapat === bit) kapat = null; }; kapat = bit; k.addEventListener('close', bit); k.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'gir') gir(benimMacim() ?? x, b).then(() => { if (location.hash.startsWith('#oyun/')) bit(); }); else bit(); }); document.body.append(k); k.showModal();
+    let dur; const bit = () => { dur?.(); k.remove(); if (kapat === bit) kapat = null; }; kapat = bit; k.addEventListener('close', bit); k.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (!b) return; if (b.dataset.d === 'gir') gir(benimMacim() ?? x, b).then(() => { if (location.hash.startsWith('#oyun/')) bit(); }); else bit(); }); document.body.append(k); k.showModal(); if (basladi) dur = marsCal('giris');
   };
   const ciz = () => {
     const t = simdi(); for (const e of document.querySelectorAll('.tr-sayac')) e.textContent = sayac(Number(e.dataset.bitis) - t); const x = onlineMumkun() ? benimMacim(t) : null; const h = location.hash; const [sayfa] = h.slice(1).split('/'); const macta = x?.m.masa && h === `#oyun/${x.m.masa}`;

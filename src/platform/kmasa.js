@@ -1,3 +1,4 @@
+import { takdim } from './toren.js';
 import { kapaliMasa } from './kapali-masa.js';
 // Garaj — çok kişilik masa ekranı: oturma, dağıtma, oyun, süre ve sonuç (101, batak, poker, Antep Turu, İstif, Kapak Maçı, sudoku).
 // Deste, dağıtan telefonda karıştırılıp gizli yere yazılır; herkes yalnız kendi kartını okuyabilir (firebase/database.rules.json).
@@ -27,7 +28,7 @@ export const sureYaz = (m) => (TOPLU[m.oyun] ? `En çok ${Math.ceil(TOPLU[m.oyun
 export function kmasaSayfasi(dis, id, ort = {}) {
   const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'kmasa', HAMLE = 'khamle', misafir = false, bot = false, imza = () => ({}), baglan = null } = ort; const { yaz, sil, oku, dinle } = ort.depo ?? { yaz: yazB, sil: silB, oku: okuB, dinle: dinleB }; const bahsi = (m) => (m.tur ? 0 : m.bahis); const suresiz = (m) => bot && !TOPLU[m.oyun];
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri);
-  let kapandi = false; let o = null; let hata = ''; let mesgul = false; let yolda = 0; let gelen = null; let bekleniyor = false; let kapatSohbet = null; let hamleler = null; let acik = null; const deste = {}; const gizli = {}; const kapat = []; const dinlenen = new Set(); const isler = new Map(); let oncekiN = -1; const yerel = {};
+  let kapandi = false; let o = null; let hata = ''; let mesgul = false; let yolda = 0; let gelen = null; let bekleniyor = false; let kapatSohbet = null; let hamleler = null; let acik = null; const deste = {}; const gizli = {}; const kapat = []; const dinlenen = new Set(); const isler = new Map(); let takdimKapat; let oncekiN = -1; const yerel = {};
   const masa = () => { const m = coinVerisi().kmasalar[id]; return kapaliMasa(m?.oyun) ? null : m; }; const ad = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
   const cerceve = (b, ic) => `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="${misafir && !uyeA() ? '#misafir' : masa()?.tur ? '#turnuva' : '#salon'}">← ${misafir && !uyeA() ? 'Misafir' : masa()?.tur ? 'Turnuva' : 'Salon'}</a><h2>${b}</h2></div>${ic}</div>`;
   const ben = () => o?.no[aktifUye()?.id] ?? -1; const oyundayim = () => ben() >= 0 && o.s.aktif[ben()];
@@ -117,6 +118,11 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
     const eskiEl = o?.s;
     o = kmasaOynat(id, { ...m, sure: TOPLU[m.oyun] ?? m.sure }, hamleler, acik, deste);
+    if (m.tur && m.basla && ben() >= 0 && !takdimKapat && !o.s.bitti) {
+      try { takdimKapat = takdim({ id, m, d, kim: o.kim, uye: u.id, yas: simdi() - m.basla.z, av, ad, oyun: oyun.ad }); }
+      catch { /* Takdim oyunu engellemesin. */ }
+    }
+    if (takdimKapat && (ben() < 0 || o.s.bitti || m.sonuc)) takdimKapat();
     dagitimSesi(m.oyun, eskiEl, o.s, oncekiN >= 0 && o.n > oncekiN, hamleler[o.n - 1]?.h);
     if (o.n !== oncekiN) {
       const son = hamleler[o.n - 1];
@@ -147,5 +153,5 @@ export function kmasaSayfasi(dis, id, ort = {}) {
   });
   let gecti = false; const saat = setInterval(() => { const m = masa(); if (!o || !m || m.sonuc) return; const kalan = o.bitis - simdi(); kok.querySelectorAll('[data-saat]').forEach((k) => { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); }); if ((kalan <= 0) !== gecti) { gecti = kalan <= 0; ciz(); } }, 500);
   kapat.push(coinDinle(ciz), uyeDinle(ciz));
-  return () => { kapandi = true; clearInterval(saat); isler.forEach((t) => clearTimeout(t)); kapat.forEach((k) => k()); kapatSohbet?.(); EKRAN[masa()?.oyun]?.kapat?.(yerel); };
+  return () => { kapandi = true; takdimKapat?.(); clearInterval(saat); isler.forEach((t) => clearTimeout(t)); kapat.forEach((k) => k()); kapatSohbet?.(); EKRAN[masa()?.oyun]?.kapat?.(yerel); };
 }
