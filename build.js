@@ -51,6 +51,7 @@ function derle() {
   if (/<\/style/i.test(css)) throw new Error('Stilde </style geçiyor');
   html = html.replace('<!--STIL-->', () => `<style>\n${css}</style>`).replace('<!--BETIK-->', () => `<script>\n{\n${js}\n}\n</script>`);
   writeFileSync(join(burasi, 'index.html'), html);
+  writeFileSync(join(burasi, 'surum.json'), `${JSON.stringify({ surum: html.match(/Garaj (\d+\.\d+\.\d+)/)[1] })}\n`); // açık sayfalar yeni sürümü buradan öğrenir
   console.log(`index.html yazıldı (${(html.length / 1024).toFixed(1)} KB)`);
 }
 

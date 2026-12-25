@@ -15,6 +15,7 @@ import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { istifSayfasi } from './istif-ekran.js';
+import { surumDenetle } from './surum.js';
 import { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
@@ -154,6 +155,7 @@ document.addEventListener('click', async (e) => {
 });
 window.addEventListener('hashchange', yonlendir);
 turnuvaDuyurusu(document.getElementById('turnuva-bant'));
+surumDenetle();
 setInterval(turnuvaYenile, 5000);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';

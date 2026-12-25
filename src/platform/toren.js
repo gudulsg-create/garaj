@@ -91,6 +91,28 @@ function konfeti(kok) {
   setTimeout(() => kutu.remove(), 6100);
 }
 
+/** Sayfaya girişte iki alt köşeden patlayan konfeti; giriş kapısı açılırken bekler. Kapatma işlevi döner. */
+export function patlat() {
+  let kutu, bekle; const kapat = () => { clearTimeout(bekle); kutu?.remove(); };
+  const basla = () => {
+    if (sakin() || document.hidden) return;
+    if (document.body.classList.contains('kapida')) { bekle = setTimeout(basla, 250); return; }
+    kutu = document.createElement('div'); kutu.className = 'tr-patla'; kutu.setAttribute('aria-hidden', 'true');
+    kutu.innerHTML = Array.from({ length: 84 }, (_, i) => { const sol = i % 2; const aci = (18 + i * 47 % 62) * Math.PI / 180; const guc = 45 + i * 29 % 55; return `<i style="${sol ? 'left' : 'right'}:-10px;--x:${((sol ? 1 : -1) * Math.cos(aci) * guc).toFixed(1)}vw;--y:${(-Math.sin(aci) * guc).toFixed(1)}vh;--d:${i * 97 % 900 - 450}deg;animation-delay:${i * 13 % 260}ms;animation-duration:${2000 + i * 61 % 1100}ms"></i>`; }).join('');
+    document.body.append(kutu); bekle = setTimeout(kapat, 3600);
+  };
+  basla(); return kapat;
+}
+
+/** Turnuva başlarken katılan herkesin fotoğrafı ekrandan geçer, ardından “Başarılar!” yazar. Dokununca kapanır. */
+export function gecit({ kisi, oyun, av, ad, bitince }) {
+  const el = document.createElement('button'); const tur = Math.min(6500, 2400 + kisi.length * 380); let bitti = false;
+  el.className = 'tr-takdim tr-gecit'; el.style.setProperty('--tur', `${tur}ms`);
+  el.innerHTML = `<span>Garaj Şampiyonlar Ligi</span><strong>${oyun} turnuvası başlıyor</strong><span class="tr-kortej"><span>${kisi.map((u) => `<span>${av(u)}<b>${ad(u)}</b></span>`).join('')}</span></span><em>Başarılar!</em><small>Geçmek için dokun</small>`;
+  const gec = () => { if (bitti) return; bitti = true; clearTimeout(sayac); document.removeEventListener('visibilitychange', gec); el.remove(); dur(); bitince(); };
+  const sayac = setTimeout(gec, tur + 1900); el.onclick = gec; document.addEventListener('visibilitychange', gec); document.body.append(el); const dur = marsCal('giris'); return gec;
+}
+
 export function baslikKur(kok) {
   const baslik = kok.querySelector('.cl-bas');
   const ses = kok.querySelector('.tr-ses');
@@ -123,6 +145,7 @@ export function baslikKur(kok) {
   };
   const dinleme = sesDinle(guncelle);
   guncelle();
+  const konfetiKapat = patlat();
   if (!goruldu('garaj-mars', true, false)) baslat('tam');
   return {
     kutla(no, oyun) {
@@ -130,7 +153,7 @@ export function baslikKur(kok) {
       konfeti(baslik);
       baslat('zafer');
     },
-    kapat() { window.removeEventListener('pointerdown', dokun, true); dinleme(); dur?.(); },
+    kapat() { window.removeEventListener('pointerdown', dokun, true); dinleme(); konfetiKapat(); dur?.(); },
   };
 }
 
