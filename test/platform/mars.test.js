@@ -28,6 +28,24 @@ for (const [bicim, [alt, ust]] of Object.entries(aralik)) {
   });
 }
 
+test('Koro dört sesle birlikte girer, maçta ilk beş saniyeye yetişir', () => {
+  for (const [bicim, { partiler, vurus }] of Object.entries(MARS)) {
+    const girisler = ['bas', 'tenor', 'alto', 'soprano'].map((ad) => {
+      let t = 0;
+      for (const [p, n, guc] of partiler[ad]) {
+        if (p !== null && guc > 0) return t * vurus;
+        t += n;
+      }
+      assert.fail(bicim + ' içinde ' + ad + ' eksik');
+    });
+    const [an] = girisler;
+    assert.ok(girisler.every((t) => t === an));
+    if (bicim === 'tam') assert.ok(an >= 10);
+    else if (bicim === 'mac') assert.ok(an < 5);
+    else assert.equal(an, 0);
+  }
+});
+
 function sahte() {
   const kaynaklar = [];
   const deger = () => ({ setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, cancelScheduledValues() {} });
