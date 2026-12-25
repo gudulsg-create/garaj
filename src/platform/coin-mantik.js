@@ -3,7 +3,7 @@ import { UCUS_TURU, KANAL } from '../oyunlar/ucus/tur.js';
 // Garaj — coin defteri (saf). Bakiye hiçbir yerde yazılı durmaz; kayıtlardan (günlük hak, kupon, masa) zaman sırasıyla hesaplanır.
 // Böylece kimse bakiyesini elle değiştiremez. Sevap Coin paraya çevrilmez, parayla alınmaz.
 import { oturanlar } from '../masa/kmasa-mantik.js';
-import { oduller, girisler, GIRIS } from './turnuva-mantik.js';
+import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
@@ -55,7 +55,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   const odul = oduller(turnuva, masalar, kmasalar, simdi ?? 0);
   for (const g of girisler(turnuva, simdi ?? 0)) {
     const ad = `g${g.no}${g.oyun}${g.u}`; let odenen = 0; const surer = !g.iade && !odul.some((o) => o.no === g.no && o.oyun === g.oyun);
-    sirala(g.z, 1, ad, () => { odenen = Math.min(GIRIS, Math.max(0, al(g.u))); ekle(g.u, -odenen); if (surer) kilit(g.u, odenen); });
+    sirala(g.z, 1, ad, () => { odenen = Math.min(g.n, Math.max(0, al(g.u))); ekle(g.u, -odenen); if (surer) kilit(g.u, odenen); });
     if (g.iade) sirala(g.iade, 0, ad, () => ekle(g.u, odenen));
   }
   for (const o of odul) sirala(o.z, 0, `t${o.no}${o.oyun}`, () => ekle(o.u, o.n));

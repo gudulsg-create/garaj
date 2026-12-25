@@ -8,6 +8,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const BIZIM = { 3604: 'Galatasaray', 3592: 'Fenerbahçe', 3590: 'Beşiktaş' };
 const KISA = { gs: 'Galatasaray', fb: 'Fenerbahçe', bjk: 'Beşiktaş' };
 
+const LIG_BIZIM = new Set(['3604', '3592', '3590']);
+/** Trendyol Süper Lig puan tablosu; veri yoksa boş. */
+export function ligTablosu(puan) {
+  if (!puan?.length) return ''; const say = (n) => (n > 0 ? `+${n}` : n);
+  return `<h3 class="bolum">Trendyol Süper Lig puan tablosu</h3><section class="kart lig-kart"><table class="lig"><thead><tr><th scope="col"><span class="gizli-yazi">Sıra</span></th><th scope="col">Takım</th>${[['O', 'Oynadığı'], ['G', 'Galibiyet'], ['B', 'Beraberlik'], ['M', 'Mağlubiyet'], ['A', 'Attığı gol', 'genis'], ['Y', 'Yediği gol', 'genis'], ['AV', 'Averaj'], ['P', 'Puan']].map(([k, a, c]) => `<th scope="col" class="${c ?? ''}"><abbr title="${a}">${k}</abbr></th>`).join('')}</tr></thead>
+    <tbody>${puan.map((t, i) => `<tr class="${LIG_BIZIM.has(t.id) ? 'bizim' : ''}"><td>${i + 1}</td><th scope="row"><span>${armaHtml(t, kisaAd(t), 'ufak')}<b>${esc(kisaAd(t))}</b></span></th><td>${t.o}</td><td>${t.g}</td><td>${t.b}</td><td>${t.m}</td><td class="genis">${t.a}</td><td class="genis">${t.y}</td><td>${say(t.av)}</td><td><strong>${t.p}</strong></td></tr>`).join('')}</tbody></table></section>`;
+}
 /** "GAZİANTEP FUTBOL KULÜBÜ A.Ş." → "Gaziantep" gibi okunur kısa ad. */
 export function kisaAd(takim) {
   if (takim.kisa) return takim.kisa; // Avrupa maçlarında hazır gelir
@@ -96,6 +103,7 @@ export function macSayfasi(kok) {
     kok.innerHTML = cerceve(`${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       <h3 class="bolum">Sıradaki maçlar</h3>
       <div class="mac-izgara">${gelecek.length ? gelecek.map(macKarti).join('') : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}</div>
+      ${ligTablosu(veri.puan)}
       <h3 class="bolum">Son 5 maç</h3>
       <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<section class="kart form-kart"><h3 class="form-ad">${armaHtml({ id: '', ad: KISA[k] }, KISA[k], 'orta')}${KISA[k]}</h3>
         <div class="form-seri">${liste.map((m) => `<span class="f-${m.sonuc}" title="${esc(m.rakip)}">${m.sonuc}</span>`).join('')}</div>

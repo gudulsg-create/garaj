@@ -6,9 +6,12 @@ import { oturanlar } from '../masa/kmasa-mantik.js';
 
 const SAAT = 3600_000; const GUN = 24 * SAAT; const HAFTA = 7 * GUN;
 const BAZ = Date.parse('2026-12-23T21:00:00+03:00'); // 1. turnuvanın başlangıcı
-export const SAMPIYON = 500;
-export const GIRIS = 50; // katılım coini; hepsi şampiyonun ödülüne eklenir
-export const odul = (kisi) => SAMPIYON + GIRIS * kisi;
+export const SAMPIYON = 2500;
+const ZAM = Date.parse('2026-12-25T17:00:00+03:00');
+/** z anında kaydolanın katılım coini; hepsi şampiyonun ödülüne eklenir. Zamdan önce kaydolan eski ücreti öder. */
+export const ucret = (z) => (z >= ZAM ? 250 : 50);
+/** Şampiyonun alacağı coin: taban ödül + ödenen girişler. Son haftalık turnuva eski ödülüyle biter. */
+export const odul = (no, oyun, kayit) => (gunluk(no) ? SAMPIYON : 500) + katilanlar(no, oyun, kayit).reduce((n, u) => n + ucret(kayit[no][oyun][u].z), 0);
 export const EN_AZ_KISI = 4;
 const DK = 60_000; const UZATMA = SAAT; // son dakikada başlayan maçın bitmesi için
 const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'istif']]; // her hafta sıradaki ikili
@@ -83,10 +86,10 @@ export function agac(no, oyun, kayit, maclar, t) {
 /** Bitmiş turnuvaların şampiyonluk ödülleri: [{u, n, z, no, oyun}]. */
 export function oduller(kayit, masalar, kmasalar, t) {
   const l = []; const nolar = Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && oynanir(n) && kapanis(n) <= t); if (!nolar.length) return l; const m = turnuvaMaclari(masalar, kmasalar);
-  for (const no of nolar) for (const oyun of oyunlari(no)) { const a = agac(no, oyun, kayit, m, t); if (a.sampiyon) l.push({ ...a.sampiyon, n: odul(a.kisi.length), no, oyun }); } return l;
+  for (const no of nolar) for (const oyun of oyunlari(no)) { const a = agac(no, oyun, kayit, m, t); if (a.sampiyon) l.push({ ...a.sampiyon, n: odul(no, oyun, kayit), no, oyun }); } return l;
 }
-/** Ödenen giriş coinleri: [{u, z, no, oyun, iade: geri verildiği an | null}]. Dört kişi olmazsa giriş geri verilir. */
-export function girisler(kayit, t) { return Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1).flatMap((no) => oyunlari(no).flatMap((oyun) => { const l = katilanlar(no, oyun, kayit); const iade = l.length < EN_AZ_KISI && t >= kapanis(no) ? kapanis(no) : null; return l.map((u) => { const z = kayit[no][oyun][u].z; return { u, z, no, oyun, iade: oynanir(no) ? iade : Math.max(z, GECIS) }; }); })); }
+/** Ödenen giriş coinleri: [{u, z, n: ücret, no, oyun, iade: geri verildiği an | null}]. Dört kişi olmazsa giriş geri verilir. */
+export function girisler(kayit, t) { return Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1).flatMap((no) => oyunlari(no).flatMap((oyun) => { const l = katilanlar(no, oyun, kayit); const iade = l.length < EN_AZ_KISI && t >= kapanis(no) ? kapanis(no) : null; return l.map((u) => { const z = kayit[no][oyun][u].z; return { u, z, n: ucret(z), no, oyun, iade: oynanir(no) ? iade : Math.max(z, GECIS) }; }); })); }
 /** Üyenin eşleşmesi belli, sonucu belli olmayan turnuva maçları: [{no, oyun, r, m, R}]. */
 export function maclarim(u, kayit, masalar, kmasalar, t) { if (!u) return []; const g = turnuvaMaclari(masalar, kmasalar); return surenler(t).flatMap((no) => oyunlari(no).flatMap((oyun) => { const a = agac(no, oyun, kayit, g, t); return a.turlar.flatMap((l, r) => l.filter((m) => m.a && m.b && !m.kazanan && (m.a === u || m.b === u)).map((m) => ({ no, oyun, r, m, R: a.turlar.length }))); })); }
 /** Günlük turnuvada üyenin sıradaki maçı; rakibi önceki turdan bekleniyorsa m.a ya da m.b boştur ve adaylar o maçtaki iki kişidir. Elendiyse ya da turnuvada değilse null. */

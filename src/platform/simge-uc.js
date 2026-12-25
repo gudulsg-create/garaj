@@ -6,8 +6,8 @@ import { GARAJ_ISIK } from '../uc/ortak.js';
 import { SIMGELER } from './simge-model.js';
 
 const PX = 288; const GIRIS = 1100; const OYNAMA = 1700;
-/** 3B simgenin yeri. donuk: yalnız bir kez çizilir. */
-export const simge3 = (ad, yedek = '', donuk = false) => `<span class="s3" data-s3="${ad}" ${donuk ? 'data-donuk' : ''} aria-hidden="true">${yedek}</span>`;
+/** 3B simgenin yeri. ek: 'donuk' yalnız bir kez çizilir, 'surekli' göründükçe döner. */
+export const simge3 = (ad, yedek = '', ek = '') => `<span class="s3" data-s3="${ad}" ${ek ? `data-${ek}` : ''} aria-hidden="true">${yedek}</span>`;
 
 const parcalari = (N, t) => Object.entries(N.diz(t)).filter(([k]) => !N.yok?.includes(k)).flatMap(([k, v]) => (Array.isArray(v) ? v : [v.m ? v : { m: v }]).map((x) => ({ k, ...x })));
 /** Modelin orta noktası ve ekrana sığdıran ölçeği. */
@@ -36,7 +36,7 @@ function atolye() {
 export function simgeCanlandir(kok) {
   const yerler = [...kok.querySelectorAll('[data-s3]')].filter((e) => SIMGELER[e.dataset.s3]); if (!yerler.length) return () => {}; const at = atolye(); if (!at) return () => {};
   const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches; let no = 0; let kapandi = false; let sonOynama = performance.now(); let sira = 0;
-  const l = yerler.map((e) => { const c = document.createElement('canvas'); c.width = c.height = Math.min(PX, Math.max(64, Math.round((e.clientWidth || 64) * Math.min(3, devicePixelRatio || 1)))); return { e, c, ad: e.dataset.s3, donuk: 'donuk' in e.dataset, t: 0, bas: 0, tur: null, gorunur: false, cizildi: false, girdi: false }; });
+  const l = yerler.map((e) => { const c = document.createElement('canvas'); c.width = c.height = Math.min(PX, Math.max(64, Math.round((e.clientWidth || 64) * Math.min(3, devicePixelRatio || 1)))); return { e, c, ad: e.dataset.s3, donuk: 'donuk' in e.dataset, surekli: 'surekli' in e.dataset, t: 0, bas: 0, tur: null, gorunur: false, cizildi: false, girdi: false }; });
   const uyan = () => { if (!no && !kapandi) no = requestAnimationFrame(kare); };
   const ciz = (x, don = 0, b = 1) => { at.ciz(x.c, x.ad, x.t, don, b); if (!x.cizildi) { x.cizildi = true; x.e.replaceChildren(x.c); x.e.classList.add('dolu'); } };
   const baslat = (x, tur) => { x.tur = tur; x.bas = performance.now(); x.t0 = x.t; uyan(); };
@@ -45,7 +45,7 @@ export function simgeCanlandir(kok) {
     try {
       for (const x of l) if (x.gorunur && !x.cizildi && yeni++ < 3) ciz(x);
       if (!sakin && !kapida) { let g = l.filter((x) => x.tur === 'giris').length; for (const x of l) if (x.gorunur && x.cizildi && !x.girdi && !x.donuk && g < 3) { x.girdi = true; g++; baslat(x, 'giris'); } }
-      for (const x of l) { if (!x.tur) continue; const u = Math.min(1, (n - x.bas) / (x.tur === 'giris' ? GIRIS : OYNAMA)); x.t = x.t0 + Math.max(0, n - x.bas) / 1000; if (x.tur === 'giris') ciz(x, (1 - yumusak(u)) * -2.6, 0.72 + 0.28 * yumusak(u)); else if (x.tur === 'tur') ciz(x, yumusak(u) * Math.PI * 2, 1 + Math.sin(u * Math.PI) * 0.06); else ciz(x, Math.sin(u * Math.PI * 2) * 0.5, 1); if (u >= 1) x.tur = null; }
+      for (const x of l) { if (!x.tur) continue; const u = Math.min(1, (n - x.bas) / (x.tur === 'giris' ? GIRIS : OYNAMA)); x.t = x.t0 + Math.max(0, n - x.bas) / 1000; if (x.tur === 'giris') ciz(x, (1 - yumusak(u)) * -2.6, 0.72 + 0.28 * yumusak(u)); else if (x.tur === 'don') ciz(x); else if (x.tur === 'tur') ciz(x, yumusak(u) * Math.PI * 2, 1 + Math.sin(u * Math.PI) * 0.06); else ciz(x, Math.sin(u * Math.PI * 2) * 0.5, 1); if (u >= 1 && x.tur !== 'don') { x.tur = null; if (x.surekli) baslat(x, 'don'); } if (x.tur === 'don' && !x.gorunur) { x.tur = null; x.girdi = false; } }
     } catch { kapat(); return; }
     if (l.some((x) => x.tur || (x.gorunur && (!x.cizildi || (!sakin && !x.girdi && !x.donuk))))) { if (kapida) setTimeout(uyan, 120); else uyan(); }
   }
@@ -57,3 +57,6 @@ export function simgeCanlandir(kok) {
 }
 /** Tek seferlik simgeler (başlık ve kapı): çizer, bağlamı hemen bırakır. */
 export function simgeBas(yerler) { const l = yerler.filter(Boolean); if (!l.length) return; const at = atolye(); if (!at) return; try { for (const e of l) { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, e.dataset.s3, 0, 0, 1); e.replaceChildren(c); e.classList.add('dolu'); } } catch { /* yedek çizim kalır */ } at.kapat(); }
+const resimler = new Map();
+/** Simgenin durağan resmi (adres); sık yenilenen ekranlarda kullanılır. 3B yoksa boş. */
+export function simgeResmi(ad) { if (!resimler.has(ad)) { let u = ''; const at = atolye(); if (at) { try { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, ad, 0, 0, 1); u = c.toDataURL('image/png'); } catch { /* resimsiz kalır */ } at.kapat(); } resimler.set(ad, u); } return resimler.get(ad); }

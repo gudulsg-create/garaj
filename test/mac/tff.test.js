@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { fiksturOku, macDetayOku, ozetCikar, TAKIMLAR } from '../../araclar/tff.mjs';
+import { fiksturOku, puanOku, macDetayOku, ozetCikar, TAKIMLAR } from '../../araclar/tff.mjs';
 
 const ornek = (f) => readFileSync(new URL(`./ornek/${f}`, import.meta.url), 'utf8');
 
@@ -31,4 +31,8 @@ test('ozetCikar: her takımın son 5 maçı (en yeni önce) ve sıradaki maçı'
   assert.ok(o.siradaki.every((m) => m.skor === null));
   assert.ok(o.siradaki.some((m) => m.macId === '317910'), 'BJK\'nin oynanmamış maçı sıradakilerde');
   assert.equal(new Set(o.siradaki.map((m) => m.macId)).size, o.siradaki.length, 'derbi iki kez yazılmaz');
+});
+test('puan cetveli: sıra, takım ve sekiz sütun okunur; eksik satır atlanır', () => {
+  const h = (id, ad, l) => `<tr><td><b><a id="x_ctl01_lnkTakim" href="Default.aspx?pageId=28&amp;kulupID=${id}">${ad}</a></b></td>${l.map((n) => `<td><span id="s">${n}</span></td>`).join('')}</tr>`;
+  assert.deepEqual(puanOku(h('3604', '1.GALATASARAY A.Ş.', [16, 12, 3, 1, 38, 20, 18, 39]) + h('3610', '2.EYÜPSPOR', [16, 1, 1, 14, 4, 41, -37, 4]) + h('1', '3.EKSİK', [1, 2])), [{ id: '3604', ad: 'GALATASARAY A.Ş.', o: 16, g: 12, b: 3, m: 1, a: 38, y: 20, av: 18, p: 39 }, { id: '3610', ad: 'EYÜPSPOR', o: 16, g: 1, b: 1, m: 14, a: 4, y: 41, av: -37, p: 4 }]); assert.deepEqual(puanOku('<p>yok</p>'), []);
 });

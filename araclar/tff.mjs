@@ -26,6 +26,14 @@ export function fiksturOku(html) {
   return maclar;
 }
 
+/** Resmi puan cetveli, sırasıyla: [{id, ad, o, g, b, m, a, y, av, p}]. Bulunamazsa boş. */
+export function puanOku(html) {
+  return [...html.matchAll(/_lnkTakim"[^>]*kulupID=(\d+)">\s*\d+\.([^<]+)<\/a>([\s\S]*?)<\/tr>/g)].flatMap((x) => {
+    const s = [...x[3].matchAll(/<span[^>]*>\s*(-?\d+)\s*<\/span>/g)].map((y) => Number(y[1])); if (s.length !== 8) return [];
+    const [o, g, b, m, a, y, av, p] = s; return [{ id: x[1], ad: temiz(x[2]), o, g, b, m, a, y, av, p }];
+  });
+}
+
 /** Maç detay sayfasından stadyum, şehir, tarih (Türkiye saati) ve orta hakem. */
 export function macDetayOku(html) {
   const stad = temiz(html.match(/lnkStad"[^>]*>([^<]+)</)?.[1] ?? '') || null;
@@ -61,7 +69,7 @@ export async function getir(url) {
 }
 
 async function calistir() {
-  const fikstur = fiksturOku(await getir(`${KOK}?pageID=198`));
+  const sayfa = await getir(`${KOK}?pageID=198`); const fikstur = fiksturOku(sayfa); const puan = puanOku(sayfa);
   if (fikstur.length < 50) throw new Error(`Fikstür okunamadı (${fikstur.length} maç)`);
   const { form, siradaki } = ozetCikar(fikstur);
   const maclar = [];
@@ -74,9 +82,10 @@ async function calistir() {
   // Tahmin puanlaması için: bizim takımların oynanmış maçlarının sonuçları
   const ids = new Set(Object.values(TAKIMLAR).map((t) => t.id));
   const sonuclar = Object.fromEntries(fikstur.filter((m) => m.skor && (ids.has(m.ev.id) || ids.has(m.dep.id))).map((m) => [m.macId, m.skor]));
-  const veri = { guncelleme: new Date().toISOString(), kaynak: 'tff.org', takimlar: TAKIMLAR, maclar, form, sonuclar };
+  const veri = { guncelleme: new Date().toISOString(), kaynak: 'tff.org', takimlar: TAKIMLAR, maclar, form, sonuclar, puan };
   const yol = new URL('../data/maclar.json', import.meta.url);
   const eski = existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')) : null;
+  if (puan.length < 10) { console.warn(`Puan cetveli okunamadı (${puan.length} takım), eskisi kalıyor`); veri.puan = eski?.puan ?? []; }
   // Daha önce bilinen maç bilgileri (tarih, stadyum) korunur; oynanmış maçlar da sonuçlarla puanlanabilsin diye eklenir.
   if (eski?.maclar) for (const e of eski.maclar) if (!veri.maclar.some((m) => m.macId === e.macId)) veri.maclar.push({ ...e, skor: sonuclar[e.macId] ?? e.skor ?? null });
   veri.maclar.sort((a, b) => String(a.tarih).localeCompare(String(b.tarih)));

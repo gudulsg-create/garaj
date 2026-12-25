@@ -25,9 +25,24 @@ const PARTI = {
   ajan: { parca: () => ({ kafa: govde(sekil(), 0x2c3340).kure(0, 0.82, 0, 0.66, 0.72, 0.66, TEN, 30, 44).torna([[0, 0], [1.12, 0], [1.14, 0.05], [0.72, 0.08], [0.68, 0.1], [0.6, 0.56], [0.44, 0.62], [0, 0.54]], 0x383f4d, 32, 0, 1.14, 0).torna([[0.7, 0], [0.71, 0.13], [0.66, 0.14]], KIRMIZI, 32, 0, 1.23, 0).kutu(-0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).kutu(0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).cubuk([-0.1, 0.98, 0.66], [0.1, 0.98, 0.66], 0.03, KOYU, 8).kutu(0, 0.02, 0.5, 0.13, 0.42, 0.07, 0.03, KIRMIZI).cubuk([-0.02, 0.5, 0.58], [0.2, 0.54, 0.55], 0.028, 0x8c3a2a, 8).bitir() }), diz: () => ({ kafa: yerlestir(0, 0, 0) }) },
   kartlar: { parca: () => ({ kart: sekil().kutu(0, 0, 0, 0.92, 1.36, 0.1, 0.04, 0xffffff).bitir(), im: sekil().torna([[0, 0], [0.26, 0], [0.26, 0.06], [0, 0.06]], 0xffffff, 24).bitir() }), diz: (t) => { const l = [-1, 0, 1].map((y) => ({ y, m: yerlestir(y * 0.72, 0.38 + (y ? 0 : 0.2), y ? -0.2 : 0.2, 0, (y ? 0 : t * 1.6) - y * 0.22, -y * 0.16) })); return { kart: l.map(({ y, m }) => ({ m, r: y ? KREM : KIRMIZI })), im: l.flatMap(({ y, m }) => [1, -1].map((z) => ({ m: carp4(m, yerlestir(0, 0, z * 0.04, z * D)), r: y ? 0x2f7f93 : 0xffd23f }))) }; } },
 };
+const LACI = 0x14266b; const GUMUS = 0xa9b7cc;
+/** Küre yüzeyine oturan kabartma beş köşeli yıldız. n: yön, R: küre yarıçapı, a: kol boyu (radyan), don: kendi çevresinde dönüş. */
+function kureYildizi(s, n, R, a, c, don = 0) {
+  const b = Math.hypot(...n); const N = n.map((x) => x / b); const y = Math.abs(N[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0]; let U = [y[1] * N[2] - y[2] * N[1], y[2] * N[0] - y[0] * N[2], y[0] * N[1] - y[1] * N[0]]; const ub = Math.hypot(...U); U = U.map((x) => x / ub); const V = [N[1] * U[2] - N[2] * U[1], N[2] * U[0] - N[0] * U[2], N[0] * U[1] - N[1] * U[0]];
+  const kol = (w) => { const p = (w * 5) % 1; const f = Math.PI / 5; const q = Math.abs(p - 0.5) * 2 * f; const ic = 0.42; return (ic * Math.sin(f)) / (Math.sin(f - q) + ic * Math.sin(q)); }; // iki köşe arası düz kenar
+  return s.yuzey(7, 40, (u, w) => { const r = Math.min(1, u * 1.18) * kol(w) * a; const e = R * (1.075 - (u > 0.82 ? ((u - 0.82) / 0.18) * 0.1 : 0)); const t = w * 4 * D + don; return [0, 1, 2].map((i) => e * (N[i] * Math.cos(r) + (U[i] * Math.cos(t) + V[i] * Math.sin(t)) * Math.sin(r))); }, c);
+}
+/** Garaj Şampiyonlar Ligi amblemi: lastiğin içinde yıldızlı gece topu. */
+const yildizTopu = () => { const s = sekil().kure(0, 0, 0, 0.72, 0.72, 0.72, LACI, 28, 44); for (const n of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) kureYildizi(s, n, 0.72, 0.6, 0xf6fbff, D); for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) kureYildizi(s, [x, y, z], 0.72, 0.27, ALTIN, D); return s.bitir(); };
+/** Kırık çizgiyi Catmull-Rom ile yumuşatır. */
+const yumusat = (l, n = 6) => l.slice(0, -1).flatMap((b, i) => { const a = l[Math.max(0, i - 1)]; const c = l[i + 1]; const e = l[Math.min(l.length - 1, i + 2)]; return Array.from({ length: n }, (_, j) => { const o = j / n; return [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * o + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * o * o + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * o ** 3)); }); }).concat([l.at(-1)]);
+/** Büyük kulplu gümüş kupa. */
+const sampiyonKupasi = () => { const s = sekil().torna([[0, 0], [0.5, 0], [0.5, 0.26], [0.42, 0.3], [0, 0.3]], 0x141b3c, 40, 0, -0.42, 0).torna(yumusat([[0.38, 0], [0.34, 0.06], [0.15, 0.2], [0.13, 0.34], [0.24, 0.5], [0.46, 0.86], [0.56, 1.3], [0.52, 1.72], [0.44, 2.02], [0.5, 2.16]]).concat([[0.46, 2.17], [0.4, 2.02], [0.36, 1.9], [0, 1.6]]), GUMUS, 44, 0, -0.13, 0); for (const y of [-1, 1]) { const P = (u) => { const a = u * Math.PI; return [y * (0.44 + Math.sin(a) ** 0.8 * 0.56), 1.84 - u * 1.12 + Math.sin(a * 2) * 0.1, 0]; }; for (let i = 0; i < 20; i++) s.cubuk(P(i / 20), P((i + 1) / 20), 0.075, GUMUS, 12).kure(...P((i + 1) / 20), 0.075, 0.075, 0.075, GUMUS, 6, 12); } return s.bitir(); };
 const tek = (f, ry = 0, rx = 0) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: yerlestir(0, 0, 0) }) });
 
 export const SIMGELER = {
+  sampiyonlar: { rx: 0.12, ol: ['kaucuk'], parca: () => ({ top: yildizTopu(), kaucuk: LASTIK().kaucuk, halka: sekil().simit(0, 0, 0, 0.8, 0.035, ALTIN).bitir() }), diz: (t) => ({ top: yerlestir(0, 0, 0, 0, t * 0.7, 0.2), kaucuk: yerlestir(0, 0, 0, 0, 0, t * -0.25, [1.2, 1.2, 0.62]), halka: { m: yerlestir(0, 0, 0), i: 0.25 } }) },
+  sampiyonkupa: tek(sampiyonKupasi, 0.35, 0.08),
   kapis: { ...NESNE.tokmak, ry: -0.25, b: 0.84 }, soyleme: { ...NESNE.megafon, ol: ['govde'] }, yarisma: { ...NESNE.dugme, rx: 0.3 }, kupa: { ...NESNE.kupa, ol: ['kupa'], yok: ['top'], ry: 0.3 },
   sucortagi: PARTI.hirsiz, ajansensin: PARTI.ajan, kimfarkli: PARTI.kartlar,
   gece: { ry: 0.62, rx: 0.22, parca: () => ({ ucak: ucakModeli(), per: pervaneModeli() }), diz: (t) => ({ ucak: yerlestir(0, 0, 0), per: yerlestir(4.2, 2.2, 0, t * 14, 0, 0) }) },

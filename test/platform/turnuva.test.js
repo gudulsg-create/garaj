@@ -20,7 +20,7 @@ test('günlük turnuva: rakip ve saat bir saat önceden belli, 4–18 kişi bir 
   for (let n = 4; n <= 18; n++) {
     const k = gkayit(n); const km = {}; const R = Math.ceil(Math.log2(n)); let a = T.agac(101, 'penalti', k, {}, D);
     for (let r = 0; r < R; r++) { const ac = D + (r * S) / R; for (const m of a.turlar[r].filter((x) => x.neden !== 'bay')) { assert.equal(m.acilis, ac, 'turun saati sabit'); km[`${r}${m.ad}`] = gmac(m, m.b, ac + dk, ac + 4 * dk); } a = T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), ac + 5 * dk); }
-    assert.equal(Object.keys(km).length, n - 1); assert.ok(a.sampiyon.z < T.bitisi(101)); assert.equal(defter({ turnuva: k, kmasalar: km, simdi: T.bitisi(101) }).uye(a.sampiyon.u).bakiye, 1450 + 50 * n);
+    assert.equal(Object.keys(km).length, n - 1); assert.ok(a.sampiyon.z < T.bitisi(101)); assert.equal(defter({ turnuva: k, kmasalar: km, simdi: T.bitisi(101) }).uye(a.sampiyon.u).bakiye, 3250 + 250 * n);
   }
 });
 test('günlük turnuva: gelmeyen 5 dakikada elenir, berabere yeniden, süren maç beklenir, sonuç sonradan değişmez', () => {
@@ -31,7 +31,7 @@ test('günlük turnuva: gelmeyen 5 dakikada elenir, berabere yeniden, süren ma�
   const suren = gmac(m, null, D + 2 * dk); assert.equal(coz({ x: suren }, D + 34 * dk).suruyor, true); assert.equal(coz({ x: suren }, D + 35 * dk).neden, 'kura'); assert.equal(coz({ x: { ...suren, iptal: 5, basla: undefined } }, D + dk).masa, undefined);
 });
 test('günlük turnuva: az kişi olunca 20.00’de, oynanmayan haftalık kayıtta hemen iade', () => {
-  const d = (t, tur) => defter({ turnuva: tur, simdi: t }).uye('u0').bakiye; assert.equal(d(D - S - 1, gkayit(3)), 950); assert.equal(d(D - S, gkayit(3)), 1000);
+  const d = (t, tur) => defter({ turnuva: tur, simdi: t }).uye('u0').bakiye; assert.equal(d(D - S - 1, gkayit(3)), 750); assert.equal(d(D - S, gkayit(3)), 1000);
   const eski = { 2: { tavla: { u0: { z: an('2026-12-25T10:00:00'), b: T.baslama(2) }, u1: { z: an('2026-12-25T10:00:00'), b: T.baslama(2) }, u2: { z: 1, b: T.baslama(2) }, u3: { z: 1, b: T.baslama(2) } } } }; assert.equal(d(an('2026-12-25T18:00:00'), eski), 1000); assert.equal(d(an('2027-01-10T18:00:00'), eski), 1000); assert.deepEqual(T.oduller(eski, {}, {}, an('2027-01-10T18:00:00')), []);
 });
 test('turnuva: 4–18 kişilik ağaç oynanıp biter, tek şampiyon 500 coin alır', () => {
@@ -59,4 +59,8 @@ test('kural: turnuva kaydı ve masası', () => {
 test('turnuva girişi: 50 coin düşer, kurulamazsa geri gelir, sürerken oyunda görünür', () => {
   const d = (n, t) => defter({ turnuva: kayit(n), simdi: t }).uye('u0');
   assert.deepEqual(d(3, b - 1), { bakiye: 950, oyunda: 50 }); assert.deepEqual(d(3, b + 1), { bakiye: 1000, oyunda: 0 }); assert.deepEqual(d(4, b + 1), { bakiye: 950, oyunda: 50 });
+});
+test('turnuva ücreti: zamdan önce kaydolan 50, sonra kaydolan 250 öder; ödül gerçek girişlerin toplamıdır', () => {
+  const k = gkayit(4); k[101].penalti.u0.z = an('2026-12-25T12:00:00'); assert.deepEqual([T.ucret(an('2026-12-25T16:59:59')), T.ucret(an('2026-12-25T17:00:00'))], [50, 250]); assert.equal(T.odul(101, 'penalti', k), 2500 + 50 + 750);
+  const d = defter({ turnuva: k, simdi: D - S - 1 }); assert.deepEqual([d.uye('u0').bakiye, d.uye('u1').bakiye], [950, 750]); assert.equal(T.odul(1, 'kapak', kayit(5)), 750, 'haftalık turnuva eski ödülüyle biter');
 });
