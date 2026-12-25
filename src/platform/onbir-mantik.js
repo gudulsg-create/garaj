@@ -35,3 +35,6 @@ export function onbirSonucu(oylar, o, kadro) {
   for (const x of aday) { const n = HATLAR.find(([h]) => h === x.h)[1]; if (hatlar[x.h].length < n && !alinan.has(x.id)) { hatlar[x.h].push({ id: x.id, oy: x.oy }); alinan.add(x.id); } }
   return { katilan, hatlar, yildiz: sirala(top)[0] ?? null };
 }
+
+/** Oylamada kimin kimi seçtiği: [{uye, z, ids}] (geçerli oylar, ilk oy veren önce). */
+export function kimKime(oylar, o, kadro) { return Object.entries(oylar ?? {}).map(([uye, v]) => ({ uye, z: v.z, ids: String(v.k ?? '').split(',') })).filter((x) => x.z >= o.bas && x.z < o.bit && oyGecerli(x.ids, kadro)).sort((a, b) => a.z - b.z); }

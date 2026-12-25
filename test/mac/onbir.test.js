@@ -35,3 +35,10 @@ test('sezon istatistiği: bütün haftalar toplanır, ortalama puan çıkar', as
   assert.equal(s.mac, 2); assert.equal(s.ilk, 1); assert.equal(s.dk, 120); assert.equal(s.gol, 1); assert.equal(s.as, 1); assert.deepEqual(s.maclar.map((x) => x.hafta), [1, 2]); assert.ok(s.puan > 60);
   assert.equal(sezonIstatistigi(o, {}), undefined); assert.equal(sezonIstatistigi(o, { 3: { gs: { l: [] } } }), null);
 });
+
+test('kim kime: yalnız oylama süresindeki geçerli oylar, ilk veren önce', async () => {
+  const { kimKime } = await import('../../src/platform/onbir-mantik.js');
+  const K = kadroKur({}); const iyi = YUVALAR.map((h) => [...K.values()].filter((o) => o.m.includes(h))); const sec = []; YUVALAR.forEach((h, i) => { sec.push(iyi[i].find((o) => !sec.includes(o.id)).id); });
+  const o = { bas: 100, bit: 200 }; const l = kimKime({ b: { k: sec.join(), z: 150 }, a: { k: sec.join(), z: 120 }, c: { k: 'x', z: 130 }, d: { k: sec.join(), z: 250 } }, o, K);
+  assert.deepEqual(l.map((x) => x.uye), ['a', 'b']); assert.equal(l[0].ids.length, 11);
+});

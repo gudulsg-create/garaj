@@ -1,13 +1,13 @@
 // Garaj — Haftanın 11'i: 4-4-2 sahası üzerinde oy verme, sonuçlar, yönetici kadro düzenlemesi.
 import { onlineMumkun, yaz, sil, dinle } from './bulut.js';
-import { aktifUye, uyeDinle } from './online.js';
+import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, simdi } from './coin.js';
 import { TAKIM, oyuncuId } from './kadro.js';
 import { oyuncuDetay } from './oyuncu-detay.js';
 import { sahaResmi } from './oyuncu-uc.js';
 import { kisaAd } from './mac.js';
 import { haftaIstatistigi, kartPuani, kartTuru, sezonIstatistigi } from './oyuncu-kart.js';
-import { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu } from './onbir-mantik.js';
+import { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu, kimKime } from './onbir-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zaman = (t) => new Date(t).toLocaleString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
@@ -52,13 +52,18 @@ export function onbirSayfasi(kok) {
   function sonucHtml(o, kadro) {
     const s = onbirSonucu(oylar[o.anahtar], o, kadro); if (!s.katilan) return `<section class="kart"><p>${o.ad} oylamasında oy kullanan olmadı.</p></section>`;
     const l = HATLAR.flatMap(([h, n]) => Array.from({ length: n }, (_, i) => { const x = s.hatlar[h][i]; return x ? { o: kadro.get(x.id), alt: `${x.oy} oy` } : null; })); const y = s.yildiz && kadro.get(s.yildiz.id);
-    return `${saha(l, false, istH(o))}${takimYazi}<section class="kart"><p><b>${s.katilan} kişi</b> oy verdi. ${o.devre ? 'Devrenin' : 'Haftanın'} yıldızı: <b>${esc(y?.ad)}</b> (${s.yildiz.oy} oy).</p><button class="kucuk" data-is="paylas">Sonucu paylaş</button></section>`;
+    return `${saha(l, false, istH(o))}${takimYazi}<section class="kart"><p><b>${s.katilan} kişi</b> oy verdi. ${o.devre ? 'Devrenin' : 'Haftanın'} yıldızı: <b>${esc(y?.ad)}</b> (${s.yildiz.oy} oy).</p><button class="kucuk" data-is="paylas">Sonucu paylaş</button></section>${kimKimeHtml(o, kadro, false)}`;
+  }
+  function kimKimeHtml(o, kadro, acik_) {
+    const l = kimKime(oylar[o.anahtar], o, kadro); if (!l.length) return ''; const uy = coinVerisi().uyeler; const ben = aktifUye()?.id;
+    const satir = (x) => `<li>${avatarHtml(x.uye, uy[x.uye]?.ad ?? '?')}<div><b>${esc(uy[x.uye]?.ad ?? x.uye)}${x.uye === ben ? ' (sen)' : ''}</b>${HATLAR.map(([h, n], k) => { const bas = HATLAR.slice(0, k).reduce((t, [, m]) => t + m, 0); return `<p><small>${hatAdi[h]}</small> ${x.ids.slice(bas, bas + n).map((id) => esc(kisa(kadro.get(id)?.ad ?? '?'))).join(', ')}</p>`; }).join('')}</div></li>`;
+    return `<details class="kart ob-kimkime" ${acik_ ? 'open' : ''}><summary>Kim kime oy verdi? <small>${l.length} kişi</small></summary><ul>${l.map(satir).join('')}</ul></details>`;
   }
   function yonetimHtml(kadro) { return `<details class="kart ob-yonetim"><summary>Yönetici: kadroyu düzenle</summary><form class="ob-ekle"><label>Oyuncu adı<input name="ad" maxlength="40" autocomplete="off"></label><label>Forma no<input name="no" inputmode="numeric" maxlength="2"></label><label>Takım<select name="t">${Object.entries(TAKIM).map(([k, a]) => `<option value="${k}">${a}</option>`).join('')}</select></label><label>Mevki<select name="m">${MEVKI.map(([k, a]) => `<option value="${k}">${a}</option>`).join('')}</select></label><button class="ana">Ekle</button></form>
       <ul>${[...kadro.values()].sort((a, b) => a.t.localeCompare(b.t) || a.no - b.no).map((o) => `<li><span>${esc(o.ad)} <small>${TAKIM[o.t]}, ${o.no || '-'}</small></span><button class="kucuk" data-gizle="${o.id}">${o.gizli ? 'Geri al' : 'Çıkar'}</button></li>`).join('')}</ul></details>`; }
 
   function ciz() {
-    if (kapandi) return; const d = coinVerisi(); const u = aktifUye(); bagla(); const acikDetay = kok.querySelector('.ob-yonetim')?.open; const kaydir = kok.querySelector('.ob-adaylar')?.scrollTop ?? 0;
+    if (kapandi) return; const d = coinVerisi(); const u = aktifUye(); bagla(); const acikDetay = kok.querySelector('.ob-yonetim')?.open; const kkAcik = kok.querySelector('.ob-kimkime')?.open; const kaydir = kok.querySelector('.ob-adaylar')?.scrollTop ?? 0;
     if (!onlineMumkun()) { kok.innerHTML = cerceve('<section class="kart"><p>Oylama yalnızca Garaj sitesinde çalışır.</p></section>'); return; }
     if (!u) { kok.innerHTML = cerceve('<section class="kart"><p>Oy vermek için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'); return; }
     if (hata && !oylar) { kok.innerHTML = cerceve(`<p class="hata">${esc(hata)}</p>`); return; }
@@ -68,14 +73,14 @@ export function onbirSayfasi(kok) {
     if (acik) {
       aktifIst = istH(acik); const benim = oylar[acik.anahtar]?.[u.id]; if (hazirlanan !== acik.anahtar) { hazirlanan = acik.anahtar; const k = benim?.k?.split(',') ?? []; sec = oyGecerli(k, kadro) ? k : Array(11).fill(null); degistir = !benim; }
       const n = sec.filter(Boolean).length; const katilan = Object.values(oylar[acik.anahtar] ?? {}).length;
-      govde += `<section class="id-cuzdan"><div><span>${acik.devre ? `Trendyol Süper Lig ${SEZON}, ilk yarı` : `${acik.ad} oylaması`}</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${acik.devre ? `Ligin ilk yarısının en iyilerini seç. Kartlarda oyuncunun bu sezon ligde oynadığı bütün maçlar sayılır. Lig yeniden başlayınca, ${zaman(acik.bit)} kapanır.` : `${zaman(acik.bit)} kapanır.`} Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
+      govde += `<section class="id-cuzdan"><div><span>${acik.devre ? `Trendyol Süper Lig ${SEZON}, ilk yarı` : `${acik.ad} oylaması`}</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${acik.devre ? `Ligin ilk yarısının en iyilerini seç. Kartlarda oyuncunun bu sezon ligde oynadığı bütün maçlar sayılır. Lig yeniden başlayınca, ${zaman(acik.bit)} kapanır.` : `${zaman(acik.bit)} kapanır.`} Şu ana kadar ${katilan} kişi oy verdi. Kimin kimi seçtiği aşağıda, toplu sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
         ${saha(sec.map((id) => (id ? { o: kadro.get(id) } : null)), degistir, aktifIst)}${takimYazi}${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
-        ${degistir ? `${yuva !== null ? listeHtml(kadro, aktifIst) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada boş yere dokunup oyuncu seç (${n}/11). Seçtiğine dokununca maç istatistikleri açılır.`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
+        ${degistir ? `${yuva !== null ? listeHtml(kadro, aktifIst) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada boş yere dokunup oyuncu seç (${n}/11). Seçtiğine dokununca maç istatistikleri açılır.`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}${kimKimeHtml(acik, kadro, !degistir)}`;
     } else if (gelecek) govde += `<section class="id-cuzdan"><div><span>Sıradaki oylama</span><b class="ob-kalan">${gelecek.ad}</b></div><p>${gelecek.devre ? `${zaman(gelecek.bas)} açılır, lig yeniden başlayınca ${zaman(gelecek.bit)} kapanır.` : `Son maçtan sonra, ${zaman(gelecek.bas)} açılır ve 24 saat sürer.`}</p></section>`;
     else govde += '<section class="kart"><p>Yeni haftanın maç saatleri açıklanınca oylama zamanı burada yazacak.</p></section>';
     if (biten.length) { const o = biten.find((x) => x.anahtar === secHafta) ?? biten[0]; govde += `<h3 class="bolum">${o.ad}nın 11’i</h3>${biten.length > 1 ? `<div class="id-haftalar">${biten.map((x) => `<button class="kucuk ${x === o ? 'secili' : ''}" aria-pressed="${x === o}" data-hafta="${x.anahtar}">${x.ad}</button>`).join('')}</div>` : ''}${sonucHtml(o, kadro)}`; }
     govde += `<p class="not">Dizilim 4-4-2: 1 kaleci, 4 defans, 4 orta saha, 2 forvet. Her hatta en çok oy alanlar girer, eşitlikte kura çekilir. Kanat oyuncuları hem orta sahada hem forvette seçilebilir.</p><p class="not">Karttaki puanı Garaj, TFF’nin lig maçı verisinden hesaplar: oynadığı süre, gol, kart, maç sonucu, kaleci ve defansta yenen gol. Asist verisi yok.</p>${u.yonetici ? yonetimHtml(kadro) : ''}`;
-    kok.innerHTML = cerceve(govde); const y = kok.querySelector('.ob-yonetim'); if (y && acikDetay) y.open = true; const l2 = kok.querySelector('.ob-adaylar'); if (l2 && !basaDon) l2.scrollTop = kaydir; basaDon = false;
+    kok.innerHTML = cerceve(govde); const y = kok.querySelector('.ob-yonetim'); if (y && acikDetay) y.open = true; const kk = kok.querySelector('.ob-kimkime'); if (kk && kkAcik !== undefined) kk.open = kkAcik; const l2 = kok.querySelector('.ob-adaylar'); if (l2 && !basaDon) l2.scrollTop = kaydir; basaDon = false;
   }
   const yenile = () => { if (kok.contains(document.activeElement) && document.activeElement.matches('input, select')) return; ciz(); };
   kok.addEventListener('click', async (e) => {
