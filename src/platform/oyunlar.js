@@ -4,6 +4,7 @@ import { baslat as soylemeBaslat } from '../oyunlar/soyleme/ui.js';
 import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
+import { baslat as pasaparollaBaslat } from '../oyunlar/pasaparolla/ui.js';
 import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
 import { baslat as irtifaBaslat } from '../oyunlar/irtifa/ui.js';
 import { baslat as ucusBaslat } from '../oyunlar/atari/ucus-ui.js';
@@ -21,7 +22,7 @@ const MASKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6M8 10h4"/></svg>';
 const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
 const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
-
+const CEMBER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V8h2.500a2.500 2.500 0 0 1 0 5H10M12 2v.1M17 3.300v.1M20.700 7v.1M22 12v.1M20.700 17v.1M17 20.700v.1M12 22v.1M7 20.700v.1M3.300 17v.1M2 12v.1M3.300 7v.1M7 3.300v.1"/></svg>';
 
 export const OYUNLAR = [
   {
@@ -63,6 +64,14 @@ export const OYUNLAR = [
     oyuncu: '2–4 takım · tek telefon',
     resim: SORU,
     baslat: yarismaBaslat,
+  },
+  {
+    id: 'pasaparolla',
+    ad: 'Pasaparolla',
+    aciklama: "A'dan Z'ye harf çemberi: ipucunu oku, o harfle başlayan cevabı bul. Bilemezsen pas de, süren bitmeden çemberi tamamla!",
+    oyuncu: 'Tek başına ya da 2–4 kişi · tek telefon',
+    resim: CEMBER,
+    baslat: pasaparollaBaslat,
   },
   {
     id: 'ajansensin',
