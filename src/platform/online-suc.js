@@ -108,7 +108,7 @@ export function sucOyunu(kok, kod, uye) {
     const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
     const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
     const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan?.[id] ? ' (çıkarıldı)' : ''}`).join(', ')}</p>` : '';
-    const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
+    const sonHtml = a.son ? `<section class="kart kf-merkez"><uc-nesne ad="mezar"></uc-nesne><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
 
     if (a.faz === 'kart') {
       const hazir = oda.hazir ?? {}; const n = canli.filter((id) => hazir[id]).length;
@@ -139,7 +139,7 @@ export function sucOyunu(kok, kod, uye) {
     const odadaki = (l) => { const x = l.filter((id) => oda.oyuncular?.[id]); return x.length ? x : [oda.kurucu]; }; const karar = odadaki(s.ceza.karar); const uygulayan = odadaki(s.ceza.uygulayan); // odadan çıkanın yerine kurucu
     const kararVeren = karar.includes(uye.id);
     const ceza = oda.ceza;
-    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
       <section class="kart kf-merkez"><h3>Ceza</h3>
         <p>Cezaya <b>${karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>

@@ -1,6 +1,7 @@
-// Garaj — Yüksek İrtifa: ortak uçuş panelinin çizimli görüntüsü.
+// Garaj — Yüksek İrtifa: ortak uçuş panelinin görüntüsü: 3B sahne, 3B yoksa çizim.
 import { ucusPaneli } from '../ucus/panel.js';
 import { AZAMI } from '../ucus/tur.js';
+import { irtifaSahne } from './irtifa-uc.js';
 
 const SAHNE = `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><linearGradient id="ir-bg" x2="0" y2="1"><stop stop-color="#101b46"/><stop offset=".59" stop-color="#334684"/><stop offset="1" stop-color="#fc927a"/></linearGradient><pattern id="ir-grid" width="36" height="30" patternUnits="userSpaceOnUse"><path d="M36 0H0V30" fill="none" stroke="#c1daff" opacity=".13"/></pattern><linearGradient id="ir-tail"><stop stop-color="#ffe291" stop-opacity="0"/><stop offset="1" stop-color="#ffe291"/></linearGradient></defs>
@@ -11,6 +12,7 @@ const SAHNE = `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" a
 
 export function baslat(kok, { anaSayfa }) {
   return ucusPaneli(kok, { o: 'yi', ad: 'Yüksek İrtifa', anaSayfa, not: 'Herkes aynı uçakta, herkes kendi çarpanında alır.', gorsel(alan) {
+    const uc = irtifaSahne(alan); if (uc) return uc;
     alan.innerHTML = SAHNE; const jet = alan.querySelector('#ir-jet'); const iz = alan.querySelector('#ir-iz');
     return { kare(d) {
       const t = Math.log(d.kat / 100) / Math.log(AZAMI / 100); const x = 48 + 262 * t; const y = 193 - 36 * t - 88 * t * t; const kacis = d.ad === 'bitti' ? d.gecen / 1000 : 0; // kaybolan uçak hızla uzaklaşır

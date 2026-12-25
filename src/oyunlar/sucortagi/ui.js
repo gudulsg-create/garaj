@@ -59,7 +59,7 @@ export function baslat(kok, ortam) {
     const t = S.taslak;
     const adlar = t.adlar.map((x) => x.trim());
     const kotu = t.hirsiz + t.azmettirici;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="hirsiz"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="so-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -110,14 +110,14 @@ export function baslat(kok, ortam) {
   function geceEkrani() {
     const g = S.gece;
     if (!g) {
-      return `<div class="sahne"><section class="kart so-merkez"><div class="dev">Gece</div>
+      return `<div class="sahne"><section class="kart so-merkez"><uc-nesne ad="ay"></uc-nesne><div class="dev">Gece</div>
         <p>Telefonu masaya koyun. Başlayınca telefon adımları sesli okur:</p>
         <ol class="kural so-sol">${GECE.map((a) => `<li>${a.metin}</li>`).join('')}</ol>
         <div class="eylem"><button id="so-gece" class="ana">Geceyi başlat</button><button id="so-geceatla">Atla</button></div>
       </section></div>`;
     }
     const a = GECE[g.adim];
-    return `<div class="sahne"><section class="kart so-merkez so-gece"><div class="dev">${esc(a.metin)}</div>
+    return `<div class="sahne"><section class="kart so-merkez so-gece"><uc-nesne ad="ay"></uc-nesne><div class="dev">${esc(a.metin)}</div>
       ${a.sn ? `<b id="so-sayac" class="so-sayac">${Math.max(0, Math.ceil((g.bitis - Date.now()) / 1000))}</b>` : `<div class="eylem"><button id="so-gunduz" class="ana">Gündüze geç</button></div>`}
     </section></div>`;
   }
@@ -165,7 +165,7 @@ export function baslat(kok, ortam) {
     const o = S.oyun;
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
-      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${kotuMu(p.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[p.rol]}</td></tr>`).join('')}</table>
       </section>

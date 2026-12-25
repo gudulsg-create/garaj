@@ -29,7 +29,7 @@ export function baslat(kok, ortam) {
   function kurulumEkrani() {
     const t = S.taslak;
     const sec = (id, deger, ops) => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="tokmak"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h2>Oyuncular</h2><div class="ara"></div>
         <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -150,13 +150,13 @@ export function baslat(kok, ortam) {
 
   function hakemEkrani() {
     const o = S.oyun;
-    if (mesgul) return `<section class="kart bekle">${TOKMAK}<h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
+    if (mesgul) return `<section class="kart bekle"><uc-nesne ad="tokmak">${TOKMAK}</uc-nesne><h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
     if (S.karar) {
       const k = S.karar;
       const takim = (ad) => o.oyuncular.find((p) => p.ad === ad)?.takim ?? [];
       const sirali = [...k.teams].sort((a, b) => b.score - a.score);
       return `<div class="sahne">
-        <section class="kart kazanan"><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
+        <section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
         <div class="oyuncular">${sirali.map((t) => `<section class="kart"><h3>${esc(t.player)}</h3>
           <div class="puan"><div class="bar"><i style="width:${t.score}%"></i></div><b>${t.score}</b></div>
           <ul class="yorum">${(t.comments.length ? t.comments : takim(t.player).map((x) => ({ pick: x.secenek, note: '' }))).map((c) => `<li><b>${esc(c.pick)}</b>${c.note ? ' — ' + esc(c.note) : ''}</li>`).join('')}</ul></section>`).join('')}</div>

@@ -174,7 +174,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '') {
     }
     // bitti
     const s = a.sonuc ?? { roller: {} }; const masum = a.kazanan === 'masum'; const ben = s.roller[uye.id]; const kazandim = ben && ben.imposter !== masum;
-    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
+    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
         <p>Kelime: <b>${esc(s.masumKelime)}</b>${a.mod === 'farkli' ? ` · imposter kelimesi: <b>${esc(s.impKelime)}</b>` : ''}</p></section>
       ${kurucu() ? '<div class="eylem"><button id="ok-hemen" class="ana">Yeni oyun</button><button id="ok-yeni">Ayarlara dön</button></div>' : '<p class="not">Kurucu yeni oyunu başlatabilir.</p>'}
       <section class="kart"><h3>Kim neydi?</h3><ul class="ok-liste">${Object.entries(s.roller).sort((x, y) => y[1].imposter - x[1].imposter).map(([id, x]) => `<li class="${id === uye.id ? 'ben' : ''}">${avatar(id, x.ad)}<span class="ok-ad">${a.canli[id] ? esc(x.ad) : `<s>${esc(x.ad)}</s>`}</span>${sozler(id)}<b class="${x.imposter ? 'kf-kirmizi' : 'ok-masum'}">${x.imposter ? (a.mod === 'ajan' ? 'Ajan' : 'İmposter') : 'Masum'}</b></li>`).join('')}</ul></section>${sonucKutusu(a)}`;

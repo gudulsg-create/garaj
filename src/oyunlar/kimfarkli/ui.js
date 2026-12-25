@@ -60,7 +60,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${CIFTLER.length + S.ekCiftler.length})`], ...KATEGORILER.map((k) => [k, k]), ...(S.ekCiftler.length ? [['claude', `Claude'un çiftleri (${S.ekCiftler.length})`]] : [])];
-    return `${onlineSecim('kimfarkli')}<div class="kurulum">
+    return `${onlineSecim('kimfarkli')}<uc-nesne ad="kartlar"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="kf-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -141,7 +141,7 @@ export function baslat(kok, ortam) {
     const o = S.oyun;
     if (o.son == null) return '';
     const p = o.oyuncular[o.son];
-    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(p.ad)} elendi</div>
+    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><uc-nesne ad="${p.imposter ? 'ajan' : 'mezar'}"></uc-nesne><div class="dev">${esc(p.ad)} elendi</div>
       <p><b>${p.imposter ? 'İmposter\'dı!' : 'Masumdu.'}</b> ${p.imposter ? `Geriye ${o.oyuncular.filter((x) => x.canli && x.imposter).length} imposter kaldı.` : ''}</p></section>`;
   }
 
@@ -198,7 +198,7 @@ export function baslat(kok, ortam) {
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
       ${sonucKutusu()}
-      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
+      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
         <p>Masumların kelimesi <b>${esc(o.kelimeler.masum)}</b>, imposter'ların kelimesi <b>${esc(o.kelimeler.imposter)}</b>.</p></section>
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'İmposter' : 'Masum'} · ${esc(p.kelime)}</td></tr>`).join('')}</table>

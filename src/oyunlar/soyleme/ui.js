@@ -26,7 +26,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const sec = (id, deger, ops, eki = '') => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}${eki}</option>`).join('')}</select>`;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="megafon"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Takımlar</h3><div class="ara"></div>
         <label for="sy-t0">1. takım</label><input id="sy-t0" data-takim="0" value="${esc(t.takimlar[0])}" maxlength="20" autocomplete="off">
@@ -61,7 +61,7 @@ export function baslat(kok, ortam) {
   function siraEkrani() {
     const ozet = S.mac.son ? `<p class="not">Son el — ${esc(takimAdi(S.mac.son.takim))}: ${S.mac.son.dogru} doğru, ${S.mac.son.yasak} yasak, ${S.mac.son.pas} pas</p>` : '';
     return `<div class="sahne">${skor()}
-      <section class="kart sy-hazir"><div class="not">${S.mac.elSayisi + 1}. el</div>
+      <section class="kart sy-hazir"><uc-nesne ad="megafon"></uc-nesne><div class="not">${S.mac.elSayisi + 1}. el</div>
         <div class="dev">${esc(takimAdi(S.mac.sira))} anlatıyor</div>
         <p>Cihazı anlatıcıya verin. Rakip takım ekranı görebilir, yasak kelimeleri kollasın.</p>
         ${ozet}
@@ -88,7 +88,7 @@ export function baslat(kok, ortam) {
   }
 
   function kazananEkrani() {
-    return `<div class="sahne">${skor()}<section class="kart kazanan"><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
+    return `<div class="sahne">${skor()}<section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
       <p>${S.mac.takimlar.map((t) => `${esc(t.ad)} ${t.puan}`).join(' — ')}</p></section>
       <div class="eylem"><button id="sy-rovans" class="ana">Rövanş</button><button id="sy-yeni">Yeni maç kur</button></div></div>`;
   }

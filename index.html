@@ -728,6 +728,13 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .km-istaka{perspective:760px;perspective-origin:50% -60%;padding:12px 7px 18px;gap:15px 2px;border:0;border-radius:10px 10px 16px 16px;background:linear-gradient(#b98046 0 3px,#8d5626 3px 41%,#6b3d17 41% 47%,#3d220b 47% 49%,#b98046 49% 51%,#8d5626 51% 89%,#6b3d17 89% 95%,#3d220b 95%);box-shadow:0 9px 0 #35200d,0 18px 22px #0006}
 .km-istaka .t101{height:40px;transform:rotateX(16deg)!important;transform-origin:50% 100%;transition:transform .15s;box-shadow:inset 0 1.5px 0 #fff,0 3px 0 #cdbd94,0 4px 0 #35200d,0 7px 5px #0006}.km-istaka .t101.okey{box-shadow:inset 0 0 0 2px #e5352b,0 3px 0 #cdbd94,0 4px 0 #35200d,0 7px 5px #0006}.km-istaka .t101.secili{background:linear-gradient(170deg,#ffe88a,#ffcb2e);transform:translateY(-8px) rotateX(0) scale(1.08)!important;box-shadow:inset 0 1.5px 0 #fff9,0 4px 0 #a87a08,0 5px 0 #35200d,0 13px 9px #0007!important}.km-istaka .yuva{height:40px;background:rgba(0,0,0,.2);box-shadow:inset 0 3px 5px #0006!important;border-color:transparent}
 @media(prefers-reduced-motion:reduce){.km-el .ks-kart,.ps-el .ks-kart,.km-istaka .t101{transition:none}}
+uc-nesne{display:none}uc-nesne.dolu{display:block;width:100%;max-width:520px;height:clamp(130px,20dvh,190px);margin:0 auto 14px;border-radius:18px;overflow:hidden;box-shadow:0 6px 0 #0003,0 12px 18px #0002}uc-nesne canvas{display:block;width:100%;height:100%}.bekle uc-nesne{display:block}
+:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) button:not(.kf-kart,.kucuk,.ara){box-shadow:inset 0 2px 0 #ffffff59,inset 0 -1px 0 #0000001f,0 4px 0 color-mix(in srgb,var(--ink) 24%,var(--panel)),0 8px 10px #0002;transition:transform .1s,box-shadow .1s}:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) button.ana:not(.kucuk){box-shadow:inset 0 2px 0 #ffffff80,0 5px 0 color-mix(in srgb,var(--brand) 62%,#000),0 10px 12px #0003}
+:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) button:not(.kf-kart,.kucuk,.ara):active:not(:disabled){transform:translateY(4px);box-shadow:inset 0 2px 4px #0003,0 0 0 #0000}
+:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) .kart{box-shadow:0 5px 0 color-mix(in srgb,var(--ink) 13%,var(--panel)),0 14px 22px #0002}:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) :is(.lot,.sy-kart,.by-soru,.kf-saat,.so-saat){transform:perspective(1100px) rotateX(3deg);transform-origin:50% 100%;box-shadow:inset 0 2px 0 #ffffff40,0 9px 0 color-mix(in srgb,var(--ink) 22%,var(--panel)),0 20px 26px #0003}
+:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) :is(.kazanan .dev,.sy-kelime,.lot .dev){text-shadow:0 1px 0 #0002,0 2px 0 #0002,0 3px 0 #0001,0 6px 9px #0002}.kf-kart .on,.kf-kart .arka{box-shadow:inset 0 2px 0 #ffffff40,inset 0 -5px 0 #0003,0 9px 16px #0003}.kf-kart .ic{transform:rotateX(7deg)}.kf-kart.acik .ic{transform:translateY(-5px) rotateY(180deg)}
+@media(prefers-reduced-motion:reduce){:is(.kapis,.soyleme,.sucortagi,.kimfarkli,.yarisma,.ok-oyun,.on-sayfa) button,.kf-kart .ic{transition:none!important}}
+@media(max-width:560px){.yarisma .oyunust{flex-wrap:wrap}.yarisma .oyunust h2{flex:1;min-width:0}.yarisma .oyunust .durum{flex:1 1 100%;margin:0;text-align:left}}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -934,10 +941,616 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 <div id="kasa" class="kasa-serit"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.0.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.0.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
+M["../oyunlar/gece/gece.js"] = (() => {
+// Garaj — Gece Postası'nın dünyası (saf, metre ve saniye): her tur için şehir ve posta uçağının ortak rotası.
+// Tur numarası şehrin tohumudur, rota yalnız kalkıştan geçen süreye bağlıdır; böylece herkes aynı uçuşu aynı şehirde izler.
+const ARALIK = 1300; // pistlerin başları arası
+const PIST = 320;
+const GARAJ_X = 62;
+const KOSU = 1.5; // kalkıştan önceki pist koşusu (sn)
+
+/** Tohumdan tekrarlanabilir rastgele sayı üreteci. */
+function rastgele(tohum) {
+  let a = tohum >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const pistNo = (x) => Math.floor(x / ARALIK);
+
+/** n. pistten sonraki şehir: {bina: [{x, w, h}], fener: [{x, y}], zeplin: [{x, y, faz}]}. Aynı tohum hep aynı şehri verir. */
+function bolgeKur(tohum, n) {
+  const r = rastgele(Math.imul(tohum ^ (n + 1), 0x9e3779b1)); const bas = n * ARALIK + PIST; const son = (n + 1) * ARALIK; const ust = 48 + r() * 34;
+  const bina = []; let x = bas + 14;
+  while (x < son - 30) { const w = 15 + r() * 15; const uzak = Math.min(x - bas, son - x - w); const sinir = Math.min(ust, 5 + Math.max(0, uzak - 40) * 0.24); bina.push({ x, w, h: Math.max(5, sinir * (0.4 + 0.6 * r())) }); x += w + 3 + r() * 7; } // pist yakınında binalar alçalır
+  const fener = Array.from({ length: 7 }, (_, i) => ({ x: bas + 40 + i * 130 + r() * 60, y: 70 + r() * 95 })); const zeplin = Array.from({ length: 2 }, (_, i) => ({ x: bas + 170 + i * 380 + r() * 130, y: 112 + r() * 45, faz: r() * 6 }));
+  return { n, bina, fener, zeplin };
+}
+function bolge(s, n) { if (n < 0) return null; if (!s.bolgeler.has(n)) s.bolgeler.set(n, bolgeKur(s.tohum, n)); return s.bolgeler.get(n); }
+const zeplinYer = (z, t) => ({ x: z.x, y: z.y + Math.sin(t * 0.5 + z.faz) * 5 });
+
+const yuksek = (t) => 132 * (1 - Math.exp(-((t / 6) ** 1.6))) + t * 1.3 + Math.sin(t * 0.9) * 2.2 * Math.min(1, t / 5);
+const ileri = (t) => GARAJ_X + 24.75 + 33 * t + 0.4 * t * t;
+/** Kalkıştan ms sonra uçağın yeri; ms < 0 pist koşusudur. → {x, y, aci, v, durum: bekle | kos | ucus} */
+function rota(ms) {
+  const t = ms / 1000; if (t <= -KOSU) return { x: GARAJ_X, y: 0, aci: 0, v: 0, durum: 'bekle' }; if (t < 0) { const k = t + KOSU; return { x: GARAJ_X + 11 * k * k, y: 0, aci: 0, v: 22 * k, durum: 'kos' }; }
+  const e = 0.03; const dy = (yuksek(t + e) - yuksek(Math.max(0, t - e))) / (t < e ? t + e : 2 * e); const dx = 33 + 0.8 * t; return { x: ileri(t), y: Math.max(0, yuksek(t)), aci: Math.atan2(dy, dx), v: Math.hypot(dx, dy), durum: 'ucus' };
+}
+
+const EN_COK_KAFA = 24;
+const EK_YERI = -1.19; // gövde buradan geriye doğru uzar
+/** Uçağın boyu biniş sayısına göre seçilir: gövdeye eklenen uzunluk. */
+const uzatma = (n) => (n <= 4 ? 0 : n <= 9 ? 2.6 : 5.2);
+/**
+ * Yolcu kafalarının uçaktaki yerleri (model ölçüsünde): gövde ve üst kanat boyunca, en çok iki sıra. Kafalar sığan en büyük boydadır.
+ * → {r: yarıçap, yer: [{x, y}]}. Yer sırası biniş sırasıdır, ilk yer pilotundur.
+ */
+function koltuklar(n, uzat = uzatma(n)) {
+  const say = Math.min(n, EN_COK_KAFA); let r = 1.16; let govde; let kanat; let ara;
+  do { r -= 0.02; ara = r * 1.94; govde = Math.floor((3.9 + uzat) / ara) + 1; kanat = Math.floor(2.3 / ara) + 1; } while ((govde + kanat) * 2 < say && r > 0.4);
+  const yer = []; for (let kat = 0; kat < 2; kat++) {
+    for (let i = 0; i < govde; i++) { const x = -0.75 - i * ara - kat * ara * 0.5; const sirt = x < EK_YERI ? Math.min(EK_YERI, x + uzat) : x; yer.push({ x, y: 2.95 + r * 0.8 + sirt * 0.12 + kat * ara * 0.9 }); }
+    for (let i = 0; i < kanat; i++) yer.push({ x: 2.35 - i * ara - (kanat === 1 ? 0.3 : 0), y: 4.42 + r * 0.95 + kat * ara * 0.95 });
+  }
+  return { r, yer: yer.slice(0, say) };
+}
+
+return { ARALIK, PIST, GARAJ_X, rastgele, pistNo, bolgeKur, bolge, zeplinYer, rota, EN_COK_KAFA, EK_YERI, uzatma, koltuklar };
+})();
+M["../oyunlar/gece/model.js"] = (() => {
+// Garaj — Gece Postası'nın 3B modelleri, kodla kurulur. Köşe: konum 3, normal 3, renk 3, ışıma 1. Uçakta burun +x, yukarı +y, kanat ±z.
+const { EK_YERI } = M["../oyunlar/gece/gece.js"];
+const KOSE = 10;
+const IKIPI = Math.PI * 2;
+const cikar = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const carp = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const bir = (a) => { const u = Math.hypot(...a) || 1; return [a[0] / u, a[1] / u, a[2] / u]; };
+const renk = (h, isik = 0) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255, isik];
+
+const SARI = renk(0xffb52e); const KREM = renk(0xfff1d0); const MERCAN = renk(0xf2604a); const TURKUAZ = renk(0x2fa5a0); const KOYU = renk(0x27304a); const LASTIK = renk(0x1b1d26); const GUMUS = renk(0xb9c3d6);
+
+function ag() {
+  const v = []; const kose = (p, n, r) => v.push(p[0], p[1], p[2], n[0], n[1], n[2], r[0], r[1], r[2], r[3] ?? 0);
+  const m = {
+    v,
+    /** f(u, w) yüzeyini nu×nw ızgarayla kurar, normaller yumuşaktır. boya: renk ya da (u, w, nokta) → renk */
+    yuzey(nu, nw, f, boya) {
+      const e = 1e-3; const nor = (u, w) => bir(carp(cikar(f(Math.min(1, u + e), w), f(Math.max(0, u - e), w)), cikar(f(u, w + e), f(u, w - e)))); const b = typeof boya === 'function' ? boya : () => boya;
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) { const k = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, c]) => [a / nu, c / nw]); const p = k.map(([a, c]) => f(a, c)); const n = k.map(([a, c]) => nor(Math.min(0.999, Math.max(0.001, a)), c)); const r = b((i + 0.5) / nu, (j + 0.5) / nw, p[0]); for (const x of [0, 1, 2, 0, 2, 3]) kose(p[x], n[x], r); }
+      return m;
+    },
+    kure(x, y, z, rx, ry, rz, boya, nu = 10, nw = 14) { return m.yuzey(nu, nw, (u, w) => { const a = u * Math.PI; const b = w * IKIPI; return [x - rx * Math.cos(a), y + ry * Math.sin(a) * Math.cos(b), z + rz * Math.sin(a) * Math.sin(b)]; }, boya); },
+    /** x ekseni çevresinde döndürülmüş gövde. profil: [[x, yarıçap], ...] */
+    govde(profil, y, z, boya, nu = 22, nw = 18, basik = 1) {
+      const al = (u) => { const t = u * (profil.length - 1); const i = Math.min(profil.length - 2, Math.floor(t)); const o = t - i; const [a, b, c, d] = [profil[Math.max(0, i - 1)], profil[i], profil[i + 1], profil[Math.min(profil.length - 1, i + 2)]]; return [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * o + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * o * o + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * o * o * o)); };
+      return m.yuzey(nu, nw, (u, w) => { const [x, r] = al(u); const a = w * IKIPI; return [x, y + Math.max(0, r) * Math.cos(a), z + Math.max(0, r) * basik * Math.sin(a)]; }, boya);
+    },
+    /** Uçları yuvarlak, kesiti damla kanat; aciklik: yarı açıklık, kalkik: uçların yükselmesi */
+    kanat(x, y, aciklik, veter, kalin, kalkik, boya) { return m.yuzey(18, 12, (u, w) => { const s = u * 2 - 1; const c = veter * Math.sqrt(Math.max(0, 1 - Math.abs(s) ** 7)); const a = w * IKIPI; const cx = Math.cos(a); return [x + cx * c / 2, y + Math.abs(s) * kalkik + Math.sin(a) * kalin * (0.55 + 0.45 * cx) * (c / veter), s * aciklik]; }, boya); },
+    cubuk(a, b, r, boya, nw = 7) { const d = bir(cikar(b, a)); const p = bir(carp(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])); const q = carp(d, p); return m.yuzey(1, nw, (u, w) => { const c = Math.cos(w * IKIPI) * r; const s = Math.sin(w * IKIPI) * r; return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + p[k] * c + q[k] * s); }, boya); },
+    simit(x, y, z, R, r, boya) { return m.yuzey(18, 8, (u, w) => { const a = u * IKIPI; const k = R + r * Math.cos(w * IKIPI); return [x + k * Math.cos(a), y + k * Math.sin(a), z + r * Math.sin(w * IKIPI)]; }, boya); },
+    /** xy düzlemindeki dışbükey çokgeni z boyunca kalınlaştırır */
+    levha(n, z, kalin, r) {
+      const on = z + kalin / 2; const ar = z - kalin / 2; for (let i = 1; i < n.length - 1; i++) { for (const p of [n[0], n[i], n[i + 1]]) kose([...p, on], [0, 0, 1], r); for (const p of [n[0], n[i], n[i + 1]]) kose([...p, ar], [0, 0, -1], r); }
+      n.forEach((a, i) => { const b = n[(i + 1) % n.length]; const nr = bir([b[1] - a[1], a[0] - b[0], 0]); for (const p of [[...a, on], [...b, on], [...b, ar], [...a, on], [...b, ar], [...a, ar]]) kose(p, nr, r); }); return m;
+    },
+    kutu(x, y, z, w, h, d, r) { m.levha([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], z, d, r); return m; },
+    bitir: () => new Float32Array(v),
+  };
+  return m;
+}
+
+/** Çift kanatlı posta uçağı. Tekerlerin altı y = 0. uzat: kokpitin arkasında gövdeye eklenen boy. */
+function ucakModeli(uzat = 0) {
+  const m = ag(); const Y = 2.2;
+  m.govde([[-5.3, 0.1], [-4.4, 0.34], [-3, 0.62], [-1.5, 0.86], [0, 1], [1.4, 1.06], [2.6, 1.04], [3.3, 0.96], [3.7, 0.7], [3.8, 0.05]], Y, 0, (u, w, p) => (p[0] > 2.5 ? MERCAN : p[0] < -4.5 ? MERCAN : Math.cos(w * IKIPI) < -0.25 ? KREM : Math.abs(Math.cos(w * IKIPI) + 0.12) < 0.17 ? TURKUAZ : SARI), 30, 22);
+  m.simit(0, 0, 0, 0.001, 0.001, KOYU);
+  for (let i = 0; i < 7; i++) { const a = i / 7 * IKIPI; m.cubuk([3.05, Y + Math.cos(a) * 0.9, Math.sin(a) * 0.9], [3.05, Y + Math.cos(a) * 1.24, Math.sin(a) * 1.24], 0.17, GUMUS, 6); } // yıldız motor
+  m.kure(3.85, Y, 0, 0.42, 0.34, 0.34, TURKUAZ);
+  const uclu = (ana) => (u) => (Math.abs(u * 2 - 1) > 0.8 ? KREM : ana);
+  m.kanat(0.7, 1.42, 4.7, 1.9, 0.16, 0.35, uclu(MERCAN)); m.kanat(1.25, 4.15, 5.5, 2.05, 0.18, 0.1, uclu(MERCAN));
+  for (const z of [-3.4, 3.4]) { m.cubuk([0.2, 1.66, z], [0.75, 4.2, z], 0.07, KREM); m.cubuk([1.25, 1.66, z], [1.8, 4.2, z], 0.07, KREM); m.cubuk([0.2, 1.66, z], [1.8, 4.2, z], 0.03, GUMUS, 4); }
+  for (const z of [-0.55, 0.55]) { m.cubuk([0.55, 3, z], [0.75, 4.1, z], 0.06, KREM); m.cubuk([1.9, 3, z], [1.8, 4.1, z], 0.06, KREM); }
+  m.kanat(-4.55, Y + 0.28, 2.1, 1.25, 0.09, 0, uclu(MERCAN));
+  m.levha([[-5.35, Y], [-3.7, Y + 0.3], [-4.3, Y + 1.5], [-4.75, Y + 1.95], [-5.3, Y + 1.85], [-5.6, Y + 1.2]], 0, 0.16, MERCAN); m.levha([[-5.3, Y + 0.85], [-4.4, Y + 0.85], [-4.4, Y + 1.4], [-5.3, Y + 1.4]], 0, 0.22, KREM); m.levha([[-5.25, Y + 1.36], [-4.85, Y + 1.05], [-4.45, Y + 1.36]], 0, 0.27, TURKUAZ); // kuyrukta zarf
+  m.levha([[0.1, Y + 0.92], [0.3, Y + 0.92], [0.02, Y + 1.62], [-0.1, Y + 1.6]], 0, 0.95, renk(0xa9e4ff, 0.12));
+  for (const z of [-1.02, 1.02]) { m.levha([[-2.5, Y - 0.32], [-1.2, Y - 0.32], [-1.2, Y + 0.42], [-2.5, Y + 0.42]], z * 0.84, 0.1, KREM); m.levha([[-2.45, Y + 0.38], [-1.85, Y - 0.02], [-1.25, Y + 0.38]], z * 0.84, 0.16, MERCAN); }
+  for (const z of [-1.15, 1.15]) { m.cubuk([1.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.cubuk([2.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.simit(1.7, 0.6, z, 0.42, 0.19, LASTIK); m.kure(1.7, 0.6, z, 0.34, 0.34, 0.14, KREM, 6, 10); }
+  m.cubuk([-4.6, Y - 0.2, 0], [-4.9, 1.2, 0], 0.06, KREM); m.simit(-4.9, 1.05, 0, 0.17, 0.09, LASTIK); // kuyruk tekeri
+  for (let i = 0; i < m.v.length; i += KOSE) if (m.v[i] <= EK_YERI) m.v[i] -= uzat;
+  if (uzat) { m.kutu(-1.2 - uzat / 2, Y - 0.05, 0, uzat * 0.96, 0.16, 1.86, TURKUAZ); for (let i = 0; i < Math.round(uzat); i++) m.kure(-1.75 - i, Y + 0.38, 0.8, 0.24, 0.24, 0.12, renk(0xffe2a0, 0.9), 6, 10); } // ek gövde: kuşak ve lombozlar
+  m.kure(-0.75, Y + 0.92, 0, 0.85, 0.24, 0.62, KOYU);
+  return m.bitir();
+}
+function pervaneModeli() { const m = ag(); for (const y of [1, -1]) m.levha([[0, y * 0.1], [0, y * 0.1], [0.05, y * 1.9], [-0.05, y * 1.9]].map(([a, b]) => [a, b]), 0, 0.3, KOYU).kutu(0, y * 1.72, 0, 0.09, 0.3, 0.32, SARI); return m.bitir(); }
+
+function zeplinModeli() {
+  const m = ag(); const MOR = renk(0x7a5bd0, 0.1); const AC = renk(0xffc9a3, 0.22);
+  m.govde([[-15, 0.1], [-13, 2.6], [-8, 5.2], [-1, 6.6], [6, 6.3], [11, 4.4], [14, 1.8], [15, 0.05]], 0, 0, (u, w) => (Math.floor(w * 12) % 2 ? MOR : AC), 26, 24);
+  m.govde([[-3.6, 0.1], [-3, 1], [0, 1.25], [3, 1.1], [3.8, 0.1]], -7.5, 0, (u, w, p) => (Math.abs(p[1] + 7.3) < 0.55 && Math.abs(p[0]) < 3 ? renk(0xffe2a0, 1) : KOYU), 14, 12);
+  for (const x of [-2, 2]) m.cubuk([x, -6, 0], [x, -7, 0], 0.12, KREM);
+  m.levha([[-15, 1], [-9.5, 3], [-11, 7.4], [-15.5, 8.2]], 0, 0.5, MERCAN).levha([[-15, -1], [-15.5, -8.2], [-11, -7.4], [-9.5, -3]], 0, 0.5, MERCAN).kanat(-12.8, 0, 8, 4.4, 0.3, 0, MERCAN); return m.bitir();
+}
+/** Kâğıt fenerden sarkan posta kolisi; merkez kolidedir. */
+function koliModeli() {
+  const m = ag(); const KRAFT = renk(0xd79a5b, 0.25); m.kutu(0, 0, 0, 3, 2.5, 2.6, KRAFT).kutu(0, 0, 0, 0.5, 2.56, 2.68, renk(0xf2604a, 0.4)).kutu(0, 0, 0, 3.06, 0.5, 2.68, renk(0xf2604a, 0.4));
+  for (const x of [-1.2, 1.2]) m.cubuk([x, 1.2, 0], [x * 0.7, 3.4, 0], 0.05, KREM, 4); m.govde([[-0.1, 0], [0, 1]], 0, 0, KREM, 1, 3);
+  m.yuzey(10, 16, (u, w) => { const a = w * IKIPI; const r = 0.75 + 1.75 * Math.sin(Math.PI * (0.16 + u * 0.78)); return [r * Math.cos(a), 3.3 + u * 4.4, r * Math.sin(a)]; }, (u, w) => (Math.floor(w * 8) % 2 ? renk(0xffb05a, 0.95) : renk(0xff8a4a, 0.85))); return m.bitir();
+}
+/** Yumuşak bulut kümesi. */
+function bulutModeli(r) { const m = ag(); const n = 6; for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * 40; const b = 1 - Math.abs(x) / 30; m.kure(x + r() * 5, r() * 3 + b * 3, (r() - 0.5) * 10, 9 + r() * 6, 4 + b * 6, 7, renk(0x8fa0d8), 8, 12); } return m.bitir(); }
+function agacModeli() { const m = ag(); m.cubuk([0, 0, 0], [0, 2.2, 0], 0.28, renk(0x5b4335)); m.kure(0, 3.9, 0, 1.9, 2.2, 1.9, renk(0x2f7a63), 7, 9).kure(0.9, 3.1, 0.6, 1.2, 1.2, 1.2, renk(0x3b8f70), 6, 8); return m.bitir(); }
+/** Paraşütçü: kafa ayrıca çizilir ve (0, 0) noktasındadır; gövde aşağıda, kubbe yukarıdadır. */
+function atlayanModeli() {
+  const m = ag(); m.kure(0, -2.05, 0, 0.72, 1.05, 0.55, TURKUAZ, 7, 10); for (const z of [-0.3, 0.3]) { m.cubuk([0, -2.8, z], [0.35, -4.1, z * 1.3], 0.24, KOYU).kure(0.5, -4.2, z * 1.3, 0.38, 0.22, 0.24, MERCAN, 5, 7); }
+  for (const x of [-1, 1]) m.cubuk([x * 0.5, -1.45, 0], [x * 1.25, 0.5, 0], 0.17, TURKUAZ, 6).kure(x * 1.28, 0.6, 0, 0.22, 0.22, 0.22, KREM, 5, 7); return m.bitir();
+}
+/** Paraşüt kubbesi ve ipleri; ipler (±1.28, 0.6) noktasında elde toplanır. */
+function parasutModeli(a, b) {
+  const m = ag(); const A = renk(a, 0.3); const B = renk(b, 0.3); const R = 4.3;
+  m.yuzey(7, 24, (u, w) => { const t = u * 1.42; const c = w * IKIPI; const dalga = 1 + 0.05 * Math.cos(c * 8) * u; return [R * Math.sin(t) * Math.cos(c) * dalga, 5.4 + R * 0.78 * Math.cos(t), R * Math.sin(t) * Math.sin(c) * dalga]; }, (u, w) => (Math.floor(w * 8) % 2 ? A : B));
+  for (let i = 0; i < 8; i++) { const c = (i / 8) * IKIPI; const x = R * 0.98 * Math.cos(c); m.cubuk([x, 5.95, R * 0.98 * Math.sin(c)], [x < 0 ? -1.28 : 1.28, 0.7, 0], 0.045, KREM, 3); } return m.bitir();
+}
+
+return { KOSE, renk, ag, ucakModeli, pervaneModeli, zeplinModeli, koliModeli, bulutModeli, agacModeli, atlayanModeli, parasutModeli };
+})();
+M["../oyunlar/gece/sehir.js"] = (() => {
+// Garaj — Gece Postası'nın sonsuz şehri. Her bölge (pist + şehir) kutulardan ve ışık noktalarından kurulur; x bölge başına göredir.
+// Kutu: orta x, taban y, orta z, en, boy, derinlik, renk 3, tür, tohum. Nokta: x, y, z, çap, renk 3, yanıp sönme.
+const { ARALIK, PIST, rastgele } = M["../oyunlar/gece/gece.js"];
+
+const KUTU = 11;
+const NOKTA = 8;
+const TUR = { bina: 0, duz: 1, isik: 2, yol: 3, pist: 4 };
+
+const CEPHE = [[0.16, 0.2, 0.36], [0.22, 0.2, 0.38], [0.13, 0.24, 0.36], [0.27, 0.19, 0.31], [0.18, 0.18, 0.3], [0.12, 0.2, 0.3], [0.3, 0.22, 0.27]];
+const SICAK = [1, 0.72, 0.36];
+const NEON = [1, 0.34, 0.5];
+// 5×5 tabela harfleri
+const HARF = { G: '0111110000101111000101111', A: '0111010001111111000110001', R: '1111010001111101001010001', J: '0011100010000101001001100', P: '1111010001111101000010000', O: '0111010001100011000101110', S: '0111110000011100000111110', T: '1111100100001000010000100' };
+
+function sehirKur(bolge, n, tohum) {
+  const r = rastgele(Math.imul(tohum + 77, n + 3) ^ 0x51ab); const k = []; const p = [];
+  const kutu = (x, y, z, w, h, d, renk, tur = TUR.duz, t = r()) => k.push(x, y, z, w, h, d, renk[0], renk[1], renk[2], tur, t);
+  const isik = (x, y, z, cap, renk, yanson = 0) => p.push(x, y, z, cap, renk[0], renk[1], renk[2], yanson);
+  const sec = (l) => l[Math.floor(r() * l.length)]; const bas = n * ARALIK;
+  const yazi = (s, x, y, z, b, renk) => [...s].forEach((h, i) => { const g = HARF[h]; for (let q = 0; q < 25; q++) if (g[q] === '1') kutu(x + (i * 6 + q % 5) * b, y + (4 - Math.floor(q / 5)) * b, z, b * 0.94, b * 0.94, b * 0.7, renk, TUR.isik); isik(x + (i * 6 + 2) * b, y + 2.5 * b, z + 1, b * 17, renk.map((v) => v * 0.3)); });
+  const cati = (x, z, w, h, d, yuksek) => { if (r() < 0.55) kutu(x + (r() - 0.5) * w * 0.4, h, z, 2.4 + r() * 3, 1 + r() * 1.2, 3, [0.2, 0.22, 0.34]); if (yuksek && r() < 0.4) { const b = 5 + r() * 12; kutu(x, h, z, 0.45, b, 0.45, [0.3, 0.32, 0.42]); isik(x, h + b, z, 9, [1, 0.16, 0.13], 1 + r() * 5); } else if (yuksek && r() < 0.25) { kutu(x, h, z, w * 0.55, 4 + r() * 7, d * 0.55, sec(CEPHE), TUR.bina); } };
+
+  kutu(ARALIK / 2, -1, -170, ARALIK, 1, 460, [0.09, 0.1, 0.17]); kutu(ARALIK / 2, -0.95, 18, ARALIK, 1, 15, [0.13, 0.14, 0.2], TUR.yol); // zemin ve cadde
+  // uçulan sıra: çarpışılan binalar, gövdeleri mantıktakiyle bire bir; çatıları neonla işaretli
+  for (const b of bolge.bina) { const x = b.x - bas + b.w / 2; kutu(x, 0, 0, b.w, b.h, 17, sec(CEPHE), TUR.bina); kutu(x, b.h - 0.5, 0, b.w + 0.5, 0.55, 17.5, [0.42, 0.42, 0.6]); kutu(x, b.h - 0.42, 8.85, b.w + 0.7, 0.42, 0.3, NEON, TUR.isik); kutu(x - b.w / 2 - 0.35, b.h - 0.42, 0, 0.3, 0.42, 17.9, NEON, TUR.isik); if (b.h > 34) { isik(x - b.w / 2, b.h + 0.4, 8, 7, [1, 0.18, 0.14], 1 + r() * 5); isik(x + b.w / 2, b.h + 0.4, 8, 7, [1, 0.18, 0.14], 1 + r() * 5); } }
+  // arka sıralar: gittikçe yükselir, hiç kesilmez
+  for (const [z, en, taban, artis, d] of [[-34, 20, 9, 26, 20], [-64, 23, 13, 44, 22], [-100, 26, 17, 62, 24], [-150, 32, 20, 88, 30], [-215, 40, 22, 118, 36], [-300, 55, 24, 150, 45]]) {
+    let x = r() * 6; while (x < ARALIK) { const w = en * (0.65 + r() * 0.7); let h = taban + artis * r() ** 2.3; if (z === -34 && x < PIST + 20) h = Math.min(h, 24); kutu(x + w / 2, 0, z + (r() - 0.5) * 6, w, h, d, sec(CEPHE), TUR.bina); if (z > -160) cati(x + w / 2, z, w, h, d, h > taban + artis * 0.35); x += w + 1.5 + r() * 7; }
+  }
+  // öndeki alçak mahalle: dükkânlar, sokak lambaları
+  for (let x = 4; x < ARALIK - 8;) { const w = 9 + r() * 9; if (r() < 0.8) { const h = 3.6 + r() * 3.6; kutu(x + w / 2, 0, 41 + r() * 5, w, h, 11, sec(CEPHE), TUR.bina); } x += w + 2 + r() * 6; }
+  for (let x = 13; x < ARALIK; x += 26) for (const z of [11.2, 27]) { if (z < 20 && x < PIST + 6) continue; const y = 6.2; kutu(x, 0, z, 0.24, y, 0.24, [0.2, 0.22, 0.32]); kutu(x, y, z + (z < 20 ? 0.9 : -0.9), 0.4, 0.25, 2.2, [0.2, 0.22, 0.32]); kutu(x, y - 0.2, z + (z < 20 ? 1.6 : -1.6), 0.7, 0.2, 0.9, SICAK, TUR.isik); isik(x, y - 0.3, z + (z < 20 ? 1.6 : -1.6), 11, [0.95, 0.6, 0.27]); }
+
+  // pist: kenar ışıkları, yaklaşma ışıkları, istasyon ve kule
+  kutu(PIST / 2, -0.9, 0, PIST, 1, 22, [0.15, 0.16, 0.22], TUR.pist);
+  for (let x = 0; x <= PIST; x += 16) for (const z of [-11, 11]) { const c = x < 1 ? [0.3, 1, 0.5] : x > PIST - 17 ? [1, 0.25, 0.2] : [1, 0.92, 0.7]; kutu(x, 0.1, z, 0.5, 0.45, 0.5, c, TUR.isik); isik(x, 0.6, z, 6, c); }
+  if (n) for (let i = 1; i < 6; i++) isik(-i * 13, 6.2, 0, 7, [0.55, 0.8, 1], -1 - (6 - i) * 0.16); // piste doğru akan ışık
+  if (n) { kutu(150, 0, -21, 46, 8, 13, [0.32, 0.24, 0.4], TUR.duz); kutu(150, 1.6, -14.4, 42, 3.4, 0.3, [1, 0.76, 0.42], TUR.isik); for (let i = 0; i < 9; i++) kutu(131 + i * 4.8, 1.4, -14.2, 0.5, 3.8, 0.4, [0.2, 0.17, 0.3]); kutu(150, 8, -21, 48, 0.7, 15, [0.95, 0.42, 0.32]); yazi('POSTA', 138.5, 9.4, -14.5, 0.8, [1, 0.74, 0.3]); } else garaj(kutu, isik, yazi);
+  kutu(218, 0, -21, 5, 19, 5, [0.75, 0.72, 0.78]); kutu(218, 6, -21, 5.1, 2.4, 5.1, [0.95, 0.42, 0.32]); kutu(218, 12, -21, 5.1, 2.4, 5.1, [0.95, 0.42, 0.32]); kutu(218, 19, -21, 9, 3.6, 9, [0.5, 0.95, 0.95], TUR.isik); kutu(218, 22.6, -21, 10, 0.8, 10, [0.3, 0.3, 0.44]); isik(218, 25, -21, 12, [1, 0.2, 0.15], 2); isik(218, 21, -16, 20, [0.15, 0.4, 0.42]);
+  return { kutu: new Float32Array(k), nokta: new Float32Array(p) };
+}
+
+/** Kalkış garajı: ön duvarı yok, yandan içi görünür. */
+function garaj(kutu, isik, yazi) {
+  const D = [0.36, 0.28, 0.42]; const AC = [0.62, 0.48, 0.5];
+  kutu(56, 0.02, -2, 52, 0.12, 22, [0.42, 0.38, 0.46]); kutu(56, 0, -12.6, 52, 18, 0.8, AC); kutu(30, 0, -2.5, 0.8, 18, 20, D); kutu(56, 18, -2.5, 54, 0.9, 21, D); kutu(56, 18.9, -2.5, 50, 0.8, 17, [0.95, 0.42, 0.32]);
+  for (let i = 0; i < 6; i++) kutu(31 + i * 10, 18.1, 8.1, 0.7, 0.7, 0.7, [1, 0.8, 0.45], 2); for (const x of [42, 56, 70]) { kutu(x, 16.6, -6, 5, 0.3, 1.2, [1, 0.88, 0.62], 2); isik(x, 15.4, -5, 30, [0.42, 0.28, 0.13]); }
+  kutu(43, 0, -10.6, 12, 2.6, 2.6, [0.5, 0.33, 0.24]); kutu(43, 2.6, -10.6, 12.6, 0.35, 3, [0.7, 0.5, 0.34]); for (const [x, c] of [[39, [0.9, 0.35, 0.28]], [41.4, [0.25, 0.62, 0.62]], [44, [1, 0.72, 0.25]], [46.6, [0.8, 0.82, 0.9]]]) kutu(x, 2.95, -10.6, 1.4, 1.3, 1.3, c);
+  for (const y of [5.4, 7.6]) { kutu(45, y, -11.4, 15, 0.25, 1.6, [0.7, 0.5, 0.34]); for (let i = 0; i < 6; i++) kutu(39 + i * 2.4, y + 0.25, -11.4, 1.1, 0.8 + (i * 7 % 4) * 0.25, 1.1, [[0.9, 0.35, 0.28], [0.25, 0.62, 0.62], [1, 0.72, 0.25]][i % 3]); }
+  for (let i = 0; i < 4; i++) kutu(75.5, i * 0.95, -9.4, 3.6, 0.8, 3.6, [0.12, 0.13, 0.18]); for (const [x, y, z, b] of [[66, 0, -10, 2.4], [68.8, 0, -10, 2], [66.6, 2.4, -10, 1.8]]) { kutu(x, y, z, b, b, b, [0.84, 0.6, 0.36]); kutu(x, y, z, b * 0.18, b + 0.03, b + 0.05, [0.95, 0.38, 0.29]); }
+  yazi('GARAJ', 49.4, 20.2, 4, 0.72, [0.4, 0.95, 0.95]);
+}
+
+return { KUTU, NOKTA, TUR, sehirKur };
+})();
+M["../oyunlar/gece/motor.js"] = (() => {
+// Garaj — Gece Postası'nın WebGL2 motoru. Dış kütüphane yok. Işıma şiddeti sahnenin alfa kanalında tutulur, parlama ondan üretilir.
+const { KOSE } = M["../oyunlar/gece/model.js"];
+const { KUTU, NOKTA } = M["../oyunlar/gece/sehir.js"];
+
+// ---------- 4×4 matrisler (sütun öncelikli) ----------
+function carp4(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3]; return o; }
+function perspektif(aci, oran, yakin, uzak) { const f = 1 / Math.tan(aci / 2); const k = 1 / (yakin - uzak); return new Float32Array([f / oran, 0, 0, 0, 0, f, 0, 0, 0, 0, (uzak + yakin) * k, -1, 0, 0, 2 * uzak * yakin * k, 0]); }
+function bakis(g, h) {
+  const bir = (v) => { const u = Math.hypot(...v); return v.map((x) => x / u); }; const z = bir(g.map((v, i) => v - h[i])); const x = bir([z[2], 0, -z[0]]); const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]; const n = (a) => -(a[0] * g[0] + a[1] * g[1] + a[2] * g[2]);
+  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, n(x), n(y), n(z), 1]);
+}
+/** Taşı · z'de döndür (burun) · x'te döndür (yatış) · ölçekle */
+function yer(x, y, z, burun = 0, yatis = 0, o = 1) { const c = Math.cos(burun); const s = Math.sin(burun); const d = Math.cos(yatis); const e = Math.sin(yatis); return new Float32Array([c * o, s * o, 0, 0, -s * d * o, c * d * o, e * o, 0, s * e * o, -c * e * o, d * o, 0, x, y, z, 1]); }
+
+const BAS = '#version 300 es\nprecision highp float;\n';
+const SIS = `
+const vec3 UFUK = vec3(.30,.19,.40);
+vec3 sisle(vec3 c, float d, float y, out float k){ k = 1. - exp(-pow(max(d - 90., 0.) / 330., 1.25)); k *= mix(1., .5, clamp(y / 260., 0., 1.)); return mix(c, mix(UFUK, vec3(.10,.12,.30), clamp(y / 210., 0., 1.)), k); }
+float h1(vec2 p){ p = fract(p * vec2(.1031, .1973)); p += dot(p, p.yx + 33.33); return fract(p.x * p.y * 7.31); }
+const vec3 AY = normalize(vec3(-.42,.62,.52));`;
+
+const KUTU_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 k; layout(location=3) in vec3 b; layout(location=4) in vec3 r; layout(location=5) in vec2 t;
+uniform mat4 uPV; uniform vec3 uOfs; uniform vec3 uGoz; out vec3 vN; out vec3 vR; out vec3 vY; out vec3 vB; out vec2 vT; out vec3 vW;
+void main(){ vY = vec3(p.x + .5, p.y + .5, p.z + .5) * b; vB = b; vW = k + vec3(p.x, p.y + .5, p.z) * b + uOfs; vN = n; vR = r; vT = t; gl_Position = uPV * vec4(vW, 1.); }`;
+const KUTU_FS = `${BAS}in vec3 vN; in vec3 vR; in vec3 vY; in vec3 vB; in vec2 vT; in vec3 vW; uniform vec3 uGoz; uniform float uT; uniform vec4 uIsik; out vec4 o;${SIS}
+float cizgi(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }
+void main(){
+  vec3 n = normalize(vN); vec3 c = vR; float isima = 0.; vec3 ek = vec3(0.); int tur = int(vT.x + .5); float d = distance(uGoz, vW); float yan = 1. - abs(n.y);
+  float ay = max(dot(n, AY), 0.); float cadde = exp(-max(vW.y, 0.) / 9.) * exp(-abs(vW.z - 17.) / 34.);
+  vec3 isik = vec3(.36,.40,.62) * (.55 + .25 * n.y) + vec3(.62,.72,1.) * ay * .75 + vec3(1.,.62,.3) * cadde * (yan * .85 + .35);
+  float dl = distance(uIsik.xyz, vW); isik += vec3(1.,.8,.5) * uIsik.w * 34. / (24. + dl * dl);
+  if (tur == 2) { c = vR; isik = vec3(1.); isima = 1.; }
+  if (tur == 0 && yan > .5) {
+    float s = vT.y; vec2 uv = vec2(abs(n.z) > .5 ? vY.x : vY.z, vY.y); float gen = abs(n.z) > .5 ? vB.x : vB.z; float tip = fract(s * 7.13);
+    vec2 hc = tip < .45 ? vec2(2.7, 3.3) : tip < .7 ? vec2(1.7, 3.6) : tip < .87 ? vec2(4.6, 3.4) : vec2(2.1, 6.2);
+    hc.x = gen / max(1., floor(gen / hc.x)); vec2 q = uv / hc; vec2 id = floor(q); vec2 f = fract(q); vec2 w = fwidth(q); float yakin = 1. - smoothstep(.30, .85, max(w.x, w.y));
+    vec2 a = tip < .45 ? vec2(.24,.76) : tip < .7 ? vec2(.10,.90) : tip < .87 ? vec2(.06,.94) : vec2(.28,.72); vec2 dk = tip < .7 ? vec2(.26,.78) : tip < .87 ? vec2(.38,.80) : vec2(.10,.90);
+    float cam = cizgi(f.x, a.x, a.y, w.x) * cizgi(f.y, dk.x, dk.y, w.y); float ust = step(uv.y, vB.y - 1.6); float z = h1(id + floor(s * 911.) + n.x * 17.); float oran = .20 + .42 * fract(s * 3.77);
+    float yanik = step(z, oran); float kisa = .55 + .45 * fract(z * 57.); vec3 ton = mix(vec3(1.,.70,.34), vec3(1.,.86,.62), fract(z * 91.)); ton = mix(ton, vec3(.55,.82,1.), step(.86, fract(z * 133.))); ton = mix(ton, vec3(1.,.48,.62), step(.965, fract(z * 71.)));
+    float titre = step(.992, fract(z * 401.)) * (.6 + .4 * sin(uT * 7. + z * 50.)); float gol = .72 + .5 * (1. - f.y); float alan = (a.y - a.x) * (dk.y - dk.x);
+    float pen = mix(alan * oran, cam * yanik, yakin) * ust; vec3 pr = mix(vec3(1.,.74,.44), ton, yakin) * mix(.8, kisa * gol - titre * .5, yakin);
+    c = mix(c, c * .42 + vec3(.02,.03,.06), cam * (1. - yanik) * yakin * ust); c *= .86 + .14 * step(.06, f.y); ek = pr * pen * 1.15; isima = pen * .62;
+    float zemin = 1. - smoothstep(3.0, 3.3, uv.y); if (vB.y < 9. || abs(vW.z) > 20. ) { float vit = zemin * cizgi(fract(uv.x / 4.2), .08, .92, fwidth(uv.x / 4.2)) * step(.5, uv.y); float vz = h1(vec2(floor(uv.x / 4.2), s * 77.)); vec3 vc = vz < .3 ? vec3(1.,.42,.5) : vz < .55 ? vec3(.3,.92,.9) : vz < .8 ? vec3(1.,.78,.4) : vec3(.72,.5,1.); ek = mix(ek, vc * .85, vit * step(.25, vz)); isima = mix(isima, .6, vit * step(.25, vz)); }
+  }
+  if (tur == 3 && n.y > .5) { float x = vW.x - uOfsX(); }
+  vec3 s = c * isik + ek; float k; s = sisle(s, d, vW.y, k); o = vec4(s, isima * (1. - k * .8)); }`;
+const YOL = `if (tur == 3 && n.y > .5) { float y = vY.z / vB.z; float px = fwidth(vY.z); float orta = cizgi(vY.z, vB.z * .5 - .14, vB.z * .5 + .14, px) * step(.45, fract(vY.x / 7.)); float ken = cizgi(vY.z, .5, .8, px) + cizgi(vY.z, vB.z - .8, vB.z - .5, px); c = mix(c, vec3(.85,.8,.62), min(1., orta + ken) * .75); float g = fract(vY.x / 26.) - .5; ek += vec3(1.,.62,.28) * .30 * exp(-g * g * 26.) ; }
+  if (tur == 4 && n.y > .5) { float px = fwidth(vY.z); float orta = cizgi(vY.z, vB.z * .5 - .3, vB.z * .5 + .3, px) * step(.42, fract(vY.x / 14.)); float esik = step(5., vY.x) * step(vY.x, 20.) * step(.45, fract(vY.z / 2.4)) * step(1.5, vY.z) * step(vY.z, vB.z - 1.5); float ken = cizgi(vY.z, .7, 1.1, px) + cizgi(vY.z, vB.z - 1.1, vB.z - .7, px); c = mix(c, vec3(.93,.93,.98), min(1., orta + esik + ken) * .9); }`;
+
+const AG_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; out vec3 vN; out vec4 vR; out vec3 vW; void main(){ vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = mat3(uM) * n; vR = r; gl_Position = uPV * w; }`;
+const AG_FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; uniform vec3 uGoz; uniform float uSaydam; uniform float uParlak; out vec4 o;${SIS}
+void main(){ vec3 g = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, g) < 0.) n = -n; float ay = max(dot(n, AY), 0.); float kenar = pow(1. - max(dot(n, g), 0.), 3.); float par = pow(max(dot(n, normalize(AY + g)), 0.), 42.) * uParlak;
+  vec3 c = vR.rgb * (vec3(.42,.44,.62) * (.72 + .28 * n.y) + vec3(.92,.94,1.) * ay * .85 + vec3(1.,.55,.3) * max(-n.y, 0.) * .32) + vec3(.55,.65,1.) * kenar * .34 * (uSaydam < 1. ? .25 : 1.) + par; c = mix(c, vR.rgb * 1.12, vR.a); float k; c = sisle(c, distance(uGoz, vW), vW.y, k);
+  if (uSaydam < 1.) { float a = smoothstep(.12, .95, dot(n, g)) * uSaydam; o = vec4(c * a, a); } else o = vec4(c, vR.a * .75); }`;
+
+const NOKTA_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in float c; layout(location=2) in vec3 r; layout(location=3) in float y; uniform mat4 uPV; uniform vec3 uOfs; uniform vec3 uGoz; uniform float uT; uniform float uPx; out vec3 vR;
+void main(){ vec3 w = p + uOfs; gl_Position = uPV * vec4(w, 1.); float d = max(gl_Position.w, 1.); float s = y > 0. ? smoothstep(.55, .95, sin(uT * 3.2 + y * 2.)) : y < 0. ? .25 + .75 * smoothstep(.7, 1., sin(-uT * 6. - y * 6.5)) : 1.; float sis = exp(-max(d - 140., 0.) / 330.); vR = r * s * sis; gl_PointSize = clamp(c * uPx / d, 1.5, 260.); }`;
+const NOKTA_FS = `${BAS}in vec3 vR; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = exp(-d * d * 5.5) * (1. - smoothstep(.75, 1., d)); float c = exp(-d * d * 70.); o = vec4(vR * (a * .55 + c * .9), a * .35); }`;
+
+const EKRAN_VS = `${BAS}out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); vU = p * .5 + .5; gl_Position = vec4(p, .99999, 1.); }`;
+const GOK_FS = `${BAS}in vec2 vU; uniform mat4 uTers; uniform float uT; uniform float uKay; uniform vec2 uAyKonum; uniform float uOran; out vec4 o;${SIS}
+float gur(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1.,0.)), f.x), mix(h1(i + vec2(0.,1.)), h1(i + 1.), f.x), f.y); }
+float fbm(vec2 p){ return gur(p) * .5 + gur(p * 2.1 + 7.) * .27 + gur(p * 4.3 + 3.) * .15 + gur(p * 8.7) * .08; }
+vec3 yildiz(vec2 u, float ol, float az){ vec2 q = u * ol; vec2 i = floor(q); vec2 f = fract(q) - .5; float z = h1(i + ol); if (z < az) return vec3(0.); vec2 k = (vec2(h1(i + 3.1), h1(i + 9.7)) - .5) * .7; float d = length(f - k); float r = fract(z * 317.); float par = .55 + .45 * sin(uT * (1.2 + r * 3.) + z * 90.); return mix(vec3(.7,.82,1.), vec3(1.,.86,.7), step(.7, r)) * exp(-d * d * (520. - 330. * r * r)) * par * (.5 + r); }
+void main(){
+  vec4 a = uTers * vec4(vU * 2. - 1., 1., 1.); vec3 g = normalize(a.xyz / a.w); float y = g.y; vec2 u = vec2(g.x / -g.z, y / -g.z) + vec2(uKay, 0.);
+  vec3 c = mix(vec3(.36,.21,.42), vec3(.12,.13,.33), smoothstep(-.05, .24, y)); c = mix(c, vec3(.035,.05,.155), smoothstep(.16, .62, y)); c += vec3(.34,.15,.12) * exp(-max(y + .02, 0.) * 13.);
+  float s = smoothstep(.03, .22, y); float bant = exp(-pow((u.y - .5 - u.x * .28 + .1 * gur(u * 3.)) * 3.4, 2.)); c += vec3(.17,.15,.32) * bant * fbm(u * 6. + 2.) * s * 1.1; vec3 yl = (yildiz(u, 26., .80) + yildiz(u + 4., 47., .72) * .7 + yildiz(u + 9., 80., .72 - bant * .25) * .42) * s;
+  vec2 m = (vU * 2. - 1. - uAyKonum) * vec2(uOran, 1.); float R = .15; float d = length(m); float isi = .0;
+  if (d < R) { vec3 n = vec3(m / R, sqrt(max(0., 1. - d * d / (R * R)))); float kr = fbm(n.xy * 3.1 + 5.); float cuk = smoothstep(.52, .62, kr) * .22 + smoothstep(.62, .5, gur(n.xy * 7. + 2.)) * .08; float isk = clamp(dot(n, normalize(vec3(-.35,.35,.8))) * 1.25, .0, 1.); vec3 ac = vec3(1.,.93,.78) * (1. - cuk) * (.25 + .85 * isk); float ke = smoothstep(R, R - .006, d); c = mix(c, ac, ke); yl *= 1. - ke; isi = .42 * ke * isk; }
+  c += vec3(.62,.55,.5) * .22 * exp(-max(d - R, 0.) * 7.) * step(R - .003, d); o = vec4(c + yl, isi + dot(yl, vec3(.25))); }`;
+const PARLA_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform vec2 uAd; uniform float uIlk; out vec4 o;
+vec3 al(vec2 u){ vec4 t = texture(uS, u); return uIlk > .5 ? t.rgb * clamp(t.a, 0., 1.) : t.rgb; }
+void main(){ vec3 c = al(vU) * .227; c += (al(vU + uAd * 1.385) + al(vU - uAd * 1.385)) * .316; c += (al(vU + uAd * 3.231) + al(vU - uAd * 3.231)) * .0703; o = vec4(c, 1.); }`;
+const SON_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform sampler2D uA; uniform sampler2D uB; uniform float uSars; out vec4 o;
+void main(){ vec3 c = texture(uS, vU).rgb; c += texture(uA, vU).rgb * .55 + texture(uB, vU).rgb * .85; c = c / (1. + max(vec3(0.), c - .75) * .55); float g = dot(c, vec3(.3,.59,.11)); c = mix(vec3(g), c, 1.12); vec2 q = vU - .5; c *= 1. - dot(q, q) * .55; c = mix(c, vec3(1.,.45,.3), uSars); float z = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); o = vec4(c + (z - .5) / 160., 1.); }`;
+const PUL_VS = `${BAS}uniform mat4 uPV; uniform vec4 uY; out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; vU = p * .5 + .5; gl_Position = uPV * vec4(uY.xyz + vec3(p * uY.w, 0.), 1.); }`;
+const PUL_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform vec4 uK; uniform vec3 uR; out vec4 o; void main(){ float d = length(vU - .5) * 2.; if (d > .98) discard; vec3 c = texture(uS, uK.xy + vec2(vU.x, 1. - vU.y) * uK.zw).rgb; c = mix(c, uR, smoothstep(.83, .88, d)); o = vec4(c * .98, 0.); }`;
+
+const KUTU_AG = (() => { const v = []; for (const [n, a, b] of [[[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]]]) for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) v.push(...[0, 1, 2].map((i) => (n[i] + a[i] * s + b[i] * t) / 2), ...n); return new Float32Array(v); })();
+
+/** Motoru kurar; WebGL2 yoksa null. */
+function motorKur(tuval) {
+  const g = tuval.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }); if (!g) return null;
+  const derle = (vs, fs) => {
+    const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
+  };
+  const P = { kutu: derle(KUTU_VS, KUTU_FS.replace('if (tur == 3 && n.y > .5) { float x = vW.x - uOfsX(); }', YOL)), ag: derle(AG_VS, AG_FS), nokta: derle(NOKTA_VS, NOKTA_FS), gok: derle(EKRAN_VS, GOK_FS), parla: derle(EKRAN_VS, PARLA_FS), son: derle(EKRAN_VS, SON_FS), pul: derle(PUL_VS, PUL_FS) };
+  const tampon = (veri, hedef = g.STATIC_DRAW) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, veri, hedef); return b; };
+  const oznitelik = (l, boy, bolen = 0) => { let o = 0; for (const [yer_, n] of l) { g.enableVertexAttribArray(yer_); g.vertexAttribPointer(yer_, n, g.FLOAT, false, boy * 4, o * 4); g.vertexAttribDivisor(yer_, bolen); o += n; } };
+  const birim = tampon(KUTU_AG); const bosVao = g.createVertexArray();
+  const kutuVao = (veri, h) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, birim); oznitelik([[0, 3], [1, 3]], 6); const b = tampon(veri, h); oznitelik([[2, 3], [3, 3], [4, 3], [5, 2]], KUTU, 1); return { vao, b, n: veri.length / KUTU }; };
+  const noktaVao = (veri, h) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); const b = tampon(veri, h); oznitelik([[0, 3], [1, 1], [2, 3], [3, 1]], NOKTA); return { vao, b, n: veri.length / NOKTA }; };
+  const agKur = (veri) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); const b = tampon(veri); oznitelik([[0, 3], [1, 3], [2, 4]], KOSE); return { vao, b, n: veri.length / KOSE }; };
+  const sil = (o) => { if (o) { g.deleteBuffer(o.b); g.deleteVertexArray(o.vao); } };
+
+  // ---------- çizim hedefleri ----------
+  let hedef = null; const doku = (w, h) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, a, b); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, f, w, h }; };
+  const boyutla = (w, h, ornek) => {
+    if (hedef) { for (const d of [hedef.s, ...hedef.k]) { g.deleteTexture(d.t); g.deleteFramebuffer(d.f); } g.deleteRenderbuffer(hedef.rr); g.deleteRenderbuffer(hedef.rd); g.deleteFramebuffer(hedef.mf); }
+    tuval.width = w; tuval.height = h; const s = doku(w, h); const k = [4, 4, 12, 12].map((b) => doku(Math.max(2, Math.round(w / b)), Math.max(2, Math.round(h / b)))); const o = Math.min(ornek, g.getParameter(g.MAX_SAMPLES)); const rr = g.createRenderbuffer(); const rd = g.createRenderbuffer(); const mf = g.createFramebuffer();
+    g.bindRenderbuffer(g.RENDERBUFFER, rr); g.renderbufferStorageMultisample(g.RENDERBUFFER, o, g.RGBA8, w, h); g.bindRenderbuffer(g.RENDERBUFFER, rd); g.renderbufferStorageMultisample(g.RENDERBUFFER, o, g.DEPTH_COMPONENT24, w, h); g.bindFramebuffer(g.FRAMEBUFFER, mf); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, rr); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rd); hedef = { w, h, s, k, rr, rd, mf };
+  };
+  let yuzDoku = null; const yuz = (kaynak) => { yuzDoku ??= g.createTexture(); g.bindTexture(g.TEXTURE_2D, yuzDoku); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kaynak); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); };
+
+  /** sahne: {pv, ters, goz, t, kay, ay, isik, kutular: [{o, x}], aglar: [{o, m, saydam, parlak}], noktalar: [{o, x}], pullar: [{yer: [x, y, z, r], doku: [u, v, en, boy], kenar}], sars} */
+  function ciz(q) {
+    const { w, h } = hedef; const kul = (p) => { g.useProgram(p.p); return p.u; }; g.bindFramebuffer(g.FRAMEBUFFER, hedef.mf); g.viewport(0, 0, w, h); g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.clear(g.DEPTH_BUFFER_BIT);
+    let u = kul(P.kutu); g.enable(g.CULL_FACE); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform3fv(u.uGoz, q.goz); g.uniform1f(u.uT, q.t); g.uniform4fv(u.uIsik, q.isik); for (const { o, x } of q.kutular) { g.uniform3f(u.uOfs, x, 0, 0); g.bindVertexArray(o.vao); g.drawArraysInstanced(g.TRIANGLES, 0, 30, o.n); }
+    u = kul(P.ag); g.disable(g.CULL_FACE); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform3fv(u.uGoz, q.goz); g.uniform1f(u.uSaydam, 1); for (const { o, m, saydam, parlak } of q.aglar) { if (saydam) continue; g.uniformMatrix4fv(u.uM, false, m); g.uniform1f(u.uParlak, parlak ?? 0.5); g.bindVertexArray(o.vao); g.drawArrays(g.TRIANGLES, 0, o.n); }
+    if (q.pullar.length && yuzDoku) { u = kul(P.pul); g.uniformMatrix4fv(u.uPV, false, q.pv); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, yuzDoku); g.uniform1i(u.uS, 0); g.bindVertexArray(bosVao); for (const { yer: y, doku: k, kenar } of q.pullar) { g.uniform4fv(u.uY, y); g.uniform4fv(u.uK, k); g.uniform3fv(u.uR, kenar); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); } }
+    g.depthFunc(g.LEQUAL); g.depthMask(false); u = kul(P.gok); g.uniformMatrix4fv(u.uTers, false, q.ters); g.uniform1f(u.uT, q.t); g.uniform1f(u.uKay, q.kay); g.uniform2fv(u.uAyKonum, q.ay); g.uniform1f(u.uOran, w / h); g.bindVertexArray(bosVao); g.drawArrays(g.TRIANGLES, 0, 3);
+    g.enable(g.BLEND); g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE_MINUS_SRC_ALPHA); u = kul(P.ag); for (const { o, m, saydam } of q.aglar) { if (!saydam) continue; g.uniformMatrix4fv(u.uM, false, m); g.uniform1f(u.uSaydam, saydam); g.uniform1f(u.uParlak, 0); g.bindVertexArray(o.vao); g.drawArrays(g.TRIANGLES, 0, o.n); }
+    g.blendFunc(g.ONE, g.ONE); u = kul(P.nokta); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform1f(u.uT, q.t); g.uniform1f(u.uPx, h * q.odak); for (const { o, x } of q.noktalar) { if (!o.n) continue; g.uniform3f(u.uOfs, x, 0, 0); g.bindVertexArray(o.vao); g.drawArrays(g.POINTS, 0, o.n); }
+    g.disable(g.BLEND); g.disable(g.DEPTH_TEST); g.bindFramebuffer(g.READ_FRAMEBUFFER, hedef.mf); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, hedef.s.f); g.blitFramebuffer(0, 0, w, h, 0, 0, w, h, g.COLOR_BUFFER_BIT, g.NEAREST);
+    // parlama: iki boyda bulanıklaştır
+    u = kul(P.parla); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); g.bindVertexArray(bosVao); const gec = (a, b, dx, dy, ilk) => { g.bindFramebuffer(g.FRAMEBUFFER, b.f); g.viewport(0, 0, b.w, b.h); g.bindTexture(g.TEXTURE_2D, a.t); g.uniform2f(u.uAd, dx / b.w, dy / b.h); g.uniform1f(u.uIlk, ilk); g.drawArrays(g.TRIANGLES, 0, 3); };
+    const [a, b, c, d] = hedef.k; gec(hedef.s, a, 0.6, 0.6, 1); gec(a, b, 1, 0, 0); gec(b, a, 0, 1, 0); gec(a, c, 1, 0, 0); gec(c, d, 0, 1, 0); gec(d, c, 1.8, 0, 0); gec(c, d, 0, 1.8, 0);
+    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); u = kul(P.son); for (const [i, t, l] of [[0, hedef.s.t, u.uS], [1, a.t, u.uA], [2, d.t, u.uB]]) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(l, i); } g.uniform1f(u.uSars, q.sars); g.drawArrays(g.TRIANGLES, 0, 3); g.activeTexture(g.TEXTURE0);
+  }
+  const yenile = (o, veri, boy) => { g.bindBuffer(g.ARRAY_BUFFER, o.b); g.bufferData(g.ARRAY_BUFFER, veri, g.DYNAMIC_DRAW); o.n = veri.length / boy; };
+  return { g, boyutla, ciz, agKur, kutuVao, noktaVao, yenile, sil, yuz, kapat: () => g.getExtension('WEBGL_lose_context')?.loseContext() };
+}
+
+return { carp4, perspektif, bakis, yer, motorKur };
+})();
+M["../uc/matris.js"] = (() => {
+// Garaj 3B — matrisler ve ışın. Matrisler 4×4, sütun öncelikli.
+
+/** Taşı · döndür (z, sonra y, sonra x) · ölçekle. o: sayı ya da [x, y, z] */
+function yerlestir(x, y, z, rx = 0, ry = 0, rz = 0, o = 1) {
+  const [a, b, c] = Array.isArray(o) ? o : [o, o, o]; const cx = Math.cos(rx); const sx = Math.sin(rx); const cy = Math.cos(ry); const sy = Math.sin(ry); const cz = Math.cos(rz); const sz = Math.sin(rz);
+  return new Float32Array([cz * cy * a, sz * cy * a, -sy * a, 0, (cz * sy * sx - sz * cx) * b, (sz * sy * sx + cz * cx) * b, cy * sx * b, 0, (cz * sy * cx + sz * sx) * c, (sz * sy * cx - cz * sx) * c, cy * cx * c, 0, x, y, z, 1]);
+}
+/** Birim silindiri (y: 0–1, yarıçap 1) a'dan b'ye uzatır; ip, kol, lastik bant için. */
+function arasi(a, b, r) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const u = Math.hypot(...d) || 1e-6; const y = d.map((v) => v / u); const t = Math.abs(y[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  let x = [y[1] * t[2] - y[2] * t[1], y[2] * t[0] - y[0] * t[2], y[0] * t[1] - y[1] * t[0]]; const n = Math.hypot(...x); x = x.map((v) => v / n); const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
+  return new Float32Array([x[0] * r, x[1] * r, x[2] * r, 0, d[0], d[1], d[2], 0, z[0] * r, z[1] * r, z[2] * r, 0, a[0], a[1], a[2], 1]);
+}
+/** Pencere kamerası: z = 0 düzlemindeki [sol, sağ, alt, üst] dikdörtgeni ekrana birebir oturur; göz kayınca yalnız derinlik kayar. */
+function pencere([sol, sag, alt, ust], g, yakin, uzak) {
+  const k = yakin / g[2]; const l = (sol - g[0]) * k; const r = (sag - g[0]) * k; const b = (alt - g[1]) * k; const t = (ust - g[1]) * k; const A = (r + l) / (r - l); const B = (t + b) / (t - b); const sx = (2 * yakin) / (r - l); const sy = (2 * yakin) / (t - b); const C = -(uzak + yakin) / (uzak - yakin); const D = (-2 * uzak * yakin) / (uzak - yakin);
+  return new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, A, B, C, -1, -sx * g[0] - A * g[2], -sy * g[1] - B * g[2], -C * g[2] + D, g[2]]);
+}
+function dik(yari, uzak) { return new Float32Array([1 / yari, 0, 0, 0, 0, 1 / yari, 0, 0, 0, 0, -2 / uzak, 0, 0, 0, -1, 1]); }
+function ters4(m) {
+  const a = Array.from({ length: 4 }, (_, r) => [m[r], m[4 + r], m[8 + r], m[12 + r], ...[0, 1, 2, 3].map((c) => (c === r ? 1 : 0))]);
+  for (let i = 0; i < 4; i++) { let p = i; for (let r = i + 1; r < 4; r++) if (Math.abs(a[r][i]) > Math.abs(a[p][i])) p = r; [a[i], a[p]] = [a[p], a[i]]; const b = a[i][i]; for (let c = 0; c < 8; c++) a[i][c] /= b; for (let r = 0; r < 4; r++) { if (r === i) continue; const f = a[r][i]; for (let c = 0; c < 8; c++) a[r][c] -= f * a[i][c]; } }
+  const o = new Float32Array(16); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o[c * 4 + r] = a[r][4 + c]; return o;
+}
+function uygula(m, [x, y, z]) { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [0, 1, 2].map((i) => (m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]) / w); }
+/** Ekrandaki (−1..1) noktadan geçen ışının y = yuk düzlemini kestiği yer; kesmezse null. */
+function yereVur(ters, ex, ey, yuk = 0) { const a = uygula(ters, [ex, ey, -1]); const b = uygula(ters, [ex, ey, 1]); const d = b[1] - a[1]; if (Math.abs(d) < 1e-9) return null; const t = (yuk - a[1]) / d; return t < 0 ? null : [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t); }
+/** Normaller için 3×3: eşit olmayan ölçekte de doğru kalır. */
+function normal3(m) { const [a, b, c, , d, e, f, , g, h, i] = m; return new Float32Array([e * i - f * h, f * g - d * i, d * h - e * g, c * h - b * i, a * i - c * g, b * g - a * h, b * f - c * e, c * d - a * f, a * e - b * d]); }
+
+return { yerlestir, arasi, pencere, dik, ters4, uygula, yereVur, normal3 };
+})();
+M["../uc/motor.js"] = (() => {
+// Garaj 3B — küçük WebGL2 motoru: tek güneş, yumuşak gölge, parlak/metal yüzey, dokulu parça. Dış kütüphane yok.
+const { carp4, bakis } = M["../oyunlar/gece/motor.js"];
+const { dik, normal3 } = M["../uc/matris.js"];
+
+const BAS = '#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n'; const GOLGE = 1024;
+const VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; uniform mat3 uN; uniform mat4 uGM; uniform vec3 uGun; uniform float uPay; out vec3 vN; out vec4 vR; out vec3 vW; out vec2 vU; out vec3 vG;
+void main(){ vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = normalize(uN * n); vR = r; vU = p.xy * .5 + .5; vec4 g = uGM * vec4(w.xyz + vN * uPay + uGun * uPay, 1.); vG = g.xyz * .5 + .5; gl_Position = uPV * w; }`;
+const FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; in vec2 vU; in vec3 vG; uniform vec3 uGoz; uniform vec3 uGun; uniform vec3 uGunR; uniform vec3 uUst; uniform vec3 uAlt; uniform vec4 uRenk; uniform vec2 uMad; uniform float uIsi; uniform sampler2D uS; uniform vec4 uK; uniform float uDoku; uniform vec4 uSis; uniform vec2 uSisY; uniform sampler2DShadow uGo; out vec4 o;
+vec3 dogru(vec3 c){ return c * c * (c * .305 + .695); }
+float golge(){ if (vG.x < .01 || vG.x > .99 || vG.y < .01 || vG.y > .99 || vG.z > 1.) return 1.; float s = 0.; for (int i = 0; i < 5; i++) { vec2 k = i == 0 ? vec2(0.) : i == 1 ? vec2(1.1, .4) : i == 2 ? vec2(-.4, 1.1) : i == 3 ? vec2(-1.1, -.4) : vec2(.4, -1.1); s += texture(uGo, vec3(vG.xy + k / ${GOLGE}., vG.z)); } return s / 5.; }
+vec3 yari(vec3 n){ return mix(uAlt, uUst, n.y * .5 + .5); }
+vec3 cevre(vec3 r){ vec3 c = mix(uAlt, uUst, smoothstep(-.35, .5, r.y)); c += uUst * 1.6 * smoothstep(.72, .9, dot(r, normalize(vec3(-.45, .75, .5)))); c += uUst * .9 * smoothstep(.12, .0, abs(r.x - .62)) * smoothstep(-.1, .3, r.y); return c; }
+void main(){
+  vec3 v = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, v) < 0.) n = -n; vec3 a = dogru(vR.rgb * uRenk.rgb); float al = uRenk.a;
+  if (uDoku > .5) { vec4 t = texture(uS, uK.xy + vec2(vU.x, 1. - vU.y) * uK.zw); if (uDoku > 1.5) { al *= t.a; a = dogru(t.rgb / max(t.a, .01)); } else a = mix(a, dogru(t.rgb), t.a); }
+  float s = golge(); float nl = max(dot(n, uGun), 0.) * s; float nv = max(dot(n, v), 0.); float par = uMad.x; float met = uMad.y; vec3 h = normalize(uGun + v); float us = exp2(3. + par * 6.); float iz = pow(max(dot(n, h), 0.), us) * (us + 8.) / 30. * s * par;
+  vec3 f0 = mix(vec3(.04), a, met); vec3 f = f0 + (1. - f0) * pow(1. - nv, 5.) * par; vec3 c = a * (1. - met * .85) * (yari(n) * (.72 + .28 * s) + uGunR * nl) + mix(yari(n), cevre(reflect(-v, n)), par) * f * (met > .5 ? 1.15 : 1.) + uGunR * iz * f0 * 6.;
+  c = mix(c, a * 1.6, clamp(vR.a + uIsi, 0., 1.)); c = mix(c, uSis.rgb, uSis.a * smoothstep(uSisY.x, uSisY.y, -vW.z)); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); o = vec4(c * al, al); }`;
+const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; void main(){ gl_Position = uPV * uM * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
+const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+
+/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel. */
+function motorKur(tuval, sabit = null) {
+  const g = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
+  const derle = (vs, fs) => {
+    const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
+    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
+  };
+  let P; let hedef; let bos; const aglar = []; const dokular = [];
+  const agYukle = (a) => { a.vao = g.createVertexArray(); g.bindVertexArray(a.vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a.veri, g.STATIC_DRAW); let o = 0; for (const [i, n] of [[0, 3], [1, 3], [2, 4]]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 40, o * 4); o += n; } };
+  const dokuYukle = (d) => { d.t ??= g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, d.t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, d.kaynak); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); };
+  const kur = () => {
+    P = { ana: derle(VS, FS), golge: derle(GVS, GFS) }; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, GOLGE, GOLGE); for (const [k, x] of [[g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x);
+    const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null); hedef = { t, f }; const c = document.createElement('canvas'); c.width = c.height = 1; bos = { kaynak: c }; dokuYukle(bos); aglar.forEach(agYukle); for (const d of dokular) { d.t = null; dokuYukle(d); }
+  };
+  kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
+
+  // çözünürlük: yavaş telefonda kendiliğinden düşer
+  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; const boyutla = () => { const [w, h] = sabit ?? [tuval.clientWidth, tuval.clientHeight].map((x) => Math.max(2, Math.round(x * oran))); if (tuval.width !== w || tuval.height !== h) { tuval.width = w; tuval.height = h; } };
+  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 200) return; agir = agir * 0.96 + (f > 24 ? 1 : 0) * 0.04; if (agir > 0.7 && oran > 1) { oran = Math.max(1, oran - 0.35); agir = 0; } };
+
+  /** kare: {pv, goz, gun: yön, gunR: güç, ust, alt: ortam renkleri, zemin: arka plan, golge: {m: merkez, r: yarıçap}, sis: [renk, güç, yakın, uzak], l: [{a: ağ, m: matris, r: 0xRRGGBB, p: parlaklık, k: metallik, i: ışıma, s: saydamlık, d: doku, dk: [u, v, en, boy], dm: 2 doku saydamlığı, g: false gölgesiz}]} */
+  function ciz(q) {
+    if (g.isContextLost()) return; hizBak(); boyutla(); const gu = Math.hypot(...q.gun); const gun = q.gun.map((x) => x / gu); const { m: M, r: R } = q.golge; const goz = M.map((x, i) => x + gun[i] * R * 2); const gm = carp4(dik(R, R * 4), bakis(goz, M));
+    g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindFramebuffer(g.FRAMEBUFFER, hedef.f); g.viewport(0, 0, GOLGE, GOLGE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(P.golge.p); let u = P.golge.u; g.uniformMatrix4fv(u.uPV, false, gm); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1.5, 2);
+    for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n); }
+    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
+    g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, gm); g.uniform3fv(u.uGoz, q.goz); g.uniform3fv(u.uGun, gun); g.uniform3fv(u.uGunR, q.gunR); g.uniform3fv(u.uUst, q.ust); g.uniform3fv(u.uAlt, q.alt); g.uniform1f(u.uPay, (R * 2.2) / GOLGE); const [sr, sg, sy, su] = q.sis ?? [0, 0, 0, 1]; g.uniform4f(u.uSis, ...dogru(onalti(sr)), sg); g.uniform2f(u.uSisY, sy, su);
+    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); g.uniform1i(u.uGo, 1); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); let eski = null;
+    const bas = (n) => {
+      const d = n.d ?? bos; if (d !== eski) { g.bindTexture(g.TEXTURE_2D, d.t); eski = d; } g.uniformMatrix4fv(u.uM, false, n.m); g.uniformMatrix3fv(u.uN, false, normal3(n.m)); g.uniform4f(u.uRenk, ...onalti(n.r ?? 0xffffff), n.s ?? 1); g.uniform2f(u.uMad, n.p ?? 0.3, n.k ?? 0); g.uniform1f(u.uIsi, n.i ?? 0); g.uniform1f(u.uDoku, n.d ? n.dm ?? 1 : 0); g.uniform4fv(u.uK, n.dk ?? [0, 0, 1, 1]); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n);
+    };
+    for (const n of q.l) if (n.s === undefined && n.dm !== 2) bas(n);
+    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); for (const n of q.l) if (n.s !== undefined || n.dm === 2) bas(n); g.depthMask(true); g.disable(g.BLEND); g.bindVertexArray(null);
+  }
+  return {
+    ciz, ag: (veri) => { const a = { veri, n: veri.length / 10 }; agYukle(a); aglar.push(a); return a; },
+    /** Resim ya da tuvali dokuya yükler; aynı dokuyu verirsen yeniler. */
+    doku: (kaynak, d) => { if (d) { d.kaynak = kaynak; dokuYukle(d); return d; } const y = { kaynak }; dokuYukle(y); dokular.push(y); return y; },
+    kapat: () => { tuval.removeEventListener('webglcontextlost', kayip); tuval.removeEventListener('webglcontextrestored', kur); g.getExtension('WEBGL_lose_context')?.loseContext(); },
+  };
+}
+
+return { motorKur };
+})();
+M["../uc/sekil.js"] = (() => {
+// Garaj 3B — kodla kurulan şekiller. Köşe düzeni Gece Postası'yla aynı: konum 3, normal 3, renk 3, ışıma 1.
+const { ag, renk } = M["../oyunlar/gece/model.js"];
+const { uygula, normal3, yerlestir } = M["../uc/matris.js"];
+
+const IKIPI = Math.PI * 2; const TAN = Math.tan(Math.PI / 8);
+const bir = (a) => { const u = Math.hypot(...a) || 1; return [a[0] / u, a[1] / u, a[2] / u]; };
+const rk = (r) => (typeof r === 'number' ? renk(r) : r);
+
+/** Şekil kurucu: ag() üzerine yuvarlak köşeli kutu, torna, çokgen kalınlaştırma ve parça ekleme. Renk 0xRRGGBB ya da [r, g, b, ışıma]. */
+function sekil() {
+  const m = ag(); const { v } = m; const kose = (p, n, r) => v.push(p[0], p[1], p[2], n[0], n[1], n[2], r[0], r[1], r[2], r[3] ?? 0);
+  const s = {
+    v,
+    /** Merkezi (x, y, z) olan, köşeleri k yarıçapıyla yuvarlanmış kutu */
+    kutu(x, y, z, w, h, d, k, r) {
+      const c = rk(r); const yari = [w / 2, h / 2, d / 2]; const q = Math.min(k, ...yari); const ic = yari.map((a) => a - q); const L = [[-1, -1], [-1, -TAN], [-1, 0], [1, 0], [1, TAN], [1, 1]];
+      for (let e = 0; e < 3; e++) for (const yon of [1, -1]) {
+        const a = (e + 1) % 3; const b = (e + 2) % 3; const nk = ([sa, ta], [sb, tb]) => { const n = [0, 0, 0]; n[e] = yon; n[a] = ta; n[b] = tb; const u = bir(n); const p = [x, y, z]; p[e] += yon * ic[e] + u[e] * q; p[a] += sa * ic[a] + u[a] * q; p[b] += sb * ic[b] + u[b] * q; return [p, u]; };
+        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { if (q <= 0 && (i !== 2 || j !== 2)) continue; const g = [nk(L[i], L[j]), nk(L[i + 1], L[j]), nk(L[i + 1], L[j + 1]), nk(L[i], L[j + 1])]; for (const t of yon > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) kose(g[t][0], g[t][1], c); }
+      }
+      return s;
+    },
+    /** y ekseni çevresinde torna. profil: aşağıdan yukarı [yarıçap, y] dış çizgisi; 45°'den az kırılan köşeler yumuşar. renkler: tek renk ya da parça başına. */
+    torna(profil, r, n = 24, x = 0, y = 0, z = 0) {
+      const duz = profil.slice(1).map((b, i) => bir([b[1] - profil[i][1], profil[i][0] - b[0], 0])); const nor = (i, uc) => { const o = duz[uc ? i + 1 : i - 1]; return o && o[0] * duz[i][0] + o[1] * duz[i][1] > 0.7 ? bir([o[0] + duz[i][0], o[1] + duz[i][1], 0]) : duz[i]; };
+      for (let i = 0; i < duz.length; i++) {
+        const c = rk(Array.isArray(r) && (r.length !== 4 || Array.isArray(r[0])) ? r[i] : r); const [a, b] = [profil[i], profil[i + 1]]; const [na, nb] = [nor(i, 0), nor(i, 1)]; const p = (k, t) => [x + k[0] * Math.cos(t), y + k[1], z + k[0] * Math.sin(t)]; const u = (k, t) => [k[0] * Math.cos(t), k[1], k[0] * Math.sin(t)];
+        for (let j = 0; j < n; j++) { const t = (j / n) * IKIPI; const w = ((j + 1) / n) * IKIPI; if (b[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, t), u(nb, t), c); kose(p(b, w), u(nb, w), c); } if (a[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, w), u(nb, w), c); kose(p(a, w), u(na, w), c); } }
+      }
+      return s;
+    },
+    silindir(x, y, z, r, h, c, n = 20, pah = 0) { return s.torna(pah ? [[0, 0], [r - pah, 0], [r, pah], [r, h - pah], [r - pah, h], [0, h]] : [[0, 0], [r, 0], [r, h], [0, h]], c, n, x, y, z); },
+    kure(x, y, z, a, b, c, r, nu = 12, nw = 18) { m.kure(x, y, z, a, b, c, rk(r), nu, nw); return s; },
+    simit(x, y, z, R, r, c) { m.yuzey(36, 10, (u, w) => { const a = u * IKIPI; const k = R + r * Math.cos(w * IKIPI); return [x + k * Math.cos(a), y + k * Math.sin(a), z + r * Math.sin(w * IKIPI)]; }, rk(c)); return s; },
+    cubuk(a, b, r, c, n = 8) { m.cubuk(a, b, r, rk(c), n); return s; },
+    levha(l, z, kalin, c) { m.levha(l, z, kalin, rk(c)); return s; },
+    yuzey(nu, nw, f, c) { m.yuzey(nu, nw, f, typeof c === 'function' ? c : rk(c)); return s; },
+    /** Ortası delik levha: dış ve iç çizgi aynı sayıda [x, y] noktası (ikisi de saat yönünün tersine), z boyunca kalın. */
+    halka(dis, ic, z, kalin, r) {
+      const c = rk(r); const n = dis.length; const on = z + kalin / 2; const ar = z - kalin / 2; const dort = (A, B, C, D, u) => { for (const p of [A, B, C, A, C, D]) kose(p, u, c); };
+      for (let i = 0; i < n; i++) { const j = (i + 1) % n; const [a, b, d, e] = [dis[i], dis[j], ic[i], ic[j]]; dort([...d, on], [...a, on], [...b, on], [...e, on], [0, 0, 1]); dort([...d, ar], [...a, ar], [...b, ar], [...e, ar], [0, 0, -1]); dort([...a, on], [...b, on], [...b, ar], [...a, ar], bir([b[1] - a[1], a[0] - b[0], 0])); dort([...d, on], [...e, on], [...e, ar], [...d, ar], bir([d[1] - e[1], e[0] - d[0], 0])); }
+      return s;
+    },
+    /** Hazır bir şekli matrisle taşıyıp ekler; r verilirse boyar. */
+    ekle(veri, M, r) { const N = normal3(M); const c = r === undefined ? null : rk(r); for (let i = 0; i < veri.length; i += 10) { const [a, b, d] = [veri[i + 3], veri[i + 4], veri[i + 5]]; kose(uygula(M, [veri[i], veri[i + 1], veri[i + 2]]), bir([N[0] * a + N[3] * b + N[6] * d, N[1] * a + N[4] * b + N[7] * d, N[2] * a + N[5] * b + N[8] * d]), c ?? veri.slice(i + 6, i + 10)); } return s; },
+    bitir: () => new Float32Array(v),
+  };
+  return s;
+}
+
+/** Önden bakılan lastik (eksen z, yarıçap 1): kauçuk ve jant ayrı döner ki jant boyanabilsin. */
+function lastikModeli(kol = 5, en = 0.62, dis = 18) {
+  const yatir = yerlestir(0, 0, 0, Math.PI / 2); const h = en / 2; const L = renk(0x23262b); const K = renk(0x34383f);
+  const p = sekil().torna([[0.6, -h * 0.8], [0.68, -h], [0.84, -h], [0.94, -h * 0.72], [0.955, 0], [0.94, h * 0.72], [0.84, h], [0.68, h], [0.6, h * 0.8]], L, 36).bitir(); const kaucuk = sekil().ekle(p, yatir);
+  for (let i = 0; i < dis; i++) for (const y of [-1, 1]) { const a = ((i + (y > 0 ? 0.5 : 0)) / dis) * IKIPI; kaucuk.ekle(sekil().kutu(0, 0, 0, 0.09, 0.2, en * 0.42, 0.02, K).bitir(), yerlestir(Math.cos(a) * 0.95, Math.sin(a) * 0.95, y * en * 0.23, 0, 0, a)); }
+  const B = renk(0xffffff); const G = renk(0x6f757c); const jant = sekil().ekle(sekil().torna([[0.5, -h * 0.7], [0.63, -h * 0.86], [0.63, h * 0.86], [0.56, h * 0.9], [0.52, h * 0.7], [0.5, h * 0.2], [0, h * 0.12]], [B, B, B, B, B, G].map((x) => x), 32).bitir(), yatir);
+  for (let i = 0; i < kol; i++) { const a = (i / kol) * IKIPI; jant.ekle(sekil().kutu(0.3, 0, 0, 0.5, 0.15, h * 0.5, 0.04, B).bitir(), yerlestir(0, 0, h * 0.52, 0, 0, a)); }
+  jant.ekle(sekil().torna([[0.17, 0], [0.17, h * 0.3], [0.12, h * 0.42], [0, h * 0.46]], B, 18).bitir(), yerlestir(0, 0, h * 0.6, Math.PI / 2)); return { kaucuk: kaucuk.bitir(), jant: jant.bitir() };
+}
+/** Birim yardımcılar: ip/kol için silindir (y 0–1), fotoğraf için hafif bombeli disk (+z'ye bakar). */
+const silindirModeli = () => sekil().torna([[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff, 12).bitir();
+const diskModeli = (bombe = 0.35) => sekil().yuzey(8, 32, (u, w) => [u * Math.cos(w * IKIPI), u * Math.sin(w * IKIPI), bombe * (1 - u * u)], 0xffffff).bitir();
+const levhaModeli = () => sekil().yuzey(1, 1, (u, w) => [u * 2 - 1, w * 2 - 1, 0], 0xffffff).bitir();
+/** n köşeli çember noktaları; f(i) yarıçap çarpanı. */
+const cember = (n, r, bas = 0, f = () => 1) => Array.from({ length: n }, (_, i) => { const a = bas + (i / n) * IKIPI; return [Math.cos(a) * r * f(i), Math.sin(a) * r * f(i)]; });
+
+return { sekil, lastikModeli, silindirModeli, diskModeli, levhaModeli, cember };
+})();
+M["../uc/ortak.js"] = (() => {
+// Garaj 3B — sahnelerin ortak parçaları: ışık takımları, profil fotoğrafı dokusu, yazı dokusu.
+
+/** Sıcak garaj ışığı; sahneler üstüne kendi gölge alanını ekler. */
+const GARAJ_ISIK = { gun: [-0.45, 0.85, 0.75], gunR: [2.1, 1.9, 1.6], ust: [0.62, 0.68, 0.78], alt: [0.34, 0.27, 0.22] };
+
+/** Yukarıdan bakılan masa oyunları: yatay yüzeyler tam ışık aldığı için daha kısık. */
+const MASA_ISIK = { gun: [-0.6, 1, 0.25], gunR: [1.25, 1.14, 0.98], ust: [0.4, 0.44, 0.52], alt: [0.26, 0.21, 0.18] };
+
+/** kafa() çizicisini dokuya basar; fotoğraf sonradan gelirse kendini yeniler. Çağrıldıkça güncel dokuyu döner. */
+function yuzDokusu(m, yuz) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let son = null; let d = null;
+  return () => { const k = yuz.anahtar(); if (k !== son || !d) { son = k; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.setTransform(1, 0, 0, 1, 128, 128); yuz.ciz(g, 127); d = m.doku(c, d); } return d; };
+}
+/** Yazıları tek dokuda toplar; bolge(i) → [u, v, en, boy]. */
+function yaziDokusu(m, l, { en = 256, boy = 64, renk = '#fff', punto = 40 } = {}) {
+  const c = document.createElement('canvas'); c.width = en; c.height = boy * l.length; const g = c.getContext('2d'); let d = null;
+  const ciz = () => { g.clearRect(0, 0, c.width, c.height); g.textAlign = 'center'; g.textBaseline = 'middle'; l.forEach((y, i) => { g.fillStyle = typeof renk === 'function' ? renk(i) : renk; let p = punto; do { g.font = `800 ${p}px Manrope,sans-serif`; p -= 2; } while (g.measureText(y).width > en - 12 && p > 12); g.fillText(y, en / 2, boy * (i + 0.53)); }); d = m.doku(c, d); };
+  ciz(); document.fonts?.ready?.then(() => { try { ciz(); } catch { /* sahne kapanmış */ } }); return { doku: d, bolge: (i) => [0, i / l.length, 1, 1 / l.length] };
+}
+
+return { GARAJ_ISIK, MASA_ISIK, yuzDokusu, yaziDokusu };
+})();
+M["../uc/sahne.js"] = (() => {
+// Garaj 3B — masa oyunlarının sahne yardımcıları: yalnız gerektiğinde çizen döngü ve taş hareketi.
+
+/** Sahne durağanken çizmez, pil harcamaz. uyan(ms): o kadar süre her karede çizer. */
+function uyanik(tuval, ciz) {
+  let no = 0; let bitis = 0; let kapandi = false; const kare = () => { no = 0; if (kapandi) return; ciz(performance.now()); if (!no && performance.now() < bitis) no = requestAnimationFrame(kare); };
+  const uyan = (ms = 100) => { bitis = Math.max(bitis, performance.now() + ms); if (!no && !kapandi) no = requestAnimationFrame(kare); };
+  const go = new ResizeObserver(() => uyan(150)); go.observe(tuval); document.fonts?.ready?.then(() => uyan(200)); tuval.addEventListener('webglcontextrestored', () => uyan(300));
+  return { uyan, kapat: () => { kapandi = true; cancelAnimationFrame(no); go.disconnect(); } };
+}
+const yumusak = (t) => t * t * (3 - 2 * t);
+/**
+ * Taşların önceki ve yeni yerlerini eşleyip hareket ettirir. guncelle([{t: tür, p: [x, y, z], ...}]):
+ * g verilirse yeni taş oradan gelir. Yerinde duran aynen kalır, kalanlar aynı türden en yakın boşalan yerden gelir, karşılığı olmayan küçülerek çıkar.
+ * → anlik(n): [{...taş, p, o: ölçek}]
+ */
+function hareketli({ sure = 280, zip = 0.5 } = {}) {
+  let l = []; let ilk = true; const yer = (e, n) => { const u = Math.min(1, Math.max(0, (n - e.bas) / e.sure)); const y = yumusak(u); return [0, 1, 2].map((i) => e.a[i] + (e.p[i] - e.a[i]) * y + (i === 1 ? Math.sin(u * Math.PI) * e.zip : 0)); };
+  return {
+    guncelle(yeni, n = performance.now()) {
+      const eski = l.filter((e) => !e.son); const giden = l.filter((e) => e.son && n < e.son); const bos = new Set(eski); const ayni = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-3; const es = new Map();
+      for (const y of yeni) for (const e of bos) if (e.t === y.t && ayni(e.p, y.p)) { es.set(y, e); bos.delete(e); break; }
+      let oynadi = false; const sonuc = yeni.map((y) => {
+        const e = es.get(y); if (e) return { ...e, ...y }; let en = null; let u = Infinity; for (const x of bos) { if (x.t !== y.t) continue; const d = Math.hypot(x.p[0] - y.p[0], x.p[2] - y.p[2]); if (d < u) { u = d; en = x; } }
+        oynadi = true; if (en) { bos.delete(en); return { ...y, a: yer(en, n), bas: n, sure: sure + Math.min(220, u * 30), zip: zip * Math.min(1, u / 2), dogus: en.dogus }; } if (y.g && !ilk) return { ...y, a: y.g, bas: n, sure: sure * 1.35, zip, dogus: 0 }; return { ...y, a: y.p, bas: n, sure: 1, zip: 0, dogus: ilk ? 0 : n + sure * 0.6 };
+      });
+      for (const e of bos) { oynadi = true; giden.push({ ...e, son: n + sure + 160 }); } l = [...sonuc, ...giden]; ilk = false; return oynadi;
+    },
+    anlik(n) { l = l.filter((e) => !e.son || n < e.son); return l.map((e) => ({ ...e, p: yer(e, n), o: e.son ? Math.min(1, (e.son - n) / 160) : e.dogus ? Math.min(1, Math.max(0, (n - e.dogus) / 160)) : 1 })); },
+  };
+}
+
+return { uyanik, hareketli };
+})();
+M["nesne-uc.js"] = (() => {
+// Garaj — parti oyunlarının canlı 3B nesneleri. Kullanım: <uc-nesne ad="kupa"></uc-nesne>. Sayfada tek tuval dolaşır; 3B yoksa öğenin içindeki yedek kalır.
+const { motorKur } = M["../uc/motor.js"];
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir, pencere } = M["../uc/matris.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+const { GARAJ_ISIK } = M["../uc/ortak.js"];
+const { uyanik } = M["../uc/sahne.js"];
+
+const TEN = 0xf2bd8e; const KOYU = 0x22252a; const ALTIN = 0xf4bd2f; const KIRMIZI = 0xd8402f; const AHSAP = 0x9a5a2a; const D = Math.PI / 2;
+const goz = (s, y = 1.02, z = 0.66, r = 0.13) => { for (const x of [-0.27, 0.27]) s.kure(x, y, z, r, r * 1.15, 0.08, 0xffffff, 8, 12).kure(x + 0.03, y - 0.01, z + 0.07, r * 0.5, r * 0.6, 0.04, KOYU, 6, 10); return s; };
+const govde = (s, c) => s.torna([[0, 0], [0.78, 0], [0.8, 0.08], [0.62, 0.42], [0.3, 0.56], [0, 0.58]], c, 26, 0, -0.42, 0);
+/** Her nesne: zemin rengi, parçalar ve t anındaki duruşları. Boyları yaklaşık 2 birim, tabanları y = -0.4. */
+const NESNE = {
+  tokmak: { fon: 0x1f6b4a, parca: () => ({ bas: sekil().ekle(sekil().torna([[0.24, -0.5], [0.34, -0.5], [0.36, -0.36], [0.28, -0.3], [0.28, 0.3], [0.36, 0.36], [0.34, 0.5], [0.24, 0.5], [0, 0.5]], AHSAP, 24).bitir(), yerlestir(0, 0, 0)).silindir(0, -0.26, 0, 0.295, 0.08, ALTIN, 24).silindir(0, 0.18, 0, 0.295, 0.08, ALTIN, 24).cubuk([0.2, 0, 0], [1.6, 0, 0], 0.085, AHSAP, 12).kure(1.62, 0, 0, 0.13, 0.13, 0.13, ALTIN, 8, 12).bitir(), altlik: sekil().torna([[0, 0], [0.72, 0], [0.72, 0.1], [0.58, 0.16], [0.58, 0.3], [0, 0.3]], AHSAP, 32, 0, -0.4, 0).bitir() }), diz: (t) => { const u = (t % 1.5) / 1.5; const a = u < 0.55 ? Math.sin((u / 0.55) * D) * 0.95 : u < 0.68 ? 0.95 * (1 - ((u - 0.55) / 0.13) ** 2) : Math.sin(((u - 0.68) / 0.32) * Math.PI) * 0.06; return { altlik: yerlestir(-0.35, 0, 0), bas: carp4(yerlestir(1.25, 0.4, 0, 0, 0, -a), yerlestir(-1.6, 0, 0)) }; } },
+  kupa: { fon: 0x7a2f8f, parca: () => ({ kupa: sekil().torna([[0, 0], [0.6, 0], [0.6, 0.22], [0.5, 0.26]], KOYU, 30, 0, -0.42, 0).torna([[0.42, 0], [0.4, 0.08], [0.12, 0.2], [0.1, 0.5], [0.2, 0.6], [0.52, 0.86], [0.66, 1.3], [0.7, 1.62], [0.62, 1.62], [0.55, 1.2], [0, 0.8]], ALTIN, 34, 0, -0.16, 0).ekle(sekil().simit(0, 0, 0, 0.3, 0.065, ALTIN).bitir(), yerlestir(0.78, 1.0, 0)).ekle(sekil().simit(0, 0, 0, 0.3, 0.065, ALTIN).bitir(), yerlestir(-0.78, 1.0, 0)).bitir(), top: sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 6, 8).bitir() }), diz: (t) => ({ kupa: yerlestir(0, 0, 0, 0, Math.sin(t * 0.9) * 0.9), top: Array.from({ length: 16 }, (_, i) => { const u = (t * 0.45 + i * 0.137) % 1; const a = i * 2.4; return { m: yerlestir(Math.cos(a) * (0.5 + u * 1.7), 1.5 + Math.sin(u * Math.PI) * 0.7 - u * 1.7, Math.sin(a) * 0.7, 0, 0, 0, 0.055), r: [KIRMIZI, 0xffd23f, 0x3fb37a, 0x4f8fe8][i % 4], i: 0.35 }; }) }), k: { kupa: 0.55 } },
+  megafon: { fon: 0xd8562f, parca: () => ({ govde: sekil().ekle(sekil().torna([[0, 0], [0.2, 0], [0.24, 0.1], [0.26, 0.5], [0.36, 0.8], [0.74, 1.42], [0.8, 1.42], [0.8, 1.5], [0.7, 1.5], [0.3, 0.9], [0, 0.8]], [0xfff3d6, KOYU, 0xfff3d6, 0xfff3d6, 0xfff3d6, KIRMIZI, KIRMIZI, KIRMIZI, 0xffd9a0, 0xffd9a0], 32).bitir(), yerlestir(-0.8, 0.5, 0, 0, 0, -D)).cubuk([-0.42, 0.36, 0], [-0.5, -0.24, 0], 0.1, KOYU, 12).bitir(), ses: sekil().simit(0, 0, 0, 1, 0.05, 0xffffff).bitir() }), diz: (t) => { const g = yerlestir(-0.25, 0, 0, 0, -0.55, 0.14 + Math.sin(t * 9) * 0.02 * (Math.sin(t * 1.4) > 0 ? 1 : 0)); return { govde: g, ses: [0, 1, 2].map((i) => { const u = (t * 0.8 + i / 3) % 1; return { m: carp4(g, yerlestir(0.85 + u * 0.95, 0.5, 0, 0, D, 0, 0.3 + u * 0.55)), r: 0xffe9a8, s: 0.8 * (1 - u), i: 0.8, g: false }; }) }; } },
+  hirsiz: { fon: 0x2a3563, parca: () => ({ kafa: goz(govde(sekil(), 0xf4f1e6), 1.0, 0.7).kure(0, 0.86, 0, 0.72, 0.74, 0.7, TEN, 40, 60).yuzey(28, 6, (u, w) => { const a = (u - 0.5) * 4.4; const y = 0.84 + w * 0.32; const r = 0.735 * Math.sqrt(Math.max(0.1, 1 - ((y - 0.86) / 0.78) ** 2)); return [Math.sin(a) * r, y, Math.cos(a) * r * 0.985]; }, KOYU).yuzey(10, 28, (u, w) => { const f = u * 1.12; return [Math.sin(f) * Math.cos(w * 4 * D) * 0.79, 0.92 + Math.cos(f) * 0.8, Math.sin(f) * Math.sin(w * 4 * D) * 0.78]; }, 0x343b52).ekle(sekil().simit(0, 0, 0, 0.7, 0.1, 0x222840).bitir(), yerlestir(0, 1.27, 0, D)).kure(0, 1.76, 0, 0.13, 0.13, 0.13, KIRMIZI, 8, 12).cubuk([-0.14, 0.52, 0.64], [0.16, 0.56, 0.64], 0.03, 0x8c3a2a, 8).bitir(), cuval: sekil().torna([[0, 0], [0.42, 0.02], [0.52, 0.3], [0.4, 0.62], [0.16, 0.76], [0.24, 0.92], [0, 0.88]], 0xb98a52, 20).ekle(sekil().simit(0, 0, 0, 0.17, 0.045, KIRMIZI).bitir(), yerlestir(0, 0.76, 0, D)).bitir() }), diz: (t) => ({ kafa: yerlestir(-0.25, Math.abs(Math.sin(t * 2.2)) * 0.06, 0, 0, Math.sin(t * 1.1) * 0.75), cuval: yerlestir(0.98, -0.4, 0.1, 0, 0.4, Math.sin(t * 2.2) * 0.05) }) },
+  ajan: { fon: 0x8c2431, parca: () => ({ kafa: govde(sekil(), 0x2c3340).kure(0, 0.82, 0, 0.66, 0.72, 0.66, TEN, 40, 60).torna([[0, 0], [1.12, 0], [1.14, 0.05], [0.72, 0.08], [0.68, 0.1], [0.6, 0.56], [0.44, 0.62], [0, 0.54]], 0x383f4d, 32, 0, 1.14, 0).torna([[0.7, 0], [0.71, 0.13], [0.66, 0.14]], KIRMIZI, 32, 0, 1.23, 0).kutu(-0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).kutu(0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).cubuk([-0.1, 0.98, 0.66], [0.1, 0.98, 0.66], 0.03, KOYU, 8).kutu(0, 0.02, 0.5, 0.13, 0.42, 0.07, 0.03, KIRMIZI).cubuk([-0.02, 0.5, 0.58], [0.2, 0.54, 0.55], 0.028, 0x8c3a2a, 8).bitir() }), diz: (t) => ({ kafa: yerlestir(0, Math.sin(t * 1.8) * 0.03, 0, 0, Math.sin(t * 0.9) * 0.8, 0) }) },
+  dugme: { fon: 0x1f56a8, parca: () => ({ alt: sekil().torna([[0, 0], [0.95, 0], [0.98, 0.1], [0.86, 0.4], [0.74, 0.44], [0, 0.44]], 0xf3ead2, 36, 0, -0.42, 0).ekle(sekil().simit(0, 0, 0, 0.72, 0.06, KOYU).bitir(), yerlestir(0, 0.03, 0, D)).bitir(), kubbe: sekil().torna([[0, -0.3], [0.64, -0.3], [0.64, 0.1], [0.54, 0.34], [0.34, 0.48], [0, 0.54]], KIRMIZI, 34).bitir(), soru: (() => { const s = sekil(); let o = null; for (let i = 0; i <= 14; i++) { const a = Math.PI * 1.02 - (i / 14) * Math.PI * 1.38; const p = [Math.cos(a) * 0.27, 0.66 + Math.sin(a) * 0.27, 0]; if (o) s.cubuk(o, p, 0.085, ALTIN, 10); s.kure(...p, 0.085, 0.085, 0.085, ALTIN, 6, 10); o = p; } return s.cubuk(o, [0, 0.28, 0], 0.085, ALTIN, 10).cubuk([0, 0.28, 0], [0, 0.17, 0], 0.085, ALTIN, 10).kure(0, 0.17, 0, 0.085, 0.085, 0.085, ALTIN, 6, 10).kure(0, -0.05, 0, 0.11, 0.11, 0.11, ALTIN, 8, 12).bitir(); })() }), diz: (t) => { const u = t % 2.4; const b = u < 0.3 ? Math.sin((u / 0.3) * Math.PI) : 0; return { alt: yerlestir(0, 0, 0), kubbe: yerlestir(0, 0.06 - b * 0.16, 0), soru: [-1, 1].map((y) => ({ m: yerlestir(y * 1.45, 0.35 + Math.sin(t * 1.7 + y) * 0.1, -0.2, 0, Math.sin(t + y) * 0.8, y * -0.14) })) }; } },
+  kartlar: { fon: 0x0f7a6c, parca: () => ({ kart: sekil().kutu(0, 0, 0, 0.92, 1.36, 0.07, 0.03, 0xffffff).bitir(), im: sekil().torna([[0, 0], [0.26, 0], [0.26, 0.05], [0, 0.05]], 0xffffff, 24).bitir() }), diz: (t) => { const l = [-1, 0, 1].map((y) => { const u = (t * 0.5 + (y + 1) * 0.18) % 1.6; const a = u < 1 ? 0 : ((u - 1) / 0.6) * Math.PI * 2; return { y, m: yerlestir(y * 0.98, 0.38 + (y ? 0 : 0.16) + Math.sin(t * 1.5 + y) * 0.03, y ? -0.15 : 0.25, 0, a - y * 0.22, -y * 0.1) }; }); return { kart: l.map(({ y, m }) => ({ m, r: y ? 0xfff6e0 : KIRMIZI })), im: l.flatMap(({ y, m }) => [1, -1].map((z) => ({ m: carp4(m, yerlestir(0, 0, z * 0.03, z * D)), r: y ? 0x2f7f93 : 0xffd23f }))) }; } },
+  ay: { fon: 0x10162f, parca: () => ({ ay: sekil().kure(0, 0.6, 0, 0.85, 0.85, 0.85, 0xf6e3a1, 22, 32).kure(0.3, 0.9, 0.62, 0.2, 0.2, 0.1, 0xdcc27a, 8, 14).kure(-0.36, 0.5, 0.67, 0.15, 0.15, 0.08, 0xdcc27a, 8, 14).kure(0.1, 0.25, 0.72, 0.12, 0.12, 0.07, 0xdcc27a, 8, 14).bitir(), top: sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 6, 8).bitir(), bulut: sekil().kure(0, 0, 0, 0.42, 0.24, 0.26, 0x56618f, 10, 16).kure(0.4, -0.05, 0, 0.3, 0.17, 0.2, 0x56618f, 10, 16).kure(-0.4, -0.05, 0, 0.3, 0.16, 0.2, 0x56618f, 10, 16).bitir() }), diz: (t) => ({ ay: yerlestir(0, Math.sin(t) * 0.04, 0, 0, Math.sin(t * 0.4) * 0.3), top: Array.from({ length: 18 }, (_, i) => ({ m: yerlestir(((i * 1.37) % 6.4) - 3.2, ((i * 0.71) % 2.3) - 0.35, -1.1, 0, 0, 0, 0.022 + 0.018 * Math.abs(Math.sin(t * 1.6 + i))), r: 0xfff6d0, i: 1, g: false })), bulut: [{ m: yerlestir(-0.8 + Math.sin(t * 0.3) * 0.3, 0.2, 0.9) }, { m: yerlestir(0.95 + Math.sin(t * 0.24) * 0.25, 0.75, 0.7, 0, 0, 0, 0.7) }] }) },
+  mezar: { fon: 0x3b4a5c, parca: () => ({ tas: sekil().levha([[-0.6, 0], [0.6, 0], [0.6, 0.95], ...Array.from({ length: 13 }, (_, i) => [0.6 * Math.cos((i / 12) * Math.PI), 0.95 + 0.55 * Math.sin((i / 12) * Math.PI)]), [-0.6, 0.95]].filter((p, i, l) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6).slice(0, -1), -0.13, 0.26, 0xb9c1c8).kutu(0, 0.95, 0.15, 0.62, 0.09, 0.05, 0.02, 0x6f7a84).kutu(0, 0.72, 0.15, 0.44, 0.09, 0.05, 0.02, 0x6f7a84).bitir(), toprak: sekil().kure(0, 0, 0, 1.15, 0.2, 0.6, 0x5a7a3a, 10, 26).bitir(), cicek: sekil().cubuk([0, 0, 0], [0.03, 0.36, 0], 0.025, 0x3f7d3a, 8).kure(0.03, 0.4, 0, 0.09, 0.09, 0.09, 0xffd23f, 8, 10).kure(0.14, 0.42, 0, 0.08, 0.08, 0.06, KIRMIZI, 6, 10).kure(-0.08, 0.42, 0, 0.08, 0.08, 0.06, KIRMIZI, 6, 10).kure(0.03, 0.53, 0, 0.08, 0.08, 0.06, KIRMIZI, 6, 10).kure(0.03, 0.29, 0, 0.08, 0.08, 0.06, KIRMIZI, 6, 10).bitir() }), diz: (t) => ({ tas: yerlestir(0, -0.4, -0.1, 0, -0.35 + Math.sin(t * 0.7) * 0.16), toprak: yerlestir(0, -0.42, 0), cicek: yerlestir(0.62, -0.3, 0.42, 0, 0, Math.sin(t * 1.9) * 0.09) }) },
+};
+
+let ortak = null; // tek tuval, tek bağlam
+function kur() {
+  const el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true'); const m = motorKur(el); if (!m) return null; const aglar = {}; const yer = m.ag(sekil().kutu(0, -0.52, -1, 40, 0.2, 14, 0, 0xffffff).torna([[0, 0], [1.9, 0], [1.9, 0.07], [1.84, 0.1], [0, 0.1]], 0xffffff, 44, 0, -0.51, 0).bitir()); const o = { el, sahip: null, bas: 0 };
+  const u = uyanik(el, (n) => {
+    const N = NESNE[o.sahip?.getAttribute('ad')]; if (!N) return; const ad = o.sahip.getAttribute('ad'); aglar[ad] ??= Object.fromEntries(Object.entries(N.parca()).map(([k, v]) => [k, m.ag(v)])); const l = [{ a: yer, m: yerlestir(0, 0, 0), r: N.fon, p: 0.35 }];
+    for (const [k, v] of Object.entries(N.diz((n - o.bas) / 1000))) for (const x of Array.isArray(v) ? v : [{ m: v }]) l.push({ a: aglar[ad][k], p: 0.6, k: N.k?.[k] ?? 0, ...x }); const b = 1.42; const w = b * ((el.clientWidth || 300) / (el.clientHeight || 150)); const g = [0, 1.7, 7.5]; m.ciz({ ...GARAJ_ISIK, pv: pencere([-w, w, 0.72 - b, 0.72 + b], g, 3, 30), goz: g, golge: { m: [0, 0.4, 0], r: 2.6 }, zemin: N.fon, l });
+  });
+  o.uyan = () => u.uyan(20000); o.kapat = () => { u.kapat(); m.kapat(); }; el.addEventListener('pointerdown', o.uyan); return o;
+}
+/** <uc-nesne> öğesini bir kez tanımlar. */
+function nesneTanimla() {
+  if (!window.customElements || customElements.get('uc-nesne')) return;
+  customElements.define('uc-nesne', class extends HTMLElement {
+    connectedCallback() { if (!NESNE[this.getAttribute('ad')]) return; if (!ortak) { ortak = kur(); if (!ortak) return; } const eski = ortak.sahip; if (eski && eski !== this) eski.classList.remove('dolu'); if (eski?.getAttribute('ad') !== this.getAttribute('ad')) ortak.bas = performance.now(); ortak.sahip = this; this.replaceChildren(ortak.el); this.classList.add('dolu'); ortak.uyan(); }
+
+    disconnectedCallback() { setTimeout(() => { if (ortak && !ortak.sahip?.isConnected) { ortak.kapat(); ortak = null; } }, 3000); }
+  });
+}
+
+return { NESNE, nesneTanimla };
+})();
 M["gunun-sozu.js"] = (() => {
 // Garaj için yazılmış sözler. Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
 const SOZLER = [
@@ -2391,7 +3004,7 @@ function baslat(kok, ortam) {
   function kurulumEkrani() {
     const t = S.taslak;
     const sec = (id, deger, ops) => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="tokmak"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h2>Oyuncular</h2><div class="ara"></div>
         <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -2512,13 +3125,13 @@ function baslat(kok, ortam) {
 
   function hakemEkrani() {
     const o = S.oyun;
-    if (mesgul) return `<section class="kart bekle">${TOKMAK}<h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
+    if (mesgul) return `<section class="kart bekle"><uc-nesne ad="tokmak">${TOKMAK}</uc-nesne><h2>Hakem düşünüyor…</h2><p class="not" id="akis">Takımlar inceleniyor.</p><button id="vazgec" class="kucuk">Vazgeç</button></section>`;
     if (S.karar) {
       const k = S.karar;
       const takim = (ad) => o.oyuncular.find((p) => p.ad === ad)?.takim ?? [];
       const sirali = [...k.teams].sort((a, b) => b.score - a.score);
       return `<div class="sahne">
-        <section class="kart kazanan"><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
+        <section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>${esc(o.tur.kategori)} turunun kazananı</div><div class="dev">${esc(k.winner)}</div><p>${esc(k.summary)}</p></section>
         <div class="oyuncular">${sirali.map((t) => `<section class="kart"><h3>${esc(t.player)}</h3>
           <div class="puan"><div class="bar"><i style="width:${t.score}%"></i></div><b>${t.score}</b></div>
           <ul class="yorum">${(t.comments.length ? t.comments : takim(t.player).map((x) => ({ pick: x.secenek, note: '' }))).map((c) => `<li><b>${esc(c.pick)}</b>${c.note ? ' — ' + esc(c.note) : ''}</li>`).join('')}</ul></section>`).join('')}</div>
@@ -3366,7 +3979,7 @@ function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const sec = (id, deger, ops, eki = '') => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}${eki}</option>`).join('')}</select>`;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="megafon"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Takımlar</h3><div class="ara"></div>
         <label for="sy-t0">1. takım</label><input id="sy-t0" data-takim="0" value="${esc(t.takimlar[0])}" maxlength="20" autocomplete="off">
@@ -3401,7 +4014,7 @@ function baslat(kok, ortam) {
   function siraEkrani() {
     const ozet = S.mac.son ? `<p class="not">Son el — ${esc(takimAdi(S.mac.son.takim))}: ${S.mac.son.dogru} doğru, ${S.mac.son.yasak} yasak, ${S.mac.son.pas} pas</p>` : '';
     return `<div class="sahne">${skor()}
-      <section class="kart sy-hazir"><div class="not">${S.mac.elSayisi + 1}. el</div>
+      <section class="kart sy-hazir"><uc-nesne ad="megafon"></uc-nesne><div class="not">${S.mac.elSayisi + 1}. el</div>
         <div class="dev">${esc(takimAdi(S.mac.sira))} anlatıyor</div>
         <p>Cihazı anlatıcıya verin. Rakip takım ekranı görebilir, yasak kelimeleri kollasın.</p>
         ${ozet}
@@ -3428,7 +4041,7 @@ function baslat(kok, ortam) {
   }
 
   function kazananEkrani() {
-    return `<div class="sahne">${skor()}<section class="kart kazanan"><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
+    return `<div class="sahne">${skor()}<section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>Maçın kazananı</div><div class="dev">${esc(S.mac.kazanan)}</div>
       <p>${S.mac.takimlar.map((t) => `${esc(t.ad)} ${t.puan}`).join(' — ')}</p></section>
       <div class="eylem"><button id="sy-rovans" class="ana">Rövanş</button><button id="sy-yeni">Yeni maç kur</button></div></div>`;
   }
@@ -3784,7 +4397,7 @@ function baslat(kok, ortam) {
     const t = S.taslak;
     const adlar = t.adlar.map((x) => x.trim());
     const kotu = t.hirsiz + t.azmettirici;
-    return `<div class="kurulum">
+    return `<uc-nesne ad="hirsiz"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="so-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -3835,14 +4448,14 @@ function baslat(kok, ortam) {
   function geceEkrani() {
     const g = S.gece;
     if (!g) {
-      return `<div class="sahne"><section class="kart so-merkez"><div class="dev">Gece</div>
+      return `<div class="sahne"><section class="kart so-merkez"><uc-nesne ad="ay"></uc-nesne><div class="dev">Gece</div>
         <p>Telefonu masaya koyun. Başlayınca telefon adımları sesli okur:</p>
         <ol class="kural so-sol">${GECE.map((a) => `<li>${a.metin}</li>`).join('')}</ol>
         <div class="eylem"><button id="so-gece" class="ana">Geceyi başlat</button><button id="so-geceatla">Atla</button></div>
       </section></div>`;
     }
     const a = GECE[g.adim];
-    return `<div class="sahne"><section class="kart so-merkez so-gece"><div class="dev">${esc(a.metin)}</div>
+    return `<div class="sahne"><section class="kart so-merkez so-gece"><uc-nesne ad="ay"></uc-nesne><div class="dev">${esc(a.metin)}</div>
       ${a.sn ? `<b id="so-sayac" class="so-sayac">${Math.max(0, Math.ceil((g.bitis - Date.now()) / 1000))}</b>` : `<div class="eylem"><button id="so-gunduz" class="ana">Gündüze geç</button></div>`}
     </section></div>`;
   }
@@ -3890,7 +4503,7 @@ function baslat(kok, ortam) {
     const o = S.oyun;
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
-      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+      <section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${kotuMu(p.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[p.rol]}</td></tr>`).join('')}</table>
       </section>
@@ -4757,7 +5370,7 @@ function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${CIFTLER.length + S.ekCiftler.length})`], ...KATEGORILER.map((k) => [k, k]), ...(S.ekCiftler.length ? [['claude', `Claude'un çiftleri (${S.ekCiftler.length})`]] : [])];
-    return `${onlineSecim('kimfarkli')}<div class="kurulum">
+    return `${onlineSecim('kimfarkli')}<uc-nesne ad="kartlar"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="kf-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -4838,7 +5451,7 @@ function baslat(kok, ortam) {
     const o = S.oyun;
     if (o.son == null) return '';
     const p = o.oyuncular[o.son];
-    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(p.ad)} elendi</div>
+    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><uc-nesne ad="${p.imposter ? 'ajan' : 'mezar'}"></uc-nesne><div class="dev">${esc(p.ad)} elendi</div>
       <p><b>${p.imposter ? 'İmposter\'dı!' : 'Masumdu.'}</b> ${p.imposter ? `Geriye ${o.oyuncular.filter((x) => x.canli && x.imposter).length} imposter kaldı.` : ''}</p></section>`;
   }
 
@@ -4895,7 +5508,7 @@ function baslat(kok, ortam) {
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
       ${sonucKutusu()}
-      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
+      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
         <p>Masumların kelimesi <b>${esc(o.kelimeler.masum)}</b>, imposter'ların kelimesi <b>${esc(o.kelimeler.imposter)}</b>.</p></section>
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'İmposter' : 'Masum'} · ${esc(p.kelime)}</td></tr>`).join('')}</table>
@@ -5412,7 +6025,7 @@ function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${SORULAR.length + S.ekSorular.length})`], ...KATEGORILER.map((k) => [k, `${k} (${SORULAR.filter((s) => s.kategori === k).length + S.ekSorular.filter((s) => s.kategori === k).length})`]), ...(S.ekSorular.length ? [['claude', `Claude'un soruları (${S.ekSorular.length})`]] : [])];
-    return `<div class="kurulum">
+    return `<uc-nesne ad="dugme"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Takımlar</h3><div class="ara"></div>
         ${t.takimlar.map((a, i) => `<div class="oyuncu"><input id="by-t${i}" data-takim="${i}" value="${esc(a)}" maxlength="20" autocomplete="off" placeholder="${i + 1}. takım">${t.takimlar.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Takımı çıkar">Çıkar</button>` : ''}</div>`).join('')}
@@ -5471,7 +6084,7 @@ function baslat(kok, ortam) {
     if (m.asama === 'hazir') {
       const s = siradakiSoru(m); const t = m.takimlar[m.sira % m.takimlar.length];
       return `<div class="sahne">${skor()}
-        <section class="kart by-hazir"><div class="not">${m.sira + 1}. soru · ${esc(s.kategori)}</div><div class="dev">Sıra: ${esc(t.ad)}</div>
+        <section class="kart by-hazir"><uc-nesne ad="dugme"></uc-nesne><div class="not">${m.sira + 1}. soru · ${esc(s.kategori)}</div><div class="dev">Sıra: ${esc(t.ad)}</div>
           <div class="eylem"><button id="by-goster" class="ana">Soruyu göster</button>${geri}<button id="by-bitir" class="kucuk">Yarışmayı bitir</button></div></section></div>`;
     }
     if (m.asama === 'cevap' || m.asama === 'calma') {
@@ -5495,7 +6108,7 @@ function baslat(kok, ortam) {
     const m = S.mac;
     const kat = [...new Set(m.sorular.map((s) => s.kategori))];
     return `<div class="sahne">${skor()}
-      <section class="kart kazanan"><div>Yarışma bitti</div><div class="dev">${m.kazanan.length > 1 ? `Berabere: ${m.kazanan.map(esc).join(', ')}` : `${esc(m.kazanan[0])} kazandı!`}</div></section>
+      <section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>Yarışma bitti</div><div class="dev">${m.kazanan.length > 1 ? `Berabere: ${m.kazanan.map(esc).join(', ')}` : `${esc(m.kazanan[0])} kazandı!`}</div></section>
       <section class="kart"><h3>Kategorilere göre doğrular</h3>
         <table class="tablo"><tr><td></td>${m.takimlar.map((t) => `<td><b>${esc(t.ad)}</b></td>`).join('')}</tr>
         ${kat.map((k) => `<tr><td>${esc(k)}</td>${m.takimlar.map((t) => `<td>${t.kategoriler[k] ?? 0}</td>`).join('')}</tr>`).join('')}</table>
@@ -6112,7 +6725,7 @@ function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${CIFTLER.length + S.ekCiftler.length})`], ...KATEGORILER.map((k) => [k, k]), ...(S.ekCiftler.length ? [['claude', `Claude'un çiftleri (${S.ekCiftler.length})`]] : [])];
-    return `${onlineSecim('ajansensin')}<div class="kurulum">
+    return `${onlineSecim('ajansensin')}<uc-nesne ad="ajan"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="kf-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
@@ -6197,7 +6810,7 @@ function baslat(kok, ortam) {
     const o = S.oyun;
     if (o.son == null) return '';
     const p = o.oyuncular[o.son];
-    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><div class="dev">${esc(p.ad)} elendi</div>
+    return `<section class="kart kf-merkez kf-sonuc ${p.imposter ? 'kf-imp' : ''}"><uc-nesne ad="${p.imposter ? 'ajan' : 'mezar'}"></uc-nesne><div class="dev">${esc(p.ad)} elendi</div>
       <p><b>${p.imposter ? 'İmposter\'dı!' : 'Masumdu.'}</b> ${p.imposter ? `Geriye ${o.oyuncular.filter((x) => x.canli && x.imposter).length} ajan kaldı.` : ''}</p></section>`;
   }
 
@@ -6254,7 +6867,7 @@ function baslat(kok, ortam) {
     const masum = o.kazanan === 'masum';
     return `<div class="sahne">
       ${sonucKutusu()}
-      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
+      <section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'İmposter\'lar kazandı!'}</div>
         <p>Kelime: <b>${esc(o.kelimeler.masum)}</b></p></section>
       <section class="kart"><h3>Kim neydi?</h3>
         <table class="tablo">${o.oyuncular.map((p) => `<tr><td>${p.canli ? esc(p.ad) : `<s>${esc(p.ad)}</s>`}</td><td class="${p.imposter ? 'kf-kirmizi' : ''}">${p.imposter ? 'Ajan' : `Masum · ${esc(p.kelime)}`}</td></tr>`).join('')}</table>
@@ -7023,7 +7636,7 @@ function kelimeOyunu(kok, kod, uye, avatar = () => '') {
     }
     // bitti
     const s = a.sonuc ?? { roller: {} }; const masum = a.kazanan === 'masum'; const ben = s.roller[uye.id]; const kazandim = ben && ben.imposter !== masum;
-    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
+    return `<section class="kart kazanan ${masum ? '' : 'kf-imp'}"><uc-nesne ad="${masum ? 'kupa' : 'ajan'}"></uc-nesne><div>${ben ? (kazandim ? 'Kazandın!' : 'Kaybettin') : 'Oyun bitti'}</div><div class="dev">${masum ? 'Masumlar kazandı' : (a.mod === 'ajan' ? 'Ajanlar kazandı' : 'İmposter\'lar kazandı')}</div>
         <p>Kelime: <b>${esc(s.masumKelime)}</b>${a.mod === 'farkli' ? ` · imposter kelimesi: <b>${esc(s.impKelime)}</b>` : ''}</p></section>
       ${kurucu() ? '<div class="eylem"><button id="ok-hemen" class="ana">Yeni oyun</button><button id="ok-yeni">Ayarlara dön</button></div>' : '<p class="not">Kurucu yeni oyunu başlatabilir.</p>'}
       <section class="kart"><h3>Kim neydi?</h3><ul class="ok-liste">${Object.entries(s.roller).sort((x, y) => y[1].imposter - x[1].imposter).map(([id, x]) => `<li class="${id === uye.id ? 'ben' : ''}">${avatar(id, x.ad)}<span class="ok-ad">${a.canli[id] ? esc(x.ad) : `<s>${esc(x.ad)}</s>`}</span>${sozler(id)}<b class="${x.imposter ? 'kf-kirmizi' : 'ok-masum'}">${x.imposter ? (a.mod === 'ajan' ? 'Ajan' : 'İmposter') : 'Masum'}</b></li>`).join('')}</ul></section>${sonucKutusu(a)}`;
@@ -7280,7 +7893,7 @@ function sucOyunu(kok, kod, uye) {
     const kartBolum = `<section class="ok-kartalan">${kartHtml()}</section>`;
     const olenler = Object.keys(a.canli).filter((id) => !a.canli[id]);
     const olenHtml = olenler.length ? `<p class="not">Ölenler (rolleri gizli): ${olenler.map((id) => `<s>${esc(ad(id))}</s>${a.cikan?.[id] ? ' (çıkarıldı)' : ''}`).join(', ')}</p>` : '';
-    const sonHtml = a.son ? `<section class="kart kf-merkez"><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
+    const sonHtml = a.son ? `<section class="kart kf-merkez"><uc-nesne ad="mezar"></uc-nesne><div class="dev">${esc(ad(a.son.id))} öldü</div><p class="not">Rolü oyun sonuna kadar gizli.</p></section>` : '';
 
     if (a.faz === 'kart') {
       const hazir = oda.hazir ?? {}; const n = canli.filter((id) => hazir[id]).length;
@@ -7311,7 +7924,7 @@ function sucOyunu(kok, kod, uye) {
     const odadaki = (l) => { const x = l.filter((id) => oda.oyuncular?.[id]); return x.length ? x : [oda.kurucu]; }; const karar = odadaki(s.ceza.karar); const uygulayan = odadaki(s.ceza.uygulayan); // odadan çıkanın yerine kurucu
     const kararVeren = karar.includes(uye.id);
     const ceza = oda.ceza;
-    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
+    return `${sonHtml}<section class="kart kazanan ${masum ? '' : 'so-kotu'}"><uc-nesne ad="${masum ? 'kupa' : 'hirsiz'}"></uc-nesne><div>Oyun bitti</div><div class="dev">${masum ? 'Masumlar kazandı!' : 'Kötüler kazandı!'}</div></section>
       <section class="kart"><h3>Roller</h3><table class="tablo">${Object.entries(s.roller).map(([id, r]) => `<tr><td>${a.canli[id] ? esc(r.ad) : `<s>${esc(r.ad)}</s>`}</td><td class="${kotuMu(r.rol) ? 'so-kirmizi' : ''}">${ROL_ADI[r.rol]}</td></tr>`).join('')}</table></section>
       <section class="kart kf-merkez"><h3>Ceza</h3>
         <p>Cezaya <b>${karar.map((id) => esc(ad(id))).join(' ve ')}</b> karar veriyor, <b>${uygulayan.map((id) => esc(ad(id))).join(' ve ')}</b> uyguluyor.</p>
@@ -7513,7 +8126,7 @@ function kapisOyunu(kok, kod, uye) {
     if (!k) return '<p class="not">Oyun yükleniyor…</p>';
     const o = k.oyun;
     if (k.ekran === 'kategori') {
-      if (!kurucu()) return `<section class="kart kf-merkez"><div class="dev">Kategori seçiliyor</div><p class="not">Kurucu bir kategori seçince artırma başlayacak.</p></section>${takimKartlari(k)}`;
+      if (!kurucu()) return `<section class="kart kf-merkez"><uc-nesne ad="tokmak"></uc-nesne><div class="dev">Kategori seçiliyor</div><p class="not">Kurucu bir kategori seçince artırma başlayacak.</p></section>${takimKartlari(k)}`;
       const gerek = gerekenSecenek(o);
       return `<section class="kart"><h3>Kategori seç</h3><p class="not">Herkesin takımı için ${gerek} seçenek gerekir.</p><div class="izgara">
         ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="not">${p.secenekler.length} seçenek${p.secenekler.length < gerek ? ' · bazı takımlar eksik kalabilir' : ''}</span></button>`).join('')}
@@ -7544,7 +8157,7 @@ function kapisOyunu(kok, kod, uye) {
     const ad = (id) => o.oyuncular[k.ids.indexOf(id)]?.ad ?? '?';
     const sonuc = [...(k.sonuc ?? [])].sort((a, b) => b.toplam - a.toplam);
     const sirali = o.oyuncular.map((p, i) => ({ ...p, id: k.ids[i] })).sort((a, b) => b.toplamPuan - a.toplamPuan);
-    return `<section class="kart kazanan"><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
+    return `<section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
       <div class="oyuncular">${sonuc.map((x) => `<section class="kart oy${(k.kazananlar ?? []).includes(x.id) ? ' lider' : ''}">
         <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${sayi(x.toplam)}</span></div>
         <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${sayi(m.fiyat)} TL</small><b>${sayi(m.deger)}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>
@@ -9413,10 +10026,73 @@ function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
 
 return { katYaz, ucusPaneli };
 })();
+M["../oyunlar/irtifa/irtifa-uc.js"] = (() => {
+// Garaj — Yüksek İrtifa'nın 3B sahnesi: gün batımında dağların üstünden yükselen jet. Uçuş düzlemi z = 0, sahne yüksekliği 240 birim.
+const { AZAMI, KOSU } = M["../oyunlar/ucus/tur.js"];
+const { motorKur } = M["../uc/motor.js"];
+const { sekil, levhaModeli } = M["../uc/sekil.js"];
+const { yerlestir, pencere, arasi } = M["../uc/matris.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+
+const H = 240; const BOL = 900; const YER = -206; const ARKA = -1000; const GOZ = 420; const TUR = Math.PI * 2;
+const yumusak = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const kar = (a, b, t) => a.map((x, i) => x + (b[i] - x) * t);
+/** Arazi yüksekliği; x yönünde BOL ile tekrarlar, pist çevresi (z ≥ -90) düzdür. */
+function yukselti(x, z) {
+  const a = (x / BOL) * TUR; const g = yumusak(-90, -420, z); const sivri = (v) => 1 - Math.abs(Math.sin(v)); if (g === 0) return 0;
+  return g * (26 + 74 * sivri(a * 1.5 + z * 0.006) * (0.6 + 0.4 * Math.sin(a + z * 0.011)) + 52 * sivri(a * 3.5 - z * 0.012 + 1) + 20 * sivri(a * 8 + z * 0.03) + 9 * Math.sin(a * 13 - z * 0.05)) * (0.75 + 0.75 * yumusak(-300, -900, z));
+}
+/** Pist başından beri alınan yol (birim), s: saniye. Önce yavaş, sonra sabit hız. */
+const yol = (s) => 480 * (s - 4 * (1 - Math.exp(-s / 4)));
+function arazi() {
+  const renk = (u, w) => { const z = 260 + (ARKA - 260) * w; const h = yukselti(u * BOL, z); let c = kar([0.2, 0.36, 0.27], [0.3, 0.27, 0.42], yumusak(10, 90, h)); c = kar(c, [1, 0.86, 0.82], yumusak(128, 165, h) * 0.9); return [...kar(c, [0.86, 0.5, 0.5], 0.62 * yumusak(-250, ARKA, z)), 0]; };
+  return sekil().yuzey(90, 60, (u, w) => { const z = 260 + (ARKA - 260) * w; return [u * BOL, yukselti(u * BOL, z), z]; }, renk).bitir();
+}
+function pist() { const s = sekil().kutu(420, 0.6, 0, 1400, 1.6, 74, 0, 0x3a3f55); for (let x = -240; x < 1100; x += 46) s.kutu(x, 1.6, 0, 24, 0.8, 2.6, 0, 0xfff3d6); for (let x = -260; x < 1110; x += 40) for (const z of [-39, 39]) s.kure(x, 2.4, z, 2, 2, 2, [1, 0.82, 0.35, 0.9], 4, 6); s.kutu(-120, 14, -92, 90, 28, 44, 2, 0xe9dcc8).kutu(-120, 30, -92, 98, 5, 50, 1, 0xd8563f).kutu(-20, 26, -96, 14, 52, 14, 1, 0xe9dcc8).kutu(-20, 56, -96, 24, 11, 24, 2, [0.55, 0.85, 1, 0.45]); return s.bitir(); }
+function bulut() { const s = sekil(); for (const [x, y, z, r] of [[0, 0, 0, 20], [23, -3, 4, 15], [-24, -4, 2, 16], [10, 8, -6, 15], [-10, 6, 5, 14], [40, -7, 0, 9], [-42, -8, 0, 9]]) s.kure(x, y, z, r * 1.25, r * 0.72, r, 0xfff0ea, 9, 14); return s.bitir(); }
+/** Jet +x yönüne bakar, boyu yaklaşık 62. Tekerlekler ayrı durur, kalkışta toplanır. */
+function jet() {
+  const s = sekil(); const yatir = yerlestir(-30, 0, 0, 0, 0, -Math.PI / 2); s.ekle(sekil().torna([[0, 0], [3.6, 0], [5.4, 9], [6.4, 22], [6.2, 38], [4.6, 50], [2.2, 58], [0, 61]], 0xfff6de, 24).bitir(), yatir).ekle(sekil().torna([[4.7, 0], [6.55, 17], [6.75, 24], [6.5, 24]], 0xfa6a48, 24).bitir(), yatir);
+  s.kure(13, 4.4, 0, 9.5, 4.2, 4, 0x1c3566, 10, 16).kutu(-7, 0, 0, 1, 1, 1, 0, 0xfff6de); const kanat = [[7, 0], [-9, 34], [-17, 34], [-13, 0]]; const kuyruk = [[-19, 0], [-27, 15], [-32, 15], [-29, 0]];
+  for (const y of [1, -1]) for (const [l, yy, kalin, c, u] of [[kanat, -1.5, 1.7, 0xffb337, 34], [kuyruk, 1.5, 1.3, 0xfa6a48, 15]]) { const p = l.map(([x, z]) => [x, y * z]); if (y < 0) p.reverse(); s.ekle(sekil().levha(p, 0, kalin, c).bitir(), yerlestir(0, yy, 0, Math.PI / 2 + y * 0.09)); if (u === 34) s.kure(-13, -1.5 - 3, y * 33.5, 4.5, 1.2, 1.2, 0xfa6a48, 6, 8); }
+  s.levha([[-16, 4], [-29, 21], [-34, 21], [-30, 3]], -0.8, 1.6, 0xfa6a48).kutu(-30, 17, 0, 6, 2.4, 1.8, 0.4, 0xfff6de); for (const z of [-7.4, 7.4]) s.ekle(sekil().torna([[2.6, 0], [3.6, 2], [3.8, 13], [3, 16], [2.4, 15], [0, 14]], 0x34406b, 16).bitir(), yerlestir(-22, -1, z, 0, 0, -Math.PI / 2)); return s.bitir();
+}
+const teker = () => { const s = sekil(); for (const [x, z] of [[17, 0], [-9, 7], [-9, -7]]) s.cubuk([x, -4, z], [x, -10, z], 0.8, 0xb9c3cc, 6).ekle(sekil().silindir(0, -1.2, 0, 2.8, 2.4, 0x22252a, 14).bitir(), yerlestir(x, -10.5, z, Math.PI / 2)); return s.bitir(); };
+function gokDokusu(m) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const f = g.createLinearGradient(0, 0, 0, 512); for (const [k, r] of [[0, '#0d1540'], [0.3, '#27357c'], [0.52, '#7a4f93'], [0.68, '#d8687c'], [0.82, '#ff9a6c'], [1, '#ffc58a']]) f.addColorStop(k, r); g.fillStyle = f; g.fillRect(0, 0, 512, 512);
+  let n = 11; const rast = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; for (let i = 0; i < 90; i++) { g.fillStyle = `rgba(255,255,255,${0.25 + rast() * 0.6})`; g.fillRect(rast() * 512, rast() * 190, 1.4, 1.4); } return m.doku(c);
+}
+function gunesDokusu(m) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const f = g.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [k, r] of [[0, 'rgba(255,240,200,1)'], [0.3, 'rgba(255,214,150,1)'], [0.33, 'rgba(255,190,130,.5)'], [1, 'rgba(255,170,120,0)']]) f.addColorStop(k, r); g.fillStyle = f; g.fillRect(0, 0, 256, 256); return m.doku(c); }
+const BULUT = Array.from({ length: 14 }, (_, i) => [(i * 397) % 1500, 95 + ((i * 53) % 330), -130 - ((i * 97) % 420), 0.7 + ((i * 7) % 5) * 0.16]);
+
+/** Sahneyi kurar; 3B yoksa null. kare(durum) her ekran karesinde çağrılır. */
+function irtifaSahne(alan) {
+  const el = document.createElement('canvas'); el.setAttribute('aria-hidden', 'true'); const m = motorKur(el); if (!m) return null; alan.replaceChildren(el);
+  const A = { arazi: m.ag(arazi()), pist: m.ag(pist()), bulut: m.ag(bulut()), jet: m.ag(jet()), teker: m.ag(teker()), levha: m.ag(levhaModeli()), top: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 10, 14).bitir()), boru: m.ag(sekil().silindir(0, 0, 0, 1, 1, 0xffffff, 8).bitir()) }; const gok = gokDokusu(m); const gunes = gunesDokusu(m); let iz = []; let eskiYol = 0; let eskiAlt = 0; let eskiNo = null; let egim = 0; let son = performance.now();
+  return {
+    kapat: () => m.kapat(),
+    kare(d) {
+      const n = performance.now(); const dt = Math.min(0.1, (n - son) / 1000); son = n; const W = H * Math.max(0.6, (el.clientWidth || 360) / (el.clientHeight || 240)); const biten = d.ad === 'bitti' ? d.gecen / 1000 : 0; const s = Math.max(0, (d.ms + KOSU) / 1000) + biten; const D = yol(s); if (d.n !== eskiNo) { eskiNo = d.n; iz = []; eskiYol = D; egim = 0; }
+      const ucuyor = d.ad === 'havada' || d.ad === 'bitti'; const t = ucuyor ? Math.log(Math.max(1, d.kat / 100)) / Math.log(AZAMI / 100) : 0; const kalk = ucuyor ? yumusak(0, 2.4, d.ms / 1000) : 0; const alt = 40 * kalk + 420 * t; const kacis = biten * biten * 260;
+      const x = W * (0.24 + 0.1 * kalk + 0.36 * t) + kacis; const y = YER + 14 + 62 * kalk + 34 * t + kacis * 0.62 + (ucuyor ? Math.sin(n / 700) * 1.6 : 0); const z = -kacis * 0.7; const hedef = kalk > 0.02 ? 0.12 + 0.3 * Math.sin(Math.min(1, kalk) * Math.PI) + 0.16 * t + (biten ? 0.4 : 0) : 0; egim += (hedef - egim) * Math.min(1, dt * 5);
+      const G = yerlestir(x, y, z, ucuyor ? Math.sin(n / 1100) * 0.1 - 0.16 * kalk : 0, 0.16, egim); const zemin = YER - alt; const l = [{ a: A.levha, m: yerlestir(W / 2, -150, -1300, 0, 0, 0, [W * 2.6 + 200, 520, 1]), d: gok, i: 0.62, p: 0, g: false }, { a: A.levha, m: yerlestir(W * 0.5 + 330 - t * 60, -40 - alt * 0.35, -1200, 0, 0, 0, [230, 230, 1]), d: gunes, dm: 2, i: 0.8, p: 0, g: false }];
+      const yari = (W / 2) * ((GOZ - ARKA) / GOZ) + 40; for (let i = Math.floor((D + W / 2 - yari) / BOL); i * BOL - D < W / 2 + yari; i++) l.push({ a: A.arazi, m: yerlestir(i * BOL - D, zemin, 0), p: 0.08 }); if (D < 1500) l.push({ a: A.pist, m: yerlestir(W * 0.24 - D, zemin, 0), p: 0.2 });
+      for (const [bx, by, bz, b] of BULUT) { const k = W * 1.4 + 500; l.push({ a: A.bulut, m: yerlestir(((((bx - D * 0.9 + 200) % k) + k) % k) - 250, zemin + by, bz, 0, bx, 0, b * 1.5), r: 0xffd9d2, p: 0.1, i: 0.18, g: false }); }
+      l.push({ a: A.jet, m: G, p: 0.75 }); if (kalk < 1) l.push({ a: A.teker, m: carp4(G, yerlestir(0, 9 * yumusak(0.3, 0.95, kalk), 0)), p: 0.4 }); const guc = d.ad === 'giris' || d.ad === 'acik' ? 0.25 : biten ? 1.7 : 1; for (const q of [-7.4, 7.4]) { l.push({ a: A.top, m: carp4(G, yerlestir(-23, -1, q, 0, 0, 0, [2.2, 2.1, 2.1])), r: 0xffe9a8, i: 1, g: false }); const b = (9 + Math.sin(n / 23 + q) * 2.4) * guc; l.push({ a: A.top, m: carp4(G, yerlestir(-23 - b * 0.8, -1, q, 0, 0, 0, [b, 2, 2])), r: 0xff9a3c, i: 1, s: 0.75, g: false }); }
+      const kay = D - eskiYol; eskiYol = D; const dus = alt - eskiAlt; eskiAlt = alt; for (const p of iz) { p[0] -= kay * 0.55; p[1] -= dus * 0.4; } if (ucuyor && !(iz.length && Math.hypot(iz.at(-1)[0] - x, iz.at(-1)[1] - y) < 7)) iz.push([x - 25 * Math.cos(egim), y - 25 * Math.sin(egim), z]); while (iz.length && (iz[0][0] < -160 || iz.length > 90)) iz.shift();
+      for (let i = 1; i < iz.length; i++) if (Math.hypot(iz[i][0] - iz[i - 1][0], iz[i][1] - iz[i - 1][1]) > 0.5) l.push({ a: A.boru, m: arasi(iz[i - 1], iz[i], 0.6 + (iz.length - i) * 0.035), r: 0xffe6b0, i: 0.7, s: Math.max(0.04, 0.55 * (i / iz.length)), g: false });
+      const goz = [W / 2, -104 + Math.sin(n / 2600) * 5, GOZ]; m.ciz({ gun: [0.35, 0.8, 0.6], gunR: [1.55, 1.15, 0.85], ust: [0.46, 0.45, 0.66], alt: [0.5, 0.32, 0.34], pv: pencere([0, W, -H, 0], goz, 40, 2600), goz, golge: { m: [x, y - 20, 0], r: 150 }, zemin: 0x27357c, l });
+    },
+  };
+}
+
+return { yukselti, yol, irtifaSahne };
+})();
 M["../oyunlar/irtifa/ui.js"] = (() => {
-// Garaj — Yüksek İrtifa: ortak uçuş panelinin çizimli görüntüsü.
+// Garaj — Yüksek İrtifa: ortak uçuş panelinin görüntüsü: 3B sahne, 3B yoksa çizim.
 const { ucusPaneli } = M["../oyunlar/ucus/panel.js"];
 const { AZAMI } = M["../oyunlar/ucus/tur.js"];
+const { irtifaSahne } = M["../oyunlar/irtifa/irtifa-uc.js"];
 
 const SAHNE = `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs><linearGradient id="ir-bg" x2="0" y2="1"><stop stop-color="#101b46"/><stop offset=".59" stop-color="#334684"/><stop offset="1" stop-color="#fc927a"/></linearGradient><pattern id="ir-grid" width="36" height="30" patternUnits="userSpaceOnUse"><path d="M36 0H0V30" fill="none" stroke="#c1daff" opacity=".13"/></pattern><linearGradient id="ir-tail"><stop stop-color="#ffe291" stop-opacity="0"/><stop offset="1" stop-color="#ffe291"/></linearGradient></defs>
@@ -9427,6 +10103,7 @@ const SAHNE = `<svg viewBox="0 0 360 240" preserveAspectRatio="xMidYMax slice" a
 
 function baslat(kok, { anaSayfa }) {
   return ucusPaneli(kok, { o: 'yi', ad: 'Yüksek İrtifa', anaSayfa, not: 'Herkes aynı uçakta, herkes kendi çarpanında alır.', gorsel(alan) {
+    const uc = irtifaSahne(alan); if (uc) return uc;
     alan.innerHTML = SAHNE; const jet = alan.querySelector('#ir-jet'); const iz = alan.querySelector('#ir-iz');
     return { kare(d) {
       const t = Math.log(d.kat / 100) / Math.log(AZAMI / 100); const x = 48 + 262 * t; const y = 193 - 36 * t - 88 * t * t; const kacis = d.ad === 'bitti' ? d.gecen / 1000 : 0; // kaybolan uçak hızla uzaklaşır
@@ -9582,532 +10259,6 @@ function siraKur(kok, oyun, puanAl, geldi = () => {}) {
 }
 
 return { siraKur };
-})();
-M["../oyunlar/gece/gece.js"] = (() => {
-// Garaj — Gece Postası'nın dünyası (saf, metre ve saniye): her tur için şehir ve posta uçağının ortak rotası.
-// Tur numarası şehrin tohumudur, rota yalnız kalkıştan geçen süreye bağlıdır; böylece herkes aynı uçuşu aynı şehirde izler.
-const ARALIK = 1300; // pistlerin başları arası
-const PIST = 320;
-const GARAJ_X = 62;
-const KOSU = 1.5; // kalkıştan önceki pist koşusu (sn)
-
-/** Tohumdan tekrarlanabilir rastgele sayı üreteci. */
-function rastgele(tohum) {
-  let a = tohum >>> 0;
-  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-}
-const pistNo = (x) => Math.floor(x / ARALIK);
-
-/** n. pistten sonraki şehir: {bina: [{x, w, h}], fener: [{x, y}], zeplin: [{x, y, faz}]}. Aynı tohum hep aynı şehri verir. */
-function bolgeKur(tohum, n) {
-  const r = rastgele(Math.imul(tohum ^ (n + 1), 0x9e3779b1)); const bas = n * ARALIK + PIST; const son = (n + 1) * ARALIK; const ust = 48 + r() * 34;
-  const bina = []; let x = bas + 14;
-  while (x < son - 30) { const w = 15 + r() * 15; const uzak = Math.min(x - bas, son - x - w); const sinir = Math.min(ust, 5 + Math.max(0, uzak - 40) * 0.24); bina.push({ x, w, h: Math.max(5, sinir * (0.4 + 0.6 * r())) }); x += w + 3 + r() * 7; } // pist yakınında binalar alçalır
-  const fener = Array.from({ length: 7 }, (_, i) => ({ x: bas + 40 + i * 130 + r() * 60, y: 70 + r() * 95 })); const zeplin = Array.from({ length: 2 }, (_, i) => ({ x: bas + 170 + i * 380 + r() * 130, y: 112 + r() * 45, faz: r() * 6 }));
-  return { n, bina, fener, zeplin };
-}
-function bolge(s, n) { if (n < 0) return null; if (!s.bolgeler.has(n)) s.bolgeler.set(n, bolgeKur(s.tohum, n)); return s.bolgeler.get(n); }
-const zeplinYer = (z, t) => ({ x: z.x, y: z.y + Math.sin(t * 0.5 + z.faz) * 5 });
-
-const yuksek = (t) => 132 * (1 - Math.exp(-((t / 6) ** 1.6))) + t * 1.3 + Math.sin(t * 0.9) * 2.2 * Math.min(1, t / 5);
-const ileri = (t) => GARAJ_X + 24.75 + 33 * t + 0.4 * t * t;
-/** Kalkıştan ms sonra uçağın yeri; ms < 0 pist koşusudur. → {x, y, aci, v, durum: bekle | kos | ucus} */
-function rota(ms) {
-  const t = ms / 1000; if (t <= -KOSU) return { x: GARAJ_X, y: 0, aci: 0, v: 0, durum: 'bekle' }; if (t < 0) { const k = t + KOSU; return { x: GARAJ_X + 11 * k * k, y: 0, aci: 0, v: 22 * k, durum: 'kos' }; }
-  const e = 0.03; const dy = (yuksek(t + e) - yuksek(Math.max(0, t - e))) / (t < e ? t + e : 2 * e); const dx = 33 + 0.8 * t; return { x: ileri(t), y: Math.max(0, yuksek(t)), aci: Math.atan2(dy, dx), v: Math.hypot(dx, dy), durum: 'ucus' };
-}
-
-const EN_COK_KAFA = 24;
-const EK_YERI = -1.19; // gövde buradan geriye doğru uzar
-/** Uçağın boyu biniş sayısına göre seçilir: gövdeye eklenen uzunluk. */
-const uzatma = (n) => (n <= 4 ? 0 : n <= 9 ? 2.6 : 5.2);
-/**
- * Yolcu kafalarının uçaktaki yerleri (model ölçüsünde): gövde ve üst kanat boyunca, en çok iki sıra. Kafalar sığan en büyük boydadır.
- * → {r: yarıçap, yer: [{x, y}]}. Yer sırası biniş sırasıdır, ilk yer pilotundur.
- */
-function koltuklar(n, uzat = uzatma(n)) {
-  const say = Math.min(n, EN_COK_KAFA); let r = 1.16; let govde; let kanat; let ara;
-  do { r -= 0.02; ara = r * 1.94; govde = Math.floor((3.9 + uzat) / ara) + 1; kanat = Math.floor(2.3 / ara) + 1; } while ((govde + kanat) * 2 < say && r > 0.4);
-  const yer = []; for (let kat = 0; kat < 2; kat++) {
-    for (let i = 0; i < govde; i++) { const x = -0.75 - i * ara - kat * ara * 0.5; const sirt = x < EK_YERI ? Math.min(EK_YERI, x + uzat) : x; yer.push({ x, y: 2.95 + r * 0.8 + sirt * 0.12 + kat * ara * 0.9 }); }
-    for (let i = 0; i < kanat; i++) yer.push({ x: 2.35 - i * ara - (kanat === 1 ? 0.3 : 0), y: 4.42 + r * 0.95 + kat * ara * 0.95 });
-  }
-  return { r, yer: yer.slice(0, say) };
-}
-
-return { ARALIK, PIST, GARAJ_X, rastgele, pistNo, bolgeKur, bolge, zeplinYer, rota, EN_COK_KAFA, EK_YERI, uzatma, koltuklar };
-})();
-M["../oyunlar/gece/model.js"] = (() => {
-// Garaj — Gece Postası'nın 3B modelleri, kodla kurulur. Köşe: konum 3, normal 3, renk 3, ışıma 1. Uçakta burun +x, yukarı +y, kanat ±z.
-const { EK_YERI } = M["../oyunlar/gece/gece.js"];
-const KOSE = 10;
-const IKIPI = Math.PI * 2;
-const cikar = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const carp = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
-const bir = (a) => { const u = Math.hypot(...a) || 1; return [a[0] / u, a[1] / u, a[2] / u]; };
-const renk = (h, isik = 0) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255, isik];
-
-const SARI = renk(0xffb52e); const KREM = renk(0xfff1d0); const MERCAN = renk(0xf2604a); const TURKUAZ = renk(0x2fa5a0); const KOYU = renk(0x27304a); const LASTIK = renk(0x1b1d26); const GUMUS = renk(0xb9c3d6);
-
-function ag() {
-  const v = []; const kose = (p, n, r) => v.push(p[0], p[1], p[2], n[0], n[1], n[2], r[0], r[1], r[2], r[3] ?? 0);
-  const m = {
-    v,
-    /** f(u, w) yüzeyini nu×nw ızgarayla kurar, normaller yumuşaktır. boya: renk ya da (u, w, nokta) → renk */
-    yuzey(nu, nw, f, boya) {
-      const e = 1e-3; const nor = (u, w) => bir(carp(cikar(f(Math.min(1, u + e), w), f(Math.max(0, u - e), w)), cikar(f(u, w + e), f(u, w - e)))); const b = typeof boya === 'function' ? boya : () => boya;
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) { const k = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, c]) => [a / nu, c / nw]); const p = k.map(([a, c]) => f(a, c)); const n = k.map(([a, c]) => nor(Math.min(0.999, Math.max(0.001, a)), c)); const r = b((i + 0.5) / nu, (j + 0.5) / nw, p[0]); for (const x of [0, 1, 2, 0, 2, 3]) kose(p[x], n[x], r); }
-      return m;
-    },
-    kure(x, y, z, rx, ry, rz, boya, nu = 10, nw = 14) { return m.yuzey(nu, nw, (u, w) => { const a = u * Math.PI; const b = w * IKIPI; return [x - rx * Math.cos(a), y + ry * Math.sin(a) * Math.cos(b), z + rz * Math.sin(a) * Math.sin(b)]; }, boya); },
-    /** x ekseni çevresinde döndürülmüş gövde. profil: [[x, yarıçap], ...] */
-    govde(profil, y, z, boya, nu = 22, nw = 18, basik = 1) {
-      const al = (u) => { const t = u * (profil.length - 1); const i = Math.min(profil.length - 2, Math.floor(t)); const o = t - i; const [a, b, c, d] = [profil[Math.max(0, i - 1)], profil[i], profil[i + 1], profil[Math.min(profil.length - 1, i + 2)]]; return [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * o + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * o * o + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * o * o * o)); };
-      return m.yuzey(nu, nw, (u, w) => { const [x, r] = al(u); const a = w * IKIPI; return [x, y + Math.max(0, r) * Math.cos(a), z + Math.max(0, r) * basik * Math.sin(a)]; }, boya);
-    },
-    /** Uçları yuvarlak, kesiti damla kanat; aciklik: yarı açıklık, kalkik: uçların yükselmesi */
-    kanat(x, y, aciklik, veter, kalin, kalkik, boya) { return m.yuzey(18, 12, (u, w) => { const s = u * 2 - 1; const c = veter * Math.sqrt(Math.max(0, 1 - Math.abs(s) ** 7)); const a = w * IKIPI; const cx = Math.cos(a); return [x + cx * c / 2, y + Math.abs(s) * kalkik + Math.sin(a) * kalin * (0.55 + 0.45 * cx) * (c / veter), s * aciklik]; }, boya); },
-    cubuk(a, b, r, boya, nw = 7) { const d = bir(cikar(b, a)); const p = bir(carp(d, Math.abs(d[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0])); const q = carp(d, p); return m.yuzey(1, nw, (u, w) => { const c = Math.cos(w * IKIPI) * r; const s = Math.sin(w * IKIPI) * r; return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u + p[k] * c + q[k] * s); }, boya); },
-    simit(x, y, z, R, r, boya) { return m.yuzey(18, 8, (u, w) => { const a = u * IKIPI; const k = R + r * Math.cos(w * IKIPI); return [x + k * Math.cos(a), y + k * Math.sin(a), z + r * Math.sin(w * IKIPI)]; }, boya); },
-    /** xy düzlemindeki dışbükey çokgeni z boyunca kalınlaştırır */
-    levha(n, z, kalin, r) {
-      const on = z + kalin / 2; const ar = z - kalin / 2; for (let i = 1; i < n.length - 1; i++) { for (const p of [n[0], n[i], n[i + 1]]) kose([...p, on], [0, 0, 1], r); for (const p of [n[0], n[i], n[i + 1]]) kose([...p, ar], [0, 0, -1], r); }
-      n.forEach((a, i) => { const b = n[(i + 1) % n.length]; const nr = bir([b[1] - a[1], a[0] - b[0], 0]); for (const p of [[...a, on], [...b, on], [...b, ar], [...a, on], [...b, ar], [...a, ar]]) kose(p, nr, r); }); return m;
-    },
-    kutu(x, y, z, w, h, d, r) { m.levha([[x - w / 2, y - h / 2], [x + w / 2, y - h / 2], [x + w / 2, y + h / 2], [x - w / 2, y + h / 2]], z, d, r); return m; },
-    bitir: () => new Float32Array(v),
-  };
-  return m;
-}
-
-/** Çift kanatlı posta uçağı. Tekerlerin altı y = 0. uzat: kokpitin arkasında gövdeye eklenen boy. */
-function ucakModeli(uzat = 0) {
-  const m = ag(); const Y = 2.2;
-  m.govde([[-5.3, 0.1], [-4.4, 0.34], [-3, 0.62], [-1.5, 0.86], [0, 1], [1.4, 1.06], [2.6, 1.04], [3.3, 0.96], [3.7, 0.7], [3.8, 0.05]], Y, 0, (u, w, p) => (p[0] > 2.5 ? MERCAN : p[0] < -4.5 ? MERCAN : Math.cos(w * IKIPI) < -0.25 ? KREM : Math.abs(Math.cos(w * IKIPI) + 0.12) < 0.17 ? TURKUAZ : SARI), 30, 22);
-  m.simit(0, 0, 0, 0.001, 0.001, KOYU);
-  for (let i = 0; i < 7; i++) { const a = i / 7 * IKIPI; m.cubuk([3.05, Y + Math.cos(a) * 0.9, Math.sin(a) * 0.9], [3.05, Y + Math.cos(a) * 1.24, Math.sin(a) * 1.24], 0.17, GUMUS, 6); } // yıldız motor
-  m.kure(3.85, Y, 0, 0.42, 0.34, 0.34, TURKUAZ);
-  const uclu = (ana) => (u) => (Math.abs(u * 2 - 1) > 0.8 ? KREM : ana);
-  m.kanat(0.7, 1.42, 4.7, 1.9, 0.16, 0.35, uclu(MERCAN)); m.kanat(1.25, 4.15, 5.5, 2.05, 0.18, 0.1, uclu(MERCAN));
-  for (const z of [-3.4, 3.4]) { m.cubuk([0.2, 1.66, z], [0.75, 4.2, z], 0.07, KREM); m.cubuk([1.25, 1.66, z], [1.8, 4.2, z], 0.07, KREM); m.cubuk([0.2, 1.66, z], [1.8, 4.2, z], 0.03, GUMUS, 4); }
-  for (const z of [-0.55, 0.55]) { m.cubuk([0.55, 3, z], [0.75, 4.1, z], 0.06, KREM); m.cubuk([1.9, 3, z], [1.8, 4.1, z], 0.06, KREM); }
-  m.kanat(-4.55, Y + 0.28, 2.1, 1.25, 0.09, 0, uclu(MERCAN));
-  m.levha([[-5.35, Y], [-3.7, Y + 0.3], [-4.3, Y + 1.5], [-4.75, Y + 1.95], [-5.3, Y + 1.85], [-5.6, Y + 1.2]], 0, 0.16, MERCAN); m.levha([[-5.3, Y + 0.85], [-4.4, Y + 0.85], [-4.4, Y + 1.4], [-5.3, Y + 1.4]], 0, 0.22, KREM); m.levha([[-5.25, Y + 1.36], [-4.85, Y + 1.05], [-4.45, Y + 1.36]], 0, 0.27, TURKUAZ); // kuyrukta zarf
-  m.levha([[0.1, Y + 0.92], [0.3, Y + 0.92], [0.02, Y + 1.62], [-0.1, Y + 1.6]], 0, 0.95, renk(0xa9e4ff, 0.12));
-  for (const z of [-1.02, 1.02]) { m.levha([[-2.5, Y - 0.32], [-1.2, Y - 0.32], [-1.2, Y + 0.42], [-2.5, Y + 0.42]], z * 0.84, 0.1, KREM); m.levha([[-2.45, Y + 0.38], [-1.85, Y - 0.02], [-1.25, Y + 0.38]], z * 0.84, 0.16, MERCAN); }
-  for (const z of [-1.15, 1.15]) { m.cubuk([1.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.cubuk([2.2, 1.5, z * 0.45], [1.7, 0.6, z], 0.09, KREM); m.simit(1.7, 0.6, z, 0.42, 0.19, LASTIK); m.kure(1.7, 0.6, z, 0.34, 0.34, 0.14, KREM, 6, 10); }
-  m.cubuk([-4.6, Y - 0.2, 0], [-4.9, 1.2, 0], 0.06, KREM); m.simit(-4.9, 1.05, 0, 0.17, 0.09, LASTIK); // kuyruk tekeri
-  for (let i = 0; i < m.v.length; i += KOSE) if (m.v[i] <= EK_YERI) m.v[i] -= uzat;
-  if (uzat) { m.kutu(-1.2 - uzat / 2, Y - 0.05, 0, uzat * 0.96, 0.16, 1.86, TURKUAZ); for (let i = 0; i < Math.round(uzat); i++) m.kure(-1.75 - i, Y + 0.38, 0.8, 0.24, 0.24, 0.12, renk(0xffe2a0, 0.9), 6, 10); } // ek gövde: kuşak ve lombozlar
-  m.kure(-0.75, Y + 0.92, 0, 0.85, 0.24, 0.62, KOYU);
-  return m.bitir();
-}
-function pervaneModeli() { const m = ag(); for (const y of [1, -1]) m.levha([[0, y * 0.1], [0, y * 0.1], [0.05, y * 1.9], [-0.05, y * 1.9]].map(([a, b]) => [a, b]), 0, 0.3, KOYU).kutu(0, y * 1.72, 0, 0.09, 0.3, 0.32, SARI); return m.bitir(); }
-
-function zeplinModeli() {
-  const m = ag(); const MOR = renk(0x7a5bd0, 0.1); const AC = renk(0xffc9a3, 0.22);
-  m.govde([[-15, 0.1], [-13, 2.6], [-8, 5.2], [-1, 6.6], [6, 6.3], [11, 4.4], [14, 1.8], [15, 0.05]], 0, 0, (u, w) => (Math.floor(w * 12) % 2 ? MOR : AC), 26, 24);
-  m.govde([[-3.6, 0.1], [-3, 1], [0, 1.25], [3, 1.1], [3.8, 0.1]], -7.5, 0, (u, w, p) => (Math.abs(p[1] + 7.3) < 0.55 && Math.abs(p[0]) < 3 ? renk(0xffe2a0, 1) : KOYU), 14, 12);
-  for (const x of [-2, 2]) m.cubuk([x, -6, 0], [x, -7, 0], 0.12, KREM);
-  m.levha([[-15, 1], [-9.5, 3], [-11, 7.4], [-15.5, 8.2]], 0, 0.5, MERCAN).levha([[-15, -1], [-15.5, -8.2], [-11, -7.4], [-9.5, -3]], 0, 0.5, MERCAN).kanat(-12.8, 0, 8, 4.4, 0.3, 0, MERCAN); return m.bitir();
-}
-/** Kâğıt fenerden sarkan posta kolisi; merkez kolidedir. */
-function koliModeli() {
-  const m = ag(); const KRAFT = renk(0xd79a5b, 0.25); m.kutu(0, 0, 0, 3, 2.5, 2.6, KRAFT).kutu(0, 0, 0, 0.5, 2.56, 2.68, renk(0xf2604a, 0.4)).kutu(0, 0, 0, 3.06, 0.5, 2.68, renk(0xf2604a, 0.4));
-  for (const x of [-1.2, 1.2]) m.cubuk([x, 1.2, 0], [x * 0.7, 3.4, 0], 0.05, KREM, 4); m.govde([[-0.1, 0], [0, 1]], 0, 0, KREM, 1, 3);
-  m.yuzey(10, 16, (u, w) => { const a = w * IKIPI; const r = 0.75 + 1.75 * Math.sin(Math.PI * (0.16 + u * 0.78)); return [r * Math.cos(a), 3.3 + u * 4.4, r * Math.sin(a)]; }, (u, w) => (Math.floor(w * 8) % 2 ? renk(0xffb05a, 0.95) : renk(0xff8a4a, 0.85))); return m.bitir();
-}
-/** Yumuşak bulut kümesi. */
-function bulutModeli(r) { const m = ag(); const n = 6; for (let i = 0; i < n; i++) { const x = (i / (n - 1) - 0.5) * 40; const b = 1 - Math.abs(x) / 30; m.kure(x + r() * 5, r() * 3 + b * 3, (r() - 0.5) * 10, 9 + r() * 6, 4 + b * 6, 7, renk(0x8fa0d8), 8, 12); } return m.bitir(); }
-function agacModeli() { const m = ag(); m.cubuk([0, 0, 0], [0, 2.2, 0], 0.28, renk(0x5b4335)); m.kure(0, 3.9, 0, 1.9, 2.2, 1.9, renk(0x2f7a63), 7, 9).kure(0.9, 3.1, 0.6, 1.2, 1.2, 1.2, renk(0x3b8f70), 6, 8); return m.bitir(); }
-/** Paraşütçü: kafa ayrıca çizilir ve (0, 0) noktasındadır; gövde aşağıda, kubbe yukarıdadır. */
-function atlayanModeli() {
-  const m = ag(); m.kure(0, -2.05, 0, 0.72, 1.05, 0.55, TURKUAZ, 7, 10); for (const z of [-0.3, 0.3]) { m.cubuk([0, -2.8, z], [0.35, -4.1, z * 1.3], 0.24, KOYU).kure(0.5, -4.2, z * 1.3, 0.38, 0.22, 0.24, MERCAN, 5, 7); }
-  for (const x of [-1, 1]) m.cubuk([x * 0.5, -1.45, 0], [x * 1.25, 0.5, 0], 0.17, TURKUAZ, 6).kure(x * 1.28, 0.6, 0, 0.22, 0.22, 0.22, KREM, 5, 7); return m.bitir();
-}
-/** Paraşüt kubbesi ve ipleri; ipler (±1.28, 0.6) noktasında elde toplanır. */
-function parasutModeli(a, b) {
-  const m = ag(); const A = renk(a, 0.3); const B = renk(b, 0.3); const R = 4.3;
-  m.yuzey(7, 24, (u, w) => { const t = u * 1.42; const c = w * IKIPI; const dalga = 1 + 0.05 * Math.cos(c * 8) * u; return [R * Math.sin(t) * Math.cos(c) * dalga, 5.4 + R * 0.78 * Math.cos(t), R * Math.sin(t) * Math.sin(c) * dalga]; }, (u, w) => (Math.floor(w * 8) % 2 ? A : B));
-  for (let i = 0; i < 8; i++) { const c = (i / 8) * IKIPI; const x = R * 0.98 * Math.cos(c); m.cubuk([x, 5.95, R * 0.98 * Math.sin(c)], [x < 0 ? -1.28 : 1.28, 0.7, 0], 0.045, KREM, 3); } return m.bitir();
-}
-
-return { KOSE, renk, ag, ucakModeli, pervaneModeli, zeplinModeli, koliModeli, bulutModeli, agacModeli, atlayanModeli, parasutModeli };
-})();
-M["../oyunlar/gece/sehir.js"] = (() => {
-// Garaj — Gece Postası'nın sonsuz şehri. Her bölge (pist + şehir) kutulardan ve ışık noktalarından kurulur; x bölge başına göredir.
-// Kutu: orta x, taban y, orta z, en, boy, derinlik, renk 3, tür, tohum. Nokta: x, y, z, çap, renk 3, yanıp sönme.
-const { ARALIK, PIST, rastgele } = M["../oyunlar/gece/gece.js"];
-
-const KUTU = 11;
-const NOKTA = 8;
-const TUR = { bina: 0, duz: 1, isik: 2, yol: 3, pist: 4 };
-
-const CEPHE = [[0.16, 0.2, 0.36], [0.22, 0.2, 0.38], [0.13, 0.24, 0.36], [0.27, 0.19, 0.31], [0.18, 0.18, 0.3], [0.12, 0.2, 0.3], [0.3, 0.22, 0.27]];
-const SICAK = [1, 0.72, 0.36];
-const NEON = [1, 0.34, 0.5];
-// 5×5 tabela harfleri
-const HARF = { G: '0111110000101111000101111', A: '0111010001111111000110001', R: '1111010001111101001010001', J: '0011100010000101001001100', P: '1111010001111101000010000', O: '0111010001100011000101110', S: '0111110000011100000111110', T: '1111100100001000010000100' };
-
-function sehirKur(bolge, n, tohum) {
-  const r = rastgele(Math.imul(tohum + 77, n + 3) ^ 0x51ab); const k = []; const p = [];
-  const kutu = (x, y, z, w, h, d, renk, tur = TUR.duz, t = r()) => k.push(x, y, z, w, h, d, renk[0], renk[1], renk[2], tur, t);
-  const isik = (x, y, z, cap, renk, yanson = 0) => p.push(x, y, z, cap, renk[0], renk[1], renk[2], yanson);
-  const sec = (l) => l[Math.floor(r() * l.length)]; const bas = n * ARALIK;
-  const yazi = (s, x, y, z, b, renk) => [...s].forEach((h, i) => { const g = HARF[h]; for (let q = 0; q < 25; q++) if (g[q] === '1') kutu(x + (i * 6 + q % 5) * b, y + (4 - Math.floor(q / 5)) * b, z, b * 0.94, b * 0.94, b * 0.7, renk, TUR.isik); isik(x + (i * 6 + 2) * b, y + 2.5 * b, z + 1, b * 17, renk.map((v) => v * 0.3)); });
-  const cati = (x, z, w, h, d, yuksek) => { if (r() < 0.55) kutu(x + (r() - 0.5) * w * 0.4, h, z, 2.4 + r() * 3, 1 + r() * 1.2, 3, [0.2, 0.22, 0.34]); if (yuksek && r() < 0.4) { const b = 5 + r() * 12; kutu(x, h, z, 0.45, b, 0.45, [0.3, 0.32, 0.42]); isik(x, h + b, z, 9, [1, 0.16, 0.13], 1 + r() * 5); } else if (yuksek && r() < 0.25) { kutu(x, h, z, w * 0.55, 4 + r() * 7, d * 0.55, sec(CEPHE), TUR.bina); } };
-
-  kutu(ARALIK / 2, -1, -170, ARALIK, 1, 460, [0.09, 0.1, 0.17]); kutu(ARALIK / 2, -0.95, 18, ARALIK, 1, 15, [0.13, 0.14, 0.2], TUR.yol); // zemin ve cadde
-  // uçulan sıra: çarpışılan binalar, gövdeleri mantıktakiyle bire bir; çatıları neonla işaretli
-  for (const b of bolge.bina) { const x = b.x - bas + b.w / 2; kutu(x, 0, 0, b.w, b.h, 17, sec(CEPHE), TUR.bina); kutu(x, b.h - 0.5, 0, b.w + 0.5, 0.55, 17.5, [0.42, 0.42, 0.6]); kutu(x, b.h - 0.42, 8.85, b.w + 0.7, 0.42, 0.3, NEON, TUR.isik); kutu(x - b.w / 2 - 0.35, b.h - 0.42, 0, 0.3, 0.42, 17.9, NEON, TUR.isik); if (b.h > 34) { isik(x - b.w / 2, b.h + 0.4, 8, 7, [1, 0.18, 0.14], 1 + r() * 5); isik(x + b.w / 2, b.h + 0.4, 8, 7, [1, 0.18, 0.14], 1 + r() * 5); } }
-  // arka sıralar: gittikçe yükselir, hiç kesilmez
-  for (const [z, en, taban, artis, d] of [[-34, 20, 9, 26, 20], [-64, 23, 13, 44, 22], [-100, 26, 17, 62, 24], [-150, 32, 20, 88, 30], [-215, 40, 22, 118, 36], [-300, 55, 24, 150, 45]]) {
-    let x = r() * 6; while (x < ARALIK) { const w = en * (0.65 + r() * 0.7); let h = taban + artis * r() ** 2.3; if (z === -34 && x < PIST + 20) h = Math.min(h, 24); kutu(x + w / 2, 0, z + (r() - 0.5) * 6, w, h, d, sec(CEPHE), TUR.bina); if (z > -160) cati(x + w / 2, z, w, h, d, h > taban + artis * 0.35); x += w + 1.5 + r() * 7; }
-  }
-  // öndeki alçak mahalle: dükkânlar, sokak lambaları
-  for (let x = 4; x < ARALIK - 8;) { const w = 9 + r() * 9; if (r() < 0.8) { const h = 3.6 + r() * 3.6; kutu(x + w / 2, 0, 41 + r() * 5, w, h, 11, sec(CEPHE), TUR.bina); } x += w + 2 + r() * 6; }
-  for (let x = 13; x < ARALIK; x += 26) for (const z of [11.2, 27]) { if (z < 20 && x < PIST + 6) continue; const y = 6.2; kutu(x, 0, z, 0.24, y, 0.24, [0.2, 0.22, 0.32]); kutu(x, y, z + (z < 20 ? 0.9 : -0.9), 0.4, 0.25, 2.2, [0.2, 0.22, 0.32]); kutu(x, y - 0.2, z + (z < 20 ? 1.6 : -1.6), 0.7, 0.2, 0.9, SICAK, TUR.isik); isik(x, y - 0.3, z + (z < 20 ? 1.6 : -1.6), 11, [0.95, 0.6, 0.27]); }
-
-  // pist: kenar ışıkları, yaklaşma ışıkları, istasyon ve kule
-  kutu(PIST / 2, -0.9, 0, PIST, 1, 22, [0.15, 0.16, 0.22], TUR.pist);
-  for (let x = 0; x <= PIST; x += 16) for (const z of [-11, 11]) { const c = x < 1 ? [0.3, 1, 0.5] : x > PIST - 17 ? [1, 0.25, 0.2] : [1, 0.92, 0.7]; kutu(x, 0.1, z, 0.5, 0.45, 0.5, c, TUR.isik); isik(x, 0.6, z, 6, c); }
-  if (n) for (let i = 1; i < 6; i++) isik(-i * 13, 6.2, 0, 7, [0.55, 0.8, 1], -1 - (6 - i) * 0.16); // piste doğru akan ışık
-  if (n) { kutu(150, 0, -21, 46, 8, 13, [0.32, 0.24, 0.4], TUR.duz); kutu(150, 1.6, -14.4, 42, 3.4, 0.3, [1, 0.76, 0.42], TUR.isik); for (let i = 0; i < 9; i++) kutu(131 + i * 4.8, 1.4, -14.2, 0.5, 3.8, 0.4, [0.2, 0.17, 0.3]); kutu(150, 8, -21, 48, 0.7, 15, [0.95, 0.42, 0.32]); yazi('POSTA', 138.5, 9.4, -14.5, 0.8, [1, 0.74, 0.3]); } else garaj(kutu, isik, yazi);
-  kutu(218, 0, -21, 5, 19, 5, [0.75, 0.72, 0.78]); kutu(218, 6, -21, 5.1, 2.4, 5.1, [0.95, 0.42, 0.32]); kutu(218, 12, -21, 5.1, 2.4, 5.1, [0.95, 0.42, 0.32]); kutu(218, 19, -21, 9, 3.6, 9, [0.5, 0.95, 0.95], TUR.isik); kutu(218, 22.6, -21, 10, 0.8, 10, [0.3, 0.3, 0.44]); isik(218, 25, -21, 12, [1, 0.2, 0.15], 2); isik(218, 21, -16, 20, [0.15, 0.4, 0.42]);
-  return { kutu: new Float32Array(k), nokta: new Float32Array(p) };
-}
-
-/** Kalkış garajı: ön duvarı yok, yandan içi görünür. */
-function garaj(kutu, isik, yazi) {
-  const D = [0.36, 0.28, 0.42]; const AC = [0.62, 0.48, 0.5];
-  kutu(56, 0.02, -2, 52, 0.12, 22, [0.42, 0.38, 0.46]); kutu(56, 0, -12.6, 52, 18, 0.8, AC); kutu(30, 0, -2.5, 0.8, 18, 20, D); kutu(56, 18, -2.5, 54, 0.9, 21, D); kutu(56, 18.9, -2.5, 50, 0.8, 17, [0.95, 0.42, 0.32]);
-  for (let i = 0; i < 6; i++) kutu(31 + i * 10, 18.1, 8.1, 0.7, 0.7, 0.7, [1, 0.8, 0.45], 2); for (const x of [42, 56, 70]) { kutu(x, 16.6, -6, 5, 0.3, 1.2, [1, 0.88, 0.62], 2); isik(x, 15.4, -5, 30, [0.42, 0.28, 0.13]); }
-  kutu(43, 0, -10.6, 12, 2.6, 2.6, [0.5, 0.33, 0.24]); kutu(43, 2.6, -10.6, 12.6, 0.35, 3, [0.7, 0.5, 0.34]); for (const [x, c] of [[39, [0.9, 0.35, 0.28]], [41.4, [0.25, 0.62, 0.62]], [44, [1, 0.72, 0.25]], [46.6, [0.8, 0.82, 0.9]]]) kutu(x, 2.95, -10.6, 1.4, 1.3, 1.3, c);
-  for (const y of [5.4, 7.6]) { kutu(45, y, -11.4, 15, 0.25, 1.6, [0.7, 0.5, 0.34]); for (let i = 0; i < 6; i++) kutu(39 + i * 2.4, y + 0.25, -11.4, 1.1, 0.8 + (i * 7 % 4) * 0.25, 1.1, [[0.9, 0.35, 0.28], [0.25, 0.62, 0.62], [1, 0.72, 0.25]][i % 3]); }
-  for (let i = 0; i < 4; i++) kutu(75.5, i * 0.95, -9.4, 3.6, 0.8, 3.6, [0.12, 0.13, 0.18]); for (const [x, y, z, b] of [[66, 0, -10, 2.4], [68.8, 0, -10, 2], [66.6, 2.4, -10, 1.8]]) { kutu(x, y, z, b, b, b, [0.84, 0.6, 0.36]); kutu(x, y, z, b * 0.18, b + 0.03, b + 0.05, [0.95, 0.38, 0.29]); }
-  yazi('GARAJ', 49.4, 20.2, 4, 0.72, [0.4, 0.95, 0.95]);
-}
-
-return { KUTU, NOKTA, TUR, sehirKur };
-})();
-M["../oyunlar/gece/motor.js"] = (() => {
-// Garaj — Gece Postası'nın WebGL2 motoru. Dış kütüphane yok. Işıma şiddeti sahnenin alfa kanalında tutulur, parlama ondan üretilir.
-const { KOSE } = M["../oyunlar/gece/model.js"];
-const { KUTU, NOKTA } = M["../oyunlar/gece/sehir.js"];
-
-// ---------- 4×4 matrisler (sütun öncelikli) ----------
-function carp4(a, b) { const o = new Float32Array(16); for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) o[j * 4 + i] = a[i] * b[j * 4] + a[4 + i] * b[j * 4 + 1] + a[8 + i] * b[j * 4 + 2] + a[12 + i] * b[j * 4 + 3]; return o; }
-function perspektif(aci, oran, yakin, uzak) { const f = 1 / Math.tan(aci / 2); const k = 1 / (yakin - uzak); return new Float32Array([f / oran, 0, 0, 0, 0, f, 0, 0, 0, 0, (uzak + yakin) * k, -1, 0, 0, 2 * uzak * yakin * k, 0]); }
-function bakis(g, h) {
-  const bir = (v) => { const u = Math.hypot(...v); return v.map((x) => x / u); }; const z = bir(g.map((v, i) => v - h[i])); const x = bir([z[2], 0, -z[0]]); const y = [z[1] * x[2] - z[2] * x[1], z[2] * x[0] - z[0] * x[2], z[0] * x[1] - z[1] * x[0]]; const n = (a) => -(a[0] * g[0] + a[1] * g[1] + a[2] * g[2]);
-  return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, n(x), n(y), n(z), 1]);
-}
-/** Taşı · z'de döndür (burun) · x'te döndür (yatış) · ölçekle */
-function yer(x, y, z, burun = 0, yatis = 0, o = 1) { const c = Math.cos(burun); const s = Math.sin(burun); const d = Math.cos(yatis); const e = Math.sin(yatis); return new Float32Array([c * o, s * o, 0, 0, -s * d * o, c * d * o, e * o, 0, s * e * o, -c * e * o, d * o, 0, x, y, z, 1]); }
-
-const BAS = '#version 300 es\nprecision highp float;\n';
-const SIS = `
-const vec3 UFUK = vec3(.30,.19,.40);
-vec3 sisle(vec3 c, float d, float y, out float k){ k = 1. - exp(-pow(max(d - 90., 0.) / 330., 1.25)); k *= mix(1., .5, clamp(y / 260., 0., 1.)); return mix(c, mix(UFUK, vec3(.10,.12,.30), clamp(y / 210., 0., 1.)), k); }
-float h1(vec2 p){ p = fract(p * vec2(.1031, .1973)); p += dot(p, p.yx + 33.33); return fract(p.x * p.y * 7.31); }
-const vec3 AY = normalize(vec3(-.42,.62,.52));`;
-
-const KUTU_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec3 k; layout(location=3) in vec3 b; layout(location=4) in vec3 r; layout(location=5) in vec2 t;
-uniform mat4 uPV; uniform vec3 uOfs; uniform vec3 uGoz; out vec3 vN; out vec3 vR; out vec3 vY; out vec3 vB; out vec2 vT; out vec3 vW;
-void main(){ vY = vec3(p.x + .5, p.y + .5, p.z + .5) * b; vB = b; vW = k + vec3(p.x, p.y + .5, p.z) * b + uOfs; vN = n; vR = r; vT = t; gl_Position = uPV * vec4(vW, 1.); }`;
-const KUTU_FS = `${BAS}in vec3 vN; in vec3 vR; in vec3 vY; in vec3 vB; in vec2 vT; in vec3 vW; uniform vec3 uGoz; uniform float uT; uniform vec4 uIsik; out vec4 o;${SIS}
-float cizgi(float x, float a, float b, float w){ return smoothstep(a - w, a + w, x) * (1. - smoothstep(b - w, b + w, x)); }
-void main(){
-  vec3 n = normalize(vN); vec3 c = vR; float isima = 0.; vec3 ek = vec3(0.); int tur = int(vT.x + .5); float d = distance(uGoz, vW); float yan = 1. - abs(n.y);
-  float ay = max(dot(n, AY), 0.); float cadde = exp(-max(vW.y, 0.) / 9.) * exp(-abs(vW.z - 17.) / 34.);
-  vec3 isik = vec3(.36,.40,.62) * (.55 + .25 * n.y) + vec3(.62,.72,1.) * ay * .75 + vec3(1.,.62,.3) * cadde * (yan * .85 + .35);
-  float dl = distance(uIsik.xyz, vW); isik += vec3(1.,.8,.5) * uIsik.w * 34. / (24. + dl * dl);
-  if (tur == 2) { c = vR; isik = vec3(1.); isima = 1.; }
-  if (tur == 0 && yan > .5) {
-    float s = vT.y; vec2 uv = vec2(abs(n.z) > .5 ? vY.x : vY.z, vY.y); float gen = abs(n.z) > .5 ? vB.x : vB.z; float tip = fract(s * 7.13);
-    vec2 hc = tip < .45 ? vec2(2.7, 3.3) : tip < .7 ? vec2(1.7, 3.6) : tip < .87 ? vec2(4.6, 3.4) : vec2(2.1, 6.2);
-    hc.x = gen / max(1., floor(gen / hc.x)); vec2 q = uv / hc; vec2 id = floor(q); vec2 f = fract(q); vec2 w = fwidth(q); float yakin = 1. - smoothstep(.30, .85, max(w.x, w.y));
-    vec2 a = tip < .45 ? vec2(.24,.76) : tip < .7 ? vec2(.10,.90) : tip < .87 ? vec2(.06,.94) : vec2(.28,.72); vec2 dk = tip < .7 ? vec2(.26,.78) : tip < .87 ? vec2(.38,.80) : vec2(.10,.90);
-    float cam = cizgi(f.x, a.x, a.y, w.x) * cizgi(f.y, dk.x, dk.y, w.y); float ust = step(uv.y, vB.y - 1.6); float z = h1(id + floor(s * 911.) + n.x * 17.); float oran = .20 + .42 * fract(s * 3.77);
-    float yanik = step(z, oran); float kisa = .55 + .45 * fract(z * 57.); vec3 ton = mix(vec3(1.,.70,.34), vec3(1.,.86,.62), fract(z * 91.)); ton = mix(ton, vec3(.55,.82,1.), step(.86, fract(z * 133.))); ton = mix(ton, vec3(1.,.48,.62), step(.965, fract(z * 71.)));
-    float titre = step(.992, fract(z * 401.)) * (.6 + .4 * sin(uT * 7. + z * 50.)); float gol = .72 + .5 * (1. - f.y); float alan = (a.y - a.x) * (dk.y - dk.x);
-    float pen = mix(alan * oran, cam * yanik, yakin) * ust; vec3 pr = mix(vec3(1.,.74,.44), ton, yakin) * mix(.8, kisa * gol - titre * .5, yakin);
-    c = mix(c, c * .42 + vec3(.02,.03,.06), cam * (1. - yanik) * yakin * ust); c *= .86 + .14 * step(.06, f.y); ek = pr * pen * 1.15; isima = pen * .62;
-    float zemin = 1. - smoothstep(3.0, 3.3, uv.y); if (vB.y < 9. || abs(vW.z) > 20. ) { float vit = zemin * cizgi(fract(uv.x / 4.2), .08, .92, fwidth(uv.x / 4.2)) * step(.5, uv.y); float vz = h1(vec2(floor(uv.x / 4.2), s * 77.)); vec3 vc = vz < .3 ? vec3(1.,.42,.5) : vz < .55 ? vec3(.3,.92,.9) : vz < .8 ? vec3(1.,.78,.4) : vec3(.72,.5,1.); ek = mix(ek, vc * .85, vit * step(.25, vz)); isima = mix(isima, .6, vit * step(.25, vz)); }
-  }
-  if (tur == 3 && n.y > .5) { float x = vW.x - uOfsX(); }
-  vec3 s = c * isik + ek; float k; s = sisle(s, d, vW.y, k); o = vec4(s, isima * (1. - k * .8)); }`;
-const YOL = `if (tur == 3 && n.y > .5) { float y = vY.z / vB.z; float px = fwidth(vY.z); float orta = cizgi(vY.z, vB.z * .5 - .14, vB.z * .5 + .14, px) * step(.45, fract(vY.x / 7.)); float ken = cizgi(vY.z, .5, .8, px) + cizgi(vY.z, vB.z - .8, vB.z - .5, px); c = mix(c, vec3(.85,.8,.62), min(1., orta + ken) * .75); float g = fract(vY.x / 26.) - .5; ek += vec3(1.,.62,.28) * .30 * exp(-g * g * 26.) ; }
-  if (tur == 4 && n.y > .5) { float px = fwidth(vY.z); float orta = cizgi(vY.z, vB.z * .5 - .3, vB.z * .5 + .3, px) * step(.42, fract(vY.x / 14.)); float esik = step(5., vY.x) * step(vY.x, 20.) * step(.45, fract(vY.z / 2.4)) * step(1.5, vY.z) * step(vY.z, vB.z - 1.5); float ken = cizgi(vY.z, .7, 1.1, px) + cizgi(vY.z, vB.z - 1.1, vB.z - .7, px); c = mix(c, vec3(.93,.93,.98), min(1., orta + esik + ken) * .9); }`;
-
-const AG_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; out vec3 vN; out vec4 vR; out vec3 vW; void main(){ vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = mat3(uM) * n; vR = r; gl_Position = uPV * w; }`;
-const AG_FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; uniform vec3 uGoz; uniform float uSaydam; uniform float uParlak; out vec4 o;${SIS}
-void main(){ vec3 g = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, g) < 0.) n = -n; float ay = max(dot(n, AY), 0.); float kenar = pow(1. - max(dot(n, g), 0.), 3.); float par = pow(max(dot(n, normalize(AY + g)), 0.), 42.) * uParlak;
-  vec3 c = vR.rgb * (vec3(.42,.44,.62) * (.72 + .28 * n.y) + vec3(.92,.94,1.) * ay * .85 + vec3(1.,.55,.3) * max(-n.y, 0.) * .32) + vec3(.55,.65,1.) * kenar * .34 * (uSaydam < 1. ? .25 : 1.) + par; c = mix(c, vR.rgb * 1.12, vR.a); float k; c = sisle(c, distance(uGoz, vW), vW.y, k);
-  if (uSaydam < 1.) { float a = smoothstep(.12, .95, dot(n, g)) * uSaydam; o = vec4(c * a, a); } else o = vec4(c, vR.a * .75); }`;
-
-const NOKTA_VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in float c; layout(location=2) in vec3 r; layout(location=3) in float y; uniform mat4 uPV; uniform vec3 uOfs; uniform vec3 uGoz; uniform float uT; uniform float uPx; out vec3 vR;
-void main(){ vec3 w = p + uOfs; gl_Position = uPV * vec4(w, 1.); float d = max(gl_Position.w, 1.); float s = y > 0. ? smoothstep(.55, .95, sin(uT * 3.2 + y * 2.)) : y < 0. ? .25 + .75 * smoothstep(.7, 1., sin(-uT * 6. - y * 6.5)) : 1.; float sis = exp(-max(d - 140., 0.) / 330.); vR = r * s * sis; gl_PointSize = clamp(c * uPx / d, 1.5, 260.); }`;
-const NOKTA_FS = `${BAS}in vec3 vR; out vec4 o; void main(){ float d = length(gl_PointCoord - .5) * 2.; float a = exp(-d * d * 5.5) * (1. - smoothstep(.75, 1., d)); float c = exp(-d * d * 70.); o = vec4(vR * (a * .55 + c * .9), a * .35); }`;
-
-const EKRAN_VS = `${BAS}out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.); vU = p * .5 + .5; gl_Position = vec4(p, .99999, 1.); }`;
-const GOK_FS = `${BAS}in vec2 vU; uniform mat4 uTers; uniform float uT; uniform float uKay; uniform vec2 uAyKonum; uniform float uOran; out vec4 o;${SIS}
-float gur(vec2 p){ vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1.,0.)), f.x), mix(h1(i + vec2(0.,1.)), h1(i + 1.), f.x), f.y); }
-float fbm(vec2 p){ return gur(p) * .5 + gur(p * 2.1 + 7.) * .27 + gur(p * 4.3 + 3.) * .15 + gur(p * 8.7) * .08; }
-vec3 yildiz(vec2 u, float ol, float az){ vec2 q = u * ol; vec2 i = floor(q); vec2 f = fract(q) - .5; float z = h1(i + ol); if (z < az) return vec3(0.); vec2 k = (vec2(h1(i + 3.1), h1(i + 9.7)) - .5) * .7; float d = length(f - k); float r = fract(z * 317.); float par = .55 + .45 * sin(uT * (1.2 + r * 3.) + z * 90.); return mix(vec3(.7,.82,1.), vec3(1.,.86,.7), step(.7, r)) * exp(-d * d * (520. - 330. * r * r)) * par * (.5 + r); }
-void main(){
-  vec4 a = uTers * vec4(vU * 2. - 1., 1., 1.); vec3 g = normalize(a.xyz / a.w); float y = g.y; vec2 u = vec2(g.x / -g.z, y / -g.z) + vec2(uKay, 0.);
-  vec3 c = mix(vec3(.36,.21,.42), vec3(.12,.13,.33), smoothstep(-.05, .24, y)); c = mix(c, vec3(.035,.05,.155), smoothstep(.16, .62, y)); c += vec3(.34,.15,.12) * exp(-max(y + .02, 0.) * 13.);
-  float s = smoothstep(.03, .22, y); float bant = exp(-pow((u.y - .5 - u.x * .28 + .1 * gur(u * 3.)) * 3.4, 2.)); c += vec3(.17,.15,.32) * bant * fbm(u * 6. + 2.) * s * 1.1; vec3 yl = (yildiz(u, 26., .80) + yildiz(u + 4., 47., .72) * .7 + yildiz(u + 9., 80., .72 - bant * .25) * .42) * s;
-  vec2 m = (vU * 2. - 1. - uAyKonum) * vec2(uOran, 1.); float R = .15; float d = length(m); float isi = .0;
-  if (d < R) { vec3 n = vec3(m / R, sqrt(max(0., 1. - d * d / (R * R)))); float kr = fbm(n.xy * 3.1 + 5.); float cuk = smoothstep(.52, .62, kr) * .22 + smoothstep(.62, .5, gur(n.xy * 7. + 2.)) * .08; float isk = clamp(dot(n, normalize(vec3(-.35,.35,.8))) * 1.25, .0, 1.); vec3 ac = vec3(1.,.93,.78) * (1. - cuk) * (.25 + .85 * isk); float ke = smoothstep(R, R - .006, d); c = mix(c, ac, ke); yl *= 1. - ke; isi = .42 * ke * isk; }
-  c += vec3(.62,.55,.5) * .22 * exp(-max(d - R, 0.) * 7.) * step(R - .003, d); o = vec4(c + yl, isi + dot(yl, vec3(.25))); }`;
-const PARLA_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform vec2 uAd; uniform float uIlk; out vec4 o;
-vec3 al(vec2 u){ vec4 t = texture(uS, u); return uIlk > .5 ? t.rgb * clamp(t.a, 0., 1.) : t.rgb; }
-void main(){ vec3 c = al(vU) * .227; c += (al(vU + uAd * 1.385) + al(vU - uAd * 1.385)) * .316; c += (al(vU + uAd * 3.231) + al(vU - uAd * 3.231)) * .0703; o = vec4(c, 1.); }`;
-const SON_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform sampler2D uA; uniform sampler2D uB; uniform float uSars; out vec4 o;
-void main(){ vec3 c = texture(uS, vU).rgb; c += texture(uA, vU).rgb * .55 + texture(uB, vU).rgb * .85; c = c / (1. + max(vec3(0.), c - .75) * .55); float g = dot(c, vec3(.3,.59,.11)); c = mix(vec3(g), c, 1.12); vec2 q = vU - .5; c *= 1. - dot(q, q) * .55; c = mix(c, vec3(1.,.45,.3), uSars); float z = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); o = vec4(c + (z - .5) / 160., 1.); }`;
-const PUL_VS = `${BAS}uniform mat4 uPV; uniform vec4 uY; out vec2 vU; void main(){ vec2 p = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; vU = p * .5 + .5; gl_Position = uPV * vec4(uY.xyz + vec3(p * uY.w, 0.), 1.); }`;
-const PUL_FS = `${BAS}in vec2 vU; uniform sampler2D uS; uniform vec4 uK; uniform vec3 uR; out vec4 o; void main(){ float d = length(vU - .5) * 2.; if (d > .98) discard; vec3 c = texture(uS, uK.xy + vec2(vU.x, 1. - vU.y) * uK.zw).rgb; c = mix(c, uR, smoothstep(.83, .88, d)); o = vec4(c * .98, 0.); }`;
-
-const KUTU_AG = (() => { const v = []; for (const [n, a, b] of [[[0, 0, 1], [1, 0, 0], [0, 1, 0]], [[0, 0, -1], [-1, 0, 0], [0, 1, 0]], [[1, 0, 0], [0, 0, -1], [0, 1, 0]], [[-1, 0, 0], [0, 0, 1], [0, 1, 0]], [[0, 1, 0], [1, 0, 0], [0, 0, -1]]]) for (const [s, t] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) v.push(...[0, 1, 2].map((i) => (n[i] + a[i] * s + b[i] * t) / 2), ...n); return new Float32Array(v); })();
-
-/** Motoru kurar; WebGL2 yoksa null. */
-function motorKur(tuval) {
-  const g = tuval.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance' }); if (!g) return null;
-  const derle = (vs, fs) => {
-    const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
-    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
-  };
-  const P = { kutu: derle(KUTU_VS, KUTU_FS.replace('if (tur == 3 && n.y > .5) { float x = vW.x - uOfsX(); }', YOL)), ag: derle(AG_VS, AG_FS), nokta: derle(NOKTA_VS, NOKTA_FS), gok: derle(EKRAN_VS, GOK_FS), parla: derle(EKRAN_VS, PARLA_FS), son: derle(EKRAN_VS, SON_FS), pul: derle(PUL_VS, PUL_FS) };
-  const tampon = (veri, hedef = g.STATIC_DRAW) => { const b = g.createBuffer(); g.bindBuffer(g.ARRAY_BUFFER, b); g.bufferData(g.ARRAY_BUFFER, veri, hedef); return b; };
-  const oznitelik = (l, boy, bolen = 0) => { let o = 0; for (const [yer_, n] of l) { g.enableVertexAttribArray(yer_); g.vertexAttribPointer(yer_, n, g.FLOAT, false, boy * 4, o * 4); g.vertexAttribDivisor(yer_, bolen); o += n; } };
-  const birim = tampon(KUTU_AG); const bosVao = g.createVertexArray();
-  const kutuVao = (veri, h) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); g.bindBuffer(g.ARRAY_BUFFER, birim); oznitelik([[0, 3], [1, 3]], 6); const b = tampon(veri, h); oznitelik([[2, 3], [3, 3], [4, 3], [5, 2]], KUTU, 1); return { vao, b, n: veri.length / KUTU }; };
-  const noktaVao = (veri, h) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); const b = tampon(veri, h); oznitelik([[0, 3], [1, 1], [2, 3], [3, 1]], NOKTA); return { vao, b, n: veri.length / NOKTA }; };
-  const agKur = (veri) => { const vao = g.createVertexArray(); g.bindVertexArray(vao); const b = tampon(veri); oznitelik([[0, 3], [1, 3], [2, 4]], KOSE); return { vao, b, n: veri.length / KOSE }; };
-  const sil = (o) => { if (o) { g.deleteBuffer(o.b); g.deleteVertexArray(o.vao); } };
-
-  // ---------- çizim hedefleri ----------
-  let hedef = null; const doku = (w, h) => { const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA8, w, h, 0, g.RGBA, g.UNSIGNED_BYTE, null); for (const [a, b] of [[g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR], [g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE]]) g.texParameteri(g.TEXTURE_2D, a, b); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, f, w, h }; };
-  const boyutla = (w, h, ornek) => {
-    if (hedef) { for (const d of [hedef.s, ...hedef.k]) { g.deleteTexture(d.t); g.deleteFramebuffer(d.f); } g.deleteRenderbuffer(hedef.rr); g.deleteRenderbuffer(hedef.rd); g.deleteFramebuffer(hedef.mf); }
-    tuval.width = w; tuval.height = h; const s = doku(w, h); const k = [4, 4, 12, 12].map((b) => doku(Math.max(2, Math.round(w / b)), Math.max(2, Math.round(h / b)))); const o = Math.min(ornek, g.getParameter(g.MAX_SAMPLES)); const rr = g.createRenderbuffer(); const rd = g.createRenderbuffer(); const mf = g.createFramebuffer();
-    g.bindRenderbuffer(g.RENDERBUFFER, rr); g.renderbufferStorageMultisample(g.RENDERBUFFER, o, g.RGBA8, w, h); g.bindRenderbuffer(g.RENDERBUFFER, rd); g.renderbufferStorageMultisample(g.RENDERBUFFER, o, g.DEPTH_COMPONENT24, w, h); g.bindFramebuffer(g.FRAMEBUFFER, mf); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.RENDERBUFFER, rr); g.framebufferRenderbuffer(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.RENDERBUFFER, rd); hedef = { w, h, s, k, rr, rd, mf };
-  };
-  let yuzDoku = null; const yuz = (kaynak) => { yuzDoku ??= g.createTexture(); g.bindTexture(g.TEXTURE_2D, yuzDoku); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, kaynak); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); };
-
-  /** sahne: {pv, ters, goz, t, kay, ay, isik, kutular: [{o, x}], aglar: [{o, m, saydam, parlak}], noktalar: [{o, x}], pullar: [{yer: [x, y, z, r], doku: [u, v, en, boy], kenar}], sars} */
-  function ciz(q) {
-    const { w, h } = hedef; const kul = (p) => { g.useProgram(p.p); return p.u; }; g.bindFramebuffer(g.FRAMEBUFFER, hedef.mf); g.viewport(0, 0, w, h); g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.clear(g.DEPTH_BUFFER_BIT);
-    let u = kul(P.kutu); g.enable(g.CULL_FACE); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform3fv(u.uGoz, q.goz); g.uniform1f(u.uT, q.t); g.uniform4fv(u.uIsik, q.isik); for (const { o, x } of q.kutular) { g.uniform3f(u.uOfs, x, 0, 0); g.bindVertexArray(o.vao); g.drawArraysInstanced(g.TRIANGLES, 0, 30, o.n); }
-    u = kul(P.ag); g.disable(g.CULL_FACE); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform3fv(u.uGoz, q.goz); g.uniform1f(u.uSaydam, 1); for (const { o, m, saydam, parlak } of q.aglar) { if (saydam) continue; g.uniformMatrix4fv(u.uM, false, m); g.uniform1f(u.uParlak, parlak ?? 0.5); g.bindVertexArray(o.vao); g.drawArrays(g.TRIANGLES, 0, o.n); }
-    if (q.pullar.length && yuzDoku) { u = kul(P.pul); g.uniformMatrix4fv(u.uPV, false, q.pv); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, yuzDoku); g.uniform1i(u.uS, 0); g.bindVertexArray(bosVao); for (const { yer: y, doku: k, kenar } of q.pullar) { g.uniform4fv(u.uY, y); g.uniform4fv(u.uK, k); g.uniform3fv(u.uR, kenar); g.drawArrays(g.TRIANGLE_STRIP, 0, 4); } }
-    g.depthFunc(g.LEQUAL); g.depthMask(false); u = kul(P.gok); g.uniformMatrix4fv(u.uTers, false, q.ters); g.uniform1f(u.uT, q.t); g.uniform1f(u.uKay, q.kay); g.uniform2fv(u.uAyKonum, q.ay); g.uniform1f(u.uOran, w / h); g.bindVertexArray(bosVao); g.drawArrays(g.TRIANGLES, 0, 3);
-    g.enable(g.BLEND); g.blendFuncSeparate(g.ONE, g.ONE_MINUS_SRC_ALPHA, g.ZERO, g.ONE_MINUS_SRC_ALPHA); u = kul(P.ag); for (const { o, m, saydam } of q.aglar) { if (!saydam) continue; g.uniformMatrix4fv(u.uM, false, m); g.uniform1f(u.uSaydam, saydam); g.uniform1f(u.uParlak, 0); g.bindVertexArray(o.vao); g.drawArrays(g.TRIANGLES, 0, o.n); }
-    g.blendFunc(g.ONE, g.ONE); u = kul(P.nokta); g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniform1f(u.uT, q.t); g.uniform1f(u.uPx, h * q.odak); for (const { o, x } of q.noktalar) { if (!o.n) continue; g.uniform3f(u.uOfs, x, 0, 0); g.bindVertexArray(o.vao); g.drawArrays(g.POINTS, 0, o.n); }
-    g.disable(g.BLEND); g.disable(g.DEPTH_TEST); g.bindFramebuffer(g.READ_FRAMEBUFFER, hedef.mf); g.bindFramebuffer(g.DRAW_FRAMEBUFFER, hedef.s.f); g.blitFramebuffer(0, 0, w, h, 0, 0, w, h, g.COLOR_BUFFER_BIT, g.NEAREST);
-    // parlama: iki boyda bulanıklaştır
-    u = kul(P.parla); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); g.bindVertexArray(bosVao); const gec = (a, b, dx, dy, ilk) => { g.bindFramebuffer(g.FRAMEBUFFER, b.f); g.viewport(0, 0, b.w, b.h); g.bindTexture(g.TEXTURE_2D, a.t); g.uniform2f(u.uAd, dx / b.w, dy / b.h); g.uniform1f(u.uIlk, ilk); g.drawArrays(g.TRIANGLES, 0, 3); };
-    const [a, b, c, d] = hedef.k; gec(hedef.s, a, 0.6, 0.6, 1); gec(a, b, 1, 0, 0); gec(b, a, 0, 1, 0); gec(a, c, 1, 0, 0); gec(c, d, 0, 1, 0); gec(d, c, 1.8, 0, 0); gec(c, d, 0, 1.8, 0);
-    g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, w, h); u = kul(P.son); for (const [i, t, l] of [[0, hedef.s.t, u.uS], [1, a.t, u.uA], [2, d.t, u.uB]]) { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); g.uniform1i(l, i); } g.uniform1f(u.uSars, q.sars); g.drawArrays(g.TRIANGLES, 0, 3); g.activeTexture(g.TEXTURE0);
-  }
-  const yenile = (o, veri, boy) => { g.bindBuffer(g.ARRAY_BUFFER, o.b); g.bufferData(g.ARRAY_BUFFER, veri, g.DYNAMIC_DRAW); o.n = veri.length / boy; };
-  return { g, boyutla, ciz, agKur, kutuVao, noktaVao, yenile, sil, yuz, kapat: () => g.getExtension('WEBGL_lose_context')?.loseContext() };
-}
-
-return { carp4, perspektif, bakis, yer, motorKur };
-})();
-M["../uc/matris.js"] = (() => {
-// Garaj 3B — matrisler ve ışın. Matrisler 4×4, sütun öncelikli.
-
-/** Taşı · döndür (z, sonra y, sonra x) · ölçekle. o: sayı ya da [x, y, z] */
-function yerlestir(x, y, z, rx = 0, ry = 0, rz = 0, o = 1) {
-  const [a, b, c] = Array.isArray(o) ? o : [o, o, o]; const cx = Math.cos(rx); const sx = Math.sin(rx); const cy = Math.cos(ry); const sy = Math.sin(ry); const cz = Math.cos(rz); const sz = Math.sin(rz);
-  return new Float32Array([cz * cy * a, sz * cy * a, -sy * a, 0, (cz * sy * sx - sz * cx) * b, (sz * sy * sx + cz * cx) * b, cy * sx * b, 0, (cz * sy * cx + sz * sx) * c, (sz * sy * cx - cz * sx) * c, cy * cx * c, 0, x, y, z, 1]);
-}
-/** Birim silindiri (y: 0–1, yarıçap 1) a'dan b'ye uzatır; ip, kol, lastik bant için. */
-function arasi(a, b, r) {
-  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; const u = Math.hypot(...d) || 1e-6; const y = d.map((v) => v / u); const t = Math.abs(y[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
-  let x = [y[1] * t[2] - y[2] * t[1], y[2] * t[0] - y[0] * t[2], y[0] * t[1] - y[1] * t[0]]; const n = Math.hypot(...x); x = x.map((v) => v / n); const z = [x[1] * y[2] - x[2] * y[1], x[2] * y[0] - x[0] * y[2], x[0] * y[1] - x[1] * y[0]];
-  return new Float32Array([x[0] * r, x[1] * r, x[2] * r, 0, d[0], d[1], d[2], 0, z[0] * r, z[1] * r, z[2] * r, 0, a[0], a[1], a[2], 1]);
-}
-/** Pencere kamerası: z = 0 düzlemindeki [sol, sağ, alt, üst] dikdörtgeni ekrana birebir oturur; göz kayınca yalnız derinlik kayar. */
-function pencere([sol, sag, alt, ust], g, yakin, uzak) {
-  const k = yakin / g[2]; const l = (sol - g[0]) * k; const r = (sag - g[0]) * k; const b = (alt - g[1]) * k; const t = (ust - g[1]) * k; const A = (r + l) / (r - l); const B = (t + b) / (t - b); const sx = (2 * yakin) / (r - l); const sy = (2 * yakin) / (t - b); const C = -(uzak + yakin) / (uzak - yakin); const D = (-2 * uzak * yakin) / (uzak - yakin);
-  return new Float32Array([sx, 0, 0, 0, 0, sy, 0, 0, A, B, C, -1, -sx * g[0] - A * g[2], -sy * g[1] - B * g[2], -C * g[2] + D, g[2]]);
-}
-function dik(yari, uzak) { return new Float32Array([1 / yari, 0, 0, 0, 0, 1 / yari, 0, 0, 0, 0, -2 / uzak, 0, 0, 0, -1, 1]); }
-function ters4(m) {
-  const a = Array.from({ length: 4 }, (_, r) => [m[r], m[4 + r], m[8 + r], m[12 + r], ...[0, 1, 2, 3].map((c) => (c === r ? 1 : 0))]);
-  for (let i = 0; i < 4; i++) { let p = i; for (let r = i + 1; r < 4; r++) if (Math.abs(a[r][i]) > Math.abs(a[p][i])) p = r; [a[i], a[p]] = [a[p], a[i]]; const b = a[i][i]; for (let c = 0; c < 8; c++) a[i][c] /= b; for (let r = 0; r < 4; r++) { if (r === i) continue; const f = a[r][i]; for (let c = 0; c < 8; c++) a[r][c] -= f * a[i][c]; } }
-  const o = new Float32Array(16); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) o[c * 4 + r] = a[r][4 + c]; return o;
-}
-function uygula(m, [x, y, z]) { const w = m[3] * x + m[7] * y + m[11] * z + m[15]; return [0, 1, 2].map((i) => (m[i] * x + m[4 + i] * y + m[8 + i] * z + m[12 + i]) / w); }
-/** Ekrandaki (−1..1) noktadan geçen ışının y = yuk düzlemini kestiği yer; kesmezse null. */
-function yereVur(ters, ex, ey, yuk = 0) { const a = uygula(ters, [ex, ey, -1]); const b = uygula(ters, [ex, ey, 1]); const d = b[1] - a[1]; if (Math.abs(d) < 1e-9) return null; const t = (yuk - a[1]) / d; return t < 0 ? null : [0, 1, 2].map((i) => a[i] + (b[i] - a[i]) * t); }
-/** Normaller için 3×3: eşit olmayan ölçekte de doğru kalır. */
-function normal3(m) { const [a, b, c, , d, e, f, , g, h, i] = m; return new Float32Array([e * i - f * h, f * g - d * i, d * h - e * g, c * h - b * i, a * i - c * g, b * g - a * h, b * f - c * e, c * d - a * f, a * e - b * d]); }
-
-return { yerlestir, arasi, pencere, dik, ters4, uygula, yereVur, normal3 };
-})();
-M["../uc/motor.js"] = (() => {
-// Garaj 3B — küçük WebGL2 motoru: tek güneş, yumuşak gölge, parlak/metal yüzey, dokulu parça. Dış kütüphane yok.
-const { carp4, bakis } = M["../oyunlar/gece/motor.js"];
-const { dik, normal3 } = M["../uc/matris.js"];
-
-const BAS = '#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n'; const GOLGE = 1024;
-const VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; uniform mat3 uN; uniform mat4 uGM; uniform vec3 uGun; uniform float uPay; out vec3 vN; out vec4 vR; out vec3 vW; out vec2 vU; out vec3 vG;
-void main(){ vec4 w = uM * vec4(p, 1.); vW = w.xyz; vN = normalize(uN * n); vR = r; vU = p.xy * .5 + .5; vec4 g = uGM * vec4(w.xyz + vN * uPay + uGun * uPay, 1.); vG = g.xyz * .5 + .5; gl_Position = uPV * w; }`;
-const FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; in vec2 vU; in vec3 vG; uniform vec3 uGoz; uniform vec3 uGun; uniform vec3 uGunR; uniform vec3 uUst; uniform vec3 uAlt; uniform vec4 uRenk; uniform vec2 uMad; uniform float uIsi; uniform sampler2D uS; uniform vec4 uK; uniform float uDoku; uniform vec4 uSis; uniform vec2 uSisY; uniform sampler2DShadow uGo; out vec4 o;
-vec3 dogru(vec3 c){ return c * c * (c * .305 + .695); }
-float golge(){ if (vG.x < .01 || vG.x > .99 || vG.y < .01 || vG.y > .99 || vG.z > 1.) return 1.; float s = 0.; for (int i = 0; i < 5; i++) { vec2 k = i == 0 ? vec2(0.) : i == 1 ? vec2(1.1, .4) : i == 2 ? vec2(-.4, 1.1) : i == 3 ? vec2(-1.1, -.4) : vec2(.4, -1.1); s += texture(uGo, vec3(vG.xy + k / ${GOLGE}., vG.z)); } return s / 5.; }
-vec3 yari(vec3 n){ return mix(uAlt, uUst, n.y * .5 + .5); }
-vec3 cevre(vec3 r){ vec3 c = mix(uAlt, uUst, smoothstep(-.35, .5, r.y)); c += uUst * 1.6 * smoothstep(.72, .9, dot(r, normalize(vec3(-.45, .75, .5)))); c += uUst * .9 * smoothstep(.12, .0, abs(r.x - .62)) * smoothstep(-.1, .3, r.y); return c; }
-void main(){
-  vec3 v = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, v) < 0.) n = -n; vec3 a = dogru(vR.rgb * uRenk.rgb); float al = uRenk.a;
-  if (uDoku > .5) { vec4 t = texture(uS, uK.xy + vec2(vU.x, 1. - vU.y) * uK.zw); if (uDoku > 1.5) { al *= t.a; a = dogru(t.rgb / max(t.a, .01)); } else a = mix(a, dogru(t.rgb), t.a); }
-  float s = golge(); float nl = max(dot(n, uGun), 0.) * s; float nv = max(dot(n, v), 0.); float par = uMad.x; float met = uMad.y; vec3 h = normalize(uGun + v); float us = exp2(3. + par * 6.); float iz = pow(max(dot(n, h), 0.), us) * (us + 8.) / 30. * s * par;
-  vec3 f0 = mix(vec3(.04), a, met); vec3 f = f0 + (1. - f0) * pow(1. - nv, 5.) * par; vec3 c = a * (1. - met * .85) * (yari(n) * (.72 + .28 * s) + uGunR * nl) + mix(yari(n), cevre(reflect(-v, n)), par) * f * (met > .5 ? 1.15 : 1.) + uGunR * iz * f0 * 6.;
-  c = mix(c, a * 1.6, clamp(vR.a + uIsi, 0., 1.)); c = mix(c, uSis.rgb, uSis.a * smoothstep(uSisY.x, uSisY.y, -vW.z)); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); o = vec4(c * al, al); }`;
-const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; void main(){ gl_Position = uPV * uM * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
-const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
-
-/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel. */
-function motorKur(tuval, sabit = null) {
-  const g = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
-  const derle = (vs, fs) => {
-    const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
-    g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
-  };
-  let P; let hedef; let bos; const aglar = []; const dokular = [];
-  const agYukle = (a) => { a.vao = g.createVertexArray(); g.bindVertexArray(a.vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a.veri, g.STATIC_DRAW); let o = 0; for (const [i, n] of [[0, 3], [1, 3], [2, 4]]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 40, o * 4); o += n; } };
-  const dokuYukle = (d) => { d.t ??= g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, d.t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, d.kaynak); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); };
-  const kur = () => {
-    P = { ana: derle(VS, FS), golge: derle(GVS, GFS) }; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, GOLGE, GOLGE); for (const [k, x] of [[g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x);
-    const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null); hedef = { t, f }; const c = document.createElement('canvas'); c.width = c.height = 1; bos = { kaynak: c }; dokuYukle(bos); aglar.forEach(agYukle); for (const d of dokular) { d.t = null; dokuYukle(d); }
-  };
-  kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
-
-  // çözünürlük: yavaş telefonda kendiliğinden düşer
-  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; const boyutla = () => { const [w, h] = sabit ?? [tuval.clientWidth, tuval.clientHeight].map((x) => Math.max(2, Math.round(x * oran))); if (tuval.width !== w || tuval.height !== h) { tuval.width = w; tuval.height = h; } };
-  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 200) return; agir = agir * 0.96 + (f > 24 ? 1 : 0) * 0.04; if (agir > 0.7 && oran > 1) { oran = Math.max(1, oran - 0.35); agir = 0; } };
-
-  /** kare: {pv, goz, gun: yön, gunR: güç, ust, alt: ortam renkleri, zemin: arka plan, golge: {m: merkez, r: yarıçap}, sis: [renk, güç, yakın, uzak], l: [{a: ağ, m: matris, r: 0xRRGGBB, p: parlaklık, k: metallik, i: ışıma, s: saydamlık, d: doku, dk: [u, v, en, boy], dm: 2 doku saydamlığı, g: false gölgesiz}]} */
-  function ciz(q) {
-    if (g.isContextLost()) return; hizBak(); boyutla(); const gu = Math.hypot(...q.gun); const gun = q.gun.map((x) => x / gu); const { m: M, r: R } = q.golge; const goz = M.map((x, i) => x + gun[i] * R * 2); const gm = carp4(dik(R, R * 4), bakis(goz, M));
-    g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindFramebuffer(g.FRAMEBUFFER, hedef.f); g.viewport(0, 0, GOLGE, GOLGE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(P.golge.p); let u = P.golge.u; g.uniformMatrix4fv(u.uPV, false, gm); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1.5, 2);
-    for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n); }
-    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
-    g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, gm); g.uniform3fv(u.uGoz, q.goz); g.uniform3fv(u.uGun, gun); g.uniform3fv(u.uGunR, q.gunR); g.uniform3fv(u.uUst, q.ust); g.uniform3fv(u.uAlt, q.alt); g.uniform1f(u.uPay, (R * 2.2) / GOLGE); const [sr, sg, sy, su] = q.sis ?? [0, 0, 0, 1]; g.uniform4f(u.uSis, ...dogru(onalti(sr)), sg); g.uniform2f(u.uSisY, sy, su);
-    g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); g.uniform1i(u.uGo, 1); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); let eski = null;
-    const bas = (n) => {
-      const d = n.d ?? bos; if (d !== eski) { g.bindTexture(g.TEXTURE_2D, d.t); eski = d; } g.uniformMatrix4fv(u.uM, false, n.m); g.uniformMatrix3fv(u.uN, false, normal3(n.m)); g.uniform4f(u.uRenk, ...onalti(n.r ?? 0xffffff), n.s ?? 1); g.uniform2f(u.uMad, n.p ?? 0.3, n.k ?? 0); g.uniform1f(u.uIsi, n.i ?? 0); g.uniform1f(u.uDoku, n.d ? n.dm ?? 1 : 0); g.uniform4fv(u.uK, n.dk ?? [0, 0, 1, 1]); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n);
-    };
-    for (const n of q.l) if (n.s === undefined && n.dm !== 2) bas(n);
-    g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); for (const n of q.l) if (n.s !== undefined || n.dm === 2) bas(n); g.depthMask(true); g.disable(g.BLEND); g.bindVertexArray(null);
-  }
-  return {
-    ciz, ag: (veri) => { const a = { veri, n: veri.length / 10 }; agYukle(a); aglar.push(a); return a; },
-    /** Resim ya da tuvali dokuya yükler; aynı dokuyu verirsen yeniler. */
-    doku: (kaynak, d) => { if (d) { d.kaynak = kaynak; dokuYukle(d); return d; } const y = { kaynak }; dokuYukle(y); dokular.push(y); return y; },
-    kapat: () => { tuval.removeEventListener('webglcontextlost', kayip); tuval.removeEventListener('webglcontextrestored', kur); g.getExtension('WEBGL_lose_context')?.loseContext(); },
-  };
-}
-
-return { motorKur };
-})();
-M["../uc/sekil.js"] = (() => {
-// Garaj 3B — kodla kurulan şekiller. Köşe düzeni Gece Postası'yla aynı: konum 3, normal 3, renk 3, ışıma 1.
-const { ag, renk } = M["../oyunlar/gece/model.js"];
-const { uygula, normal3, yerlestir } = M["../uc/matris.js"];
-
-const IKIPI = Math.PI * 2; const TAN = Math.tan(Math.PI / 8);
-const bir = (a) => { const u = Math.hypot(...a) || 1; return [a[0] / u, a[1] / u, a[2] / u]; };
-const rk = (r) => (typeof r === 'number' ? renk(r) : r);
-
-/** Şekil kurucu: ag() üzerine yuvarlak köşeli kutu, torna, çokgen kalınlaştırma ve parça ekleme. Renk 0xRRGGBB ya da [r, g, b, ışıma]. */
-function sekil() {
-  const m = ag(); const { v } = m; const kose = (p, n, r) => v.push(p[0], p[1], p[2], n[0], n[1], n[2], r[0], r[1], r[2], r[3] ?? 0);
-  const s = {
-    v,
-    /** Merkezi (x, y, z) olan, köşeleri k yarıçapıyla yuvarlanmış kutu */
-    kutu(x, y, z, w, h, d, k, r) {
-      const c = rk(r); const yari = [w / 2, h / 2, d / 2]; const q = Math.min(k, ...yari); const ic = yari.map((a) => a - q); const L = [[-1, -1], [-1, -TAN], [-1, 0], [1, 0], [1, TAN], [1, 1]];
-      for (let e = 0; e < 3; e++) for (const yon of [1, -1]) {
-        const a = (e + 1) % 3; const b = (e + 2) % 3; const nk = ([sa, ta], [sb, tb]) => { const n = [0, 0, 0]; n[e] = yon; n[a] = ta; n[b] = tb; const u = bir(n); const p = [x, y, z]; p[e] += yon * ic[e] + u[e] * q; p[a] += sa * ic[a] + u[a] * q; p[b] += sb * ic[b] + u[b] * q; return [p, u]; };
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { if (q <= 0 && (i !== 2 || j !== 2)) continue; const g = [nk(L[i], L[j]), nk(L[i + 1], L[j]), nk(L[i + 1], L[j + 1]), nk(L[i], L[j + 1])]; for (const t of yon > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) kose(g[t][0], g[t][1], c); }
-      }
-      return s;
-    },
-    /** y ekseni çevresinde torna. profil: aşağıdan yukarı [yarıçap, y] dış çizgisi; 45°'den az kırılan köşeler yumuşar. renkler: tek renk ya da parça başına. */
-    torna(profil, r, n = 24, x = 0, y = 0, z = 0) {
-      const duz = profil.slice(1).map((b, i) => bir([b[1] - profil[i][1], profil[i][0] - b[0], 0])); const nor = (i, uc) => { const o = duz[uc ? i + 1 : i - 1]; return o && o[0] * duz[i][0] + o[1] * duz[i][1] > 0.7 ? bir([o[0] + duz[i][0], o[1] + duz[i][1], 0]) : duz[i]; };
-      for (let i = 0; i < duz.length; i++) {
-        const c = rk(Array.isArray(r) && (r.length !== 4 || Array.isArray(r[0])) ? r[i] : r); const [a, b] = [profil[i], profil[i + 1]]; const [na, nb] = [nor(i, 0), nor(i, 1)]; const p = (k, t) => [x + k[0] * Math.cos(t), y + k[1], z + k[0] * Math.sin(t)]; const u = (k, t) => [k[0] * Math.cos(t), k[1], k[0] * Math.sin(t)];
-        for (let j = 0; j < n; j++) { const t = (j / n) * IKIPI; const w = ((j + 1) / n) * IKIPI; if (b[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, t), u(nb, t), c); kose(p(b, w), u(nb, w), c); } if (a[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, w), u(nb, w), c); kose(p(a, w), u(na, w), c); } }
-      }
-      return s;
-    },
-    silindir(x, y, z, r, h, c, n = 20, pah = 0) { return s.torna(pah ? [[0, 0], [r - pah, 0], [r, pah], [r, h - pah], [r - pah, h], [0, h]] : [[0, 0], [r, 0], [r, h], [0, h]], c, n, x, y, z); },
-    kure(x, y, z, a, b, c, r, nu = 12, nw = 18) { m.kure(x, y, z, a, b, c, rk(r), nu, nw); return s; },
-    simit(x, y, z, R, r, c) { m.yuzey(36, 10, (u, w) => { const a = u * IKIPI; const k = R + r * Math.cos(w * IKIPI); return [x + k * Math.cos(a), y + k * Math.sin(a), z + r * Math.sin(w * IKIPI)]; }, rk(c)); return s; },
-    cubuk(a, b, r, c, n = 8) { m.cubuk(a, b, r, rk(c), n); return s; },
-    levha(l, z, kalin, c) { m.levha(l, z, kalin, rk(c)); return s; },
-    yuzey(nu, nw, f, c) { m.yuzey(nu, nw, f, typeof c === 'function' ? c : rk(c)); return s; },
-    /** Ortası delik levha: dış ve iç çizgi aynı sayıda [x, y] noktası (ikisi de saat yönünün tersine), z boyunca kalın. */
-    halka(dis, ic, z, kalin, r) {
-      const c = rk(r); const n = dis.length; const on = z + kalin / 2; const ar = z - kalin / 2; const dort = (A, B, C, D, u) => { for (const p of [A, B, C, A, C, D]) kose(p, u, c); };
-      for (let i = 0; i < n; i++) { const j = (i + 1) % n; const [a, b, d, e] = [dis[i], dis[j], ic[i], ic[j]]; dort([...d, on], [...a, on], [...b, on], [...e, on], [0, 0, 1]); dort([...d, ar], [...a, ar], [...b, ar], [...e, ar], [0, 0, -1]); dort([...a, on], [...b, on], [...b, ar], [...a, ar], bir([b[1] - a[1], a[0] - b[0], 0])); dort([...d, on], [...e, on], [...e, ar], [...d, ar], bir([d[1] - e[1], e[0] - d[0], 0])); }
-      return s;
-    },
-    /** Hazır bir şekli matrisle taşıyıp ekler; r verilirse boyar. */
-    ekle(veri, M, r) { const N = normal3(M); const c = r === undefined ? null : rk(r); for (let i = 0; i < veri.length; i += 10) { const [a, b, d] = [veri[i + 3], veri[i + 4], veri[i + 5]]; kose(uygula(M, [veri[i], veri[i + 1], veri[i + 2]]), bir([N[0] * a + N[3] * b + N[6] * d, N[1] * a + N[4] * b + N[7] * d, N[2] * a + N[5] * b + N[8] * d]), c ?? veri.slice(i + 6, i + 10)); } return s; },
-    bitir: () => new Float32Array(v),
-  };
-  return s;
-}
-
-/** Önden bakılan lastik (eksen z, yarıçap 1): kauçuk ve jant ayrı döner ki jant boyanabilsin. */
-function lastikModeli(kol = 5, en = 0.62, dis = 18) {
-  const yatir = yerlestir(0, 0, 0, Math.PI / 2); const h = en / 2; const L = renk(0x23262b); const K = renk(0x34383f);
-  const p = sekil().torna([[0.6, -h * 0.8], [0.68, -h], [0.84, -h], [0.94, -h * 0.72], [0.955, 0], [0.94, h * 0.72], [0.84, h], [0.68, h], [0.6, h * 0.8]], L, 36).bitir(); const kaucuk = sekil().ekle(p, yatir);
-  for (let i = 0; i < dis; i++) for (const y of [-1, 1]) { const a = ((i + (y > 0 ? 0.5 : 0)) / dis) * IKIPI; kaucuk.ekle(sekil().kutu(0, 0, 0, 0.09, 0.2, en * 0.42, 0.02, K).bitir(), yerlestir(Math.cos(a) * 0.95, Math.sin(a) * 0.95, y * en * 0.23, 0, 0, a)); }
-  const B = renk(0xffffff); const G = renk(0x6f757c); const jant = sekil().ekle(sekil().torna([[0.5, -h * 0.7], [0.63, -h * 0.86], [0.63, h * 0.86], [0.56, h * 0.9], [0.52, h * 0.7], [0.5, h * 0.2], [0, h * 0.12]], [B, B, B, B, B, G].map((x) => x), 32).bitir(), yatir);
-  for (let i = 0; i < kol; i++) { const a = (i / kol) * IKIPI; jant.ekle(sekil().kutu(0.3, 0, 0, 0.5, 0.15, h * 0.5, 0.04, B).bitir(), yerlestir(0, 0, h * 0.52, 0, 0, a)); }
-  jant.ekle(sekil().torna([[0.17, 0], [0.17, h * 0.3], [0.12, h * 0.42], [0, h * 0.46]], B, 18).bitir(), yerlestir(0, 0, h * 0.6, Math.PI / 2)); return { kaucuk: kaucuk.bitir(), jant: jant.bitir() };
-}
-/** Birim yardımcılar: ip/kol için silindir (y 0–1), fotoğraf için hafif bombeli disk (+z'ye bakar). */
-const silindirModeli = () => sekil().torna([[0, 0], [1, 0], [1, 1], [0, 1]], 0xffffff, 12).bitir();
-const diskModeli = (bombe = 0.35) => sekil().yuzey(8, 32, (u, w) => [u * Math.cos(w * IKIPI), u * Math.sin(w * IKIPI), bombe * (1 - u * u)], 0xffffff).bitir();
-const levhaModeli = () => sekil().yuzey(1, 1, (u, w) => [u * 2 - 1, w * 2 - 1, 0], 0xffffff).bitir();
-/** n köşeli çember noktaları; f(i) yarıçap çarpanı. */
-const cember = (n, r, bas = 0, f = () => 1) => Array.from({ length: n }, (_, i) => { const a = bas + (i / n) * IKIPI; return [Math.cos(a) * r * f(i), Math.sin(a) * r * f(i)]; });
-
-return { sekil, lastikModeli, silindirModeli, diskModeli, levhaModeli, cember };
-})();
-M["../uc/ortak.js"] = (() => {
-// Garaj 3B — sahnelerin ortak parçaları: ışık takımları, profil fotoğrafı dokusu, yazı dokusu.
-
-/** Sıcak garaj ışığı; sahneler üstüne kendi gölge alanını ekler. */
-const GARAJ_ISIK = { gun: [-0.45, 0.85, 0.75], gunR: [2.1, 1.9, 1.6], ust: [0.62, 0.68, 0.78], alt: [0.34, 0.27, 0.22] };
-
-/** Yukarıdan bakılan masa oyunları: yatay yüzeyler tam ışık aldığı için daha kısık. */
-const MASA_ISIK = { gun: [-0.6, 1, 0.25], gunR: [1.25, 1.14, 0.98], ust: [0.4, 0.44, 0.52], alt: [0.26, 0.21, 0.18] };
-
-/** kafa() çizicisini dokuya basar; fotoğraf sonradan gelirse kendini yeniler. Çağrıldıkça güncel dokuyu döner. */
-function yuzDokusu(m, yuz) {
-  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); let son = null; let d = null;
-  return () => { const k = yuz.anahtar(); if (k !== son || !d) { son = k; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, 256, 256); g.setTransform(1, 0, 0, 1, 128, 128); yuz.ciz(g, 127); d = m.doku(c, d); } return d; };
-}
-/** Yazıları tek dokuda toplar; bolge(i) → [u, v, en, boy]. */
-function yaziDokusu(m, l, { en = 256, boy = 64, renk = '#fff', punto = 40 } = {}) {
-  const c = document.createElement('canvas'); c.width = en; c.height = boy * l.length; const g = c.getContext('2d'); let d = null;
-  const ciz = () => { g.clearRect(0, 0, c.width, c.height); g.textAlign = 'center'; g.textBaseline = 'middle'; l.forEach((y, i) => { g.fillStyle = typeof renk === 'function' ? renk(i) : renk; let p = punto; do { g.font = `800 ${p}px Manrope,sans-serif`; p -= 2; } while (g.measureText(y).width > en - 12 && p > 12); g.fillText(y, en / 2, boy * (i + 0.53)); }); d = m.doku(c, d); };
-  ciz(); document.fonts?.ready?.then(() => { try { ciz(); } catch { /* sahne kapanmış */ } }); return { doku: d, bolge: (i) => [0, i / l.length, 1, 1 / l.length] };
-}
-
-return { GARAJ_ISIK, MASA_ISIK, yuzDokusu, yaziDokusu };
 })();
 M["../uc/parcalar.js"] = (() => {
 // Garaj 3B — garaj parçaları. Her parça y = 0 tabanına oturur, yaklaşık 0,8 genişliktedir.
@@ -11371,40 +11522,6 @@ const BINALAR = [
 const bina = (k, sinif = 'at-bina') => (k ? `<svg class="${sinif} b${k}" viewBox="0 -3 32 43" aria-hidden="true">${BINALAR[k - 1]}</svg>` : '');
 
 return { CIZIM, cizim, FISTIK, bina };
-})();
-M["../uc/sahne.js"] = (() => {
-// Garaj 3B — masa oyunlarının sahne yardımcıları: yalnız gerektiğinde çizen döngü ve taş hareketi.
-
-/** Sahne durağanken çizmez, pil harcamaz. uyan(ms): o kadar süre her karede çizer. */
-function uyanik(tuval, ciz) {
-  let no = 0; let bitis = 0; let kapandi = false; const kare = () => { no = 0; if (kapandi) return; ciz(performance.now()); if (!no && performance.now() < bitis) no = requestAnimationFrame(kare); };
-  const uyan = (ms = 100) => { bitis = Math.max(bitis, performance.now() + ms); if (!no && !kapandi) no = requestAnimationFrame(kare); };
-  const go = new ResizeObserver(() => uyan(150)); go.observe(tuval); document.fonts?.ready?.then(() => uyan(200)); tuval.addEventListener('webglcontextrestored', () => uyan(300));
-  return { uyan, kapat: () => { kapandi = true; cancelAnimationFrame(no); go.disconnect(); } };
-}
-const yumusak = (t) => t * t * (3 - 2 * t);
-/**
- * Taşların önceki ve yeni yerlerini eşleyip hareket ettirir. guncelle([{t: tür, p: [x, y, z], ...}]):
- * g verilirse yeni taş oradan gelir. Yerinde duran aynen kalır, kalanlar aynı türden en yakın boşalan yerden gelir, karşılığı olmayan küçülerek çıkar.
- * → anlik(n): [{...taş, p, o: ölçek}]
- */
-function hareketli({ sure = 280, zip = 0.5 } = {}) {
-  let l = []; let ilk = true; const yer = (e, n) => { const u = Math.min(1, Math.max(0, (n - e.bas) / e.sure)); const y = yumusak(u); return [0, 1, 2].map((i) => e.a[i] + (e.p[i] - e.a[i]) * y + (i === 1 ? Math.sin(u * Math.PI) * e.zip : 0)); };
-  return {
-    guncelle(yeni, n = performance.now()) {
-      const eski = l.filter((e) => !e.son); const giden = l.filter((e) => e.son && n < e.son); const bos = new Set(eski); const ayni = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]) < 1e-3; const es = new Map();
-      for (const y of yeni) for (const e of bos) if (e.t === y.t && ayni(e.p, y.p)) { es.set(y, e); bos.delete(e); break; }
-      let oynadi = false; const sonuc = yeni.map((y) => {
-        const e = es.get(y); if (e) return { ...e, ...y }; let en = null; let u = Infinity; for (const x of bos) { if (x.t !== y.t) continue; const d = Math.hypot(x.p[0] - y.p[0], x.p[2] - y.p[2]); if (d < u) { u = d; en = x; } }
-        oynadi = true; if (en) { bos.delete(en); return { ...y, a: yer(en, n), bas: n, sure: sure + Math.min(220, u * 30), zip: zip * Math.min(1, u / 2), dogus: en.dogus }; } if (y.g && !ilk) return { ...y, a: y.g, bas: n, sure: sure * 1.35, zip, dogus: 0 }; return { ...y, a: y.p, bas: n, sure: 1, zip: 0, dogus: ilk ? 0 : n + sure * 0.6 };
-      });
-      for (const e of bos) { oynadi = true; giden.push({ ...e, son: n + sure + 160 }); } l = [...sonuc, ...giden]; ilk = false; return oynadi;
-    },
-    anlik(n) { l = l.filter((e) => !e.son || n < e.son); return l.map((e) => ({ ...e, p: yer(e, n), o: e.son ? Math.min(1, (e.son - n) / 160) : e.dogus ? Math.min(1, Math.max(0, (n - e.dogus) / 160)) : 1 })); },
-  };
-}
-
-return { uyanik, hareketli };
 })();
 M["antep-uc.js"] = (() => {
 // Garaj — Antep Turu'nun 3B tahtası. Ölçü birimi piksel: duraklar ekrandaki düğmelerin tam altına oturur, yazılar düğmelerde kalır.
@@ -14221,6 +14338,7 @@ function cagriKatmani() {
 return { cagriKatmani };
 })();
 M["ana.js"] = (() => {
+const { nesneTanimla } = M["nesne-uc.js"];
 const { sozKartiniKur } = M["gunun-sozu.js"];
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 const { sesiHazirla } = M["kasa-sesi.js"];
@@ -14249,6 +14367,8 @@ const { coinBaslat, coinDinle, COIN_SVG } = M["coin.js"];
 
 const { lobiVarlik } = M["bulut.js"];
 const { cagriKatmani } = M["lobi.js"];
+
+nesneTanimla();
 
 const $app = document.getElementById('app');
 const $profil = document.getElementById('profil');

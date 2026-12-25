@@ -68,7 +68,7 @@ export function kapisOyunu(kok, kod, uye) {
     if (!k) return '<p class="not">Oyun yükleniyor…</p>';
     const o = k.oyun;
     if (k.ekran === 'kategori') {
-      if (!kurucu()) return `<section class="kart kf-merkez"><div class="dev">Kategori seçiliyor</div><p class="not">Kurucu bir kategori seçince artırma başlayacak.</p></section>${takimKartlari(k)}`;
+      if (!kurucu()) return `<section class="kart kf-merkez"><uc-nesne ad="tokmak"></uc-nesne><div class="dev">Kategori seçiliyor</div><p class="not">Kurucu bir kategori seçince artırma başlayacak.</p></section>${takimKartlari(k)}`;
       const gerek = gerekenSecenek(o);
       return `<section class="kart"><h3>Kategori seç</h3><p class="not">Herkesin takımı için ${gerek} seçenek gerekir.</p><div class="izgara">
         ${PAKETLER.map((p) => `<button class="paket" data-paket="${p.id}"><b>${esc(p.ad)}</b><span class="not">${p.secenekler.length} seçenek${p.secenekler.length < gerek ? ' · bazı takımlar eksik kalabilir' : ''}</span></button>`).join('')}
@@ -99,7 +99,7 @@ export function kapisOyunu(kok, kod, uye) {
     const ad = (id) => o.oyuncular[k.ids.indexOf(id)]?.ad ?? '?';
     const sonuc = [...(k.sonuc ?? [])].sort((a, b) => b.toplam - a.toplam);
     const sirali = o.oyuncular.map((p, i) => ({ ...p, id: k.ids[i] })).sort((a, b) => b.toplamPuan - a.toplamPuan);
-    return `<section class="kart kazanan"><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
+    return `<section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>${esc(k.kategori)} kategorisinin kazananı</div><div class="dev">${(k.kazananlar ?? []).map((id) => esc(ad(id))).join(', ') || 'Kimse'}</div></section>
       <div class="oyuncular">${sonuc.map((x) => `<section class="kart oy${(k.kazananlar ?? []).includes(x.id) ? ' lider' : ''}">
         <div class="bas"><h3>${esc(ad(x.id))}</h3><span class="para">${sayi(x.toplam)}</span></div>
         <ul class="deger-liste">${x.kalemler.map((m) => `<li><span>${esc(m.secenek)}</span><small>${sayi(m.fiyat)} TL</small><b>${sayi(m.deger)}</b></li>`).join('') || '<li class="not">Takım boş</li>'}</ul>

@@ -58,7 +58,7 @@ export function baslat(kok, ortam) {
   function kurulum() {
     const t = S.taslak;
     const katlar = [['karisik', `Karışık (${SORULAR.length + S.ekSorular.length})`], ...KATEGORILER.map((k) => [k, `${k} (${SORULAR.filter((s) => s.kategori === k).length + S.ekSorular.filter((s) => s.kategori === k).length})`]), ...(S.ekSorular.length ? [['claude', `Claude'un soruları (${S.ekSorular.length})`]] : [])];
-    return `<div class="kurulum">
+    return `<uc-nesne ad="dugme"></uc-nesne><div class="kurulum">
       <section class="kart">
         <h3>Takımlar</h3><div class="ara"></div>
         ${t.takimlar.map((a, i) => `<div class="oyuncu"><input id="by-t${i}" data-takim="${i}" value="${esc(a)}" maxlength="20" autocomplete="off" placeholder="${i + 1}. takım">${t.takimlar.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Takımı çıkar">Çıkar</button>` : ''}</div>`).join('')}
@@ -117,7 +117,7 @@ export function baslat(kok, ortam) {
     if (m.asama === 'hazir') {
       const s = siradakiSoru(m); const t = m.takimlar[m.sira % m.takimlar.length];
       return `<div class="sahne">${skor()}
-        <section class="kart by-hazir"><div class="not">${m.sira + 1}. soru · ${esc(s.kategori)}</div><div class="dev">Sıra: ${esc(t.ad)}</div>
+        <section class="kart by-hazir"><uc-nesne ad="dugme"></uc-nesne><div class="not">${m.sira + 1}. soru · ${esc(s.kategori)}</div><div class="dev">Sıra: ${esc(t.ad)}</div>
           <div class="eylem"><button id="by-goster" class="ana">Soruyu göster</button>${geri}<button id="by-bitir" class="kucuk">Yarışmayı bitir</button></div></section></div>`;
     }
     if (m.asama === 'cevap' || m.asama === 'calma') {
@@ -141,7 +141,7 @@ export function baslat(kok, ortam) {
     const m = S.mac;
     const kat = [...new Set(m.sorular.map((s) => s.kategori))];
     return `<div class="sahne">${skor()}
-      <section class="kart kazanan"><div>Yarışma bitti</div><div class="dev">${m.kazanan.length > 1 ? `Berabere: ${m.kazanan.map(esc).join(', ')}` : `${esc(m.kazanan[0])} kazandı!`}</div></section>
+      <section class="kart kazanan"><uc-nesne ad="kupa"></uc-nesne><div>Yarışma bitti</div><div class="dev">${m.kazanan.length > 1 ? `Berabere: ${m.kazanan.map(esc).join(', ')}` : `${esc(m.kazanan[0])} kazandı!`}</div></section>
       <section class="kart"><h3>Kategorilere göre doğrular</h3>
         <table class="tablo"><tr><td></td>${m.takimlar.map((t) => `<td><b>${esc(t.ad)}</b></td>`).join('')}</tr>
         ${kat.map((k) => `<tr><td>${esc(k)}</td>${m.takimlar.map((t) => `<td>${t.kategoriler[k] ?? 0}</td>`).join('')}</tr>`).join('')}</table>
