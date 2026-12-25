@@ -9,8 +9,8 @@ const b = T.baslama(1); const S = 3600_000; const kisiler = (n) => Array.from({ 
 const mac = (m, kazanan, z, ek = {}) => ({ oyun: 'kapak', bahis: 1, tur: m.ad, izin: { 0: m.a, 1: m.b }, kurucu: m.a, z: z - 900, oyuncu: { 0: { u: m.a }, 1: { u: m.b } }, basla: { z: z - 500 }, ...(kazanan === undefined ? {} : { sonuc: { pay: kazanan ? { [kazanan]: 2 } : { [m.a]: 1, [m.b]: 1 }, z } }), ...ek });
 const an = (x) => Date.parse(`${x}+03:00`);
 test('günlük takvim: kayıt 20.00 kapanır, maçlar 21.00–22.00, her gün tek oyun', () => {
-  assert.equal(T.kayitTurnuvasi(an('2026-12-25T17:00:00')), 101); assert.equal(T.kayitTurnuvasi(an('2026-12-26T19:59:59')), 101); assert.equal(T.kayitTurnuvasi(an('2026-12-26T20:00:00')), 102); assert.equal(T.kayitTurnuvasi(an('2026-12-27T19:00:00')), 102);
-  assert.equal(T.baslama(101), an('2026-12-26T21:00:00')); assert.equal(T.kapanis(102), an('2026-12-27T20:00:00')); assert.equal(T.bitisi(101), an('2026-12-26T22:00:00')); assert.equal(T.sonTurnuva(an('2026-12-20T00:00:00')), null); assert.equal(T.sonTurnuva(an('2026-12-25T00:00:00')), 1); assert.equal(T.sonTurnuva(an('2026-12-26T20:00:00')), 101);
+  assert.equal(T.kayitTurnuvasi(an('2026-12-25T17:00:00')), 101); assert.equal(T.kayitTurnuvasi(an('2026-12-25T19:59:59')), 101); assert.equal(T.kayitTurnuvasi(an('2026-12-25T20:00:00')), 102); assert.equal(T.kayitTurnuvasi(an('2026-12-26T19:00:00')), 102);
+  assert.equal(T.baslama(101), an('2026-12-25T21:00:00')); assert.equal(T.kapanis(102), an('2026-12-26T20:00:00')); assert.equal(T.bitisi(101), an('2026-12-25T22:00:00')); assert.equal(T.sonTurnuva(an('2026-12-20T00:00:00')), null); assert.equal(T.sonTurnuva(an('2026-12-25T00:00:00')), 1); assert.equal(T.sonTurnuva(an('2026-12-25T20:00:00')), 101);
   for (let n = 101; n < 111; n++) { assert.equal(T.oyunlari(n).length, 1); assert.ok(T.GUN_AYAR[T.oyunlari(n)[0]]); assert.notDeepEqual(T.oyunlari(n), T.oyunlari(n + 1)); } assert.equal(T.bitisi(1), an('2026-12-27T22:00:00'), 'süren haftalık turnuva yerinde kalır');
 });
 const D = T.baslama(101); const dk = 60000; const gkayit = (n) => ({ 101: { penalti: Object.fromEntries(kisiler(n).map((u) => [u, { z: D - 2 * S, b: T.kapanis(101) }])) } });
@@ -68,4 +68,9 @@ test('günlük turnuva: ilk tur uzarsa final geç açılır ama en az 10 dakikas
   const k = gkayit(4); const [x, y] = T.agac(101, 'penalti', k, {}, D).turlar[0]; const km = { x: gmac(x, x.a, D + 2 * dk, D + 41 * dk), y: gmac(y, y.a, D + dk, D + 5 * dk) }; const [f] = T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), D + 42 * dk).turlar[1];
   assert.deepEqual([f.a, f.b, f.acilis, f.son], [x.a, y.a, D + 41 * dk, D + 60 * dk]); km.x = gmac(x, x.a, D + 2 * dk, D + 41 * dk);
   const k9 = gkayit(9); const g = T.agac(101, 'penalti', k9, {}, D + 60 * dk).turlar.flat().filter((m) => m.acilis); assert.ok(g.length && g.every((m) => m.son - m.acilis >= 10 * dk));
+});
+
+test('takvim öne alındı: eski kapanış saatiyle yapılan kayıtlar sayılır, kapanıştan sonraki sayılmaz', () => {
+  const k = { 101: { penalti: { a: { z: an('2026-12-25T18:00:00'), b: an('2026-12-26T20:00:00') }, b: { z: an('2026-12-25T19:30:00'), b: an('2026-12-25T20:00:00') }, c: { z: an('2026-12-25T19:20:00'), b: an('2026-12-26T20:00:00') } } }, 102: { pisti: { d: { z: an('2026-12-25T17:30:00'), b: an('2026-12-27T20:00:00') } } } };
+  assert.deepEqual(T.katilanlar(101, 'penalti', k).sort(), ['a', 'b']); assert.deepEqual(T.katilanlar(102, 'pisti', k), ['d']); assert.deepEqual(T.oyunlari(101), ['penalti']);
 });

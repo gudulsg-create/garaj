@@ -1038,7 +1038,7 @@ body:has(.tr-sayfa){background:#050a24}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.2.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.2.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10256,7 +10256,8 @@ const DK = 60_000; const UZATMA = SAAT; // son dakikada başlayan maçın bitmes
 const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'istif']]; // her hafta sıradaki ikili
 const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sure: 600, not: '2 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, istif: { ek: 2, sure: 600, not: '70 yük' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
 
-const ILK = 101; const GUN_BAZ = Date.parse('2026-12-26T21:00:00+03:00'); const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
+const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const ONE_ALINDI = Date.parse('2026-12-25T19:10:00+03:00'); // ilk günlük turnuva 26'sından 25'ine alındı, hepsi bir gün öne kaydı
+const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
 const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
 const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
@@ -10278,8 +10279,8 @@ const sonTurnuva = (t) => (t >= kapanis(ILK) ? ILK + Math.floor((t - kapanis(ILK
 /** Eşleşmeleri belli olup bitmemiş turnuvalar. */
 const surenler = (t) => [...(t >= BAZ && t < bitisi(1) + UZATMA ? [1] : []), ...(sonTurnuva(t) >= ILK ? [sonTurnuva(t)] : [])];
 
-/** Geçerli kayıtlar, kura sırasıyla. */
-function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k?.b === kapanis(no) && k.z < k.b).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
+/** Geçerli kayıtlar, kura sırasıyla. Takvim bir gün öne alınmadan önce eski kapanış saatiyle yapılan kayıtlar da sayılır. */
+function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k && (k.b === kapanis(no) || (gunluk(no) && k.z < ONE_ALINDI && k.b === kapanis(no) + GUN)) && k.z < kapanis(no)).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
 const macAdi = (no, oyun, r, j) => `${no}-${oyun}-${r}-${j}`;
 
 /** Masayı ortak biçime çevirir: {id, acildi, gelen: [üye], basladi, bitti, kazanan: üye | null (berabere)}. */
