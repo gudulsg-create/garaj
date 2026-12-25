@@ -1,4 +1,4 @@
-// Garaj — şans çarkının 3B sahnesi: lastik kasnak, kabartma dilimler, ödül modelleri, yaylı ibre, ışıklı çerçeve ve saçılan ödül.
+// Garaj — şans çarkının 3B sahnesi: ahşap kasnak, kabartma dilimler, ödül modelleri, yaylı ibre, ışıklı çerçeve ve saçılan ödül.
 import { motorKur } from '../uc/motor.js';
 import { sekil, cember, levhaModeli } from '../uc/sekil.js';
 import { yerlestir, pencere } from '../uc/matris.js';
@@ -15,8 +15,8 @@ const yay = (r, a, b, n) => Array.from({ length: n + 1 }, (_, i) => { const t = 
 /** Dilim tepede durur; ortası (0, 0). Üstünde ince bir pah ve kabarık yüz var. */
 function dilimModeli() { return sekil().levha([[0, 0.02], ...yay(0.9, 68, 112, 14)], 0, 0.14, [0.72, 0.72, 0.72]).levha([[0, 0.12], ...yay(0.865, 70.5, 109.5, 14)], 0.085, 0.05, 0xffffff).bitir(); }
 function kasnakModeli() {
-  const s = yatir(sekil().torna([[0.9, -0.12], [0.95, -0.17], [1.07, -0.16], [1.13, -0.1], [1.145, 0], [1.13, 0.1], [1.07, 0.16], [0.95, 0.17], [0.91, 0.13]], 0x24272c, 72));
-  for (let i = 0; i < 44; i++) for (const y of [-1, 1]) { const a = ((i + (y > 0 ? 0.5 : 0)) / 44) * PI * 2; s.ekle(sekil().kutu(0, 0, 0, 0.06, 0.1, 0.12, 0, 0x353a41).bitir(), yerlestir(Math.cos(a) * 1.13, Math.sin(a) * 1.13, y * 0.075, 0, 0, a)); }
+  const s = yatir(sekil().torna([[0.9, -0.12], [0.95, -0.17], [1.07, -0.16], [1.13, -0.1], [1.145, 0], [1.13, 0.1], [1.07, 0.16], [0.95, 0.17], [0.91, 0.13]], 0x8a4a22, 72).torna([[1.135, -0.03], [1.16, -0.02], [1.16, 0.02], [1.135, 0.03]], ALTIN, 72));
+  for (let i = 0; i < 16; i++) { const a = ((i + 0.5) / 16) * PI * 2; s.kure(Math.cos(a) * 1.03, Math.sin(a) * 1.03, 0.165, 0.032, 0.032, 0.022, ALTIN, 8, 12); }
   return s.bitir();
 }
 function cubukModeli() { const s = yatir(sekil().torna([[0.885, 0.05], [0.9, 0.15], [0.935, 0.18], [0.965, 0.165]], KROM, 72)); for (let i = 0; i < 24; i++) { const a = (7.5 + i * 15) * DER; const [x, y] = [Math.cos(a) * 0.925, Math.sin(a) * 0.925]; s.cubuk([x, y, 0.12], [x, y, 0.27], 0.017, KROM, 10).kure(x, y, 0.275, 0.026, 0.026, 0.026, KROM, 8, 12); } for (let i = 0; i < N; i++) { const a = (22.5 + i * 45) * DER; s.cubuk([Math.cos(a) * 0.2, Math.sin(a) * 0.2, 0.1], [Math.cos(a) * 0.9, Math.sin(a) * 0.9, 0.1], 0.013, KROM, 8); } return s.bitir(); }
@@ -36,7 +36,6 @@ const ODUL = {
   kalkan: () => sekil().levha(KALKAN, 0, 0.05, KROM).levha(KALKAN.map(([x, y]) => [x * 0.78, y * 0.78]), 0.03, 0.03, 0x2f7fd6).kutu(0, -0.005, 0.05, 0.03, 0.17, 0.02, 0.008, 0xffffff).kutu(0, 0.025, 0.05, 0.13, 0.03, 0.02, 0.008, 0xffffff).bitir(),
   katla: () => sekil().levha([[-0.09, -0.02], [0.035, -0.02], [0.07, 0.17], [-0.03, 0.17]], 0, 0.06, 0xffe066).levha([[-0.05, -0.18], [0.1, 0.045], [-0.03, 0.045], [-0.045, -0.03]], 0, 0.06, 0xffe066).bitir(),
   cerceve: () => { const k = (r) => [[r, -r], [r, r], [-r, r], [-r, -r]]; return sekil().halka(k(0.15), k(0.105), 0, 0.07, ALTIN).levha(k(0.11), -0.015, 0.02, 0xbfe3f5).kure(0, 0.025, 0.01, 0.04, 0.045, 0.03, 0xe9b48a, 10, 14).kure(0, -0.075, 0, 0.075, 0.05, 0.03, 0x2f7fd6, 10, 14).bitir(); },
-  bot: () => sekil().kutu(0, 0, 0, 0.27, 0.2, 0.12, 0.04, 0xc9d3dc).kutu(0, 0.005, 0.06, 0.2, 0.1, 0.02, 0.02, KOYU).kure(-0.05, 0.01, 0.075, 0.022, 0.022, 0.012, [0.3, 0.95, 1, 0.8], 8, 12).kure(0.05, 0.01, 0.075, 0.022, 0.022, 0.012, [0.3, 0.95, 1, 0.8], 8, 12).cubuk([0, 0.09, 0], [0, 0.16, 0], 0.01, KROM, 8).kure(0, 0.17, 0, 0.026, 0.026, 0.026, 0xf23a28, 8, 12).bitir(),
 };
 /** Para sayısı ve yerleri: büyük ödülde yığın büyür. */
 const YIGIN = { c250: [[0, 0, 0]], c500: [[-0.06, -0.02, 0], [0.06, 0.02, 0.05]], c1000: [[-0.1, -0.04, 0], [0.1, -0.04, 0.02], [0, 0.05, 0.06]], c2500: [[-0.13, -0.05, 0], [0.13, -0.05, 0], [0, -0.06, 0.05], [-0.07, 0.06, 0.04], [0.07, 0.06, 0.07]] };

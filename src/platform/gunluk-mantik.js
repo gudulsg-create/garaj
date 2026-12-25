@@ -6,7 +6,6 @@ export const BASLA = gunNo(Date.parse('2026-12-26T12:00:00+03:00')); // önceki 
 export const TUR_GUN = 30;
 export const CARK_ARA = 4;
 export const CERCEVE_GUN = 7;
-export const EK_BOT = 10;
 /** Beş günde bir ikiye katlanır: 100, 200, 400, 800, 1.600, 3.200; 30. gün son bir kez daha katlanır. */
 export const gunOdul = (n) => (n === TUR_GUN ? 2 : 1) * GUNLUK * 2 ** Math.floor((n - 1) / 5);
 
@@ -19,7 +18,7 @@ export const CARK = [
   { id: 'c1000', kisa: '1.000', ad: '1.000 coin', anlat: 'Hesabına eklendi.', coin: 1000, w: 9 },
   { id: 'cerceve', kisa: 'Çerçeve', ad: 'Altın çerçeve', anlat: `Profil fotoğrafın ${CERCEVE_GUN} gün altın çerçeveyle görünür, herkes görür.`, w: 11 },
   { id: 'c2500', kisa: '2.500', ad: '2.500 coin', anlat: 'Büyük ödül! Hesabına eklendi.', coin: 2500, w: 3 },
-  { id: 'bot', kisa: '+10 bot', ad: `${EK_BOT} ek bot oyunu`, anlat: `Bugün botlarla ${EK_BOT} coinli oyun daha oynayabilirsin.`, w: 7 },
+  { id: 'c100', kisa: '100', ad: '100 coin', anlat: 'Hesabına eklendi.', coin: 100, w: 7 },
 ];
 /** Çarkın durduğu dilim: üye ve o günkü girişin sunucu saatinden. */
 export function carkSonucu(uye, z) {

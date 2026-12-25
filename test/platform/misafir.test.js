@@ -32,6 +32,10 @@ test('bot oyunu: başlangıç ve sonuç bir kez yazılır, ödeme ortadakini aş
   assert.deepEqual(d({ a: o }), { bakiye: 950, oyunda: 50 }); assert.deepEqual(d({ a: o }, z + 2 * 86400000), { bakiye: 950, oyunda: 0 }); assert.equal(d({ a: { ...o, s: { p: 100, z: z + 5 } } }).bakiye, 1050); assert.equal(d({ a: { ...o, s: { p: 0, z: z + 5 } } }).bakiye, 950);
   assert.equal(d(Object.fromEntries(Array.from({ length: 14 }, (_, i) => [`o${i}`, { ...o, z: z + i * 10, s: { p: 100, z: z + i * 10 + 5 } }])), z + 999).bakiye, 1500); assert.equal(d({ a: { ...o, b: 400 } }).bakiye, 1000);
 });
+test('botlara karşı coin kazanılmaz: bitiş anından sonra başlayan oyun deftere işlemez, önce başlayan tamamlanır', async () => {
+  const { defter, BOT_COIN_SON } = await import('../../src/platform/coin-mantik.js'); const T = BOT_COIN_SON; const d = (z, p) => defter({ bot: { ali: { a: { o: 'batak', b: 50, n: 4, z, ...(p === undefined ? {} : { s: { p, z: z + 60000 } }) } } }, simdi: z + 99999 }).uye('ali');
+  assert.deepEqual(d(T, 200), { bakiye: 1000, oyunda: 0 }); assert.deepEqual(d(T + 5, 0), { bakiye: 1000, oyunda: 0 }); assert.deepEqual(d(T + 5), { bakiye: 1000, oyunda: 0 }); assert.equal(d(T - 1, 200).bakiye, 1150);
+});
 test('son giriş günü Türkiye saatine göre yazılır', async () => {
   const { sonGiris, gunNo } = await import('../../src/platform/coin-mantik.js'); const t = Date.parse('2026-12-17T00:30:00+03:00'); const g = (x) => { const z = Date.parse(x); return { [gunNo(z)]: z }; };
   assert.equal(sonGiris(g('2026-12-17T00:05:00+03:00'), t), 'bugün girdi'); assert.equal(sonGiris({ ...g('2026-12-10T10:00:00+03:00'), ...g('2026-12-16T23:50:00+03:00') }, t), 'dün girdi');

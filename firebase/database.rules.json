@@ -102,6 +102,66 @@
     }
    }
   },
+  "oyunsonu": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$id": {
+    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('y').val() === root.child('uidler').child(auth.uid).val()",
+    ".validate": "$id.length <= 40 && newData.hasChildren(['o', 'z', 'y', 'k'])",
+    "o": {
+     ".validate": "newData.isString() && newData.val().matches(/^(sucortagi|kimfarkli|ajansensin|kapis|kacak|kafatopu)$/)"
+    },
+    "z": {
+     ".validate": "newData.isNumber() && newData.val() <= now + 60000 && newData.val() > now - 2592000000"
+    },
+    "y": {
+     ".validate": "newData.val() === root.child('uidler').child(auth.uid).val()"
+    },
+    "m": {
+     ".validate": "newData.val() === 800 || newData.val() === 1500 || newData.val() === 2500"
+    },
+    "k": {
+     "$uye": {
+      ".validate": "newData.hasChildren(['g']) && root.child('uyeler').child($uye).exists()",
+      "g": {
+       ".validate": "newData.val() === 0 || newData.val() === 1"
+      },
+      "r": {
+       ".validate": "newData.val() === 0 || newData.val() === 1"
+      },
+      "p": {
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 10000000 && newData.val() % 1 === 0"
+      },
+      "$diger": {
+       ".validate": false
+      }
+     }
+    },
+    "$diger": {
+     ".validate": false
+    }
+   }
+  },
+  "tekil": {
+   ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+   "$oyun": {
+    "$uye": {
+     ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && $oyun.matches(/^(ucus|sapan|parca|teker|kacak|balik)$/)",
+     ".validate": "newData.hasChildren(['n', 't', 'z'])",
+     "n": {
+      ".validate": "newData.isNumber() && newData.val() % 1 === 0 && ((!data.exists() && newData.val() >= 1 && newData.val() <= 100) || (data.exists() && newData.val() > data.val() && newData.val() <= data.val() + 100))"
+     },
+     "t": {
+      ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000000 && (!data.exists() || newData.val() >= data.val())"
+     },
+     "z": {
+      ".validate": "newData.val() === now"
+     },
+     "$diger": {
+      ".validate": false
+     }
+    }
+   }
+  },
   "lakaplar": {
    ".read": "auth != null",
    "$uye": {

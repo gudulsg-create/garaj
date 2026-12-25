@@ -44,7 +44,7 @@ export function misafirSayfasi(kok) {
     if ('ad' in x) { if (adAl(kok)) { adDegis = false; ciz(); } return; } if ('degis' in x) { adDegis = true; ciz(); return; }
     if (x.oyun) { secim.oyun = x.oyun; const ek = KMASA[x.oyun]?.ek; if (ek && !ek.some(([k]) => k === secim.ek)) secim.ek = ek[0][0]; if (!sureleri(x.oyun).some((s) => s.sn === secim.sure)) secim.sure = 120; ciz(); return; }
     if (x.ek) { secim.ek = Number(x.ek); ciz(); return; } if (x.sure) { secim.sure = Number(x.sure); ciz(); return; }
-    if ('botla' in x) { try { await botBaslat({ oyun: secim.oyun, bahis: 0, ek: secim.ek, bot: 1 }, ben().ad); } catch (err) { hata = err.message; ciz(); } return; }
+    if ('botla' in x) { try { await botBaslat({ oyun: secim.oyun, ek: secim.ek, bot: 1 }, ben().ad); } catch (err) { hata = err.message; ciz(); } return; }
     if ('ac' in x) {
       mesgul = true; hata = ''; ciz(); const b = ben(); const id = `${Math.floor((Date.now() + fark) / 1000).toString(36)}${Math.random().toString(36).slice(2, 8)}`; const ortak = { oyun: secim.oyun, bahis: 0, sure: TOPLU[secim.oyun] ?? secim.sure, kurucu: b.id, ad: b.ad, oturan: { [uid]: true } };
       try { await yaz(`mmasa/${id}`, KMASA[secim.oyun] ? { ...ortak, ek: secim.ek, z: ZAMAN, oyuncu: { 0: { u: b.id, z: ZAMAN, ad: b.ad } } } : { ...ortak, olusturma: ZAMAN }); location.hash = `#misafir/${id}`; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Masa açılamadı: ${err.message}`; }

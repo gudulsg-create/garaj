@@ -4,6 +4,7 @@ import { baslat as soylemeBaslat } from '../oyunlar/soyleme/ui.js';
 import { baslat as sucortagiBaslat } from '../oyunlar/sucortagi/ui.js';
 import { baslat as kimfarkliBaslat } from '../oyunlar/kimfarkli/ui.js';
 import { baslat as yarismaBaslat } from '../oyunlar/yarisma/ui.js';
+import { baslat as pasaparollaBaslat } from '../oyunlar/pasaparolla/ui.js';
 import { baslat as ajanBaslat } from '../oyunlar/ajansensin/ui.js';
 import { baslat as irtifaBaslat } from '../oyunlar/irtifa/ui.js';
 import { baslat as ucusBaslat } from '../oyunlar/atari/ucus-ui.js';
@@ -12,6 +13,7 @@ import { baslat as parcaBaslat } from '../oyunlar/atari/parca-ui.js';
 import { baslat as tekerBaslat } from '../oyunlar/atari/teker-ui.js';
 import { baslat as balikBaslat } from '../oyunlar/atari/balik-ui.js';
 import { baslat as kacakBaslat } from '../oyunlar/atari/kacak-ui.js';
+import { baslat as kafaBaslat } from '../oyunlar/kafatopu/ui.js';
 import { baslat as geceBaslat } from '../oyunlar/gece/ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
@@ -20,7 +22,7 @@ const MASKE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 const BUYUTEC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM15 15l6 6M8 10h4"/></svg>';
 const SORU = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0zM9 9a3 3 0 1 1 4 2.83Q12 12 12 14m0 3v.1"/></svg>';
 const AJAN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 11h20M5 11l3-8 4 2 4-2 3 8M10 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm10 0a3 3 0 1 1-6 0 3 3 0 1 1 6 0zm-10 0q2-2 4 0"/></svg>';
-
+const CEMBER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 16V8h2.500a2.500 2.500 0 0 1 0 5H10M12 2v.1M17 3.300v.1M20.700 7v.1M22 12v.1M20.700 17v.1M17 20.700v.1M12 22v.1M7 20.700v.1M3.300 17v.1M2 12v.1M3.300 7v.1M7 3.300v.1"/></svg>';
 
 export const OYUNLAR = [
   {
@@ -64,6 +66,14 @@ export const OYUNLAR = [
     baslat: yarismaBaslat,
   },
   {
+    id: 'pasaparolla',
+    ad: 'Pasaparolla',
+    aciklama: "A'dan Z'ye harf çemberi: ipucunu oku, o harfle başlayan cevabı bul. Bilemezsen pas de, süren bitmeden çemberi tamamla!",
+    oyuncu: 'Tek başına ya da 2–4 kişi · tek telefon',
+    resim: CEMBER,
+    baslat: pasaparollaBaslat,
+  },
+  {
     id: 'ajansensin',
     ad: 'Ajan Sensin',
     aciklama: "Herkesin kelimesi aynı, ajanların kartında sadece 'Ajan sensin' yazıyor. Tek kelimeyle anlatın, ajanları bulun!",
@@ -92,6 +102,7 @@ export const OYUNLAR = [
 const cizgi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** Tek kişilik oyunlar: herkes kendi telefonunda kendi rekorunu kırar. */
 export const TEK_OYUNLAR = [
+  { id: 'kafatopu', ad: 'Kafa Topu', oyuncu: 'Garaj üyeleriyle maç', resim: cizgi('M15 9A6 6 0 1 1 3 9a6 6 0 1 1 12 0zM7 8v.1m4-.1v.1M7 11.5q2 1.500 4 0M5 18h7l3 3H5zM22 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0z'), baslat: kafaBaslat },
   { id: 'cepbalik', ad: 'Cep Balığı', oyuncu: 'Eski telefon oyunu', resim: cizgi('M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l4-4v8zM8 11h.01'), baslat: balikBaslat },
   { id: 'kacaklastik', ad: 'Kaçak Lastik', oyuncu: 'Tek başına ya da yarış', resim: cizgi('M20 13a7 7 0 1 1-14 0 7 7 0 1 1 14 0zM16 13a3 3 0 1 1-6 0 3 3 0 1 1 6 0zM1 9h4M2 13h2M1 17h4'), baslat: kacakBaslat },
   { id: 'ucankafa', ad: 'Uçan Kafa', oyuncu: 'Profil fotoğrafın uçar', resim: cizgi('M21 12a6 6 0 1 1-12 0 6 6 0 1 1 12 0zM13 11v.1m4-.1v.1M13.5 14q1.500 1 3 0M9 10L2 7l3 7h4'), baslat: ucusBaslat },

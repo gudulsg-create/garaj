@@ -5,15 +5,16 @@ import { UCUS_TURU, KANAL } from '../oyunlar/ucus/tur.js';
 import { oturanlar } from '../masa/kmasa-mantik.js';
 import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
-import { gunNo as gunNo0, seriHesapla, kazandi, CARK, EK_BOT } from './gunluk-mantik.js';
+import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 
 const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 export const BASLANGIC = 1000;
 export const HEDIYE_EN_COK = 10000; // yöneticinin bir seferde verebileceği
-export const BOT_BAHIS = [10, 25, 50];
-export const BOT_GUNLUK = 10; // kişi başına günde en çok coinli bot oyunu
-export const botHakki = (seri, gun) => BOT_GUNLUK + (kazandi(seri, 'bot', gun) ? EK_BOT : 0);
+const BOT_BAHIS = [10, 25, 50];
+const BOT_GUNLUK = 10; // eski coinli bot oyunlarında günlük sınır
+/** Bu andan sonra başlayan bot oyunu deftere işlemez: botlara karşı coin ne kazanılır ne kaybedilir. */
+export const BOT_COIN_SON = 1798236900000;
 const GUN = 24 * 3600_000;
 export const gunNo = gunNo0;
 
@@ -105,8 +106,8 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, l] of Object.entries(bot ?? {})) {
     const gunde = {};
     for (const [id, k] of Object.entries(l)) {
-      let gecerli = false; if (!BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10) continue;
-      sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= botHakki(seri[u], g)) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
+      let gecerli = false; if (!(k.z < BOT_COIN_SON) || !BOT_BAHIS.includes(k.b) || !Number.isInteger(k.n) || k.n < 2 || k.n > 10) continue;
+      sirala(k.z, 1, id, () => { const g = gunNo(k.z); if (al(u) < k.b || (gunde[g] ?? 0) >= BOT_GUNLUK) return; gunde[g] = (gunde[g] ?? 0) + 1; gecerli = true; ekle(u, -k.b); if (!k.s && (simdi ?? 0) - k.z < GUN) kilit(u, k.b); });
       if (k.s && Number.isInteger(k.s.p) && k.s.p > 0 && k.s.p <= k.b * k.n) sirala(Math.max(k.s.z, k.z + 1), 0, id, () => { if (gecerli) ekle(u, k.s.p); });
     }
   }
