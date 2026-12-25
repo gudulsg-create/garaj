@@ -808,3 +808,6 @@ body:has(.tr-sayfa){background:#050a24}
 /* 7'den çok kutulu karne: daha alçak kutular */
 .od-ist:has(span:nth-child(7)){gap:10px 8px}.od-ist:has(span:nth-child(7)) span{padding:8px 3px 7px}
 .od-ist:has(span:nth-child(10)){grid-template-columns:repeat(4,1fr);gap:9px 7px;margin:12px 0 16px}.od-ist:has(span:nth-child(10)) span:nth-child(n){transform:rotateX(14deg);padding:7px 2px 6px}.od-ist:has(span:nth-child(10)) small{font-size:12px;line-height:1.15}.od:has(.od-ist span:nth-child(10)) .od-sahne{height:min(34vh,310px)}
+
+.ob-tsl .id-cuzdan{background:linear-gradient(135deg,#17133f 0%,#251a5c 60%,#3a1d4f 100%);border-color:#f27a1a;color:#fff}.ob-tsl .id-cuzdan span{color:#ffb070;letter-spacing:.01em}.ob-tsl .id-cuzdan b{color:#fff}.ob-tsl .id-cuzdan p{color:#d9d4f2}.ob-tsl .oyunust h2{color:#17133f}.ob-tsl .id-yatir{background:#f27a1a!important;color:#17133f!important}
+.od-maclar{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0;color:inherit}.od-maclar caption{text-align:left;font-weight:800;padding:6px 0}.od-maclar th,.od-maclar td{padding:5px 4px;text-align:center;border-top:1px solid #ffffff22}.od-maclar th:nth-child(2),.od-maclar td:nth-child(2){text-align:left}.od-maclar small{opacity:.7}

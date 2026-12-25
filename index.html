@@ -827,6 +827,9 @@ body:has(.tr-sayfa){background:#050a24}
 .od-ist:has(span:nth-child(7)){gap:10px 8px}.od-ist:has(span:nth-child(7)) span{padding:8px 3px 7px}
 .od-ist:has(span:nth-child(10)){grid-template-columns:repeat(4,1fr);gap:9px 7px;margin:12px 0 16px}.od-ist:has(span:nth-child(10)) span:nth-child(n){transform:rotateX(14deg);padding:7px 2px 6px}.od-ist:has(span:nth-child(10)) small{font-size:12px;line-height:1.15}.od:has(.od-ist span:nth-child(10)) .od-sahne{height:min(34vh,310px)}
 
+.ob-tsl .id-cuzdan{background:linear-gradient(135deg,#17133f 0%,#251a5c 60%,#3a1d4f 100%);border-color:#f27a1a;color:#fff}.ob-tsl .id-cuzdan span{color:#ffb070;letter-spacing:.01em}.ob-tsl .id-cuzdan b{color:#fff}.ob-tsl .id-cuzdan p{color:#d9d4f2}.ob-tsl .oyunust h2{color:#17133f}.ob-tsl .id-yatir{background:#f27a1a!important;color:#17133f!important}
+.od-maclar{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0;color:inherit}.od-maclar caption{text-align:left;font-weight:800;padding:6px 0}.od-maclar th,.od-maclar td{padding:5px 4px;text-align:center;border-top:1px solid #ffffff22}.od-maclar th:nth-child(2),.od-maclar td:nth-child(2){text-align:left}.od-maclar small{opacity:.7}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -1033,7 +1036,7 @@ body:has(.tr-sayfa){background:#050a24}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.2.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.2.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -15184,7 +15187,15 @@ function kartPuani(s, m) {
 }
 const kartTuru = (p) => (p === null || p === undefined ? 'yok' : p >= 82 ? 'yildiz' : p >= 72 ? 'altin' : p >= 65 ? 'gumus' : 'bronz');
 
-return { haftaIstatistigi, kartPuani, kartTuru };
+/** Sezonun bütün haftalarından toplam: {sezon: true, mac, ilk, dk, gol, kk, sari, kir, as, puan (ortalama), maclar: [{hafta, ...haftanın istatistiği, puan}]}. Hiç oynamadıysa null, veri yoksa undefined. */
+function sezonIstatistigi(o, haftalar) {
+  const l = Object.entries(haftalar ?? {}).map(([h, x]) => [Number(h), haftaIstatistigi(o, x)]).filter(([, s]) => s !== undefined); if (!l.length) return undefined;
+  const maclar = l.filter(([, s]) => s).sort((a, b) => a[0] - b[0]).map(([hafta, s]) => ({ hafta, ...s, puan: kartPuani(s, o.m) })); if (!maclar.length) return null;
+  const top = (k) => maclar.reduce((t, x) => t + (Number(x[k]) || 0), 0); const asVar = maclar.some((x) => x.as !== undefined);
+  return { sezon: true, mac: maclar.length, ilk: maclar.filter((x) => x.ilk).length, dk: top('dk'), gol: top('gol'), kk: top('kk'), sari: top('sari'), kir: top('kir'), ...(asVar ? { as: top('as') } : {}), puan: Math.round(top('puan') / maclar.length), maclar };
+}
+
+return { haftaIstatistigi, kartPuani, kartTuru, sezonIstatistigi };
 })();
 M["oyuncu-detay.js"] = (() => {
 // Garaj — Haftanın 11'inde bir oyuncuya dokununca açılan maç karnesi: üstte dönen 3B forma, altta skor tabelası ve istatistikler.
@@ -15196,6 +15207,7 @@ const { kartTuru } = M["oyuncu-kart.js"];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KULUP = { gs: '3604', fb: '3592', bjk: '3590' };
 /** Karnedeki kutular: [ad, değer, vurgu]. */
+const rakipKisa = (x) => String(x ?? '').replace(/\s+(A\.Ş\.|FUTBOL KULÜBÜ A\.Ş\.|FK|SK|A\.Ş)$/, '').replace(/^(CORENDON|ÇAYKUR|TÜMOSAN|ZECORNER|İKAS|ARCA|ATAKAŞ|RAMS) /, '').toLocaleLowerCase('tr').replace(/(^|\s)(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('tr'));
 function karne(s, kaleci = false) {
   const kart = [['Sarı kart', s.sari, s.sari ? 'sari' : ''], ['Kırmızı kart', s.kir, s.kir ? 'kotu' : '']]; const yenen = ['Yenen gol', s.ye, s.ye ? '' : 'iyi']; const sure = ['Süre', `${s.dk}’`, s.dk >= 90 ? 'iyi' : '']; const gol = ['Gol', s.gol, s.gol ? 'iyi' : ''];
   if (s.as === undefined) return [sure, gol, ['Kadro', s.ilk ? 'İlk 11' : 'Yedek', ''], ...kart, yenen];
@@ -15207,10 +15219,12 @@ function karne(s, kaleci = false) {
 /** islem: {degistir, cikar} verilirse düğmeleri çıkar. */
 function oyuncuDetay({ o, kisa, hatAdi, s, puan, hafta, etiket = '', alt = '', rakipAd = '', islem = null }) {
   document.querySelector('.od')?.remove(); const tur = kartTuru(puan); const d = document.createElement('dialog'); d.className = `od od-${tur}`; d.setAttribute('aria-label', `${o.ad}, ${etiket || `${hafta}. hafta`} istatistikleri`); const biz = { arma: armaHtml({ id: KULUP[o.t], ad: TAKIM[o.t] }, TAKIM[o.t]), ad: TAKIM[o.t] };
-  let tabela = ''; if (s) { const onlar = { arma: armaHtml({ id: '', ad: s.rakip }, rakipAd), ad: rakipAd }; const [ev, dep] = s.evMi ? [biz, onlar] : [onlar, biz]; const [a, b] = s.evMi ? [s.at, s.ye] : [s.ye, s.at]; tabela = `<div class="od-tabela"><span>${ev.arma}<b>${esc(ev.ad)}</b></span><strong>${a}<i>-</i>${b}</strong><span>${dep.arma}<b>${esc(dep.ad)}</b></span></div>`; }
+  let tabela = ''; if (s && !s.sezon) { const onlar = { arma: armaHtml({ id: '', ad: s.rakip }, rakipAd), ad: rakipAd }; const [ev, dep] = s.evMi ? [biz, onlar] : [onlar, biz]; const [a, b] = s.evMi ? [s.at, s.ye] : [s.ye, s.at]; tabela = `<div class="od-tabela"><span>${ev.arma}<b>${esc(ev.ad)}</b></span><strong>${a}<i>-</i>${b}</strong><span>${dep.arma}<b>${esc(dep.ad)}</b></span></div>`; }
   d.innerHTML = `<button class="od-kapat" data-od="kapat" aria-label="Kapat">×</button><div class="od-sahne"><canvas></canvas><div class="od-puan"><b>${puan ?? '–'}</b><small>${esc(hatAdi)}</small></div><div class="od-kulup">${biz.arma}</div></div>
-    <h3>${esc(o.ad)}</h3><p class="od-alt">${etiket || `${hafta}. hafta`}${s && !s.ilk ? ' · yedekten girdi' : ''}${alt ? ` · ${esc(alt)}` : ''}</p>${tabela}
-    ${s ? `<div class="od-ist">${karne(s, hatAdi === 'Kaleci').map(([a, b, v]) => `<span class="${v}"><b>${b}</b><small>${a}</small></span>`).join('')}</div>${s.kk ? '<p class="od-alt">Kendi kalesine gol attı.</p>' : ''}` : `<p class="od-yok">${etiket ? 'Devre oylamasında haftalık maç istatistiği gösterilmez.' : s === null ? 'Bu hafta ligde oynamadı.' : 'Maç istatistiği daha gelmedi.'}</p>`}
+    <h3>${esc(o.ad)}</h3><p class="od-alt">${etiket || `${hafta}. hafta`}${s && !s.sezon && !s.ilk ? ' · yedekten girdi' : ''}${alt ? ` · ${esc(alt)}` : ''}</p>${tabela}
+    ${s?.sezon ? `<div class="od-ist">${[['Maç', s.mac], ['İlk 11', s.ilk], ['Dakika', s.dk], ['Gol', s.gol], ['Asist', s.as ?? '–'], ['Sarı', s.sari], ['Kırmızı', s.kir], ['Ort. puan', s.puan]].map(([a, b]) => `<span><b>${b}</b><small>${a}</small></span>`).join('')}</div>
+      <table class="od-maclar"><caption>Bu sezon ligde oynadığı maçlar</caption><thead><tr><th scope="col">Hf</th><th scope="col">Rakip</th><th scope="col">Skor</th><th scope="col">Dk</th><th scope="col">Gol</th><th scope="col">Puan</th></tr></thead><tbody>${s.maclar.map((x) => `<tr><td>${x.hafta}</td><td>${esc(rakipKisa(x.rakip))} <small>${x.evMi ? 'ev' : 'dep.'}</small></td><td>${x.at}-${x.ye}</td><td>${x.dk}${x.ilk ? '' : '*'}</td><td>${x.gol || ''}${x.as ? ` <small>+${x.as}a</small>` : ''}${x.kir ? ' 🟥' : x.sari ? ' 🟨' : ''}</td><td><b>${x.puan}</b></td></tr>`).join('')}</tbody></table><p class="od-alt">* yedekten girdi. Skor kendi takımı önce yazılır.</p>`
+    : s ? `<div class="od-ist">${karne(s, hatAdi === 'Kaleci').map(([a, b, v]) => `<span class="${v}"><b>${b}</b><small>${a}</small></span>`).join('')}</div>${s.kk ? '<p class="od-alt">Kendi kalesine gol attı.</p>' : ''}` : `<p class="od-yok">${etiket ? (s === null ? 'Bu sezon ligde süre almadı.' : 'Maç istatistiği daha gelmedi.') : s === null ? 'Bu hafta ligde oynamadı.' : 'Maç istatistiği daha gelmedi.'}</p>`}
     <div class="od-is">${islem ? '<button class="ana" data-od="degistir">Başkasını seç</button><button data-od="cikar">Kadrodan çıkar</button>' : '<button class="ana" data-od="kapat">Tamam</button>'}</div>`;
   let sahne = null; const sayac = { no: 0 }; const bit = () => { cancelAnimationFrame(sayac.no); sahne?.kapat(); sahne = null; d.remove(); window.removeEventListener('hashchange', bit); };
   d.addEventListener('close', bit); window.addEventListener('hashchange', bit); d.addEventListener('click', (e) => { if (e.target === d) { bit(); return; } const x = e.target.closest('[data-od]')?.dataset.od; if (!x) return; bit(); islem?.[x]?.(); });
@@ -15271,19 +15285,21 @@ const { TAKIM, oyuncuId } = M["kadro.js"];
 const { oyuncuDetay } = M["oyuncu-detay.js"];
 const { sahaResmi } = M["oyuncu-uc.js"];
 const { kisaAd } = M["mac.js"];
-const { haftaIstatistigi, kartPuani, kartTuru } = M["oyuncu-kart.js"];
+const { haftaIstatistigi, kartPuani, kartTuru, sezonIstatistigi } = M["oyuncu-kart.js"];
 const { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu } = M["onbir-mantik.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const zaman = (t) => new Date(t).toLocaleString('tr-TR', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Istanbul' });
 const kalan = (ms) => { const d = Math.max(0, Math.ceil(ms / 60000)); return d >= 2880 ? `${Math.floor(d / 1440)} gün ${Math.floor((d % 1440) / 60)} saat` : d >= 60 ? `${Math.floor(d / 60)} saat ${d % 60} dakika` : `${d} dakika`; };
 const KISA_HAT = { K: 'KL', D: 'DF', O: 'OS', F: 'FV' };
+const SEZON = (() => { const d = new Date(); const y = d.getFullYear() - (d.getMonth() < 6 ? 1 : 0); return `${y}–${String(y + 1).slice(2)}`; })();
 const baslik = (x) => String(x ?? '').replace(/\s+(A\.Ş\.|FK|SK)$/, '').toLocaleLowerCase('tr').replace(/(^|[\s.])(\p{L})/gu, (_, a, b) => a + b.toLocaleUpperCase('tr'));
 const kartRengi = (s) => (s.kir ? '<i class="oc-krm" role="img" aria-label="Kırmızı kart"></i>' : s.sari ? '<i class="oc-sri" role="img" aria-label="Sarı kart"></i>' : '0');
 /** Oyuncu kartı. s: haftanın istatistiği (null: oynamadı, undefined: veri yok); hat: sahadaki yeri; buyuk: istatistikli seçim kartı. */
 function kartHtml(o, s, hat, buyuk, alt = '') {
-  const p = kartPuani(s, o.m); const ust = `<span class="oc-ust"><b>${p ?? '–'}</b><small>${KISA_HAT[hat]}</small></span><span class="ob-forma">${o.no || ''}</span><strong class="ob-ad">${buyuk && kisa(o.ad) !== o.ad ? `<small>${esc(o.ad.replace(kisa(o.ad), '').trim())}</small>` : ''}${esc(kisa(o.ad))}</strong>`;
-  if (!buyuk) return `<span class="oc oc-${kartTuru(p)} t-${o.t}">${ust}<small class="oc-not">${alt || (s ? (s.gol ? `${s.gol} gol` : `${s.dk} dk`) : s === null ? 'oynamadı' : '&nbsp;')}</small></span>`;
+  const p = s?.sezon ? s.puan : kartPuani(s, o.m); const ust = `<span class="oc-ust"><b>${p ?? '–'}</b><small>${KISA_HAT[hat]}</small></span><span class="ob-forma">${o.no || ''}</span><strong class="ob-ad">${buyuk && kisa(o.ad) !== o.ad ? `<small>${esc(o.ad.replace(kisa(o.ad), '').trim())}</small>` : ''}${esc(kisa(o.ad))}</strong>`;
+  if (!buyuk) return `<span class="oc oc-${kartTuru(p)} t-${o.t}">${ust}<small class="oc-not">${alt || (s?.sezon ? (s.gol ? `${s.gol} gol` : `${s.mac} maç`) : s ? (s.gol ? `${s.gol} gol` : `${s.dk} dk`) : s === null ? 'oynamadı' : '&nbsp;')}</small></span>`;
+  if (s?.sezon) return `<span class="oc oc-buyuk oc-${kartTuru(p)} t-${o.t}">${ust}<span class="oc-ist">${[['Maç', s.mac], ['Dakika', s.dk], ['Gol', s.gol], ['Asist', s.as ?? '–'], ['Sarı', s.sari], ['Kırmızı', s.kir]].map(([a, b]) => `<span><small>${a}</small><b>${b}</b></span>`).join('')}</span><small class="oc-not">${s.ilk} maçta ilk 11${s.kk ? `, ${s.kk} kendi kalesine` : ''}. Puan sezon ortalaması.</small></span>`;
   const ist = s ? [['Süre', `${s.dk} dk`], ['Gol', s.gol], ['Kart', kartRengi(s)], ['Yenen', s.ye], ['Kadro', s.ilk ? 'İlk 11' : 'Yedek'], ['Skor', `${s.at}-${s.ye}`]] : null;
   return `<span class="oc oc-buyuk oc-${kartTuru(p)} t-${o.t}">${ust}${ist ? `<span class="oc-ist">${ist.map(([a, b]) => `<span><small>${a}</small><b>${b}</b></span>`).join('')}</span><small class="oc-not">${s.kk ? 'Kendi kalesine gol. ' : ''}${esc(baslik(s.rakip))} ${s.evMi ? 'evde' : 'deplasmanda'}</small>` : `<small class="oc-not oc-bos">${s === null ? 'Bu hafta ligde oynamadı' : 'Maç istatistiği daha gelmedi'}</small>`}</span>`;
 }
@@ -15296,9 +15312,9 @@ function onbirDurumu() { const l = oylamalar(coinVerisi().maclar); const t = sim
 
 function onbirSayfasi(kok) {
   let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false; let haftalar = {}; let basaDon = false; let kapatDetay = null; let aktifIst = null; const istH = (o) => (o.devre ? null : o.hafta);
-  const ist = (o, hafta) => haftaIstatistigi(o, haftalar[hafta]); const puan = (o, hafta) => kartPuani(ist(o, hafta), o.m);
+  const ist = (o, hafta) => (hafta ? haftaIstatistigi(o, haftalar[hafta]) : sezonIstatistigi(o, haftalar)); const puan = (o, hafta) => { const s = ist(o, hafta); return s?.sezon ? s.puan : kartPuani(s, o.m); };
   const istGetir = async () => { try { const r = await fetch(`data/oyuncular.json?v=${Math.floor(Date.now() / 60000)}`); if (!r.ok) return; haftalar = (await r.json()).haftalar ?? {}; ciz(); } catch { /* istatistiksiz de oy verilir */ } };
-  const cerceve = (ic) => `<div class="on-sayfa ob-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Haftanın 11’i</h2></div>${ic}</div>`;
+  let tema = false; const cerceve = (ic) => `<div class="on-sayfa ob-sayfa ${tema ? 'ob-tsl' : ''}"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>${tema ? 'İlk yarının 11’i' : 'Haftanın 11’i'}</h2></div>${ic}</div>`;
   const yer = (o, i, alt, dugme, hafta) => `<${dugme ? `button data-yuva="${i}"` : o ? `button data-bak="${o.id}" data-bi="${i}" data-bh="${hafta}" data-alt="${esc(alt ?? '')}"` : 'div'} class="ob-oyuncu ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? `${esc(o.ad)}${puan(o, hafta) ? `, puanı ${puan(o, hafta)}` : ''}` : 'seçilmedi'}">${o ? kartHtml(o, ist(o, hafta), YUVALAR[i], false, alt) : `<span class="oc oc-secilmedi"><b>+</b><small>${hatAdi[YUVALAR[i]]}</small></span>`}</${dugme || o ? 'button' : 'div'}>`;
   const saha = (l, dugme, hafta) => { let i = 0; return `<div class="ob-saha">${HATLAR.map(([, n]) => `<div class="ob-hat">${Array.from({ length: n }, () => { const x = l[i]; const h = yer(x?.o, i, x?.alt, dugme, hafta); i++; return h; }).join('')}</div>`).reverse().join('')}</div>`; };
   const takimYazi = '<p class="ob-takimlar"><span class="t-gs">Galatasaray</span><span class="t-fb">Fenerbahçe</span><span class="t-bjk">Beşiktaş</span></p>';
@@ -15327,11 +15343,11 @@ function onbirSayfasi(kok) {
     if (hata && !oylar) { kok.innerHTML = cerceve(`<p class="hata">${esc(hata)}</p>`); return; }
     if (!d.maclarHam || !oylar) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Oylama yükleniyor…</p></section>'); return; }
     const kadro = kadroKur(ek); const t = simdi(); const l = oylamalar(d.maclar); const acik = l.find((o) => oylamaDurumu(o, t) === 'acik'); const gelecek = l.find((o) => oylamaDurumu(o, t) === 'bekliyor'); const biten = l.filter((o) => oylamaDurumu(o, t) === 'bitti').reverse();
-    let govde = '';
+    let govde = ''; tema = !!acik?.devre;
     if (acik) {
       aktifIst = istH(acik); const benim = oylar[acik.anahtar]?.[u.id]; if (hazirlanan !== acik.anahtar) { hazirlanan = acik.anahtar; const k = benim?.k?.split(',') ?? []; sec = oyGecerli(k, kadro) ? k : Array(11).fill(null); degistir = !benim; }
       const n = sec.filter(Boolean).length; const katilan = Object.values(oylar[acik.anahtar] ?? {}).length;
-      govde += `<section class="id-cuzdan"><div><span>${acik.devre ? `${acik.ad}nın 11’i` : `${acik.ad} oylaması`}</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${acik.devre ? `Ligin ilk yarısının en iyilerini seç. Lig yeniden başlayınca, ${zaman(acik.bit)} kapanır.` : `${zaman(acik.bit)} kapanır.`} Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
+      govde += `<section class="id-cuzdan"><div><span>${acik.devre ? `Trendyol Süper Lig ${SEZON}, ilk yarı` : `${acik.ad} oylaması`}</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${acik.devre ? `Ligin ilk yarısının en iyilerini seç. Kartlarda oyuncunun bu sezon ligde oynadığı bütün maçlar sayılır. Lig yeniden başlayınca, ${zaman(acik.bit)} kapanır.` : `${zaman(acik.bit)} kapanır.`} Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
         ${saha(sec.map((id) => (id ? { o: kadro.get(id) } : null)), degistir, aktifIst)}${takimYazi}${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
         ${degistir ? `${yuva !== null ? listeHtml(kadro, aktifIst) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada boş yere dokunup oyuncu seç (${n}/11). Seçtiğine dokununca maç istatistikleri açılır.`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
     } else if (gelecek) govde += `<section class="id-cuzdan"><div><span>Sıradaki oylama</span><b class="ob-kalan">${gelecek.ad}</b></div><p>${gelecek.devre ? `${zaman(gelecek.bas)} açılır, lig yeniden başlayınca ${zaman(gelecek.bit)} kapanır.` : `Son maçtan sonra, ${zaman(gelecek.bas)} açılır ve 24 saat sürer.`}</p></section>`;
@@ -15344,7 +15360,7 @@ function onbirSayfasi(kok) {
   kok.addEventListener('click', async (e) => {
     if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#onbir'); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset; const u = aktifUye(); hata = ''; bilgi = '';
-    const bak = (id, i, hafta, alt, islem) => { const o = kadroKur(ek).get(id); if (!o) return; const s = ist(o, hafta); kapatDetay = oyuncuDetay({ o, kisa: kisa(o.ad), hatAdi: hatAdi[YUVALAR[i]], s, puan: puan(o, hafta), hafta, etiket: hafta ? '' : 'İlk yarı', alt, rakipAd: s ? kisaAd({ id: '', ad: s.rakip }) : '', islem }); };
+    const bak = (id, i, hafta, alt, islem) => { const o = kadroKur(ek).get(id); if (!o) return; const s = ist(o, hafta); kapatDetay = oyuncuDetay({ o, kisa: kisa(o.ad), hatAdi: hatAdi[YUVALAR[i]], s, puan: puan(o, hafta), hafta, etiket: hafta ? '' : `${SEZON} sezonu`, alt, rakipAd: s && !s.sezon ? kisaAd({ id: '', ad: s.rakip }) : '', islem }); };
     if (x.bak) { bak(x.bak, Number(x.bi), Number(x.bh), x.alt); return; }
     if (x.yuva && sec[x.yuva]) { const i = Number(x.yuva); bak(sec[i], i, aktifIst, '', { degistir: () => { yuva = i; basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, cikar: () => { sec[i] = null; yuva = null; ciz(); } }); return; }
     if (x.yuva) { yuva = Number(x.yuva); basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (x.takim) { takim = x.takim; basaDon = true; ciz(); } else if (x.hafta) { secHafta = x.hafta; ciz(); }

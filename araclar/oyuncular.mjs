@@ -1,7 +1,7 @@
 // Garaj — TFF maç sayfalarından Galatasaray, Fenerbahçe, Beşiktaş oyuncularının maç istatistiklerini okur, data/oyuncular.json yazar.
-// Haftanın 11'i oyuncu kartları bunu kullanır. tff.mjs'den sonra çalışır (maç listesi data/maclar.json'dan gelir).
+// Haftanın 11'i oyuncu kartları bunu kullanır. Sezonun bütün oynanmış maçları fikstürden bulunur; bir kez okunan maç saklanır.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
-import { TAKIMLAR, KOK, getir } from './tff.mjs';
+import { TAKIMLAR, KOK, getir, fiksturOku } from './tff.mjs';
 
 const coz = (s) => String(s ?? '').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n))).replace(/&#39;/g, "'").replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 /** "45+1.dk" → 45, "75.dk" → 75; okunamazsa null. */
@@ -26,7 +26,10 @@ export function macKadroOku(html) {
 }
 
 async function calistir() {
-  const { maclar } = JSON.parse(readFileSync(new URL('../data/maclar.json', import.meta.url), 'utf8')); const yol = new URL('../data/oyuncular.json', import.meta.url);
+  const { maclar: yakin } = JSON.parse(readFileSync(new URL('../data/maclar.json', import.meta.url), 'utf8')); const ids = new Set(Object.values(TAKIMLAR).map((t) => t.id));
+  const tarih = Object.fromEntries(yakin.map((m) => [m.macId, m.tarih])); let fikstur = [];
+  try { fikstur = fiksturOku(await getir(`${KOK}?pageID=198`)).filter((m) => ids.has(m.ev.id) || ids.has(m.dep.id)); } catch (e) { console.warn(`Fikstür okunamadı: ${e.message}`); }
+  const maclar = fikstur.length > 20 ? fikstur.map((m) => ({ ...m, tarih: tarih[m.macId] ?? '2000-01-01T00:00:00+03:00' })) : yakin; const yol = new URL('../data/oyuncular.json', import.meta.url);
   const veri = existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')) : { kaynak: 'tff.org', haftalar: {} }; const simdi = Date.now(); let okunan = 0;
   for (const m of maclar) {
     if (!m.skor || !m.tarih || Date.parse(m.tarih) > simdi) continue; const bizim = Object.entries(TAKIMLAR).filter(([, t]) => t.id === m.ev.id || t.id === m.dep.id); const h = (veri.haftalar[m.hafta] ??= {});
@@ -36,7 +39,6 @@ async function calistir() {
     for (const [ad, t] of bizim) { const evMi = t.id === m.ev.id; const l = evMi ? k.ev : k.dep; if (l.length) h[ad] = { mac: m.macId, rakip: (evMi ? m.dep : m.ev).ad, evMi, at: evMi ? m.skor.ev : m.skor.dep, ye: evMi ? m.skor.dep : m.skor.ev, l, ...(h[ad]?.ek ? { ek: h[ad].ek } : {}) }; }
   }
   for (const h of Object.keys(veri.haftalar).sort((a, b) => b - a)) if (!Object.keys(veri.haftalar[h]).length) delete veri.haftalar[h];
-  for (const h of Object.keys(veri.haftalar).sort((a, b) => b - a).slice(8)) delete veri.haftalar[h];
   writeFileSync(yol, `${JSON.stringify(veri)}\n`); console.log(`${okunan} maç okundu, haftalar: ${Object.keys(veri.haftalar).join(', ')}`);
 }
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].replace(/\\/g, '/').split('/').pop())) calistir().catch((e) => { console.error(e); process.exit(1); });

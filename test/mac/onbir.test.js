@@ -27,3 +27,11 @@ test('devre arası: haftalık oylama bitince ilk yarının 11i açılır, lig ye
   assert.equal(oylamaDurumu(d, Date.parse('2026-12-25T17:00:00+03:00')), 'acik'); assert.equal(oylamaDurumu(d, Date.parse('2027-01-15T20:00:00+03:00')), 'bitti'); assert.equal(l.filter((o) => o.devre).length, 1);
   assert.deepEqual(l.map((o) => o.anahtar), ['h15', 'h16', 'd16', 'h17']);
 });
+
+test('sezon istatistiği: bütün haftalar toplanır, ortalama puan çıkar', async () => {
+  const { sezonIstatistigi } = await import('../../src/platform/oyuncu-kart.js');
+  const o = { ad: 'Barış Alper Yılmaz', no: 53, t: 'gs', m: 'OF' }; const h = (gol, dk, ek) => ({ gs: { rakip: 'X A.Ş.', evMi: true, at: 2, ye: 1, l: [{ no: 53, ad: 'BARIŞ ALPER YILMAZ', ilk: dk === 90, gol, kk: 0, sari: 0, kir: 0, dk }], ...(ek ? { ek: { 53: { as: 1 } } } : {}) } });
+  const s = sezonIstatistigi(o, { 1: h(1, 90, true), 2: h(0, 30), 3: { gs: { rakip: 'Y', evMi: false, at: 0, ye: 0, l: [] } } });
+  assert.equal(s.mac, 2); assert.equal(s.ilk, 1); assert.equal(s.dk, 120); assert.equal(s.gol, 1); assert.equal(s.as, 1); assert.deepEqual(s.maclar.map((x) => x.hafta), [1, 2]); assert.ok(s.puan > 60);
+  assert.equal(sezonIstatistigi(o, {}), undefined); assert.equal(sezonIstatistigi(o, { 3: { gs: { l: [] } } }), null);
+});

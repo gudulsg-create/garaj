@@ -17,3 +17,11 @@ export function kartPuani(s, m) {
   if (kale || def) p += s.ye === 0 && s.dk >= 60 ? (kale ? 12 : 8) : -Math.min(8, s.ye * 2) * (s.dk / 90); return Math.round(Math.min(99, Math.max(40, p)));
 }
 export const kartTuru = (p) => (p === null || p === undefined ? 'yok' : p >= 82 ? 'yildiz' : p >= 72 ? 'altin' : p >= 65 ? 'gumus' : 'bronz');
+
+/** Sezonun bütün haftalarından toplam: {sezon: true, mac, ilk, dk, gol, kk, sari, kir, as, puan (ortalama), maclar: [{hafta, ...haftanın istatistiği, puan}]}. Hiç oynamadıysa null, veri yoksa undefined. */
+export function sezonIstatistigi(o, haftalar) {
+  const l = Object.entries(haftalar ?? {}).map(([h, x]) => [Number(h), haftaIstatistigi(o, x)]).filter(([, s]) => s !== undefined); if (!l.length) return undefined;
+  const maclar = l.filter(([, s]) => s).sort((a, b) => a[0] - b[0]).map(([hafta, s]) => ({ hafta, ...s, puan: kartPuani(s, o.m) })); if (!maclar.length) return null;
+  const top = (k) => maclar.reduce((t, x) => t + (Number(x[k]) || 0), 0); const asVar = maclar.some((x) => x.as !== undefined);
+  return { sezon: true, mac: maclar.length, ilk: maclar.filter((x) => x.ilk).length, dk: top('dk'), gol: top('gol'), kk: top('kk'), sari: top('sari'), kir: top('kir'), ...(asVar ? { as: top('as') } : {}), puan: Math.round(top('puan') / maclar.length), maclar };
+}
