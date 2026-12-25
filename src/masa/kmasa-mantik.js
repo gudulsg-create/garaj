@@ -8,7 +8,7 @@ import { kapakKur, kapakUygula, kapakDus, kapakGec } from './kapak.js';
 import { istifKur, istifUygula, istifDus, istifBitir, UZUNLUK, ISTIF_SURE } from './istif.js';
 import { tombalaKur, tombalaUygula, tombalaDus, tombalaBitir, TOMBALA_SURE } from './tombala.js';
 import { pistiKur, pistiDagit, pistiIlerle, pistiUygula, pistiDus } from './pisti.js';
-import { penaltiKur, penaltiUygula, penaltiDus, penaltiBekleyen } from './penalti.js';
+import { penaltiKur, penaltiUygula, penaltiDus, penaltiBekleyen, penaltiHazir } from './penalti.js';
 import { zarKur, zarUygula, zarDus, zarGec, zarBekleyen } from './zar.js';
 import { sudokuKur, sudokuUygula, sudokuDus, sudokuSureBitti, ZORLUK } from './sudoku.js';
 
@@ -21,7 +21,7 @@ export const KMASA = {
   kapak: { ad: 'Kapak Maçı', az: 2, en: 2, ek: [[16, '2 gol']], kur: kapakKur, ilerle: () => {}, uygula: kapakUygula, dus: kapakDus, bekleyen: siradaki, acilacak: () => [] },
   istif: { ad: 'İstif', az: 2, en: 6, ek: Object.entries(UZUNLUK).map(([k, [ad]]) => [Number(k), ad]), kur: istifKur, ilerle: () => {}, uygula: istifUygula, dus: istifDus, bekleyen: () => [], acilacak: () => [] },
   pisti: { ad: 'Pişti', az: 2, en: 4, sayilar: [2, 4], ek: [[1, 'Tek deste'], [5, '51 puan'], [10, '101 puan']], kur: pistiKur, dagit: pistiDagit, ilerle: pistiIlerle, uygula: pistiUygula, dus: pistiDus, bekleyen: siradaki, acilacak: (s) => (s.faz === 'dagit' && s.yeni ? [0, 1, 2, 3] : []) },
-  penalti: { ad: 'Penaltı', az: 2, en: 2, kartsiz: true, ek: [[3, '3 atış'], [5, '5 atış'], [10, '10 atış']], kur: penaltiKur, ilerle: () => {}, uygula: penaltiUygula, dus: penaltiDus, bekleyen: penaltiBekleyen, acilacak: () => [] },
+  penalti: { ad: 'Penaltı', az: 2, en: 2, kartsiz: true, ek: [[3, '3 atış'], [5, '5 atış'], [10, '10 atış']], kur: penaltiKur, ilerle: () => {}, uygula: penaltiUygula, dus: penaltiDus, hazir: penaltiHazir, bekleyen: penaltiBekleyen, acilacak: () => [] },
   zar: { ad: 'Zar', az: 2, en: 10, ek: [[1, 'Tek atış'], [3, '3 tur'], [5, '5 tur']], kur: zarKur, ilerle: () => {}, uygula: zarUygula, dus: zarDus, bekleyen: zarBekleyen, acilacak: () => [] },
   tombala: { ad: 'Tombala', az: 2, en: 10, ek: [[1, '1 kart'], [2, '2 kart'], [3, '3 kart']], kur: tombalaKur, ilerle: () => {}, uygula: tombalaUygula, dus: tombalaDus, bekleyen: () => [], acilacak: () => [] },
   sudoku: { ad: 'Sudoku', az: 2, en: 6, ek: Object.entries(ZORLUK).map(([k, [ad]]) => [Number(k), ad]), kur: sudokuKur, ilerle: () => {}, uygula: sudokuUygula, dus: sudokuDus, bekleyen: () => [], acilacak: () => [] },
@@ -66,6 +66,7 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
       const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000 || s.faz !== 'oyna' || s.sira !== d) continue;
       uyari.push({ i: d, k: yuzbirGec(s, d) ? 'sure' : 'gec' }); son = h.z; ilerle(); continue;
     }
+    if (h.h === 'x|9' && o.hazir) { o.hazir(s, k); continue; }
     if (h.h[0] === 'x') {
       const d = Number(h.h.slice(2)); if (h.z < son + m.sure * 1000) continue;
       if (TOPLU[m.oyun]) SURE_BITTI[m.oyun](s); else if (o.bekleyen(s, deger).includes(d)) { o.dus(s, d); uyari.push({ i: d, k: 'sure' }); son = h.z; ilerle(); } continue;

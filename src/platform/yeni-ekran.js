@@ -4,6 +4,7 @@ import { takimi } from '../masa/pisti.js';
 import { BOLGE, AUT, muhur } from '../masa/penalti.js';
 import { toplami } from '../masa/zar.js';
 import { penaltiSahne } from './penalti-uc.js';
+import { penaltiSirali, penaltiDuzen } from './penalti-ekran.js';
 import { tombalaSahne } from './tombala-uc.js';
 import { kartSahnesi } from './kart-uc.js';
 
@@ -81,6 +82,7 @@ const YAZI = { gol: 'Gol!', kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
 export const penalti = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
+    const duzen = penaltiDuzen(e.s, e.yerel); if (duzen) return penaltiSirali.ciz(e, kisa); if (duzen === null) return '<section class="on-bekle"><span class="donen"></span><p>Oyuncular sahaya çıkıyor…</p></section>';
     const { s, b, yerel, m } = e; if (yerel.uc === undefined) yerel.uc = penaltiSahne(); uc = yerel.uc; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
     const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const ilk = b < 0 ? 0 : b; const adim = gecen < KICK ? 0 : gecen < 2 * KICK ? 1 : null; const son = adim !== null ? g.at(-1) : null; const kim = adim === 0 ? ilk : 1 - ilk; const eskiSkor = (i) => s.skor[i] - (son && son[i].sonuc === 'gol' && (adim === 0 || i === kim) && !(adim === 0 && i === kim && gecen > 700) && !(adim === 1 && i === kim && gecen > KICK + 700) ? 1 : 0);
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, g.length) }, (_, k) => { const x = k === g.length - 1 && son && (adim === 0 || i === kim) ? null : g[k]?.[i]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
@@ -93,17 +95,19 @@ export const penalti = {
       ${bekle ? '' : a === 'vurus' ? `<div class="pn-tur" role="group" aria-label="Vuruş türü"><button data-sert="0" aria-pressed="${!yerel.sert}" class="${yerel.sert ? '' : 'secili'}"><b>Plase</b><small>Kaleyi bulur, o tarafa atlayan kurtarır</small></button><button data-sert="1" aria-pressed="${!!yerel.sert}" class="${yerel.sert ? 'secili' : ''}"><b>Sert</b><small>Tam köşeye atlayan kurtarır, ${AUT} yüzdeyle auta gider</small></button></div>` : `<p class="pn-ozet">Vuruşun: <b>${BOLGE[yerel.vurus].toLocaleLowerCase('tr')}, ${yerel.sert ? 'sert' : 'plase'}</b>${a === 'tamam' ? `<br>Atlayışın: <b>${BOLGE[yerel.atlama].toLocaleLowerCase('tr')}</b>` : ''}</p><div class="ms-dugme">${a === 'tamam' ? '<button class="ana" data-gonder>Gönder</button>' : ''}<button data-geri>Baştan seç</button></div>`}
       <p class="not">Her atışta ikiniz de hem vuruşunuzu hem atlayışınızı gizlice seçersiniz, sonra ikisi birden oynanır. ${m.tur || !m.bahis ? '' : 'Uzatmalarda da eşit kalırsa coinler iade edilir.'}</p>`;
   },
-  sonra({ o, b, yerel, oyna, ciz, id }) {
+  sonra(a) {
+    if (a.o.s.mod !== 'klasik') penaltiSirali.sonra(a); if (penaltiDuzen(a.o.s, a.yerel) !== false) return; const { o, b, yerel, oyna, ciz, id } = a;
     const { s } = o; clearTimeout(yerel.zaman); const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const sirada = [700, KICK, KICK + 700, 2 * KICK].find((x) => x > gecen); if (sirada) yerel.zaman = setTimeout(ciz, sirada - gecen + 20);
     if (b < 0 || s.bitti || s.faz !== 'ac' || s.acik[b] || yerel.acilan === s.tur) return; const k = oku(tuzAdi(`${id}-${b}`))?.[s.tur]; if (!k || muhur(k.v, k.t, s.tohum, s.tur) !== s.muhur[b]) return; yerel.acilan = s.tur; oyna(`r|${k.v}|${k.t}`, [], true).then((ok) => { if (!ok) { yerel.acilan = null; setTimeout(ciz, 1500); } });
   },
   async muhurle({ s, b, yerel, oyna, id: masa }, v) { const id = `${masa}-${b}`; const t = tuzUret(); sakla(tuzAdi(id), { ...(oku(tuzAdi(id)) ?? {}), [s.tur]: { v, t } }); await oyna(`h|${muhur(v, t, s.tohum, s.tur)}`, [], true); yerel.gonderiliyor = false; },
   tikla(a, x, dugme) {
+    const duzen = penaltiDuzen(a.s, a.yerel); if (duzen === null) return; if (duzen) { penaltiSirali.tikla(a, x); return; }
     const { s, b, yerel, ciz } = a; if (b < 0 || s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; if (x.sert) { yerel.sert = x.sert === '1'; ciz(); return; } if ('geri' in dugme.dataset) { yerel.vurus = null; yerel.atlama = null; ciz(); return; }
     if (x.bolge) { if (yerel.vurus == null) yerel.vurus = Number(x.bolge); else if (yerel.atlama == null) yerel.atlama = Number(x.bolge); ciz(); return; } if ('gonder' in dugme.dataset) { yerel.gonderiliyor = true; penalti.muhurle(a, `${yerel.vurus}${yerel.sert ? 's' : 'p'}${yerel.atlama}`); }
   },
-  oto(a) { const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
-  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); if (uc === yerel.uc) uc = null; },
+  oto(a) { if (a.s.mod === 'sirali') { penaltiSirali.oto(a); return; } const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
+  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
 };
 
 // ---------- Zar ----------
