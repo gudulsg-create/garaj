@@ -1,50 +1,51 @@
-// Garaj için yazılmış, absürt sohbet havasında özgün replikler (hiçbir diziden alıntı değildir). Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
+// Gerçek atasözleri, anonim türküler ve eski ozanların sözleri (telif süresi dolmuş): [söz, kimin]. Uydurma söz eklenmez.
+// Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
 const SOZLER = [
-  'Ben küsmedim. Sadece konuşmama kararımı sana sözlü olarak bildiriyorum.',
-  '– Beş dakikaya oradayım.\n– Evden çıktın mı?\n– Beş dakika dediğim o zaten.',
-  'Bu masada haklı olmak yetmiyor, bir de sesinin çıkması lazım.',
-  '– Çay koyayım mı?\n– Yok, kalkıyorum.\n– Üç saattir kalkıyorsun.\n– Koy o zaman.',
-  'Hesabı bölüşelim demedim, hesabı konuşalım dedim.',
-  '– Kaybettin.\n– Kaybetmedim, oyun erken bitti.',
-  'Benim bir prensibim var ama şu an yanımda değil.',
-  'Ben bu işin uzmanı değilim ama uzmanı da burada değil.',
-  '– Neden geç kaldın?\n– Erken çıkmaya geç başladım.',
-  'Plan şu: önce plan yapacağız.',
-  '– Bu sandalye benimdi.\n– Üstünde adın mı yazıyor?\n– Yazıyor.\n– Kötü yazmışsın, okunmuyor.',
-  'Kimseye söyleme dedim, ona da kimseye söyleme demişsin.',
-  'Sinirli değilim. Yüzümün boş hâli bu.',
-  '– Bir şey mi oldu?\n– Yok.\n– Tamam.\n– Sormayacak mısın?',
-  'Tost dediğin iki kişilik olmaz, o anlaşmazlıktır.',
-  'Ben o fotoğrafta varım, sadece çeken benim.',
-  '– Kuralı biliyor musun?\n– Kuralı değil, ruhunu biliyorum.',
-  'Bu saatten sonra bana yakışmaz dedim, saat daha dörttü.',
-  'Ona kızgın değilim ama selamımı biraz kısalttım.',
-  '– Yardım lazım mı?\n– Bitti.\n– Tam geliyordum.',
-  'Bana güven demiyorum, güvenmeme sebebini yaz diyorum.',
-  'Arabayı uzağa park etmedim, sizi yakına topladım.',
-  '– Kaç şeker?\n– Bıraktım ben şekeri.\n– Kaç?\n– İki.',
-  'Haklısın ama bunu söyleyiş saatini beğenmedim.',
-  'Herkes sussun, bir şey unutacağım.',
-  'Üç kişi karar aldık, ikimizin haberi yok.',
-  '– Açılışı kim yapacak?\n– Neyin açılışını?\n– Konunun.',
-  'Ben kazanmak için oynamıyorum. Kaybedince söylüyorum bunu.',
-  'O laf bana değildi biliyorum, yine de üstüme oturdu.',
-  '– Telefonun niye kapalı?\n– Arayan olmuyordu, dinlendirdim.',
-  'Bir şey diyeceğim ama ortam buna hazır değil. Işığı biraz kısın.',
-  'Kahvaltıya çağırıp ekmeği bana aldırmak nedir?',
-  '– Sen kimin tarafındasın?\n– Cam kenarının.',
-  'Bunu büyütmeyelim dedik, şimdi toplantısı var.',
-  'Eşyayı taşımadım ama taşınırken çok üzüldüm.',
-  '– Şaka yaptım.\n– Kime?\n– İşte onu ayarlayamadım.',
-  'Son kez söylüyorum. Bundan sonrakiler tekrar.',
-  'Alınmadım, not aldım.',
-  '– Bu ne kokusu?\n– Fikir pişiyor.\n– Altını kıs.',
-  'Ben geldim diye kalkmayın, ben de oturmaya gelmedim. Neyse, oturayım.',
-  'Zar bana karşı bir tavır içinde, bunu konuşmamız lazım.',
-  '– Yolu biliyor musun?\n– Dönüşünü biliyorum.',
-  'Emanet verdiğim tornavidayı değil, o günkü bakışını unutmam.',
-  '– Tamam mıyız?\n– Tamamız.\n– Eksik kim o zaman?',
-  'Garajda toplanalım dedik, garaj da bizi bekliyormuş gibi yaptı.',
+  ['Dönen dönsün, ben dönmezem yolumdan.', 'Pir Sultan Abdal'],
+  ['İyilik yap denize at, balık bilmezse Hâlik bilir.', 'Atasözü'],
+  ['Selam verdim, rüşvet değildir deyü almadılar.', 'Fuzûlî'],
+  ['Aslan yattığı yerden belli olur.', 'Atasözü'],
+  ['Üç derdim var birbirinden seçilmez: bir ayrılık, bir yoksulluk, bir ölüm.', 'Karacaoğlan'],
+  ['Bir elin nesi var, iki elin sesi var.', 'Atasözü'],
+  ['Ya olduğun gibi görün, ya göründüğün gibi ol.', 'Mevlânâ'],
+  ['Öfkeyle kalkan zararla oturur.', 'Atasözü'],
+  ['Ben gelmedim dava için, benim işim sevi için. Dostun evi gönüllerdir, gönüller yapmaya geldim.', 'Yunus Emre'],
+  ['Ateş düştüğü yeri yakar.', 'Atasözü'],
+  ['Eline, diline, beline sahip ol.', 'Hacı Bektaş Veli'],
+  ['Nerede birlik, orada dirlik.', 'Atasözü'],
+  ['Söz ola kese savaşı, söz ola kestire başı.', 'Yunus Emre'],
+  ['Su uyur, düşman uyumaz.', 'Atasözü'],
+  ['Nush ile uslanmayanı etmeli tekdir, tekdir ile uslanmayanın hakkı kötektir.', 'Ziya Paşa'],
+  ['Davul bile dengi dengine çalar.', 'Atasözü'],
+  ['İlim ilim bilmektir, ilim kendin bilmektir.', 'Yunus Emre'],
+  ['Sabreden derviş muradına ermiş.', 'Atasözü'],
+  ['İncecikten bir kar yağar, tozar Elif Elif deyi.', 'Karacaoğlan'],
+  ['Gülme komşuna, gelir başına.', 'Atasözü'],
+  ['Sahipsiz olan memleketin batması haktır, sen sahip olursan bu vatan batmayacaktır.', 'Mehmet Âkif Ersoy'],
+  ['Ava giden avlanır.', 'Atasözü'],
+  ['Yahşi günde yâr yahşidir, yaman günde yetiş gardaş.', 'Atasözü'],
+  ['Dost kara günde belli olur.', 'Atasözü'],
+  ['Gelin tanış olalım, işi kolay kılalım, sevelim sevilelim, dünya kimseye kalmaz.', 'Yunus Emre'],
+  ['Ferman padişahın, dağlar bizimdir.', 'Dadaloğlu'],
+  ['Bir fincan kahvenin kırk yıl hatırı vardır.', 'Atasözü'],
+  ['Şu dağlar kömürdendir, geçen gün ömürdendir.', 'Türkü'],
+  ['Tüfek icat oldu, mertlik bozuldu.', 'Köroğlu'],
+  ['Dost acı söyler.', 'Atasözü'],
+  ['Dağ dağa kavuşmaz, insan insana kavuşur.', 'Atasözü'],
+  ['Şu ellerin taşı hiç bana değmez, ille dostun gülü yaralar beni.', 'Pir Sultan Abdal'],
+  ['Mal sahibi, mülk sahibi, hani bunun ilk sahibi? Mal da yalan, mülk de yalan, var biraz da sen oyalan.', 'Yunus Emre'],
+  ['Kurt kışı geçirir ama yediği ayazı unutmaz.', 'Atasözü'],
+  ['Üryan geldim, gene üryan giderim.', 'Karacaoğlan'],
+  ['Bin dost az, bir düşman çok.', 'Atasözü'],
+  ['Kara bahtım, kem talihim, taşa bassam iz olur.', 'Türkü'],
+  ['Olmaya devlet cihanda bir nefes sıhhat gibi.', 'Kanuni Sultan Süleyman (Muhibbî)'],
+  ['Yiğit düştüğü yerden kalkar.', 'Atasözü'],
+  ['Ayinesi iştir kişinin, lafa bakılmaz.', 'Ziya Paşa'],
+  ['Yalnız taş duvar olmaz.', 'Atasözü'],
+  ['Bir kez gönül yıktın ise, bu kıldığın namaz değil.', 'Yunus Emre'],
+  ['Arkadaşını söyle, sana kim olduğunu söyleyeyim.', 'Atasözü'],
+  ['İncinsen de incitme.', 'Hacı Bektaş Veli'],
+  ['Az veren candan, çok veren maldan.', 'Atasözü'],
 ];
 const GUN = 86400000;
 const TR = 3 * 3600000;
@@ -52,8 +53,8 @@ const tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', 
 
 export function gununSozu(an = Date.now()) {
   const gun = Math.floor((an + TR) / GUN);
-  const metin = SOZLER[((gun % SOZLER.length) + SOZLER.length) % SOZLER.length];
-  return { metin, tarih: tarih.format(an), yenile: (gun + 1) * GUN - TR };
+  const [metin, kimin] = SOZLER[((gun % SOZLER.length) + SOZLER.length) % SOZLER.length];
+  return { metin, kimin, tarih: tarih.format(an), yenile: (gun + 1) * GUN - TR };
 }
 
 export function sozKartiniKur(kart) {
@@ -65,13 +66,13 @@ export function sozKartiniKur(kart) {
   function goster() {
     clearTimeout(saat);
     const soz = gununSozu();
-    alinti.textContent = soz.metin;
+    alinti.textContent = soz.metin; kart.querySelector('cite').textContent = soz.kimin;
     kart.querySelector('time').textContent = soz.tarih;
     saat = setTimeout(goster, Math.max(1, soz.yenile - Date.now()));
   }
   dugme.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(alinti.textContent);
+      await navigator.clipboard.writeText(`${alinti.textContent} (${kart.querySelector('cite').textContent})`);
       bilgi.textContent = 'Kopyalandı';
     } catch { bilgi.textContent = 'Sözü seçerek kopyalayabilirsin.'; }
     clearTimeout(uyari);

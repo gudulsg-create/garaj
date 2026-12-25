@@ -804,4 +804,7 @@ body:has(.tr-sayfa){background:#050a24}
 .lig td:first-child{width:26px;font-weight:800}.lig tbody th{width:99%;max-width:0;font-weight:700}.lig tbody th>span{display:flex;align-items:center;gap:8px;min-width:0}.lig tbody th b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lig .arma.ufak b{overflow:visible}.lig td{min-width:23px}.lig td:nth-last-child(2){min-width:34px}.lig strong{font-size:17px;font-weight:800}
 .lig tbody tr>*{background:color-mix(in srgb,var(--ink) 4%,transparent)}.lig tbody tr>:first-child{border-radius:9px 0 0 9px}.lig tbody tr>:last-child{border-radius:0 9px 9px 0;min-width:32px}.lig .bizim>*{background:#ffd23f;color:#141210}.lig .bizim>*{box-shadow:0 2px 0 #c99a12}.gizli-yazi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:560px){.lig .genis{display:none}}
-.gun-soz blockquote{white-space:pre-line}
+.gun-soz cite{display:block;margin-top:6px;font-style:normal;font-weight:700;font-size:15px;color:var(--mut)}
+/* 7'den çok kutulu karne: daha alçak kutular */
+.od-ist:has(span:nth-child(7)){gap:10px 8px}.od-ist:has(span:nth-child(7)) span{padding:8px 3px 7px}
+.od-ist:has(span:nth-child(10)){grid-template-columns:repeat(4,1fr);gap:9px 7px;margin:12px 0 16px}.od-ist:has(span:nth-child(10)) span:nth-child(n){transform:rotateX(14deg);padding:7px 2px 6px}.od-ist:has(span:nth-child(10)) small{font-size:12px;line-height:1.15}.od:has(.od-ist span:nth-child(10)) .od-sahne{height:min(34vh,310px)}

@@ -23,7 +23,8 @@ const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate s
 export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 export const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
 const PAY = 15_000; // iki taraf oturduktan sonra oyunun başlaması için
-const SON_UZATMA = 5 * DK; // tur bitince süren maçın tamamlanması için
+const SON_UZATMA = 12 * DK; // tur bitince süren maçın tamamlanması için: oynanan maç kurayla kesilmesin
+const EN_KISA = 10 * DK; // önceki tur uzadıysa sıradaki maça kalan en kısa süre
 export const gunluk = (no) => no >= ILK;
 const oynanir = (no) => no === 1 || gunluk(no);
 export const baslama = (no) => (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
@@ -74,7 +75,7 @@ export function agac(no, oyun, kayit, maclar, t) {
   for (let r = 0; r < R; r++) {
     const son = bas + (r + 1) * aralik; turlar.push(Array.from({ length: 2 ** (R - 1 - r) }, (_, j) => {
       const ad = macAdi(no, oyun, r, j); const m = r ? { a: turlar[r - 1][2 * j].kazanan, b: turlar[r - 1][2 * j + 1].kazanan } : { a: kuyruk.shift(), b: j < bay ? undefined : kuyruk.shift() }; Object.assign(m, { ad, son });
-      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (!m.a || !m.b) return m;
+      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (gunluk(no)) m.son = Math.max(son, m.acilis + EN_KISA); if (!m.a || !m.b) return m;
       const l = (maclar[ad] ?? []).filter((x) => x.izin === [m.a, m.b].sort().join('|') && x.gelen.every((u) => u === m.a || u === m.b)).filter((x) => gunluk(no) || !x.iptal); if (gunluk(no)) return gunlukMac(m, l, t); const oyn = l.find((x) => x.kazanan && x.basladi <= son && x.bitti <= son + UZATMA); if (oyn) return { ...m, kazanan: oyn.kazanan, neden: 'mac', masa: oyn.id, z: oyn.bitti };
       const acik = l.filter((x) => !x.bitti).at(-1); m.masa = acik?.id; m.suruyor = !!acik?.basladi; if (t < son || (m.suruyor && acik.basladi <= son && t < son + UZATMA)) return m;
       const bekleyen = [...new Set(l.filter((x) => !x.basladi && x.acildi <= son).flatMap((x) => x.gelen))]; const z = acik?.basladi && acik.basladi <= son ? son + UZATMA : son; if (bekleyen.length === 1) return { ...m, kazanan: bekleyen[0], neden: 'gelmedi', z };

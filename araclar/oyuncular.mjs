@@ -33,7 +33,7 @@ async function calistir() {
     // Yeni maçlar iki gün boyunca yeniden okunur (skor ve kartlar sonradan düzeltilebiliyor)
     if (bizim.every(([k]) => h[k]?.l.length) && simdi - Date.parse(m.tarih) > 48 * 3600_000) continue;
     const k = macKadroOku(await getir(`${KOK}?pageID=29&macID=${m.macId}`)); okunan++;
-    for (const [ad, t] of bizim) { const evMi = t.id === m.ev.id; const l = evMi ? k.ev : k.dep; if (l.length) h[ad] = { mac: m.macId, rakip: (evMi ? m.dep : m.ev).ad, evMi, at: evMi ? m.skor.ev : m.skor.dep, ye: evMi ? m.skor.dep : m.skor.ev, l }; }
+    for (const [ad, t] of bizim) { const evMi = t.id === m.ev.id; const l = evMi ? k.ev : k.dep; if (l.length) h[ad] = { mac: m.macId, rakip: (evMi ? m.dep : m.ev).ad, evMi, at: evMi ? m.skor.ev : m.skor.dep, ye: evMi ? m.skor.dep : m.skor.ev, l, ...(h[ad]?.ek ? { ek: h[ad].ek } : {}) }; }
   }
   for (const h of Object.keys(veri.haftalar).sort((a, b) => b - a)) if (!Object.keys(veri.haftalar[h]).length) delete veri.haftalar[h];
   for (const h of Object.keys(veri.haftalar).sort((a, b) => b - a).slice(8)) delete veri.haftalar[h];

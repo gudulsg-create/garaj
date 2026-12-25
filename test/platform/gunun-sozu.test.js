@@ -14,3 +14,4 @@ test('45 gün boyunca söz tekrarlanmaz ve döngü yeniden başlar',()=>{
   assert.equal(new Set(Array.from({length:45},(_,i)=>soz(i))).size,45);
   assert.equal(soz(0),soz(45));
 });
+test('her sözün kime ait olduğu yazar',()=>{const t=Date.parse('2026-12-25T09:00:00Z');for(let i=0;i<45;i++){const s=gununSozu(t+i*86400000);assert.ok(s.metin&&s.kimin,s.metin);}});

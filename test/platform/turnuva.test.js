@@ -28,7 +28,7 @@ test('günlük turnuva: gelmeyen 5 dakikada elenir, berabere yeniden, süren ma�
   assert.equal(coz({ x: tek }, D + 5 * dk).kazanan, undefined); assert.deepEqual([coz({ x: tek }, D + 6 * dk).kazanan, coz({ x: tek }, D + 6 * dk).neden], [m.b, 'gelmedi']); assert.equal(coz({}, D + 6 * dk).neden, 'kura');
   const gec = { ...gmac(m, m.a, D + 7 * dk, D + 9 * dk) }; gec.oyuncu = { 0: { u: m.b, z: D + 1000 }, 1: { u: m.a, z: D + 7 * dk } }; assert.equal(coz({ x: gec }, D + 10 * dk).kazanan, m.b, 'geç gelen sonucu değiştiremez');
   const ber = gmac(m, null, D + dk, D + 4 * dk); const y = coz({ x: ber }, D + 5 * dk); assert.deepEqual([y.kazanan, y.tekrar, y.gelme], [undefined, true, D + 9 * dk]); assert.equal(T.masaKimligi(y, {}, { x: ber }), `t${m.ad}-1`); assert.equal(coz({ x: ber, y: { ...gmac(m, m.a, D + 5 * dk, D + 8 * dk) } }, D + 9 * dk).kazanan, m.a);
-  const suren = gmac(m, null, D + 2 * dk); assert.equal(coz({ x: suren }, D + 34 * dk).suruyor, true); assert.equal(coz({ x: suren }, D + 35 * dk).neden, 'kura'); assert.equal(coz({ x: { ...suren, iptal: 5, basla: undefined } }, D + dk).masa, undefined);
+  const suren = gmac(m, null, D + 2 * dk); assert.equal(coz({ x: suren }, D + 41 * dk).suruyor, true, 'süresi uzayan maç kurayla kesilmez'); assert.equal(coz({ x: suren }, D + 42 * dk).neden, 'kura'); assert.equal(coz({ x: { ...suren, iptal: 5, basla: undefined } }, D + dk).masa, undefined);
 });
 test('günlük turnuva: az kişi olunca 20.00’de, oynanmayan haftalık kayıtta hemen iade', () => {
   const d = (t, tur) => defter({ turnuva: tur, simdi: t }).uye('u0').bakiye; assert.equal(d(D - S - 1, gkayit(3)), 750); assert.equal(d(D - S, gkayit(3)), 1000);
@@ -63,4 +63,9 @@ test('turnuva girişi: 50 coin düşer, kurulamazsa geri gelir, sürerken oyunda
 test('turnuva ücreti: zamdan önce kaydolan 50, sonra kaydolan 250 öder; ödül gerçek girişlerin toplamıdır', () => {
   const k = gkayit(4); k[101].penalti.u0.z = an('2026-12-25T12:00:00'); assert.deepEqual([T.ucret(an('2026-12-25T16:59:59')), T.ucret(an('2026-12-25T17:00:00'))], [50, 250]); assert.equal(T.odul(101, 'penalti', k), 2500 + 50 + 750);
   const d = defter({ turnuva: k, simdi: D - S - 1 }); assert.deepEqual([d.uye('u0').bakiye, d.uye('u1').bakiye], [950, 750]); assert.equal(T.odul(1, 'kapak', kayit(5)), 750, 'haftalık turnuva eski ödülüyle biter');
+});
+test('günlük turnuva: ilk tur uzarsa final geç açılır ama en az 10 dakikası olur', () => {
+  const k = gkayit(4); const [x, y] = T.agac(101, 'penalti', k, {}, D).turlar[0]; const km = { x: gmac(x, x.a, D + 2 * dk, D + 41 * dk), y: gmac(y, y.a, D + dk, D + 5 * dk) }; const [f] = T.agac(101, 'penalti', k, T.turnuvaMaclari({}, km), D + 42 * dk).turlar[1];
+  assert.deepEqual([f.a, f.b, f.acilis, f.son], [x.a, y.a, D + 41 * dk, D + 60 * dk]); km.x = gmac(x, x.a, D + 2 * dk, D + 41 * dk);
+  const k9 = gkayit(9); const g = T.agac(101, 'penalti', k9, {}, D + 60 * dk).turlar.flat().filter((m) => m.acilis); assert.ok(g.length && g.every((m) => m.son - m.acilis >= 10 * dk));
 });

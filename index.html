@@ -822,7 +822,10 @@ body:has(.tr-sayfa){background:#050a24}
 .lig td:first-child{width:26px;font-weight:800}.lig tbody th{width:99%;max-width:0;font-weight:700}.lig tbody th>span{display:flex;align-items:center;gap:8px;min-width:0}.lig tbody th b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}.lig .arma.ufak b{overflow:visible}.lig td{min-width:23px}.lig td:nth-last-child(2){min-width:34px}.lig strong{font-size:17px;font-weight:800}
 .lig tbody tr>*{background:color-mix(in srgb,var(--ink) 4%,transparent)}.lig tbody tr>:first-child{border-radius:9px 0 0 9px}.lig tbody tr>:last-child{border-radius:0 9px 9px 0;min-width:32px}.lig .bizim>*{background:#ffd23f;color:#141210}.lig .bizim>*{box-shadow:0 2px 0 #c99a12}.gizli-yazi{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 @media (max-width:560px){.lig .genis{display:none}}
-.gun-soz blockquote{white-space:pre-line}
+.gun-soz cite{display:block;margin-top:6px;font-style:normal;font-weight:700;font-size:15px;color:var(--mut)}
+/* 7'den çok kutulu karne: daha alçak kutular */
+.od-ist:has(span:nth-child(7)){gap:10px 8px}.od-ist:has(span:nth-child(7)) span{padding:8px 3px 7px}
+.od-ist:has(span:nth-child(10)){grid-template-columns:repeat(4,1fr);gap:9px 7px;margin:12px 0 16px}.od-ist:has(span:nth-child(10)) span:nth-child(n){transform:rotateX(14deg);padding:7px 2px 6px}.od-ist:has(span:nth-child(10)) small{font-size:12px;line-height:1.15}.od:has(.od-ist span:nth-child(10)) .od-sahne{height:min(34vh,310px)}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -1030,58 +1033,59 @@ body:has(.tr-sayfa){background:#050a24}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.1.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.1.4 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
 M["gunun-sozu.js"] = (() => {
-// Garaj için yazılmış, absürt sohbet havasında özgün replikler (hiçbir diziden alıntı değildir). Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
+// Gerçek atasözleri, anonim türküler ve eski ozanların sözleri (telif süresi dolmuş): [söz, kimin]. Uydurma söz eklenmez.
+// Aynı Türkiye gününde tüm cihazlar aynı sözü görür.
 const SOZLER = [
-  'Ben küsmedim. Sadece konuşmama kararımı sana sözlü olarak bildiriyorum.',
-  '– Beş dakikaya oradayım.\n– Evden çıktın mı?\n– Beş dakika dediğim o zaten.',
-  'Bu masada haklı olmak yetmiyor, bir de sesinin çıkması lazım.',
-  '– Çay koyayım mı?\n– Yok, kalkıyorum.\n– Üç saattir kalkıyorsun.\n– Koy o zaman.',
-  'Hesabı bölüşelim demedim, hesabı konuşalım dedim.',
-  '– Kaybettin.\n– Kaybetmedim, oyun erken bitti.',
-  'Benim bir prensibim var ama şu an yanımda değil.',
-  'Ben bu işin uzmanı değilim ama uzmanı da burada değil.',
-  '– Neden geç kaldın?\n– Erken çıkmaya geç başladım.',
-  'Plan şu: önce plan yapacağız.',
-  '– Bu sandalye benimdi.\n– Üstünde adın mı yazıyor?\n– Yazıyor.\n– Kötü yazmışsın, okunmuyor.',
-  'Kimseye söyleme dedim, ona da kimseye söyleme demişsin.',
-  'Sinirli değilim. Yüzümün boş hâli bu.',
-  '– Bir şey mi oldu?\n– Yok.\n– Tamam.\n– Sormayacak mısın?',
-  'Tost dediğin iki kişilik olmaz, o anlaşmazlıktır.',
-  'Ben o fotoğrafta varım, sadece çeken benim.',
-  '– Kuralı biliyor musun?\n– Kuralı değil, ruhunu biliyorum.',
-  'Bu saatten sonra bana yakışmaz dedim, saat daha dörttü.',
-  'Ona kızgın değilim ama selamımı biraz kısalttım.',
-  '– Yardım lazım mı?\n– Bitti.\n– Tam geliyordum.',
-  'Bana güven demiyorum, güvenmeme sebebini yaz diyorum.',
-  'Arabayı uzağa park etmedim, sizi yakına topladım.',
-  '– Kaç şeker?\n– Bıraktım ben şekeri.\n– Kaç?\n– İki.',
-  'Haklısın ama bunu söyleyiş saatini beğenmedim.',
-  'Herkes sussun, bir şey unutacağım.',
-  'Üç kişi karar aldık, ikimizin haberi yok.',
-  '– Açılışı kim yapacak?\n– Neyin açılışını?\n– Konunun.',
-  'Ben kazanmak için oynamıyorum. Kaybedince söylüyorum bunu.',
-  'O laf bana değildi biliyorum, yine de üstüme oturdu.',
-  '– Telefonun niye kapalı?\n– Arayan olmuyordu, dinlendirdim.',
-  'Bir şey diyeceğim ama ortam buna hazır değil. Işığı biraz kısın.',
-  'Kahvaltıya çağırıp ekmeği bana aldırmak nedir?',
-  '– Sen kimin tarafındasın?\n– Cam kenarının.',
-  'Bunu büyütmeyelim dedik, şimdi toplantısı var.',
-  'Eşyayı taşımadım ama taşınırken çok üzüldüm.',
-  '– Şaka yaptım.\n– Kime?\n– İşte onu ayarlayamadım.',
-  'Son kez söylüyorum. Bundan sonrakiler tekrar.',
-  'Alınmadım, not aldım.',
-  '– Bu ne kokusu?\n– Fikir pişiyor.\n– Altını kıs.',
-  'Ben geldim diye kalkmayın, ben de oturmaya gelmedim. Neyse, oturayım.',
-  'Zar bana karşı bir tavır içinde, bunu konuşmamız lazım.',
-  '– Yolu biliyor musun?\n– Dönüşünü biliyorum.',
-  'Emanet verdiğim tornavidayı değil, o günkü bakışını unutmam.',
-  '– Tamam mıyız?\n– Tamamız.\n– Eksik kim o zaman?',
-  'Garajda toplanalım dedik, garaj da bizi bekliyormuş gibi yaptı.',
+  ['Dönen dönsün, ben dönmezem yolumdan.', 'Pir Sultan Abdal'],
+  ['İyilik yap denize at, balık bilmezse Hâlik bilir.', 'Atasözü'],
+  ['Selam verdim, rüşvet değildir deyü almadılar.', 'Fuzûlî'],
+  ['Aslan yattığı yerden belli olur.', 'Atasözü'],
+  ['Üç derdim var birbirinden seçilmez: bir ayrılık, bir yoksulluk, bir ölüm.', 'Karacaoğlan'],
+  ['Bir elin nesi var, iki elin sesi var.', 'Atasözü'],
+  ['Ya olduğun gibi görün, ya göründüğün gibi ol.', 'Mevlânâ'],
+  ['Öfkeyle kalkan zararla oturur.', 'Atasözü'],
+  ['Ben gelmedim dava için, benim işim sevi için. Dostun evi gönüllerdir, gönüller yapmaya geldim.', 'Yunus Emre'],
+  ['Ateş düştüğü yeri yakar.', 'Atasözü'],
+  ['Eline, diline, beline sahip ol.', 'Hacı Bektaş Veli'],
+  ['Nerede birlik, orada dirlik.', 'Atasözü'],
+  ['Söz ola kese savaşı, söz ola kestire başı.', 'Yunus Emre'],
+  ['Su uyur, düşman uyumaz.', 'Atasözü'],
+  ['Nush ile uslanmayanı etmeli tekdir, tekdir ile uslanmayanın hakkı kötektir.', 'Ziya Paşa'],
+  ['Davul bile dengi dengine çalar.', 'Atasözü'],
+  ['İlim ilim bilmektir, ilim kendin bilmektir.', 'Yunus Emre'],
+  ['Sabreden derviş muradına ermiş.', 'Atasözü'],
+  ['İncecikten bir kar yağar, tozar Elif Elif deyi.', 'Karacaoğlan'],
+  ['Gülme komşuna, gelir başına.', 'Atasözü'],
+  ['Sahipsiz olan memleketin batması haktır, sen sahip olursan bu vatan batmayacaktır.', 'Mehmet Âkif Ersoy'],
+  ['Ava giden avlanır.', 'Atasözü'],
+  ['Yahşi günde yâr yahşidir, yaman günde yetiş gardaş.', 'Atasözü'],
+  ['Dost kara günde belli olur.', 'Atasözü'],
+  ['Gelin tanış olalım, işi kolay kılalım, sevelim sevilelim, dünya kimseye kalmaz.', 'Yunus Emre'],
+  ['Ferman padişahın, dağlar bizimdir.', 'Dadaloğlu'],
+  ['Bir fincan kahvenin kırk yıl hatırı vardır.', 'Atasözü'],
+  ['Şu dağlar kömürdendir, geçen gün ömürdendir.', 'Türkü'],
+  ['Tüfek icat oldu, mertlik bozuldu.', 'Köroğlu'],
+  ['Dost acı söyler.', 'Atasözü'],
+  ['Dağ dağa kavuşmaz, insan insana kavuşur.', 'Atasözü'],
+  ['Şu ellerin taşı hiç bana değmez, ille dostun gülü yaralar beni.', 'Pir Sultan Abdal'],
+  ['Mal sahibi, mülk sahibi, hani bunun ilk sahibi? Mal da yalan, mülk de yalan, var biraz da sen oyalan.', 'Yunus Emre'],
+  ['Kurt kışı geçirir ama yediği ayazı unutmaz.', 'Atasözü'],
+  ['Üryan geldim, gene üryan giderim.', 'Karacaoğlan'],
+  ['Bin dost az, bir düşman çok.', 'Atasözü'],
+  ['Kara bahtım, kem talihim, taşa bassam iz olur.', 'Türkü'],
+  ['Olmaya devlet cihanda bir nefes sıhhat gibi.', 'Kanuni Sultan Süleyman (Muhibbî)'],
+  ['Yiğit düştüğü yerden kalkar.', 'Atasözü'],
+  ['Ayinesi iştir kişinin, lafa bakılmaz.', 'Ziya Paşa'],
+  ['Yalnız taş duvar olmaz.', 'Atasözü'],
+  ['Bir kez gönül yıktın ise, bu kıldığın namaz değil.', 'Yunus Emre'],
+  ['Arkadaşını söyle, sana kim olduğunu söyleyeyim.', 'Atasözü'],
+  ['İncinsen de incitme.', 'Hacı Bektaş Veli'],
+  ['Az veren candan, çok veren maldan.', 'Atasözü'],
 ];
 const GUN = 86400000;
 const TR = 3 * 3600000;
@@ -1089,8 +1093,8 @@ const tarih = new Intl.DateTimeFormat('tr-TR', { day: 'numeric', month: 'long', 
 
 function gununSozu(an = Date.now()) {
   const gun = Math.floor((an + TR) / GUN);
-  const metin = SOZLER[((gun % SOZLER.length) + SOZLER.length) % SOZLER.length];
-  return { metin, tarih: tarih.format(an), yenile: (gun + 1) * GUN - TR };
+  const [metin, kimin] = SOZLER[((gun % SOZLER.length) + SOZLER.length) % SOZLER.length];
+  return { metin, kimin, tarih: tarih.format(an), yenile: (gun + 1) * GUN - TR };
 }
 
 function sozKartiniKur(kart) {
@@ -1102,13 +1106,13 @@ function sozKartiniKur(kart) {
   function goster() {
     clearTimeout(saat);
     const soz = gununSozu();
-    alinti.textContent = soz.metin;
+    alinti.textContent = soz.metin; kart.querySelector('cite').textContent = soz.kimin;
     kart.querySelector('time').textContent = soz.tarih;
     saat = setTimeout(goster, Math.max(1, soz.yenile - Date.now()));
   }
   dugme.onclick = async () => {
     try {
-      await navigator.clipboard.writeText(alinti.textContent);
+      await navigator.clipboard.writeText(`${alinti.textContent} (${kart.querySelector('cite').textContent})`);
       bilgi.textContent = 'Kopyalandı';
     } catch { bilgi.textContent = 'Sözü seçerek kopyalayabilirsin.'; }
     clearTimeout(uyari);
@@ -10253,7 +10257,8 @@ const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate s
 const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
 const PAY = 15_000; // iki taraf oturduktan sonra oyunun başlaması için
-const SON_UZATMA = 5 * DK; // tur bitince süren maçın tamamlanması için
+const SON_UZATMA = 12 * DK; // tur bitince süren maçın tamamlanması için: oynanan maç kurayla kesilmesin
+const EN_KISA = 10 * DK; // önceki tur uzadıysa sıradaki maça kalan en kısa süre
 const gunluk = (no) => no >= ILK;
 const oynanir = (no) => no === 1 || gunluk(no);
 const baslama = (no) => (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
@@ -10304,7 +10309,7 @@ function agac(no, oyun, kayit, maclar, t) {
   for (let r = 0; r < R; r++) {
     const son = bas + (r + 1) * aralik; turlar.push(Array.from({ length: 2 ** (R - 1 - r) }, (_, j) => {
       const ad = macAdi(no, oyun, r, j); const m = r ? { a: turlar[r - 1][2 * j].kazanan, b: turlar[r - 1][2 * j + 1].kazanan } : { a: kuyruk.shift(), b: j < bay ? undefined : kuyruk.shift() }; Object.assign(m, { ad, son });
-      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (!m.a || !m.b) return m;
+      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (gunluk(no)) m.son = Math.max(son, m.acilis + EN_KISA); if (!m.a || !m.b) return m;
       const l = (maclar[ad] ?? []).filter((x) => x.izin === [m.a, m.b].sort().join('|') && x.gelen.every((u) => u === m.a || u === m.b)).filter((x) => gunluk(no) || !x.iptal); if (gunluk(no)) return gunlukMac(m, l, t); const oyn = l.find((x) => x.kazanan && x.basladi <= son && x.bitti <= son + UZATMA); if (oyn) return { ...m, kazanan: oyn.kazanan, neden: 'mac', masa: oyn.id, z: oyn.bitti };
       const acik = l.filter((x) => !x.bitti).at(-1); m.masa = acik?.id; m.suruyor = !!acik?.basladi; if (t < son || (m.suruyor && acik.basladi <= son && t < son + UZATMA)) return m;
       const bekleyen = [...new Set(l.filter((x) => !x.basladi && x.acildi <= son).flatMap((x) => x.gelen))]; const z = acik?.basladi && acik.basladi <= son ? son + UZATMA : son; if (bekleyen.length === 1) return { ...m, kazanan: bekleyen[0], neden: 'gelmedi', z };
@@ -14195,7 +14200,7 @@ const YAZI = {
 };
 const BASKA = [
   ['Sevap Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Uygulamaya girdiğin her gün 100 coin gelir. Masalardan ve turnuvadan kazandıkların da eklenir. Sevap Coin gerçek para değildir, paraya çevrilmez.'],
-  ['Günlük turnuva', 'Her akşam 21.00–22.00 arasında tek oyunun turnuvası olur. Giriş 250 coin; şampiyon 2500 coin ile bütün girişleri alır. Kayıt 20.00’de kapanır; rakibin ve maç saatin o an belli olur. Saatinde “Maça gir”e bas, davet gerekmez. 5 dakika içinde girmeyen elenir. En az 4 kişi gerekir. '],
+  ['Günlük turnuva', 'Her akşam 21.00–22.00 arasında tek oyunun turnuvası olur. Giriş 250 coin; şampiyon 2500 coin ile bütün girişleri alır. Kayıt 20.00’de kapanır; rakibin ve maç saatin o an belli olur. Saatinde “Maça gir”e bas, davet gerekmez. 5 dakika içinde girmeyen elenir. En az 4 kişi gerekir. Berabere biten maç yeniden oynanır, uzayan maç kesilmez.'],
   ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Coinsiz oyunda sınır yok. Coinli oyun günde en çok 10 tane, 10, 25 ya da 50 coin.'],
   ['Davet', 'Masa açınca Davet et düğmesiyle üyeleri çağırabilirsin. Çağrılan kişi uygulamadayken kutuyu hemen, değilse açınca görür.'],
   ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
@@ -14697,7 +14702,7 @@ const benimMacim = (t = simdi()) => { const d = coinVerisi(); const u = aktifUye
 /** Maçın masasına götürür ve oturtur. Masanın kimliği iki telefonda aynıdır: ilk giren kurar, ikincisi oturur, oyun kendiliğinden başlar. */
 async function macaGir({ no, oyun, m }) {
   const d = coinVerisi(); const u = aktifUye(); const a = (gunluk(no) ? GUN_AYAR : AYAR)[oyun]; const id = masaKimligi(m, d.masalar, d.kmasalar);
-  if (d.kmasalar[id]) oturIste(id); else try { await yaz(`kmasa/${id}`, { oyun, sure: a.sure, kurucu: u.id, tur: m.ad, izin: { 0: m.a, 1: m.b }, bahis: 1, ek: a.ek, z: ZAMAN, oyuncu: { 0: { u: u.id, z: ZAMAN } } }); } catch (e) { if (!coinVerisi().kmasalar[id]) throw e; oturIste(id); } // bahis 1 yalnız kazananı kayda geçirmek içindir, turnuva masaları coin defterine girmez
+  if (d.kmasalar[id]) oturIste(id); else try { await yaz(`kmasa/${id}`, { oyun, sure: a.sure, kurucu: u.id, tur: m.ad, izin: { 0: m.a, 1: m.b }, bahis: 1, ek: a.ek, z: ZAMAN, oyuncu: { 0: { u: u.id, z: ZAMAN } } }); } catch (e) { for (let i = 0; i < 20 && !coinVerisi().kmasalar[id]; i++) await new Promise((r) => { setTimeout(r, 150); }); if (!coinVerisi().kmasalar[id]) throw e; oturIste(id); } // bahis 1 yalnız kazananı kayda geçirmek içindir, turnuva masaları coin defterine girmez
   location.hash = `#oyun/${id}`;
 }
 const rakipYazi = (x) => (x.rakip ? `Rakibin ${ilkAd(x.rakip)}` : x.adaylar.length === 2 ? `Rakibin ${ilkAd(x.adaylar[0])} – ${ilkAd(x.adaylar[1])} maçından gelecek` : 'Rakibin önceki turdan gelecek');
@@ -14725,13 +14730,13 @@ function turnuvaSayfasi(kok) {
       ${x ? `<section class="kart tr-benim"><h3>${turnuvaOyunAdi(x.oyun)}, ${turAdi(x.r, x.R).toLocaleLowerCase('tr')}</h3>${karsi(x)}<p class="tr-an"><b>${macDurumu(x, t)[0]}</b>${sayacHtml(macDurumu(x, t)[1], t, ` ${macDurumu(x, t)[2]}${t < x.m.acilis ? ' kaldı' : ''}`)}</p>${x.rakip ? `<button class="ana" data-gir ${mesgul || !girilir(x.m, t) ? 'disabled' : ''}>${x.m.suruyor ? 'Maça dön' : girilir(x.m, t) ? 'Maça gir' : `${saat(x.m.acilis)}’de açılacak`}</button>` : ''}<p class="not">Davet yok: saatinde ikiniz de “Maça gir”e basın, oyun kendiliğinden başlar.</p></section>` : ''}
       ${eskiMac.map(({ oyun, r, m, R }, i) => `<section class="kart tr-benim"><h3>Haftalık turnuvadan maçın var: ${turnuvaOyunAdi(oyun)}</h3><p>${turAdi(r, R)}. Rakibin <b>${ad(m.a === u.id ? m.b : m.a)}</b>. Son tarih ${tarih(m.son, gunAy)}, ${kalan(m.son - t)} kaldı.</p><button class="ana" data-mac="${i}" ${mesgul ? 'disabled' : ''}>${m.masa ? (m.suruyor ? 'Maça dön' : 'Masaya git') : 'Maça başla'}</button></section>`).join('')}
       <section class="kart tr-kayit"><div class="tr-bugun"><span class="sl-simge">${SIM[o]}</span><div><small>${gun} ${saat(baslama(kn))} – ${saat(bitisi(kn))}</small><h3>${turnuvaOyunAdi(o)} turnuvası</h3><p>${GUN_AYAR[o].not}. Şampiyona şu an <b>${odul(kn, o, d.turnuva)} coin</b>.</p></div></div>
-        <ol class="tr-adim"><li><b>${saat(kapanis(kn))}</b> Kayıt kapanır, rakibin ve saatin belli olur</li><li><b>${saat(baslama(kn))}</b> İlk tur başlar</li><li><b>${saat(bitisi(kn))}</b> Şampiyon belli</li></ol>
+        <ol class="tr-adim"><li><b>${saat(kapanis(kn))}</b> Kayıt kapanır, rakibin ve saatin belli olur</li><li><b>${saat(baslama(kn))}</b> İlk tur başlar</li><li><b>${saat(bitisi(kn))}</b> Şampiyon belli; uzayan maç bitene kadar beklenir</li></ol>
         <button data-kayit="${o}" class="${ben ? '' : 'ana'}" ${mesgul || (!ben && para < ucret(t)) ? 'disabled' : ''}>${ben ? 'Kaydımı sil' : para < ucret(t) ? 'Coin yetmiyor' : `Katıl, ${ucret(t)} coin`}</button>
         <p>${ben ? '<b>Kayıtlısın.</b> ' : ''}${l.length ? `${l.length} kişi katıldı.` : 'Daha kimse katılmadı.'}${l.length < EN_AZ_KISI ? ` En az ${EN_AZ_KISI} kişi gerekiyor.` : ''} Kayıt için ${kalan(kapanis(kn) - t)} kaldı.</p>${l.length ? kadro(l) : ''}</section>
       ${gosterilen.map((n) => `<h3 class="bolum">${gunluk(n) ? `${gunAdi(baslama(n), t) === 'Bugün' ? 'Bugünün' : 'Son'} turnuva${gunAdi(baslama(n), t) === 'Bugün' ? 'sı' : ''}` : 'Süren haftalık turnuva'}</h3>${oyunlari(n).map((y) => agacHtml(n, y, maclar, t)).join('')}`).join('')}
       <h3 class="bolum">Sıradaki günler</h3><section class="kart"><ul class="tr-takvim">${[1, 2, 3, 4].map((i) => { const y = oyunlari(kn + i)[0]; return `<li><span class="sl-simge">${SIM[y]}</span><b>${turnuvaOyunAdi(y)}</b><small>${gunAdi(baslama(kn + i), t)} ${saat(baslama(kn + i))}</small></li>`; }).join('')}</ul></section>
       ${eski.length ? `<h3 class="bolum">Şampiyonlar</h3><section class="kart"><ol class="id-tablo">${eski.slice(0, 12).map((y) => `<li>${av(y.u)}<span class="id-kim">${ad(y.u)}<small>${turnuvaOyunAdi(y.oyun)}, ${tarih(y.z, { weekday: undefined, hour: undefined, minute: undefined, ...gunAy })}</small></span><b>+${y.n}</b></li>`).join('')}</ol></section>` : ''}
-      <p class="not">Her gün tek oyun, 21.00–22.00 arası. Giriş ${ucret(t)} coin; şampiyon ${SAMPIYON} coin ile girişlerin tamamını alır. Kaybeden elenir. Maç saatinden sonra 5 dakika içinde girmeyen elenir, ikisi de girmezse kura çekilir. Berabere biten maç hemen yeniden oynanır. ${EN_AZ_KISI} kişi toplanmazsa girişler geri verilir.</p>`);
+      <p class="not">Her gün tek oyun, 21.00–22.00 arası. Giriş ${ucret(t)} coin; şampiyon ${SAMPIYON} coin ile girişlerin tamamını alır. Kaybeden elenir. Maç saatinden sonra 5 dakika içinde girmeyen elenir, ikisi de girmezse kura çekilir. Berabere biten maç hemen yeniden oynanır, süresi uzayan maç kesilmez. ${EN_AZ_KISI} kişi toplanmazsa girişler geri verilir.</p>`);
   }
   kok.addEventListener('click', async (e) => {
     if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#turnuva'); return; } const b = e.target.closest('button'); if (!b || b.disabled) return; const d = coinVerisi(); const u = aktifUye(); const t = simdi(); if (b.dataset.kayit == null && b.dataset.mac == null && b.dataset.gir == null) return;
@@ -15164,12 +15169,12 @@ M["oyuncu-kart.js"] = (() => {
 const sade = (s) => String(s ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
 const parcalar = (s) => sade(s).split(/[^a-z]+/).filter((x) => x.length > 1);
 
-/** hafta: data/oyuncular.json içindeki bir haftanın kaydı. → {dk, gol, kk, sari, kir, ilk, rakip, evMi, at, ye} | null (oynamadı) | undefined (veri yok) */
+/** hafta: data/oyuncular.json içindeki bir haftanın kaydı. → {dk, gol, kk, sari, kir, ilk, rakip, evMi, at, ye, ve varsa as, sut, isb, faul, kur, tc, ak, kp, cal, ik, xg, xa} | null (oynamadı) | undefined (veri yok) */
 function haftaIstatistigi(o, hafta) {
   const t = hafta?.[o.t]; if (!t) return undefined; const p = parcalar(o.ad); const ortak = (x) => parcalar(x.ad).filter((y) => p.includes(y)).length;
   // Önce forma numarası ve adı birlikte tutan; numara değiştiyse adının en az iki parçası (tek adlıda biri) tutan
   const x = t.l.find((y) => y.no === o.no && ortak(y)) ?? t.l.find((y) => ortak(y) >= Math.min(2, p.length)); if (!x) return null;
-  return { dk: x.dk, gol: x.gol, kk: x.kk, sari: x.sari, kir: x.kir, ilk: x.ilk, rakip: t.rakip, evMi: t.evMi, at: t.at, ye: t.ye };
+  return { dk: x.dk, gol: x.gol, kk: x.kk, sari: x.sari, kir: x.kir, ilk: x.ilk, rakip: t.rakip, evMi: t.evMi, at: t.at, ye: t.ye, ...(t.ek?.[x.no] ?? {}) };
 }
 
 /** Kartın büyük sayısı (40–99): süre, maç sonucu, gol, gol yememe ve kartlardan. Oynamayanda null. */
@@ -15191,14 +15196,21 @@ const { kartTuru } = M["oyuncu-kart.js"];
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const KULUP = { gs: '3604', fb: '3592', bjk: '3590' };
 /** Karnedeki kutular: [ad, değer, vurgu]. */
-function karne(s) { return [['Süre', `${s.dk}’`, s.dk >= 90 ? 'iyi' : ''], ['Gol', s.gol, s.gol ? 'iyi' : ''], ['Kadro', s.ilk ? 'İlk 11' : 'Yedek', ''], ['Sarı kart', s.sari, s.sari ? 'sari' : ''], ['Kırmızı kart', s.kir, s.kir ? 'kotu' : ''], ['Yenen gol', s.ye, s.ye ? '' : 'iyi']]; }
+function karne(s, kaleci = false) {
+  const kart = [['Sarı kart', s.sari, s.sari ? 'sari' : ''], ['Kırmızı kart', s.kir, s.kir ? 'kotu' : '']]; const yenen = ['Yenen gol', s.ye, s.ye ? '' : 'iyi']; const sure = ['Süre', `${s.dk}’`, s.dk >= 90 ? 'iyi' : '']; const gol = ['Gol', s.gol, s.gol ? 'iyi' : ''];
+  if (s.as === undefined) return [sure, gol, ['Kadro', s.ilk ? 'İlk 11' : 'Yedek', ''], ...kart, yenen];
+  // Kaynağın vermediği sayı kutu olmaz (0 ile karışmasın)
+  const k = (ad, v, esik = 1, bas = v) => (v === undefined ? [] : [[ad, bas, v >= esik ? 'iyi' : '']]); const ond = (v) => v?.toFixed(2).replace('.', ',');
+  const kurtaris = [...k('Kurtarış', s.kur, 3), yenen]; const hucum = [...k('Şut', s.sut, 3), ...k('İsabetli şut', s.isb)];
+  return [sure, ...(kaleci ? kurtaris : []), gol, ...k('Asist', s.as), ...k('xG', s.xg, 0.5, ond(s.xg)), ...k('xA', s.xa, 0.3, ond(s.xa)), ...(kaleci ? [] : hucum), ...k('Kilit pas', s.kp, 2), ...k('Top çalma', s.tc, 2), ...k('Araya girme', s.ak, 2), ...(kaleci ? [] : k('Çalım', s.cal, 2)), ...k('Kazanılan ikili', s.ik, 5), ['Faul', s.faul ?? 0, ''], ...kart.filter((x) => x[1])];
+}
 /** islem: {degistir, cikar} verilirse düğmeleri çıkar. */
 function oyuncuDetay({ o, kisa, hatAdi, s, puan, hafta, alt = '', rakipAd = '', islem = null }) {
   document.querySelector('.od')?.remove(); const tur = kartTuru(puan); const d = document.createElement('dialog'); d.className = `od od-${tur}`; d.setAttribute('aria-label', `${o.ad}, ${hafta}. hafta istatistikleri`); const biz = { arma: armaHtml({ id: KULUP[o.t], ad: TAKIM[o.t] }, TAKIM[o.t]), ad: TAKIM[o.t] };
   let tabela = ''; if (s) { const onlar = { arma: armaHtml({ id: '', ad: s.rakip }, rakipAd), ad: rakipAd }; const [ev, dep] = s.evMi ? [biz, onlar] : [onlar, biz]; const [a, b] = s.evMi ? [s.at, s.ye] : [s.ye, s.at]; tabela = `<div class="od-tabela"><span>${ev.arma}<b>${esc(ev.ad)}</b></span><strong>${a}<i>-</i>${b}</strong><span>${dep.arma}<b>${esc(dep.ad)}</b></span></div>`; }
   d.innerHTML = `<button class="od-kapat" data-od="kapat" aria-label="Kapat">×</button><div class="od-sahne"><canvas></canvas><div class="od-puan"><b>${puan ?? '–'}</b><small>${esc(hatAdi)}</small></div><div class="od-kulup">${biz.arma}</div></div>
-    <h3>${esc(o.ad)}</h3><p class="od-alt">${hafta}. hafta${alt ? ` · ${esc(alt)}` : ''}</p>${tabela}
-    ${s ? `<div class="od-ist">${karne(s).map(([a, b, v]) => `<span class="${v}"><b>${b}</b><small>${a}</small></span>`).join('')}</div>${s.kk ? '<p class="od-alt">Kendi kalesine gol attı.</p>' : ''}` : `<p class="od-yok">${s === null ? 'Bu hafta ligde oynamadı.' : 'Maç istatistiği daha gelmedi.'}</p>`}
+    <h3>${esc(o.ad)}</h3><p class="od-alt">${hafta}. hafta${s && !s.ilk ? ' · yedekten girdi' : ''}${alt ? ` · ${esc(alt)}` : ''}</p>${tabela}
+    ${s ? `<div class="od-ist">${karne(s, hatAdi === 'Kaleci').map(([a, b, v]) => `<span class="${v}"><b>${b}</b><small>${a}</small></span>`).join('')}</div>${s.kk ? '<p class="od-alt">Kendi kalesine gol attı.</p>' : ''}` : `<p class="od-yok">${s === null ? 'Bu hafta ligde oynamadı.' : 'Maç istatistiği daha gelmedi.'}</p>`}
     <div class="od-is">${islem ? '<button class="ana" data-od="degistir">Başkasını seç</button><button data-od="cikar">Kadrodan çıkar</button>' : '<button class="ana" data-od="kapat">Tamam</button>'}</div>`;
   let sahne = null; const sayac = { no: 0 }; const bit = () => { cancelAnimationFrame(sayac.no); sahne?.kapat(); sahne = null; d.remove(); window.removeEventListener('hashchange', bit); };
   d.addEventListener('close', bit); window.addEventListener('hashchange', bit); d.addEventListener('click', (e) => { if (e.target === d) { bit(); return; } const x = e.target.closest('[data-od]')?.dataset.od; if (!x) return; bit(); islem?.[x]?.(); });
@@ -15492,7 +15504,7 @@ function anaSayfa() {
     <aside class="gun-soz" aria-label="Günün Sözü">
       <span class="gun-isaret" aria-hidden="true">“</span>
       <div><div class="gun-ust"><b>Günün Sözü</b><time></time></div>
-        <blockquote></blockquote><small role="status"></small></div>
+        <blockquote></blockquote><cite></cite><small role="status"></small></div>
       <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
     </aside>
     <div id="turnuva-kutu">${turnuvaYeri()}</div>

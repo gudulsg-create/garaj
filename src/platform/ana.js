@@ -86,7 +86,7 @@ function anaSayfa() {
     <aside class="gun-soz" aria-label="Günün Sözü">
       <span class="gun-isaret" aria-hidden="true">“</span>
       <div><div class="gun-ust"><b>Günün Sözü</b><time></time></div>
-        <blockquote></blockquote><small role="status"></small></div>
+        <blockquote></blockquote><cite></cite><small role="status"></small></div>
       <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
     </aside>
     <div id="turnuva-kutu">${turnuvaYeri()}</div>

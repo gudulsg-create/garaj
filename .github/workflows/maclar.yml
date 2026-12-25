@@ -17,6 +17,10 @@ jobs:
       - run: node araclar/tff.mjs
       - run: node araclar/oyuncular.mjs
         if: ${{ !cancelled() }}
+      - run: node araclar/istatistik.mjs
+        if: ${{ !cancelled() }}
+        env:
+          HIGHLIGHTLY_KEY: ${{ secrets.HIGHLIGHTLY_KEY }}
       - run: node araclar/iddaa.mjs
         if: ${{ !cancelled() }}
       - run: node araclar/avrupa.mjs
