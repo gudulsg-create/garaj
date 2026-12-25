@@ -74,3 +74,12 @@ test('takvim öne alındı: eski kapanış saatiyle yapılan kayıtlar sayılır
   const k = { 101: { penalti: { a: { z: an('2026-12-25T18:00:00'), b: an('2026-12-26T20:00:00') }, b: { z: an('2026-12-25T19:30:00'), b: an('2026-12-25T20:00:00') }, c: { z: an('2026-12-25T19:20:00'), b: an('2026-12-26T20:00:00') } } }, 102: { pisti: { d: { z: an('2026-12-25T17:30:00'), b: an('2026-12-27T20:00:00') } } } };
   assert.deepEqual(T.katilanlar(101, 'penalti', k).sort(), ['a', 'b']); assert.deepEqual(T.katilanlar(102, 'pisti', k), ['d']); assert.deepEqual(T.oyunlari(101), ['penalti']);
 });
+
+test('özel akşam turnuvası: 25 Aralık 22.30, kayıt başlayana kadar açık, günlük takvim yerinde kalır', () => {
+  const O = 901; const B = an('2026-12-25T22:30:00'); assert.equal(T.kayitTurnuvasi(an('2026-12-25T22:15:00')), O); assert.equal(T.kayitTurnuvasi(B - 1), O); assert.equal(T.kayitTurnuvasi(B), 102); assert.equal(T.kayitTurnuvasi(an('2026-12-25T21:30:00')), 102); assert.equal(T.gunlukKayit(an('2026-12-25T22:15:00')), 102);
+  assert.deepEqual([T.baslama(O), T.kapanis(O), T.bitisi(O)], [B, B, B + S]); assert.deepEqual(T.oyunlari(O), ['penalti']); assert.equal(T.sonTurnuva(B - 1), 101); assert.equal(T.sonTurnuva(B), O); assert.equal(T.sonTurnuva(an('2026-12-26T19:59:59')), O); assert.equal(T.sonTurnuva(an('2026-12-26T20:00:00')), 102);
+  const k = { [O]: { penalti: Object.fromEntries(kisiler(5).map((u) => [u, { z: B - 5 * dk, b: B }])) } }; const km = {}; assert.equal(T.siradakiMacim('u0', k, {}, {}, B - 1), null);
+  for (let r = 0, t = B; r < 3; r++, t = B + (r * S) / 3) { const a = T.agac(O, 'penalti', k, T.turnuvaMaclari({}, km), t); for (const m of a.turlar[r].filter((x) => x.neden !== 'bay')) { assert.ok(T.girilir(m, t)); km[m.ad] = gmac(m, m.b, t + dk, t + 4 * dk); } }
+  const s = T.agac(O, 'penalti', k, T.turnuvaMaclari({}, km), B + S).sampiyon; assert.equal(defter({ turnuva: k, kmasalar: km, simdi: B + S }).uye(s.u).bakiye, 1000 - 250 + 2500 + 1250);
+  k[O].penalti = { u0: k[O].penalti.u0 }; assert.equal(defter({ turnuva: k, simdi: B + 1 }).uye('u0').bakiye, 1000, 'dört kişi olmazsa iade');
+});

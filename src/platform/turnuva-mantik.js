@@ -20,6 +20,8 @@ export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 
 const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const ONE_ALINDI = Date.parse('2026-12-25T19:10:00+03:00'); // ilk günlük turnuva 26'sından 25'ine alındı, hepsi bir gün öne kaydı
 const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
 const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
+/** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
+const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:30:00+03:00') } };
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
 export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 export const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
@@ -28,15 +30,18 @@ const SON_UZATMA = 12 * DK; // tur bitince süren maçın tamamlanması için: o
 const EN_KISA = 10 * DK; // önceki tur uzadıysa sıradaki maça kalan en kısa süre
 export const gunluk = (no) => no >= ILK;
 const oynanir = (no) => no === 1 || gunluk(no);
-export const baslama = (no) => (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
+export const baslama = (no) => OZEL[no]?.bas ?? (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
 /** Kaydın kapandığı ve eşleşmelerin belli olduğu an. */
-export const kapanis = (no) => (gunluk(no) ? baslama(no) - SAAT : baslama(no));
+export const kapanis = (no) => OZEL[no]?.bas ?? (gunluk(no) ? baslama(no) - SAAT : baslama(no));
 export const bitisi = (no) => baslama(no) + (gunluk(no) ? SAAT : 4 * GUN + SAAT);
-export const oyunlari = (no) => (gunluk(no) ? [GUNLUK[(no - ILK) % GUNLUK.length]] : IKILI[(no - 1) % IKILI.length]);
-/** Kaydı açık olan turnuva: biri kapanınca ertesi günününki açılır. */
-export const kayitTurnuvasi = (t) => Math.max(ILK, ILK + Math.floor((t - kapanis(ILK)) / GUN) + 1);
+export const oyunlari = (no) => (OZEL[no] ? [OZEL[no].oyun] : gunluk(no) ? [GUNLUK[(no - ILK) % GUNLUK.length]] : IKILI[(no - 1) % IKILI.length]);
+/** Kaydı açık olan günlük turnuva: biri kapanınca ertesi günününki açılır. */
+export const gunlukKayit = (t) => Math.max(ILK, ILK + Math.floor((t - kapanis(ILK)) / GUN) + 1);
+/** Kaydı açık olan turnuva: özel turnuva varsa o, yoksa günlük. */
+export const kayitTurnuvasi = (t) => Number(Object.keys(OZEL).find((n) => t >= OZEL[n].ilan && t < OZEL[n].bas)) || gunlukKayit(t);
+const sonGunluk = (t) => ILK + Math.floor((t - kapanis(ILK)) / GUN);
 /** Eşleşmeleri belli olan son turnuva (maçları bekliyor, sürüyor ya da bitti). */
-export const sonTurnuva = (t) => (t >= kapanis(ILK) ? ILK + Math.floor((t - kapanis(ILK)) / GUN) : t >= BAZ ? 1 : null);
+export const sonTurnuva = (t) => (t >= kapanis(ILK) ? Number(Object.keys(OZEL).findLast((n) => t >= OZEL[n].bas && OZEL[n].bas > kapanis(sonGunluk(t)))) || sonGunluk(t) : t >= BAZ ? 1 : null);
 /** Eşleşmeleri belli olup bitmemiş turnuvalar. */
 const surenler = (t) => [...(t >= BAZ && t < bitisi(1) + UZATMA ? [1] : []), ...(sonTurnuva(t) >= ILK ? [sonTurnuva(t)] : [])];
 

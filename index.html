@@ -1047,7 +1047,7 @@ body:has(.tr-sayfa){background:#050a24}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.4.0 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.4.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10759,6 +10759,8 @@ const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sur
 const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const ONE_ALINDI = Date.parse('2026-12-25T19:10:00+03:00'); // ilk günlük turnuva 26'sından 25'ine alındı, hepsi bir gün öne kaydı
 const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
 const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
+/** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
+const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:30:00+03:00') } };
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
 const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
@@ -10767,15 +10769,18 @@ const SON_UZATMA = 12 * DK; // tur bitince süren maçın tamamlanması için: o
 const EN_KISA = 10 * DK; // önceki tur uzadıysa sıradaki maça kalan en kısa süre
 const gunluk = (no) => no >= ILK;
 const oynanir = (no) => no === 1 || gunluk(no);
-const baslama = (no) => (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
+const baslama = (no) => OZEL[no]?.bas ?? (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
 /** Kaydın kapandığı ve eşleşmelerin belli olduğu an. */
-const kapanis = (no) => (gunluk(no) ? baslama(no) - SAAT : baslama(no));
+const kapanis = (no) => OZEL[no]?.bas ?? (gunluk(no) ? baslama(no) - SAAT : baslama(no));
 const bitisi = (no) => baslama(no) + (gunluk(no) ? SAAT : 4 * GUN + SAAT);
-const oyunlari = (no) => (gunluk(no) ? [GUNLUK[(no - ILK) % GUNLUK.length]] : IKILI[(no - 1) % IKILI.length]);
-/** Kaydı açık olan turnuva: biri kapanınca ertesi günününki açılır. */
-const kayitTurnuvasi = (t) => Math.max(ILK, ILK + Math.floor((t - kapanis(ILK)) / GUN) + 1);
+const oyunlari = (no) => (OZEL[no] ? [OZEL[no].oyun] : gunluk(no) ? [GUNLUK[(no - ILK) % GUNLUK.length]] : IKILI[(no - 1) % IKILI.length]);
+/** Kaydı açık olan günlük turnuva: biri kapanınca ertesi günününki açılır. */
+const gunlukKayit = (t) => Math.max(ILK, ILK + Math.floor((t - kapanis(ILK)) / GUN) + 1);
+/** Kaydı açık olan turnuva: özel turnuva varsa o, yoksa günlük. */
+const kayitTurnuvasi = (t) => Number(Object.keys(OZEL).find((n) => t >= OZEL[n].ilan && t < OZEL[n].bas)) || gunlukKayit(t);
+const sonGunluk = (t) => ILK + Math.floor((t - kapanis(ILK)) / GUN);
 /** Eşleşmeleri belli olan son turnuva (maçları bekliyor, sürüyor ya da bitti). */
-const sonTurnuva = (t) => (t >= kapanis(ILK) ? ILK + Math.floor((t - kapanis(ILK)) / GUN) : t >= BAZ ? 1 : null);
+const sonTurnuva = (t) => (t >= kapanis(ILK) ? Number(Object.keys(OZEL).findLast((n) => t >= OZEL[n].bas && OZEL[n].bas > kapanis(sonGunluk(t)))) || sonGunluk(t) : t >= BAZ ? 1 : null);
 /** Eşleşmeleri belli olup bitmemiş turnuvalar. */
 const surenler = (t) => [...(t >= BAZ && t < bitisi(1) + UZATMA ? [1] : []), ...(sonTurnuva(t) >= ILK ? [sonTurnuva(t)] : [])];
 
@@ -10845,7 +10850,7 @@ const girilir = (m, t) => !m.acilis || t >= m.acilis;
 function masaKimligi(m, masalar, kmasalar) { if (m.masa) return m.masa; return `t${m.ad}-${(turnuvaMaclari(masalar, kmasalar)[m.ad] ?? []).length}`; }
 const turAdi = (r, R) => ['Final', 'Yarı final', 'Çeyrek final', 'Son 16', 'Son 32'][R - 1 - r] ?? `${r + 1}. tur`;
 
-return { SAMPIYON, ucret, odul, EN_AZ_KISI, AYAR, GUN_AYAR, GELME, gunluk, baslama, kapanis, bitisi, oyunlari, kayitTurnuvasi, sonTurnuva, katilanlar, macAdi, turnuvaMaclari, agac, oduller, girisler, maclarim, siradakiMacim, girilir, masaKimligi, turAdi };
+return { SAMPIYON, ucret, odul, EN_AZ_KISI, AYAR, GUN_AYAR, GELME, gunluk, baslama, kapanis, bitisi, oyunlari, gunlukKayit, kayitTurnuvasi, sonTurnuva, katilanlar, macAdi, turnuvaMaclari, agac, oduller, girisler, maclarim, siradakiMacim, girilir, masaKimligi, turAdi };
 })();
 M["coin-mantik.js"] = (() => {
 const { kapaliMasa } = M["kapali-masa.js"];
@@ -15108,7 +15113,7 @@ M["turnuva.js"] = (() => {
 const { onlineMumkun, yaz, sil } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
 const { coinDinle, coinVerisi, simdi, baglantiHatasi, kullanilabilir } = M["coin.js"];
-const { SAMPIYON, ucret, odul, EN_AZ_KISI, AYAR, GUN_AYAR, gunluk, oyunlari, baslama, kapanis, bitisi, kayitTurnuvasi, sonTurnuva, katilanlar, agac, turnuvaMaclari, maclarim, siradakiMacim, girilir, masaKimligi, turAdi, oduller } = M["turnuva-mantik.js"];
+const { SAMPIYON, ucret, odul, EN_AZ_KISI, AYAR, GUN_AYAR, gunluk, oyunlari, baslama, kapanis, bitisi, kayitTurnuvasi, gunlukKayit, sonTurnuva, katilanlar, agac, turnuvaMaclari, maclarim, siradakiMacim, girilir, masaKimligi, turAdi, oduller } = M["turnuva-mantik.js"];
 const { KMASA } = M["../masa/kmasa-mantik.js"];
 const { MASA_OYUNLARI } = M["../masa/masa-mantik.js"];
 const { SIMGE } = M["../masa/tahta.js"];
@@ -15121,6 +15126,8 @@ const ZAMAN = { '.sv': 'timestamp' }; const SIM = { ...SIMGE, ...K_SIMGE }; cons
 const turnuvaOyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
 const tarih = (t, ek = {}) => new Date(t).toLocaleString('tr-TR', { weekday: 'long', hour: '2-digit', minute: '2-digit', ...BOLGE, ...ek }); const gunAy = { day: 'numeric', month: 'long' };
 const saat = (t) => new Date(t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', ...BOLGE }).replace(':', '.');
+/** "22.30’da", "21.00’de": saatin okunuşuna uyan ek. */
+const saatte = (t) => { const y = saat(t); const [sa, dk] = y.split('.').map(Number); const n = dk || sa; return `${y}’${n % 10 ? ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][n % 10] : { 0: 'da', 10: 'da', 20: 'de', 30: 'da', 40: 'ta', 50: 'de' }[n]}`; };
 const gunNo = (t) => Math.floor((t + 3 * 3600_000) / 86400_000); const gunAdi = (z, t) => ['Bugün', 'Yarın'][gunNo(z) - gunNo(t)] ?? new Date(z).toLocaleDateString('tr-TR', { weekday: 'long', ...BOLGE });
 const kalan = (ms) => { const s = Math.max(0, Math.floor(ms / 1000)); const g = Math.floor(s / 86400); const sa = Math.floor((s % 86400) / 3600); const dk = Math.floor((s % 3600) / 60); return g ? `${g} gün ${sa} saat` : sa ? `${sa} saat ${dk} dakika` : `${dk} dakika`; };
 /** Geri sayım: 1:05:09 ya da 4:09. */
@@ -15141,7 +15148,7 @@ async function macaGir({ no, oyun, m }) {
 const rakipYazi = (x) => (x.rakip ? `Rakibin ${ilkAd(x.rakip)}` : x.adaylar.length === 2 ? `Rakibin ${ilkAd(x.adaylar[0])} – ${ilkAd(x.adaylar[1])} maçından gelecek` : 'Rakibin önceki turdan gelecek');
 const karsi = (x) => `<div class="tr-vs"><span>${av(aktifUye().id)}<b>Sen</b></span><em>VS</em><span>${x.rakip ? `${av(x.rakip)}<b>${ilkAd(x.rakip)}</b>` : `<span class="avatar">?</span><b>${x.adaylar.length === 2 ? `${ilkAd(x.adaylar[0])} ya da ${ilkAd(x.adaylar[1])}` : 'Belli olacak'}</b>`}</span></div>`;
 /** Maçın durumu: [başlık, geri sayım hedefi, geri sayımın anlamı]. */
-function macDurumu(x, t) { const { m } = x; if (m.suruyor) return ['Maçın sürüyor', null, '']; if (!girilir(m, t) || !x.rakip) return [`Maçın ${t < m.acilis ? `${gunAdi(m.acilis, t).toLocaleLowerCase('tr')} ${saat(m.acilis)}’de` : 'birazdan'}`, t < m.acilis ? m.acilis : null, 'başlamasına']; return [m.tekrar ? 'Berabere bitti, yeniden oynuyorsunuz' : 'Maçın başladı', m.gelme, 'içinde gir, yoksa elenirsin']; }
+function macDurumu(x, t) { const { m } = x; if (m.suruyor) return ['Maçın sürüyor', null, '']; if (!girilir(m, t) || !x.rakip) return [`Maçın ${t < m.acilis ? `${gunAdi(m.acilis, t).toLocaleLowerCase('tr')} ${saatte(m.acilis)}` : 'birazdan'}`, t < m.acilis ? m.acilis : null, 'başlamasına']; return [m.tekrar ? 'Berabere bitti, yeniden oynuyorsunuz' : 'Maçın başladı', m.gelme, 'içinde gir, yoksa elenirsin']; }
 const sayacHtml = (h, t, ek = '') => (h ? `<strong class="tr-sayac" data-bitis="${h}">${sayac(h - t)}</strong>${ek}` : '');
 
 function turnuvaSayfasi(kok) {
@@ -15160,14 +15167,14 @@ function turnuvaSayfasi(kok) {
     const t = simdi(); const kn = kayitTurnuvasi(t); const sn = sonTurnuva(t); const maclar = turnuvaMaclari(d.masalar, d.kmasalar); const x = benimMacim(t); const eskiMac = maclarim(u.id, d.turnuva, d.masalar, d.kmasalar, t).filter((y) => !gunluk(y.no)); const para = kullanilabilir(u.id); const eski = oduller(d.turnuva, d.masalar, d.kmasalar, t).sort((a, b) => b.z - a.z);
     const o = oyunlari(kn)[0]; const l = katilanlar(kn, o, d.turnuva); const ben = l.includes(u.id); const gosterilen = [...(gunluk(sn) ? [sn] : []), ...(t < bitisi(1) ? [1] : [])].filter((n) => Object.keys(d.turnuva[n] ?? {}).length); const gun = gunAdi(baslama(kn), t);
     ic.innerHTML = (`${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
-      ${x ? `<section class="kart tr-benim"><h3>${turnuvaOyunAdi(x.oyun)}, ${turAdi(x.r, x.R).toLocaleLowerCase('tr')}</h3>${karsi(x)}<p class="tr-an"><b>${macDurumu(x, t)[0]}</b>${sayacHtml(macDurumu(x, t)[1], t, ` ${macDurumu(x, t)[2]}${t < x.m.acilis ? ' kaldı' : ''}`)}</p>${x.rakip ? `<button class="ana" data-gir ${mesgul || !girilir(x.m, t) ? 'disabled' : ''}>${x.m.suruyor ? 'Maça dön' : girilir(x.m, t) ? 'Maça gir' : `${saat(x.m.acilis)}’de açılacak`}</button>` : ''}<p class="not">Davet yok: saatinde ikiniz de “Maça gir”e basın, oyun kendiliğinden başlar.</p></section>` : ''}
+      ${x ? `<section class="kart tr-benim"><h3>${turnuvaOyunAdi(x.oyun)}, ${turAdi(x.r, x.R).toLocaleLowerCase('tr')}</h3>${karsi(x)}<p class="tr-an"><b>${macDurumu(x, t)[0]}</b>${sayacHtml(macDurumu(x, t)[1], t, ` ${macDurumu(x, t)[2]}${t < x.m.acilis ? ' kaldı' : ''}`)}</p>${x.rakip ? `<button class="ana" data-gir ${mesgul || !girilir(x.m, t) ? 'disabled' : ''}>${x.m.suruyor ? 'Maça dön' : girilir(x.m, t) ? 'Maça gir' : `${saatte(x.m.acilis)} açılacak`}</button>` : ''}<p class="not">Davet yok: saatinde ikiniz de “Maça gir”e basın, oyun kendiliğinden başlar.</p></section>` : ''}
       ${eskiMac.map(({ oyun, r, m, R }, i) => `<section class="kart tr-benim"><h3>Haftalık turnuvadan maçın var: ${turnuvaOyunAdi(oyun)}</h3><p>${turAdi(r, R)}. Rakibin <b>${ad(m.a === u.id ? m.b : m.a)}</b>. Son tarih ${tarih(m.son, gunAy)}, ${kalan(m.son - t)} kaldı.</p><button class="ana" data-mac="${i}" ${mesgul ? 'disabled' : ''}>${m.masa ? (m.suruyor ? 'Maça dön' : 'Masaya git') : 'Maça başla'}</button></section>`).join('')}
       <section class="kart tr-kayit"><div class="tr-bugun"><span class="sl-simge">${SIM[o]}</span><div><small>${gun} ${saat(baslama(kn))} – ${saat(bitisi(kn))}</small><h3>${turnuvaOyunAdi(o)} turnuvası</h3><p>${GUN_AYAR[o].not}. Şampiyona şu an <b>${odul(kn, o, d.turnuva)} coin</b>.</p></div></div>
-        <ol class="tr-adim"><li><b>${saat(kapanis(kn))}</b> Kayıt kapanır, rakibin ve saatin belli olur</li><li><b>${saat(baslama(kn))}</b> İlk tur başlar</li><li><b>${saat(bitisi(kn))}</b> Şampiyon belli; uzayan maç bitene kadar beklenir</li></ol>
+        <ol class="tr-adim">${kapanis(kn) === baslama(kn) ? `<li><b>${saat(baslama(kn))}</b> Kayıt kapanır, rakibin belli olur ve ilk tur hemen başlar</li>` : `<li><b>${saat(kapanis(kn))}</b> Kayıt kapanır, rakibin ve saatin belli olur</li><li><b>${saat(baslama(kn))}</b> İlk tur başlar</li>`}<li><b>${saat(bitisi(kn))}</b> Şampiyon belli; uzayan maç bitene kadar beklenir</li></ol>
         <button data-kayit="${o}" class="${ben ? '' : 'ana'}" ${mesgul || (!ben && para < ucret(t)) ? 'disabled' : ''}>${ben ? 'Kaydımı sil' : para < ucret(t) ? 'Coin yetmiyor' : `Katıl, ${ucret(t)} coin`}</button>
         <p>${ben ? '<b>Kayıtlısın.</b> ' : ''}${l.length ? `${l.length} kişi katıldı.` : 'Daha kimse katılmadı.'}${l.length < EN_AZ_KISI ? ` En az ${EN_AZ_KISI} kişi gerekiyor.` : ''} Kayıt için ${kalan(kapanis(kn) - t)} kaldı.</p>${l.length ? kadro(l) : ''}</section>
       ${gosterilen.map((n) => `<h3 class="bolum">${gunluk(n) ? `${gunAdi(baslama(n), t) === 'Bugün' ? 'Bugünün' : 'Son'} turnuva${gunAdi(baslama(n), t) === 'Bugün' ? 'sı' : ''}` : 'Süren haftalık turnuva'}</h3>${oyunlari(n).map((y) => agacHtml(n, y, maclar, t)).join('')}`).join('')}
-      <h3 class="bolum">Sıradaki günler</h3><section class="kart"><ul class="tr-takvim">${[1, 2, 3, 4].map((i) => { const y = oyunlari(kn + i)[0]; return `<li><span class="sl-simge">${SIM[y]}</span><b>${turnuvaOyunAdi(y)}</b><small>${gunAdi(baslama(kn + i), t)} ${saat(baslama(kn + i))}</small></li>`; }).join('')}</ul></section>
+      <h3 class="bolum">Sıradaki günler</h3><section class="kart"><ul class="tr-takvim">${[0, 1, 2, 3, 4].map((i) => gunlukKayit(t) + i).filter((n) => n !== kn).slice(0, 4).map((n) => { const y = oyunlari(n)[0]; return `<li><span class="sl-simge">${SIM[y]}</span><b>${turnuvaOyunAdi(y)}</b><small>${gunAdi(baslama(n), t)} ${saat(baslama(n))}</small></li>`; }).join('')}</ul></section>
       ${eski.length ? `<h3 class="bolum">Şampiyonlar</h3><section class="kart"><ol class="id-tablo">${eski.slice(0, 12).map((y) => `<li>${av(y.u)}<span class="id-kim">${ad(y.u)}<small>${turnuvaOyunAdi(y.oyun)}, ${tarih(y.z, { weekday: undefined, hour: undefined, minute: undefined, ...gunAy })}</small></span><b>+${y.n}</b></li>`).join('')}</ol></section>` : ''}
       <p class="not">Her gün tek oyun, 21.00–22.00 arası. Giriş ${ucret(t)} coin; şampiyon ${SAMPIYON} coin ile girişlerin tamamını alır. Kaybeden elenir. Maç saatinden sonra 5 dakika içinde girmeyen elenir, ikisi de girmezse kura çekilir. Berabere biten maç hemen yeniden oynanır, süresi uzayan maç kesilmez. ${EN_AZ_KISI} kişi toplanmazsa girişler geri verilir.</p>`);
   }
@@ -15183,7 +15190,7 @@ function turnuvaSayfasi(kok) {
 function turnuvaKutusu(u, t) {
   const d = coinVerisi(); const x = benimMacim(t); const kn = kayitTurnuvasi(t); const o = oyunlari(kn)[0]; const l = katilanlar(kn, o, d.turnuva); const sn = sonTurnuva(t); const suren = gunluk(sn) && t < bitisi(sn) && katilanlar(sn, oyunlari(sn)[0], d.turnuva).length >= EN_AZ_KISI;
   if (x) { const [b, h] = macDurumu(x, t); return `<a class="tr-kutu sira" href="#turnuva"><span class="tr-kutu-av">${x.rakip ? av(x.rakip) : resim('sampiyonlar', 'tr-amblem')}</span><span><b>${b}</b><small>${turnuvaOyunAdi(x.oyun)}, ${turAdi(x.r, x.R).toLocaleLowerCase('tr')}. ${rakipYazi(x)}.</small></span><em>${h ? sayacHtml(h, t) : 'Git'}</em></a>`; }
-  return `<a class="tr-kutu" href="#turnuva">${resim('sampiyonlar', 'tr-amblem')}<span><b>${suren ? `${turnuvaOyunAdi(oyunlari(sn)[0])} turnuvası sürüyor` : `${gunAdi(baslama(kn), t)} ${saat(baslama(kn))}: ${turnuvaOyunAdi(o)} turnuvası`}</b><small>${suren ? 'Eşleşmelere bak.' : l.includes(u) ? `Kayıtlısın. Rakibin ${saat(kapanis(kn))}’de belli olacak.` : `${l.length ? `${l.length} kişi katıldı. ` : ''}Kayıt ${saat(kapanis(kn))}’de kapanıyor.`}</small></span><em>${suren ? 'Bak' : l.includes(u) ? 'Kayıtlı' : 'Katıl'}</em></a>`;
+  return `<a class="tr-kutu" href="#turnuva">${resim('sampiyonlar', 'tr-amblem')}<span><b>${suren ? `${turnuvaOyunAdi(oyunlari(sn)[0])} turnuvası sürüyor` : `${gunAdi(baslama(kn), t)} ${saat(baslama(kn))}: ${turnuvaOyunAdi(o)} turnuvası`}</b><small>${suren ? 'Eşleşmelere bak.' : l.includes(u) ? `Kayıtlısın. Rakibin ${saatte(kapanis(kn))} belli olacak.` : `${l.length ? `${l.length} kişi katıldı. ` : ''}Kayıt ${saatte(kapanis(kn))} kapanıyor.`}</small></span><em>${suren ? 'Bak' : l.includes(u) ? 'Kayıtlı' : 'Katıl'}</em></a>`;
 }
 /** Üstteki şerit ve duyuru: rakibin belli olunca bir kez, maç saati gelince bir kez ekrana gelir. */
 function turnuvaDuyurusu(el) {
@@ -15204,7 +15211,7 @@ function turnuvaDuyurusu(el) {
   el.addEventListener('click', (e) => { const b = e.target.closest('[data-bant]'); const x = b && benimMacim(); if (x) gir(x, b); }); ciz(); setInterval(ciz, 1000); coinDinle(ciz); window.addEventListener('hashchange', ciz);
 }
 
-return { turnuvaOyunAdi, isimlik, macaGir, turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu };
+return { turnuvaOyunAdi, saatte, isimlik, macaGir, turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu };
 })();
 M["misafir.js"] = (() => {
 // Garaj — misafir masaları: üye olmayan biri adını yazıp linkle oynar. Coine, sohbete ve grubun verilerine dokunmaz.
