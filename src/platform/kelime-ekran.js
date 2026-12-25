@@ -4,6 +4,7 @@ import { gorsel } from './efekt-gorsel.js';
 import { HAK, KELIME_SAYISI, PUAN, isaretle, tahminHatasi } from '../masa/lingo.js';
 import { SURE, turu, kelimePuani, adimlariCoz, enYakin, islemPuani, islemYap } from '../masa/kelimeislem.js';
 import { buyuk, kucuk, HARFLER } from '../masa/kelime-ortak.js';
+import { tasSahnesi, tasKlavye, tasUst } from '../parti/tas-uc.js';
 
 const kisa = (e, i) => (i === e.b ? 'Sen' : e.ad(i).split(' ')[0]);
 const ISARET = { '+': '+', '-': '−', '*': '×', '/': '÷' };
@@ -18,15 +19,22 @@ function klavye(yerel, is) {
 }
 const klavyeKapat = (yerel) => { if (yerel.tus) document.removeEventListener('keydown', yerel.tus); yerel.tus = null; };
 
+/** Tam ekran oyun kabuğu: üst çubuk, oyuncular ve oyun alanı. Küçültülünce masa sayfasının içinde durur. */
+const BOY = (kucuk) => `<button class="to-dugme" data-boy aria-label="${kucuk ? 'Tam ekran' : 'Tam ekrandan çık'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${kucuk ? 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5' : 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5'}"/></svg></button>`;
+const kabuk = (e, { ad, alt, sag = '', durum: d, sinif }, ic) => { const l = e.s.oyuncu; return `<div class="to-tam ${sinif} ${e.yerel.kucuk ? 'to-kucuk' : ''}">${tasUst({ geri: e.m.tur ? '#turnuva' : '#salon', geriAd: 'Masadan çıkmadan geri dön', ad, alt, sag: `${sag}${BOY(e.yerel.kucuk)}` })}<ol class="to-kisi ${l.length > 4 ? 'cok' : ''}">${l.map((x, i) => `<li class="${i === e.b ? 'ben' : ''} ${e.s.aktif[i] ? '' : 'yok'}">${e.av(i)}<div><span>${kisa(e, i)}</span><b>${x.puan}</b> <small>${e.s.aktif[i] ? (x.bitti ? 'bitti' : d(x)) : 'kalktı'}</small></div></li>`).join('')}</ol><div class="to-govde">${ic}</div></div>`; };
+/** Son çizilen sayfayı 3B sahneye bağlar; tam ekran kalmadıysa sahneyi kapatır. */
+const sahnele = (yerel) => { const kok = document.querySelector('.ms-sayfa .to-tam'); if (kok) { yerel.uc ??= tasSahnesi(); yerel.uc.bagla(kok); } else { yerel.uc?.kapat(); yerel.uc = null; } };
+const sahneKapat = (yerel) => { yerel.uc?.kapat(); yerel.uc = null; };
+
 // ---------- Lingo ----------
-const TUSLAR = ['ertyuıopğü', 'asdfghjklşi', '<zcvbnmöç>'];
+const TUR_ADI = ['yok', 'yer', 'dogru'];
 const ADIM = ['yok', 'yanlış yerde', 'doğru yerde'];
-const tahta = (cevap, tahmin, { yaz = null, yeni = -1 } = {}) => {
+const tahta = (k, cevap, tahmin, yaz) => {
   const n = cevap.length; const bilinen = Array.from({ length: n }, (_, i) => (i === 0 || tahmin.some((t) => t[i] === cevap[i]) ? cevap[i] : ''));
-  return `<div class="lg-tahta" style="--n:${n}">${Array.from({ length: HAK }, (_, r) => {
-    const t = tahmin[r]; if (t) { const m = isaretle(t, cevap); return `<div class="lg-satir ${r === yeni ? 'yeni' : ''}">${[...t].map((h, i) => `<span class="lg-h m${m[i]}" style="--i:${i}" aria-label="${buyuk(h)}, ${ADIM[m[i]]}"><b>${buyuk(h)}</b></span>`).join('')}</div>`; }
-    const sirada = r === tahmin.length && yaz !== null; return `<div class="lg-satir ${sirada ? 'sirada' : ''}">${Array.from({ length: n }, (_, i) => { const h = sirada ? yaz[i] ?? '' : ''; return `<span class="lg-h ${h ? '' : 'ipucu'} ${sirada && i === yaz.length ? 'imlec' : ''}"><b>${buyuk(h || (sirada ? bilinen[i] : ''))}</b></span>`; }).join('')}</div>`;
-  }).join('')}</div>`;
+  return `<div class="lg-kap"><div class="lg-tahta" style="--n:${n}" data-t3="pano" data-yazisiz data-k="pano" data-sabit data-z="-6">${Array.from({ length: HAK }, (_, r) => {
+    const t = tahmin[r]; const m = t ? isaretle(t, cevap) : null; const sirada = !t && r === tahmin.length && yaz !== null;
+    return Array.from({ length: n }, (_, i) => { const yazili = sirada ? yaz[i] ?? '' : ''; const h = t ? t[i] : yazili || (sirada ? bilinen[i] : ''); const imlec = sirada && i === yaz.length; return `<span class="lg-h" data-t3="${m ? TUR_ADI[m[i]] : !sirada ? 'bos' : yazili ? 'sirada' : 'ipucu'}" data-don data-k="${k}-${r}-${i}" data-z="${imlec ? 16 : 10}" data-g="${t ? i * 120 : (r + i) * 28}" ${imlec ? 'data-canli' : ''} ${t ? `aria-label="${buyuk(h)}, ${ADIM[m[i]]}"` : ''}>${buyuk(h)}</span>`; }).join('');
+  }).join('')}</div></div>`;
 };
 const lingoSonuc = (s, i, k) => { const t = s.oyuncu[i].tahmin[k]; return t.at(-1) === s.kelime[k] ? `${t.length}. tahmin, ${PUAN[t.length - 1]} puan` : t.length >= HAK ? 'Bilemedi' : 'Bitiremedi'; };
 
@@ -39,16 +47,15 @@ export const lingo = {
     const o = s.oyuncu[b]; yerel.gor ??= o.k; const biten = yerel.gor < o.k; const k = biten ? yerel.gor : o.k; // biten kelime, devam denene kadar ekranda kalır
     if (!biten && o.bitti) return `${ust}${durum('Bütün kelimeleri bitirdin. Diğerleri bekleniyor.')}`;
     const cevap = s.kelime[k]; const l = o.tahmin[k]; if (!biten && (!yerel.yaz || yerel.yazK !== k)) { yerel.yaz = cevap[0]; yerel.yazK = k; yerel.ilk = false; }
-    const anahtar = `${k}|${l.length}`; const yeni = yerel.son !== undefined && yerel.son !== anahtar && l.length ? l.length - 1 : -1; yerel.son = anahtar; if (yeni >= 0) { const bildi = l.at(-1) === cevap; efekt(bildi ? 'dogru' : biten ? 'hata' : 'tak'); if (bildi) gorsel('yildiz'); }
-    const renk = {}; for (const t of l) isaretle(t, cevap).forEach((m, i) => { renk[t[i]] = Math.max(renk[t[i]] ?? 0, m); }); const bildi = l.at(-1) === cevap;
+    const anahtar = `${k}|${l.length}`; const yeni = yerel.son !== undefined && yerel.son !== anahtar && l.length; yerel.son = anahtar; const bildi = l.at(-1) === cevap; if (yeni) { efekt(bildi ? 'dogru' : biten ? 'hata' : 'tak'); if (bildi) gorsel('yildiz'); }
+    const renk = {}; for (const t of l) isaretle(t, cevap).forEach((m, i) => { renk[t[i]] = Math.max(renk[t[i]] ?? 0, m); });
     const mesaj = yerel.gidiyor ? 'Gönderiliyor…' : yerel.mesaj || (l.length ? '' : `${buyuk(cevap[0])} ile başlayan ${cevap.length} harfli kelimeyi bul.`);
-    return `${ust}<div class="lg-oyun"><p class="lg-ust"><b>${k + 1}. kelime</b><span>${biten ? '' : `Şimdi bilirsen ${PUAN[l.length]} puan`}</span></p>${tahta(cevap, l, { yaz: biten ? null : yerel.yaz, yeni })}
-      ${biten ? `<div class="lg-biten ${bildi ? 'bildi' : ''}" role="status"><p>${bildi ? `Bildin, ${PUAN[l.length - 1]} puan!` : `Cevap <b>${buyuk(cevap)}</b> idi.`}</p><button class="ana" data-ileri>${o.bitti ? 'Bitir' : 'Sonraki kelime'}</button></div>`
-    : `<p class="kl-mesaj" aria-live="polite">${mesaj}</p><div class="lg-klavye">${TUSLAR.map((r) => `<div>${[...r].map((h) => (h === '<' ? '<button class="kucuk genis" data-sil aria-label="Sil">⌫</button>' : h === '>' ? '<button class="kucuk ana genis" data-gir aria-label="Tahmini gönder">Gir</button>' : `<button class="kucuk ${renk[h] === undefined ? '' : `m${renk[h]}`}" data-harf="${h}">${buyuk(h)}</button>`)).join('')}</div>`).join('')}</div>`}
-      <p class="not lg-anlam"><span class="lg-h m2"><b>A</b></span><span>doğru yerde</span><span class="lg-h m1"><b>A</b></span><span>kelimede var, yeri başka</span></p></div>`;
+    return kabuk(e, { ad: 'Lingo Türkiye', alt: `${k + 1}. kelime, toplam ${KELIME_SAYISI}`, sag: e.saat, durum: (x) => `${x.k + 1}/${KELIME_SAYISI}`, sinif: 'lg-tam' }, `${tahta(k, cevap, l, biten ? null : yerel.yaz)}
+      ${biten ? `<div class="lg-biten" role="status"><p class="to-yazi ${bildi ? 'iyi' : ''}">${bildi ? `Bildin, ${PUAN[l.length - 1]} puan!` : `Cevap <b>${buyuk(cevap)}</b> idi.`}</p><button data-t3="vurgu" data-k="ileri" data-ileri>${o.bitti ? 'Bitir' : 'Sonraki kelime'}</button></div>`
+    : `<div class="lg-alt"><p class="to-yazi kl-mesaj" aria-live="polite">${mesaj || `Şimdi bilirsen ${PUAN[l.length]} puan`}</p>${tasKlavye((h) => (renk[h] === undefined ? 'tus' : ['soluk', 'yer', 'dogru'][renk[h]]))}<p class="lg-anlam"><i class="yesil"></i>doğru yerde <i class="turuncu"></i>kelimede var, yeri başka</p></div>`}`);
   },
   sonra({ o, b, yerel, oyna, ciz }) {
-    const { s } = o; if (b < 0 || !s.aktif[b] || s.bitti) { yerel.tusIs = null; return; }
+    sahnele(yerel); const { s } = o; if (b < 0 || !s.aktif[b] || s.bitti) { yerel.tusIs = null; return; }
     klavye(yerel, (t) => { if (t.length === 1 && !HARFLER.includes(t)) return false; lingo.bas({ s, b, yerel, oyna, ciz }, t); return true; });
   },
   /** t: harf, 'Backspace' ya da 'Enter'. */
@@ -59,8 +66,8 @@ export const lingo = {
     const w = yerel.yaz; const h = tahminHatasi(w, cevap) || (o.tahmin[o.k].includes(w) ? 'Bu kelimeyi denedin.' : ''); if (h) { yerel.mesaj = h; efekt('hata'); ciz(); return; }
     yerel.gidiyor = true; yerel.ilk = false; ciz(); const tamam = await oyna(`t|${o.k}|${o.tahmin[o.k].length}|${w}`, [], true); yerel.gidiyor = false; if (tamam) yerel.yaz = cevap[0]; else yerel.mesaj = 'Gönderilemedi, bağlantını kontrol edip yeniden dene.'; ciz();
   },
-  tikla(c, x) { const t = x.harf ?? ('sil' in x ? 'Backspace' : 'gir' in x || 'ileri' in x ? 'Enter' : ''); if (t && c.b >= 0) lingo.bas(c, t); },
-  kapat: klavyeKapat,
+  tikla(c, x) { if ('boy' in x) { c.yerel.kucuk = !c.yerel.kucuk; c.ciz(); return; } const t = x.harf ?? ('sil' in x ? 'Backspace' : 'gir' in x || 'ileri' in x ? 'Enter' : ''); if (t && c.b >= 0) lingo.bas(c, t); },
+  kapat(yerel) { klavyeKapat(yerel); sahneKapat(yerel); },
 };
 
 // ---------- Bir Kelime Bir İşlem ----------
@@ -85,27 +92,33 @@ export const kelimeislem = {
     if (s.bitti) return `${ust}<section class="kart kl-ozet"><h3>Sorular</h3>${s.soru.map((x, q) => `<div>${cozumYaz(x, q)}<ul>${s.oyuncu.map((y, i) => `<li><span>${kisa(e, i)}</span>${y.cevap[q] ? cevapYaz(y.cevap[q], q) : 'Cevap yok'}</li>`).join('')}</ul></div>`).join('')}</section>`;
     if (b < 0) return `${ust}${durum('Oyun sürüyor. Sorular oyun bitince görünür.')}`; if (!s.aktif[b]) return ust;
     const o = s.oyuncu[b]; const { q } = o;
+    if (!o.ac && o.bitti) { const son = o.cevap.at(-1); return `${ust}${son ? `<section class="kart ki-son ${son.p ? 'iyi' : ''}" role="status"><h3>${cevapYaz(son, q - 1)}</h3>${cozumYaz(s.soru[q - 1], q - 1)}</section>` : ''}${durum('Bütün soruları bitirdin. Diğerleri bekleniyor.')}`; }
+    const tam = (sag, ic) => kabuk(e, { ad: 'Bir Kelime Bir İşlem', alt: turAdi(q), sag, durum: (x) => `${Math.min(x.q + 1, s.soru.length)}/${s.soru.length}`, sinif: 'ki-tam' }, ic);
     if (!o.ac) {
-      const son = o.cevap.at(-1); const sonHtml = son ? `<section class="kart ki-son ${son.p ? 'iyi' : ''}" role="status"><h3>${cevapYaz(son, q - 1)}</h3>${cozumYaz(s.soru[q - 1], q - 1)}</section>` : ''; if (o.bitti) return `${ust}${sonHtml}${durum('Bütün soruları bitirdin. Diğerleri bekleniyor.')}`;
-      return `${ust}${sonHtml}<section class="kart ki-basla"><h3>${turAdi(q)}</h3><p>${turu(q) === 'kelime' ? `8 harf ve bir jokerle en uzun kelimeyi yaz. ${SURE.kelime} saniyen var.` : `6 sayıyla hedefe ulaş. ${SURE.islem} saniyen var.`}</p><button class="ana" data-ac ${yerel.gidiyor ? 'disabled' : ''}>${q ? 'Sıradaki soru' : 'Başla'}</button><p class="kl-mesaj" aria-live="polite">${yerel.mesaj ?? ''}</p></section>`;
+      const son = o.cevap.at(-1); const kelimeMi = turu(q) === 'kelime';
+      return tam('', `${son ? `<section class="to-kart ki-son" role="status" data-t3="yazitahta" data-yazisiz data-k="son" data-sabit data-z="-8"><h3 class="${son.p ? 'iyi' : ''}">${cevapYaz(son, q - 1)}</h3>${cozumYaz(s.soru[q - 1], q - 1)}</section>` : ''}<section class="to-kart ki-basla" data-t3="yazitahta" data-yazisiz data-k="kart" data-sabit data-z="-8"><h3>${turAdi(q)}</h3><div class="ki-ornek" aria-hidden="true">${(kelimeMi ? ['K', 'E', 'L', 'İ', 'M', 'E'] : ['7', '×', '5', '+', '2']).map((h, i) => `<span data-t3="${kelimeMi ? (i === 3 ? 'vurgu' : 'ahsap') : i % 2 ? 'kirmizi' : 'ahsap'}" data-k="o${q}${i}" data-e="${[-5, 3, -2, 4, -3, 5][i]}" data-g="${i * 70}" data-z="8">${h}</span>`).join('')}</div>
+        <p>${kelimeMi ? `8 harf ve bir jokerle en uzun kelimeyi yaz. ${SURE.kelime} saniyen var.` : `6 sayıyla hedefe ulaş. ${SURE.islem} saniyen var.`}</p><button data-t3="vurgu" data-k="ac" data-ac ${yerel.gidiyor ? 'disabled' : ''}>${q ? 'Sıradaki soru' : 'Başla'}</button><p class="kl-mesaj" aria-live="polite">${yerel.mesaj ?? ''}</p></section>`);
     }
-    const soru = s.soru[q]; const t = taslak(yerel, id, q); const kalan = o.ac + SURE[turu(q)] * 1000 - simdi(); const bas = `<p class="ki-ust"><b>${turAdi(q)}</b><b class="ms-saat" data-soru>${saatYaz(kalan)}</b></p>`; const kapali = yerel.gidiyor ? 'disabled' : ''; const mesaj = `<p class="kl-mesaj" aria-live="polite">${yerel.gidiyor ? 'Gönderiliyor…' : yerel.mesaj ?? ''}</p>`;
+    const soru = s.soru[q]; const t = taslak(yerel, id, q); const kalan = o.ac + SURE[turu(q)] * 1000 - simdi(); const sag = `<b class="ms-saat to-saat" data-soru>${saatYaz(kalan)}</b>`; const kapali = yerel.gidiyor ? 'disabled' : ''; const mesaj = `<p class="to-yazi kl-mesaj" aria-live="polite">${yerel.gidiyor ? 'Gönderiliyor…' : yerel.mesaj ?? ''}</p>`; const dugme = (v, ad, tur, acik = true) => `<button data-t3="${acik && !yerel.gidiyor ? tur : 'soluk'}" data-k="d-${v}" data-sabit data-${v} ${acik && !yerel.gidiyor ? '' : 'disabled'}>${ad}</button>`;
     if (turu(q) === 'kelime') {
       const kul = new Set(t.sec.map((x) => x.i));
-      return `${ust}<div class="ki-oyun">${bas}<div class="ki-yazi" aria-label="Yazdığın kelime">${t.sec.length ? t.sec.map((x) => `<span class="ki-harf ${x.i === 8 ? 'joker' : ''}">${buyuk(x.h)}</span>`).join('') : '<small>Harflere dokunarak yaz</small>'}</div>
-        <div class="ki-tas">${[...soru.harf, '*'].map((h, i) => `<button class="kucuk ki-harf ${h === '*' ? 'joker' : ''}" data-tas="${i}" ${kul.has(i) || yerel.gidiyor ? 'disabled' : ''} aria-label="${h === '*' ? 'Joker' : buyuk(h)}">${h === '*' ? '★' : buyuk(h)}</button>`).join('')}</div>
-        ${yerel.joker ? `<div class="ki-joker"><p>Joker hangi harf olsun?</p>${[...HARFLER].map((h) => `<button class="kucuk" data-joker="${h}">${buyuk(h)}</button>`).join('')}</div>` : ''}${mesaj}
-        <div class="ki-tus"><button data-sil ${kapali}>Sil</button><button data-temizle ${kapali}>Temizle</button><button class="ana" data-dene ${kapali}>Dene</button></div>
-        <p class="ki-iyi">${t.iyi ? `En iyi kelimen <b>${buyuk(t.iyi)}</b>, ${kelimePuani(t.iyi, soru.harf)} puan` : 'Daha geçerli bir kelimen yok.'}</p><button data-bitir ${kapali}>${t.iyi ? 'Bu kelimeyi ver' : 'Boş geç'}</button></div>`;
+      return tam(sag, `<div class="ki-istaka" data-t3="istaka" data-yazisiz data-k="istaka" data-sabit aria-label="Yazdığın kelime">${t.sec.length ? t.sec.map((x) => `<span class="ki-harf" data-t3="${x.i === 8 ? 'vurgu' : 'ahsap'}" data-k="h${q}-${x.i}" data-z="22">${buyuk(x.h)}</span>`).join('') : '<small>Harflere dokunarak yaz</small>'}</div>${mesaj}
+        ${yerel.joker ? `<div class="ki-joker"><p class="to-yazi">Joker hangi harf olsun?</p>${[...HARFLER].map((h) => `<button data-t3="vurgu" data-k="j${h}" data-joker="${h}">${buyuk(h)}</button>`).join('')}</div>`
+    : `<div class="ki-havuz">${[...soru.harf, '*'].map((h, i) => (kul.has(i) ? `<span class="ki-harf" data-t3="bos" data-k="y${q}-${i}" data-sabit></span>` : `<button class="ki-harf" data-t3="${h === '*' ? 'vurgu' : 'ahsap'}" data-k="h${q}-${i}" data-g="${i * 45}" data-z="8" data-e="${[-2, 1.5, -1, 2, -1.5, 1, -2, 2, -1][i]}" data-tas="${i}" ${kapali} aria-label="${h === '*' ? 'Joker' : buyuk(h)}">${h === '*' ? '★' : buyuk(h)}</button>`)).join('')}</div>`}
+        <div class="to-dugmeler">${dugme('sil', 'Sil', 'mavi', !!t.sec.length)}${dugme('temizle', 'Temizle', 'mavi', !!t.sec.length)}${dugme('dene', 'Dene', 'vurgu', !!t.sec.length)}</div>
+        <div class="to-son"><p class="to-yazi">${t.iyi ? `En iyi kelimen <b>${buyuk(t.iyi)}</b>, ${kelimePuani(t.iyi, soru.harf)} puan` : 'Daha geçerli bir kelimen yok.'}</p>${dugme('bitir', t.iyi ? 'Bu kelimeyi ver' : 'Boş geç', 'kirmizi')}</div>`);
     }
-    const l = taslar(soru, t.adim); const v = enYakin(adimlariCoz(soru.sayi, t.adim.join(',')), soru.hedef);
-    return `${ust}<div class="ki-oyun">${bas}<p class="ki-hedef"><small>Hedef</small><b>${soru.hedef}</b></p><div class="ki-tas sayi">${l.map((x, i) => (x === null ? (i < 6 ? '<span class="ki-bos"></span>' : '') : `<button class="kucuk ki-sayi ${i > 5 ? 'ara-sonuc' : ''} ${t.a === i ? 'secili' : ''}" aria-pressed="${t.a === i}" data-sayi="${i}" ${kapali}>${x}</button>`)).join('')}</div>
-      <div class="ki-islem">${Object.entries(ISARET).map(([k, x]) => `<button class="kucuk ${t.o === k ? 'secili' : ''}" aria-pressed="${t.o === k}" data-islem="${k}" aria-label="${{ '+': 'topla', '-': 'çıkar', '*': 'çarp', '/': 'böl' }[k]}" ${t.a === null || yerel.gidiyor ? 'disabled' : ''}>${x}</button>`).join('')}</div>${mesaj}
-      <p class="ki-adim">${adimYaz(adimlariCoz(soru.sayi, t.adim.join(','))) || 'Bir sayıya, sonra işleme, sonra ikinci sayıya dokun.'}</p><div class="ki-tus"><button data-sil ${t.adim.length && !yerel.gidiyor ? '' : 'disabled'}>Geri al</button><button data-temizle ${t.adim.length && !yerel.gidiyor ? '' : 'disabled'}>Baştan</button></div>
-      <p class="ki-iyi">${v === null ? 'Daha bir sonucun yok.' : `En yakın sonucun <b>${v}</b>, ${islemPuani(v, soru.hedef)} puan`}</p><button class="${v === soru.hedef ? 'ana' : ''}" data-bitir ${kapali}>${v === null ? 'Boş geç' : 'Bu sonucu ver'}</button></div>`;
+    const l = taslar(soru, t.adim); const v = enYakin(adimlariCoz(soru.sayi, t.adim.join(',')), soru.hedef); const adimlar = adimlariCoz(soru.sayi, t.adim.join(','));
+    const tas = (x, i) => (x === null ? `<span class="ki-sayi" data-t3="bos" data-k="y${q}-${i}" data-sabit></span>` : `<button class="ki-sayi" data-t3="${t.a === i ? 'vurgu' : i > 5 ? 'mavi' : 'ahsap'}" data-k="n${q}-${i}" data-g="${i < 6 ? i * 55 : 0}" data-z="${t.a === i ? 24 : 8}" aria-pressed="${t.a === i}" data-sayi="${i}" ${kapali}>${x}</button>`);
+    return tam(sag, `<p class="ki-hedef" data-t3="yazitahta" data-k="hedef${q}" data-z="4" aria-label="Hedef ${soru.hedef}">${soru.hedef}</p>
+      <div class="ki-sayilar">${l.slice(0, 6).map(tas).join('')}</div><div class="ki-sayilar ara">${l.slice(6).map((x, i) => (x === null ? '' : tas(x, i + 6))).join('')}</div>
+      <div class="ki-islem">${Object.entries(ISARET).map(([k, x]) => `<button data-t3="${t.a === null || yerel.gidiyor ? 'soluk' : t.o === k ? 'vurgu' : 'kirmizi'}" data-k="i${k}" data-sabit data-z="${t.o === k ? 18 : 0}" aria-pressed="${t.o === k}" data-islem="${k}" aria-label="${{ '+': 'topla', '-': 'çıkar', '*': 'çarp', '/': 'böl' }[k]}" ${t.a === null || yerel.gidiyor ? 'disabled' : ''}>${x}</button>`).join('')}</div>${mesaj}
+      <p class="to-yazi ki-adim">${adimlar.length ? adimlar.map((x) => `<span>${adimYaz([x])}</span>`).join('') : 'Bir sayıya, sonra işleme, sonra ikinci sayıya dokun.'}</p>
+      <div class="to-dugmeler">${dugme('sil', 'Geri al', 'mavi', !!t.adim.length)}${dugme('temizle', 'Baştan', 'mavi', !!t.adim.length)}${dugme('bitir', v === null ? 'Boş geç' : 'Sonucu ver', v === soru.hedef ? 'vurgu' : 'kirmizi')}</div>
+      <p class="to-yazi">${v === null ? 'Daha bir sonucun yok.' : `En yakın sonucun <b>${v}</b>, ${islemPuani(v, soru.hedef)} puan`}</p>`);
   },
   sonra({ o, b, yerel, oyna, ciz, id, simdi }) {
-    clearInterval(yerel.saat); const { s } = o; if (b < 0 || !s.aktif[b] || s.bitti) { yerel.tusIs = null; return; } const y = s.oyuncu[b]; const c = { s, b, yerel, oyna, ciz, id };
+    clearInterval(yerel.saat); sahnele(yerel); const { s } = o; if (b < 0 || !s.aktif[b] || s.bitti) { yerel.tusIs = null; return; } const y = s.oyuncu[b]; const c = { s, b, yerel, oyna, ciz, id };
     klavye(yerel, (t) => { if (!y.ac) { if (t !== 'Enter' || y.bitti) return false; kelimeislem.is(c, 'ac'); return true; } if (t === 'Backspace') { kelimeislem.is(c, 'sil'); return true; } if (turu(y.q) !== 'kelime') return false; if (t === 'Enter') { kelimeislem.is(c, 'dene'); return true; } if (t.length !== 1 || !HARFLER.includes(t)) return false; kelimeislem.harfle(c, t); return true; });
     if (!y.ac) return; const son = y.ac + SURE[turu(y.q)] * 1000;
     const bak = () => { const k = son - simdi(); const el = document.querySelector('[data-soru]'); if (el) { el.textContent = saatYaz(k); el.classList.toggle('az', k < 10000); } if (k <= 0 && !yerel.gidiyor) { clearInterval(yerel.saat); kelimeislem.is(c, 'bitir'); } }; yerel.saat = setInterval(bak, 250); bak();
@@ -134,8 +147,8 @@ export const kelimeislem = {
     }
     sakla(kayitAdi(id), { q: t.q, iyi: t.iyi, adim: t.adim }); ciz();
   },
-  tikla(c, x) { if (c.b < 0) return; const [k] = ['ac', 'dene', 'bitir', 'sil', 'temizle', 'tas', 'sayi', 'islem', 'joker'].filter((a) => a in x); if (k) kelimeislem.is(c, k, ['tas', 'sayi'].includes(k) ? Number(x[k]) : x[k]); },
-  kapat(yerel) { clearInterval(yerel.saat); klavyeKapat(yerel); },
+  tikla(c, x) { if ('boy' in x) { c.yerel.kucuk = !c.yerel.kucuk; c.ciz(); return; } if (c.b < 0) return; const [k] = ['ac', 'dene', 'bitir', 'sil', 'temizle', 'tas', 'sayi', 'islem', 'joker'].filter((a) => a in x); if (k) kelimeislem.is(c, k, ['tas', 'sayi'].includes(k) ? Number(x[k]) : x[k]); },
+  kapat(yerel) { clearInterval(yerel.saat); klavyeKapat(yerel); sahneKapat(yerel); },
 };
 
 const HARF = 'font-family="Archivo Black,sans-serif" text-anchor="middle" stroke="none"';

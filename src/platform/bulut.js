@@ -195,22 +195,23 @@ export async function islem(p, fn) {
 }
 
 // ---------- Lobi: Garajdakiler ve Herkesi çağır ----------
-let lobi = null; // { id, ad, oda, oyun, yaz, kapat }
+let lobi = null; // { id, ad, oda, oyun, yer, yaz, kapat }
+let sonYer = null;
 
 /** Uygulama açıkken cevrimici/{uyeId} kaydını tutar; bağlantı kopunca ya da uygulama arka plana geçince silinir. */
 export async function lobiVarlik(uye) {
   if (lobi?.id === uye.id) { lobi.ad = uye.ad; lobi.yaz(); return; }
   await lobiBirak();
   const b = await bulut();
-  const r = b.f.ref(b.db, `cevrimici/${uye.id}`);
+  const r = b.f.ref(b.db, `cevrimici/${uye.id}`); let yazildi = 0;
   const bu = {
-    id: uye.id, ad: uye.ad, oda: null, oyun: null,
+    id: uye.id, ad: uye.ad, oda: null, oyun: null, yer: sonYer,
     yaz() {
-      if (lobi !== bu || document.visibilityState === 'hidden') return;
-      b.f.onDisconnect(r).remove().then(() => lobi === bu && document.visibilityState !== "hidden" && b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, son: Date.now() })).catch(() => {});
+      if (lobi !== bu || document.visibilityState === 'hidden') return; yazildi = Date.now();
+      b.f.onDisconnect(r).remove().then(() => lobi === bu && document.visibilityState !== "hidden" && b.f.set(r, { ad: bu.ad, oda: bu.oda, oyun: bu.oyun, yer: bu.yer, son: Date.now() })).catch(() => {});
     },
     async kapat() {
-      kapatBag(); document.removeEventListener('visibilitychange', gorunurluk); window.removeEventListener('pagehide', gizle);
+      kapatBag(); kapatOz(); document.removeEventListener('visibilitychange', gorunurluk); window.removeEventListener('pagehide', gizle);
       await b.f.onDisconnect(r).cancel().catch(() => {});
       await b.f.remove(r).catch(() => {});
     },
@@ -219,6 +220,8 @@ export async function lobiVarlik(uye) {
   const gorunurluk = () => { if (document.visibilityState === 'visible') bu.yaz(); else gizle(); };
   lobi = bu;
   const kapatBag = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) bu.yaz(); });
+  // Aynı üyenin öteki telefonu kapanınca ortak kayıt silinir; bu telefon açıksa yeniden yazar.
+  const kapatOz = b.f.onValue(r, (s) => { if (s.val() === null && Date.now() - yazildi > 5000) bu.yaz(); }, () => {});
   document.addEventListener('visibilitychange', gorunurluk);
   window.addEventListener('pagehide', gizle);
 }
@@ -227,6 +230,11 @@ export async function lobiVarlik(uye) {
 export async function lobiBirak() {
   const l = lobi; lobi = null;
   await l?.kapat();
+}
+
+/** Ana sayfadaki "kim online" için: hangi oyunda ya da bölümde. Değişmediyse yazmaz. */
+export function lobiYer(yer) {
+  if (yer === sonYer) return; sonYer = yer; if (lobi) { lobi.yer = yer; lobi.yaz(); }
 }
 
 /** Lobide "… oynuyor" bilgisi. */
