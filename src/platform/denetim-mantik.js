@@ -29,7 +29,7 @@ export function kmasaKontrol(id, m, hamleler, acik, deste) {
 /** Hamlelere göre kazanması gereken(ler); oyun hamlelerle bitmiyorsa boş. */
 export function kmasaKazananlar(id, m, hamleler, acik, deste) { const o = kmasaOynat(id, m, hamleler ?? {}, acik ?? {}, deste ?? {}); return (o.s.bitti?.kazanan ?? []).map((i) => o.kim[i].u); }
 
-const EN_KISA = { zar: 3, penalti: 10, kapak: 15, pisti: 35, batak: 45, poker: 8, yuzbir: 25, antep: 45, istif: 25, sudoku: 120, tombala: 60, tavla: 45, satranc: 12, dama: 25 }; // bir botu yenmenin makul en kısa süresi (sn)
+const EN_KISA = { zar: 3, penalti: 10, kapak: 15, pisti: 35, batak: 45, poker: 8, yuzbir: 25, antep: 45, istif: 25, sudoku: 120, lingo: 25, kelimeislem: 15, tombala: 60, tavla: 45, satranc: 12, dama: 25 }; // bir botu yenmenin makul en kısa süresi (sn)
 /** Botlu oyunlar: {oyun, kazandi, beklenen, kisa: [...], tuhaf: [...]} */
 export function botKontrol(kayitlar) {
   const l = Object.entries(kayitlar ?? {}).map(([id, k]) => ({ id, ...k })).filter((k) => k.s); const kz = l.filter((k) => k.s.p > k.b);
