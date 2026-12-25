@@ -10,6 +10,7 @@ function oyuncu(s) {
   if (iyi[0] !== s.serit) { K.kacakHareket(s, iyi[0] > s.serit ? 'sag' : 'sol'); return; } const e = engel(s.serit); if (!e) return; const ara = d - s.yol;
   if (K.ENGEL[e.t].gec === 'zipla' && ara < s.hiz * 0.24 && s.y === 0) K.kacakHareket(s, 'zipla'); if (K.ENGEL[e.t].gec === 'yat' && ara < s.hiz * 0.2 && s.y === 0 && !s.yat) K.kacakHareket(s, 'yat');
 }
+
 test('kaçak lastik: yol hep geçilebilir, dikkatli oyuncu 3000 metreyi aşar', () => {
   for (let t = 1; t <= 25; t++) { const s = K.kacakKur(rastgele(t * 977)); for (let i = 0; i < 120 * 200 && !s.bitti && s.yol < 3000; i++) { if (i % 6 === 0) oyuncu(s); K.kacakAdim(s, DT); } assert.ok(s.yol >= 3000, `tohum ${t}: ${Math.floor(s.yol)} m, ${s.carpan}`); assert.ok(s.somun > 50); assert.ok(s.engel.length < 40 && s.esya.length < 90); }
 });
@@ -26,4 +27,17 @@ test('kaçak lastik: koniden zıplanır, bariyerden yatılır, kamyonetten kaç�
 
 test('kaçak lastik: 3B modeller sağlam ve hafif', async () => {
   const { KACAK_MODEL, ufukOrani } = await import('../../src/oyunlar/atari/kacak-uc.js'); for (const [ad, f] of Object.entries(KACAK_MODEL)) { const v = f(); assert.ok(v.length % 30 === 0 && v.length > 300, ad); assert.ok(v.every(Number.isFinite), ad); assert.ok(v.length / 10 < 90000, `${ad}: ${v.length / 10} köşe`); } assert.ok(ufukOrani(360 / 560) > 0.1 && ufukOrani(360 / 560) < 0.5);
+});
+
+test('yarış: çarpan elenmez, turbo yolu geçilmez yapmaz, aynı tohum aynı yolu kurar', async () => {
+  const Y = await import('../../src/oyunlar/atari/kacak-yaris.js'); const tam = (t, oyna) => { const s = K.kacakKur(Y.rastKur(t), 800); for (let i = 0; i < 120 * 240 && !s.vardi; i++) { if (oyna && i % 6 === 0 && !s.dustu) oyuncu(s); K.kacakAdim(s, DT); } return s; };
+  for (let t = 1; t <= 20; t++) { const iyi = tam(t * 7919, true); assert.ok(iyi.vardi); assert.ok((iyi.carpma ?? 0) <= 1, `tohum ${t}: ${iyi.carpma} çarpma`); const kotu = tam(t * 7919, false); assert.ok(kotu.vardi, 'dokunmayan da bitişe varır'); assert.ok(kotu.sure > iyi.sure); }
+  const yol = (h) => { const s = K.kacakKur(Y.rastKur(42), 800); const l = []; let id = 0; for (let i = 0; i < 120 * 60 && !s.vardi; i++) { if (i % h === 0) K.kacakHareket(s, i % 2 ? 'sol' : 'sag'); K.kacakAdim(s, DT); for (const e of s.engel) if (e.id > id) { id = e.id; l.push(`${e.t}${e.serit}@${e.d.toFixed(3)}`); } } return l; }; const a = yol(37); const b = yol(211); const n = Math.min(a.length, b.length); assert.ok(n > 20); assert.deepEqual(a.slice(0, n), b.slice(0, n));
+});
+test('yarış: sıralama, bitiş, kopan oyuncu, yeni yarış', async () => {
+  const Y = await import('../../src/oyunlar/atari/kacak-yaris.js'); const oda = { kurucu: 'a', oyuncular: { b: { ad: 'B', katilma: 2, cevrimici: true }, a: { ad: 'A', katilma: 1, cevrimici: true }, c: { ad: 'C', katilma: 3, cevrimici: false } }, yaris: { no: 4 } };
+  const y = Y.yarisKur(oda, 800, 9, 1000); assert.deepEqual(Object.keys(y.katilan), ['a', 'b']); assert.equal(y.no, 5); assert.equal(Y.yarisKur(oda, 777, 9, 0).metre, 1500); assert.equal(Y.yonetenKim(oda), 'a'); oda.oyuncular.a.cevrimici = false; assert.equal(Y.yonetenKim(oda), 'b');
+  const bas = 1000 + Y.GERI_SAY; assert.equal(Y.yarisBitti(y, Y.siralama(y, {}, 1500), 1500), false); const s1 = Y.siralama(y, { a: { d: 100, t: bas + 5000 }, b: { d: 140, t: bas + 5000 } }, bas + 5000); assert.deepEqual(s1.map((x) => x.id), ['b', 'a']); assert.equal(Y.yarisBitti(y, s1, bas + 5000), false);
+  const k = { a: { d: 800, t: bas + 40000, b: 40000 }, b: { d: 700, t: bas + 41000 } }; const s2 = Y.siralama(y, k, bas + 41000); assert.equal(s2[0].id, 'a'); assert.equal(Y.yarisBitti(y, s2, bas + 41000), false); const s3 = Y.siralama(y, k, bas + 54000); assert.equal(s3[1].durum, 'koptu'); assert.ok(Y.yarisBitti(y, s3, bas + 54000)); assert.equal(Y.siralama(y, k, bas + 41000, (i) => i !== 'b')[1].durum, 'koptu');
+  assert.ok(Math.abs(Y.tahmin({ d: 10, h: 20, t: 1000 }, 1200).d - 14) < 1e-9); assert.equal(Y.tahmin({ d: 10, h: 20, t: 0 }, 9000).d, 24); assert.equal(Y.sureYazi(72440), '1:12,4'); assert.equal(Y.galibiyet({ g1: 'a', g2: 'b', g3: 'a' }, 'a'), 2);
 });

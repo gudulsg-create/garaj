@@ -1,5 +1,5 @@
 // Garaj — Kaçak Lastik'in 3B sahnesi: gün batımında taş dükkânlı sanayi sokağı. Gökyüzü tuvalin arkasındaki düz resimdir (gokyuzu), 3B onun üstüne saydam çizilir.
-import { SERIT, ENGEL } from './kacak.js';
+import { SERIT, ENGEL, DUSME } from './kacak.js';
 import { motorKur } from '../../uc/motor.js';
 import { sekil, lastikModeli, diskModeli, silindirModeli, levhaModeli } from '../../uc/sekil.js';
 import { yerlestir, uygula, arasi } from '../../uc/matris.js';
@@ -65,6 +65,13 @@ const GUC_MODEL = {
   kalkan: () => { const n = [[0, -0.44], [0.27, -0.2], [0.36, 0.08], [0.36, 0.34], [0, 0.44], [-0.36, 0.34], [-0.36, 0.08], [-0.27, -0.2]]; return sekil().levha(n, 0, 0.12, 0xe9eef2).levha(n.map(([x, y]) => [x * 0.8, y * 0.8]), 0, 0.17, 0x2f9aa0).kutu(0, 0, 0, 0.12, 0.42, 0.22, 0.02, 0xffd23f).kutu(0, 0.02, 0, 0.4, 0.12, 0.22, 0.02, 0xffd23f).bitir(); },
 };
 
+/** Yarışın bitişi: damalı bant ve yerde damalı çizgi. */
+function kapi() {
+  const s = sekil(); for (const x of [-3.7, 3.7]) s.cubuk([x, 0, 0], [x, 4.7, 0], 0.11, 0x37333e, 10).silindir(x, 0, 0, 0.3, 0.2, 0x37333e, 12).kure(x, 4.85, 0, 0.2, 0.2, 0.2, [1, 0.82, 0.25, 0.5], 8, 12);
+  for (let i = 0; i < 20; i++) for (let j = 0; j < 4; j++) if (j === 0 || j === 3) s.kutu(-3.515 + i * 0.37, 3.05 + j * 0.37, 0, 0.37, 0.37, 0.12, 0, (i + j) % 2 ? 0xfaf6ea : 0x23212b); s.kutu(0, 3.605, 0, 7.4, 0.74, 0.1, 0, 0xffd23f);
+  for (let i = 0; i < 19; i++) for (let j = 0; j < 3; j++) s.kutu(-3.33 + i * 0.37, 0.012, -0.37 + j * 0.37, 0.37, 0.012, 0.37, 0, (i + j) % 2 ? 0xfaf6ea : 0x23212b); return s.bitir();
+}
+
 /** Gökyüzü resmi: gün batımı, tepede kale, şehir çizgisi. ufuk: ufkun yukarıdan oranı. */
 export function gokyuzu(W, H, ufuk) {
   const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'); const u = H * ufuk; const r = g.createLinearGradient(0, 0, 0, u); for (const [o, k] of [[0, '#3a3560'], [0.42, '#8d5a7d'], [0.74, '#dd8467'], [1, '#f6bd84']]) r.addColorStop(o, k); g.fillStyle = r; g.fillRect(0, 0, W, H);
@@ -79,13 +86,20 @@ export function gokyuzu(W, H, ufuk) {
 /** Sahneyi kurar; 3B yoksa null. */
 export function kacakSahne(tuval, yuz) {
   const m = motorKur(tuval, null, true); if (!m) return null; const L = lastikModeli(6, 0.74, 20); const cagir = (o) => Object.fromEntries(Object.entries(o).map(([k, f]) => [k, m.ag(f())]));
-  const A = { yol: m.ag(yolModeli()), dukkan: [0, 1, 2, 3].map((t) => m.ag(dukkan(t))), direk: m.ag(direk()), kemer: m.ag(kemer()), yigin: m.ag(yigin()), kaucuk: m.ag(L.kaucuk), jant: m.ag(L.jant), disk: m.ag(diskModeli(0.12)), kusak: m.ag(sekil().torna([[1.0, -0.075], [1.035, -0.06], [1.035, 0.06], [1.0, 0.075]], 0xffffff, 48).bitir()), somun: m.ag(somun(true)), kure: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 7, 10).bitir()), balon: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 18, 26).bitir()), ip: m.ag(silindirModeli()), levha: m.ag(levhaModeli()), tahta: m.ag(sekil().kutu(0, 0, 0, 0.14, 0.86, 3.9, 0.03, 0xffffff).bitir()), ...cagir(MODEL), govde: cagir(GOVDE), ayrinti: cagir(AYRINTI), guc: cagir(GUC_MODEL) };
+  const A = { yol: m.ag(yolModeli()), dukkan: [0, 1, 2, 3].map((t) => m.ag(dukkan(t))), direk: m.ag(direk()), kemer: m.ag(kemer()), kapi: m.ag(kapi()), yigin: m.ag(yigin()), kaucuk: m.ag(L.kaucuk), jant: m.ag(L.jant), disk: m.ag(diskModeli(0.12)), kusak: m.ag(sekil().torna([[1.0, -0.075], [1.035, -0.06], [1.035, 0.06], [1.0, 0.075]], 0xffffff, 48).bitir()), somun: m.ag(somun(true)), kure: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 7, 10).bitir()), balon: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 18, 26).bitir()), ip: m.ag(silindirModeli()), levha: m.ag(levhaModeli()), tahta: m.ag(sekil().kutu(0, 0, 0, 0.14, 0.86, 3.9, 0.03, 0xffffff).bitir()), ...cagir(MODEL), govde: cagir(GOVDE), ayrinti: cagir(AYRINTI), guc: cagir(GUC_MODEL) };
   const foto = yuzDokusu(m, yuz); const yazi = yaziDokusu(m, TABELA, { en: 512, boy: 112, renk: '#fff3d6', punto: 76 }); const plaka = yaziDokusu(m, ['27 KAÇAK 01'], { en: 256, boy: 64, renk: '#23212b', punto: 40 });
+  const bitis = yaziDokusu(m, ['BİTİŞ'], { en: 512, boy: 96, renk: '#23212b', punto: 84 }); const rakip = new Map();
   const s0 = { kx: 0, aci: 0, yatis: 0, gor: 0, son: performance.now(), saril: 0, ez: 0 }; const kivilcim = []; const RAD = 0.96;
+  /** Bir lastiği çizer. T: dönüş, yatış ve ezilme durumu; dt0: çarpmadan beri geçen saniye (yoksa null). */
+  function teker3(l, T, o, dt) {
+    const yerde = o.dt0 !== null && o.dt0 !== undefined; T.aci -= (o.hiz / R) * dt; T.yatis += ((o.yat ? 1.32 : 0) - T.yatis) * Math.min(1, dt * 17); const dusus = yerde ? Math.min(1, o.dt0 * 1.7) : 0; const zp = yerde ? Math.abs(Math.sin(dusus * PI)) * 1.1 : 0; const eg = o.yan + T.yatis + dusus * 1.5; T.ez += (o.ez - T.ez) * Math.min(1, dt * 22); const ky = R * Math.abs(Math.cos(eg)) + 0.23 * Math.abs(Math.sin(eg)); if (!o.goster) return;
+    const duz = carp4(yerlestir(o.x, o.y + ky * (1 - T.ez) + zp + o.hop, o.z + dusus * 1.5, 0, dusus * 2.2, eg), yerlestir(0, 0, 0, 0, PI / 2, 0, [R * RAD * (1 + T.ez * 0.5), R * RAD * (1 - T.ez), R * RAD * 1.05])); const govde = carp4(duz, yerlestir(0, 0, 0, 0, 0, T.aci)); const e = o.s ? { s: o.s, g: false } : {};
+    l.push({ a: A.kaucuk, m: govde, r: 0xffffff, p: 0.35, ...e }, { a: A.jant, m: govde, r: o.renk, p: 0.85, k: 0.3, ...e }, { a: A.kusak, m: carp4(govde, yerlestir(0, 0, 0, PI / 2)), r: o.renk, p: 0.4, i: 0.08, ...e }); const f = o.foto(); for (const y of [0, PI]) l.push({ a: A.disk, m: carp4(duz, carp4(yerlestir(0, 0, 0, 0, y), yerlestir(0, 0, 0.36, 0, 0, Math.sin(T.aci) * 0.16, [0.46, 0.46, 0.5]))), d: f, p: 0.35, g: false });
+  }
   /** t: 0 vitrin (lastiğin yanından), 1 oyun kamerası. dur: oyun başlamadıysa true. */
-  function ciz(s, dur) {
+  function ciz(s, dur, { rakipler = [], renk = 0xffd23f } = {}) {
     const n = performance.now(); const dt = Math.min(0.05, (n - s0.son) / 1000); s0.son = n; const en = tuval.clientWidth / Math.max(1, tuval.clientHeight); s0.gor += ((dur ? 0 : 1) - s0.gor) * Math.min(1, dt * (dur ? 9 : 4.2)); const gk = s0.gor * s0.gor * (3 - 2 * s0.gor); const l = []; const yol = dur ? s.yol + (n / 1000) * 2.2 : s.yol; const Z = (d) => -(d - s.yol);
-    s0.kx += (s.x - s0.kx) * Math.min(1, dt * 9); const sars = s.bitti ? Math.max(0, 0.5 - (s.sonra ?? 0)) * 0.7 : 0; const ti = Math.sin(n / 23) * sars;
+    s0.kx += (s.x - s0.kx) * Math.min(1, dt * 9); const dt0 = s.bitti ? s.sonra ?? 0 : s.dustu > 0 ? DUSME - s.dustu : null; const yerde = dt0 !== null; const sars = yerde ? Math.max(0, 0.5 - dt0) * 0.7 : 0; const ti = Math.sin(n / 23) * sars;
     const kar = (a, b) => a.map((x, i) => x + (b[i] - x) * gk); const goz = kar([2.75 + Math.sin(n / 2600) * 0.2, 1.3, 2.55], [s0.kx * 0.72 + ti, 3.75 + s.y * 0.16 + ti * 0.6, 5.7]); const hedef = kar([0.2, 0.12, 0], [s0.kx * 0.62, 1.15 + s.y * 0.12, -5.4]); const aci = (en < 1 ? 1.12 : 0.86) - (1 - gk) * 0.22 + Math.max(0, s.hiz - 14) * 0.006 * gk; const pv = carp4(perspektif(aci, en, 0.2, 150), bakis(goz, hedef));
 
     // Sokak: yol karoları, iki yanda dükkânlar, direkler, aradaki kemerler
@@ -103,14 +117,21 @@ export function kacakSahne(tuval, yuz) {
     for (const e of s.engel) { const q = yerlestir((e.serit - 1) * SERIT, 0, Z(e.d)); if (GOVDE[e.t]) { l.push({ a: A.govde[e.t], m: q, r: ARAC[e.renk], p: 0.75 }, { a: A.ayrinti[e.t], m: q, p: 0.35 }); if (e.d - s.yol < 40) l.push({ a: A.levha, m: yerlestir((e.serit - 1) * SERIT, 0.72, Z(e.d) + 0.1, 0, 0, 0, [0.36, 0.09, 1]), r: 0xfff6e0, g: false }, { a: A.levha, m: yerlestir((e.serit - 1) * SERIT, 0.72, Z(e.d) + 0.11, 0, 0, 0, [0.36, 0.09, 1]), d: plaka.doku, dm: 2, g: false }); } else l.push({ a: A[e.t], m: q, p: 0.35 }); }
     for (const e of s.esya) { const x = e.x ?? (e.serit - 1) * SERIT; if (e.t === 'somun') l.push({ a: A.somun, m: yerlestir(x, e.y, Z(e.d), 0, n / 420 + e.d * 0.3, 0, 0.3), p: 0.9, k: 0.7, i: 0.12 }); else { l.push({ a: A.guc[e.t], m: yerlestir(x, e.y + 0.1 + Math.sin(n / 260) * 0.09, Z(e.d), 0, n / 520, 0, 1.25), p: 0.8, k: 0.2, i: 0.1 }, { a: A.balon, m: yerlestir(x, e.y + 0.1, Z(e.d), 0, 0, 0, 0.72), r: 0xfff0c0, s: 0.2, i: 0.4 }); } }
 
+    if (s.hedef && s.hedef - s.yol < 100 && s.hedef - s.yol > -9) l.push({ a: A.kapi, m: yerlestir(0, 0, Z(s.hedef)), p: 0.3 }, { a: A.levha, m: yerlestir(0, 3.6, Z(s.hedef) + 0.07, 0, 0, 0, [1.9, 0.36, 1]), d: bitis.doku, dm: 2, g: false });
+
     // Kahraman: jantında oyuncunun yüzü olan lastik
-    const don = s.bitti ? 0 : dur ? 3.4 : s.hiz / R; s0.aci -= don * dt; const yan = s.serit === undefined ? 0 : (s.x - (s.serit - 1) * SERIT) * 0.42; s0.yatis += (((s.yat > 0 && !s.bitti ? 1.32 : 0) - s0.yatis) * Math.min(1, dt * 17)); const dusus = s.bitti ? Math.min(1, (s.sonra ?? 0) * 1.7) : 0; const zp = s.bitti ? Math.abs(Math.sin(dusus * PI)) * 1.1 : 0; const gz = s.bitti ? dusus * 1.5 : 0;
-    const eg = yan + s0.yatis + dusus * 1.5; s0.ez += ((s.pat.some((p) => p.tur === 'toz' && p.t < 0.1) ? 0.16 : s.vy > 4 ? -0.1 : 0) - s0.ez) * Math.min(1, dt * 22); const ky = R * Math.abs(Math.cos(eg)) + 0.23 * Math.abs(Math.sin(eg)); const goster = !s.dokunmaz || Math.floor(n / 80) % 2;
-    const duz = carp4(yerlestir(s.x, s.y + ky * (1 - s0.ez) + zp + (dur ? Math.abs(Math.sin(n / 170)) * 0.05 : 0), gz, 0, dusus * 2.2, eg), yerlestir(0, 0, 0, 0, PI / 2, 0, [R * RAD * (1 + s0.ez * 0.5), R * RAD * (1 - s0.ez), R * RAD * 1.05])); const govde = carp4(duz, yerlestir(0, 0, 0, 0, 0, s0.aci));
-    if (goster) { l.push({ a: A.kaucuk, m: govde, r: 0xffffff, p: 0.35 }, { a: A.jant, m: govde, r: 0xffd23f, p: 0.85, k: 0.3 }, { a: A.kusak, m: carp4(govde, yerlestir(0, 0, 0, PI / 2)), r: 0xffd23f, p: 0.4, i: 0.08 }); const f = foto(); for (const y of [0, PI]) l.push({ a: A.disk, m: carp4(duz, carp4(yerlestir(0, 0, 0, 0, y), yerlestir(0, 0, 0.36, 0, 0, Math.sin(s0.aci) * 0.16, [0.46, 0.46, 0.5]))), d: f, p: 0.35, g: false }); }
+    const yat = s.yat > 0 && !yerde; if (s.turbo > 0 && !dur) for (let i = 0; i < 2; i++) kivilcim.push({ x: s.x + (Math.random() - 0.5) * 0.5, y: 0.25 + Math.random() * 0.5, z: 0.6, vx: 0, vy: 0.6, vz: 7 + Math.random() * 6, t: 0 });
+    teker3(l, s0, { x: s.x, y: s.y, z: 0, hiz: yerde ? 0 : dur ? 3.4 : s.hiz, yan: (s.x - (s.serit - 1) * SERIT) * 0.42, yat, ez: s.pat.some((p) => p.tur === 'toz' && p.t < 0.1) ? 0.16 : s.vy > 4 ? -0.1 : 0, dt0, hop: dur ? Math.abs(Math.sin(n / 170)) * 0.05 : 0, goster: !s.dokunmaz || Math.floor(n / 80) % 2, renk, foto }, dt);
+    // Rakipler: kendi yüzleri ve adlarıyla; üst üste gelince saydamlaşır
+    for (const r of rakipler) {
+      const u = r.d - s.yol; if (u < -5 || u > 88) continue; let R0 = rakip.get(r.id); if (!R0) { R0 = { x: r.x, aci: 0, yatis: 0, ez: 0, foto: yuzDokusu(m, r.yuz), ad: yaziDokusu(m, [r.ad], { en: 320, boy: 64, punto: 46 }) }; rakip.set(r.id, R0); }
+      const once = R0.x; R0.x += (r.x - R0.x) * Math.min(1, dt * 13); if (r.e === 2) R0.dus = (R0.dus ?? 0) + dt; else R0.dus = null; const ic = Math.abs(u) < 1.5 && Math.abs(R0.x - s.x) < 0.9;
+      teker3(l, R0, { x: R0.x, y: r.y, z: -u, hiz: r.e === 2 ? 0 : r.h ?? 0, yan: (once - r.x) * 0.42, yat: r.e === 1, ez: 0, dt0: R0.dus, hop: 0, goster: true, renk: r.renk, foto: R0.foto, s: ic ? 0.42 : undefined }, dt);
+      const b = 0.62 + Math.max(0, u) * 0.022; const yy = r.y + 1.62 + b * 0.25; l.push({ a: A.levha, m: yerlestir(R0.x, yy, -u, 0, 0, 0, [b * 1.05, b * 0.23, 1]), r: 0x1b1826, s: 0.72, g: false }, { a: A.levha, m: yerlestir(R0.x, yy, -u + 0.03, 0, 0, 0, [b, b * 0.2, 1]), d: R0.ad.doku, dm: 2, i: 0.9, g: false });
+    }
     if (s.kalkan) l.push({ a: A.balon, m: yerlestir(s.x, s.y + 0.64, 0, 0, 0, 0, 0.98 + Math.sin(n / 180) * 0.03), r: 0x7fe6e6, s: 0.26, i: 0.3 }); if (s.miknatis > 0) for (let i = 0; i < 6; i++) { const a = n / 240 + (i / 6) * 2 * PI; l.push({ a: A.kure, m: yerlestir(s.x + Math.cos(a) * 0.95, s.y + 0.62 + Math.sin(n / 200 + i) * 0.16, Math.sin(a) * 0.95, 0, 0, 0, 0.07), r: i % 2 ? 0xd43d2a : 0xf4f6f8, i: 0.5, g: false }); }
     // Yatarken jant yolda kıvılcım çıkarır
-    if (s0.yatis > 0.9 && s.y < 0.05 && !s.bitti && !dur) for (let i = 0; i < 2; i++) kivilcim.push({ x: s.x - 0.5 + Math.random() * 0.3, y: 0.08, z: 0.3, vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 2.4, vz: 4 + Math.random() * 5, t: 0 });
+    if (s0.yatis > 0.9 && s.y < 0.05 && !yerde && !dur) for (let i = 0; i < 2; i++) kivilcim.push({ x: s.x - 0.5 + Math.random() * 0.3, y: 0.08, z: 0.3, vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 2.4, vz: 4 + Math.random() * 5, t: 0 });
     for (const k of kivilcim) { k.t += dt; k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt; k.vy -= 9 * dt; l.push({ a: A.kure, m: yerlestir(k.x, Math.max(0.03, k.y), k.z, 0, 0, 0, 0.05 * Math.max(0.01, 1 - k.t / 0.4)), r: 0xffc34a, i: 1, g: false }); } for (let i = kivilcim.length - 1; i >= 0; i--) if (kivilcim[i].t > 0.4) kivilcim.splice(i, 1);
     for (const p of s.pat) { const o = p.t / 0.45; const say = p.tur === 'carp' ? 16 : p.tur === 'toz' ? 8 : 7; const cr = p.tur === 'toz' ? 0xe3c7a4 : p.tur === 'carp' ? 0xff9a3c : p.tur === 'somun' ? 0xffd23f : 0x7fe6e6; for (let i = 0; i < say; i++) { const a = (i / say) * 2 * PI + p.d; const r = (p.tur === 'carp' ? 2.4 : 0.95) * Math.sqrt(o) + 0.1; l.push({ a: A.kure, m: yerlestir(p.x + Math.cos(a) * r, p.y + (p.tur === 'toz' ? 0.12 : Math.sin(a) * r), Z(p.d) + (p.tur === 'toz' ? Math.sin(a) * r : 0.3), 0, 0, 0, (p.tur === 'carp' ? 0.17 : 0.085) * (1 - o)), r: cr, i: p.tur === 'toz' ? 0.1 : 0.9, g: false }); } }
     m.ciz({ ...ISIK, pv, goz, golge: { m: [s0.kx * 0.4, 0, -9 * gk], r: 7 + 7 * gk }, zemin: UFUK, sis: [UFUK, 0.97, 34, 96], l });
@@ -119,4 +140,4 @@ export function kacakSahne(tuval, yuz) {
 }
 /** Oyun kamerasında ufuk çizgisinin ekranda yukarıdan oranı (gökyüzü resmini hizalamak için). */
 export function ufukOrani(en) { const pv = carp4(perspektif(en < 1 ? 1.12 : 0.86, en, 0.2, 150), bakis([0, 3.75, 5.7], [0, 1.15, -5.4])); return (1 - uygula(pv, [0, 3.75, -1e5])[1]) / 2; }
-export const KACAK_MODEL = { ...MODEL, ...GOVDE, ...AYRINTI, ...GUC_MODEL, yolModeli, direk, kemer, yigin, dukkan0: () => dukkan(0), dukkan1: () => dukkan(1), dukkan2: () => dukkan(2) };
+export const KACAK_MODEL = { ...MODEL, ...GOVDE, ...AYRINTI, ...GUC_MODEL, yolModeli, direk, kemer, kapi, yigin, dukkan0: () => dukkan(0), dukkan1: () => dukkan(1), dukkan2: () => dukkan(2) };

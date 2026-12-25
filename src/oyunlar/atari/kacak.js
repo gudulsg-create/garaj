@@ -7,8 +7,13 @@ export const ENGEL = { koni: { b: 0.7, gec: 'zipla', boy: 0.62 }, varil: { b: 0.
 const KAC = ['kamyonet', 'minibus', 'lastikler']; const GECER = ['koni', 'varil', 'bariyer'];
 export const GUC = { miknatis: 7, kalkan: 0 };
 
-export function kacakKur(rast = Math.random) {
-  return { rast, yol: 0, sure: 0, hiz: BAS_HIZ, serit: 1, x: 0, y: 0, vy: 0, yat: 0, somun: 0, miknatis: 0, kalkan: false, dokunmaz: 0, bitti: false, carpan: null, engel: [], esya: [], pat: [], sonId: 0, sira: 34, acik: 1, gucSira: 150 };
+/** Yarışta: çarpan DUSME saniye yerde kalır; her DEPO somun TURBO saniye hızlandırır. */
+export const DUSME = 1.05;
+export const DEPO = 10;
+export const TURBO = 2.6;
+/** hedef: yarışın uzunluğu (metre); 0 ise tek kişilik, çarpınca biter. */
+export function kacakKur(rast = Math.random, hedef = 0) {
+  return { hedef, dustu: 0, kalk: 1, depo: 0, turbo: 0, vardi: false, rast, yol: 0, sure: 0, hiz: BAS_HIZ, serit: 1, x: 0, y: 0, vy: 0, yat: 0, somun: 0, miknatis: 0, kalkan: false, dokunmaz: 0, bitti: false, carpan: null, engel: [], esya: [], pat: [], sonId: 0, sira: 34, acik: 1, gucSira: 150 };
 }
 export const puani = (s) => Math.floor(s.yol) + s.somun * 5;
 const seritX = (i) => (i - 1) * SERIT;
@@ -32,7 +37,7 @@ const hizi = (yol) => BAS_HIZ + (SON_HIZ - BAS_HIZ) * (1 - Math.exp(-yol / 900))
 
 /** hareket: sol | sag | zipla | yat. Olduysa true. */
 export function kacakHareket(s, h) {
-  if (s.bitti) return false;
+  if (s.bitti || s.dustu > 0) return false;
   if (h === 'sol' || h === 'sag') { const n = s.serit + (h === 'sag' ? 1 : -1); if (n < 0 || n > 2) return false; s.serit = n; return true; }
   if (h === 'zipla') { if (s.y > 0.05) { s.tampon = 0.14; return false; } s.vy = ZIPLA; s.y = 0.051; s.yat = 0; return true; }
   if (h === 'yat') { if (s.y > 0.05) s.vy = -16; s.yat = YAT; return true; } return false;
@@ -43,18 +48,21 @@ const degdi = (s, e, onceki) => {
 };
 export function kacakAdim(s, dt) {
   for (const p of s.pat) p.t += dt; s.pat = s.pat.filter((p) => p.t < 0.45); if (s.bitti) { s.sonra = (s.sonra ?? 0) + dt; return; }
-  while (s.sira < s.yol + GORUS) siraKur(s); const onceki = s.yol; s.sure += dt; s.hiz = hizi(s.yol); s.yol += s.hiz * dt;
+  while (s.sira < s.yol + GORUS && !(s.hedef && s.sira > s.hedef - 14)) siraKur(s); const onceki = s.yol; s.sure += dt;
+  if (s.dustu > 0) { s.dustu -= dt; s.hiz = 0; if (s.dustu > 0) return; s.dustu = 0; s.kalk = 0.4; s.dokunmaz = 1.7; s.y = 0; s.vy = 0; s.yat = 0; s.x = seritX(s.serit); }
+  s.kalk = Math.min(1, s.kalk + dt * 0.7); s.turbo = Math.max(0, s.turbo - dt); s.hiz = s.vardi ? Math.max(3, s.hiz - 9 * dt) : hizi(s.yol) * s.kalk * (s.turbo > 0 ? 1.28 : 1); s.yol += s.hiz * dt;
   const hx = seritX(s.serit); const adim = (11 + s.hiz * 0.32) * dt; s.x += Math.max(-adim, Math.min(adim, hx - s.x));
   if (s.y > 0) { s.vy -= G * dt; s.y += s.vy * dt; if (s.y <= 0) { s.y = 0; s.vy = 0; s.pat.push({ t: 0, tur: 'toz', x: s.x, y: 0, d: s.yol }); if (s.tampon > 0) kacakHareket(s, 'zipla'); } }
   s.tampon = Math.max(0, (s.tampon ?? 0) - dt); if (s.y <= 0.05) s.yat = Math.max(0, s.yat - dt); s.miknatis = Math.max(0, s.miknatis - dt); s.dokunmaz = Math.max(0, s.dokunmaz - dt);
   for (const e of s.esya) {
     e.x ??= seritX(e.serit); const u = e.d - s.yol; if (s.miknatis > 0 && e.t === 'somun' && u < 9 && u > -1) { const k = Math.min(1, dt * 11); e.x += (s.x - e.x) * k; e.y += (s.y + 0.6 - e.y) * k; e.d += (s.yol - e.d) * k * 0.4; }
     if (Math.abs(e.d - s.yol) > 0.75 || Math.abs(e.x - s.x) > 0.95 || Math.abs(e.y - (s.y + (s.yat > 0 ? 0.35 : 0.62))) > 0.95) continue;
-    e.al = true; s.pat.push({ t: 0, tur: e.t, x: e.x, y: e.y, d: e.d }); if (e.t === 'somun') s.somun++; else if (e.t === 'miknatis') s.miknatis = GUC.miknatis; else s.kalkan = true;
+    e.al = true; s.pat.push({ t: 0, tur: e.t, x: e.x, y: e.y, d: e.d }); if (e.t === 'somun') { s.somun++; if (s.hedef && !s.turbo && ++s.depo >= DEPO) { s.depo = 0; s.turbo = TURBO; } } else if (e.t === 'miknatis') s.miknatis = GUC.miknatis; else s.kalkan = true;
   }
   s.esya = s.esya.filter((e) => !e.al && e.d > s.yol - 6);
-  if (!s.dokunmaz) for (const e of s.engel) if (degdi(s, e, onceki)) {
-    s.pat.push({ t: 0, tur: 'carp', x: s.x, y: s.y + 0.5, d: s.yol }); if (s.kalkan) { s.kalkan = false; s.dokunmaz = 1.3; break; } s.bitti = true; s.carpan = e.t; break;
+  if (s.hedef && !s.vardi && s.yol >= s.hedef) s.vardi = true;
+  if (!s.dokunmaz && !s.vardi) for (const e of s.engel) if (degdi(s, e, onceki)) {
+    s.pat.push({ t: 0, tur: 'carp', x: s.x, y: s.y + 0.5, d: s.yol }); if (s.kalkan) { s.kalkan = false; s.dokunmaz = 1.3; break; } if (s.hedef) { s.dustu = DUSME; s.turbo = 0; s.carpma = (s.carpma ?? 0) + 1; break; } s.bitti = true; s.carpan = e.t; break;
   }
   s.engel = s.engel.filter((e) => e.d + ENGEL[e.t].b > s.yol - 9);
 }

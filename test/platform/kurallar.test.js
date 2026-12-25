@@ -80,6 +80,10 @@ test('lobi çağrısı yalnız kurucudan, açık oda için ve sunucu zamanıyla 
   assert.ok(d.yaz('ua', 'odalar/ABCD/durum', 'oyun'));
   assert.ok(!d.yaz('ua', 'cagrilar/ABCD', c));
 });
+test('kaçak lastik yarışı: herkes yalnız kendi yerini yazar, kurucu yeni yarışta siler', () => {
+  const d = kur(); assert.ok(d.yaz('ua', 'odalar/YRSH', { kurucu: 'a', durum: 'oyun', oyun: 'kacaklastik' })); const v = { d: 12.5, h: 14, x: 0, y: 0, v: 0, e: 0, t: 5, n: 2, c: 0 };
+  assert.ok(d.yaz('ua', 'oylar/YRSH/y1/a', v)); assert.ok(d.yaz('ub', 'oylar/YRSH/y1/b', v)); assert.ok(!d.yaz('ub', 'oylar/YRSH/y1/a', v)); assert.ok(d.oku('ub', 'oylar/YRSH/y1')); assert.ok(!d.yaz('ub', 'oylar/YRSH', null)); assert.ok(d.yaz('ua', 'oylar/YRSH', null));
+});
 test('skor: üye yalnız kendi puanını, yalnız yükselterek yazar', () => {
   const d = kur(); const p = (n, z = TS) => ({ p: n, z }); const hayir = (...x) => assert.equal(d.yaz(...x), false, JSON.stringify(x));
   assert.ok(d.yaz('ua', 'skor/ucus/a', p(10))); assert.ok(d.yaz('ua', 'skor/ucus/a', p(11))); assert.ok(d.yaz('ub', 'skor/teker/b', p(5))); assert.ok(d.yaz('ub', 'skor/kacak/b', p(840))); assert.ok(d.oku('uc', 'skor/ucus')); assert.ok(!d.oku('ux', 'skor/ucus'));
