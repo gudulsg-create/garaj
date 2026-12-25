@@ -4,9 +4,11 @@ import { takimi } from '../masa/pisti.js';
 import { BOLGE, AUT, muhur } from '../masa/penalti.js';
 import { toplami } from '../masa/zar.js';
 import { penaltiSahne } from './penalti-uc.js';
+import { tombalaSahne } from './tombala-uc.js';
+import { kartSahnesi } from './kart-uc.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const RENK = ['♠', '♥', '♦', '♣']; const RAD = ['maça', 'kupa', 'karo', 'sinek']; const DEGER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
-const kart = (c, { et = 'span', ek = '', sinif = '' } = {}) => (c === null || c === undefined ? `<span class="ks-kart kapali ${sinif}" aria-label="kapalı kart"></span>` : `<${et} class="ks-kart ${[1, 2].includes(Math.floor(c / 13)) ? 'kirmizi' : ''} ${sinif}" ${ek} aria-label="${RAD[Math.floor(c / 13)]} ${DEGER[c % 13]}"><b>${DEGER[c % 13]}</b><i>${RENK[Math.floor(c / 13)]}︎</i></${et}>`);
+const kart = (c, { et = 'span', ek = '', sinif = '' } = {}) => (c === null || c === undefined ? `<span class="ks-kart kapali ${sinif}" aria-label="kapalı kart"></span>` : `<${et} class="ks-kart ${[1, 2].includes(Math.floor(c / 13)) ? 'kirmizi' : ''} ${sinif}" data-c="${c}" ${ek} aria-label="${RAD[Math.floor(c / 13)]} ${DEGER[c % 13]}"><b>${DEGER[c % 13]}</b><i>${RENK[Math.floor(c / 13)]}︎</i></${et}>`);
 const durum = (t, benim) => (t ? `<p class="ms-durum ${benim ? 'benim' : ''}" aria-live="polite">${t}</p>` : ''); const kisa = (e, i) => (i === e.b ? 'Sen' : e.ad(i).split(' ')[0]);
 const oyuncular = (e, not, sinif = () => '') => `<div class="km-oyuncular">${e.o.kim.map((_, k) => (e.b < 0 ? k : (e.b + 1 + k) % e.o.kim.length)).map((i) => `<div class="km-oyuncu ${e.sirada(i) ? 'sirada' : ''} ${sinif(i)} ${e.s.aktif[i] ? '' : 'yok'}">${e.av(i)}<span class="id-kim">${i === e.b ? 'Sen' : e.ad(i)}<small>${e.s.aktif[i] ? not(i) : 'Masadan kalktı'}</small></span>${e.sirada(i) ? e.saat : ''}</div>`).join('')}</div>`;
 const PIP = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
@@ -22,7 +24,8 @@ export const tombala = {
     const odul = ODUL.map(([a], p) => { const o = s.odul[p]; return `<button data-c="${p}" ${b < 0 || o || s.bitti ? 'disabled' : ''} class="${o ? 'alindi' : b >= 0 && oto && k && tamamMi(s, b, p, t) ? 'hazir' : ''}"><b>${a}</b><small>${o ? o.kim.map((i) => kisa(e, i)).join(', ') : s.bahis && !m.tur ? `${sayi(ode(p))} coin` : 'Dolunca bas'}</small></button>`; }).join('');
     const kartlar = b < 0 ? '' : s.kart[b].map((x, n) => `<div class="tb-kart k${n}">${x.flat().map((y) => (y ? `<button data-n="${y}" class="${(oto ? cikan.has(y) : yerel.isaret.has(y) && cikan.has(y)) ? 'isaretli' : ''}">${y}</button>` : '<i></i>')).join('')}</div>`).join('');
     const sirali = e.o.kim.map((_, i) => i).sort((x, y) => kalan(x) - kalan(y));
-    return `<div class="tb-ust"><div class="tb-top ${k ? '' : 'bos'}" aria-live="polite">${k ? s.cekilis[k - 1] : Math.max(0, bas)}</div><div><b>${k ? `${k}. sayı` : 'Başlıyor'}</b><p class="tb-son">${s.cekilis.slice(Math.max(0, k - 7), Math.max(0, k - 1)).reverse().map((x) => `<span>${x}</span>`).join('')}</p></div></div>
+    if (yerel.uc === undefined) yerel.uc = tombalaSahne(); if (yerel.uc) { yerel.uc.guncelle({ sayi: k ? s.cekilis[k - 1] : 0, son: s.cekilis.slice(Math.max(0, k - 6), Math.max(0, k - 1)).reverse(), sayac: Math.max(0, bas) }); queueMicrotask(() => { const yer = document.querySelector('.tb-ust'); if (yer && yerel.uc.el.parentNode !== yer) yer.prepend(yerel.uc.el); }); }
+    return `<div class="tb-ust ${yerel.uc ? 'uc' : ''}"><div class="tb-top ${k ? '' : 'bos'}" aria-live="polite">${k ? s.cekilis[k - 1] : Math.max(0, bas)}</div><div><b>${k ? `${k}. sayı` : 'Başlıyor'}</b><p class="tb-son">${s.cekilis.slice(Math.max(0, k - 7), Math.max(0, k - 1)).reverse().map((x) => `<span>${x}</span>`).join('')}</p></div></div>
       <div class="tb-odul">${odul}</div>${yerel.uyari ? `<p class="hata" role="alert">${yerel.uyari}</p>` : ''}${kartlar}
       ${b >= 0 ? `<button class="kucuk" data-oto aria-pressed="${oto}">${oto ? 'Sayılar kendiliğinden işaretleniyor' : 'Sayıları kendin işaretliyorsun'}</button>` : ''}
       <ul class="tb-kalan">${sirali.map((i) => `<li>${e.av(i)}<span>${kisa(e, i)}</span><b>${kalan(i)}</b></li>`).join('')}</ul><p class="not">Adın yanındaki sayı, tombalaya kaç sayı kaldığıdır. Bir satırın dolunca “1. çinko”ya, aynı kartta iki satır dolunca “2. çinko”ya, kartın bitince “Tombala”ya bas; ilk basan alır. 15 saniye kimse basmazsa ödül, ilk tamamlayana kendiliğinden gider.</p>`;
@@ -37,7 +40,7 @@ export const tombala = {
     if (x.n) { const n = Number(x.n); if (!yerel.oto101 && s.cekilis.slice(0, cekilen(s, simdi())).includes(n)) { if (yerel.isaret.has(n)) yerel.isaret.delete(n); else yerel.isaret.add(n); sakla(isaretAdi(id), [...yerel.isaret]); ciz(); } return; }
     if (x.c) { const p = Number(x.c); if (tamamMi(s, b, p, simdi())) oyna(`c|${p}`, [], true); else { yerel.uyari = `${ODUL[p][0]} için kartın daha tamam değil.`; ciz(); } }
   },
-  kapat: (yerel) => clearTimeout(yerel.zaman),
+  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); },
 };
 
 // ---------- Pişti ----------
@@ -49,11 +52,13 @@ export const pisti = {
     const not = (i) => `${s.puan[takimi(s, i)]} puan${s.n === 4 && b >= 0 && i !== b && takimi(s, i) === ben ? ', eşin' : ''}`; const yer = s.yer; const gosterilen = son?.aldi && !yer.length ? [...son.yer, son.c] : yer;
     const orta = s.faz === 'dagit' && !gosterilen.length ? '<p>Kartlar dağıtılıyor…</p>' : gosterilen.length ? `<div class="ps-yigin ${son?.aldi && !yer.length ? 'alindi' : ''}">${gosterilen.slice(-4).map((c) => kart(c)).join('')}</div><small>${son?.aldi && !yer.length ? `${kisa(e, son.i)} ${gosterilen.length} kartı aldı` : `Yerde ${yer.length} kart`}</small>` : '<p>Yer boş</p>';
     const metin = s.bitti ? '' : s.faz === 'dagit' ? 'Kartlar dağıtılıyor…' : bn ? (yerel.sec ? 'Atmak için karta bir daha dokun.' : 'Sıra sende, kart seç.') : s.sira >= 0 ? `Sıra: ${e.ad(s.sira)}` : ''; const g = s.gecmis.at(-1);
-    return `<div class="ps-skor"><span>${s.n === 4 ? 'Siz' : b < 0 ? kisa(e, 0) : 'Sen'} <b>${s.puan[ben]}</b></span><span>${s.n === 4 ? 'Rakip' : kisa(e, b < 0 ? 1 : 1 - b)} <b>${s.puan[1 - ben]}</b></span></div>${oyuncular(e, not)}<div class="km-masa yesil ps-masa">${orta}${son?.pisti ? `<b class="ps-pisti" data-k="${s.cikan.length}">Pişti! +${son.pisti}</b>` : ''}</div>${durum(metin, bn)}
+    if (yerel.uc === undefined) yerel.uc = kartSahnesi(); if (yerel.uc) queueMicrotask(() => { const t = document.querySelector('.ps-masa.uc'); if (t) yerel.uc.tak(t, { yon: () => { const f = son ? (son.i - (b < 0 ? 0 : b) + s.n) % s.n : 0; return s.n === 2 ? ['alt', 'ust'][f] : ['alt', 'sag', 'ust', 'sol'][f]; } }); });
+    return `<div class="ps-skor"><span>${s.n === 4 ? 'Siz' : b < 0 ? kisa(e, 0) : 'Sen'} <b>${s.puan[ben]}</b></span><span>${s.n === 4 ? 'Rakip' : kisa(e, b < 0 ? 1 : 1 - b)} <b>${s.puan[1 - ben]}</b></span></div>${oyuncular(e, not)}<div class="km-masa yesil ps-masa ${yerel.uc ? 'uc' : ''}">${orta}${son?.pisti ? `<b class="ps-pisti" data-k="${s.cikan.length}">Pişti! +${son.pisti}</b>` : ''}</div>${durum(metin, bn)}
       ${el.length ? `<div class="ps-el">${el.map((r) => kart(bak(r), { et: 'button', ek: `data-kart="${r}"`, sinif: yerel.sec === r ? 'secili' : '' })).join('')}</div>` : ''}${g && s.hedef ? `<p class="not">${s.gecmis.length}. deste sonunda durum: ${g.puan[ben]} – ${g.puan[1 - ben]}.</p>` : ''}
       <p class="not">${s.hedef ? `${s.hedef} puana ilk ulaşan taraf kazanır. ` : 'Tek deste oynanır. '}Üstteki kartla aynı değerdeki kart ya da vale yeri alır. Yerde tek kart varken aynısını atan pişti yapar (10, vale valeyi alırsa 20). As ve vale 1, sinek ikili 2, karo onlu 3, çok kart alan 3 puan.</p>`;
   },
   tikla({ s, b, yerel, ciz, oyna, bak }, x) { if (!x.kart || s.sira !== b || bak(x.kart) === null) return; if (yerel.sec === x.kart) oyna(`o|${x.kart}`, [x.kart]); else { yerel.sec = x.kart; ciz(); } },
+  kapat: (yerel) => yerel.uc?.kapat(),
   oto({ s, b, oyna, bak }) { const r = s.elde?.[b]?.find((x) => bak(x) !== null); if (s.sira === b && r) oyna(`o|${r}`, [r]); },
 };
 

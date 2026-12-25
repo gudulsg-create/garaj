@@ -7,10 +7,11 @@ import { antep, ANTEP_SIMGE } from './antep-ekran.js';
 import { kapak, KAPAK_SIMGE } from './kapak-ekran.js';
 import { tombala, pisti, penalti, zar, YENI_SIMGE } from './yeni-ekran.js';
 import { istif, ISTIF_SIMGE } from './istif-ekran.js';
+import { kartSahnesi } from './kart-uc.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const RENK = ['♠', '♥', '♦', '♣']; const RAD = ['maça', 'kupa', 'karo', 'sinek']; const DEGER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const simge = (r) => `<i class="sm ${r === 1 || r === 2 ? 'kirmizi' : ''}">${RENK[r]}︎</i>`;
-const kart = (c, { et = 'span', ek = '', sinif = '' } = {}) => (c === null || c === undefined ? `<span class="ks-kart kapali ${sinif}" aria-label="kapalı kart"></span>` : `<${et} class="ks-kart ${[1, 2].includes(Math.floor(c / 13)) ? 'kirmizi' : ''} ${sinif}" ${ek} aria-label="${RAD[Math.floor(c / 13)]} ${DEGER[c % 13]}"><b>${DEGER[c % 13]}</b><i>${RENK[Math.floor(c / 13)]}︎</i></${et}>`);
+const kart = (c, { et = 'span', ek = '', sinif = '' } = {}) => (c === null || c === undefined ? `<span class="ks-kart kapali ${sinif}" aria-label="kapalı kart"></span>` : `<${et} class="ks-kart ${[1, 2].includes(Math.floor(c / 13)) ? 'kirmizi' : ''} ${sinif}" data-c="${c}" ${ek} aria-label="${RAD[Math.floor(c / 13)]} ${DEGER[c % 13]}"><b>${DEGER[c % 13]}</b><i>${RENK[Math.floor(c / 13)]}︎</i></${et}>`);
 export const K_SIMGE = {
   antep: ANTEP_SIMGE,
   istif: ISTIF_SIMGE,
@@ -40,12 +41,14 @@ const batak = {
     if (bn && s.faz === 'ihale') { const az = (s.ihale?.n ?? 4) + 1; alanHtml = `<div class="ms-dugme">${Array.from({ length: 14 - az }, (_, k) => `<button class="kucuk" data-b="${az + k}">${az + k}</button>`).join('')}<button class="ana" data-b="p">Pas</button></div>`; }
     if (bn && s.faz === 'koz') alanHtml = `<div class="ms-dugme km-kozsec">${[0, 1, 2, 3].map((r) => `<button data-koz="${r}" aria-label="${RAD[r]}">${simge(r)}</button>`).join('')}</div>`;
     const metin = e.s.bitti || s.faz === 'dagit' ? '' : bn ? { ihale: 'Kaç el alırsın? Söyle ya da pas geç.', koz: `İhale sende (${s.ihale?.n}). Kozu seç.`, oyna: yerel.sec ? 'Oynamak için karta bir daha dokun.' : 'Sıra sende, kart seç.' }[s.faz] : siraKimde(e);
-    return `${oyuncular(e, not)}<div class="km-masa yesil">${orta}</div>${durum(metin, bn)}${alanHtml}${el.length && s.faz !== 'dagit' ? `<div class="km-el">${el.map((x) => kart(x.c, { et: 'button', ek: `data-kart="${x.ref}" ${bn && s.faz === 'oyna' && !ok.includes(x.c) ? 'disabled' : ''}`, sinif: yerel.sec === x.ref ? 'secili' : '' })).join('')}</div>` : ''}<p class="not">${s.elSayisi > 1 ? `${Math.min(s.el, s.elSayisi)}. el, toplam ${s.elSayisi}. ` : ''}İhaleyi alan tutturursa dediği kadar puan alır, tutturamazsa kaybeder. Hiç el alamayan da ihale kadar eksi yazar.</p>`;
+    if (yerel.uc === undefined) yerel.uc = kartSahnesi(); if (yerel.uc) queueMicrotask(() => { const t = document.querySelector('.km-masa.uc'); if (t) yerel.uc.tak(t, { yon: (c, k) => yer.find((y) => k.closest('.km-atilan')?.classList.contains(y)) }); });
+    return `${oyuncular(e, not)}<div class="km-masa yesil ${yerel.uc ? 'uc' : ''}">${orta}</div>${durum(metin, bn)}${alanHtml}${el.length && s.faz !== 'dagit' ? `<div class="km-el">${el.map((x) => kart(x.c, { et: 'button', ek: `data-kart="${x.ref}" ${bn && s.faz === 'oyna' && !ok.includes(x.c) ? 'disabled' : ''}`, sinif: yerel.sec === x.ref ? 'secili' : '' })).join('')}</div>` : ''}<p class="not">${s.elSayisi > 1 ? `${Math.min(s.el, s.elSayisi)}. el, toplam ${s.elSayisi}. ` : ''}İhaleyi alan tutturursa dediği kadar puan alır, tutturamazsa kaybeder. Hiç el alamayan da ihale kadar eksi yazar.</p>`;
   },
   tikla({ s, b, yerel, ciz, oyna }, x) {
     if (s.sira !== b) return; if (x.b) { oyna(x.b === 'p' ? 'p' : `b|${x.b}`); return; } if (x.koz) { oyna(`k|${x.koz}`); return; }
     if (x.kart && s.faz === 'oyna') { if (yerel.sec === x.kart) oyna(`o|${x.kart}`, [x.kart]); else { yerel.sec = x.kart; ciz(); } }
   },
+  kapat: (yerel) => yerel.uc?.kapat(),
 };
 
 // ---------- Poker ----------
