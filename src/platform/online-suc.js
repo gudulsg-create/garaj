@@ -3,6 +3,8 @@ import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
 import { sayi } from './hesap.js';
+import { sonucKaydet } from './sonuc-kayit.js';
+import { sucKaydi } from './siralama-mantik.js';
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { sucKur, sucTurBaslat, sucOylamayiKapat, sucCikar } from './online-suc-mantik.js';
 import { oySay } from './online-mantik.js';
@@ -51,7 +53,7 @@ export function sucLobiOlaylari(kok, kod, oda, uye, hataGoster) {
       gizli[uye.id] = { ...gizli[uye.id], tam: JSON.stringify({ tam: k.tam, ids: k.ids }) };
       await sil(`oylar/${kod}`).catch(() => {});
       await yaz(`gizli/${kod}`, gizli);
-      await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar: a, acik: JSON.stringify(k.acik), hazir: null, ceza: null });
+      await guncelle(`odalar/${kod}`, { durum: 'oyun', ayar: a, acik: JSON.stringify({ ...k.acik, no: Date.now() }), hazir: null, ceza: null });
     } catch (e) { hataGoster(e.message); }
   });
 }
@@ -175,6 +177,7 @@ export function sucOyunu(kok, kod, uye, avatar, foto = () => null) {
     sonFaz = faz;
     alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
     ucGoster(); saatKur();
+    const a = A(); if (kurucu() && a?.no && a.kazanan && a.sonuc) sonucKaydet(`${kod}-${a.no}`, () => sucKaydi(a, 'sucortagi', uye.id));
   }
   function saatKur() {
     const a = A();

@@ -3,6 +3,8 @@ import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
 import { sayi } from './hesap.js';
+import { sonucKaydet } from './sonuc-kayit.js';
+import { kapisKaydi } from './siralama-mantik.js';
 import { dinle, yaz, guncelle, sil, islem } from './bulut.js';
 import { kapisKur, kapisKategori, kapisHamle, kapisSonraki, kapisCikar } from './online-kapis-mantik.js';
 import { teklifTavani, gerekenSecenek } from '../oyunlar/kapis/oyun.js';
@@ -127,13 +129,14 @@ export function kapisOyunu(kok, kod, uye, avatar, foto = () => null) {
       else if (tur?.teklif?.miktar > eskiTur.fiyat) efekt('para');
     }
     eskiTur = { ekran:k?.ekran, sira:tur?.sira, fiyat:tur?.teklif?.miktar ?? 0 };
+    if (kurucu() && k?.no && k.ekran === 'skor' && k.sonuc?.length > 1) sonucKaydet(`${kod}-${k.no}`, () => kapisKaydi(k, uye.id));
     if (uc && k) uc.goster(onlineKapisDurumu(k));
   }
 
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return;
     try {
-      if (b.dataset.paket) { const p = PAKETLER.find((x) => x.id === b.dataset.paket); await hamle((k) => (k.ekran === 'kategori' ? kapisKategori(k, p) : k)); return; }
+      if (b.dataset.paket) { const p = PAKETLER.find((x) => x.id === b.dataset.paket); await hamle((k) => (k.ekran === 'kategori' ? { ...kapisKategori(k, p), no: Date.now() } : k)); return; }
       if (b.dataset.artir) {
         await hamle((k) => {
           const ad = k.oyun.oyuncular[k.ids.indexOf(uye.id)].ad;

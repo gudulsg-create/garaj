@@ -32,7 +32,7 @@ function kureYildizi(s, n, R, a, c, don = 0) {
   const kol = (w) => { const p = (w * 5) % 1; const f = Math.PI / 5; const q = Math.abs(p - 0.5) * 2 * f; const ic = 0.42; return (ic * Math.sin(f)) / (Math.sin(f - q) + ic * Math.sin(q)); }; // iki köşe arası düz kenar
   return s.yuzey(7, 40, (u, w) => { const r = Math.min(1, u * 1.18) * kol(w) * a; const e = R * (1.075 - (u > 0.82 ? ((u - 0.82) / 0.18) * 0.1 : 0)); const t = w * 4 * D + don; return [0, 1, 2].map((i) => e * (N[i] * Math.cos(r) + (U[i] * Math.cos(t) + V[i] * Math.sin(t)) * Math.sin(r))); }, c);
 }
-/** Garaj Şampiyonlar Ligi amblemi: lastiğin içinde yıldızlı gece topu. */
+/** Garaj Şampiyonlar Ligi amblemi: gümüş halkanın içinde yıldızlı gece topu. */
 const yildizTopu = () => { const s = sekil().kure(0, 0, 0, 0.72, 0.72, 0.72, LACI, 28, 44); for (const n of [[0, 0, 1], [0, 0, -1], [1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]]) kureYildizi(s, n, 0.72, 0.6, 0xf6fbff, D); for (const x of [-1, 1]) for (const y of [-1, 1]) for (const z of [-1, 1]) kureYildizi(s, [x, y, z], 0.72, 0.27, ALTIN, D); return s.bitir(); };
 /** Kırık çizgiyi Catmull-Rom ile yumuşatır. */
 const yumusat = (l, n = 6) => l.slice(0, -1).flatMap((b, i) => { const a = l[Math.max(0, i - 1)]; const c = l[i + 1]; const e = l[Math.min(l.length - 1, i + 2)]; return Array.from({ length: n }, (_, j) => { const o = j / n; return [0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * o + (2 * a[k] - 5 * b[k] + 4 * c[k] - e[k]) * o * o + (3 * b[k] - a[k] - 3 * c[k] + e[k]) * o ** 3)); }); }).concat([l.at(-1)]);
@@ -41,7 +41,7 @@ const sampiyonKupasi = () => { const s = sekil().torna([[0, 0], [0.5, 0], [0.5, 
 const tek = (f, ry = 0, rx = 0) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: yerlestir(0, 0, 0) }) });
 
 export const SIMGELER = {
-  sampiyonlar: { rx: 0.12, ol: ['kaucuk'], parca: () => ({ top: yildizTopu(), kaucuk: LASTIK().kaucuk, halka: sekil().simit(0, 0, 0, 0.8, 0.035, ALTIN).bitir() }), diz: (t) => ({ top: yerlestir(0, 0, 0, 0, t * 0.7, 0.2), kaucuk: yerlestir(0, 0, 0, 0, 0, t * -0.25, [1.2, 1.2, 0.62]), halka: { m: yerlestir(0, 0, 0), i: 0.25 } }) },
+  sampiyonlar: { rx: 0.12, parca: () => ({ top: yildizTopu(), halka: sekil().simit(0, 0, 0, 1.02, 0.07, GUMUS).simit(0, 0, 0, 0.9, 0.03, ALTIN).bitir() }), diz: (t) => ({ top: yerlestir(0, 0, 0, 0, t * 0.7, 0.2, 1.08), halka: { m: yerlestir(0, 0, 0, 0, 0.35 * Math.sin(t * 0.8), 0), i: 0.12 } }) },
   sampiyonkupa: tek(sampiyonKupasi, 0.35, 0.08),
   kapis: { ...NESNE.tokmak, ry: -0.25, b: 0.84 }, soyleme: { ...NESNE.megafon, ol: ['govde'] }, yarisma: { ...NESNE.dugme, rx: 0.3 }, kupa: { ...NESNE.kupa, ol: ['kupa'], yok: ['top'], ry: 0.3 },
   sucortagi: PARTI.hirsiz, ajansensin: PARTI.ajan, kimfarkli: PARTI.kartlar,
@@ -58,6 +58,7 @@ export const SIMGELER = {
   mac: { rx: 0.18, parca: () => ({ top: topModeli(), cim: sekil().torna([[0, 0], [1.25, 0], [1.3, 0.08], [1.22, 0.2], [0, 0.22]], 0x2f9e4f, 36).ekle(sekil().simit(0, 0, 0, 1, 0.025, 0xffffff).bitir(), yerlestir(0, 0.22, 0, D)).bitir() }), diz: (t) => ({ top: yerlestir(0, 0.74 + Math.abs(Math.sin(t * 2.6)) * 0.35, 0, t * 2.2, 0.4, 0, 0.84), cim: yerlestir(0, -0.32, 0) }), ol: ['cim', 'top'] },
   onbir: tek(forma, 0.32),
   bulusma: tek(() => { const s = sekil().kutu(0, 0.5, 0, 1.6, 1.5, 0.3, 0.08, 0xfffaf0).kutu(0, 1.08, 0.01, 1.62, 0.42, 0.33, 0.08, KIRMIZI); for (const x of [-0.45, 0.45]) s.cubuk([x, 1.05, 0.12], [x, 1.45, 0.12], 0.07, KOYU, 12).kure(x, 1.45, 0.12, 0.07, 0.07, 0.07, KOYU, 6, 10); for (let i = 0; i < 8; i++) s.kutu(-0.51 + (i % 4) * 0.34, 0.56 - (i >> 2) * 0.36, 0.16, 0.22, 0.22, 0.07, 0.03, i === 6 ? ALTIN : 0xc9d3dc); return s.bitir(); }, 0.35, 0.12),
+  siralama: tek(() => sekil().kutu(0, -0.2, 0.05, 0.74, 1.2, 0.8, 0.07, ALTIN).kutu(-0.72, -0.42, 0.05, 0.7, 0.76, 0.76, 0.07, 0xd5dce2).kutu(0.72, -0.54, 0.05, 0.7, 0.52, 0.76, 0.07, 0xc98246).kure(0, 0.78, 0.05, 0.3, 0.3, 0.3, KIRMIZI, 14, 20).kutu(0, 0.05, 0.47, 0.12, 0.42, 0.04, 0.02, KOYU).bitir()),
   istatistik: tek(() => sekil().kutu(0, -0.42, 0, 2, 0.16, 0.9, 0.05, KOYU).kutu(-0.6, 0.02, 0, 0.46, 0.76, 0.46, 0.07, 0x3f8fe0).kutu(0, 0.5, 0, 0.46, 1.72, 0.46, 0.07, ALTIN).kutu(0.6, 0.24, 0, 0.46, 1.2, 0.46, 0.07, KIRMIZI).bitir(), 0.5, 0.25),
   sohbet: { ry: 0.25, parca: () => ({ a: balon(0x35a86b, 0xffffff), b: balon(KREM, KOYU) }), diz: () => ({ a: yerlestir(-0.26, 0.95, -0.2), b: yerlestir(0.3, 0.1, 0.25, 0, 0, 0, [-0.82, 0.82, 0.82]) }) },
   nasil: tek(() => { const s = sekil(); for (const y of [-1, 1]) { s.ekle(sekil().kutu(0.52, 0, 0, 1.08, 1.5, 0.1, 0.04, KIRMIZI).kutu(0.5, 0, 0.09, 0.98, 1.38, 0.12, 0.04, 0xfffaf0).kutu(0.5, 0.38, 0.155, 0.66, 0.09, 0.03, 0.01, KOYU).kutu(0.5, 0.12, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).kutu(0.5, -0.1, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).bitir(), yerlestir(0, 0.4, 0, 0, y > 0 ? -0.42 : -Math.PI + 0.42, 0, y > 0 ? 1 : [1, 1, -1])); } return s.ekle(sekil().levha(cember(5, 0.01), 0, 0.01, KOYU).bitir(), yerlestir(0, 0.4, 0)).bitir(); }, 0.2, 0.35),

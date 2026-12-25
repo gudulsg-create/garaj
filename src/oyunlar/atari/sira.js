@@ -2,14 +2,15 @@
 import { onlineMumkun, dinle, yaz } from '../../platform/bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from '../../platform/online.js';
 import { coinVerisi, coinDinle } from '../../platform/coin.js';
+import { tekOyunBitti } from '../../platform/sonuc-kayit.js';
 import { skorSirala, gonderilir } from './sira-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const bos = { gonder: () => {}, kapat: () => {} };
+const bos = { gonder: () => {}, bitti: () => {}, kapat: () => {} };
 
 /**
  * kok içindeki .at-sira kutusunu yönetir. puanAl(): bu telefondaki en iyi puan. geldi(p): üyenin gruptaki puanı okununca çağrılır.
- * → { gonder(): puan daha iyiyse gruba yazar, kapat() }
+ * → { gonder(): puan daha iyiyse gruba yazar, bitti(puan): biten oyunu sayaca ekler ve rekoru gönderir, kapat() }
  */
 export function siraKur(kok, oyun, puanAl, geldi = () => {}) {
   const kutu = kok.querySelector('.at-sira'); if (!onlineMumkun()) { kutu.remove(); return bos; }
@@ -31,5 +32,5 @@ export function siraKur(kok, oyun, puanAl, geldi = () => {}) {
       .then((k) => { if (eski()) k(); else birak = k; }).catch(() => { if (eski()) return; durum = 'hata'; ciz(); });
   };
   const k1 = uyeDinle(bagla); const k2 = coinDinle(ciz); bagla();
-  return { gonder, kapat: () => { gonder(); kapandi = true; k1(); k2(); birak?.(); } };
+  return { gonder, bitti: (p) => { tekOyunBitti(oyun, p); gonder(); }, kapat: () => { gonder(); kapandi = true; k1(); k2(); birak?.(); } };
 }
