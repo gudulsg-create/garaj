@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as G from '../../src/platform/gunluk-mantik.js';
-import { defter, botHakki, BOT_GUNLUK } from '../../src/platform/coin-mantik.js';
+import { defter } from '../../src/platform/coin-mantik.js';
 
 const z = (g, ek = 0) => g * 86400000 - 3 * 3600000 + 36000000 + ek; const gir = (l, ek) => Object.fromEntries(l.map((i) => [G.BASLA + i, z(G.BASLA + i, ek)])); const ilk = (n) => Array.from({ length: n }, (_, i) => i);
 const uyeBul = (id) => { for (let k = 0; k < 5000; k++) { const s = G.seriHesapla('u', gir(ilk(4), k)); if (G.CARK[s.gunler[3].cark].id === id) return k; } throw new Error(id); };
@@ -14,9 +14,9 @@ test('gün kaçıran başa döner, kalkan bir günü kurtarır, yanlış güne y
   const e = uyeBul('kalkan'); const t = G.seriHesapla('u', gir([0, 1, 2, 3, 5, 7], e)); assert.equal(t.gunler[4].seri, 5); assert.ok(t.gunler[4].kalkanli); assert.equal(t.kalkan, 0); assert.equal(t.gunler[5].seri, 1);
   assert.equal(G.seriHesapla('u', { [G.BASLA]: z(G.BASLA + 3) }).gunler.length, 0); assert.equal(G.seriHesapla('u', { [G.BASLA - 1]: z(G.BASLA - 1) }).gunler[0].coin, 100);
 });
-test('iki kat, bot hakkı, çerçeve ve coin hediyeleri deftere işler', () => {
+test('iki kat, 100 coin, çerçeve ve coin hediyeleri deftere işler', () => {
   const kat = uyeBul('katla'); const s = G.seriHesapla('u', gir(ilk(6), kat)); assert.deepEqual(s.gunler.map((x) => x.coin), [100, 100, 100, 100, 200, 200]);
-  const b = G.seriHesapla('u', gir(ilk(4), uyeBul('bot'))); assert.equal(botHakki(b, G.BASLA + 3), BOT_GUNLUK + 10); assert.equal(botHakki(b, G.BASLA + 4), BOT_GUNLUK); assert.equal(botHakki(undefined, 1), BOT_GUNLUK);
+  assert.ok(!G.CARK.some((x) => /bot/i.test(x.id + x.kisa + x.anlat))); assert.equal(defter({ gunluk: { u: gir(ilk(4), uyeBul('c100')) } }).uye('u').bakiye, 1500);
   const c = G.seriHesapla('u', gir(ilk(4), uyeBul('cerceve'))); assert.ok(G.kazandi(c, 'cerceve', G.BASLA + 9, 7)); assert.ok(!G.kazandi(c, 'cerceve', G.BASLA + 10, 7));
   assert.equal(defter({ gunluk: { u: gir(ilk(4), uyeBul('c1000')) } }).uye('u').bakiye, 2400); assert.equal(defter({ gunluk: { u: gir(ilk(4), uyeBul('kalkan')) } }).uye('u').bakiye, 1400);
 });
