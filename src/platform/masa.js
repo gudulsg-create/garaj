@@ -5,10 +5,11 @@ import { onlineMumkun, yaz as yazB, dinle as dinleB } from './bulut.js';
 import { aktifUye as uyeA, uyeDinle as uyeD, avatarHtml } from './online.js';
 import { coinDinle as coinD, coinVerisi as coinV, kullanilabilir as kullanK, simdi as simdiA, baglantiHatasi } from './coin.js';
 import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
-import { satrancAdimlari } from '../masa/satranc.js';
+import { satrancAdimlari, sahta } from '../masa/satranc.js';
 import { damaAdimlari, damaAdimla } from '../masa/dama.js';
 import { tavlaAra } from '../masa/tavla.js';
 import { kareTahta, tavlaTahta, SIMGE } from '../masa/tahta.js';
+import { tahtaSahnesi } from './tahta-uc.js';
 import { sohbetKur } from './sohbet.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
 
@@ -22,7 +23,7 @@ const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s
 export function masaSayfasi(dis, id, ort = {}) {
   const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'masalar', HAMLE = 'hamleler', misafir = false, bot = false, imza = () => ({}) } = ort; const { yaz, dinle } = ort.depo ?? { yaz: yazB, dinle: dinleB };
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri); let kapatSohbet = null;
-  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let oncekiN = -1; let sonZarTuru = null;
+  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let sahne = null; let sahneVeri = null; let oncekiN = -1; let sonZarTuru = null;
   const masa = () => coinVerisi().masalar[id]; const adi = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
   const cerceve = (baslik, ic) => `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="${misafir && !uyeA() ? '#misafir' : masa()?.tur ? '#turnuva' : '#salon'}">← ${misafir && !uyeA() ? 'Misafir' : masa()?.tur ? 'Turnuva' : 'Salon'}</a><h2>${baslik}</h2></div>${ic}</div>`;
 
@@ -48,13 +49,15 @@ export function masaSayfasi(dis, id, ort = {}) {
     if (m.oyun !== 'tavla') {
       const dama = m.oyun === 'dama'; let t = o.s.t;
       if (dama && yol.length > 1) t = damaAdimla(t, yol[0], yol.slice(1), true);
+      sahneVeri = { t, ters: alt === 1, secili: yol.at(-1), hedef: a.hedef, oynar: a.oynar, son: yol.length > 1 ? yol : o.s.son, sah: !dama && sahta(o.s) ? t.indexOf(o.s.sira === 0 ? 'K' : 'k') : -1 };
       return kareTahta({ dama, t, ters: alt === 1, secili: yol.at(-1), hedef: a.hedef, son: yol.length > 1 ? yol : o.s.son, oynar: a.oynar, s: o.s });
     }
     let p = o.s.p; let zarlar; const s = o.s; const liste = (z) => (z[0] === z[1] ? [z[0], z[0], z[0], z[0]] : z);
     if (siram()) { const ara = tavlaAra(s, yol); p = alt === 0 ? [ara.ben, ara.rakip] : [ara.rakip, ara.ben]; const kalan = [...ara.kalan]; zarlar = liste(s.zar).map((n) => { const i = kalan.indexOf(n); if (i >= 0) kalan.splice(i, 1); return { n, soluk: i < 0 }; }); } else zarlar = liste(s.bitti ? s.son.zar : s.zar).map((n) => ({ n, soluk: false }));
     if (mesgul) zarlar = []; // rakibin zarı, hamle sunucuya ulaşınca belli olur
     const son = s.son && !yol.length ? s.son.yol.flatMap((k) => { const [x, z] = k.split(':').map(Number); return [x, x - z]; }).filter((h) => h > 0 && h < 25).map((h) => (s.son.kim === alt ? h : 25 - h)) : [];
-    return tavlaTahta({ ben: p[alt], rakip: p[1 - alt], altBeyaz: alt === 0, secili: seciliHane, hedef: a.hedef, oynar: a.oynar, zarlar, zarSagda: s.sira === alt, son });
+    sahneVeri = { ben: p[alt], rakip: p[1 - alt], altBeyaz: alt === 0, secili: seciliHane, hedef: a.hedef, oynar: a.oynar, zarlar, zarSagda: s.sira === alt, son, zarNo: s.bitti ? s.n - 1 : s.n };
+    return tavlaTahta(sahneVeri);
   }
 
   const oyuncuHtml = (t, m) => { const u = o.kim[t]; const sirada = !m.sonuc && !o.s.bitti && o.s.sira === t; return `<div class="ms-oyuncu ${sirada ? 'sirada' : ''}">${av(u)}<span class="id-kim">${adi(u)}<small>${MASA_OYUNLARI[m.oyun].renk[t]}</small></span>${sirada && !bot ? `<b class="ms-saat" data-saat>${kalanYaz(o.bitis - simdi())}</b>` : ''}</div>`; };
@@ -116,7 +119,12 @@ export function masaSayfasi(dis, id, ort = {}) {
       } else if (['dama', 'satranc'].includes(m.oyun)) masaSesi('tas');
     }
     if (o.n !== oncekiN) { oncekiN = o.n; yol = []; terfi = null; seciliHane = null; if (gonderilen < o.n) gonderilen = -1; }
-    kok.innerHTML = cerceve(oyun.ad, `${oyunHtml(m)}${uyari}`); otomatik(m, u);
+    kok.innerHTML = cerceve(oyun.ad, `${oyunHtml(m)}${uyari}`); sahneyiKoy(m); otomatik(m, u);
+  }
+
+  /** 3B tahtayı yeniden çizilen sayfaya takar; altındaki düğmeler ekran okuyucu ve klavye için kalır. */
+  function sahneyiKoy(m) {
+    if (sahne === null) sahne = tahtaSahnesi(m.oyun, (i) => { if (!mesgul) (m.oyun === 'tavla' ? haneSec : kareSec)(i); }) ?? false; const yer = kok.querySelector('.ms-tahta'); if (!sahne || !yer) return; yer.classList.add('uc'); yer.prepend(sahne.el); sahne.guncelle(sahneVeri);
   }
 
   /** Biten oyunun sonucunu yazar; oynanacak taşı yoksa sırayı geçer. */
@@ -144,6 +152,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     ciz();
   }
 
+  const odakla = (e) => { if (!sahne) return; const x = e.type === 'focusin' && e.target.matches?.(':focus-visible') ? e.target.dataset : {}; const i = x.kare ?? x.hane; sahne.odak(i == null ? null : Number(i)); }; kok.addEventListener('focusin', odakla); kok.addEventListener('focusout', odakla);
   kok.addEventListener('keydown', (e) => { const h = e.target.dataset?.hane; if (h != null && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); haneSec(Number(h)); kok.querySelector(`[data-hane="${h}"]`)?.focus(); } });
   kok.addEventListener('click', (e) => {
     if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', `#masa/${id}`); return; }
@@ -164,5 +173,5 @@ export function masaSayfasi(dis, id, ort = {}) {
   let bitti = false;
   const saat = setInterval(() => { if (!o || !masa() || masa().sonuc) return; const k = kok.querySelector('[data-saat]'); const kalan = o.bitis - simdi(); if (k) { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); } if ((kalan <= 0) !== bitti) { bitti = kalan <= 0; ciz(); } }, 500);
   const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);
-  return () => { kapandi = true; clearInterval(saat); k1(); k2(); kapatHamle?.(); kapatSohbet?.(); };
+  return () => { kapandi = true; sahne?.kapat?.(); clearInterval(saat); k1(); k2(); kapatHamle?.(); kapatSohbet?.(); };
 }
