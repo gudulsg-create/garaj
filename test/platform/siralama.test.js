@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sirala, siralamaBolumleri, madalyalar, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi } from '../../src/platform/siralama-mantik.js';
+import { sirala, siralamaBolumleri, madalyalar, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi } from '../../src/platform/siralama-mantik.js';
 import { Benzetim } from './kural-benzetim.js';
 
 const U = { a: { ad: 'Ali' }, b: { ad: 'Bora' }, c: { ad: 'Cem' }, d: { ad: 'Deniz' } };
@@ -39,6 +39,11 @@ test('Oda oyunları kalıcı kayıttan sayılır; rol ve süre ölçütleri çı
   const sonuc = { x1: { o: 'sucortagi', z: 5, y: 'a', k: { a: { g: 1, r: 1 }, b: { g: 0, r: 0 }, c: { g: 0, r: 0 } } }, x2: { o: 'kacak', z: 9, y: 'a', m: 1500, k: { a: { g: 0, p: 61000 }, b: { g: 1, p: 58000 }, c: { g: 0 } } }, x3: { o: 'kacak', z: 12, y: 'a', m: 1500, k: { a: { g: 1, p: 57000 }, b: { g: 0, p: 59000 } } } };
   assert.deepEqual(odaMaclari(sonuc).find((x) => x.id === 'x1'), { id: 'x1', oyun: 'sucortagi', z: 5, kim: ['a', 'b', 'c'], kazanan: ['a'] });
   const b = siralamaBolumleri({ ...bos, sonuc }); assert.deepEqual(olcut(bul(b, 'sucortagi'), 'kotu'), [['a', 1, 1]]); assert.deepEqual(olcut(bul(b, 'kacak'), 'sure1500'), [['a', 57000, 1], ['b', 58000, 2]]); assert.deepEqual(olcut(bul(b, 'kacak'), 'galibiyet'), [['a', 1, 1], ['b', 1, 1]]);
+});
+test('Kafa Topu: galibiyet ve gol sıralanır, beraberlik kimseye yazılmaz, kural kabul eder', () => {
+  const z = Date.now(); const l = [kafaTopuKaydi(['a', 'b'], 'a', [4, 2], 'a'), kafaTopuKaydi(['a', 'c'], 'c', [1, 3], 'a'), kafaTopuKaydi(['c', 'b'], 'berabere', [2, 2], 'a'), kafaTopuKaydi(['a', 'b'], 'a', [3, 0], 'a')]; assert.deepEqual(l[0].k, { a: { g: 1, p: 4 }, b: { g: 0, p: 2 } });
+  const b = bul(siralamaBolumleri({ ...bos, sonuc: Object.fromEntries(l.map((x, i) => [i, { ...x, z: z + i }])) }), 'kafatopu'); assert.deepEqual(olcut(b, 'galibiyet'), [['a', 2, 1], ['c', 1, 2]]); assert.deepEqual(olcut(b, 'gol'), [['a', 8, 1], ['c', 5, 2], ['b', 4, 3]]);
+  const d = kur(); assert.ok(d.yaz('ua', 'oyunsonu/ABCD-1', { ...l[0], z })); assert.equal(d.yaz('ub', 'oyunsonu/ABCD-2', { ...l[0], z }), false);
 });
 test('Madalya: her oyunun ilk ölçütünde ilk üç; altın önce gelir', () => {
   const b = siralamaBolumleri({ ...bos, skor: { ucus: { a: { p: 9, z: 1 }, b: { p: 5, z: 1 }, c: { p: 3, z: 1 }, d: { p: 1, z: 1 } }, teker: { b: { p: 7, z: 1 }, c: { p: 6, z: 1 } }, parca: { c: { p: 2, z: 1 }, b: { p: 1, z: 1 } } } });
