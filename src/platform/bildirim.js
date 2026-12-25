@@ -44,7 +44,7 @@ export function bildirimKur(kok, uye) {
   function goster() {
     buton.textContent = acik() ? 'Bildirimleri kapat' : 'Bildirimleri aç';
     bilgi.textContent = Notification.permission === 'denied' ? 'Bu siteye tarayıcı ayarlarından bildirim izni ver.' :
-      'Bu cihazda oyun davetleri, salon ve masa sohbetleri için uyarı al. Mesaj içeriği gizli kalır.';
+      'Bu cihazda oyun davetleri, salon ve masa sohbetleri, bir de cuma kutlaması için uyarı al. Mesaj içeriği gizli kalır.';
     buton.disabled = Notification.permission === 'denied';
   }
   goster();

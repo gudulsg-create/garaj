@@ -1,6 +1,8 @@
 name = "garaj-bildirim"
 main = "worker.mjs"
 compatibility_date = "2026-02-01"
+[triggers]
+crons = ["0 8,14 * * FRI"] # UTC; Türkiye saatiyle cuma 11.00 ve 17.00
 [[durable_objects.bindings]]
 name = "PUSH"
 class_name = "Garaj"

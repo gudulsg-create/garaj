@@ -5,6 +5,7 @@ import vm from 'node:vm';
 
 for (const [type,room,metin,hash] of [
   ['test','','Oyun davetleri','#profil'],
+  ['cuma','','hayırlı cumalar',''],
   ['davet','','çağırıyor','#salon'],
   ['sohbet','salon','Salon sohbetinde','#salon/sohbet'],
   ['sohbet','masa1','Masa sohbetinde','#salon'],

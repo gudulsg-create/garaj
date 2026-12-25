@@ -28,5 +28,9 @@ test('Üyeliği doğrular ve şifreli deneme bildirimi gönderir', async () => {
       body: JSON.stringify({ type: 'subscribe', uid: 'user', sub }) });
     assert.equal(r.status, 200);
     assert.deepEqual(calls, ['garaj-oyun-default-rtdb.europe-west1.firebasedatabase.app', 'fcm.googleapis.com']);
+    // Hayırlı cumalar: aynı saat iki kez tetiklense de bir kez gider, sonraki saatte yine gider.
+    const w = await mf.getWorker('garaj'); const saat = Date.parse('2026-12-25T14:00:00Z');
+    for (const t of [saat, saat, saat + 7 * 86400000]) await w.scheduled({ cron: '0 8,14 * * FRI', scheduledTime: new Date(t) });
+    assert.equal(calls.filter(x => x === 'fcm.googleapis.com').length, 3);
   } finally { await mf.dispose(); }
 });

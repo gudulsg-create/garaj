@@ -33,6 +33,13 @@ self.addEventListener('push', (e) => {
     }));
     return;
   }
+  if (type === 'cuma') {
+    e.waitUntil(self.registration.showNotification('Hayırlı cumalar 🤲', {
+      body: 'Garaj ailesine hayırlı cumalar.',
+      icon: './ikon/ikon-192.png', tag: 'cuma', renotify: true, data: '',
+    }));
+    return;
+  }
   const davet = type === 'davet';
   const salon = room === 'salon';
   e.waitUntil(self.registration.showNotification(davet ? 'Garaj • Oyun daveti' : 'Garaj • Yeni mesaj', {

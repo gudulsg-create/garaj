@@ -9,7 +9,9 @@ export default {
     if(req.method==='OPTIONS') return new Response(null,{headers});
     if(req.headers.get('Origin')!==origin) return answer(false,403);
     return env.PUSH.getByName('garaj').fetch(req);
-  }
+  },
+  // Cuma 11.00 ve 17.00 (Türkiye), saatler wrangler.toml'da
+  async scheduled(event,env){ await env.PUSH.getByName('garaj').cuma(event.scheduledTime); }
 };
 export class Garaj extends DurableObject {
   constructor(ctx,env){
@@ -28,7 +30,7 @@ export class Garaj extends DurableObject {
     });
   }
   async send(sub,data){
-    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:300}},sub,this.keys);
+    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:data.type==='cuma'?10800:300}},sub,this.keys);
     return fetch(sub.endpoint,{...payload,redirect:'manual'});
   }
   async sendAll(targets,data){
@@ -38,6 +40,22 @@ export class Garaj extends DurableObject {
         if((await tx.get(key))?.sub.endpoint===sub.endpoint)await tx.delete(key);
       });
     }));
+  }
+  /** Hedefleri 35'erli gönderir; fazlası sıraya girer (bir çalışmada 50 istek sınırı var). */
+  async dagit(targets,data,now){
+    await this.db.transaction(async tx=>{
+      for(let i=35;i<targets.length;i+=35){
+        const batch=targets.slice(i,i+35).map(([key,v])=>[key,v.user]);
+        await tx.put('job:'+now+':'+crypto.randomUUID(),{batch,data,now});
+      }
+      if(targets.length>35 && !(await tx.getAlarm()))await tx.setAlarm(Date.now()+1000);
+    });
+    return this.sendAll(targets.slice(0,35),data);
+  }
+  /** Hayırlı cumalar: bildirimi açık herkese. Aynı saat için ikinci kez tetiklenirse göndermez. */
+  async cuma(saat){
+    const yeni=await this.db.transaction(async tx=>{ if((await tx.get('cuma'))>=saat)return false; await tx.put('cuma',saat); return true; });
+    if(yeni) await this.dagit([...await this.db.list({prefix:'sub:'})],{type:'cuma',room:''},Date.now());
   }
   async alarm(){
     const jobs=await this.db.list({prefix:'job:',limit:2});
@@ -107,14 +125,7 @@ export class Garaj extends DurableObject {
       if(!accepted)return answer(false,429);
       const targets=[...await this.db.list({prefix:'sub:'})].filter(([,v])=>v.user!==user&&(!recipients||recipients.includes(v.user)));
       const data={type,room:invite?'':room};
-      await this.db.transaction(async tx=>{
-        for(let i=35;i<targets.length;i+=35){
-          const batch=targets.slice(i,i+35).map(([key,v])=>[key,v.user]);
-          await tx.put('job:'+now+':'+crypto.randomUUID(),{batch,data,now});
-        }
-        if(targets.length>35 && !(await tx.getAlarm()))await tx.setAlarm(Date.now()+1000);
-      });
-      this.ctx.waitUntil(this.sendAll(targets.slice(0,35),data));
+      this.ctx.waitUntil(this.dagit(targets,data,now));
       return answer(true);
     }catch{return answer({error:stage},400);}
   }
