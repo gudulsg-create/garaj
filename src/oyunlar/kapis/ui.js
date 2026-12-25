@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, pas, pasGec, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
 import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
 import { PAKETLER } from './paketler.js';
@@ -28,7 +30,10 @@ export function baslat(kok, ortam) {
   const kayitOku = () => { try { const s = localStorage.getItem(KAYIT); if (!s) return null; const d = JSON.parse(s); if (d.oyun) d.oyun = deserialize(serialize(d.oyun)); return d; } catch { return null; } };
 
   function git(ekran, ek = {}) { S = { ...S, ...ek, ekran }; kaydet(); ciz(); }
-  function oyunuDegistir(yeni) { S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
+  function oyunuDegistir(yeni) {
+    if (yeni.tur.sira > S.oyun.tur.sira) { efekt('tokmak'); gorsel('kivilcim'); }
+    else if (yeni.tur.teklif?.miktar > (S.oyun.tur.teklif?.miktar ?? 0)) efekt('para');
+    S.gecmis = [...S.gecmis.slice(-40), S.oyun]; S.oyun = yeni; S.hata = ''; kaydet(); ciz(); }
 
   // ---------- ekranlar ----------
   function kurulumEkrani() {
@@ -239,7 +244,7 @@ export function baslat(kok, ortam) {
 
   async function hakemeGonder() {
     // Claude yoksa (GitHub sitesi) gizli değerlerle puanlanır.
-    if (!sample) { S.karar = degerKarari(S.oyun); S.hata = ''; git('hakem'); return; }
+    if (!sample) { S.karar = degerKarari(S.oyun); efekt('kazan'); gorsel('konfeti'); S.hata = ''; git('hakem'); return; }
     if (mesgul) return;
     mesgul = true; S.karar = null; S.hata = ''; git('hakem');
     iptal = new AbortController();
@@ -248,7 +253,7 @@ export function baslat(kok, ortam) {
         modelTier: 'default', cache: false, signal: iptal.signal,
         onText: (x) => { try { const text = String(x?.text ?? x ?? ''); const a = document.getElementById('akis'); if (a) a.textContent = text.includes('"teams"') ? 'Puanlar yazılıyor…' : 'Takımlar inceleniyor…'; } catch { /* yok say */ } },
       });
-      S.karar = hakemCevabiniCoz(r.text, S.oyun.oyuncular.map((p) => p.ad));
+      S.karar = hakemCevabiniCoz(r.text, S.oyun.oyuncular.map((p) => p.ad)); efekt('kazan'); gorsel('konfeti');
     } catch (e) {
       S.karar = null;
       S.hata = e?.name === 'AbortError' ? 'Hakem durduruldu.' : e?.code === 'rate_limited' ? 'Claude şu an çok yoğun; biraz sonra tekrar dene.' : e?.code === 'not_granted' ? 'Claude kullanımına izin verilmedi; kazananı siz seçin.' : `${e?.message || 'Hakem cevap veremedi'}. Tekrar deneyebilir veya kazananı siz seçebilirsiniz.`;
@@ -307,7 +312,7 @@ export function baslat(kok, ortam) {
       if (id === 'hakeme' || id === 'tekrarHakem') { hakemeGonder(); return; }
       if (id === 'vazgec') { iptal?.abort(); return; }
       if (id === 'sonraki') { const puan = Object.fromEntries(S.karar.teams.map((t) => [t.player, t.score])); S.oyun = puanEkle(S.oyun, puan); S.karar = null; S.hata = ''; git('kategori'); return; }
-      if (d.oy != null) { const kaz = S.oyun.oyuncular[Number(d.oy)].ad; S.oyun = puanEkle(S.oyun, { [kaz]: 100 }); S.karar = null; S.hata = ''; git('kategori'); return; }
+      if (d.oy != null) { efekt('kazan'); gorsel('konfeti'); const kaz = S.oyun.oyuncular[Number(d.oy)].ad; S.oyun = puanEkle(S.oyun, { [kaz]: 100 }); S.karar = null; S.hata = ''; git('kategori'); return; }
     } catch (err) { S.hata = err.message; ciz(); }
   });
 

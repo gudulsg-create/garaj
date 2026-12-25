@@ -20,7 +20,7 @@ export function etkiKur(alan, ses) {
   return {
     goster(y) {
       const [a, b, c] = kart.children; a.textContent = y.ust; b.textContent = y.orta; c.textContent = y.alt; const hal = y.kazandi ? 'kazandi' : 'kaybetti'; for (const e of [kart, isik]) { e.className = `${e === kart ? 'uc-sonuc' : 'uc-isik'}`; void e.offsetWidth; e.classList.add(hal, `k${y.kademe}`); } kalan = y.kazandi ? 2.4 + y.kademe * 0.5 : 2.6;
-      ses.cal(y.kazandi ? `kazan${y.kademe}` : 'kayip'); try { navigator.vibrate?.(y.kazandi ? [35, 40, 35 + y.kademe * 45] : [170]); } catch { /* yok say */ }
+      ses.cal(y.kazandi ? `kazan${y.kademe}` : 'kayip'); try { if (ses.acik()) navigator.vibrate?.(32); } catch { /* yok say */ }
       if (y.kazandi && !az) patlat([26, 48, 80, 130][y.kademe], ['#ffd23f', '#52e6ae', '#ff7a8a', '#8fb4ff', '#fff1d0']);
     },
     kare(ms) {

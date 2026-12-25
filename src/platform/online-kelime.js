@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Ajan Sensin / Kim Farklı? oda içi oynanış. Her oyuncu kendi telefonunda kendi kartını görür ve oy verir.
 // Oyunu ilerleten kurucunun telefonudur (tam durum yalnız onda); diğerleri açık durumu dinler.
 import { sayi } from './hesap.js';
@@ -63,7 +65,7 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '', foto = () => null)
   const alan = document.createElement('div'); kok.replaceChildren(alan);
   const uc = sahneBagla(kok, alan, MASA, (id) => tikla(kok, id === 'kart' || id === uye.id ? '#ok-kart' : `[data-oy="${id}"]`), { foto });
   let oda = null; let kart = null; let oylar = {}; let oylarNo = null; let kapatOy = null;
-  let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false; let otoSaat = null; let otoIs = ''; let siraBende = false;
+  let acikKart = false; let hata = ''; let kapandi = false; let saat = null; let kapaniyor = false; let otoSaat = null; let otoIs = ''; let siraBende;
   const kapatKart = dinle(`gizli/${kod}/${uye.id}`, (v) => { kart = v; ciz(); if (oda) otomatikIlerle(); });
 
   const A = () => json(oda?.acik);
@@ -192,13 +194,20 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '', foto = () => null)
       <section class="kart"><h3>Kim neydi?</h3><ul class="ok-liste">${Object.entries(s.roller).sort((x, y) => y[1].imposter - x[1].imposter).map(([id, x]) => `<li class="${id === uye.id ? 'ben' : ''}">${avatar(id, x.ad)}<span class="ok-ad">${a.canli[id] ? esc(x.ad) : `<s>${esc(x.ad)}</s>`}</span>${sozler(id)}<b class="${x.imposter ? 'kf-kirmizi' : 'ok-masum'}">${x.imposter ? (a.mod === 'ajan' ? 'Ajan' : 'İmposter') : 'Masum'}</b></li>`).join('')}</ul></section>${sonucKutusu(a)}`;
   }
 
+  let sonFaz;
   function ciz() {
     if (kapandi || !oda) return;
+    const faz = A()?.faz;
+    if (sonFaz && sonFaz !== faz) {
+      if (faz === 'oylama') efekt('davul');
+      if (faz === 'sonuc' || A()?.kazanan) { efekt('perde'); gorsel('yildiz'); }
+    }
+    sonFaz = faz;
     const g = kok.querySelector('#ok-soz'); const yazi = g ? { v: g.value, odak: document.activeElement === g, bas: g.selectionStart } : null; // yazarken gelen güncelleme kelimeyi silmesin
     alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
     const y = kok.querySelector('#ok-soz'); if (y && yazi) { y.value = yazi.v; if (yazi.odak) { y.focus({ preventScroll: true }); y.setSelectionRange(yazi.bas, yazi.bas); } }
     ucGoster();
-    const a = A(); const bende = a?.faz === 'ipucu' && sirada() === uye.id; if (bende && !siraBende) { try { navigator.vibrate?.([60, 50, 60]); } catch { /* yok say */ } } siraBende = bende;
+    const a = A(); const bende = a?.faz === 'ipucu' && sirada() === uye.id; if (bende && siraBende === false) efekt('sira'); siraBende = bende;
     saatKur();
   }
 
@@ -222,13 +231,13 @@ export function kelimeOyunu(kok, kod, uye, avatar = () => '', foto = () => null)
     try {
       if (b.id === 'ok-kart') {
         // Ekranı yeniden çizmeden döndür ki animasyon görünsün.
-        acikKart = !acikKart;
+        acikKart = !acikKart; efekt('kart');
         if (uc) { b.textContent = acikKart ? 'Kartı kapat' : 'Kartıma bak'; b.setAttribute('aria-expanded', String(acikKart)); ucGoster(); if (!acikKart && A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); return; }
         const arka = b.querySelector('.arka');
         if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); if (A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); }
         return;
       }
-      if (b.dataset.oy) { await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); return; }
+      if (b.dataset.oy) { const oncekiOy = oylar[uye.id]; await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); if (oncekiOy !== b.dataset.oy) efekt('tak'); return; }
       switch (b.id) {
         case 'ok-atla': { const id = sirada(); if (id) await yaz(`odalar/${kod}/soz/${turAnahtari(A().tur)}/${id}`, { m: '' }); break; }
         case 'ok-hemen': b.disabled = true; await oyunuBaslat(kod, oda, uye, oda.ayar ?? { imposter: 2, kategori: 'karisik', sure: 2 }); break;

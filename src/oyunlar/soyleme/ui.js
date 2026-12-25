@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 // Söyleme! — arayüz. baslat(kok, ortam) platforma bağlanır.
 import { yeniMac, elBaslat, dogru, yasakDedi, pasGec, kalanSure, elSurdu, elBitir, kartEkle, deserialize, serialize, SURELER, HEDEFLER } from './oyun.js';
 import { kartIstemi, kartCevabiniCoz } from './kart.js';
@@ -114,25 +116,34 @@ export function baslat(kok, ortam) {
     tik();
   }
 
+  let sonSaniye;
   function tik() {
     if (!S.mac?.el) return;
     const simdi = Date.now();
     if (elSurdu(S.mac, simdi)) { elSonu(); return; }
     const k = kalanSure(S.mac, simdi);
+    if (k > 0 && k <= 10 && k < sonSaniye) {
+      if (k % 2) efekt('tik'); else efekt('tak');
+    }
+    sonSaniye = k;
     const $s = kok.querySelector('#sy-sayac');
     if ($s && $s.textContent !== String(k)) { $s.textContent = String(k); ucGoster(true); }
     kok.querySelector('.sy-kart')?.classList.toggle('acil', k <= 10);
   }
 
   function elSonu() {
-    S.mac = elBitir(S.mac); S.gecmis = []; S.ekran = 'sira';
+    S.mac = elBitir(S.mac); efekt('duduk'); if (S.mac.kazanan) gorsel('konfeti'); S.gecmis = []; S.ekran = 'sira';
     kaydet(); ciz();
   }
 
   function hamle(fn) {
     if (elSurdu(S.mac, Date.now())) { elSonu(); return; }
     S.gecmis = [...S.gecmis.slice(-20), S.mac];
-    S.mac = fn(S.mac); S.hata = '';
+    S.mac = fn(S.mac);
+    if (fn === dogru) { efekt('dogru'); gorsel('yildiz'); }
+    if (fn === pasGec) efekt('sayfa');
+    if (fn === yasakDedi) { efekt('yasak'); gorsel('sars'); }
+    S.hata = '';
     kaydet(); ciz();
   }
 

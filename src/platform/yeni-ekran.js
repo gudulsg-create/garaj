@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj — tombala, pişti, penaltı ve zar ekranları.
 import { ODUL, GIRIS, cekilen, tamamMi, tombalaCoz } from '../masa/tombala.js';
 import { takimi } from '../masa/pisti.js';
@@ -20,7 +22,13 @@ const isaretAdi = (id) => `garaj-tombala-${id}`; const oku = (k) => { try { retu
 export const tombala = {
   not: (o, i) => o.s.odul.map((x, p) => (x?.kim.includes(i) ? ODUL[p][0] : '')).filter(Boolean).join(', '),
   ciz(e) {
-    const { s, b, yerel, id, simdi, m } = e; const t = simdi(); const k = m.sonuc || s.bitti ? Math.max(...(s.odul[2] ? s.odul[2].kim.map((i) => s.an[i][2]) : [0])) : cekilen(s, t); yerel.isaret ??= new Set(oku(isaretAdi(id)) ?? []); const cikan = new Set(s.cekilis.slice(0, k)); const oto = yerel.oto101 ?? (yerel.oto101 = oku('garaj-tombala-oto') ?? true);
+    const { s, b, yerel, id, simdi, m } = e; const t = simdi(); const k = m.sonuc || s.bitti ? Math.max(...(s.odul[2] ? s.odul[2].kim.map((i) => s.an[i][2]) : [0])) : cekilen(s, t); const yeniSayi = k > yerel.cekilen && !m.sonuc; yerel.cekilen = k; yerel.isaret ??= new Set(oku(isaretAdi(id)) ?? []); const cikan = new Set(s.cekilis.slice(0, k)); const oto = yerel.oto101 ?? (yerel.oto101 = oku('garaj-tombala-oto') ?? true);
+    if (yeniSayi) {
+      efekt('misket');
+      if (oto && b >= 0 && s.kart[b]?.some(kart => kart.flat().includes(s.cekilis[k-1]))) {
+        efekt('tik'); gorsel('kivilcim');
+      }
+    }
     const ode = (p) => Math.floor((s.n * s.bahis * ODUL[p][1]) / 100); const bas = Math.ceil((s.z0 + GIRIS - t) / 1000); const kalan = (i) => Math.min(...s.kart[i].map((x) => x.flat().filter((y) => y && !cikan.has(y)).length));
     const odul = ODUL.map(([a], p) => { const o = s.odul[p]; return `<button data-c="${p}" ${b < 0 || o || s.bitti ? 'disabled' : ''} class="${o ? 'alindi' : b >= 0 && oto && k && tamamMi(s, b, p, t) ? 'hazir' : ''}"><b>${a}</b><small>${o ? o.kim.map((i) => kisa(e, i)).join(', ') : s.bahis && !m.tur ? `${sayi(ode(p))} coin` : 'Dolunca bas'}</small></button>`; }).join('');
     const kartlar = b < 0 ? '' : s.kart[b].map((x, n) => `<div class="tb-kart k${n}">${x.flat().map((y) => (y ? `<button data-n="${y}" class="${(oto ? cikan.has(y) : yerel.isaret.has(y) && cikan.has(y)) ? 'isaretli' : ''}">${y}</button>` : '<i></i>')).join('')}</div>`).join('');
@@ -38,7 +46,7 @@ export const tombala = {
   },
   tikla({ s, b, yerel, ciz, oyna, id, simdi }, x, dugme) {
     yerel.uyari = ''; if ('oto' in dugme.dataset) { yerel.oto101 = !yerel.oto101; sakla('garaj-tombala-oto', yerel.oto101); ciz(); return; }
-    if (x.n) { const n = Number(x.n); if (!yerel.oto101 && s.cekilis.slice(0, cekilen(s, simdi())).includes(n)) { if (yerel.isaret.has(n)) yerel.isaret.delete(n); else yerel.isaret.add(n); sakla(isaretAdi(id), [...yerel.isaret]); ciz(); } return; }
+    if (x.n) { const n = Number(x.n); if (!yerel.oto101 && s.cekilis.slice(0, cekilen(s, simdi())).includes(n)) { if (yerel.isaret.has(n)) yerel.isaret.delete(n); else { yerel.isaret.add(n); efekt('tik'); gorsel('kivilcim'); } sakla(isaretAdi(id), [...yerel.isaret]); ciz(); } return; }
     if (x.c) { const p = Number(x.c); if (tamamMi(s, b, p, simdi())) oyna(`c|${p}`, [], true); else { yerel.uyari = `${ODUL[p][0]} için kartın daha tamam değil.`; ciz(); } }
   },
   kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); },

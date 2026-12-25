@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 // Garaj — Teker Düşür ekranı.
 import { W, H, CIZGI, BIRAKMA_Y, TEKER, tekerKur, tekerAdim, birak, sigdir } from './teker.js';
 import { cerceve, kutu, perde, tuval, dongu, lastik, daire, rekorAl, rekorYaz, sayi } from './sahne.js';
@@ -14,9 +16,16 @@ export function baslat(kok) {
   const sg = kok.querySelector('[data-sirada]').getContext('2d');
   perde(kok, 'Tekerleri büyüt', 'Parmağını kaydırıp bırak. Aynı iki teker değince bir büyüğü olur. Yığın çizgiyi aşmasın.', [['basla', 'Başla']]);
   const sira = siraKur(kok, 'teker', () => rekorAl('teker'), (p) => { rekorYaz('teker', p); yaz('rekor', rekorAl('teker')); });
+  function at() { if (birak(s, x)) efekt('firlat'); }
   const dur = dongu(1 / 120, (dt) => {
-    if (!basladi) return; const once = s.bitti; tekerAdim(s, dt); if (once || !s.bitti) return;
-    const yeni = rekorYaz('teker', s.puan); yaz('rekor', rekorAl('teker')); sira.gonder(); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
+    if (!basladi) return; const once = s.bitti; const puan = s.puan;
+    tekerAdim(s, dt);
+    if (s.puan > puan) {
+      const boy = (Math.sqrt(1 + 8*(s.puan-puan))-1)/2;
+      efekt('birles', { perde: 1.35 * .89 ** boy }); const p = s.pat.at(-1); if (p) yerinde('yildiz', c, p.x/W, p.y/H);
+    }
+    if (once || !s.bitti) return;
+    efekt('davul'); gorsel('sars'); const yeni = rekorYaz('teker', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('teker')); sira.gonder(); basti = false; perde(kok, yeni ? 'Yeni rekor!' : 'Depo doldu', `${sayi(s.puan)} puan. En büyük tekerin: ${TEKER[Math.max(...s.teker.map((t) => t.k))].ad}.`, [['basla', 'Tekrar oyna']]);
   }, () => {
     yaz('puan', s.puan); if (sonSira !== s.siradaki) { sonSira = s.siradaki; sg.clearRect(0, 0, 88, 88); teker(sg, sonSira, 44, 44); }
     if (sahne) { sahne.ciz(s, x, basladi && !s.bitti); return; } // 3B açılmayan telefonda düz çizim
@@ -28,8 +37,8 @@ export function baslat(kok) {
   });
   c.addEventListener('pointerdown', (e) => { if (!basladi || s.bitti) return; e.preventDefault(); basti = true; x = nokta(e).x; c.setPointerCapture(e.pointerId); });
   c.addEventListener('pointermove', (e) => { if (basti || e.pointerType === 'mouse') x = nokta(e).x; });
-  c.addEventListener('pointerup', (e) => { if (!basti) return; basti = false; x = nokta(e).x; birak(s, x); }); c.addEventListener('pointercancel', () => { basti = false; });
+  c.addEventListener('pointerup', (e) => { if (!basti) return; basti = false; x = nokta(e).x; at(); }); c.addEventListener('pointercancel', () => { basti = false; });
   kok.addEventListener('click', (e) => { if (!e.target.closest('[data-is]')) return; s = tekerKur(); basladi = true; perde(kok); });
-  const tus = (e) => { if (!basladi || s.bitti || e.target.closest?.('a,button')) return; if (e.key === 'ArrowLeft') x = Math.max(0, x - 14); else if (e.key === 'ArrowRight') x = Math.min(W, x + 14); else if (e.code === 'Space' || e.key === 'ArrowDown') birak(s, x); else return; e.preventDefault(); };
+  const tus = (e) => { if (!basladi || s.bitti || e.target.closest?.('a,button')) return; if (e.key === 'ArrowLeft') x = Math.max(0, x - 14); else if (e.key === 'ArrowRight') x = Math.min(W, x + 14); else if (e.code === 'Space' || e.key === 'ArrowDown') at(); else return; e.preventDefault(); };
   document.addEventListener('keydown', tus); return () => { dur(); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }

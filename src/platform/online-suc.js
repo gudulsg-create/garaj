@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Suç Ortağı oda içi oynanış. Herkes rolünü kendi telefonunda görür (kötüler ortaklarını da), oylar gizli.
 // Gece aşaması yok: kötüler birbirini kartında görür. Oyunu kurucunun telefonu ilerletir.
 import { sayi } from './hesap.js';
@@ -162,8 +164,15 @@ export function sucOyunu(kok, kod, uye, avatar, foto = () => null) {
       ${kurucu() ? '<div class="eylem"><button id="os-yeni" class="ana">Yeni oyun (aynı oda)</button></div>' : ''}`;
   }
 
+  let sonFaz;
   function ciz() {
     if (kapandi || !oda) return;
+    const faz = A()?.faz;
+    if (sonFaz && sonFaz !== faz) {
+      if (faz === 'oylama') efekt('davul');
+      if (faz === 'sonuc' || A()?.kazanan) { efekt('perde'); gorsel('yildiz'); }
+    }
+    sonFaz = faz;
     alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
     ucGoster(); saatKur();
   }
@@ -185,13 +194,13 @@ export function sucOyunu(kok, kod, uye, avatar, foto = () => null) {
     hata = '';
     try {
       if (b.id === 'os-kart') {
-        acikKart = !acikKart;
+        acikKart = !acikKart; efekt('kart');
         if (uc) { b.textContent = acikKart ? 'Kartı kapat' : 'Rolüme bak'; b.setAttribute('aria-expanded', String(acikKart)); ucGoster(); if (!acikKart && A()?.faz === 'kart' && !oda.hazir?.[uye.id]) setTimeout(() => yaz(`odalar/${kod}/hazir/${uye.id}`, true).catch(() => {}), 480); return; }
         const arka = b.querySelector('.arka');
         if (acikKart) { arka.innerHTML = arkaIcerik(); requestAnimationFrame(() => b.classList.add('acik')); } else { b.classList.remove('acik'); setTimeout(() => { if (!acikKart) arka.innerHTML = ''; }, 460); }
         return;
       }
-      if (b.dataset.oy) { await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); return; }
+      if (b.dataset.oy) { const oncekiOy = oylar[uye.id]; await yaz(`oylar/${kod}/${A().oylamaNo}/${uye.id}`, b.dataset.oy); if (oncekiOy !== b.dataset.oy) efekt('tak'); return; }
       if (b.dataset.ceza != null) { await yaz(`odalar/${kod}/ceza`, oneriler[Number(b.dataset.ceza)]); return; }
       switch (b.id) {
         case 'os-hazir': await yaz(`odalar/${kod}/hazir/${uye.id}`, true); break;

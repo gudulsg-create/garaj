@@ -857,3 +857,18 @@ body:has(.tr-sayfa){background:#050a24}
 .pk-panel{display:grid;grid-template-columns:118px 1fr;gap:14px;align-items:center}.pk-top{display:block;width:118px;height:118px;touch-action:none;cursor:crosshair}.pk-nokta{pointer-events:none}.pk-sag{display:grid;gap:8px;min-width:0}.pk-sag .ms-durum{margin:0;text-align:left;font-size:16px}
 .pk-guc{position:relative;height:24px;border:2px solid #141210;border-radius:6px;background:#8d99ab;overflow:hidden}.pk-guc i{position:absolute;top:0;bottom:0;background:#2f9e64}.pk-guc .sert{background:#c9281f}.pk-guc b{position:absolute;top:0;bottom:0;left:0;width:6px;margin-left:-3px;background:#fff;box-shadow:0 0 0 2px #141210;animation:pk-guc linear infinite alternate}@keyframes pk-guc{from{left:0}to{left:100%}}
 .pk-et{display:grid;grid-template-columns:45fr 35fr 20fr;margin:-4px 0 0;font-size:12px;font-weight:700}.pk-et span:nth-child(2){text-align:center}.pk-et span:last-child{text-align:right;white-space:nowrap;direction:rtl}.pk-vur{width:100%;min-height:52px;font-size:19px}
+
+#ortak-ses{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;min-height:44px;padding:0;border:1px solid #ffd23f66;border-radius:50%;background:#29251f;color:#ffd23f;box-shadow:none}
+#ortak-ses[aria-pressed=true] .sessiz,#ortak-ses[aria-pressed=false] .dalga{display:none}
+header.ust .profil{margin-left:0}
+@media(max-width:520px){
+  header.ust{gap:5px;flex-wrap:nowrap}
+  header.ust .logo{gap:4px}
+  header.ust .logo h1{font-size:21px}
+  header.ust .profil-ad{display:none}
+  header.ust .profil-cip{padding:3px}
+  header.ust .profil-cip.giris{padding:5px 8px}
+  header.ust .coin-yer{min-width:0}
+  header.ust .coin-cip{padding:4px;gap:3px;max-width:100%}
+  header.ust .coin-cip b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}

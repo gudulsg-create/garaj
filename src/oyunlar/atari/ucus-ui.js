@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 // Garaj — Uçan Kafa ekranı.
 import { W, H, ZEMIN, KAFA_X, KAFA_R, ENGEL_W, ucusKur, ucusAdim, zipla } from './ucus.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, daire, kutuCiz, rekorAl, rekorYaz, sayi } from './sahne.js';
@@ -10,7 +12,7 @@ export function baslat(kok) {
   const sahne = ucusSahne(kok.querySelector('canvas'), yuz); const { c, g } = tuval(kok, W, H, !sahne); const yaz = (k, v) => { kok.querySelector(`[data-${k}]`).textContent = sayi(v); }; yaz('rekor', rekorAl('ucus'));
   perde(kok, 'Uçmaya hazır mısın?', 'Ekrana dokun, zıpla. Lastiklere, motorlara ve yere çarpma.', [['basla', 'Başla']]);
   const sira = siraKur(kok, 'ucus', () => rekorAl('ucus'), (p) => { rekorYaz('ucus', p); yaz('rekor', rekorAl('ucus')); });
-  const basla = () => { s = ucusKur(); perde(kok); zipla(s); };
+  const basla = () => { s = ucusKur(); perde(kok); zipla(s); efekt('zipla'); };
 
   const arka = () => {
     g.fillStyle = '#254a54'; g.fillRect(0, 0, W, H); const k = (s.yol * 0.35) % 180;
@@ -28,15 +30,20 @@ export function baslat(kok) {
     g.save(); g.translate(e.x, e.somun); g.rotate(s.yol / 60); g.beginPath(); for (let i = 0; i < 6; i++) g.lineTo(Math.cos((i * Math.PI) / 3) * 13, Math.sin((i * Math.PI) / 3) * 13); g.closePath(); g.fillStyle = '#ffd23f'; g.fill(); daire(g, 0, 0, 5.5, '#254a54'); g.restore();
   };
   const dur = dongu(1 / 60, (dt) => {
-    const once = s.bitti; ucusAdim(s, dt); if (once || !s.bitti) return;
-    kapandi = performance.now(); const yeni = rekorYaz('ucus', s.puan); yaz('rekor', rekorAl('ucus')); sira.gonder(); perde(kok, yeni ? 'Yeni rekor!' : 'Çarptın', `${sayi(s.gecilen)} engel geçtin, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar uç']]);
+    const once = s.bitti; const gecis = s.gecilen; const somun = s.somun;
+    ucusAdim(s, dt);
+    if (s.gecilen > gecis) efekt('gecis');
+    if (s.somun > somun) { efekt('metal'); yerinde('kivilcim', c, KAFA_X/W, s.y/H); }
+    if (once || !s.bitti) return;
+    efekt('patlama'); gorsel('sars'); yerinde('toz', c, KAFA_X/W, s.y/H);
+    kapandi = performance.now(); const yeni = rekorYaz('ucus', s.puan); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('ucus')); sira.gonder(); perde(kok, yeni ? 'Yeni rekor!' : 'Çarptın', `${sayi(s.gecilen)} engel geçtin, ${sayi(s.puan)} puan.`, [['basla', 'Tekrar uç']]);
   }, () => {
     yaz('puan', s.puan); yaz('somun', s.somun); if (sahne) { sahne.ciz(s); return; } // 3B açılmayan telefonda düz çizim
     arka(); s.engel.forEach(engel); g.fillStyle = '#5c5048'; g.fillRect(0, ZEMIN, W, H - ZEMIN); g.fillStyle = '#ffd23f'; for (let i = -1; i < 10; i++) g.fillRect(i * 44 - (s.yol % 44), ZEMIN + 6, 24, 6);
     g.save(); g.translate(KAFA_X, s.y); g.rotate(Math.max(-0.35, Math.min(0.9, s.vy / 700)));
     g.fillStyle = '#d0523c'; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-42, s.vy < 0 ? -16 : 4); g.lineTo(-32, 14); g.closePath(); g.fill(); daire(g, 0, 0, KAFA_R + 3, '#f4f1e8'); yuz.ciz(g, KAFA_R); g.restore();
   });
-  const dokun = () => { if (s.basladi && !s.bitti) zipla(s); };
+  const dokun = () => { if (s.basladi && !s.bitti) { zipla(s); efekt('zipla'); } };
   c.addEventListener('pointerdown', (e) => { e.preventDefault(); dokun(); });
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });
   const tus = (e) => { if ((e.code !== 'Space' && e.code !== 'ArrowUp') || e.target.closest?.('a,button')) return; e.preventDefault(); if (e.repeat) return; if (!s.basladi || (s.bitti && performance.now() - kapandi > 500)) basla(); else dokun(); };

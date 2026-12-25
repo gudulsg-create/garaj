@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 // Garaj — Lastik Sapanı ekranı.
 import { W, H, YER, SAPAN, CEKME, TOP_R, BOLUMLER, sapanKur, sapanAdim, firlat, atisHizi } from './sapan.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, lastik, daire, kutuCiz, rekorAl, rekorYaz, sayi } from './sahne.js';
@@ -32,9 +34,15 @@ export function baslat(kok) {
   const cizgi = (renk, kalin, ...l) => { g.strokeStyle = renk; g.lineWidth = kalin; g.beginPath(); l.forEach(([x, y]) => g.lineTo(x, y)); g.stroke(); };
 
   const dur = dongu(1 / 120, (dt) => {
-    sapanAdim(s, dt); if (s.durum === son) return; son = s.durum;
+    sapanAdim(s, dt);
+    for (const p of s.pat) {
+      if (p.t !== 0) continue;
+      if (p.tur === 'teneke') { efekt('teneke'); yerinde('kivilcim', c, p.x/W, p.y/H); }
+      else { efekt('tas'); yerinde('toz', c, p.x/W, p.y/H); }
+    }
+    if (s.durum === son) return; son = s.durum;
     if (s.durum === 'kaybetti') perde(kok, 'Lastik bitti', `${s.cisim.filter((x) => x.tur === 'teneke').length} teneke ayakta kaldı.`, [['tekrar', 'Tekrar dene']]);
-    if (s.durum !== 'kazandi') return; rekorYaz(`sapan-p${s.bolum}`, s.puan); sira.gonder(); const sonraki = s.bolum + 1; const var_ = sonraki < BOLUMLER.length; if (var_) { rekorYaz('sapan', sonraki); acik = Math.max(acik, sonraki); } bolumler();
+    if (s.durum !== 'kazandi') return; if (rekorYaz(`sapan-p${s.bolum}`, s.puan)) { efekt('rekor'); gorsel('konfeti'); } sira.gonder(); const sonraki = s.bolum + 1; const var_ = sonraki < BOLUMLER.length; if (var_) { rekorYaz('sapan', sonraki); acik = Math.max(acik, sonraki); } bolumler();
     perde(kok, var_ ? 'Tezgâh temiz!' : 'Garajın ustası sensin!', `${sayi(s.puan)} puan, ${s.atis} atış arttı.`, var_ ? [['sonraki', 'Sonraki bölüm'], ['tekrar', 'Tekrar']] : [['tekrar', 'Tekrar oyna']]);
   }, () => {
     yaz('bolum', s.bolum + 1); yaz('atis', s.atis); yaz('puan', s.puan); if (sahne) { sahne.ciz(s, cek); return; } // 3B açılmayan telefonda düz çizim
@@ -46,8 +54,8 @@ export function baslat(kok) {
     for (const p of s.pat) { g.globalAlpha = Math.max(0, 1 - p.t * 2); g.fillStyle = p.tur === 'teneke' ? '#b5482e' : '#c98f4e'; for (let i = 0; i < 7; i++) { const a = i * 0.9 + p.x; const u = p.t * 130; g.fillRect(p.x + Math.cos(a) * u - 4, p.y + Math.sin(a) * u + p.t * p.t * 200 - 4, 8, 8); } g.globalAlpha = 1; }
   });
   c.addEventListener('pointerdown', (e) => { if (s.durum !== 'nisan') return; e.preventDefault(); kaynak = nokta(e); cek = { x: 0, y: 0 }; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', (e) => { if (!cek) return; const n = nokta(e); const x = kaynak.x - n.x; const y = kaynak.y - n.y; const o = Math.min(1, CEKME / (Math.hypot(x, y) || 1)); cek = { x: x * o, y: y * o }; });
-  c.addEventListener('pointerup', () => { if (cek && Math.hypot(cek.x, cek.y) > 14) firlat(s, cek.x, cek.y); cek = null; }); c.addEventListener('pointercancel', () => { cek = null; });
+  c.addEventListener('pointermove', (e) => { if (!cek) return; const n = nokta(e); const x = kaynak.x - n.x; const y = kaynak.y - n.y; const o = Math.min(1, CEKME / (Math.hypot(x, y) || 1)); if (Math.hypot(cek.x,cek.y) <= 14 && Math.hypot(x,y) > 14) efekt('ger'); cek = { x: x * o, y: y * o }; });
+  c.addEventListener('pointerup', () => { if (cek && Math.hypot(cek.x, cek.y) > 14 && firlat(s, cek.x, cek.y)) efekt('firlat'); cek = null; }); c.addEventListener('pointercancel', () => { cek = null; });
   kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bolum) ac(Number(b.dataset.bolum)); else if (b.dataset.is) ac(b.dataset.is === 'sonraki' ? s.bolum + 1 : s.bolum); });
   return () => { dur(); sahne?.kapat(); sira.kapat(); };
 }

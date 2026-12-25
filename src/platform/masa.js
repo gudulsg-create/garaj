@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { sonucEfekti, tahtaEfekti } from './masa-efekt.js';
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
 import { kasaSesi, zarSesi, masaSesi } from './kasa-sesi.js';
 import { davetAlani } from './davet.js';
@@ -23,7 +25,7 @@ const kalanYaz = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return s
 export function masaSayfasi(dis, id, ort = {}) {
   const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'masalar', HAMLE = 'hamleler', misafir = false, bot = false, imza = () => ({}) } = ort; const { yaz, dinle } = ort.depo ?? { yaz: yazB, dinle: dinleB };
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri); let kapatSohbet = null;
-  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let sahne = null; let sahneVeri = null; let oncekiN = -1; let sonZarTuru = null;
+  let kapandi = false; let hamleler = null; let hata = ''; let bilgi = ''; let mesgul = false; let oturuyor = false; let yol = []; let terfi = null; let gonderilen = -1; let sonucYazildi = false; let kapatHamle = null; let o = null; let seciliHane = null; let sahne = null; let sahneVeri = null; let oncekiN = -1; let koltuk; let sonucGoruldu; let sonZarTuru = null;
   const masa = () => coinVerisi().masalar[id]; const adi = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
   const cerceve = (baslik, ic) => `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="${misafir && !uyeA() ? '#misafir' : masa()?.tur ? '#turnuva' : '#salon'}">← ${misafir && !uyeA() ? 'Misafir' : masa()?.tur ? 'Turnuva' : 'Salon'}</a><h2>${baslik}</h2></div>${ic}</div>`;
 
@@ -64,7 +66,11 @@ export function masaSayfasi(dis, id, ort = {}) {
 
   function sonucHtml(m) {
     const r = m.sonuc; const b = aktifUye()?.id; const gecerli = coinVerisi().defter.masa[id]; const oynadim = o.kim.includes(b);
-    kasaSesi(KOK + '/' + id, oynadim && r.kazanan === b, simdi() - r.zaman);
+    if (!sonucGoruldu && oynadim) {
+      sonucGoruldu = true;
+      sonucEfekti(r.kazanan === b, r.kazanan === 'berabere', gecerli && m.bahis && r.kazanan === b);
+      kasaSesi(KOK + '/' + id, oynadim && r.kazanan === b, simdi() - r.zaman);
+    }
     const baslik = r.kazanan === 'berabere' ? 'Berabere' : r.kazanan === b ? 'Kazandın!' : oynadim ? 'Kaybettin' : `${adi(r.kazanan)} kazandı`;
     const kaybeden = r.kazanan !== 'berabere' && r.kazanan !== b && oynadim; const neden = { cekildi: kaybeden ? 'Sen çekildin' : null, sure: kaybeden ? 'Süren doldu' : null, hamlesiz: kaybeden ? 'Oynayacak hamlen kalmadı' : null, tastukendi: kaybeden ? 'Taşın kalmadı' : null, topladi: kaybeden ? 'Rakibin bütün taşları topladı' : null, gecersiz: kaybeden ? 'Kural dışı hamle gönderildi' : null }[r.neden] ?? NEDEN[r.neden] ?? '';
     const coin = m.tur ? (r.kazanan === 'berabere' ? 'Turnuvada yeni maç gerekiyor.' : '') : !m.bahis ? 'Coinsiz oyundu.' : !gecerli ? 'Coin yetmediği için bu masa coinsiz sayıldı.' : r.kazanan === 'berabere' ? `${sayi(m.bahis)} coin iade edildi.` : r.kazanan === b ? `${sayi(m.bahis * 2)} coin hesabına geçti (+${sayi(m.bahis)}).` : oynadim ? `${sayi(m.bahis)} coin gitti.` : `${sayi(m.bahis)} coin kazandı.`;
@@ -98,6 +104,10 @@ export function masaSayfasi(dis, id, ort = {}) {
     if (!d.hazir || oturuyor || (m?.katilim && !hamleler)) { kok.innerHTML = cerceve('Masa', '<section class="kart on-bekle"><span class="donen"></span><p>Masa hazırlanıyor…</p></section>'); if (d.hazir && m?.katilim) hamleDinle(); return; }
     const oyun = MASA_OYUNLARI[m?.oyun]; const durum = m && masaDurumu(m);
     if (!oyun || durum === 'iptal') { kok.innerHTML = cerceve('Masa', `<section class="kart"><p>${m ? `${adi(m.kurucu)} bu masayı kapattı.` : 'Bu masa bulunamadı. Link eksik kopyalanmış olabilir.'}</p><a class="dugme ana" href="${misafir && !uyeA() ? '#misafir' : '#salon'}">${misafir && !uyeA() ? 'Yeni masa aç' : 'Salona dön'}</a></section>`); return; }
+    const oturan = m.katilim ? 2 : 1;
+    if (oturan > koltuk) efekt('kumas');
+    koltuk = oturan;
+    if (sonucGoruldu === undefined) sonucGoruldu = !!m.sonuc;
     const uyari = hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : '';
     if (durum === 'acik') {
       const benim = m.kurucu === u.id; const yeter = kullanilabilir(u.id) >= m.bahis; const onun = d.defter.uye(m.kurucu).bakiye >= m.bahis; const sure = SURELER.find((s) => s.sn === m.sure)?.ad ?? '';
@@ -108,12 +118,14 @@ export function masaSayfasi(dis, id, ort = {}) {
       if (!benim && oturIstendi(id)) setTimeout(() => kok.querySelector('[data-is="otur"]:not([disabled])')?.click()); return;
     }
     if (!kapatSohbet && !misafir) kapatSohbet = sohbetKur(sohbetYeri, id, { baslik: 'Masa sohbeti', hazir: ['İyi oyun!', 'Hadi oyna', 'Bravo', 'Rövanş?'] });
+    const eskiTahta = o?.s;
     o = masaOynat(id, m, hamleler);
     if (m.oyun === 'tavla' && !mesgul && !o.s.bitti) {
-      if (sonZarTuru === null ? o.s.n === 0 : o.s.n > sonZarTuru) zarSesi();
+      if (sonZarTuru !== null && o.s.n > sonZarTuru) zarSesi();
       sonZarTuru = o.s.n;
     }
     if (oncekiN >= 0 && o.n > oncekiN && o.s.son) {
+      tahtaEfekti(m.oyun, eskiTahta, o.s, benTaraf());
       if (m.oyun === 'tavla') {
         if (o.s.son.kim !== benTaraf()) masaSesi('tas', o.s.son.yol.length);
       } else if (['dama', 'satranc'].includes(m.oyun)) masaSesi('tas');

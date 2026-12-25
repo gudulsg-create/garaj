@@ -1,3 +1,6 @@
+import { kacakEfekti } from '../oyunlar/atari/kacak-efekt.js';
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Kaçak Lastik yarışı. Yol tohumdan kurulur, başlangıç sunucu saatine bağlıdır; her telefon yalnız kendi yerini yazar (oylar/{kod}/y{no}/{üye}).
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { kacakKur, kacakAdim, kacakHareket, DEPO, TURBO, GUC, SERIT } from '../oyunlar/atari/kacak.js';
@@ -28,7 +31,7 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
   const $ = (q) => kok.querySelector(q); const alan = $('.at-alan'); const c = alan.querySelector('canvas'); const yuzler = new Map(); let oda = null; const adi = (id) => oda?.yaris?.katilan?.[id]?.ad ?? oda?.oyuncular?.[id]?.ad ?? '?';
   const yuz = (id) => { if (!yuzler.has(id)) yuzler.set(id, kafaKur(() => adi(id), () => foto(id))); return yuzler.get(id); };
   const sahne = kacakSahne(c, yuz(uye.id)); const { g } = tuval(alan, W, H, !sahne); if (sahne) alan.style.backgroundImage = `url(${gokyuzu(720, 1120, ufukOrani(W / H)).toDataURL('image/jpeg', 0.85)})`;
-  let fark = 0; let kapandi = false; let Y = null; let s = null; let kayit = {}; let kesDinle = null; let sonYaz = 0; let yolda = 0; let varis = null; let basladi = false; let mesgul = false; let galipYazildi = 0; let sonTablo = ''; let sonYol = ''; let bitti = false; const birak = []; const yer = new Map();
+  let fark = 0; let kapandi = false; let Y = null; let s = null; let kayit = {}; let kesDinle = null; let sonYaz = 0; let yolda = 0; let varis = null; let basladi = false; let mesgul = false; let galipYazildi = 0; let sonTablo = ''; let sonYol = ''; let bitti = false; let canliVaris = false; const birak = []; const yer = new Map();
   dinle('.info/serverTimeOffset', (v) => { fark = v ?? 0; }, () => {}).then((k) => (kapandi ? k() : birak.push(k))).catch(() => {});
   const simdi = () => Date.now() + fark; const benim = () => !!Y?.katilan?.[uye.id]; const gecen = () => simdi() - Y.z - GERI_SAY; const odada = (id) => !!oda?.oyuncular?.[id];
 
@@ -38,7 +41,7 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
   };
   /** Yeni yarış: yol tohumdan kurulur. Sayfası yenilenen kendi kaldığı yerden sürer. */
   const kur = () => {
-    Y = oda.yaris; const no = Y.no; kayit = {}; yer.clear(); varis = null; basladi = false; bitti = false; sonTablo = ''; sonYol = ''; s = kacakKur(rastKur(Y.tohum), Y.metre); const i = Y.katilan?.[uye.id]?.s ?? 0; s.serit = i % 3; s.x = (s.serit - 1) * SERIT; s.hiz = 0; kesDinle?.(); kesDinle = null; let ilk = true; const zil = benim(); alan.hidden = !zil; $('.at-not').hidden = !zil; if (zil) requestAnimationFrame(() => alan.scrollIntoView({ block: 'center' }));
+    Y = oda.yaris; const no = Y.no; kayit = {}; yer.clear(); varis = null; basladi = false; bitti = false; canliVaris = false; sonTablo = ''; sonYol = ''; s = kacakKur(rastKur(Y.tohum), Y.metre); const i = Y.katilan?.[uye.id]?.s ?? 0; s.serit = i % 3; s.x = (s.serit - 1) * SERIT; s.hiz = 0; kesDinle?.(); kesDinle = null; let ilk = true; const zil = benim(); alan.hidden = !zil; $('.at-not').hidden = !zil; if (zil) requestAnimationFrame(() => alan.scrollIntoView({ block: 'center' }));
     dinle(`oylar/${kod}/y${no}`, (v) => { if (Y?.no !== no) return; kayit = v ?? {}; const b = kayit[uye.id]; if (ilk && b && !basladi) { s.yol = b.d ?? 0; s.dokunmaz = 1.5; s.somun = b.n ?? 0; s.carpma = b.c ?? 0; if (b.b) { varis = { b: b.b, yazildi: true }; s.vardi = true; } } ilk = false; }, () => {}).then((k) => { if (kapandi || Y?.no !== no) k(); else kesDinle = k; }).catch(() => {});
   };
   const satirlar = (l) => l.map((x, i) => `<li${x.id === uye.id ? ' class="ben" aria-current="true"' : ''}><i>${x.durum === 'koptu' ? '–' : i + 1}</i>${avatar(x.id, x.ad)}<span class="id-kim">${esc(x.ad)}${x.id === uye.id ? ' (sen)' : ''}${galibiyet(oda.galip, x.id) ? `<small>${galibiyet(oda.galip, x.id)} galibiyet</small>` : ''}</span><b>${x.durum === 'bitti' ? sureYazi(x.b) : x.durum === 'koptu' ? 'ayrıldı' : `${Math.floor(x.d).toLocaleString('tr-TR')} m`}</b></li>`).join('');
@@ -51,16 +54,24 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
 
   const durdur = dongu(1 / 120, (dt) => {
     if (!Y || !s || !benim()) return; const t = gecen(); if (t < 0) return; if (!basladi) { basladi = true; }
-    kacakAdim(s, dt); if (s.vardi && !varis) { varis = { b: Math.max(1, Math.round(t)), yazildi: false }; navigator.vibrate?.(60); gonder(true); }
+    const yol = s.yol;
+    kacakAdim(s, dt);
+    kacakEfekti(s, yol);
+    if (s.vardi && !varis) { canliVaris = true; varis = { b: Math.max(1, Math.round(t)), yazildi: false }; efekt('zil'); gorsel('yildiz'); gonder(true); }
   }, () => {
-    if (!Y || !s || !oda) return; const t = gecen(); const n = simdi(); if (benim()) gonder(false); const canli = Object.fromEntries(Object.entries(kayit).map(([id, k]) => [id, k?.b || typeof k?.t !== 'number' ? k : { ...k, d: Math.min(Y.metre, tahmin(k, n).d) }])); if (benim()) canli[uye.id] = { ...canli[uye.id], d: Math.min(s.yol, Y.metre), t: n, ...(varis ? { b: varis.b } : {}) }; const l = siralama(Y, canli, n, odada); bitti = yarisBitti(Y, l, n); tabloCiz(l); if (!benim()) return; yolCiz(l);
+    if (!Y || !s || !oda) return; const t = gecen(); const n = simdi(); if (benim()) gonder(false); const canli = Object.fromEntries(Object.entries(kayit).map(([id, k]) => [id, k?.b || typeof k?.t !== 'number' ? k : { ...k, d: Math.min(Y.metre, tahmin(k, n).d) }])); if (benim()) canli[uye.id] = { ...canli[uye.id], d: Math.min(s.yol, Y.metre), t: n, ...(varis ? { b: varis.b } : {}) }; const l = siralama(Y, canli, n, odada); bitti = yarisBitti(Y, l, n); if (canliVaris && bitti) {
+      canliVaris = false;
+      if (l[0]?.id === uye.id) { efekt('kazan'); gorsel('konfeti'); }
+      else efekt('kaybet');
+    }
+    tabloCiz(l); if (!benim()) return; yolCiz(l);
     if (bitti && l[0]?.durum === 'bitti' && galipYazildi !== Y.no && yonetenKim(oda) === uye.id) { galipYazildi = Y.no; if (!oda.galip?.[`g${Y.no}`]) yaz(`odalar/${kod}/galip/g${Y.no}`, l[0].id).catch(() => {}); }
     const say = $('.kl-say'); const y = t < 0 ? (t > -3000 ? String(Math.ceil(-t / 1000)) : 'Hazır ol') : t < 700 ? 'Kaç!' : ''; if (say.textContent !== y) { say.textContent = y; say.classList.toggle('kisa', y.length > 1); } const sr = $('.kl-sira'); const yz = `${l.findIndex((x) => x.id === uye.id) + 1}.<small> / ${l.length}</small>`; if (sr.dataset.son !== yz) { sr.dataset.son = yz; sr.innerHTML = yz; }
     const u = $('.kl-depo u'); u.style.width = `${s.turbo > 0 ? (s.turbo / TURBO) * 100 : (s.depo / DEPO) * 100}%`; $('.kl-depo').classList.toggle('acik', s.turbo > 0); const gc = $('.kl-guc'); const gy = s.miknatis > 0 ? 'Mıknatıs' : s.kalkan ? 'Kalkan' : ''; if (gc.hidden === !!gy) gc.hidden = !gy; if (gy) { gc.firstChild.textContent = gy; gc.querySelector('u').style.width = `${s.miknatis > 0 ? (s.miknatis / GUC.miknatis) * 100 : 100}%`; }
     const rakipler = l.filter((x) => x.id !== uye.id && x.durum !== 'koptu').map((x) => { const k = kayit[x.id] ?? { d: 0, x: ((x.s % 3) - 1) * SERIT, t: n }; const h = tahmin(k, n); let o = yer.get(x.id); if (!o || Math.abs(o.d - h.d) > 14) { o = { d: h.d, y: h.y }; yer.set(x.id, o); } o.d += (h.d - o.d) * 0.2; o.y += (h.y - o.y) * 0.45; return { id: x.id, ad: x.ad, yuz: yuz(x.id), renk: RENK[x.s % RENK.length], renkYazi: renkYazi(x.s), h: k.h ?? 0, ...h, d: o.d, y: o.y }; });
     const i = Y.katilan[uye.id].s; if (sahne) sahne.ciz(s, t < -3000, { rakipler, renk: RENK[i % RENK.length] }); else duzCiz(g, s, yuz(uye.id), rakipler, renkYazi(i));
   });
-  const oyna = (h) => { if (Y && benim() && !varis && gecen() >= 0 && kacakHareket(s, h)) gonder(Date.now() - sonYaz > 60); }; kaydirma(c, oyna);
+  const oyna = (h) => { if (Y && benim() && !varis && gecen() >= 0 && kacakHareket(s, h)) { gonder(Date.now() - sonYaz > 60); if (h === 'zipla') efekt('zipla'); else efekt('kumas'); } }; kaydirma(c, oyna);
   const tus = (e) => { const h = TUS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!h || e.target.closest?.('a,button,input')) return; e.preventDefault(); if (!e.repeat) oyna(h); }; document.addEventListener('keydown', tus);
   kok.addEventListener('click', async (e) => { const b = e.target.closest('[data-kl]'); if (!b || mesgul) return; mesgul = true; try { if (b.dataset.kl === 'tekrar') await baslatYarisi(kod, oda, Y.metre); else await guncelle(`odalar/${kod}`, { durum: 'lobi' }); } catch { /* düğme yeniden açılır */ } mesgul = false; });
   return {

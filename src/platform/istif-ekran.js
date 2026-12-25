@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj — İstif ekranı: kamyon kasası, inen yük, dokunma ve klavye. Masada yarış, tek başına antrenman.
 import { EN, BOY, ESIK, MAL, VINC, UZUNLUK, ISTIF_SURE, yuk, kutular, genislik, yukseklik, konma, kodla, istifBasla, istifKoy } from '../masa/istif.js';
 import { istifSahne, yukResimleri } from './istif-uc.js';
@@ -44,9 +46,14 @@ export function istifOyunu({ tohum, adet, log = '', bildir = () => {} }) {
   /** Yana kaydırma ve döndürme ancak o yere yukarıdan da varılabiliyorsa olur: oyunun kaydı yalnız sütun ve yönden oluşur. */
   const olur = (l, x) => x >= 0 && x + genislik(l) <= EN && p.s <= Math.max(kat(l, x), -yukseklik(l));
   function kaydir(k) { if (p && !gosteri && olur(p.l, p.x + k)) { p.x += k; return true; } return false; }
-  function dondur() { if (!p || gosteri) return; const l = kutular(p.y.b, p.d + 1); for (const k of [0, -1, 1, -2, 2]) if (olur(l, p.x + k)) { p.d = (p.d + 1) % 4; p.l = l; p.x += k; return; } }
+  function dondur() { if (!p || gosteri) return; const l = kutular(p.y.b, p.d + 1); for (const k of [0, -1, 1, -2, 2]) if (olur(l, p.x + k)) { efekt('tak'); p.d = (p.d + 1) % 4; p.l = l; p.x += k; return; } }
   function birak() {
-    if (!p || gosteri) return; const harf = kodla(p.x, p.d); const r = istifKoy(n.durum, tohum, adet, harf); n.log += harf; const top = r.adim.reduce((a, y) => a + y.puan, 0);
+    if (!p || gosteri) return; const harf = kodla(p.x, p.d); const r = istifKoy(n.durum, tohum, adet, harf); n.log += harf;
+    efekt('tas');
+    if (r.tasti) { efekt('hata'); gorsel('sars'); }
+    else if (r.adim.length > 1) { efekt('rekor'); gorsel('konfeti'); }
+    else if (r.adim.length) { efekt('zil'); gorsel('yildiz'); }
+    const top = r.adim.reduce((a, y) => a + y.puan, 0);
     if (top) { const kk = r.adim.length; el.querySelector('.is-duyuru').textContent = `${kk > 1 ? `${kk} kat zincir! ` : ''}${r.adim.reduce((a, y) => a + y.giden.length, 0)} kutu ${r.adim[0].vinc ? 'kaldırıldı' : 'sevk edildi'}, +${sayi(top)}`; }
     if (r.tasti) el.querySelector('.is-duyuru').textContent = 'Kasa taştı.'; gosteri = r.adim.length ? { adim: r.adim, t: performance.now() } : null; p = null; if (!gosteri) yeni(); yaz(); bildir();
   }
@@ -116,7 +123,7 @@ export function istifSayfasi(kok) {
   const cerceve = (ic) => { kok.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>İstif</h2></div>${ic}</div>`; };
   const bas = () => { oyun?.kapat(); oyun = istifOyunu({ tohum: `tek${Math.random()}`, adet: UZUNLUK[uzun][1], bildir: () => { if (oyun.durum.bitti) setTimeout(() => { if (!kapandi && oyun?.durum.bitti) bitti(); }, 900); } }); cerceve(`<div data-istif></div>${mallar()}${YARDIM}`); kok.querySelector('[data-istif]').append(oyun.el); oyun.surdur(); };
   const giris = (ust) => cerceve(`${ust}<section class="kart sl-ac"><div><b id="is-u">Kaç yük?</b><div class="sl-secenek" role="group" aria-labelledby="is-u">${Object.entries(UZUNLUK).map(([k, [a]]) => `<button class="kucuk ${uzun === Number(k) ? 'secili' : ''}" aria-pressed="${uzun === Number(k)}" data-uzun="${k}">${a}</button>`).join('')}</div></div><p>En iyi puanın: <b>${sayi(rekor())}</b></p><button class="ana id-yatir" data-bas>${ust ? 'Yeniden oyna' : 'Başla'}</button><p class="not">Antrenman coinsizdir, en iyi puanın bu telefonda saklanır. Coinle yarışmak için salondan İstif masası aç.</p></section>${mallar()}${YARDIM}`);
-  const bitti = () => { const p = oyun.durum.puan; const eski = rekor(); if (p > eski) sakla(`garaj-istif-rekor-${uzun}`, String(p)); const tam = oyun.durum.n >= UZUNLUK[uzun][1]; oyun.kapat(); oyun = null; giris(`<section class="kart ms-sonuc ${p > eski ? 'kazandi' : ''}" role="status"><h3>${sayi(p)} puan</h3><p>${p > eski ? 'Yeni rekorun bu. ' : ''}${tam ? 'Bütün yükleri dizdin.' : 'Kasa taştı.'}</p></section>`); };
+  const bitti = () => { const p = oyun.durum.puan; const eski = rekor(); if (p > eski) { efekt('kazan'); gorsel('konfeti'); } if (p > eski) sakla(`garaj-istif-rekor-${uzun}`, String(p)); const tam = oyun.durum.n >= UZUNLUK[uzun][1]; oyun.kapat(); oyun = null; giris(`<section class="kart ms-sonuc ${p > eski ? 'kazandi' : ''}" role="status"><h3>${sayi(p)} puan</h3><p>${p > eski ? 'Yeni rekorun bu. ' : ''}${tam ? 'Bütün yükleri dizdin.' : 'Kasa taştı.'}</p></section>`); };
   kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.uzun) { uzun = Number(b.dataset.uzun); giris(''); } if ('bas' in b.dataset) bas(); });
   giris(''); return () => { kapandi = true; oyun?.kapat(); };
 }
