@@ -1,3 +1,6 @@
+import { sesAcik } from '../../platform/kasa-sesi.js';
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 // Kim Farklı? — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
 import { onlineSecim } from '../../platform/online-secim.js';
 import { sahneBagla, tikla } from '../../parti/bagla.js';
@@ -43,8 +46,7 @@ export function baslat(kok, ortam) {
     }
   } catch { /* bozuk kayıt: baştan */ }
 
-  const soyle = (metin) => { try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ } };
-  const titre = (ms) => { try { navigator.vibrate?.(ms); } catch { /* yok */ } };
+  const soyle = (metin) => { if (!sesAcik()) return; try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ } };
   const ad = (i) => S.oyun.oyuncular[i].ad;
   const mmss = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 
@@ -128,7 +130,7 @@ export function baslat(kok, ortam) {
   // Kartı ekranı yeniden çizmeden döndürür (animasyon görünsün diye).
   function kartCevir(i) {
     const d = S.dagitim;
-    const onceki = d.acik;
+    const onceki = d.acik; efekt('kart');
     S.dagitim = { ...d, acik: onceki === i ? null : i, gorulen: d.gorulen.includes(i) ? d.gorulen : [...d.gorulen, i] };
     kaydet();
     const kart = (j) => kok.querySelector(`[data-kart="${j}"]`);
@@ -249,7 +251,7 @@ export function baslat(kok, ortam) {
     if (k === 0) {
       const $u = kok.querySelector('#kf-uyari');
       if ($u && !$u.dataset.doldu) { $u.dataset.doldu = '1'; $u.innerHTML = '<b>Süre doldu, oylayın!</b>'; }
-      if (S.uyarilan !== S.oyun.bitis) { S.uyarilan = S.oyun.bitis; kaydet(); titre([300, 150, 300]); soyle('Süre doldu, oylayın!'); }
+      if (S.uyarilan !== S.oyun.bitis) { S.uyarilan = S.oyun.bitis; kaydet(); efekt('davul'); soyle('Süre doldu, oylayın!'); }
     }
   }
 
@@ -307,7 +309,7 @@ export function baslat(kok, ortam) {
       if (b.dataset.oy != null) {
         const i = Number(b.dataset.oy);
         if (S.esitlikModu) S.esitSecim = S.esitSecim.includes(i) ? S.esitSecim.filter((x) => x !== i) : [...S.esitSecim, i];
-        else S.secili = i;
+        else { if (S.secili !== i) efekt('tak'); S.secili = i; }
         ciz(); return;
       }
       switch (b.id) {
@@ -316,10 +318,10 @@ export function baslat(kok, ortam) {
         case 'kf-uret': ciftUret(); break;
         case 'kf-basla2': case 'kf-yinede': case 'kf-oyunadon': S.dagitim = { ...S.dagitim, acik: null, oyunda: false }; S.ekran = 'oyun'; kaydet(); ciz(); break;
         case 'kf-kartlar': S.dagitim = { ...S.dagitim, acik: null, oyunda: true }; S.ekran = 'dagitim'; kaydet(); ciz(); break;
-        case 'kf-oylama': S.oyun = oylamayaGec(S.oyun, Date.now()); sifirSecim(); kaydet(); ciz(); break;
+        case 'kf-oylama': S.oyun = oylamayaGec(S.oyun, Date.now()); efekt('davul'); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ipucuya': S.oyun = ipucuyaDon(S.oyun); sifirSecim(); kaydet(); ciz(); break;
         case 'kf-ele': {
-          S.oyun = ele(S.oyun, S.secili); sifirSecim();
+          S.oyun = ele(S.oyun, S.secili); efekt('perde'); gorsel('yildiz'); sifirSecim();
           const p = S.oyun.oyuncular[S.oyun.son];
           soyle(S.oyun.kazanan ? (S.oyun.kazanan === 'masum' ? 'Masumlar kazandı!' : 'İmposterlar kazandı!') : `${p.ad} ${p.imposter ? 'imposterdı!' : 'masumdu.'}`);
           kaydet(); ciz(); break;

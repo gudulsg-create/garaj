@@ -1,3 +1,4 @@
+import { sudokuEfekti } from './masa-efekt.js';
 // Garaj — 101, batak, poker ve sudoku ekranlarının çizimi ve dokunma davranışı.
 import { yuz, perCoz, perDiz, ciftMi, isle, enIyiPerler, ciftler } from '../masa/yuzbir.js';
 import { istakaGuncelle, istakaTasi, istakaSirala } from '../masa/istaka.js';
@@ -144,7 +145,7 @@ const sudoku = {
   },
   tikla({ s, b, yerel, ciz, oyna, id }, x, dugme) {
     if (x.kare) { yerel.kare = Number(x.kare); ciz(); return; } if ('notlu' in dugme.dataset) { yerel.notlu = !yerel.notlu; ciz(); return; } const k = yerel.kare; if (!x.rakam || k == null || s.bulmaca[k] || !s.aktif[b]) return; const d = Number(x.rakam);
-    if (yerel.notlu && d) { const n = yerel.not[k]; yerel.not[k] = n.includes(d) ? n.filter((y) => y !== d) : [...n, d].sort(); yerel.cevap[k] = 0; } else { yerel.cevap[k] = yerel.cevap[k] === d ? 0 : d; yerel.not[k] = []; }
+    if (yerel.notlu && d) { const n = yerel.not[k]; yerel.not[k] = n.includes(d) ? n.filter((y) => y !== d) : [...n, d].sort(); yerel.cevap[k] = 0; } else { yerel.cevap[k] = yerel.cevap[k] === d ? 0 : d; yerel.not[k] = []; sudokuEfekti(s, yerel.cevap, k); }
     try { localStorage.setItem(kayitAdi(id), JSON.stringify(yerel.cevap)); } catch { /* yok say */ } yerel.mesaj = undefined; const dolu = yerel.cevap.filter(Boolean).length; const bos = s.bulmaca.filter((y) => !y).length;
     if (dolu === bos) { const c = s.bulmaca.map((y, i) => y || yerel.cevap[i]).join(''); if (c === s.cozum.join('')) { yerel.mesaj = 'Çözdün, gönderiliyor…'; oyna(`b|${c}`, [], true); } else yerel.mesaj = 'Bir yerde hata var, kontrol et.'; } else if (Math.abs(dolu - yerel.gonderilen) >= 4) { yerel.gonderilen = dolu; oyna(`i|${dolu}`, [], true); } ciz();
   },

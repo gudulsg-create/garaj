@@ -1,3 +1,6 @@
+import { sesAcik } from '../../platform/kasa-sesi.js';
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 // Suç Ortağı — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
 import { SURELER, ROL_ADI, kotuMu, ayarHatasi, yeniOyun, ortaklar, turBaslat, kalanSure, esitlik, idam, geriAl, cezaEkibi } from './oyun.js';
 import { CEZALAR, cezaIstemi, cezaCevabiniCoz } from './cezalar.js';
@@ -62,9 +65,8 @@ export function baslat(kok, ortam) {
   } catch { /* bozuk kayıt: baştan */ }
 
   const soyle = (metin) => {
-    try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ }
+    if (!sesAcik()) return; try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ }
   };
-  const titre = (ms) => { try { navigator.vibrate?.(ms); } catch { /* yok */ } };
   const ad = (i) => S.oyun.oyuncular[i].ad;
   const mmss = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
   const sayiSec = (id, deger, min, max) => `<select id="${id}">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => `<option value="${n}"${n === deger ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
@@ -247,14 +249,14 @@ export function baslat(kok, ortam) {
     if (k === 0) {
       const $u = kok.querySelector('#so-uyari');
       if ($u && !$u.dataset.doldu) { $u.dataset.doldu = '1'; $u.innerHTML = '<b>Süre doldu, oylayın!</b>'; }
-      if (S.uyarilan !== S.oyun.bitis) { S.uyarilan = S.oyun.bitis; kaydet(); titre([300, 150, 300]); soyle('Süre doldu, oylayın!'); }
+      if (S.uyarilan !== S.oyun.bitis) { S.uyarilan = S.oyun.bitis; kaydet(); efekt('davul'); soyle('Süre doldu, oylayın!'); }
     }
   }
 
   function geceAdim(adim) {
     const a = GECE[adim];
     S.gece = { adim, bitis: Date.now() + a.sn * 1000 };
-    soyle(a.metin); titre(200);
+    soyle(a.metin); efekt('davul');
     kaydet(); ciz();
   }
 
@@ -278,7 +280,7 @@ export function baslat(kok, ortam) {
   function oldur() {
     const i = S.secili;
     S.oyun = idam(S.oyun, i);
-    S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.sonOlen = i;
+    S.secili = null; S.esitlikModu = false; S.esitSecim = []; S.sonOlen = i; efekt('perde'); gorsel('yildiz');
     if (S.oyun.kazanan) { S.ekran = 'bitis'; soyle(S.oyun.kazanan === 'masum' ? 'Masumlar kazandı!' : 'Kötüler kazandı!'); }
     kaydet(); ciz();
   }
@@ -328,21 +330,21 @@ export function baslat(kok, ortam) {
       if (b.dataset.oy != null) {
         const i = Number(b.dataset.oy);
         if (S.esitlikModu) S.esitSecim = S.esitSecim.includes(i) ? S.esitSecim.filter((x) => x !== i) : [...S.esitSecim, i];
-        else S.secili = i;
+        else { if (S.secili !== i) efekt('tak'); S.secili = i; }
         ciz(); return;
       }
       if (b.dataset.ceza != null) { S.ceza.secilen = [...S.ceza.ekler, ...S.ceza.oneriler][Number(b.dataset.ceza)]; kaydet(); ciz(); return; }
       switch (b.id) {
         case 'so-ekle': S.taslak.adlar.push(''); kaydet(); ciz(); kok.querySelector(`#so-ad-${S.taslak.adlar.length - 1}`)?.focus(); break;
         case 'so-basla': oyunKur(); break;
-        case 'so-goster': S.dagitim.acik = true; ciz(); break;
+        case 'so-goster': efekt('kart'); S.dagitim.acik = true; ciz(); break;
         case 'so-gizle':
           if (S.dagitim.sira + 1 >= S.oyun.oyuncular.length) { S.ekran = 'gece'; S.gece = null; }
           S.dagitim = { sira: Math.min(S.dagitim.sira + 1, S.oyun.oyuncular.length - 1), acik: false };
           kaydet(); ciz(); break;
         case 'so-gece': geceAdim(0); break;
         case 'so-geceatla': case 'so-gunduz': gunduzeGec(); break;
-        case 'so-tur': S.oyun = turBaslat(S.oyun, Date.now()); S.sonOlen = null; kaydet(); ciz(); break;
+        case 'so-tur': S.oyun = turBaslat(S.oyun, Date.now()); efekt('davul'); S.sonOlen = null; kaydet(); ciz(); break;
         case 'so-olsun': oldur(); break;
         case 'so-vazgec': S.secili = null; ciz(); break;
         case 'so-esit': S.esitlikModu = true; S.esitSecim = []; ciz(); break;
@@ -353,7 +355,7 @@ export function baslat(kok, ortam) {
         case 'so-geri': sonuGeriAl(); break;
         case 'so-geriac': if (confirm('Roller açıklandı. Yine de son ölüm geri alınıp oyun sürsün mü?')) sonuGeriAl(); break;
         case 'so-terk': if (confirm('Oyun bitirilsin mi? Roller kaybolur.')) { S.oyun = null; S.ekran = 'kurulum'; kaydet(); ciz(); } break;
-        case 'so-cezaya': S.ekran = 'ceza'; S.hata = ''; kaydet(); ciz(); break;
+        case 'so-cezaya': efekt('yasak'); gorsel('sars'); S.ekran = 'ceza'; S.hata = ''; kaydet(); ciz(); break;
         case 'so-bitise': S.ekran = 'bitis'; kaydet(); ciz(); break;
         case 'so-baska': S.ceza.oneriler = karistir(CEZALAR.filter((x) => !S.ceza.oneriler.includes(x))).slice(0, 6); kaydet(); ciz(); break;
         case 'so-claude': claudeCeza(); break;

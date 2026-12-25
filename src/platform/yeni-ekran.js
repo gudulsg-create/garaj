@@ -1,3 +1,6 @@
+import { golGoster, golTemizle } from './gol-efekt.js';
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj — tombala, pişti, penaltı ve zar ekranları.
 import { ODUL, GIRIS, cekilen, tamamMi, tombalaCoz } from '../masa/tombala.js';
 import { takimi } from '../masa/pisti.js';
@@ -20,7 +23,13 @@ const isaretAdi = (id) => `garaj-tombala-${id}`; const oku = (k) => { try { retu
 export const tombala = {
   not: (o, i) => o.s.odul.map((x, p) => (x?.kim.includes(i) ? ODUL[p][0] : '')).filter(Boolean).join(', '),
   ciz(e) {
-    const { s, b, yerel, id, simdi, m } = e; const t = simdi(); const k = m.sonuc || s.bitti ? Math.max(...(s.odul[2] ? s.odul[2].kim.map((i) => s.an[i][2]) : [0])) : cekilen(s, t); yerel.isaret ??= new Set(oku(isaretAdi(id)) ?? []); const cikan = new Set(s.cekilis.slice(0, k)); const oto = yerel.oto101 ?? (yerel.oto101 = oku('garaj-tombala-oto') ?? true);
+    const { s, b, yerel, id, simdi, m } = e; const t = simdi(); const k = m.sonuc || s.bitti ? Math.max(...(s.odul[2] ? s.odul[2].kim.map((i) => s.an[i][2]) : [0])) : cekilen(s, t); const yeniSayi = k > yerel.cekilen && !m.sonuc; yerel.cekilen = k; yerel.isaret ??= new Set(oku(isaretAdi(id)) ?? []); const cikan = new Set(s.cekilis.slice(0, k)); const oto = yerel.oto101 ?? (yerel.oto101 = oku('garaj-tombala-oto') ?? true);
+    if (yeniSayi) {
+      efekt('misket');
+      if (oto && b >= 0 && s.kart[b]?.some(kart => kart.flat().includes(s.cekilis[k-1]))) {
+        efekt('tik'); gorsel('kivilcim');
+      }
+    }
     const ode = (p) => Math.floor((s.n * s.bahis * ODUL[p][1]) / 100); const bas = Math.ceil((s.z0 + GIRIS - t) / 1000); const kalan = (i) => Math.min(...s.kart[i].map((x) => x.flat().filter((y) => y && !cikan.has(y)).length));
     const odul = ODUL.map(([a], p) => { const o = s.odul[p]; return `<button data-c="${p}" ${b < 0 || o || s.bitti ? 'disabled' : ''} class="${o ? 'alindi' : b >= 0 && oto && k && tamamMi(s, b, p, t) ? 'hazir' : ''}"><b>${a}</b><small>${o ? o.kim.map((i) => kisa(e, i)).join(', ') : s.bahis && !m.tur ? `${sayi(ode(p))} coin` : 'Dolunca bas'}</small></button>`; }).join('');
     const kartlar = b < 0 ? '' : s.kart[b].map((x, n) => `<div class="tb-kart k${n}">${x.flat().map((y) => (y ? `<button data-n="${y}" class="${(oto ? cikan.has(y) : yerel.isaret.has(y) && cikan.has(y)) ? 'isaretli' : ''}">${y}</button>` : '<i></i>')).join('')}</div>`).join('');
@@ -38,7 +47,7 @@ export const tombala = {
   },
   tikla({ s, b, yerel, ciz, oyna, id, simdi }, x, dugme) {
     yerel.uyari = ''; if ('oto' in dugme.dataset) { yerel.oto101 = !yerel.oto101; sakla('garaj-tombala-oto', yerel.oto101); ciz(); return; }
-    if (x.n) { const n = Number(x.n); if (!yerel.oto101 && s.cekilis.slice(0, cekilen(s, simdi())).includes(n)) { if (yerel.isaret.has(n)) yerel.isaret.delete(n); else yerel.isaret.add(n); sakla(isaretAdi(id), [...yerel.isaret]); ciz(); } return; }
+    if (x.n) { const n = Number(x.n); if (!yerel.oto101 && s.cekilis.slice(0, cekilen(s, simdi())).includes(n)) { if (yerel.isaret.has(n)) yerel.isaret.delete(n); else { yerel.isaret.add(n); efekt('tik'); gorsel('kivilcim'); } sakla(isaretAdi(id), [...yerel.isaret]); ciz(); } return; }
     if (x.c) { const p = Number(x.c); if (tamamMi(s, b, p, simdi())) oyna(`c|${p}`, [], true); else { yerel.uyari = `${ODUL[p][0]} için kartın daha tamam değil.`; ciz(); } }
   },
   kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); },
@@ -78,16 +87,18 @@ const sahne = ({ sec, secili, g, renk = '#c9281f', gec = 0 }) => {
     <g class="${g ? 'pn-kaleci' : ''}" style="--x:${kx - 160}px;--y:${kz - 112}px;--a:${aci}deg;animation-delay:-${gec}ms"><g transform="translate(160 118)">${kaleci(renk)}</g></g>
     <g class="${g ? 'pn-top' : ''}" style="--x:${hx - 160}px;--y:${hy - 190}px;animation-delay:-${gec}ms;animation-duration:${g?.sert ? 420 : 620}ms"><circle cx="160" cy="190" r="13" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><path d="M160 182l7 5-3 8h-8l-3-8z" fill="#141210"/></g></svg>`;
 };
-const YAZI = { gol: 'Gol!', kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
+const YAZI = { kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
 export const penalti = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
     const duzen = penaltiDuzen(e.s, e.yerel); if (duzen) return penaltiSirali.ciz(e, kisa); if (duzen === null) return '<section class="on-bekle"><span class="donen"></span><p>Oyuncular sahaya çıkıyor…</p></section>';
     const { s, b, yerel, m } = e; if (yerel.uc === undefined) yerel.uc = penaltiSahne(); uc = yerel.uc; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
     const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const ilk = b < 0 ? 0 : b; const adim = gecen < KICK ? 0 : gecen < 2 * KICK ? 1 : null; const son = adim !== null ? g.at(-1) : null; const kim = adim === 0 ? ilk : 1 - ilk; const eskiSkor = (i) => s.skor[i] - (son && son[i].sonuc === 'gol' && (adim === 0 || i === kim) && !(adim === 0 && i === kim && gecen > 700) && !(adim === 1 && i === kim && gecen > KICK + 700) ? 1 : 0);
+    const gizli = son && gecen - adim * KICK <= 700;
+    golGoster(e, 2 * g.length - (adim === 0 ? 1 : 0), son?.[kim], gizli, { taraf: kim, skor: [eskiSkor(0), eskiSkor(1)] });
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, g.length) }, (_, k) => { const x = k === g.length - 1 && son && (adim === 0 || i === kim) ? null : g[k]?.[i]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
     const skor = `<div class="kp-skor">${[ilk, 1 - ilk].map((i, k) => `<div class="kp-kisi t${i}">${e.av(i)}<span>${kisa(e, i)}${nokta(i)}</span></div>${k ? '' : `<b>${eskiSkor(ilk)}<i>–</i>${eskiSkor(1 - ilk)}</b>`}`).join('')}</div>`; const renk = (i) => (i ? '#1b56a0' : '#c9281f');
-    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b></div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
+    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}${v.sonuc === 'gol' ? '' : `<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b>`}</div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
     if (s.bitti) return `${skor}<div class="pn-kutu">${sahne({})}</div>`;
     const benim = b >= 0 && e.oynar; const bekle = !benim || s.faz === 'ac' || s.muhur[b]; const a = yerel.vurus == null ? 'vurus' : yerel.atlama == null ? 'atlama' : 'tamam'; const uz = s.tur > s.atis ? 'Uzatma, farkı açan kazanır' : `${s.tur}. atış, toplam ${s.atis}`;
     const ust = bekle ? durum(b < 0 ? 'Oyuncular seçiyor…' : s.faz === 'ac' ? 'Seçimler açılıyor…' : 'Seçimin gizlendi, rakibin seçiyor.') : durum({ vurus: 'Nereye vuracaksın?', atlama: 'Rakibin vururken nereye atlayacaksın?', tamam: 'Seçimin hazır.' }[a], true);
@@ -107,7 +118,7 @@ export const penalti = {
     if (x.bolge) { if (yerel.vurus == null) yerel.vurus = Number(x.bolge); else if (yerel.atlama == null) yerel.atlama = Number(x.bolge); ciz(); return; } if ('gonder' in dugme.dataset) { yerel.gonderiliyor = true; penalti.muhurle(a, `${yerel.vurus}${yerel.sert ? 's' : 'p'}${yerel.atlama}`); }
   },
   oto(a) { if (a.s.mod === 'sirali') { penaltiSirali.oto(a); return; } const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
-  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
+  kapat(yerel) { golTemizle(); clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
 };
 
 // ---------- Zar ----------

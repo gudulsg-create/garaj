@@ -1,3 +1,5 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 // Garaj Online — Kapış! oda içi oynanış. Herkes artırmayı canlı izler; sırası gelen kendi telefonundan teklif verir.
 // Durum herkese açıktır (odalar/{kod}/kapis); hamleler atomik işlemle (islem) sırayla uygulanır.
 import { sayi } from './hesap.js';
@@ -113,10 +115,19 @@ export function kapisOyunu(kok, kod, uye, avatar, foto = () => null) {
       ${kurucu() ? '<div class="eylem"><button id="kp-sonraki" class="ana">Sonraki kategori</button><button id="kp-bitis" class="kucuk">Oyunu bitir</button></div>' : '<p class="not">Kurucu sonraki kategoriyi seçecek.</p>'}`;
   }
 
+  let eskiTur;
   function ciz() {
     if (kapandi || !oda) return;
     alan.innerHTML = `${hata ? `<p class="hata">${esc(hata)}</p>` : ''}${govde()}`;
-    const k = K(); if (uc && k) uc.goster(onlineKapisDurumu(k));
+    const k = K();
+    const tur = k?.oyun?.tur;
+    if (eskiTur && k) {
+      if (k.ekran === 'skor' && eskiTur.ekran !== 'skor') { efekt('kazan'); gorsel('konfeti'); }
+      if (tur?.sira > eskiTur.sira) { efekt('tokmak'); gorsel('kivilcim'); }
+      else if (tur?.teklif?.miktar > eskiTur.fiyat) efekt('para');
+    }
+    eskiTur = { ekran:k?.ekran, sira:tur?.sira, fiyat:tur?.teklif?.miktar ?? 0 };
+    if (uc && k) uc.goster(onlineKapisDurumu(k));
   }
 
   kok.addEventListener('click', async (e) => {

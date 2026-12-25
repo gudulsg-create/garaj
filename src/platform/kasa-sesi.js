@@ -5,16 +5,18 @@ let acik = true;
 try { acik = localStorage.getItem('garaj-ses') !== '0'; } catch { /* Gizli sekme. */ }
 const dinleyen = new Set();
 export const sesAcik = () => acik;
+export const sesCikisi = () => cikis;
 export const sesBaglami = () => ses;
 export function sesDinle(f) {
   dinleyen.add(f);
   return () => dinleyen.delete(f);
 }
-function bildir() { for (const f of dinleyen) f(); }
+function bildir() { for (const f of dinleyen) try { f(); } catch { /* Diğerlerini bildir. */ } }
 export function sesDegistir() {
   acik = !acik;
   try { localStorage.setItem('garaj-ses', acik ? '1' : '0'); } catch { /* Gizli sekme. */ }
   if (cikis) cikis.gain.value = acik ? 1 : 0;
+  if (!acik) try { window.speechSynthesis?.cancel(); } catch { /* Konuşma yok. */ }
   bildir();
   return acik;
 }
@@ -141,10 +143,11 @@ export function masaSesi(tur, adet = 1) {
 }
 
 export function dagitimSesi(oyun, eski, s, yeniHamle, kod) {
-  if (!['pisti', 'batak', 'poker', 'yuzbir'].includes(oyun) || s.faz === 'dagit') return;
-  if (!eski || eski.faz === 'dagit' || eski.el !== s.el) {
+  if (!eski || !['pisti', 'batak', 'poker', 'yuzbir'].includes(oyun)) return;
+  if (yeniHamle && ['batak','pisti'].includes(oyun) && kod?.startsWith('o|')) masaSesi('kart');
+  if (s.faz === 'dagit') return;
+  if (eski.faz === 'dagit' || eski.el !== s.el) {
     if (!s.bitti) masaSesi(oyun === 'yuzbir' ? 'tas' : 'kart', oyun === 'yuzbir' ? 4 : 6);
   } else if (oyun === 'poker' && s.tahta > eski.tahta) masaSesi('kart', s.tahta - eski.tahta);
   else if (yeniHamle && oyun === 'yuzbir' && s.tas?.some((el,i) => el.length !== eski.tas?.[i]?.length)) masaSesi('tas');
-  else if (yeniHamle && ['batak','pisti'].includes(oyun) && kod?.startsWith('o|')) masaSesi('kart');
 }

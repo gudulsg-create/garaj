@@ -1,6 +1,6 @@
 import { marsKur } from './mars.js';
 import { muzikVar, muzikCal, MUZIK_SURE } from './muzik.js';
-import { sesAcik, sesBaglami, sesDegistir, sesDinle } from './kasa-sesi.js';
+import { sesCikisi, sesAcik, sesBaglami, sesDegistir, sesDinle } from './kasa-sesi.js';
 import { katilanlar, turAdi } from './turnuva-mantik.js';
 
 const sakin = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +44,7 @@ export function marsCal(bicim, durum = () => {}, isik = null, bekleme = 15000) {
     if (kayit || ctx?.state !== 'running') return;
     try {
       hedef = ctx.createGain();
-      hedef.connect(ctx.destination);
+      hedef.connect(sesCikisi());
       const bas = ctx.currentTime + 0.06;
       kayit = marsKur(ctx, hedef, { bas, bicim });
       clearTimeout(sayac);

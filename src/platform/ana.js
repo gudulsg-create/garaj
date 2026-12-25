@@ -1,6 +1,8 @@
+import { efekt } from './efekt.js';
+import { gorsel } from './efekt-gorsel.js';
 import { sozKartiniKur } from './gunun-sozu.js';
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
-import { sesiHazirla } from './kasa-sesi.js';
+import { sesiHazirla, sesAcik, sesDegistir, sesDinle } from './kasa-sesi.js';
 import { bildirimKur } from './bildirim.js';
 import { OYUNLAR, TEK_OYUNLAR } from './oyunlar.js';
 import { bekleyenler } from './bekleyen.js';
@@ -64,9 +66,28 @@ uyeDinle((u) => {
 // ---------- Başlıktaki coin ----------
 const $coin = document.getElementById('coin');
 sesiHazirla();
+const sesTus = document.getElementById('ortak-ses');
+function sesGoster() {
+  sesTus.setAttribute('aria-pressed', String(sesAcik()));
+  sesTus.title = sesAcik() ? 'Sesleri kapat' : 'Sesleri aç';
+}
+sesTus.addEventListener('click', sesDegistir);
+sesDinle(sesGoster);
+sesGoster();
 coinBaslat();
 davetBaslat();
-coinDinle((d) => { const u = aktifUye(); $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
+let sonBakiye;
+coinDinle((d) => {
+  const u = aktifUye();
+  if (u && d.hazir) {
+    const bakiye = d.defter.uye(u.id).bakiye;
+    const oyun = location.hash.split('/')[0];
+    if (sonBakiye?.id === u.id && bakiye > sonBakiye.bakiye && !['#masa','#oyun','#bot','#gece','#irtifa'].includes(oyun)) {
+      efekt('para'); gorsel('coin', .68, .2);
+    }
+    sonBakiye = { id:u.id, bakiye };
+  } else sonBakiye = null;
+  $coin.innerHTML = u && d.hazir ? `<a class="coin-cip" href="#salon" aria-label="Sevap Coin'in: ${d.defter.uye(u.id).bakiye}. Oyun Salonu">${COIN_SVG}<b>${d.defter.uye(u.id).bakiye.toLocaleString('tr-TR')}</b></a>` : ''; });
 
 kasaSeridi(document.getElementById('kasa'));
 

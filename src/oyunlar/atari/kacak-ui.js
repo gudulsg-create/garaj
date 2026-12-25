@@ -1,3 +1,6 @@
+import { kacakEfekti } from './kacak-efekt.js';
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 // Garaj — Kaçak Lastik ekranı.
 import { GUC, kacakKur, kacakAdim, kacakHareket, puani } from './kacak.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, rekorAl, rekorYaz, sayi } from './sahne.js';
@@ -19,13 +22,16 @@ export function baslat(kok) {
   const sira = siraKur(kok, 'kacak', () => rekorAl('kacak'), (p) => { rekorYaz('kacak', p); yaz('rekor', rekorAl('kacak')); });
   const guc = kok.querySelector('.kl-guc'); let sonGuc = '';
   const dur = dongu(1 / 120, (dt) => {
-    if (!basladi) return; const once = s.bitti; kacakAdim(s, dt); if (once || !s.bitti) return; const p = puani(s); const yeni = rekorYaz('kacak', p); yaz('rekor', rekorAl('kacak')); sira.gonder(); navigator.vibrate?.(60);
+    if (!basladi) return; const once = s.bitti; const yol = s.yol;
+    kacakAdim(s, dt);
+    kacakEfekti(s, yol);
+    if (once || !s.bitti) return; const p = puani(s); const yeni = rekorYaz('kacak', p); if (yeni) { efekt('rekor'); gorsel('konfeti'); } yaz('rekor', rekorAl('kacak')); sira.gonder();
     const bu = s; bekleyen = setTimeout(() => { if (s === bu) perde(kok, yeni ? 'Yeni rekor!' : CARPTI[s.carpan], `${sayi(Math.floor(s.yol))} metre kaçtın, ${sayi(s.somun)} somun topladın. Puanın ${sayi(p)}.`, [['basla', 'Tekrar kaç']]); }, 850);
   }, () => {
     yaz('metre', Math.floor(s.yol)); yaz('somun', s.somun); const y = s.miknatis > 0 ? 'Mıknatıs' : s.kalkan ? 'Kalkan' : ''; if (y !== sonGuc) { sonGuc = y; guc.hidden = !y; guc.firstChild.textContent = y; } if (y) guc.querySelector('u').style.width = `${s.miknatis > 0 ? (s.miknatis / GUC.miknatis) * 100 : 100}%`;
     if (sahne) sahne.ciz(s, !basladi); else duzCiz(g, s, yuz);
   });
-  const oyna = (h) => { if (basladi && !s.bitti) kacakHareket(s, h); };
+  const oyna = (h) => { if (basladi && !s.bitti && kacakHareket(s, h)) { if (h === 'zipla') efekt('zipla'); else efekt('kumas'); } };
   kaydirma(c, oyna);
   const basla = () => { clearTimeout(bekleyen); s = kacakKur(); basladi = true; perde(kok); };
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });

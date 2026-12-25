@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel } from '../../platform/efekt-gorsel.js';
 // Güncel Bilgi Yarışı — arayüz. baslat(kok, ortam) platforma bağlanır.
 import { SORU_SAYILARI, SURE, yeniMac, soruBaslat, cevapla, sonraki, kalanSure, siradakiSoru } from './oyun.js';
 import { SORULAR, KATEGORILER, DOGRULAMA } from './sorular.js';
@@ -39,7 +41,6 @@ export function baslat(kok, ortam) {
     }
   } catch { /* bozuk kayıt: baştan */ }
 
-  const titre = (ms) => { try { navigator.vibrate?.(ms); } catch { /* yok */ } };
 
   function havuz() {
     const kat = S.taslak.kategori;
@@ -170,11 +171,16 @@ export function baslat(kok, ortam) {
     tik();
   }
 
+  let sonSaniye;
   function tik() {
     const m = S.mac;
     if (!m || (m.asama !== 'cevap' && m.asama !== 'calma')) return;
     const k = kalanSure(m, Date.now());
-    if (k <= 0) { titre(300); hamle((x) => cevapla(x, null, Date.now())); return; }
+    if (k > 0 && k <= 5 && k < sonSaniye) {
+      if (k % 2) efekt('tik'); else efekt('tak');
+    }
+    sonSaniye = k;
+    if (k <= 0) { efekt('duduk'); hamle((x) => cevapla(x, null, Date.now())); return; }
     const $s = kok.querySelector('#by-sayac');
     if ($s && $s.textContent !== String(k)) { $s.textContent = String(k); ucGoster(true); }
     kok.querySelector('.by-soru')?.classList.toggle('acil', k <= 5);
@@ -184,6 +190,13 @@ export function baslat(kok, ortam) {
     let yeni;
     try { yeni = fn(S.mac); } catch (e) { S.hata = e.message; ciz(); return; }
     S.gecmis = [...S.gecmis.slice(-15), S.mac];
+    if (yeni.asama === 'cevap') efekt('sayfa');
+    if (yeni.asama === 'calma') { efekt('hata'); efekt('gecis'); gorsel('sars'); }
+    if (yeni.asama === 'sonuc') {
+      if (yeni.son?.dogru) { efekt('dogru'); gorsel('yildiz'); }
+      else { efekt('hata'); gorsel('sars'); }
+    }
+    if (yeni.asama === 'bitti') { efekt('zil'); gorsel('konfeti'); }
     S.mac = yeni; S.hata = '';
     kaydet(); ciz();
   }
@@ -236,7 +249,7 @@ export function baslat(kok, ortam) {
       if (b.dataset.sik != null) {
         const i = Number(b.dataset.sik);
         if (kalanSure(S.mac, Date.now()) <= 0) { hamle((x) => cevapla(x, null, Date.now())); return; }
-        hamle((x) => cevapla(x, i, Date.now())); return;
+        efekt('tak'); hamle((x) => cevapla(x, i, Date.now())); return;
       }
       switch (b.id) {
         case 'by-ekle': S.taslak.takimlar.push(`${S.taslak.takimlar.length + 1}. takım`); kaydet(); ciz(); break;

@@ -1,3 +1,5 @@
+import { efekt } from '../../platform/efekt.js';
+import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 // Garaj — Parça Birleştir ekranı.
 import { PARCALAR, HEDEF, parcaKur, parcaEkle, kaydir, parcaBitti } from './parca.js';
 import { cerceve, kutu, perde, rekorAl, rekorYaz, sayi } from './sahne.js';
@@ -20,7 +22,7 @@ const SEKIL = [
 const YON = { ArrowLeft: 'sol', ArrowRight: 'sag', ArrowUp: 'yukari', ArrowDown: 'asagi' };
 
 export function baslat(kok) {
-  let s = parcaKur(); let ilk = null; let hedefte = false; let saat = null; const el = new Map();
+  let s = parcaKur(); let ilk = null; let hedefte = false; let rekorDuyuldu = false; let saat = null; const el = new Map();
   kok.innerHTML = cerceve('Parça Birleştir', kutu('Puan', 'puan') + kutu('En iyi parça', 'en') + kutu('Rekor', 'rekor'), '<div class="at-alan kare"><div class="at-tezgah" role="group" aria-label="Tezgâh"></div><div class="at-perde" hidden></div></div><button type="button" class="kucuk" data-is="basla">Baştan başla</button>', `Parmağınla kaydır; aynı iki parça bir üst parça olur. Sıra: ${PARCALAR.join(', ')}.`);
   const tez = kok.querySelector('.at-tezgah'); tez.innerHTML = '<i></i>'.repeat(16); const tuval = document.createElement('canvas'); tuval.className = 'at-uc'; tuval.setAttribute('aria-hidden', 'true'); tez.after(tuval); const sahne = parcaSahne(tuval); if (sahne) tez.classList.add('gizli'); else tuval.remove(); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = v; };
   const koy = (e, yer) => { e.style.transform = `translate(${(yer % 4) * 100}%, ${Math.floor(yer / 4) * 100}%)`; }; const sil = () => tez.querySelectorAll('[data-giden]').forEach((x) => x.remove());
@@ -35,13 +37,19 @@ export function baslat(kok) {
   };
   const oyna = (yon) => {
     if (!kok.querySelector('.at-perde').hidden) return; const r = kaydir(s, yon); if (!r) return; parcaEkle(s); const rekor = rekorYaz('parca', s.puan); ciz(r.giden, r.yeni);
+    if (r.yeni.length) {
+      const yeni = s.taslar.filter(t => r.yeni.includes(t.id));
+      const boy = Math.max(...yeni.map(t => t.k));
+      efekt('birles', { perde: 1.35 * .89 ** boy }); for (const t of yeni) yerinde('yildiz', tez, (t.yer%4+.5)/4, (Math.floor(t.yer/4)+.5)/4);
+    } else efekt('kumas');
+    if (rekor && !rekorDuyuldu) { rekorDuyuldu = true; efekt('rekor'); gorsel('konfeti'); }
     if (!hedefte && s.taslar.some((t) => t.k >= HEDEF)) { hedefte = true; perde(kok, 'Garajı kurdun!', `${sayi(s.puan)} puan. Devam edip puanını büyütebilirsin.`, [['devam', 'Devam et'], ['basla', 'Baştan başla']]); } else if (parcaBitti(s)) { sira.gonder(); perde(kok, rekor ? 'Yeni rekor!' : 'Tezgâh doldu', `${sayi(s.puan)} puan.`, [['basla', 'Tekrar oyna']]); }
   };
   ciz(); const sira = siraKur(kok, 'parca', () => rekorAl('parca'), (p) => { rekorYaz('parca', p); yaz('rekor', sayi(rekorAl('parca'))); });
   tez.addEventListener('pointerdown', (e) => { e.preventDefault(); ilk = { x: e.clientX, y: e.clientY }; tez.setPointerCapture(e.pointerId); });
   tez.addEventListener('pointermove', (e) => { if (!ilk) return; const x = e.clientX - ilk.x; const y = e.clientY - ilk.y; if (Math.max(Math.abs(x), Math.abs(y)) < 28) return; ilk = null; oyna(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'asagi' : 'yukari'); });
   for (const o of ['pointerup', 'pointercancel']) tez.addEventListener(o, () => { ilk = null; });
-  kok.addEventListener('click', (e) => { const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'basla') { sira.gonder(); s = parcaKur(); hedefte = false; ciz(); } });
+  kok.addEventListener('click', (e) => { const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'basla') { sira.gonder(); s = parcaKur(); hedefte = false; rekorDuyuldu = false; ciz(); } });
   const tus = (e) => { if (!YON[e.key]) return; e.preventDefault(); oyna(YON[e.key]); }; document.addEventListener('keydown', tus);
   return () => { clearTimeout(saat); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }
