@@ -19,9 +19,9 @@ void main(){
 const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; void main(){ gl_Position = uPV * uM * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
 const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 
-/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel. */
-export function motorKur(tuval, sabit = null) {
-  const g = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
+/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel; saydam: arka plan boş kalır. */
+export function motorKur(tuval, sabit = null, saydam = false) {
+  const g = tuval.getContext('webgl2', { antialias: true, alpha: saydam, powerPreference: 'high-performance' }); if (!g) return null;
   const derle = (vs, fs) => {
     const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
@@ -44,7 +44,7 @@ export function motorKur(tuval, sabit = null) {
     if (g.isContextLost()) return; hizBak(); boyutla(); const gu = Math.hypot(...q.gun); const gun = q.gun.map((x) => x / gu); const { m: M, r: R } = q.golge; const goz = M.map((x, i) => x + gun[i] * R * 2); const gm = carp4(dik(R, R * 4), bakis(goz, M));
     g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindFramebuffer(g.FRAMEBUFFER, hedef.f); g.viewport(0, 0, GOLGE, GOLGE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(P.golge.p); let u = P.golge.u; g.uniformMatrix4fv(u.uPV, false, gm); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1.5, 2);
     for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n); }
-    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
+    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); if (saydam) g.clearColor(0, 0, 0, 0); else g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
     g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, gm); g.uniform3fv(u.uGoz, q.goz); g.uniform3fv(u.uGun, gun); g.uniform3fv(u.uGunR, q.gunR); g.uniform3fv(u.uUst, q.ust); g.uniform3fv(u.uAlt, q.alt); g.uniform1f(u.uPay, (R * 2.2) / GOLGE); const [sr, sg, sy, su] = q.sis ?? [0, 0, 0, 1]; g.uniform4f(u.uSis, ...dogru(onalti(sr)), sg); g.uniform2f(u.uSisY, sy, su);
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); g.uniform1i(u.uGo, 1); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); let eski = null;
     const bas = (n) => {

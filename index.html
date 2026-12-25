@@ -755,6 +755,43 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 .uc3 .kf-merkez .dev{font-size:clamp(20px,5.4vw,28px)}.uc3 .kart.kf-merkez,.uc3 .kart.so-merkez{padding:14px 16px}
 .ok-kartim{justify-self:center;min-width:min(100%,240px)}
 
+/* 3B simgeler: nesne kutusundan taşar, altında yer gölgesi durur */
+.s3{position:relative;display:grid;place-items:center;flex:none}.s3 canvas{position:relative;display:block;width:100%;height:100%;filter:drop-shadow(0 3px 3px #0004)}
+.s3.dolu::before{content:"";position:absolute;left:18%;right:18%;bottom:1%;height:12%;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000)}
+.parti-kart>.s3{width:100%;height:104px;border-radius:16px;margin:0 0 6px;--z:#ffd23f;background:radial-gradient(circle at 50% 30%,color-mix(in srgb,var(--z) 34%,var(--panel)),color-mix(in srgb,var(--z) 12%,var(--panel)))!important;box-shadow:inset 0 -6px 0 color-mix(in srgb,var(--z) 30%,transparent),inset 0 1px 0 #ffffff55}
+.parti-kart>.s3 canvas{width:116px;height:116px;margin-top:-16px}.parti-kart>.s3>svg{width:44px;height:44px}.parti-kart>.s3.dolu::before{left:50%;right:auto;width:78px;margin-left:-39px;bottom:7px;height:13px}
+.parti-kart:nth-child(4n+2)>.s3{--z:#f0785a}.parti-kart:nth-child(4n+3)>.s3{--z:#4f8fe8}.parti-kart:nth-child(4n)>.s3{--z:#3fb37a}
+.grup-kart>.s3{width:72px;height:72px;margin:-4px 0 2px -6px}.grup-kart>.s3>svg{width:44px;height:44px}
+.bolum-kart>.s3{width:92px;height:92px}.ana-bolum .bolumler .bolum-kart{grid-template-columns:88px minmax(0,1fr)}.ana-bolum .bolumler .bolum-kart>.s3{width:88px;height:88px}
+.vitrin>.bolum-kart>.s3{grid-area:1/2;justify-self:center;width:min(142%,220px);height:auto;aspect-ratio:1;margin:-14px -20%}
+.ust .logo .s3{width:44px;height:44px}.ust .logo .s3 svg{width:34px;height:34px}.kapi-logo .s3{width:min(52vw,260px);aspect-ratio:1}.kapi-logo .s3 svg{width:55%}
+.tr-kutu>.s3{width:64px;height:64px;margin:-6px}.tr-kutu>.s3 svg{width:52px;height:52px}
+
+/* kulüp arması: kalın kenarlı madalyon */
+.arma{position:relative;display:inline-grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fff,#e9edf1 60%,#c9d1d9);box-shadow:inset 0 2px 1px #fff,inset 0 -4px 6px #0002,0 1px 0 #aeb7c0,0 2px 0 #a3adb7,0 3px 0 #98a2ad,0 4px 0 #8d98a4,0 5px 0 #828e9b,0 12px 12px #0005}
+.arma b{font:800 22px/1 Manrope,sans-serif!important;color:#39424c}.arma.dolu b{visibility:hidden}.arma img{position:absolute;inset:11%;width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 2px 1px #0005)}
+.arma.orta{width:44px;height:44px}.arma.orta b{font-size:14px!important}.arma.ufak{width:30px;height:30px;box-shadow:inset 0 1px 1px #fff,0 1px 0 #a3adb7,0 2px 0 #8d98a4,0 4px 4px #0003}.arma.ufak b{font-size:10px!important}
+.mac-takim{display:grid;justify-items:center;gap:14px;min-width:0}.mac-takimlar{align-items:start;perspective:600px}.mac-takim:first-child .arma{transform:rotateY(16deg)}.mac-takim:last-child .arma{transform:rotateY(-16deg)}.mac-takimlar .mac-skor{align-self:center}
+.form-ad{display:flex;align-items:center;gap:10px}.form-liste li .arma.ufak{flex:none}.form-liste li .form-rakip{flex:1;min-width:0}.form-rakip small{color:var(--mut)}
+/* haftanın 11'i: 3B saha */
+.ob-saha{background:var(--ob-resim,linear-gradient(#14743f,#126a3a)) bottom/100% 116% no-repeat #1d5b34;padding:96px 8px 26px;gap:16px;border:0;border-radius:24px;box-shadow:0 14px 26px #0004,inset 0 0 40px #0005}
+.ob-hat:nth-child(1){justify-content:center;gap:13%}.ob-hat:nth-child(2){padding:0 3%}
+.ob-sayfa .ob-oyuncu{position:relative;overflow:visible;filter:drop-shadow(0 1px 0 #5b5140) drop-shadow(0 1px 0 #4a4234) drop-shadow(0 1px 0 #3a3428) drop-shadow(0 9px 6px #0008);transition:transform .18s}.ob-sayfa button.ob-oyuncu:hover{transform:translateY(-4px) rotateX(6deg)}
+.oc:not(.oc-secilmedi){box-shadow:inset 0 2px 0 #ffffff88,inset 0 -3px 0 #0003}
+/* oyuncu karnesi */
+.od{--od:#9aa0a8;width:min(430px,100vw);max-width:100vw;max-height:100dvh;padding:0 16px 18px;border:0;border-radius:26px;color:#fff;overflow:hidden auto;text-align:center;background:radial-gradient(120% 60% at 50% 22%,color-mix(in srgb,var(--od) 42%,#14161c),#14161c 70%)}.od::backdrop{background:#000b}
+.od-yildiz{--od:#7a5cff}.od-altin{--od:#e0a11c}.od-gumus{--od:#8fa3b8}.od-bronz{--od:#b36a35}
+.od-sahne{position:relative;height:min(43vh,390px);margin:0 -16px;touch-action:pan-y}.od-sahne canvas{display:block;width:100%;height:100%;cursor:grab}.od-duz canvas{display:none}.od-duz .od-sahne{height:120px}
+.od-puan{position:absolute;left:20px;top:18px;display:grid;justify-items:start;pointer-events:none}.od-puan b{font:800 68px/.9 Manrope,sans-serif;letter-spacing:-.05em;color:#ffe08a;text-shadow:0 1px 0 #b98312,0 2px 0 #a87610,0 3px 0 #96690e,0 4px 0 #845c0c,0 9px 10px #0009}.od-puan small{margin-top:8px;font-weight:800;font-size:15px}
+.od-kulup{position:absolute;right:20px;top:66px;pointer-events:none}.od-kulup .arma{width:56px;height:56px}
+.od .od-kapat{position:absolute;right:12px;top:12px;z-index:2;width:44px;min-height:44px;height:44px;padding:0;border:0;border-radius:50%;background:#ffffff22;color:#fff;font-size:26px;line-height:1;box-shadow:none}
+.od h3{margin:4px 0 0;font-size:27px;line-height:1.1;letter-spacing:-.03em}.od-alt{margin:4px 0 0;font-size:15px;color:#d5d9e0}.od-yok{margin:18px 0;font-weight:700}
+.od-tabela{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin:14px 0;padding:12px 8px;border-radius:18px;background:linear-gradient(#0c0d11,#1d2027);box-shadow:inset 0 2px 6px #000,0 1px 0 #ffffff2e}.od-tabela span{min-width:0}.od-tabela>span{display:grid;justify-items:center;gap:10px}.od-tabela .arma{width:48px;height:48px}.od-tabela>span>b{font-size:14px;line-height:1.15}.od-tabela strong{font:800 40px/1 Manrope,sans-serif;color:#ffd23f;font-variant-numeric:tabular-nums;text-shadow:0 0 14px #ffd23f77}.od-tabela i{font-style:normal;margin:0 7px;opacity:.6}
+.od-ist{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin:16px 0 20px;perspective:700px}.od-ist span{display:grid;gap:3px;padding:12px 4px 10px;border-radius:14px;background:linear-gradient(#454b59,#2f3440);box-shadow:inset 0 1px 0 #ffffff55,0 5px 0 #1b1e26,0 10px 10px #0007;transform:rotateX(14deg);animation:od-gel .5s backwards}.od-ist span:nth-child(3n+1){transform:rotateX(14deg) rotateY(8deg)}.od-ist span:nth-child(3n){transform:rotateX(14deg) rotateY(-8deg)}.od-ist b{font:800 23px/1 Manrope,sans-serif}.od-ist small{font-size:13px;font-weight:700;color:#dfe3ea}
+.od-ist .iyi{background:linear-gradient(#2fae72,#1c7f50);box-shadow:inset 0 1px 0 #ffffff66,0 5px 0 #0f5234,0 10px 10px #0007}.od-ist .sari{background:linear-gradient(#ffdf6b,#f0b91e);color:#191714;box-shadow:inset 0 1px 0 #fff9,0 5px 0 #a57a08,0 10px 10px #0007}.od-ist .sari small{color:#191714}.od-ist .kotu{background:linear-gradient(#ea5146,#b9271e);box-shadow:inset 0 1px 0 #ffffff66,0 5px 0 #74140e,0 10px 10px #0007}.od-ist .iyi small,.od-ist .kotu small{color:#fff}
+.od-ist span:nth-child(2){animation-delay:.06s}.od-ist span:nth-child(3){animation-delay:.12s}.od-ist span:nth-child(4){animation-delay:.18s}.od-ist span:nth-child(5){animation-delay:.24s}.od-ist span:nth-child(6){animation-delay:.3s}@keyframes od-gel{from{opacity:0;transform:translateY(26px) rotateX(80deg)}}
+.od-is{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}.od-is button{min-height:48px;padding:8px;font-size:15px}.od .od-is button:not(.ana){background:#ffffff1c;color:#fff;border-color:#ffffff40;box-shadow:none}@media (prefers-reduced-motion:reduce){.od-ist span{animation:none}}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -949,11 +986,11 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 </head>
 <body>
 <div id="kapi" class="kapi" aria-hidden="true">
-  <div class="kapi-panel"><div class="kapi-logo"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffd23f"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#191919" stroke="#191919" stroke-width="2" stroke-linejoin="round"/></svg><span>GARAJ</span></div><i class="kapi-tutamak"></i></div>
+  <div class="kapi-panel"><div class="kapi-logo"><span class="s3" data-s3="garaj" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffd23f"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#191919" stroke="#191919" stroke-width="2" stroke-linejoin="round"/></svg></span><span>GARAJ</span></div><i class="kapi-tutamak"></i></div>
   <div class="kapi-ust"></div>
 </div>
 <header class="ust band">
-  <a class="logo" href="#"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffd23f"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#191919" stroke="#191919" stroke-width="2" stroke-linejoin="round"/></svg><h1>Garaj</h1></a>
+  <a class="logo" href="#"><span class="s3" data-s3="garaj" aria-hidden="true"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#ffd23f"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#191919" stroke="#191919" stroke-width="2" stroke-linejoin="round"/></svg></span><h1>Garaj</h1></a>
   <div id="coin" class="coin-yer"></div>
   <div id="profil" class="profil"></div>
 </header>
@@ -961,7 +998,7 @@ body:has(.cagri-kart) main{padding-bottom:96px}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.1.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -2776,9 +2813,9 @@ void main(){
 const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; void main(){ gl_Position = uPV * uM * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
 const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 
-/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel. */
-function motorKur(tuval, sabit = null) {
-  const g = tuval.getContext('webgl2', { antialias: true, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
+/** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel; saydam: arka plan boş kalır. */
+function motorKur(tuval, sabit = null, saydam = false) {
+  const g = tuval.getContext('webgl2', { antialias: true, alpha: saydam, powerPreference: 'high-performance' }); if (!g) return null;
   const derle = (vs, fs) => {
     const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
@@ -2801,7 +2838,7 @@ function motorKur(tuval, sabit = null) {
     if (g.isContextLost()) return; hizBak(); boyutla(); const gu = Math.hypot(...q.gun); const gun = q.gun.map((x) => x / gu); const { m: M, r: R } = q.golge; const goz = M.map((x, i) => x + gun[i] * R * 2); const gm = carp4(dik(R, R * 4), bakis(goz, M));
     g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindFramebuffer(g.FRAMEBUFFER, hedef.f); g.viewport(0, 0, GOLGE, GOLGE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(P.golge.p); let u = P.golge.u; g.uniformMatrix4fv(u.uPV, false, gm); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1.5, 2);
     for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n); }
-    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
+    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); if (saydam) g.clearColor(0, 0, 0, 0); else g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
     g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, gm); g.uniform3fv(u.uGoz, q.goz); g.uniform3fv(u.uGun, gun); g.uniform3fv(u.uGunR, q.gunR); g.uniform3fv(u.uUst, q.ust); g.uniform3fv(u.uAlt, q.alt); g.uniform1f(u.uPay, (R * 2.2) / GOLGE); const [sr, sg, sy, su] = q.sis ?? [0, 0, 0, 1]; g.uniform4f(u.uSis, ...dogru(onalti(sr)), sg); g.uniform2f(u.uSisY, sy, su);
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); g.uniform1i(u.uGo, 1); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); let eski = null;
     const bas = (n) => {
@@ -10715,7 +10752,7 @@ function irtifaSahne(alan) {
   };
 }
 
-return { yukselti, yol, irtifaSahne };
+return { yukselti, yol, jet, irtifaSahne };
 })();
 M["../oyunlar/irtifa/ui.js"] = (() => {
 // Garaj — Yüksek İrtifa: ortak uçuş panelinin görüntüsü: 3B sahne, 3B yoksa çizim.
@@ -12506,6 +12543,7 @@ function kaleci() {
   const forma = sekil().kutu(0, -6, 0, 27, 34, 14, 6, 0xffffff).cubuk([-11, 7, 0], [-27, 27, 3], 5, 0xffffff, 10).cubuk([11, 7, 0], [27, 27, 3], 5, 0xffffff, 10).kure(0, 31, 0, 12.4, 9, 12.4, 0xffffff, 8, 14).kutu(0, 30, 11, 17, 2.4, 12, 1, 0xffffff).bitir(); const t = sekil().kure(0, 24, 0, 11, 11.5, 10.5, 0xf0c79c, 10, 16).kure(-4, 24.500, 9.8, 1.5, 1.9, 1, 0x1d1b19, 5, 8).kure(4, 24.500, 9.8, 1.5, 1.9, 1, 0x1d1b19, 5, 8).cubuk([-3.5, 18.500, 9.8], [3.5, 18.500, 9.8], 0.8, 0x8d3b2a, 6).kutu(0, -24, 0, 27, 10, 14, 4, 0x3b4a57);
   for (const x of [-1, 1]) t.cubuk([x * 7, -26, 0], [x * 9, -40, 1], 5, 0xf0c79c, 10).cubuk([x * 9, -36, 1], [x * 9.5, -47, 1], 5.2, 0xfffaf0, 10).kutu(x * 9.5, -49, 4, 10, 6, 18, 2.5, 0x22252a).kure(x * 30, 31, 4, 8.5, 9.5, 6, 0xffd23f, 9, 14).kutu(x * 27, 25, 3, 9, 5, 9, 2, 0x1d1b19); return { forma, ten: t.bitir() };
 }
+const topModeli = () => top();
 function top() { const s = sekil().kure(0, 0, 0, 1, 1, 1, 0xfffaf0, 16, 24); const f = (1 + Math.sqrt(5)) / 2; for (const a of [-1, 1]) for (const b of [-f, f]) for (const p of [[0, a, b], [a, b, 0], [b, 0, a]]) { const u = Math.hypot(...p); s.kure(...p.map((x) => (x / u) * 0.8), 0.31, 0.31, 0.31, 0x1d1b19, 7, 10); } return s.bitir(); }
 
 /** Kalıcı sahne; 3B yoksa null. guncelle({g: {atis bilgisi, hx, hy, kx, ky, aci}, renk, gec}) */
@@ -12523,7 +12561,7 @@ function penaltiSahne() {
   return { el, guncelle: (y) => { d = y; bas = performance.now() - (y.gec ?? 0); u.uyan(y.g ? 1900 : 1200); }, kapat: () => { u.kapat(); m.kapat(); } };
 }
 
-return { penaltiSahne };
+return { topModeli, penaltiSahne };
 })();
 M["tombala-uc.js"] = (() => {
 // Garaj — tombalanın 3B çekilişi: telli küre, içinde dönen toplar, öne yuvarlanan sayı. Pencere 360 × 120.
@@ -14256,6 +14294,25 @@ function dokumSayfasi(kok, param) {
 
 return { dokumSayfasi };
 })();
+M["arma.js"] = (() => {
+// Garaj — kulüp armaları. Resim TFF'nin kendi sitesinden gösterilir, projede saklanmaz; açılmazsa kulübün baş harfleri kalır.
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KOK = 'https://fys.tff.org/TFFUploadFolder/KulupLogolari/';
+/** TFF kulüp numarası → [logo dosyası, adında geçen ayırt edici kelime] */
+const KULUP = {
+  3604: ['000162', 'galatasaray'], 3592: ['000150', 'fenerbahce'], 3590: ['000148', 'besiktas'], 3596: ['000154', 'trabzonspor'], 3672: ['000251', 'gaziantep'], 39: ['000038', 'kasimpasa'],
+  51: ['000050', 'alanyaspor'], 3631: ['000189', 'rizespor'], 3678: ['000258', 'amed'], 3688: ['000269', 'goztepe'], 3600: ['000158', 'konyaspor'], 3610: ['000168', 'eyupspor'],
+  3665: ['000240', 'basaksehir'], 4123: ['010491', 'erzurumspor'], 3606: ['000164', 'genclerbirligi'], 3199: ['015282', 'corum'], 3597: ['000155', 'samsunspor'], 132: ['000134', 'kocaelispor'],
+};
+const sade = (s) => String(s ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+/** Takımın logo adresi; id yoksa (form listesi) adından bulunur, bilinmeyen kulüpte null. */
+function armaAdresi({ id, ad }) { const a = sade(ad); const k = KULUP[id] ?? Object.values(KULUP).find(([, x]) => a.includes(x)); return k ? `${KOK}${k[0]}_120x120.png` : null; }
+const basHarf = (ad) => String(ad ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toLocaleUpperCase('tr')).join('') || '?';
+/** Kalın kenarlı 3B madalyon içinde arma. ad: ekranda görünen kısa ad. */
+function armaHtml(takim, ad, ek = '') { const u = armaAdresi(takim); return `<span class="arma ${ek}" aria-hidden="true"><b>${esc(basHarf(ad))}</b>${u ? `<img src="${u}" alt="" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('dolu')" onerror="this.remove()">` : ''}</span>`; }
+
+return { armaAdresi, basHarf, armaHtml };
+})();
 M["tahmin.js"] = (() => {
 // Garaj — maç tahmini: 1 (ev sahibi kazanır), X (berabere), 2 (deplasman kazanır). Doğru tahmin 1 puan.
 
@@ -14296,6 +14353,7 @@ M["mac.js"] = (() => {
 // Garaj — Maç Merkezi: GS, FB, BJK maçları (TFF verisi), hava durumu (Open-Meteo), skor tahmini ve puan tablosu.
 const { onlineMumkun, dinle, yaz } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
+const { armaHtml } = M["arma.js"];
 const { tahminPuani, puanTablosu, kilitliMi, tahminGecerli } = M["tahmin.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -14369,7 +14427,7 @@ function macSayfasi(kok) {
     }
     return `<section class="kart mac-kart">
       <div class="mac-ust"><span class="not">${m.hafta}. hafta · ${esc(tarihYaz(m.tarih))}</span></div>
-      <div class="mac-takimlar"><b>${esc(kisaAd(m.ev))}</b><span class="mac-skor">${skor ? `${skor.ev} - ${skor.dep}` : 'vs'}</span><b>${esc(kisaAd(m.dep))}</b></div>
+      <div class="mac-takimlar"><span class="mac-takim">${armaHtml(m.ev, kisaAd(m.ev))}<b>${esc(kisaAd(m.ev))}</b></span><span class="mac-skor">${skor ? `${skor.ev} - ${skor.dep}` : 'vs'}</span><span class="mac-takim">${armaHtml(m.dep, kisaAd(m.dep))}<b>${esc(kisaAd(m.dep))}</b></span></div>
       <dl class="mac-bilgi">
         <div><dt>Stadyum</dt><dd>${esc(m.stadyum ?? 'Açıklanmadı')}</dd></div>
         <div><dt>Hakem</dt><dd>${esc(m.hakem ?? 'Henüz açıklanmadı')}</dd></div>
@@ -14391,9 +14449,9 @@ function macSayfasi(kok) {
       <h3 class="bolum">Sıradaki maçlar</h3>
       <div class="mac-izgara">${gelecek.length ? gelecek.map(macKarti).join('') : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}</div>
       <h3 class="bolum">Son 5 maç</h3>
-      <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<section class="kart form-kart"><h3>${KISA[k]}</h3>
+      <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<section class="kart form-kart"><h3 class="form-ad">${armaHtml({ id: '', ad: KISA[k] }, KISA[k], 'orta')}${KISA[k]}</h3>
         <div class="form-seri">${liste.map((m) => `<span class="f-${m.sonuc}" title="${esc(m.rakip)}">${m.sonuc}</span>`).join('')}</div>
-        <ul class="form-liste">${liste.map((m) => `<li><span class="f-${m.sonuc}">${m.sonuc}</span><span>${m.evMi ? 'vs' : '@'} ${esc(kisaAd({ id: '', ad: m.rakip }))}</span><b>${esc(m.skor)}</b></li>`).join('')}</ul></section>`).join('')}</div>
+        <ul class="form-liste">${liste.map((m) => `<li><span class="f-${m.sonuc}">${m.sonuc}</span>${armaHtml({ id: '', ad: m.rakip }, kisaAd({ id: '', ad: m.rakip }), 'ufak')}<span class="form-rakip">${esc(kisaAd({ id: '', ad: m.rakip }))} <small>${m.evMi ? 'evde' : 'deplasman'}</small></span><b>${esc(m.skor)}</b></li>`).join('')}</ul></section>`).join('')}</div>
       ${gecmis.length ? `<h3 class="bolum">Tahmin yapılan geçmiş maçlar</h3><div class="mac-izgara">${gecmis.map(macKarti).join('')}</div>` : ''}
       <h3 class="bolum">Tahmin puan tablosu</h3>
       <section class="kart">${tablo.length ? `<table class="tablo"><tr><td><b>Üye</b></td><td><b>Puan</b></td></tr>${tablo.map((s, i) => `<tr><td>${i + 1}. ${esc(uyeler[s.uyeId]?.ad ?? s.uyeId)} <small class="not">(${s.dogru} doğru / ${s.tahmin} tahmin)</small></td><td>${s.puan}</td></tr>`).join('')}</table>` : '<p class="not">Puanlar ilk maç bitince oluşur. Her doğru tahmin 1 puan.</p>'}</section>
@@ -14432,6 +14490,120 @@ function macSayfasi(kok) {
 
 return { kisaAd, macSayfasi };
 })();
+M["simge-model.js"] = (() => {
+// Garaj 3B — ana ekrandaki simgelerin modelleri. parca(): ağlar, diz(t): t anındaki duruşlar, ry: durağan bakış açısı. Boy ve orta nokta kendiliğinden ayarlanır.
+const { sekil, lastikModeli, cember } = M["../uc/sekil.js"];
+const { araba, garaj } = M["../uc/parcalar.js"];
+const { zar, SATRANC } = M["../uc/taslar.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+const { ucakModeli, pervaneModeli } = M["../oyunlar/gece/model.js"];
+const { jet } = M["../oyunlar/irtifa/irtifa-uc.js"];
+const { topModeli } = M["penalti-uc.js"];
+const { NESNE } = M["../parti/nesne.js"];
+
+const TEN = 0xf2bd8e; const KOYU = 0x22252a; const ALTIN = 0xf4bd2f; const KIRMIZI = 0xd8402f; const AHSAP = 0x9a5a2a; const KREM = 0xfff6e0; const D = Math.PI / 2;
+const goz = (s, y = 1.02, z = 0.66, r = 0.13) => { for (const x of [-0.27, 0.27]) s.kure(x, y, z, r, r * 1.15, 0.08, 0xffffff, 8, 12).kure(x + 0.03, y - 0.01, z + 0.07, r * 0.5, r * 0.6, 0.04, KOYU, 6, 10); return s; };
+const govde = (s, c) => s.torna([[0, 0], [0.78, 0], [0.8, 0.08], [0.62, 0.42], [0.3, 0.56], [0, 0.58]], c, 26, 0, -0.42, 0);
+const rakam = (s, x, y, z, b, c) => s.cubuk([x, y - b, z], [x, y + b, z], b * 0.22, c, 10).kure(x, y + b, z, b * 0.22, b * 0.22, b * 0.22, c, 6, 10).kure(x, y - b, z, b * 0.22, b * 0.22, b * 0.22, c, 6, 10).cubuk([x, y + b, z], [x - b * 0.5, y + b * 0.55, z], b * 0.2, c, 10);
+const balon = (c, nokta) => { const s = sekil().kutu(0, 0, 0, 1.5, 1.05, 0.42, 0.2, c).ekle(sekil().torna([[0, 0], [0.24, 0.42], [0, 0.42]], c, 16).bitir(), yerlestir(-0.52, -0.78, 0, 0, 0, -0.35)); for (const x of [-0.38, 0, 0.38]) s.kure(x, 0, 0.21, 0.12, 0.12, 0.07, nokta, 8, 12); return s.bitir(); };
+/** Kollu tişört biçiminde forma; ön yüzünde 11 yazar. */
+function forma() {
+  const s = sekil().kutu(0, 0.45, 0, 1.12, 1.5, 0.5, 0.2, 0xd8302f).kutu(-0.29, 0.45, 0, 0.56, 1.51, 0.51, 0.2, ALTIN); for (const [y, c] of [[-1, ALTIN], [1, 0xd8302f]]) s.cubuk([y * 0.42, 0.98, 0], [y * 0.98, 0.52, 0], 0.235, c, 18).kure(y * 0.42, 0.98, 0, 0.235, 0.235, 0.235, c, 10, 16).ekle(sekil().simit(0, 0, 0, 0.215, 0.05, 0xffffff).bitir(), yerlestir(y * 0.98, 0.52, 0, 0, D, y * -0.7));
+  s.ekle(sekil().simit(0, 0, 0, 0.24, 0.06, 0xffffff).bitir(), yerlestir(0, 1.19, 0, D, 0, 0, [1, 0.8, 1])); rakam(s, -0.14, 0.45, 0.28, 0.3, 0xffffff); rakam(s, 0.24, 0.45, 0.28, 0.3, 0xffffff); return s.bitir();
+}
+const LASTIK = () => { const l = lastikModeli(5, 0.62, 18); return { kaucuk: l.kaucuk, jant: l.jant }; };
+const PARTI = {
+  hirsiz: { parca: () => ({ kafa: goz(govde(sekil(), 0xf4f1e6), 1.0, 0.7).kure(0, 0.86, 0, 0.72, 0.74, 0.7, TEN, 30, 44).yuzey(28, 6, (u, w) => { const a = (u - 0.5) * 4.4; const y = 0.84 + w * 0.32; const r = 0.735 * Math.sqrt(Math.max(0.1, 1 - ((y - 0.86) / 0.78) ** 2)); return [Math.sin(a) * r, y, Math.cos(a) * r * 0.985]; }, KOYU).yuzey(10, 28, (u, w) => { const f = u * 1.12; return [Math.sin(f) * Math.cos(w * 4 * D) * 0.79, 0.92 + Math.cos(f) * 0.8, Math.sin(f) * Math.sin(w * 4 * D) * 0.78]; }, 0x343b52).ekle(sekil().simit(0, 0, 0, 0.7, 0.1, 0x222840).bitir(), yerlestir(0, 1.27, 0, D)).kure(0, 1.76, 0, 0.13, 0.13, 0.13, KIRMIZI, 8, 12).cubuk([-0.14, 0.52, 0.64], [0.16, 0.56, 0.64], 0.03, 0x8c3a2a, 8).bitir(), cuval: sekil().torna([[0, 0], [0.42, 0.02], [0.52, 0.3], [0.4, 0.62], [0.16, 0.76], [0.24, 0.92], [0, 0.88]], 0xb98a52, 20).ekle(sekil().simit(0, 0, 0, 0.17, 0.045, KIRMIZI).bitir(), yerlestir(0, 0.76, 0, D)).bitir() }), diz: () => ({ kafa: yerlestir(-0.25, 0, 0), cuval: yerlestir(0.92, -0.4, 0.2, 0, 0.4) }) },
+  ajan: { parca: () => ({ kafa: govde(sekil(), 0x2c3340).kure(0, 0.82, 0, 0.66, 0.72, 0.66, TEN, 30, 44).torna([[0, 0], [1.12, 0], [1.14, 0.05], [0.72, 0.08], [0.68, 0.1], [0.6, 0.56], [0.44, 0.62], [0, 0.54]], 0x383f4d, 32, 0, 1.14, 0).torna([[0.7, 0], [0.71, 0.13], [0.66, 0.14]], KIRMIZI, 32, 0, 1.23, 0).kutu(-0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).kutu(0.27, 0.92, 0.62, 0.42, 0.25, 0.1, 0.07, KOYU).cubuk([-0.1, 0.98, 0.66], [0.1, 0.98, 0.66], 0.03, KOYU, 8).kutu(0, 0.02, 0.5, 0.13, 0.42, 0.07, 0.03, KIRMIZI).cubuk([-0.02, 0.5, 0.58], [0.2, 0.54, 0.55], 0.028, 0x8c3a2a, 8).bitir() }), diz: () => ({ kafa: yerlestir(0, 0, 0) }) },
+  kartlar: { parca: () => ({ kart: sekil().kutu(0, 0, 0, 0.92, 1.36, 0.1, 0.04, 0xffffff).bitir(), im: sekil().torna([[0, 0], [0.26, 0], [0.26, 0.06], [0, 0.06]], 0xffffff, 24).bitir() }), diz: (t) => { const l = [-1, 0, 1].map((y) => ({ y, m: yerlestir(y * 0.72, 0.38 + (y ? 0 : 0.2), y ? -0.2 : 0.2, 0, (y ? 0 : t * 1.6) - y * 0.22, -y * 0.16) })); return { kart: l.map(({ y, m }) => ({ m, r: y ? KREM : KIRMIZI })), im: l.flatMap(({ y, m }) => [1, -1].map((z) => ({ m: carp4(m, yerlestir(0, 0, z * 0.04, z * D)), r: y ? 0x2f7f93 : 0xffd23f }))) }; } },
+};
+const tek = (f, ry = 0, rx = 0) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: yerlestir(0, 0, 0) }) });
+
+const SIMGELER = {
+  kapis: { ...NESNE.tokmak, ry: -0.25, b: 0.84 }, soyleme: { ...NESNE.megafon, ol: ['govde'] }, yarisma: { ...NESNE.dugme, rx: 0.3 }, kupa: { ...NESNE.kupa, ol: ['kupa'], yok: ['top'], ry: 0.3 },
+  sucortagi: PARTI.hirsiz, ajansensin: PARTI.ajan, kimfarkli: PARTI.kartlar,
+  gece: { ry: 0.62, rx: 0.22, parca: () => ({ ucak: ucakModeli(), per: pervaneModeli() }), diz: (t) => ({ ucak: yerlestir(0, 0, 0), per: yerlestir(4.2, 2.2, 0, t * 14, 0, 0) }) },
+  irtifa: { ry: 0.55, rx: 0.42, parca: () => ({ jet: jet() }), diz: () => ({ jet: yerlestir(0, 0, 0, 0, 0, 0.3) }) },
+  ucankafa: { parca: () => ({ kafa: goz(sekil().kure(0, 0.86, 0, 0.72, 0.74, 0.7, TEN, 24, 36), 0.98, 0.64, 0.15).yuzey(10, 28, (u, w) => { const f = u * 1.2; return [Math.sin(f) * Math.cos(w * 4 * D) * 0.78, 0.92 + Math.cos(f) * 0.78, Math.sin(f) * Math.sin(w * 4 * D) * 0.77]; }, KIRMIZI).cubuk([-0.2, 0.55, 0.62], [0.2, 0.55, 0.62], 0.04, 0x8c3a2a, 8).cubuk([0, 1.65, 0], [0, 1.86, 0], 0.05, KOYU, 8).bitir(), kanat: sekil().levha([[0, -0.1], [0.45, -0.34], [0.86, -0.14], [1.02, 0.34], [0.5, 0.36], [0, 0.22]], 0, 0.12, ALTIN).bitir(), per: sekil().kutu(0, 0, 0, 1.3, 0.05, 0.17, 0.02, KOYU).kure(0, 0.03, 0, 0.1, 0.08, 0.1, ALTIN, 8, 12).bitir() }), diz: (t) => { const a = Math.sin(t * 9) * 0.45; return { kafa: yerlestir(0, 0, 0), kanat: [{ m: yerlestir(0.62, 0.8, -0.05, 0, -0.2, a) }, { m: yerlestir(-0.62, 0.8, -0.05, 0, Math.PI + 0.2, a) }], per: yerlestir(0, 1.88, 0, 0, t * 16 + 0.4) }; } },
+  sapan: { ry: 0.3, parca: () => { const l = LASTIK(); const s = sekil().cubuk([0, -0.5, 0], [0, 0.45, 0], 0.17, AHSAP, 14).kure(0, -0.5, 0, 0.17, 0.12, 0.17, AHSAP, 8, 14).kure(0, 0.45, 0, 0.18, 0.18, 0.18, AHSAP, 8, 14); for (const y of [-1, 1]) s.cubuk([0, 0.42, 0], [y * 0.58, 1.5, 0], 0.13, AHSAP, 14).kure(y * 0.58, 1.5, 0, 0.14, 0.14, 0.14, AHSAP, 8, 14).cubuk([y * 0.55, 1.32, 0], [y * 0.3, 1.02, 0.62], 0.05, KIRMIZI, 8).ekle(sekil().torna([[0.15, -0.06], [0.17, -0.06], [0.17, 0.06], [0.15, 0.06]], KIRMIZI, 16).bitir(), yerlestir(y * 0.53, 1.36, 0, 0, 0, -y * 0.5)); return { govde: s.bitir(), kaucuk: l.kaucuk, jant: l.jant }; }, diz: () => { const m = yerlestir(0, 1.02, 0.66, 0, 0, 0, 0.42); return { govde: yerlestir(0, 0, 0), kaucuk: m, jant: { m, r: ALTIN } }; } },
+  parca: tek(araba, -0.55, 0.28),
+  teker: { ry: -0.5, parca: LASTIK, diz: (t) => { const m = yerlestir(0, 0, 0, 0, 0, -t * 1.5); return { kaucuk: m, jant: { m, r: ALTIN } }; } },
+  salon: { parca: () => ({ kart: sekil().kutu(0, 0, 0, 1, 1.42, 0.08, 0.035, 0xffffff).bitir(), kupa: (() => { const s = sekil(); for (const x of [-0.14, 0.14]) s.kure(x, 0.1, 0, 0.17, 0.17, 0.05, KIRMIZI, 10, 16); return s.levha([[-0.29, 0.03], [0, -0.32], [0.29, 0.03], [0, 0.12]], 0, 0.07, KIRMIZI).bitir(); })(), karo: sekil().levha([[-0.22, 0], [0, -0.32], [0.22, 0], [0, 0.32]], 0, 0.07, ALTIN).bitir(), zar: zar(), piyon: SATRANC.p() }), diz: (t) => { const a = yerlestir(-0.46, 0.62, -0.25, 0, 0.12, 0.24); const b = yerlestir(0.34, 0.6, 0, 0, -0.1, -0.16); return { kart: [{ m: a, r: 0x2a2d33 }, { m: b, r: 0xfffdf7 }], karo: carp4(a, yerlestir(-0.1, 0.12, 0.05)), kupa: carp4(b, yerlestir(0, 0.12, 0.05)), zar: { m: yerlestir(0.95, 0, 0.6, t * 1.3 + 0.35, t * 1.7 + 0.5, 0.1, 0.62) }, piyon: { m: yerlestir(-0.78, -0.32, 0.6, 0, 0, 0, 0.98), r: 0xf7d36a } }; }, ol: ['kart', 'zar', 'piyon'] },
+  mac: { rx: 0.18, parca: () => ({ top: topModeli(), cim: sekil().torna([[0, 0], [1.25, 0], [1.3, 0.08], [1.22, 0.2], [0, 0.22]], 0x2f9e4f, 36).ekle(sekil().simit(0, 0, 0, 1, 0.025, 0xffffff).bitir(), yerlestir(0, 0.22, 0, D)).bitir() }), diz: (t) => ({ top: yerlestir(0, 0.74 + Math.abs(Math.sin(t * 2.6)) * 0.35, 0, t * 2.2, 0.4, 0, 0.84), cim: yerlestir(0, -0.32, 0) }), ol: ['cim', 'top'] },
+  onbir: tek(forma, 0.32),
+  bulusma: tek(() => { const s = sekil().kutu(0, 0.5, 0, 1.6, 1.5, 0.3, 0.08, 0xfffaf0).kutu(0, 1.08, 0.01, 1.62, 0.42, 0.33, 0.08, KIRMIZI); for (const x of [-0.45, 0.45]) s.cubuk([x, 1.05, 0.12], [x, 1.45, 0.12], 0.07, KOYU, 12).kure(x, 1.45, 0.12, 0.07, 0.07, 0.07, KOYU, 6, 10); for (let i = 0; i < 8; i++) s.kutu(-0.51 + (i % 4) * 0.34, 0.56 - (i >> 2) * 0.36, 0.16, 0.22, 0.22, 0.07, 0.03, i === 6 ? ALTIN : 0xc9d3dc); return s.bitir(); }, 0.35, 0.12),
+  istatistik: tek(() => sekil().kutu(0, -0.42, 0, 2, 0.16, 0.9, 0.05, KOYU).kutu(-0.6, 0.02, 0, 0.46, 0.76, 0.46, 0.07, 0x3f8fe0).kutu(0, 0.5, 0, 0.46, 1.72, 0.46, 0.07, ALTIN).kutu(0.6, 0.24, 0, 0.46, 1.2, 0.46, 0.07, KIRMIZI).bitir(), 0.5, 0.25),
+  sohbet: { ry: 0.25, parca: () => ({ a: balon(0x35a86b, 0xffffff), b: balon(KREM, KOYU) }), diz: () => ({ a: yerlestir(-0.26, 0.95, -0.2), b: yerlestir(0.3, 0.1, 0.25, 0, 0, 0, [-0.82, 0.82, 0.82]) }) },
+  nasil: tek(() => { const s = sekil(); for (const y of [-1, 1]) { s.ekle(sekil().kutu(0.52, 0, 0, 1.08, 1.5, 0.1, 0.04, KIRMIZI).kutu(0.5, 0, 0.09, 0.98, 1.38, 0.12, 0.04, 0xfffaf0).kutu(0.5, 0.38, 0.155, 0.66, 0.09, 0.03, 0.01, KOYU).kutu(0.5, 0.12, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).kutu(0.5, -0.1, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).bitir(), yerlestir(0, 0.4, 0, 0, y > 0 ? -0.42 : -Math.PI + 0.42, 0, y > 0 ? 1 : [1, 1, -1])); } return s.ekle(sekil().levha(cember(5, 0.01), 0, 0.01, KOYU).bitir(), yerlestir(0, 0.4, 0)).bitir(); }, 0.2, 0.35),
+  garaj: tek(garaj, 0.5, 0.2),
+};
+
+return { SIMGELER };
+})();
+M["simge-uc.js"] = (() => {
+// Garaj 3B — canlı simgeler. simge3(ad, yedek) yer açar, simgeCanlandir(kok) hepsini tek WebGL bağlamıyla çizer; 3B yoksa yedek çizim kalır.
+const { motorKur } = M["../uc/motor.js"];
+const { yerlestir, pencere, uygula } = M["../uc/matris.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+const { GARAJ_ISIK } = M["../uc/ortak.js"];
+const { SIMGELER } = M["simge-model.js"];
+
+const PX = 288; const GIRIS = 1100; const OYNAMA = 1700;
+/** 3B simgenin yeri. donuk: yalnız bir kez çizilir. */
+const simge3 = (ad, yedek = '', donuk = false) => `<span class="s3" data-s3="${ad}" ${donuk ? 'data-donuk' : ''} aria-hidden="true">${yedek}</span>`;
+
+const parcalari = (N, t) => Object.entries(N.diz(t)).filter(([k]) => !N.yok?.includes(k)).flatMap(([k, v]) => (Array.isArray(v) ? v : [v.m ? v : { m: v }]).map((x) => ({ k, ...x })));
+/** Modelin orta noktası ve ekrana sığdıran ölçeği. */
+function simgeSigdir(N, ag) {
+  const bak = yerlestir(0, 0, 0, N.rx ?? 0, 0); const don = carp4(bak, yerlestir(0, 0, 0, 0, N.ry ?? 0)); const en = [Infinity, Infinity, Infinity]; const cok = [-Infinity, -Infinity, -Infinity];
+  for (const x of parcalari(N, 0)) { if (N.ol && !N.ol.includes(x.k)) continue; const v = ag[x.k]; const m = carp4(don, x.m); for (let i = 0; i < v.length; i += 30) { const p = uygula(m, [v[i], v[i + 1], v[i + 2]]); for (let j = 0; j < 3; j++) { en[j] = Math.min(en[j], p[j]); cok[j] = Math.max(cok[j], p[j]); } } }
+  const orta = en.map((a, j) => (a + cok[j]) / 2); return { orta: uygula(yerlestir(0, 0, 0, -(N.rx ?? 0), 0), orta), o: 2 / Math.max(cok[0] - en[0], cok[1] - en[1], 0.01) };
+}
+const yumusak = (u) => 1 - (1 - u) ** 3;
+
+function atolye() {
+  const el = document.createElement('canvas'); let m = null; try { m = motorKur(el, [PX, PX], true); } catch { m = null; } if (!m) return null; const hazir = new Map();
+  const al = (ad) => { if (!hazir.has(ad)) { const N = SIMGELER[ad]; const v = N.parca(); hazir.set(ad, { N, ...simgeSigdir(N, v), a: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, m.ag(x)])) }); } return hazir.get(ad); };
+  return {
+    /** t: hareket saati, don: ek dönüş, b: büyüklük */
+    ciz(c, ad, t, don, b) {
+      const { N, a, orta, o } = al(ad); const k = o * b * (N.b ?? 1); const M = carp4(yerlestir(0, 0, 0, N.rx ?? 0), carp4(yerlestir(0, 0, 0, 0, (N.ry ?? 0) + don), yerlestir(0, 0, 0, 0, 0, 0, k))); const yerel = uygula(yerlestir(0, 0, 0, 0, -(N.ry ?? 0)), orta); const S = carp4(M, yerlestir(-yerel[0], -yerel[1], -yerel[2]));
+      const l = parcalari(N, t).map(({ k: ad2, m: y, ...x }) => ({ a: a[ad2], p: 0.62, k: N.k?.[ad2] ?? 0, ...x, m: carp4(S, y) })); const g = [0, 0.35, 7.5]; const w = 1.24;
+      m.ciz({ ...GARAJ_ISIK, pv: pencere([-w, w, -w, w], g, 3, 30), goz: g, golge: { m: [0, 0, 0], r: 1.9 }, zemin: 0, l }); const x = c.getContext('2d'); x.clearRect(0, 0, c.width, c.height); x.drawImage(el, 0, 0, c.width, c.height);
+    },
+    kapat: () => m.kapat(),
+  };
+}
+
+/** kok içindeki simgeleri canlandırır: görünen dönerek gelir, sonra sırayla kısa kısa oynar. Dokunulan hemen döner. */
+function simgeCanlandir(kok) {
+  const yerler = [...kok.querySelectorAll('[data-s3]')].filter((e) => SIMGELER[e.dataset.s3]); if (!yerler.length) return () => {}; const at = atolye(); if (!at) return () => {};
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches; let no = 0; let kapandi = false; let sonOynama = performance.now(); let sira = 0;
+  const l = yerler.map((e) => { const c = document.createElement('canvas'); c.width = c.height = Math.min(PX, Math.max(64, Math.round((e.clientWidth || 64) * Math.min(3, devicePixelRatio || 1)))); return { e, c, ad: e.dataset.s3, donuk: 'donuk' in e.dataset, t: 0, bas: 0, tur: null, gorunur: false, cizildi: false, girdi: false }; });
+  const uyan = () => { if (!no && !kapandi) no = requestAnimationFrame(kare); };
+  const ciz = (x, don = 0, b = 1) => { at.ciz(x.c, x.ad, x.t, don, b); if (!x.cizildi) { x.cizildi = true; x.e.replaceChildren(x.c); x.e.classList.add('dolu'); } };
+  const baslat = (x, tur) => { x.tur = tur; x.bas = performance.now(); x.t0 = x.t; uyan(); };
+  function kare(n) {
+    no = 0; if (kapandi || document.hidden) return; const kapida = document.body.classList.contains('kapida'); let yeni = 0;
+    try {
+      for (const x of l) if (x.gorunur && !x.cizildi && yeni++ < 3) ciz(x);
+      if (!sakin && !kapida) { let g = l.filter((x) => x.tur === 'giris').length; for (const x of l) if (x.gorunur && x.cizildi && !x.girdi && !x.donuk && g < 3) { x.girdi = true; g++; baslat(x, 'giris'); } }
+      for (const x of l) { if (!x.tur) continue; const u = Math.min(1, (n - x.bas) / (x.tur === 'giris' ? GIRIS : OYNAMA)); x.t = x.t0 + Math.max(0, n - x.bas) / 1000; if (x.tur === 'giris') ciz(x, (1 - yumusak(u)) * -2.6, 0.72 + 0.28 * yumusak(u)); else if (x.tur === 'tur') ciz(x, yumusak(u) * Math.PI * 2, 1 + Math.sin(u * Math.PI) * 0.06); else ciz(x, Math.sin(u * Math.PI * 2) * 0.5, 1); if (u >= 1) x.tur = null; }
+    } catch { kapat(); return; }
+    if (l.some((x) => x.tur || (x.gorunur && (!x.cizildi || (!sakin && !x.girdi && !x.donuk))))) { if (kapida) setTimeout(uyan, 120); else uyan(); }
+  }
+  const go = new IntersectionObserver((k) => { for (const y of k) { const x = l.find((z) => z.e === y.target); if (x) x.gorunur = y.isIntersecting; } uyan(); }, { rootMargin: '60px' }); l.forEach((x) => go.observe(x.e));
+  const saat = sakin ? 0 : setInterval(() => { if (document.hidden || performance.now() - sonOynama < 2300 || l.some((x) => x.tur)) return; const g = l.filter((x) => x.gorunur && x.girdi); if (!g.length) return; sonOynama = performance.now(); baslat(g[sira++ % g.length], 'oyna'); }, 600);
+  const dokun = (e) => { const k = e.target.closest?.('a, button'); const x = k && l.find((y) => k.contains(y.e)); if (x && !x.donuk && !sakin && !x.tur) { sonOynama = performance.now(); baslat(x, 'tur'); } }; kok.addEventListener('pointerover', dokun); const gorun = () => uyan(); document.addEventListener('visibilitychange', gorun);
+  function kapat() { if (kapandi) return; kapandi = true; cancelAnimationFrame(no); clearInterval(saat); go.disconnect(); kok.removeEventListener('pointerover', dokun); document.removeEventListener('visibilitychange', gorun); at.kapat(); }
+  uyan(); return kapat;
+}
+/** Tek seferlik simgeler (başlık ve kapı): çizer, bağlamı hemen bırakır. */
+function simgeBas(yerler) { const l = yerler.filter(Boolean); if (!l.length) return; const at = atolye(); if (!at) return; try { for (const e of l) { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, e.dataset.s3, 0, 0, 1); e.replaceChildren(c); e.classList.add('dolu'); } } catch { /* yedek çizim kalır */ } at.kapat(); }
+
+return { simge3, simgeSigdir, simgeCanlandir, simgeBas };
+})();
 M["turnuva.js"] = (() => {
 // Garaj — günlük turnuva: kayıt, eleme ağacı, maç saati ve rakip duyurusu, maça tek dokunuşla girme.
 const { onlineMumkun, yaz, sil } = M["bulut.js"];
@@ -14443,6 +14615,7 @@ const { MASA_OYUNLARI } = M["../masa/masa-mantik.js"];
 const { SIMGE } = M["../masa/tahta.js"];
 const { K_SIMGE } = M["kmasa-ekran.js"];
 const { oturIste } = M["devam.js"];
+const { simge3 } = M["simge-uc.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ZAMAN = { '.sv': 'timestamp' }; const SIM = { ...SIMGE, ...K_SIMGE }; const BOLGE = { timeZone: 'Europe/Istanbul' };
@@ -14501,7 +14674,7 @@ function turnuvaSayfasi(kok) {
   });
   const k = [coinDinle(ciz), uyeDinle(ciz)]; let onceki = ''; const tik = setInterval(() => { const t = simdi(); const x = benimMacim(t); const h = `${kayitTurnuvasi(t)}|${Math.floor(t / 30_000)}|${x?.m.ad}|${x && macDurumu(x, t)[0]}`; if (h !== onceki) { onceki = h; ciz(); } }, 1000); return () => { kapandi = true; clearInterval(tik); k.forEach((f) => f()); };
 }
-const KUPA = '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M18 14H8c0 10 4 15 12 16M46 14h10c0 10-4 15-12 16" fill="none"/><path d="M18 9h28v14c0 10-6 17-14 17s-14-7-14-17z" fill="#ffd23f"/><path d="M28 40h8v8h-8z" fill="#ffd23f"/><path d="M20 48h24v8H20z" fill="#e5352b"/></g></svg>';
+const KUPA = simge3('kupa', '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M18 14H8c0 10 4 15 12 16M46 14h10c0 10-4 15-12 16" fill="none"/><path d="M18 9h28v14c0 10-6 17-14 17s-14-7-14-17z" fill="#ffd23f"/><path d="M28 40h8v8h-8z" fill="#ffd23f"/><path d="M20 48h24v8H20z" fill="#e5352b"/></g></svg>');
 /** Ana sayfa ve salondaki turnuva kutusu: maçın varsa rakibin ve saati, yoksa günün oyunu ve kaydı. */
 function turnuvaKutusu(u, t) {
   const d = coinVerisi(); const x = benimMacim(t); const kn = kayitTurnuvasi(t); const o = oyunlari(kn)[0]; const l = katilanlar(kn, o, d.turnuva); const sn = sonTurnuva(t); const suren = gunluk(sn) && t < bitisi(sn) && katilanlar(sn, oyunlari(sn)[0], d.turnuva).length >= EN_AZ_KISI;
@@ -14851,6 +15024,74 @@ const KADRO = [...L('gs', `
 
 return { TAKIM, oyuncuId, KADRO };
 })();
+M["oyuncu-uc.js"] = (() => {
+// Garaj 3B — Haftanın 11'i sahneleri: dönen forma, süre halkası, gol topları, kartlar; bir de tribünlü saha resmi.
+const { motorKur } = M["../uc/motor.js"];
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { perspektif, bakis, carp4 } = M["../oyunlar/gece/motor.js"];
+const { topModeli } = M["penalti-uc.js"];
+
+const IKIPI = Math.PI * 2; const US = 2.7; const kuv = (a) => Math.sign(a) * Math.abs(a) ** (2 / US);
+/** Forma kesiti: u 0 etek, 1 yaka → [yarı en, yarı derinlik, y] */
+const kesit = (u) => { const omuz = Math.max(0, (u - 0.8) / 0.2); return [(0.64 + 0.07 * u) * (1 - omuz ** 2.2 * 0.62), 0.33 * (1 - omuz ** 2 * 0.36), -0.95 + u * 1.85 - omuz ** 2 * 0.05]; };
+const RENK = { gs: { govde: (x) => (x < 0 ? 0xb3152f : 0xf8b81f), sol: 0xb3152f, sag: 0xf8b81f, yaka: 0xf8b81f }, fb: { govde: (x) => (Math.floor((x + 5.11) / 0.22) % 2 ? 0x16306b : 0xf9d71c), sol: 0x16306b, sag: 0x16306b, yaka: 0xf9d71c }, bjk: { govde: (x) => (Math.floor((x + 5.11) / 0.22) % 2 ? 0x17171a : 0xfafafa), sol: 0x17171a, sag: 0x17171a, yaka: 0xfafafa }, kaleci: { govde: () => 0x1fa477, sol: 0x178560, sag: 0x178560, yaka: 0x0d3b2c } };
+const ON = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255, 0];
+function formaModeli(t) {
+  const R = RENK[t]; const s = sekil().yuzey(26, 84, (u, w) => { const [a, d, y] = kesit(u); const b = w * IKIPI; return [a * kuv(Math.cos(b)), y, -d * kuv(Math.sin(b))]; }, (u, w) => ON(u < 0.035 ? R.yaka : R.govde(0.68 * kuv(Math.cos(w * IKIPI)))));
+  for (const [y, c] of [[-1, R.sol], [1, R.sag]]) { const A = [y * 0.5, 0.56, 0]; const B = [y * 1.0, 0.1, 0]; s.yuzey(10, 22, (u, w) => { const b = w * IKIPI; const r = 0.27 - u * 0.03; const e = [-(B[1] - A[1]), (B[0] - A[0])].map((q) => q / 0.68); return [A[0] + (B[0] - A[0]) * u + e[0] * r * Math.cos(b), A[1] + (B[1] - A[1]) * u + e[1] * r * Math.cos(b), r * 0.95 * Math.sin(b)]; }, (u) => ON(u > 0.88 ? R.yaka : c)).kure(...A, 0.27, 0.26, 0.255, c, 10, 18); }
+  return s.ekle(sekil().simit(0, 0, 0, 0.235, 0.05, R.yaka).bitir(), yerlestir(0, 0.86, 0, Math.PI / 2, 0, 0, [1, 0.86, 1])).bitir();
+}
+/** Formanın eğimine oturan yazı yüzeyi: x, y −1..1 doku koordinatı olur. */
+const YAZI = { en: 0.5, boy: 0.56, y: 0.0 };
+const yaziYuzeyi = () => sekil().yuzey(14, 20, (u, w) => { const px = w * 2 - 1; const py = u * 2 - 1; const [a, d] = kesit((YAZI.y + py * YAZI.boy + 0.95) / 1.85); return [px, py, d * Math.max(0, 1 - Math.abs((px * YAZI.en) / a) ** US) ** (1 / US) + 0.012]; }, 0xffffff).bitir();
+function yaziResmi(o, t) {
+  const c = document.createElement('canvas'); c.width = c.height = 512; const g = c.getContext('2d'); const [ic, dis] = t === 'fb' ? ['#fff', '#0c1c45'] : t === 'bjk' ? ['#ffffff', '#d0021b'] : t === 'gs' ? ['#fff', '#4d0a16'] : ['#fff', '#0d3b2c'];
+  return { c, ciz() { g.clearRect(0, 0, 512, 512); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.fillStyle = ic; g.strokeStyle = dis; let p = 88; do { g.font = `800 ${p}px Manrope,sans-serif`; p -= 3; } while (g.measureText(o.kisa).width > 470 && p > 26); g.lineWidth = 16; g.strokeText(o.kisa, 256, 84); g.fillText(o.kisa, 256, 84); g.font = '800 330px Manrope,sans-serif'; g.lineWidth = 30; g.strokeText(o.no || '', 256, 320); g.fillText(o.no || '', 256, 320); } };
+}
+const TUR = { yildiz: 0xffd23f, altin: 0xffc02e, gumus: 0xcfdbe6, bronz: 0xe08a4a, yok: 0x9aa0a8 };
+const yumusak = (u) => 1 - (1 - Math.min(1, Math.max(0, u))) ** 3;
+
+/** o: {t, no, kisa, kaleci}, s: haftanın istatistiği ya da boş, tur: kart türü. WebGL2 yoksa null. */
+function oyuncuSahnesi(tuval, { o, s, tur }) {
+  let m; try { m = motorKur(tuval, null, true); } catch { m = null; } if (!m) return null; const t = o.kaleci ? 'kaleci' : o.t; const R = TUR[tur]; const yazi = yaziResmi(o, t); yazi.ciz(); let doku = m.doku(yazi.c); document.fonts?.ready?.then(() => { if (!kapandi) { yazi.ciz(); doku = m.doku(yazi.c, doku); uyan(); } });
+  const A = { forma: m.ag(formaModeli(t)), yazi: m.ag(yaziYuzeyi()), taban: m.ag(sekil().torna([[0, 0], [1.5, 0], [1.56, 0.05], [1.5, 0.2], [1.4, 0.24], [0, 0.24]], 0x23262e, 60).bitir()), cizgi: m.ag(sekil().simit(0, 0, 0, 1.42, 0.022, 0xffffff).bitir()), dilim: m.ag(sekil().kutu(0, 0, 0, 0.09, 0.07, 0.2, 0.02, 0xffffff).bitir()), top: m.ag(topModeli()), kart: m.ag(sekil().kutu(0, 0, 0, 0.3, 0.44, 0.045, 0.02, 0xffffff).bitir()), huni: m.ag(sekil().torna([[1, 0], [0.1, 1]], 0xffffff, 30).bitir()), kup: m.ag(sekil().kutu(0, 0, 0, 1, 1, 0.2, 0, 0xffffff).bitir()) };
+  const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches; const bas = performance.now(); let aci = 0; let hiz = 0; let tut = null; let no = 0; let kapandi = false; const DILIM = 45; const gol = Math.min(5, s?.gol ?? 0); const kartlar = [...Array(Math.min(2, s?.sari ?? 0)).fill(0xffd23f), ...Array(s?.kir ? 1 : 0).fill(0xe5352b)];
+  const uyan = () => { if (!no && !kapandi) no = requestAnimationFrame(kare); };
+  function kare(n) {
+    no = 0; if (kapandi) return; const z = sakin ? 9 : (n - bas) / 1000; if (!tut) { aci += hiz; hiz *= 0.94; if (Math.abs(hiz) < 0.002) aci *= 0.97; } const oran = (tuval.clientWidth || 1) / (tuval.clientHeight || 1); const goz = [0, 1.75, 6.6]; const l = [];
+    const don = Math.PI + (1 - yumusak(z / 1.5)) * -Math.PI * 1.5 + (sakin ? 0 : Math.sin(Math.max(0, z - 1.4) * 0.8) * 0.42) + aci; const F = yerlestir(0, 1.62 + Math.sin(z * 1.7) * 0.035, 0, 0, don, 0, 1.12 * (0.6 + 0.4 * yumusak(z / 0.9)));
+    l.push({ a: A.taban, m: yerlestir(0, 0, 0), p: 0.7 }, { a: A.cizgi, m: yerlestir(0, 0.245, 0, Math.PI / 2), r: R, i: 0.9 }, { a: A.forma, m: F, p: 0.28 }, { a: A.yazi, m: carp4(F, yerlestir(0, YAZI.y, 0, 0, Math.PI, 0, [YAZI.en, YAZI.boy, 1])), d: doku, dm: 2, p: 0.2, g: false });
+    const dolu = ((s?.dk ?? 0) / 90) * DILIM * yumusak((z - 0.5) / 1.3); for (let i = 0; i < DILIM; i++) { const a = Math.PI / 2 - ((i + 0.5) / DILIM) * IKIPI; const v = i < dolu; l.push({ a: A.dilim, m: yerlestir(Math.cos(a) * 1.78, 0.05 + (v ? 0.04 : 0), Math.sin(a) * 1.78, 0, Math.PI / 2 - a), r: v ? R : 0x454b57, i: v ? 0.75 : 0, g: false }); }
+    for (let i = 0; i < gol; i++) { const u = Math.min(1, Math.max(0, (z - 1.1 - i * 0.22) / 0.7)); if (!u) continue; const x = (i - (gol - 1) / 2) * 0.5; const zip = Math.abs(Math.cos(u * Math.PI * 1.5)) * (1 - u); l.push({ a: A.top, m: yerlestir(x, 0.46 + zip * 1.8, 1.02 - Math.abs(x) * 0.12, z * 0.7 * (1 - u) + 0.4, z * 0.5 + i, 0, 0.22), p: 0.5 }); }
+    kartlar.forEach((r, i) => { const u = yumusak((z - 1.3 - i * 0.2) / 0.6); l.push({ a: A.kart, m: yerlestir(1.02 + i * 0.13, 0.24 + 0.24 * u, 0.72 - i * 0.16, -0.12, -0.35 + (1 - u) * 5, 0, Math.max(0.01, u)), r, p: 0.6 }); });
+    for (const y of [-1, 1]) l.push({ a: A.huni, m: yerlestir(0, 0.25, -0.3, 0, 0, y * 0.4, [1.2, 5.4, 1.2]), r: R, s: 0.07 * yumusak(z / 0.8), i: 1, g: false });
+    if (tur === 'yildiz' || gol) for (let i = 0; i < 34; i++) { const u = (z * 0.22 + i * 0.137) % 1; l.push({ a: A.kup, m: yerlestir(Math.sin(i * 12.9) * 2.3, 4.2 - u * 4.4, Math.cos(i * 7.7) * 1.1 - 0.4, z * 3 + i, z * 2 + i, 0, 0.055), r: [R, 0xffffff, 0xd8402f, 0x4f8fe8][i % 4], i: 0.3, g: false }); }
+    const aciK = oran > 1.05 ? 0.6 : 2 * Math.atan(Math.tan(0.3) / Math.max(0.55, oran / 1.05)); m.ciz({ gun: [-0.5, 0.9, 0.9], gunR: [1.75, 1.65, 1.5], ust: [0.62, 0.66, 0.76], alt: [0.3, 0.27, 0.27], pv: carp4(perspektif(aciK, oran, 1, 30), bakis(goz, [0, 1.42, 0])), goz, golge: { m: [0, 1.1, 0], r: 2.6 }, zemin: 0, l }); if (!sakin || tut) uyan();
+  }
+  const bas2 = (e) => { tut = { x: e.clientX }; hiz = 0; try { tuval.setPointerCapture(e.pointerId); } catch { /* yok say */ } uyan(); }; const cek = (e) => { if (!tut) return; hiz = (e.clientX - tut.x) * 0.012; aci += hiz; tut.x = e.clientX; }; const birak = () => { tut = null; };
+  tuval.addEventListener('pointerdown', bas2); tuval.addEventListener('pointermove', cek); tuval.addEventListener('pointerup', birak); tuval.addEventListener('pointercancel', birak); uyan();
+  return { kapat: () => { kapandi = true; cancelAnimationFrame(no); m.kapat(); } };
+}
+
+/** Tribünlü 3B saha: bir kez çizilir, resim olarak döner (Promise<adres | null>). */
+let sahaSozu = null;
+function sahaResmi() {
+  sahaSozu ??= new Promise((coz) => {
+    try {
+      const c = document.createElement('canvas'); const W = 760; const H = 1160; const m = motorKur(c, [W, H]); if (!m) { coz(null); return; } const B = 0xf4fff4; const s = sekil().kutu(0, -0.2, 0, 40, 0.3, 50, 0, 0x1d5b34); const cim = sekil(); for (let i = 0; i < 12; i++) cim.kutu(0, -0.02, -7.33 + i * 1.333, 10.8, 0.06, 1.333, 0, i % 2 ? 0x2f9a4c : 0x268a42);
+      const cz = (x, z, w, d) => cim.kutu(x, 0.02, z, w, 0.02, d, 0, B); for (const y of [-1, 1]) { cz(y * 5, 0, 0.07, 15); cz(0, y * 7.5, 10.07, 0.07); cz(0, y * 5.3, 5.6, 0.06); cz(-2.8, y * 6.4, 0.06, 2.2); cz(2.8, y * 6.4, 0.06, 2.2); cz(0, y * 6.7, 2.6, 0.05); cz(-1.3, y * 7.1, 0.05, 0.8); cz(1.3, y * 7.1, 0.05, 0.8); } cz(0, 0, 10, 0.06); cim.ekle(sekil().simit(0, 0, 0, 1.45, 0.032, B).bitir(), yerlestir(0, 0.01, 0, Math.PI / 2)).kure(0, 0.02, 0, 0.1, 0.03, 0.1, B, 6, 10);
+      const kale = sekil(); for (const x of [-1, 1]) kale.cubuk([x, 0, 0], [x, 0.85, 0], 0.045, 0xffffff, 10).cubuk([x, 0.85, 0], [x, 0, -0.7], 0.02, 0xffffff, 6); kale.cubuk([-1, 0.85, 0], [1, 0.85, 0], 0.045, 0xffffff, 10); for (let i = 0; i <= 10; i++) kale.cubuk([-1 + i * 0.2, 0.85, 0], [-1 + i * 0.2, 0, -0.7], 0.008, 0xe8eef2, 4); for (let i = 1; i < 6; i++) kale.cubuk([-1, 0.85 - i * 0.14, -i * 0.117], [1, 0.85 - i * 0.14, -i * 0.117], 0.008, 0xe8eef2, 4);
+      const trib = sekil(); const seyir = sekil(); const TON = [0xd8302f, 0xf8c62a, 0x1c3a86, 0xf5f5f5, 0x1b1b1f, 0xf8c62a]; let n = 7; const rast = () => { n = (n * 16807) % 2147483647; return n / 2147483647; }; for (let k = 0; k < 7; k++) { const z = -8.9 - k * 0.62; const y = 0.35 + k * 0.42; trib.kutu(0, y / 2, z, 17, y, 0.62, 0, k % 2 ? 0x5c6675 : 0x6b7686); for (let i = 0; i < 44; i++) { if (rast() < 0.12) continue; const x = -8.2 + i * 0.38 + rast() * 0.12; seyir.kure(x, y + 0.17, z, 0.13, 0.19, 0.12, TON[Math.floor(rast() * 6)], 5, 7).kure(x, y + 0.42, z, 0.085, 0.095, 0.085, 0xe9b48b, 5, 7); } } trib.kutu(0, 0.28, -8.35, 12.5, 0.5, 0.1, 0.02, 0x15171c); for (let i = 0; i < 6; i++) trib.kutu(-5 + i * 2, 0.29, -8.28, 1.7, 0.3, 0.03, 0, [0.95, 0.78, 0.2, 0.55]);
+      for (const x of [-6.6, 6.6]) { trib.cubuk([x, 0, -8.6], [x, 6.2, -9.2], 0.1, 0x9aa5b1, 10).kutu(x, 6.4, -9.1, 1.9, 1, 0.18, 0.05, 0x2a2f38); for (let i = 0; i < 8; i++) trib.kure(x - 0.66 + (i % 4) * 0.44, 6.18 + (i >> 2) * 0.44, -8.98, 0.16, 0.16, 0.06, [1, 0.97, 0.82, 1], 6, 10); }
+      const goz = [0, 16.5, 15.4]; const l = [s, cim, trib, seyir].map((x) => ({ a: m.ag(x.bitir()), m: yerlestir(0, 0, 0), p: 0.15 })); const k = m.ag(kale.bitir()); l.push({ a: k, m: yerlestir(0, 0, -7.5), p: 0.4 }, { a: k, m: yerlestir(0, 0, 7.5, 0, Math.PI), p: 0.4 });
+      m.ciz({ gun: [-0.55, 1, 0.45], gunR: [1.35, 1.3, 1.12], ust: [0.42, 0.47, 0.55], alt: [0.24, 0.24, 0.2], pv: carp4(perspektif(0.79, W / H, 2, 70), bakis(goz, [0, 0, -1.55])), goz, golge: { m: [0, 0, -1], r: 11 }, zemin: 0x16264d, sis: [0x16264d, 0.25, 0, 30], l }); c.toBlob((b) => { coz(b ? URL.createObjectURL(b) : null); m.kapat(); }, 'image/jpeg', 0.86);
+    } catch { coz(null); }
+  }); return sahaSozu;
+}
+
+return { formaModeli, oyuncuSahnesi, sahaResmi };
+})();
 M["oyuncu-kart.js"] = (() => {
 // Garaj — oyuncu kartı (saf): haftanın maç istatistiğini kadrodaki oyuncuyla eşler, kart puanını hesaplar.
 
@@ -14873,6 +15114,34 @@ function kartPuani(s, m) {
 const kartTuru = (p) => (p === null || p === undefined ? 'yok' : p >= 82 ? 'yildiz' : p >= 72 ? 'altin' : p >= 65 ? 'gumus' : 'bronz');
 
 return { haftaIstatistigi, kartPuani, kartTuru };
+})();
+M["oyuncu-detay.js"] = (() => {
+// Garaj — Haftanın 11'inde bir oyuncuya dokununca açılan maç karnesi: üstte dönen 3B forma, altta skor tabelası ve istatistikler.
+const { armaHtml } = M["arma.js"];
+const { oyuncuSahnesi } = M["oyuncu-uc.js"];
+const { TAKIM } = M["kadro.js"];
+const { kartTuru } = M["oyuncu-kart.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KULUP = { gs: '3604', fb: '3592', bjk: '3590' };
+/** Karnedeki kutular: [ad, değer, vurgu]. */
+function karne(s) { return [['Süre', `${s.dk}’`, s.dk >= 90 ? 'iyi' : ''], ['Gol', s.gol, s.gol ? 'iyi' : ''], ['Kadro', s.ilk ? 'İlk 11' : 'Yedek', ''], ['Sarı kart', s.sari, s.sari ? 'sari' : ''], ['Kırmızı kart', s.kir, s.kir ? 'kotu' : ''], ['Yenen gol', s.ye, s.ye ? '' : 'iyi']]; }
+/** islem: {degistir, cikar} verilirse düğmeleri çıkar. */
+function oyuncuDetay({ o, kisa, hatAdi, s, puan, hafta, alt = '', rakipAd = '', islem = null }) {
+  document.querySelector('.od')?.remove(); const tur = kartTuru(puan); const d = document.createElement('dialog'); d.className = `od od-${tur}`; d.setAttribute('aria-label', `${o.ad}, ${hafta}. hafta istatistikleri`); const biz = { arma: armaHtml({ id: KULUP[o.t], ad: TAKIM[o.t] }, TAKIM[o.t]), ad: TAKIM[o.t] };
+  let tabela = ''; if (s) { const onlar = { arma: armaHtml({ id: '', ad: s.rakip }, rakipAd), ad: rakipAd }; const [ev, dep] = s.evMi ? [biz, onlar] : [onlar, biz]; const [a, b] = s.evMi ? [s.at, s.ye] : [s.ye, s.at]; tabela = `<div class="od-tabela"><span>${ev.arma}<b>${esc(ev.ad)}</b></span><strong>${a}<i>-</i>${b}</strong><span>${dep.arma}<b>${esc(dep.ad)}</b></span></div>`; }
+  d.innerHTML = `<button class="od-kapat" data-od="kapat" aria-label="Kapat">×</button><div class="od-sahne"><canvas></canvas><div class="od-puan"><b>${puan ?? '–'}</b><small>${esc(hatAdi)}</small></div><div class="od-kulup">${biz.arma}</div></div>
+    <h3>${esc(o.ad)}</h3><p class="od-alt">${hafta}. hafta${alt ? ` · ${esc(alt)}` : ''}</p>${tabela}
+    ${s ? `<div class="od-ist">${karne(s).map(([a, b, v]) => `<span class="${v}"><b>${b}</b><small>${a}</small></span>`).join('')}</div>${s.kk ? '<p class="od-alt">Kendi kalesine gol attı.</p>' : ''}` : `<p class="od-yok">${s === null ? 'Bu hafta ligde oynamadı.' : 'Maç istatistiği daha gelmedi.'}</p>`}
+    <div class="od-is">${islem ? '<button class="ana" data-od="degistir">Başkasını seç</button><button data-od="cikar">Kadrodan çıkar</button>' : '<button class="ana" data-od="kapat">Tamam</button>'}</div>`;
+  let sahne = null; const sayac = { no: 0 }; const bit = () => { cancelAnimationFrame(sayac.no); sahne?.kapat(); sahne = null; d.remove(); window.removeEventListener('hashchange', bit); };
+  d.addEventListener('close', bit); window.addEventListener('hashchange', bit); d.addEventListener('click', (e) => { if (e.target === d) { bit(); return; } const x = e.target.closest('[data-od]')?.dataset.od; if (!x) return; bit(); islem?.[x]?.(); });
+  document.body.append(d); d.showModal(); const tuval = d.querySelector('canvas'); sahne = oyuncuSahnesi(tuval, { o: { t: o.t, no: o.no, kisa, kaleci: hatAdi === 'Kaleci' }, s, tur }); if (!sahne) d.classList.add('od-duz');
+  if (puan && !matchMedia('(prefers-reduced-motion: reduce)').matches) { const e = d.querySelector('.od-puan b'); const bas = performance.now(); const say = (n) => { const u = Math.min(1, (n - bas) / 1200); e.textContent = Math.round(puan * (1 - (1 - u) ** 3)); if (u < 1 && d.isConnected) sayac.no = requestAnimationFrame(say); }; sayac.no = requestAnimationFrame(say); }
+  return bit;
+}
+
+return { karne, oyuncuDetay };
 })();
 M["onbir-mantik.js"] = (() => {
 // Garaj — Haftanın 11'i (saf): oylama zamanı, oy geçerliliği, 4-4-2 sonucu.
@@ -14915,6 +15184,9 @@ const { onlineMumkun, yaz, sil, dinle } = M["bulut.js"];
 const { aktifUye, uyeDinle } = M["online.js"];
 const { coinDinle, coinVerisi, simdi } = M["coin.js"];
 const { TAKIM, oyuncuId } = M["kadro.js"];
+const { oyuncuDetay } = M["oyuncu-detay.js"];
+const { sahaResmi } = M["oyuncu-uc.js"];
+const { kisaAd } = M["mac.js"];
 const { haftaIstatistigi, kartPuani, kartTuru } = M["oyuncu-kart.js"];
 const { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu } = M["onbir-mantik.js"];
 
@@ -14939,11 +15211,11 @@ const kisa = (ad) => (/^(Oh Hyeon)/.test(ad) ? 'Oh' : /^Barış Alper/.test(ad) 
 function onbirDurumu() { const l = oylamalar(coinVerisi().maclar); const t = simdi(); const a = l.find((o) => oylamaDurumu(o, t) === 'acik'); if (a) return `${a.hafta}. hafta oylaması açık, ${kalan(a.bit - t)} kaldı.`; const b = l.find((o) => oylamaDurumu(o, t) === 'bekliyor'); return b ? `${b.hafta}. hafta oylaması ${zaman(b.bas)} açılacak.` : 'Beşiktaş, Fenerbahçe ve Galatasaray’dan haftanın en iyileri.'; }
 
 function onbirSayfasi(kok) {
-  let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false; let haftalar = {}; let basaDon = false;
+  let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false; let haftalar = {}; let basaDon = false; let kapatDetay = null;
   const ist = (o, hafta) => haftaIstatistigi(o, haftalar[hafta]); const puan = (o, hafta) => kartPuani(ist(o, hafta), o.m);
   const istGetir = async () => { try { const r = await fetch(`data/oyuncular.json?v=${Math.floor(Date.now() / 60000)}`); if (!r.ok) return; haftalar = (await r.json()).haftalar ?? {}; ciz(); } catch { /* istatistiksiz de oy verilir */ } };
   const cerceve = (ic) => `<div class="on-sayfa ob-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Haftanın 11’i</h2></div>${ic}</div>`;
-  const yer = (o, i, alt, dugme, hafta) => `<${dugme ? `button data-yuva="${i}"` : 'div'} class="ob-oyuncu ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? `${esc(o.ad)}${puan(o, hafta) ? `, puanı ${puan(o, hafta)}` : ''}` : 'seçilmedi'}">${o ? kartHtml(o, ist(o, hafta), YUVALAR[i], false, alt) : `<span class="oc oc-secilmedi"><b>+</b><small>${hatAdi[YUVALAR[i]]}</small></span>`}</${dugme ? 'button' : 'div'}>`;
+  const yer = (o, i, alt, dugme, hafta) => `<${dugme ? `button data-yuva="${i}"` : o ? `button data-bak="${o.id}" data-bi="${i}" data-bh="${hafta}" data-alt="${esc(alt ?? '')}"` : 'div'} class="ob-oyuncu ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? `${esc(o.ad)}${puan(o, hafta) ? `, puanı ${puan(o, hafta)}` : ''}` : 'seçilmedi'}">${o ? kartHtml(o, ist(o, hafta), YUVALAR[i], false, alt) : `<span class="oc oc-secilmedi"><b>+</b><small>${hatAdi[YUVALAR[i]]}</small></span>`}</${dugme || o ? 'button' : 'div'}>`;
   const saha = (l, dugme, hafta) => { let i = 0; return `<div class="ob-saha">${HATLAR.map(([, n]) => `<div class="ob-hat">${Array.from({ length: n }, () => { const x = l[i]; const h = yer(x?.o, i, x?.alt, dugme, hafta); i++; return h; }).join('')}</div>`).reverse().join('')}</div>`; };
   const takimYazi = '<p class="ob-takimlar"><span class="t-gs">Galatasaray</span><span class="t-fb">Fenerbahçe</span><span class="t-bjk">Beşiktaş</span></p>';
 
@@ -14977,7 +15249,7 @@ function onbirSayfasi(kok) {
       const n = sec.filter(Boolean).length; const katilan = Object.values(oylar[`h${acik.hafta}`] ?? {}).length;
       govde += `<section class="id-cuzdan"><div><span>${acik.hafta}. hafta oylaması</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${zaman(acik.bit)} kapanır. Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
         ${saha(sec.map((id) => (id ? { o: kadro.get(id) } : null)), degistir, acik.hafta)}${takimYazi}${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
-        ${degistir ? `${yuva !== null ? listeHtml(kadro, acik.hafta) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada bir yere dokunup oyuncu seç (${n}/11).`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
+        ${degistir ? `${yuva !== null ? listeHtml(kadro, acik.hafta) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada boş yere dokunup oyuncu seç (${n}/11). Seçtiğine dokununca maç istatistikleri açılır.`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
     } else if (gelecek) govde += `<section class="id-cuzdan"><div><span>Sıradaki oylama</span><b class="ob-kalan">${gelecek.hafta}. hafta</b></div><p>Son maçtan sonra, ${zaman(gelecek.bas)} açılır ve 24 saat sürer.</p></section>`;
     else govde += '<section class="kart"><p>Yeni haftanın maç saatleri açıklanınca oylama zamanı burada yazacak.</p></section>';
     if (biten.length) { const o = biten.find((x) => x.hafta === secHafta) ?? biten[0]; govde += `<h3 class="bolum">${o.hafta}. haftanın 11’i</h3>${biten.length > 1 ? `<div class="id-haftalar">${biten.map((x) => `<button class="kucuk ${x === o ? 'secili' : ''}" aria-pressed="${x === o}" data-hafta="${x.hafta}">${x.hafta}. hafta</button>`).join('')}</div>` : ''}${sonucHtml(o, kadro)}`; }
@@ -14988,6 +15260,9 @@ function onbirSayfasi(kok) {
   kok.addEventListener('click', async (e) => {
     if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#onbir'); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset; const u = aktifUye(); hata = ''; bilgi = '';
+    const bak = (id, i, hafta, alt, islem) => { const o = kadroKur(ek).get(id); if (!o) return; const s = ist(o, hafta); kapatDetay = oyuncuDetay({ o, kisa: kisa(o.ad), hatAdi: hatAdi[YUVALAR[i]], s, puan: puan(o, hafta), hafta, alt, rakipAd: s ? kisaAd({ id: '', ad: s.rakip }) : '', islem }); };
+    if (x.bak) { bak(x.bak, Number(x.bi), Number(x.bh), x.alt); return; }
+    if (x.yuva && sec[x.yuva]) { const i = Number(x.yuva); bak(sec[i], i, hazirlanan, '', { degistir: () => { yuva = i; basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, cikar: () => { sec[i] = null; yuva = null; ciz(); } }); return; }
     if (x.yuva) { yuva = Number(x.yuva); basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (x.takim) { takim = x.takim; basaDon = true; ciz(); } else if (x.hafta) { secHafta = Number(x.hafta); ciz(); }
     else if (x.oyuncu) { sec[yuva] = sec[yuva] === x.oyuncu ? null : x.oyuncu; const s = sec.findIndex((v, i) => !v && YUVALAR[i] === YUVALAR[yuva]); const g = s >= 0 ? s : sec.findIndex((v) => !v); if (sec[yuva]) yuva = g >= 0 ? g : null; basaDon = true; ciz(); }
     else if (x.gizle) { try { if (ek[x.gizle] && !ek[x.gizle].gizli) await sil(`onbir/kadro/${x.gizle}`); else if (ek[x.gizle]?.gizli) await sil(`onbir/kadro/${x.gizle}`); else await yaz(`onbir/kadro/${x.gizle}`, { gizli: true }); } catch { hata = 'Kadro değiştirilemedi.'; ciz(); } }
@@ -14995,8 +15270,9 @@ function onbirSayfasi(kok) {
     else if (x.is === 'oyla') { const o = oylamalar(coinVerisi().maclar).find((v) => oylamaDurumu(v, simdi()) === 'acik'); if (!o || !oyGecerli(sec, kadroKur(ek))) { hata = o ? 'Seçtiğin bir oyuncu artık kadroda değil, yerine başkasını seç.' : 'Oylama kapandı.'; ciz(); return; } mesgul = true; ciz(); try { await yaz(`onbir/oy/h${o.hafta}/${u.id}`, { k: sec.join(','), z: { '.sv': 'timestamp' } }); bilgi = 'Oyun kaydedildi. Oylama kapanana kadar değiştirebilirsin.'; degistir = false; yuva = null; } catch { hata = 'Oyun kaydedilemedi, tekrar dene.'; } mesgul = false; ciz(); window.scrollTo(0, 0); }
   });
   kok.addEventListener('submit', async (e) => { e.preventDefault(); const f = new FormData(e.target); const ad = String(f.get('ad')).trim(); const no = Number(f.get('no')) || 0; if (ad.length < 2) return; document.activeElement?.blur(); try { await yaz(`onbir/kadro/${oyuncuId(f.get('t'), ad)}`, { ad, no, t: f.get('t'), m: f.get('m') }); } catch { hata = 'Oyuncu eklenemedi.'; } ciz(); });
+  sahaResmi().then((u) => { if (u && !kapandi) kok.style.setProperty('--ob-resim', `url(${u})`); });
   istGetir(); const saat = setInterval(yenile, 60_000); const istSaat = setInterval(istGetir, 5 * 60_000); kapat.push(coinDinle(yenile), uyeDinle(yenile));
-  return () => { kapandi = true; clearInterval(saat); clearInterval(istSaat); kapat.forEach((k) => k()); };
+  return () => { kapandi = true; kapatDetay?.(); kok.style.removeProperty('--ob-resim'); clearInterval(saat); clearInterval(istSaat); kapat.forEach((k) => k()); };
 }
 
 return { onbirDurumu, onbirSayfasi };
@@ -15083,7 +15359,8 @@ const { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } = M["turnuva.js"];
 const { botSayfasi } = M["bot.js"];
 const { misafirSayfasi, misafirMasasi } = M["misafir.js"];
 const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
-const { logoHtml, logoDinle, LOGO_ADI } = M["logo.js"];
+const { logoHtml, logoDinle, ozelLogo, LOGO_ADI } = M["logo.js"];
+const { simge3, simgeCanlandir, simgeBas } = M["simge-uc.js"];
 const { davetBaslat } = M["davet.js"];
 const { kasaSeridi } = M["kasa-serit.js"];
 const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
@@ -15138,8 +15415,9 @@ const IKON = {
   sohbet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H9l-6 4zM8 9h8m-8 4h4"/></svg>',
   nasil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>',
 };
-const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
-const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
+const bolumLogo = (k) => (ozelLogo(k) ? logoHtml(k) : simge3(k, logoHtml(k)));
+const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${bolumLogo(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
+const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${simge3(k, IKON[k])}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
   temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
@@ -15157,21 +15435,21 @@ function anaSayfa() {
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
-      <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
+      <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Tek başına</h3>
-      <div class="parti tek">${TEK_OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu)}</small></a>`).join('')}</div></section>
+      <div class="parti tek">${TEK_OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu)}</small></a>`).join('')}</div></section>
     <section class="ana-bolum"><h3>Maç günü</h3>
       <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
-  temizle = sozKartiniKur($app.querySelector('.gun-soz'));
+  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); temizle = () => { kapatSoz?.(); kapatSimge(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
 const turnuvaYeri = () => { const u = aktifUye(); return u && onlineMumkun() && coinVerisi().hazir ? turnuvaKutusu(u.id, simdi()) : ''; };
-function turnuvaYenile() { const e = document.getElementById('turnuva-kutu'); if (!e) return; const h = turnuvaYeri(); const k = h.replace(/>[\d:]+<\/strong>/g, '><'); if (e.dataset.son !== k) { e.dataset.son = k; e.innerHTML = h; } }
+function turnuvaYenile() { const e = document.getElementById('turnuva-kutu'); if (!e) return; const h = turnuvaYeri(); const k = h.replace(/>[\d:]+<\/strong>/g, '><'); if (e.dataset.son !== k) { const ilk = e.dataset.son === undefined && e.innerHTML; e.dataset.son = k; if (!ilk || !e.querySelector('.s3')) { e.innerHTML = h; simgeBas([e.querySelector('.s3')]); } } }
 
 // ---------- Yönlendirme ----------
 const SAYFALAR = {
@@ -15217,7 +15495,8 @@ setInterval(turnuvaYenile, 5000);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
 uyeYukle().then(() => { if (anadayim()) { anaSayfa(); } });
-logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
+simgeBas([...document.querySelectorAll('.kapi-logo .s3, .ust .logo .s3')]);
+logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] :is(.logo-kutu, .s3)`); if (e && ozelLogo(k)) (e.closest('.s3') ?? e).outerHTML = logoHtml(k); } });
 coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); turnuvaYenile(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).

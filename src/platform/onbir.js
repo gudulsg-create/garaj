@@ -3,6 +3,9 @@ import { onlineMumkun, yaz, sil, dinle } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, simdi } from './coin.js';
 import { TAKIM, oyuncuId } from './kadro.js';
+import { oyuncuDetay } from './oyuncu-detay.js';
+import { sahaResmi } from './oyuncu-uc.js';
+import { kisaAd } from './mac.js';
 import { haftaIstatistigi, kartPuani, kartTuru } from './oyuncu-kart.js';
 import { HATLAR, YUVALAR, kadroKur, oylamalar, oylamaDurumu, oyGecerli, onbirSonucu } from './onbir-mantik.js';
 
@@ -27,11 +30,11 @@ const kisa = (ad) => (/^(Oh Hyeon)/.test(ad) ? 'Oh' : /^Barış Alper/.test(ad) 
 export function onbirDurumu() { const l = oylamalar(coinVerisi().maclar); const t = simdi(); const a = l.find((o) => oylamaDurumu(o, t) === 'acik'); if (a) return `${a.hafta}. hafta oylaması açık, ${kalan(a.bit - t)} kaldı.`; const b = l.find((o) => oylamaDurumu(o, t) === 'bekliyor'); return b ? `${b.hafta}. hafta oylaması ${zaman(b.bas)} açılacak.` : 'Beşiktaş, Fenerbahçe ve Galatasaray’dan haftanın en iyileri.'; }
 
 export function onbirSayfasi(kok) {
-  let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false; let haftalar = {}; let basaDon = false;
+  let kapandi = false; let oylar = null; let ek = {}; let hata = ''; let bilgi = ''; let sec = Array(11).fill(null); let yuva = null; let takim = 'hepsi'; let secHafta = null; let hazirlanan = null; let mesgul = false; let degistir = false; const kapat = []; let bagli = false; let haftalar = {}; let basaDon = false; let kapatDetay = null;
   const ist = (o, hafta) => haftaIstatistigi(o, haftalar[hafta]); const puan = (o, hafta) => kartPuani(ist(o, hafta), o.m);
   const istGetir = async () => { try { const r = await fetch(`data/oyuncular.json?v=${Math.floor(Date.now() / 60000)}`); if (!r.ok) return; haftalar = (await r.json()).haftalar ?? {}; ciz(); } catch { /* istatistiksiz de oy verilir */ } };
   const cerceve = (ic) => `<div class="on-sayfa ob-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Haftanın 11’i</h2></div>${ic}</div>`;
-  const yer = (o, i, alt, dugme, hafta) => `<${dugme ? `button data-yuva="${i}"` : 'div'} class="ob-oyuncu ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? `${esc(o.ad)}${puan(o, hafta) ? `, puanı ${puan(o, hafta)}` : ''}` : 'seçilmedi'}">${o ? kartHtml(o, ist(o, hafta), YUVALAR[i], false, alt) : `<span class="oc oc-secilmedi"><b>+</b><small>${hatAdi[YUVALAR[i]]}</small></span>`}</${dugme ? 'button' : 'div'}>`;
+  const yer = (o, i, alt, dugme, hafta) => `<${dugme ? `button data-yuva="${i}"` : o ? `button data-bak="${o.id}" data-bi="${i}" data-bh="${hafta}" data-alt="${esc(alt ?? '')}"` : 'div'} class="ob-oyuncu ${yuva === i ? 'secili' : ''}" aria-label="${hatAdi[YUVALAR[i]]}: ${o ? `${esc(o.ad)}${puan(o, hafta) ? `, puanı ${puan(o, hafta)}` : ''}` : 'seçilmedi'}">${o ? kartHtml(o, ist(o, hafta), YUVALAR[i], false, alt) : `<span class="oc oc-secilmedi"><b>+</b><small>${hatAdi[YUVALAR[i]]}</small></span>`}</${dugme || o ? 'button' : 'div'}>`;
   const saha = (l, dugme, hafta) => { let i = 0; return `<div class="ob-saha">${HATLAR.map(([, n]) => `<div class="ob-hat">${Array.from({ length: n }, () => { const x = l[i]; const h = yer(x?.o, i, x?.alt, dugme, hafta); i++; return h; }).join('')}</div>`).reverse().join('')}</div>`; };
   const takimYazi = '<p class="ob-takimlar"><span class="t-gs">Galatasaray</span><span class="t-fb">Fenerbahçe</span><span class="t-bjk">Beşiktaş</span></p>';
 
@@ -65,7 +68,7 @@ export function onbirSayfasi(kok) {
       const n = sec.filter(Boolean).length; const katilan = Object.values(oylar[`h${acik.hafta}`] ?? {}).length;
       govde += `<section class="id-cuzdan"><div><span>${acik.hafta}. hafta oylaması</span><b class="ob-kalan">${kalan(acik.bit - t)}</b></div><p>${zaman(acik.bit)} kapanır. Şu ana kadar ${katilan} kişi oy verdi, sonuç kapanınca açıklanır.</p></section>${bilgi ? `<p class="iyi" role="status">${bilgi}</p>` : ''}
         ${saha(sec.map((id) => (id ? { o: kadro.get(id) } : null)), degistir, acik.hafta)}${takimYazi}${hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : ''}
-        ${degistir ? `${yuva !== null ? listeHtml(kadro, acik.hafta) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada bir yere dokunup oyuncu seç (${n}/11).`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
+        ${degistir ? `${yuva !== null ? listeHtml(kadro, acik.hafta) : `<p class="ms-durum">${n === 11 ? 'Kadron hazır.' : `Sahada boş yere dokunup oyuncu seç (${n}/11). Seçtiğine dokununca maç istatistikleri açılır.`}</p>`}<button class="ana id-yatir" data-is="oyla" ${n === 11 && !mesgul ? '' : 'disabled'}>${mesgul ? 'Gönderiliyor…' : benim ? 'Oyumu güncelle' : 'Oyumu ver'}</button>` : '<button data-is="degistir">Oyumu değiştir</button>'}`;
     } else if (gelecek) govde += `<section class="id-cuzdan"><div><span>Sıradaki oylama</span><b class="ob-kalan">${gelecek.hafta}. hafta</b></div><p>Son maçtan sonra, ${zaman(gelecek.bas)} açılır ve 24 saat sürer.</p></section>`;
     else govde += '<section class="kart"><p>Yeni haftanın maç saatleri açıklanınca oylama zamanı burada yazacak.</p></section>';
     if (biten.length) { const o = biten.find((x) => x.hafta === secHafta) ?? biten[0]; govde += `<h3 class="bolum">${o.hafta}. haftanın 11’i</h3>${biten.length > 1 ? `<div class="id-haftalar">${biten.map((x) => `<button class="kucuk ${x === o ? 'secili' : ''}" aria-pressed="${x === o}" data-hafta="${x.hafta}">${x.hafta}. hafta</button>`).join('')}</div>` : ''}${sonucHtml(o, kadro)}`; }
@@ -76,6 +79,9 @@ export function onbirSayfasi(kok) {
   kok.addEventListener('click', async (e) => {
     if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#onbir'); return; }
     const b = e.target.closest('button'); if (!b || b.disabled) return; const x = b.dataset; const u = aktifUye(); hata = ''; bilgi = '';
+    const bak = (id, i, hafta, alt, islem) => { const o = kadroKur(ek).get(id); if (!o) return; const s = ist(o, hafta); kapatDetay = oyuncuDetay({ o, kisa: kisa(o.ad), hatAdi: hatAdi[YUVALAR[i]], s, puan: puan(o, hafta), hafta, alt, rakipAd: s ? kisaAd({ id: '', ad: s.rakip }) : '', islem }); };
+    if (x.bak) { bak(x.bak, Number(x.bi), Number(x.bh), x.alt); return; }
+    if (x.yuva && sec[x.yuva]) { const i = Number(x.yuva); bak(sec[i], i, hazirlanan, '', { degistir: () => { yuva = i; basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, cikar: () => { sec[i] = null; yuva = null; ciz(); } }); return; }
     if (x.yuva) { yuva = Number(x.yuva); basaDon = true; ciz(); kok.querySelector('.ob-liste')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } else if (x.takim) { takim = x.takim; basaDon = true; ciz(); } else if (x.hafta) { secHafta = Number(x.hafta); ciz(); }
     else if (x.oyuncu) { sec[yuva] = sec[yuva] === x.oyuncu ? null : x.oyuncu; const s = sec.findIndex((v, i) => !v && YUVALAR[i] === YUVALAR[yuva]); const g = s >= 0 ? s : sec.findIndex((v) => !v); if (sec[yuva]) yuva = g >= 0 ? g : null; basaDon = true; ciz(); }
     else if (x.gizle) { try { if (ek[x.gizle] && !ek[x.gizle].gizli) await sil(`onbir/kadro/${x.gizle}`); else if (ek[x.gizle]?.gizli) await sil(`onbir/kadro/${x.gizle}`); else await yaz(`onbir/kadro/${x.gizle}`, { gizli: true }); } catch { hata = 'Kadro değiştirilemedi.'; ciz(); } }
@@ -83,6 +89,7 @@ export function onbirSayfasi(kok) {
     else if (x.is === 'oyla') { const o = oylamalar(coinVerisi().maclar).find((v) => oylamaDurumu(v, simdi()) === 'acik'); if (!o || !oyGecerli(sec, kadroKur(ek))) { hata = o ? 'Seçtiğin bir oyuncu artık kadroda değil, yerine başkasını seç.' : 'Oylama kapandı.'; ciz(); return; } mesgul = true; ciz(); try { await yaz(`onbir/oy/h${o.hafta}/${u.id}`, { k: sec.join(','), z: { '.sv': 'timestamp' } }); bilgi = 'Oyun kaydedildi. Oylama kapanana kadar değiştirebilirsin.'; degistir = false; yuva = null; } catch { hata = 'Oyun kaydedilemedi, tekrar dene.'; } mesgul = false; ciz(); window.scrollTo(0, 0); }
   });
   kok.addEventListener('submit', async (e) => { e.preventDefault(); const f = new FormData(e.target); const ad = String(f.get('ad')).trim(); const no = Number(f.get('no')) || 0; if (ad.length < 2) return; document.activeElement?.blur(); try { await yaz(`onbir/kadro/${oyuncuId(f.get('t'), ad)}`, { ad, no, t: f.get('t'), m: f.get('m') }); } catch { hata = 'Oyuncu eklenemedi.'; } ciz(); });
+  sahaResmi().then((u) => { if (u && !kapandi) kok.style.setProperty('--ob-resim', `url(${u})`); });
   istGetir(); const saat = setInterval(yenile, 60_000); const istSaat = setInterval(istGetir, 5 * 60_000); kapat.push(coinDinle(yenile), uyeDinle(yenile));
-  return () => { kapandi = true; clearInterval(saat); clearInterval(istSaat); kapat.forEach((k) => k()); };
+  return () => { kapandi = true; kapatDetay?.(); kok.style.removeProperty('--ob-resim'); clearInterval(saat); clearInterval(istSaat); kapat.forEach((k) => k()); };
 }

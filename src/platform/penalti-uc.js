@@ -18,6 +18,7 @@ function kaleci() {
   const forma = sekil().kutu(0, -6, 0, 27, 34, 14, 6, 0xffffff).cubuk([-11, 7, 0], [-27, 27, 3], 5, 0xffffff, 10).cubuk([11, 7, 0], [27, 27, 3], 5, 0xffffff, 10).kure(0, 31, 0, 12.4, 9, 12.4, 0xffffff, 8, 14).kutu(0, 30, 11, 17, 2.4, 12, 1, 0xffffff).bitir(); const t = sekil().kure(0, 24, 0, 11, 11.5, 10.5, 0xf0c79c, 10, 16).kure(-4, 24.500, 9.8, 1.5, 1.9, 1, 0x1d1b19, 5, 8).kure(4, 24.500, 9.8, 1.5, 1.9, 1, 0x1d1b19, 5, 8).cubuk([-3.5, 18.500, 9.8], [3.5, 18.500, 9.8], 0.8, 0x8d3b2a, 6).kutu(0, -24, 0, 27, 10, 14, 4, 0x3b4a57);
   for (const x of [-1, 1]) t.cubuk([x * 7, -26, 0], [x * 9, -40, 1], 5, 0xf0c79c, 10).cubuk([x * 9, -36, 1], [x * 9.5, -47, 1], 5.2, 0xfffaf0, 10).kutu(x * 9.5, -49, 4, 10, 6, 18, 2.5, 0x22252a).kure(x * 30, 31, 4, 8.5, 9.5, 6, 0xffd23f, 9, 14).kutu(x * 27, 25, 3, 9, 5, 9, 2, 0x1d1b19); return { forma, ten: t.bitir() };
 }
+export const topModeli = () => top();
 function top() { const s = sekil().kure(0, 0, 0, 1, 1, 1, 0xfffaf0, 16, 24); const f = (1 + Math.sqrt(5)) / 2; for (const a of [-1, 1]) for (const b of [-f, f]) for (const p of [[0, a, b], [a, b, 0], [b, 0, a]]) { const u = Math.hypot(...p); s.kure(...p.map((x) => (x / u) * 0.8), 0.31, 0.31, 0.31, 0x1d1b19, 7, 10); } return s.bitir(); }
 
 /** Kalıcı sahne; 3B yoksa null. guncelle({g: {atis bilgisi, hx, hy, kx, ky, aci}, renk, gec}) */

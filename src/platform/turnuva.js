@@ -8,6 +8,7 @@ import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
 import { SIMGE } from '../masa/tahta.js';
 import { K_SIMGE } from './kmasa-ekran.js';
 import { oturIste } from './devam.js';
+import { simge3 } from './simge-uc.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ZAMAN = { '.sv': 'timestamp' }; const SIM = { ...SIMGE, ...K_SIMGE }; const BOLGE = { timeZone: 'Europe/Istanbul' };
@@ -66,7 +67,7 @@ export function turnuvaSayfasi(kok) {
   });
   const k = [coinDinle(ciz), uyeDinle(ciz)]; let onceki = ''; const tik = setInterval(() => { const t = simdi(); const x = benimMacim(t); const h = `${kayitTurnuvasi(t)}|${Math.floor(t / 30_000)}|${x?.m.ad}|${x && macDurumu(x, t)[0]}`; if (h !== onceki) { onceki = h; ciz(); } }, 1000); return () => { kapandi = true; clearInterval(tik); k.forEach((f) => f()); };
 }
-const KUPA = '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M18 14H8c0 10 4 15 12 16M46 14h10c0 10-4 15-12 16" fill="none"/><path d="M18 9h28v14c0 10-6 17-14 17s-14-7-14-17z" fill="#ffd23f"/><path d="M28 40h8v8h-8z" fill="#ffd23f"/><path d="M20 48h24v8H20z" fill="#e5352b"/></g></svg>';
+const KUPA = simge3('kupa', '<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#141210" stroke-width="3" stroke-linejoin="round"><path d="M18 14H8c0 10 4 15 12 16M46 14h10c0 10-4 15-12 16" fill="none"/><path d="M18 9h28v14c0 10-6 17-14 17s-14-7-14-17z" fill="#ffd23f"/><path d="M28 40h8v8h-8z" fill="#ffd23f"/><path d="M20 48h24v8H20z" fill="#e5352b"/></g></svg>');
 /** Ana sayfa ve salondaki turnuva kutusu: maçın varsa rakibin ve saati, yoksa günün oyunu ve kaydı. */
 export function turnuvaKutusu(u, t) {
   const d = coinVerisi(); const x = benimMacim(t); const kn = kayitTurnuvasi(t); const o = oyunlari(kn)[0]; const l = katilanlar(kn, o, d.turnuva); const sn = sonTurnuva(t); const suren = gunluk(sn) && t < bitisi(sn) && katilanlar(sn, oyunlari(sn)[0], d.turnuva).length >= EN_AZ_KISI;

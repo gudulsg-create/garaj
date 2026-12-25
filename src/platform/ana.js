@@ -19,7 +19,8 @@ import { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
-import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
+import { logoHtml, logoDinle, ozelLogo, LOGO_ADI } from './logo.js';
+import { simge3, simgeCanlandir, simgeBas } from './simge-uc.js';
 import { davetBaslat } from './davet.js';
 import { kasaSeridi } from './kasa-serit.js';
 import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
@@ -74,8 +75,9 @@ const IKON = {
   sohbet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h18v14H9l-6 4zM8 9h8m-8 4h4"/></svg>',
   nasil: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg>',
 };
-const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${logoHtml(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
-const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${IKON[k]}<b>${b}</b><span>${esc(m)}</span></a>`;
+const bolumLogo = (k) => (ozelLogo(k) ? logoHtml(k) : simge3(k, logoHtml(k)));
+const bolumKart = (k, m) => `<a class="bolum-kart" href="#${k}">${bolumLogo(k)}<div><b>${LOGO_ADI[k]}</b><span>${esc(m)}</span></div></a>`;
+const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" href="${href}">${simge3(k, IKON[k])}<b>${b}</b><span>${esc(m)}</span></a>`;
 function anaSayfa() {
   temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
@@ -93,21 +95,21 @@ function anaSayfa() {
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
-      <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
+      <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
       ${site ? `<a class="online-kart" href="${u ? '#online' : '#giris'}"><b>Herkes kendi telefonundan</b><span>Bu oyunlarda rolünü ve kelimeni yalnız sen gör. Oda kur, kodu söyle.</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Tek başına</h3>
-      <div class="parti tek">${TEK_OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu)}</small></a>`).join('')}</div></section>
+      <div class="parti tek">${TEK_OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu)}</small></a>`).join('')}</div></section>
     <section class="ana-bolum"><h3>Maç günü</h3>
       <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
-  temizle = sozKartiniKur($app.querySelector('.gun-soz'));
+  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); temizle = () => { kapatSoz?.(); kapatSimge(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
 const turnuvaYeri = () => { const u = aktifUye(); return u && onlineMumkun() && coinVerisi().hazir ? turnuvaKutusu(u.id, simdi()) : ''; };
-function turnuvaYenile() { const e = document.getElementById('turnuva-kutu'); if (!e) return; const h = turnuvaYeri(); const k = h.replace(/>[\d:]+<\/strong>/g, '><'); if (e.dataset.son !== k) { e.dataset.son = k; e.innerHTML = h; } }
+function turnuvaYenile() { const e = document.getElementById('turnuva-kutu'); if (!e) return; const h = turnuvaYeri(); const k = h.replace(/>[\d:]+<\/strong>/g, '><'); if (e.dataset.son !== k) { const ilk = e.dataset.son === undefined && e.innerHTML; e.dataset.son = k; if (!ilk || !e.querySelector('.s3')) { e.innerHTML = h; simgeBas([e.querySelector('.s3')]); } } }
 
 // ---------- Yönlendirme ----------
 const SAYFALAR = {
@@ -153,7 +155,8 @@ setInterval(turnuvaYenile, 5000);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
 uyeYukle().then(() => { if (anadayim()) { anaSayfa(); } });
-logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
+simgeBas([...document.querySelectorAll('.kapi-logo .s3, .ust .logo .s3')]);
+logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] :is(.logo-kutu, .s3)`); if (e && ozelLogo(k)) (e.closest('.s3') ?? e).outerHTML = logoHtml(k); } });
 coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); turnuvaYenile(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
