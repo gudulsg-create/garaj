@@ -1,0 +1,53 @@
+// Garaj — Kafa Topu ekranı: üyelerden oyuncunu ve rakibini seç, bota karşı oyna.
+import { macKur, macAdim, kazanan, gucBul, GUCLER, ADIM } from './kafatopu.js';
+import { botKur } from './bot.js';
+import { sahaHtml, sahaKur } from './ekran.js';
+import { dongu, perde, kafaKur } from '../atari/cizim.js';
+import { rekorAl, rekorYaz } from '../atari/sahne.js';
+import { onlineMumkun, uyeleriGetir } from '../../platform/bulut.js';
+import { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } from '../../platform/online.js';
+import { efekt } from '../../platform/efekt.js';
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const YEDEK = ['Usta', 'Kalfa', 'Çırak', 'Boyacı', 'Kaportacı', 'Lastikçi', 'Şoför', 'Yıkamacı'].map((ad) => ({ id: `yedek-${ad}`, ad })); // üye listesi açılmayan yerde
+const ZOR = [['Kolay', 0.2], ['Orta', 0.55], ['Zor', 0.92]]; const SURE = 60; const AYAR = 'garaj-kafatopu';
+const ayarAl = () => { try { return JSON.parse(localStorage.getItem(AYAR)) ?? {}; } catch { return {}; } };
+
+export function baslat(kok) {
+  let uyeler = null; let kapandi = false; let mac = null; let seri = 0; const ayar = { zor: 1, ...ayarAl() }; if (!ZOR[ayar.zor]) ayar.zor = 1;
+  const adi = (id) => { const u = uyeler?.find((x) => x.id === id); return lakaplariAl()[id] || u?.ad || '?'; }; const kisa = (id) => adi(id).split(' ')[0]; const kafaAl = (id) => kafaKur(() => adi(id), () => fotoAl(id));
+  const sakla = () => { try { localStorage.setItem(AYAR, JSON.stringify(ayar)); } catch { /* yok say */ } };
+  const duzelt = () => { const var2 = (id) => uyeler.some((u) => u.id === id); if (!var2(ayar.ben)) ayar.ben = var2(aktifUye()?.id) ? aktifUye().id : uyeler[0].id; if (!var2(ayar.rakip) || ayar.rakip === ayar.ben) ayar.rakip = uyeler.find((u) => u.id !== ayar.ben).id; };
+  const kartlar = (tur) => uyeler.map(({ id }) => `<button type="button" class="kt-uye" data-${tur}="${esc(id)}" aria-pressed="${ayar[tur] === id}"${tur === 'rakip' && id === ayar.ben ? ' disabled' : ''}>${avatarHtml(id, adi(id))}<b>${esc(kisa(id))}</b><small>${GUCLER[gucBul(id)].ad}</small></button>`).join('');
+  const secim = () => {
+    mac?.kapat(); mac = null; const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Kafa Topu</h2></div>';
+    if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const G = (id) => GUCLER[gucBul(id)];
+    kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}
+      <section class="kart kt-secim"><h3>Oyuncun</h3><div class="kt-serit" role="group" aria-label="Oyuncun">${kartlar('ben')}</div><p class="not"><b>${G(ayar.ben).ad}:</b> ${G(ayar.ben).ne}</p>
+      <h3>Rakibin</h3><div class="kt-serit" role="group" aria-label="Rakibin">${kartlar('rakip')}</div><p class="not"><b>${G(ayar.rakip).ad}:</b> ${G(ayar.rakip).ne}</p>
+      <div class="kl-parkur" role="group" aria-label="Zorluk">${ZOR.map(([ad], i) => `<button type="button" data-zor="${i}" aria-pressed="${ayar.zor === i}"><b>${ad}</b></button>`).join('')}</div><button type="button" class="ana kt-basla" data-basla>Maça çık</button></section>
+      ${onlineMumkun() ? '<button type="button" class="kl-birlikte" data-online-kur="kafatopu">Arkadaşınla karşılıklı oyna</button>' : ''}
+      <p class="not at-not">Topu kafanla ya da ayağınla rakip kaleye sok. Gücün maç içinde dolar, dolunca düğmesi yanar. ${rekorAl('kafatopu') ? `En uzun galibiyet serin: ${rekorAl('kafatopu')}.` : ''}</p></div>`;
+    kok.querySelectorAll('.kt-serit').forEach((e, i) => { if (kaydi[i] !== undefined) e.scrollLeft = kaydi[i]; else { const s = e.querySelector('[aria-pressed=true]'); if (s) e.scrollLeft = s.offsetLeft - e.offsetLeft - 60; } });
+  };
+  const oyna = () => {
+    mac?.kapat(); sakla(); const kim = [ayar.ben, ayar.rakip]; const s = macKur(kim.map(gucBul), SURE); const bot = botKur(1, ZOR[ayar.zor][1]); let bitti = false;
+    kok.innerHTML = `<div class="at-sayfa kt-sayfa kt-macta"><div class="oyunust"><button type="button" class="kucuk" data-kadro>← Kadro</button><h2>Kafa Topu</h2></div>${sahaHtml()}<p class="not at-not kt-klavye">Klavyede: oklar gider ve zıplar, boşluk vurur, Shift gücü açar.</p></div>`;
+    const tribun = uyeler.filter((u) => !kim.includes(u.id)); const bas = Math.floor(Math.random() * tribun.length); const saha = sahaKur(kok, { kisi: kim.map((id) => ({ ad: kisa(id), avatar: avatarHtml(id, adi(id)) })), yuz: kim.map(kafaAl), seyirci: [...tribun.slice(bas), ...tribun.slice(0, bas)].slice(0, 8).map((u) => kafaAl(u.id)), ben: 0 });
+    const dur = dongu(ADIM, (dt) => {
+      macAdim(s, [saha.tus(), bot(s, dt)], dt); if (!s.bitti || bitti) return; bitti = true; const k = kazanan(s); const skor = `${s.skor[0]} – ${s.skor[1]}`; let rekor = false; if (k === 0) { seri++; rekor = rekorYaz('kafatopu', seri); } else if (k === 1) seri = 0;
+      efekt(k === 0 ? 'kazan' : k === 1 ? 'kaybet' : 'beraber'); const metin = k === 0 ? `${skor}. ${seri > 1 ? `Üst üste ${seri}. galibiyetin${rekor ? ', yeni rekor' : ''}.` : `${esc(kisa(kim[1]))} garajın yolunu tuttu.`}` : k === 1 ? `${skor}. ${esc(kisa(kim[1]))} seni devirdi.` : `${skor}. Uzatmada da gol çıkmadı.`;
+      perde(kok, k === 0 ? 'Kazandın!' : k === 1 ? 'Kaybettin' : 'Berabere', metin, k === 0 ? [['sonraki', 'Sıradaki rakip'], ['kadro', 'Kadroya dön']] : [['rovans', 'Rövanş'], ['kadro', 'Kadroya dön']]);
+    }, () => saha.ciz(s));
+    mac = { kapat() { dur(); saha.kapat(); } }; saha.alan.scrollIntoView({ block: 'nearest' });
+  };
+  kok.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return; const v = b.dataset;
+    if (v.ben) { ayar.ben = v.ben; seri = 0; sakla(); secim(); } else if (v.rakip) { ayar.rakip = v.rakip; sakla(); secim(); } else if (v.zor) { ayar.zor = Number(v.zor); seri = 0; sakla(); secim(); } else if (v.basla !== undefined || v.is === 'rovans') oyna(); else if (v.kadro !== undefined || v.is === 'kadro') secim();
+    else if (v.is === 'sonraki') { const l = uyeler.filter((u) => u.id !== ayar.ben); ayar.rakip = l[(l.findIndex((u) => u.id === ayar.rakip) + 1) % l.length].id; oyna(); }
+  });
+  const geldi = (l) => { if (kapandi) return; uyeler = l?.length > 1 ? l : YEDEK; if (!mac) secim(); };
+  secim(); if (onlineMumkun()) uyeleriGetir().then(geldi).catch(() => geldi(null)); else geldi(null);
+  const birak = uyeDinle(() => { if (uyeler && !mac) secim(); }); // fotoğraf ve lakaplar sonradan gelebilir
+  return () => { kapandi = true; mac?.kapat(); birak(); };
+}
