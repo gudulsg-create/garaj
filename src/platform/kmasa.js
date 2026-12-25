@@ -12,6 +12,7 @@ import { hedefi } from '../masa/kapak.js';
 import { davetAlani } from './davet.js';
 import { KMASA, KNEDEN, TOPLU, GEC, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
+import { gunluk } from './turnuva-mantik.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -76,6 +77,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     if ((s.faz === 'goster' || s.faz === 'say') && o.bekleyen.includes(b)) { const l = s.faz === 'say' ? s.tas[b] : [`${b}-0`, `${b}-1`]; if (l.every((r) => bak(r) !== null)) planla(`goster${el}`, 0, () => ac(l)); }
   }
 
+  const gunMaci = (y) => !!y.tur && gunluk(Number(y.tur.split('-')[0]));
   function beklemeHtml(m, u) {
     const k = sinir(m); const l = oturanlar(m); const oturdum = l.some((x) => x.u === u.id); const dolu = l.length >= k.en; const yeter = kullanilabilir(u.id) >= bahsi(m); const kurucu = m.kurucu === u.id; const fakir = l.filter((x) => coinVerisi().defter.uye(x.u).bakiye < bahsi(m));
     const esli = m.oyun === 'yuzbir' && m.ek === 2; const izinli = !m.izin || Object.values(m.izin).includes(u.id);
@@ -84,10 +86,10 @@ export function kmasaSayfasi(dis, id, ort = {}) {
       <p><b>${bahsi(m) ? `${sayi(bahsi(m))} coin` : m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : 'Coinsiz'}</b>, ${esc(ekAdi(m).toLocaleLowerCase('tr'))}<br>${sureYaz(m)}</p>
       ${esli ? `<div class="km-takim">${[[0, 2], [1, 3]].map((t, n) => `<div><b>Takım ${n + 1}</b><ul class="km-oturan">${t.map(koltuk).join('')}</ul></div>`).join('')}</div>` : `<ul class="km-oturan">${l.map((x) => `<li>${av(x.u)}<span>${ad(x.u)}</span></li>`).join('')}${k.az === k.en ? Array.from({ length: k.en - l.length }, () => '<li class="bos"><span class="avatar"></span><span>Boş</span></li>').join('') : ''}</ul>`}
       ${oturdum && k.az < k.en && kurucu ? `<button class="ana" data-is="baslat" ${yeterli(m, l.length) && !fakir.length && !mesgul ? '' : 'disabled'}>${yeterli(m, l.length) ? 'Oyunu başlat' : k.sayilar ? `${k.sayilar.join(' ya da ')} kişi gerekli` : 'En az 2 kişi gerekli'}</button>` : ''}
-      ${!oturdum && esli ? `<p class="not">Eşini seçmek için bir takımdaki boş koltuğa otur. Aynı takımdakiler karşılıklı oturur.</p>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : !oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `${misafir || m.tur || dolu ? '' : davetAlani('oyun', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki gruba gönder</button>`}
+      ${!oturdum && esli ? `<p class="not">Eşini seçmek için bir takımdaki boş koltuğa otur. Aynı takımdakiler karşılıklı oturur.</p>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : !oturdum ? `<button class="ana" data-is="otur" ${!dolu && yeter && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : dolu ? 'Masa dolu' : bahsi(m) ? `${sayi(bahsi(m))} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : ''}` : `${misafir || m.tur || dolu ? '' : davetAlani('oyun', id)}${gunMaci(m) ? '' : `<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki gruba gönder</button>`}`}
       ${fakir.length ? `<p class="not">${fakir.map((x) => ad(x.u)).join(', ')} için coin yetmiyor, oyun başlayamaz.</p>` : ''}
-      <p class="not">${oturdum ? (k.az === k.en ? 'Masa dolunca oyun kendiliğinden başlar.' : kurucu ? 'Herkes oturunca başlat.' : `Oyunu ${ad(m.kurucu)} başlatacak.`) : 'Coin, oyun başlayınca ortaya konur.'}</p>
-      ${kurucu ? '<button class="kucuk" data-is="iptal">Masayı kapat</button>' : oturdum ? '<button class="kucuk" data-is="kalk">Kalk</button>' : ''}</section>`;
+      ${gunMaci(m) ? '<p><b>Rakibin bekleniyor.</b> Girince oyun kendiliğinden başlar. 5 dakika içinde girmezse tur senin.</p></section>' : `<p class="not">${oturdum ? (k.az === k.en ? 'Masa dolunca oyun kendiliğinden başlar.' : kurucu ? 'Herkes oturunca başlat.' : `Oyunu ${ad(m.kurucu)} başlatacak.`) : 'Coin, oyun başlayınca ortaya konur.'}</p>
+      ${kurucu ? '<button class="kucuk" data-is="iptal">Masayı kapat</button>' : oturdum ? '<button class="kucuk" data-is="kalk">Kalk</button>' : ''}</section>`}`;
   }
   function sonucHtml(m) {
     const b = aktifUye()?.id; const g = coinVerisi().defter.masa[id]; const pay = m.sonuc.pay ?? {}; const { kazanan } = o.s.bitti ?? { kazanan: [] }; const kz = kazanan.map((i) => o.kim[i].u); const oynadim = o.no[b] !== undefined;

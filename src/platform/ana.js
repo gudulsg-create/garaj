@@ -15,14 +15,14 @@ import { salonSayfasi } from './salon.js';
 import { masaSayfasi } from './masa.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { istifSayfasi } from './istif-ekran.js';
-import { turnuvaSayfasi } from './turnuva.js';
+import { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, LOGO_ADI } from './logo.js';
 import { davetBaslat } from './davet.js';
 import { kasaSeridi } from './kasa-serit.js';
-import { coinBaslat, coinDinle, COIN_SVG } from './coin.js';
+import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
@@ -87,9 +87,10 @@ function anaSayfa() {
         <blockquote></blockquote><small role="status"></small></div>
       <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
     </aside>
+    <div id="turnuva-kutu">${turnuvaYeri()}</div>
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
-      ${bolumKart('salon', '12 masa oyunu ve haftalık turnuvalar. Kimse yoksa botlarla oyna.')}
+      ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}"><span>${o.resim}</span><b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
@@ -104,6 +105,9 @@ function anaSayfa() {
   temizle = sozKartiniKur($app.querySelector('.gun-soz'));
   if (site && u) bildirimKur($app, u.id);
 }
+
+const turnuvaYeri = () => { const u = aktifUye(); return u && onlineMumkun() && coinVerisi().hazir ? turnuvaKutusu(u.id, simdi()) : ''; };
+function turnuvaYenile() { const e = document.getElementById('turnuva-kutu'); if (!e) return; const h = turnuvaYeri(); const k = h.replace(/>[\d:]+<\/strong>/g, '><'); if (e.dataset.son !== k) { e.dataset.son = k; e.innerHTML = h; } }
 
 // ---------- Yönlendirme ----------
 const SAYFALAR = {
@@ -144,11 +148,13 @@ document.addEventListener('click', async (e) => {
   b.disabled = true; b.textContent = 'Oda kuruluyor…'; try { location.hash = `#oda/${await odaKur(u, oyun)}`; } catch { b.disabled = false; b.textContent = 'Kurulamadı, tekrar dene'; }
 });
 window.addEventListener('hashchange', yonlendir);
+turnuvaDuyurusu(document.getElementById('turnuva-bant'));
+setInterval(turnuvaYenile, 5000);
 yonlendir();
 const anadayim = () => !location.hash || location.hash === '#';
 uyeYukle().then(() => { if (anadayim()) { anaSayfa(); } });
 logoDinle(() => { for (const k of Object.keys(LOGO_ADI)) { const e = document.querySelector(`.bolum-kart[href="#${k}"] .logo-kutu`); if (e) e.outerHTML = logoHtml(k); } });
-coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
+coinDinle((d) => { const e = document.querySelector('.bolum-kart[href="#onbir"] div > span'); if (e && aktifUye() && d.maclarHam) e.textContent = onbirDurumu(); turnuvaYenile(); const b = document.getElementById('bekleyen'); if (b) { const h = bekleyenler(); if (b.dataset.son !== h) { b.dataset.son = h; b.innerHTML = h; } } const g = document.querySelector('[data-grup="bulusma"] span'); if (g && aktifUye() && d.hazir) g.textContent = bulusmaDurumu().yazi; });
 
 // Ana ekrana eklenen uygulama için çevrimdışı önbellek (yalnızca https sitede; artifact içinde sessizce atlanır).
 if ('serviceWorker' in navigator && location.protocol === 'https:' && location.hostname.endsWith('github.io')) {

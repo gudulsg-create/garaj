@@ -1,5 +1,6 @@
-// Garaj — haftalık turnuva (saf). Eleme ağacı hiçbir yere yazılmaz: kayıtlardan ve oynanan maçlardan hesaplanır, herkeste aynı çıkar.
-// Kayıt perşembe başlar, çarşamba 21.00'de kapanır; maçlar pazar 22.00'ye kadar oynanır. Turların süresi eşit bölünür.
+// Garaj — günlük turnuva (saf). Eleme ağacı hiçbir yere yazılmaz: kayıtlardan ve oynanan maçlardan hesaplanır, herkeste aynı çıkar.
+// Her gün tek oyun: kayıt 20.00'de kapanır ve eşleşmeler belli olur, maçlar 21.00–22.00 arasında oynanır. Bir saat turlara eşit bölünür.
+// 1 numaralı turnuva eski haftalık düzendendir (27 Aralık 2026'da biter), günlük turnuvalar 101'den başlar. 2–100 hiç oynanmadı; o kayıtların girişi geri verilir.
 import { karma } from '../masa/ortak.js';
 import { oturanlar } from '../masa/kmasa-mantik.js';
 
@@ -9,44 +10,69 @@ export const SAMPIYON = 500;
 export const GIRIS = 50; // katılım coini; hepsi şampiyonun ödülüne eklenir
 export const odul = (kisi) => SAMPIYON + GIRIS * kisi;
 export const EN_AZ_KISI = 4;
-const UZATMA = SAAT; // son dakikada başlayan maçın bitmesi için
+const DK = 60_000; const UZATMA = SAAT; // son dakikada başlayan maçın bitmesi için
 const IKILI = [['pisti', 'kapak'], ['tavla', 'penalti'], ['satranc', 'istif']]; // her hafta sıradaki ikili
 export const AYAR = { pisti: { ek: 5, sure: 600, not: '51 puan' }, kapak: { ek: 16, sure: 600, not: '2 gol' }, penalti: { ek: 5, sure: 600, not: '5 atış' }, istif: { ek: 2, sure: 600, not: '70 yük' }, tavla: { sure: 600, not: 'tek oyun' }, satranc: { sure: 600, not: 'tek oyun' } };
-export const IKI_KISILIK = ['tavla', 'satranc']; // "masalar" kaydını kullananlar
 
-export const baslama = (no) => BAZ + (no - 1) * HAFTA;
-export const kayitAcilis = (no) => baslama(no) - 6 * GUN - 21 * SAAT;
-export const bitisi = (no) => baslama(no) + 4 * GUN + SAAT;
-export const oyunlari = (no) => IKILI[(no - 1) % IKILI.length];
-/** Kaydı açık olan turnuva; her an tam bir tanesi açıktır (çarşamba 21.00 ile perşembe arası yok). */
-export const kayitTurnuvasi = (t) => { const no = Math.floor((t - kayitAcilis(1)) / HAFTA) + 1; return no >= 1 && t < baslama(no) ? no : null; };
-/** Son başlayan turnuva (maçları sürüyor ya da bitti). */
-export const sonTurnuva = (t) => { const no = Math.floor((t - BAZ) / HAFTA) + 1; return no >= 1 ? no : null; };
+const ILK = 101; const GUN_BAZ = Date.parse('2026-12-26T21:00:00+03:00'); const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
+const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
+/** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
+export const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
+export const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
+const PAY = 15_000; // iki taraf oturduktan sonra oyunun başlaması için
+const SON_UZATMA = 5 * DK; // tur bitince süren maçın tamamlanması için
+export const gunluk = (no) => no >= ILK;
+const oynanir = (no) => no === 1 || gunluk(no);
+export const baslama = (no) => (gunluk(no) ? GUN_BAZ + (no - ILK) * GUN : BAZ + (no - 1) * HAFTA);
+/** Kaydın kapandığı ve eşleşmelerin belli olduğu an. */
+export const kapanis = (no) => (gunluk(no) ? baslama(no) - SAAT : baslama(no));
+export const bitisi = (no) => baslama(no) + (gunluk(no) ? SAAT : 4 * GUN + SAAT);
+export const oyunlari = (no) => (gunluk(no) ? [GUNLUK[(no - ILK) % GUNLUK.length]] : IKILI[(no - 1) % IKILI.length]);
+/** Kaydı açık olan turnuva: biri kapanınca ertesi günününki açılır. */
+export const kayitTurnuvasi = (t) => Math.max(ILK, ILK + Math.floor((t - kapanis(ILK)) / GUN) + 1);
+/** Eşleşmeleri belli olan son turnuva (maçları bekliyor, sürüyor ya da bitti). */
+export const sonTurnuva = (t) => (t >= kapanis(ILK) ? ILK + Math.floor((t - kapanis(ILK)) / GUN) : t >= BAZ ? 1 : null);
+/** Eşleşmeleri belli olup bitmemiş turnuvalar. */
+const surenler = (t) => [...(t >= BAZ && t < bitisi(1) + UZATMA ? [1] : []), ...(sonTurnuva(t) >= ILK ? [sonTurnuva(t)] : [])];
 
 /** Geçerli kayıtlar, kura sırasıyla. */
-export function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k?.b === baslama(no) && k.z < k.b).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
+export function katilanlar(no, oyun, kayit) { return Object.entries(kayit?.[no]?.[oyun] ?? {}).filter(([, k]) => k?.b === kapanis(no) && k.z < k.b).map(([u]) => u).sort((a, b) => karma(`${no}|${oyun}|${a}`) - karma(`${no}|${oyun}|${b}`)); }
 export const macAdi = (no, oyun, r, j) => `${no}-${oyun}-${r}-${j}`;
 
 /** Masayı ortak biçime çevirir: {id, acildi, gelen: [üye], basladi, bitti, kazanan: üye | null (berabere)}. */
 function macKaydi(id, m) {
-  if (m.olusturma !== undefined) return { id, acildi: m.olusturma, gelen: [m.kurucu, m.katilim?.uye].filter(Boolean), basladi: m.katilim?.zaman, bitti: m.sonuc?.zaman, kazanan: m.sonuc && m.sonuc.kazanan !== 'berabere' ? m.sonuc.kazanan : null, iptal: !!m.iptal };
-  const p = Object.entries(m.sonuc?.pay ?? {}).sort((a, b) => b[1] - a[1]); return { id, acildi: m.z, gelen: oturanlar(m).map((x) => x.u), basladi: m.basla?.z, bitti: m.sonuc?.z, kazanan: p.length && p[0][1] > (p[1]?.[1] ?? 0) ? p[0][0] : null, iptal: !!m.iptal };
+  if (m.olusturma !== undefined) return { id, acildi: m.olusturma, gelen: [m.kurucu, m.katilim?.uye].filter(Boolean), oturma: {}, basladi: m.katilim?.zaman, bitti: m.sonuc?.zaman, kazanan: m.sonuc && m.sonuc.kazanan !== 'berabere' ? m.sonuc.kazanan : null, iptal: !!m.iptal };
+  const p = Object.entries(m.sonuc?.pay ?? {}).sort((a, b) => b[1] - a[1]); return { id, acildi: m.z, gelen: oturanlar(m).map((x) => x.u), oturma: Object.fromEntries(Object.values(m.oyuncu ?? {}).map((x) => [x.u, x.z ?? m.z])), basladi: m.basla?.z, bitti: m.sonuc?.z, kazanan: p.length && p[0][1] > (p[1]?.[1] ?? 0) ? p[0][0] : null, iptal: !!m.iptal };
 }
 /** Turnuva masalarını maç adına göre toplar. */
 export function turnuvaMaclari(masalar, kmasalar) { const g = {}; for (const l of [masalar, kmasalar]) for (const [id, m] of Object.entries(l ?? {})) if (m.tur && m.izin) (g[m.tur] ??= []).push({ ...macKaydi(id, m), izin: [m.izin[0], m.izin[1]].sort().join('|') }); for (const l of Object.values(g)) l.sort((a, b) => a.acildi - b.acildi); return g; }
 
+/** Günlük turnuvada bir maç: saati gelince iki rakip kendi telefonundan girer. Beş dakika içinde gelmeyen elenir, berabere biten maç hemen yeniden oynanır. */
+function gunlukMac(m, l, t) {
+  const kura = (z) => ({ ...m, kazanan: karma(`${m.ad}|kura`) % 2 ? m.a : m.b, neden: 'kura', z }); let bas = m.acilis; let bekleyen = new Set(); let masa;
+  for (const x of l) {
+    const son = Math.min(bas + GELME, m.son); if (x.basladi && x.basladi <= son + PAY) {
+      if (!x.bitti || x.bitti > m.son + SON_UZATMA) return t < m.son + SON_UZATMA ? { ...m, masa: x.id, suruyor: true } : kura(m.son + SON_UZATMA);
+      if (x.kazanan) return { ...m, kazanan: x.kazanan, neden: 'mac', masa: x.id, z: x.bitti };
+      bas = x.bitti; bekleyen = new Set(); masa = undefined; if (bas >= m.son) return kura(bas); continue;
+    }
+    if (x.iptal) continue; for (const u of x.gelen) if ((x.oturma[u] ?? x.acildi) <= son) bekleyen.add(u); masa = x.id;
+  }
+  const son = Math.min(bas + GELME, m.son); if (t < son + PAY) return { ...m, masa, gelme: son, tekrar: bas !== m.acilis }; return bekleyen.size === 1 ? { ...m, kazanan: [...bekleyen][0], neden: 'gelmedi', z: son + PAY } : kura(son + PAY);
+}
 /**
  * Eleme ağacı: {kisi, iptal, turlar: [[{a, b, ad, son, kazanan, neden, masa, z}]], sampiyon: {u, z} | null}
+ * acilis: günlük turnuvada maçın saati, gelme: masaya gelmek için son an
  * neden: 'mac' oynandı, 'bay' rakipsiz geçti, 'gelmedi' rakibi masaya gelmedi, 'kura' maç oynanmadı.
  */
 export function agac(no, oyun, kayit, maclar, t) {
-  const kisi = katilanlar(no, oyun, kayit); const bas = baslama(no); if (t < bas) return { kisi, turlar: [], sampiyon: null }; if (kisi.length < EN_AZ_KISI) return { kisi, iptal: true, turlar: [], sampiyon: null };
+  const kisi = katilanlar(no, oyun, kayit); const bas = baslama(no); if (t < kapanis(no) || !oynanir(no)) return { kisi, turlar: [], sampiyon: null }; if (kisi.length < EN_AZ_KISI) return { kisi, iptal: true, turlar: [], sampiyon: null };
   const R = Math.ceil(Math.log2(kisi.length)); const bay = 2 ** R - kisi.length; const kuyruk = [...kisi]; const turlar = []; const aralik = (bitisi(no) - bas) / R;
   for (let r = 0; r < R; r++) {
     const son = bas + (r + 1) * aralik; turlar.push(Array.from({ length: 2 ** (R - 1 - r) }, (_, j) => {
       const ad = macAdi(no, oyun, r, j); const m = r ? { a: turlar[r - 1][2 * j].kazanan, b: turlar[r - 1][2 * j + 1].kazanan } : { a: kuyruk.shift(), b: j < bay ? undefined : kuyruk.shift() }; Object.assign(m, { ad, son });
-      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (!m.a || !m.b) return m;
-      const l = (maclar[ad] ?? []).filter((x) => x.izin === [m.a, m.b].sort().join('|') && !x.iptal && x.gelen.every((u) => u === m.a || u === m.b)); const oyn = l.find((x) => x.kazanan && x.basladi <= son && x.bitti <= son + UZATMA); if (oyn) return { ...m, kazanan: oyn.kazanan, neden: 'mac', masa: oyn.id, z: oyn.bitti };
+      if (!r && m.b === undefined) return { ...m, kazanan: m.a, neden: 'bay', z: bas }; if (gunluk(no)) m.acilis = Math.max(son - aralik, r ? turlar[r - 1][2 * j].z ?? 0 : 0, r ? turlar[r - 1][2 * j + 1].z ?? 0 : 0); if (!m.a || !m.b) return m;
+      const l = (maclar[ad] ?? []).filter((x) => x.izin === [m.a, m.b].sort().join('|') && x.gelen.every((u) => u === m.a || u === m.b)).filter((x) => gunluk(no) || !x.iptal); if (gunluk(no)) return gunlukMac(m, l, t); const oyn = l.find((x) => x.kazanan && x.basladi <= son && x.bitti <= son + UZATMA); if (oyn) return { ...m, kazanan: oyn.kazanan, neden: 'mac', masa: oyn.id, z: oyn.bitti };
       const acik = l.filter((x) => !x.bitti).at(-1); m.masa = acik?.id; m.suruyor = !!acik?.basladi; if (t < son || (m.suruyor && acik.basladi <= son && t < son + UZATMA)) return m;
       const bekleyen = [...new Set(l.filter((x) => !x.basladi && x.acildi <= son).flatMap((x) => x.gelen))]; const z = acik?.basladi && acik.basladi <= son ? son + UZATMA : son; if (bekleyen.length === 1) return { ...m, kazanan: bekleyen[0], neden: 'gelmedi', z };
       return { ...m, kazanan: karma(`${ad}|kura`) % 2 ? m.a : m.b, neden: 'kura', z };
@@ -56,11 +82,21 @@ export function agac(no, oyun, kayit, maclar, t) {
 }
 /** Bitmiş turnuvaların şampiyonluk ödülleri: [{u, n, z, no, oyun}]. */
 export function oduller(kayit, masalar, kmasalar, t) {
-  const l = []; const nolar = Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1 && baslama(n) <= t); if (!nolar.length) return l; const m = turnuvaMaclari(masalar, kmasalar);
+  const l = []; const nolar = Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && oynanir(n) && kapanis(n) <= t); if (!nolar.length) return l; const m = turnuvaMaclari(masalar, kmasalar);
   for (const no of nolar) for (const oyun of oyunlari(no)) { const a = agac(no, oyun, kayit, m, t); if (a.sampiyon) l.push({ ...a.sampiyon, n: odul(a.kisi.length), no, oyun }); } return l;
 }
 /** Ödenen giriş coinleri: [{u, z, no, oyun, iade: geri verildiği an | null}]. Dört kişi olmazsa giriş geri verilir. */
-export function girisler(kayit, t) { return Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1).flatMap((no) => oyunlari(no).flatMap((oyun) => { const l = katilanlar(no, oyun, kayit); const iade = l.length < EN_AZ_KISI && t >= baslama(no) ? baslama(no) : null; return l.map((u) => ({ u, z: kayit[no][oyun][u].z, no, oyun, iade })); })); }
-/** Üyenin şu an oynayabileceği turnuva maçları: [{no, oyun, r, m, R}]. */
-export function maclarim(u, kayit, masalar, kmasalar, t) { const no = sonTurnuva(t); if (!no || !u) return []; const g = turnuvaMaclari(masalar, kmasalar); return oyunlari(no).flatMap((oyun) => { const a = agac(no, oyun, kayit, g, t); return a.turlar.flatMap((l, r) => l.filter((m) => m.a && m.b && !m.kazanan && (m.a === u || m.b === u)).map((m) => ({ no, oyun, r, m, R: a.turlar.length }))); }); }
+export function girisler(kayit, t) { return Object.keys(kayit ?? {}).map(Number).filter((n) => Number.isInteger(n) && n >= 1).flatMap((no) => oyunlari(no).flatMap((oyun) => { const l = katilanlar(no, oyun, kayit); const iade = l.length < EN_AZ_KISI && t >= kapanis(no) ? kapanis(no) : null; return l.map((u) => { const z = kayit[no][oyun][u].z; return { u, z, no, oyun, iade: oynanir(no) ? iade : Math.max(z, GECIS) }; }); })); }
+/** Üyenin eşleşmesi belli, sonucu belli olmayan turnuva maçları: [{no, oyun, r, m, R}]. */
+export function maclarim(u, kayit, masalar, kmasalar, t) { if (!u) return []; const g = turnuvaMaclari(masalar, kmasalar); return surenler(t).flatMap((no) => oyunlari(no).flatMap((oyun) => { const a = agac(no, oyun, kayit, g, t); return a.turlar.flatMap((l, r) => l.filter((m) => m.a && m.b && !m.kazanan && (m.a === u || m.b === u)).map((m) => ({ no, oyun, r, m, R: a.turlar.length }))); })); }
+/** Günlük turnuvada üyenin sıradaki maçı; rakibi önceki turdan bekleniyorsa m.a ya da m.b boştur ve adaylar o maçtaki iki kişidir. Elendiyse ya da turnuvada değilse null. */
+export function siradakiMacim(u, kayit, masalar, kmasalar, t) {
+  const no = sonTurnuva(t); if (!u || !no || !gunluk(no)) return null; const oyun = oyunlari(no)[0]; const a = agac(no, oyun, kayit, turnuvaMaclari(masalar, kmasalar), t); if (!a.kisi.includes(u)) return null;
+  for (const [r, l] of a.turlar.entries()) for (const [j, m] of l.entries()) if (!m.kazanan && (m.a === u || m.b === u)) { const rakip = m.a === u ? m.b : m.a; const o = r && !rakip ? a.turlar[r - 1][2 * j + (m.a === u ? 1 : 0)] : null; return { no, oyun, r, m, R: a.turlar.length, rakip, adaylar: o ? [o.a, o.b].filter(Boolean) : [] }; }
+  return null;
+}
+/** Maça şimdi girilebilir mi? Günlük turnuvada maç saatinde açılır. */
+export const girilir = (m, t) => !m.acilis || t >= m.acilis;
+/** Bu maç için sıradaki masanın kimliği iki telefonda aynı çıkar: açık masa varsa o, yoksa biten ya da kapananlardan sonraki. */
+export function masaKimligi(m, masalar, kmasalar) { if (m.masa) return m.masa; return `t${m.ad}-${(turnuvaMaclari(masalar, kmasalar)[m.ad] ?? []).length}`; }
 export const turAdi = (r, R) => ['Final', 'Yarı final', 'Çeyrek final', 'Son 16', 'Son 32'][R - 1 - r] ?? `${r + 1}. tur`;
