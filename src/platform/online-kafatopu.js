@@ -1,6 +1,8 @@
 // Garaj Online — Kafa Topu. Maçı soldaki oyuncunun telefonu yürütür, özetini saniyede ~14 kez yazar; sağdaki tuşlarını yollar ve kendi hareketini beklemeden görür.
 // Herkes yalnız kendi yerine yazar: oylar/{kod}/m{no}/{üye}.
 import { dinle, yaz, guncelle, sil } from './bulut.js';
+import { sonucKaydet } from './sonuc-kayit.js';
+import { kafaTopuKaydi } from './siralama-mantik.js';
 import { macKur, macAdim, kazanan, gucBul, yetenekBul, donanim, paketle, ac, ADIM, GUCLER, YETENEKLER } from '../oyunlar/kafatopu/kafatopu.js';
 import { SURELER, HAZIRLIK, baglilar, sonrakiIkili, yeniMac, koptuMu, ilerlet } from '../oyunlar/kafatopu/mac.js';
 import { sahaHtml, sahaKur } from '../oyunlar/kafatopu/ekran.js';
@@ -54,6 +56,7 @@ export function kafaOyunu(kok, kod, uye, avatar, foto = () => null) {
         const karsi = kim[1 - ben]; if (!yazildi && ben >= 0) { const koptu = koptuMu(M, kayit[karsi]?.t, simdi(), odada(karsi)); if ((yurutur && s.bitti) || koptu) { yazildi = true; const k = kazanan(s); if (yurutur) gonder({ s: paketle(s), n: 0, t: Math.round(simdi()) }); galipYaz(no, koptu && !s.bitti ? uye.id : k < 0 ? 'berabere' : kim[k]).catch(() => { yazildi = false; }); } }
         else if (ben < 0 && !yazildi && yonetenKim(oda) === uye.id && kim.every((id) => koptuMu(M, kayit[id]?.t, simdi(), odada(id)))) { yazildi = true; galipYaz(no, 'berabere').catch(() => { yazildi = false; }); }
       }
+      if (hazir && g && yonetenKim(oda) === uye.id) sonucKaydet(`${kod}-${M.z}`, () => kafaTopuKaydi(kim, g, (ac(kayit[kim[0]]?.s ?? '') ?? s).skor, uye.id));
       sonucCiz(g);
     });
     const sonucCiz = (g) => {
