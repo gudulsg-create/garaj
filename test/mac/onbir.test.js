@@ -20,3 +20,10 @@ test('sonuç: en çok oy alanlar 4-4-2 dizilir, süre dışı oy sayılmaz, kims
   assert.equal(s.katilan, 3); assert.deepEqual(Object.values(s.hatlar).map((x) => x.length), [1, 4, 4, 2]); const hepsi = Object.values(s.hatlar).flat().map((x) => x.id); assert.equal(new Set(hepsi).size, 11); assert.equal(s.hatlar.K[0].id, a[0]);
 });
 test('yönetici kadrosu: ekleme ve çıkarma', () => { const k = kadroKur({ 'gs-yeni': { ad: 'Yeni', t: 'gs', m: 'F', no: 77 }, [KADRO[0].id]: { gizli: true } }); assert.equal(k.get('gs-yeni').no, 77); assert.ok(k.get(KADRO[0].id).gizli); });
+
+test('devre arası: haftalık oylama bitince ilk yarının 11i açılır, lig yeniden başlayınca kapanır', () => {
+  const m = (hafta, t) => ({ hafta, tarih: t }); const l = oylamalar([m(15, '2026-12-14T20:00:00+03:00'), m(16, '2026-12-18T20:00:00+03:00'), m(16, '2026-12-21T20:00:00+03:00'), m(17, '2027-01-15T20:00:00+03:00'), m(17, '2027-01-17T19:00:00+03:00')]);
+  const d = l.find((o) => o.devre); assert.equal(d.anahtar, 'd16'); assert.equal(d.ad, 'İlk yarı'); assert.equal(d.bas, l.find((o) => o.anahtar === 'h16').bit); assert.equal(d.bit, Date.parse('2027-01-15T20:00:00+03:00'));
+  assert.equal(oylamaDurumu(d, Date.parse('2026-12-25T17:00:00+03:00')), 'acik'); assert.equal(oylamaDurumu(d, Date.parse('2027-01-15T20:00:00+03:00')), 'bitti'); assert.equal(l.filter((o) => o.devre).length, 1);
+  assert.deepEqual(l.map((o) => o.anahtar), ['h15', 'h16', 'd16', 'h17']);
+});
