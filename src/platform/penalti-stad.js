@@ -18,16 +18,16 @@ export const vurusAni = (g) => TEMAS + ucusSuresi(g.guc);
 
 // ---------- Saha ----------
 function saha() {
-  const s = sekil(); for (let i = 0; i < 12; i++) s.kutu(0, -0.05, -4 + i * 1.7, 40, 0.1, 1.7, 0, i % 2 ? 0x1f7a30 : 0x2a8f3c);
-  const B = 0xf6faf2; s.kutu(0, 0.004, 0, 40, 0.012, 0.1, 0, B).kutu(0, 0.004, 3.6, 9.4, 0.012, 0.09, 0, B).kutu(-4.7, 0.004, 1.8, 0.09, 0.012, 3.6, 0, B).kutu(4.7, 0.004, 1.8, 0.09, 0.012, 3.6, 0, B).silindir(0, 0, TOPZ, 0.13, 0.012, B, 18);
+  const s = sekil(); const B = 0xdfe6dc; s.kutu(0, 0.004, 0, 40, 0.012, 0.1, 0, B).kutu(0, 0.004, 3.6, 9.4, 0.012, 0.09, 0, B).kutu(-4.7, 0.004, 1.8, 0.09, 0.012, 3.6, 0, B).kutu(4.7, 0.004, 1.8, 0.09, 0.012, 3.6, 0, B).silindir(0, 0, TOPZ, 0.13, 0.012, B, 18);
   for (const x of [-YARIK, YARIK]) s.cubuk([x, 0, 0], [x, YUK, 0], 0.065, 0xffffff, 12); s.cubuk([-YARIK - 0.06, YUK, 0], [YARIK + 0.06, YUK, 0], 0.065, 0xffffff, 12); for (const x of [-YARIK, YARIK]) s.cubuk([x, YUK, 0], [x, YUK - 0.25, -1], 0.03, 0xdfe6ea, 6).cubuk([x, YUK - 0.25, -1], [x, 0, -1.5], 0.03, 0xdfe6ea, 6);
   const N = 0xdfe8ee; const ar = (h) => -1 - (1 - h / (YUK - 0.25)) * 0.5; for (let i = 0; i <= 22; i++) { const x = -YARIK + (i * YARIK * 2) / 22; s.cubuk([x, YUK, 0], [x, YUK - 0.25, -1], 0.009, N, 3).cubuk([x, YUK - 0.25, -1], [x, 0, -1.5], 0.009, N, 3); }
   for (let i = 0; i <= 9; i++) { const y = (i * (YUK - 0.25)) / 9; s.cubuk([-YARIK, y, ar(y)], [YARIK, y, ar(y)], 0.009, N, 3); for (const x of [-YARIK, YARIK]) s.cubuk([x, y, 0], [x, y, ar(y)], 0.009, N, 3); } for (let i = 1; i < 5; i++) { s.cubuk([-YARIK, YUK - i * 0.05, -i / 5], [YARIK, YUK - i * 0.05, -i / 5], 0.009, N, 3); for (const x of [-YARIK, YARIK]) s.cubuk([x, 0, -i * 0.28], [x, YUK - i * 0.05, -i * 0.2], 0.009, N, 3); }
   return s.bitir();
 }
+function cimen() { return sekil().yuzey(1, 1, (u, w) => [w * 60 - 30, 0, 16.5 - u * 21.5], 0xffffff).bitir(); }
 function tribun() {
-  const s = sekil(); let t = 7; const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; const F = [0xd8433a, 0x2f6fc4, 0xf3c23c, 0xe9edf2, 0x3f9d63, 0x8a93a6, 0x24344f]; const K = [0xf0c79c, 0xc98d5f, 0x8a5a3a];
-  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -30; i <= 30; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; s.kutu(x, y + h / 2, z, 0.36, h, 0.24, 0, F[Math.floor(r() * F.length)]).kutu(x, y + h + 0.11, z, 0.2, 0.22, 0.2, 0, K[Math.floor(r() * 3)]); } }
+  const s = sekil(); let t = 7; const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; const F = [0x8e3a36, 0x34507c, 0xa88a45, 0xa9adb3, 0x3c5a48, 0x5b606b, 0x232a38, 0x2c2f38, 0x6d3f43]; const K = [0xf0c79c, 0xc98d5f, 0x8a5a3a];
+  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -30; i <= 30; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; s.kutu(x, y + h / 2, z, 0.38, h, 0.24, 0.07, F[Math.floor(r() * F.length)]).kure(x, y + h + 0.1, z, 0.1, 0.13, 0.11, K[Math.floor(r() * 3)], 5, 7); } }
   s.kutu(0, 6.6, -15.2, 36, 1.2, 0.5, 0, 0x101a30); for (const x of [-5.2, 5.2]) { s.cubuk([x, 5, -14.6], [x, 9.1, -14.6], 0.14, 0x4a5876, 8); s.kutu(x, 9.5, -14.5, 3, 1.5, 0.25, 0.08, 0x27344f); } return s.bitir();
 }
 function lambalar() { const s = sekil(); for (const x of [-5.2, 5.2]) for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) s.kure(x - 1.12 + i * 0.56, 9.18 + j * 0.62, -14.3, 0.22, 0.22, 0.1, 0xfff6d8, 6, 10); return s.bitir(); }
@@ -69,6 +69,10 @@ function kaleciKareleri(g) {
 }
 function durus(l, t) { if (t <= l[0][0]) return l[0][1]; const i = l.findIndex((k) => k[0] > t); if (i < 0) return l.at(-1)[1]; const [a, b] = [l[i - 1], l[i]]; const u = (t - a[0]) / (b[0] - a[0]); const e = u * u * (3 - 2 * u); return a[1].map((x, k) => x + (b[1][k] - x) * e); }
 
+/** Projektörün çevresindeki yumuşak parıltı: ortası parlak, kenarı sönen doku. */
+function parilti(m) {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); const r = g.createRadialGradient(128, 128, 0, 128, 128, 128); for (const [t, a] of [[0, 0.95], [0.08, 0.62], [0.2, 0.3], [0.42, 0.11], [0.7, 0.03], [1, 0]]) r.addColorStop(t, `rgba(226,236,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, 256, 256); return m.doku(c);
+}
 /** Tam ekranda tuval bütün ekranı kaplar; 4:5'lik asıl kare kutunun yerine oturur, saha ve tribün çevresine doğru sürer. */
 function kadraj(el) {
   const kutu = el.parentNode?.classList.contains('pk-tam') && el.parentNode.querySelector('.pk-kutu'); if (!kutu) return PV; const k = kutu.getBoundingClientRect(); const c = el.getBoundingClientRect(); if (!k.width || !c.width) return PV;
@@ -77,8 +81,8 @@ function kadraj(el) {
 /** Sahne; 3B yoksa null. guncelle({ g: son vuruş ya da null, vurucu, kaleci: renkler, gec }) */
 export function penaltiStadi() {
   const el = document.createElement('canvas'); el.className = 'pn-uc'; el.setAttribute('aria-hidden', 'true'); const m = motorKur(el); if (!m) return null;
-  const ag = (p) => Object.fromEntries(Object.entries(p).map(([k, s]) => [k, m.ag(s.bitir())])); const V = ag(parcalar(false)); const K = ag(parcalar(true)); const A = { saha: m.ag(saha()), tribun: m.ag(tribun()), lamba: m.ag(lambalar()), top: m.ag(topModeli()), sil: m.ag(silindirModeli()), disk: m.ag(diskModeli(0)), no: m.ag(sekil().yuzey(1, 8, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), pano: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 2 - 1, u * 2 - 1, 0], 0xffffff).bitir()) };
-  const yazi = yaziDokusu(m, ['10', '1', 'GARAJ', 'GARAJ KUPASI'], { en: 256, boy: 128, punto: 112 }); let d = null; let bas = 0;
+  const ag = (p) => Object.fromEntries(Object.entries(p).map(([k, s]) => [k, m.ag(s.bitir())])); const V = ag(parcalar(false)); const K = ag(parcalar(true)); const A = { saha: m.ag(saha()), cimen: m.ag(cimen()), tribun: m.ag(tribun()), lamba: m.ag(lambalar()), top: m.ag(topModeli()), sil: m.ag(silindirModeli()), disk: m.ag(diskModeli(0)), no: m.ag(sekil().yuzey(1, 8, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), pano: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 2 - 1, u * 2 - 1, 0], 0xffffff).bitir()) };
+  const yazi = yaziDokusu(m, ['10', '1', 'GARAJ', 'GARAJ KUPASI'], { en: 256, boy: 128, punto: 112 }); let d = null; let bas = 0; const isik = parilti(m);
   function oyuncu(l, P, p, on, forma, sort, no) {
     const [x, y, z, , yat, eg, bur, a1, a2, a3, b1, b2, b3, c1, c2, c3, e1, e2, e3] = p; const kok = carp4(yerlestir(x, y, z, 0, 0, yat), yerlestir(0, 0, 0, 0, on)); const J = (q, ...k) => carp4(q, yerlestir(...k)); const ek = (a, M, r, pr = 0.25) => l.push({ a, m: M, r, p: pr });
     const ust = J(kok, 0, 0.04, 0, eg, bur); ek(P.govde, ust, forma); ek(P.bas, J(ust, 0, 0, 0, -eg * 0.5)); ek(P.kalca, kok, sort); l.push({ a: A.no, m: J(ust, 0, 0.27, -0.128, 0, 0, 0, [-0.115, 0.12, 0.12]), d: yazi.doku, dk: yazi.bolge(no), dm: 2, p: 0.1 });
@@ -91,14 +95,14 @@ export function penaltiStadi() {
     const y = hy + 1.6 * s - 4.9 * s * s; return [[hx + (Math.sign(hx) || 1) * s * 1.5, Math.max(R + (y < R ? Math.abs(Math.sin(s * 7)) * 0.16 * Math.max(0, 1 - s) : 0), y), 0.42 + Math.min(2.6, s * 2.6)], w - s * 12];
   }
   const u = uyanik(el, (n) => {
-    if (!d) return; const g = d.g; const t = g ? n - bas : -1; const l = [{ a: A.saha, m: yerlestir(0, 0, 0), p: 0.12 }, { a: A.tribun, m: yerlestir(0, g?.sonuc === 'gol' && t > vurusAni(g) ? Math.abs(Math.sin(n / 95)) * 0.1 : 0, 0), p: 0.05, g: false }, { a: A.lamba, m: yerlestir(0, 0, 0), i: 1, g: false }];
-    for (const x of [-5.2, 5.2]) for (const [r, s] of [[3.4, 0.1], [2, 0.16]]) l.push({ a: A.disk, m: yerlestir(x, 9.5, -14, 0, 0, 0, [r * 1.3, r, 1]), r: 0xfff1c4, i: 1, s, g: false });
-    for (let i = -4; i <= 4; i++) { l.push({ a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.6, 0, 0, 0, [2.02, 0.48, 1]), r: i % 2 ? 0xc9281f : 0x12326b, i: 0.35, g: false }, { a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.57, 0, 0, 0, [0.96, 0.48, 1]), d: yazi.doku, dk: yazi.bolge(i % 2 ? 2 : 3), dm: 2, i: 0.6, g: false }); }
+    if (!d) return; const g = d.g; const t = g ? n - bas : -1; const l = [{ a: A.cimen, m: yerlestir(0, 0, 0), p: 0, c: true }, { a: A.saha, m: yerlestir(0, 0, 0), p: 0.12 }, { a: A.tribun, r: 0xb9bfd0, m: yerlestir(0, g?.sonuc === 'gol' && t > vurusAni(g) ? Math.abs(Math.sin(n / 95)) * 0.1 : 0, 0), p: 0.05, g: false }, { a: A.lamba, m: yerlestir(0, 0, 0), i: 1, g: false }];
+    for (const x of [-5.2, 5.2]) { l.push({ a: A.pano, m: yerlestir(x, 9.5, -13.6, 0, 0, 0, [6.4, 5.4, 1]), d: isik, dm: 2, i: 1, g: false }); for (let i = 0; i < 5; i++) l.push({ a: A.pano, m: yerlestir(x - 1.12 + i * 0.56, 9.5, -13.5, 0, 0, 0, [0.95, 1.25, 1]), d: isik, dm: 2, i: 1, g: false }); }
+    for (let i = -4; i <= 4; i++) { l.push({ a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.6, 0, 0, 0, [2.02, 0.48, 1]), r: i % 2 ? 0xa3221b : 0x102a58, i: 0.22, g: false }, { a: A.pano, m: yerlestir(i * 4.1, 0.5, -4.57, 0, 0, 0, [0.96, 0.48, 1]), d: yazi.doku, dk: yazi.bolge(i % 2 ? 2 : 3), dm: 2, i: 0.42, g: false }); }
     const kv = g ? durus([...VURUCU, ...(g.sonuc === 'gol' ? SEVINC : UZUNTU)], t) : VURUCU[0][1].map((x, i) => x + (i === 1 ? Math.sin(n / 420) * 0.008 : i === 5 ? Math.sin(n / 420) * 0.03 : 0)); const pv = [...kv]; pv[2] += TOPZ; oyuncu(l, V, pv, PI - kv[3], d.vurucu, d.vurucu, 0);
     const kk = g ? durus(kaleciKareleri(g), t) : HAZIR.map((x, i) => x + (i === 0 ? Math.sin(n / 520) * 0.16 : i === 1 ? Math.abs(Math.sin(n / 260)) * 0.035 : 0)); oyuncu(l, K, kk, 0, d.kaleci, 0x1c2a4c, 1);
     const [p, don] = topYeri(t); l.push({ a: A.top, m: carp4(yerlestir(...p), yerlestir(0, 0, 0, -don, don * 0.25, 0, R)), p: 0.6 });
     if (g && t > TEMAS && t < vurusAni(g) + 260) { let on = p; for (let i = 1; i < 13; i++) { const tt = t - i * 20; if (tt < TEMAS) break; const [q] = topYeri(tt); const uz = Math.hypot(q[0] - on[0], q[1] - on[1], q[2] - on[2]); if (uz > 0.02) l.push({ a: A.sil, m: arasi(q, on, R * (0.95 - i * 0.065)), r: 0xffe14a, i: 1, s: 0.5 - i * 0.036, g: false }); on = q; } }
-    m.ciz({ gun: [-0.5, 1, 0.55], gunR: [1.9, 1.86, 1.75], ust: [0.62, 0.72, 0.92], alt: [0.24, 0.34, 0.26], pv: kadraj(el), goz: GOZ, golge: { m: [0, 0.6, 4.2], r: 6.4 }, zemin: 0x0a1430, l });
+    m.ciz({ gun: [-0.55, 1, 0.42], gunR: [2.5, 2.5, 2.4], ust: [0.36, 0.43, 0.58], alt: [0.1, 0.15, 0.1], sis: [0x24365c, 0.62, 3, 19], pv: kadraj(el), goz: GOZ, golge: { m: [0, 0.6, 4.2], r: 6.4 }, zemin: 0x070d1c, l });
   });
   return { el, guncelle: (y) => { d = y; bas = performance.now() - (y.gec ?? 0); u.uyan(y.g ? 3400 : 1500); }, kapat: () => { u.kapat(); m.kapat(); } };
 }
