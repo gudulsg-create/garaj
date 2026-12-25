@@ -1,3 +1,4 @@
+import { golGoster, golTemizle } from './gol-efekt.js';
 import { efekt } from './efekt.js';
 import { gorsel } from './efekt-gorsel.js';
 // Garaj — tombala, pişti, penaltı ve zar ekranları.
@@ -86,16 +87,18 @@ const sahne = ({ sec, secili, g, renk = '#c9281f', gec = 0 }) => {
     <g class="${g ? 'pn-kaleci' : ''}" style="--x:${kx - 160}px;--y:${kz - 112}px;--a:${aci}deg;animation-delay:-${gec}ms"><g transform="translate(160 118)">${kaleci(renk)}</g></g>
     <g class="${g ? 'pn-top' : ''}" style="--x:${hx - 160}px;--y:${hy - 190}px;animation-delay:-${gec}ms;animation-duration:${g?.sert ? 420 : 620}ms"><circle cx="160" cy="190" r="13" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><path d="M160 182l7 5-3 8h-8l-3-8z" fill="#141210"/></g></svg>`;
 };
-const YAZI = { gol: 'Gol!', kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
+const YAZI = { kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
 export const penalti = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
     const duzen = penaltiDuzen(e.s, e.yerel); if (duzen) return penaltiSirali.ciz(e, kisa); if (duzen === null) return '<section class="on-bekle"><span class="donen"></span><p>Oyuncular sahaya çıkıyor…</p></section>';
     const { s, b, yerel, m } = e; if (yerel.uc === undefined) yerel.uc = penaltiSahne(); uc = yerel.uc; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
     const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const ilk = b < 0 ? 0 : b; const adim = gecen < KICK ? 0 : gecen < 2 * KICK ? 1 : null; const son = adim !== null ? g.at(-1) : null; const kim = adim === 0 ? ilk : 1 - ilk; const eskiSkor = (i) => s.skor[i] - (son && son[i].sonuc === 'gol' && (adim === 0 || i === kim) && !(adim === 0 && i === kim && gecen > 700) && !(adim === 1 && i === kim && gecen > KICK + 700) ? 1 : 0);
+    const gizli = son && gecen - adim * KICK <= 700;
+    golGoster(e, 2 * g.length - (adim === 0 ? 1 : 0), son?.[kim], gizli, { taraf: kim, skor: [eskiSkor(0), eskiSkor(1)] });
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, g.length) }, (_, k) => { const x = k === g.length - 1 && son && (adim === 0 || i === kim) ? null : g[k]?.[i]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
     const skor = `<div class="kp-skor">${[ilk, 1 - ilk].map((i, k) => `<div class="kp-kisi t${i}">${e.av(i)}<span>${kisa(e, i)}${nokta(i)}</span></div>${k ? '' : `<b>${eskiSkor(ilk)}<i>–</i>${eskiSkor(1 - ilk)}</b>`}`).join('')}</div>`; const renk = (i) => (i ? '#1b56a0' : '#c9281f');
-    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b></div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
+    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}${v.sonuc === 'gol' ? '' : `<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b>`}</div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
     if (s.bitti) return `${skor}<div class="pn-kutu">${sahne({})}</div>`;
     const benim = b >= 0 && e.oynar; const bekle = !benim || s.faz === 'ac' || s.muhur[b]; const a = yerel.vurus == null ? 'vurus' : yerel.atlama == null ? 'atlama' : 'tamam'; const uz = s.tur > s.atis ? 'Uzatma, farkı açan kazanır' : `${s.tur}. atış, toplam ${s.atis}`;
     const ust = bekle ? durum(b < 0 ? 'Oyuncular seçiyor…' : s.faz === 'ac' ? 'Seçimler açılıyor…' : 'Seçimin gizlendi, rakibin seçiyor.') : durum({ vurus: 'Nereye vuracaksın?', atlama: 'Rakibin vururken nereye atlayacaksın?', tamam: 'Seçimin hazır.' }[a], true);
@@ -115,7 +118,7 @@ export const penalti = {
     if (x.bolge) { if (yerel.vurus == null) yerel.vurus = Number(x.bolge); else if (yerel.atlama == null) yerel.atlama = Number(x.bolge); ciz(); return; } if ('gonder' in dugme.dataset) { yerel.gonderiliyor = true; penalti.muhurle(a, `${yerel.vurus}${yerel.sert ? 's' : 'p'}${yerel.atlama}`); }
   },
   oto(a) { if (a.s.mod === 'sirali') { penaltiSirali.oto(a); return; } const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
-  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
+  kapat(yerel) { golTemizle(); clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
 };
 
 // ---------- Zar ----------

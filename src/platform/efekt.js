@@ -23,16 +23,18 @@ const etkin = new Set();
 const bellek = new Map();
 
 // Darbeleri ve oda yansımalarını tek kaynakta birleştir.
-function uret(ctx, ad) {
-  if (bellek.has(ad)) return bellek.get(ad);
+function uret(ctx, ad, gecikme) {
+  const anahtar = gecikme ? ad + ':' + gecikme : ad;
+  if (bellek.has(anahtar)) return bellek.get(anahtar);
   const [hz, sure, pay, hedef = 1, anlar = [0]] = palet[ad];
   const oran = ctx.sampleRate;
-  const b = ctx.createBuffer(1, Math.ceil((sure + anlar.at(-1) + .095) * oran), oran);
+  const bos = Math.ceil(gecikme * oran);
+  const b = ctx.createBuffer(1, bos + Math.ceil((sure + anlar.at(-1) + .095) * oran), oran);
   const d = b.getChannelData(0);
   const koro = ['tribun','ooo','ugultu'].includes(ad);
   const uzun = koro || ad === 'duduk' || pay > .8 || ad === 'ger';
   for (const [j, an] of anlar.entries()) {
-    const bas = Math.floor(an * oran);
+    const bas = bos + Math.floor(an * oran);
     const f = hz * (['kazan','dogru','rekor'].includes(ad) ? [1,1.25,1.5,2][j] : 1 + .09 * Math.sin(5*j));
     let renk = 0;
     let faz = 0;
@@ -53,7 +55,7 @@ function uret(ctx, ad) {
     const n = Math.round(ara * oran);
     for (let i = d.length-1; i >= n; i--) d[i] += guc * d[i-n];
   }
-  bellek.set(ad,b);
+  bellek.set(anahtar,b);
   return b;
 }
 
@@ -65,10 +67,10 @@ export function efekt(ad, secenek = {}) {
     if (!Number.isFinite(an)) return;
     const once = son.get(ad) ?? [];
     if (etkin.size >= 24 || once.some(t => Math.abs(an-t) < .039999999)) return;
-    const b = uret(ctx,ad);
+    const b = uret(ctx,ad,secenek.gecikme ?? 0);
     const k = ctx.createBufferSource();
     k.buffer = b;
-    const hiz = Math.max(.35, Math.min(2, secenek.perde ?? 1)) * (.974 + Math.random() * .052);
+    const hiz = secenek.gecikme ? 1 : Math.max(.35, Math.min(2, secenek.perde ?? 1)) * (.974 + Math.random() * .052);
     k.playbackRate.value = hiz;
     k.connect(sesCikisi());
     k.onended = () => { etkin.delete(k); try { k.disconnect(); } catch { /* Bağlantı kapanmış. */ } };
@@ -77,5 +79,6 @@ export function efekt(ad, secenek = {}) {
     etkin.add(k);
     son.set(ad,[...once.filter(t => t > ctx.currentTime - .04),an]);
     if (['kazan','kaybet','sira'].includes(ad)) navigator.vibrate?.(ad === 'sira' ? 16 : 32);
+    return () => { try { k.stop(); } catch { /* Ses bitmiş. */ } };
   } catch { /* Sessiz devam et. */ }
 }

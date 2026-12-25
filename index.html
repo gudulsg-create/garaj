@@ -919,6 +919,43 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .tr-gecit{padding-inline:0}.tr-kortej{width:100%;overflow:hidden;padding:12px 0}.tr-kortej>span{display:flex;gap:22px;width:max-content;animation:tr-kortej var(--tur) linear both}.tr-kortej>span>span{display:grid;justify-items:center;gap:12px;width:min(40vw,190px);color:#fff}.tr-kortej b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:20px}.tr-kortej .avatar{width:min(36vw,170px);height:min(36vw,170px);font-size:44px;border:4px solid #ffda81;box-shadow:0 0 0 6px #fff2,0 12px 38px #0009}.tr-gecit em{font:800 clamp(44px,14vw,96px)/1 Manrope,sans-serif;color:#ffe29b;text-shadow:0 6px 28px #de922a90;animation:tr-basari .6s cubic-bezier(.16,.84,.28,1.2) calc(var(--tur) - 500ms) both}@keyframes tr-kortej{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}@keyframes tr-basari{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.tr-kortej>span{flex-wrap:wrap;justify-content:center;width:auto}.tr-kortej>span>span{width:88px}.tr-kortej .avatar{width:64px;height:64px;font-size:22px}.tr-kortej b{font-size:15px}}
 .surum-bant{position:fixed;left:12px;right:12px;bottom:12px;z-index:9000;margin:0 auto;max-width:420px;background:#ffd23f;color:#141210}
 
+/* Gol */
+.gl-kat{position:fixed;inset:0;z-index:9990;pointer-events:none;overflow:hidden;display:grid;place-items:center;font:800 min(5vw,6vh,26px)/1.15 Manrope,sans-serif;color:white;--gl-guc:.64}
+.gl-kat *{pointer-events:none}
+.gl-kutu{position:relative;display:grid;justify-items:center;gap:.32em;transform:rotate(-5deg)}
+.gl-baslik{display:flex;font-size:min(25vw,29vh,164px);line-height:1;letter-spacing:-.055em;padding-right:.055em;transform:skew(-8deg);margin-bottom:.1em}
+.gl-harf{color:#ffdf56;-webkit-text-stroke:.065em #171426;paint-order:stroke fill;text-shadow:0 .035em white,0 .07em var(--gl-renk),0 .1em var(--gl-renk),0 .135em #171426,0 .16em .11em #0009}
+.gl-harf:last-child{color:white}
+.gl-bilgi,.gl-kendi{display:flex;align-items:center;background:#171426;border:2px solid white;border-radius:.5em;box-shadow:0 .18em 0 #100e1c,0 .25em .65em #0006;overflow:hidden;white-space:nowrap}
+.gl-ad{max-width:49vw;overflow:hidden;text-overflow:ellipsis;padding:.3em .62em}
+.gl-skor{padding:.3em .65em;background:var(--gl-renk);font-variant-numeric:tabular-nums}
+.gl-kendi{padding:.25em .6em;color:#ffdf56}
+.gl-isik,.gl-halka,.gl-flas{position:absolute}
+.gl-isik{width:140vmax;height:140vmax;background:repeating-conic-gradient(var(--gl-renk) 0deg,transparent 11deg 20deg);mask-image:radial-gradient(black 8%,transparent 62%)}
+.gl-halka{width:48vmin;height:48vmin;border-radius:50%;border:1.6vmin solid var(--gl-renk);box-shadow:0 0 0 .6vmin white,inset 0 0 0 .4vmin white}
+.gl-flas{inset:0;background:white;opacity:0}
+.gl-rakip{--gl-guc:.22}
+.gl-rakip .gl-kutu{transform:scale(.84) rotate(-3deg)}
+.gl-rakip .gl-harf{color:#eee}
+@media (prefers-reduced-motion:no-preference){
+.gl-kat:not(.gl-sade){animation:gl-cikis 1.58s both}
+.gl-isik{animation:gl-isik 1.5s both}
+.gl-halka{animation:gl-dalga .76s ease-out both}
+.gl-flas{animation:gl-flas .16s both}
+.gl-harf{animation:gl-patla .92s both}
+.gl-harf:nth-child(2){animation-delay:65ms}
+.gl-harf:nth-child(3){animation-delay:130ms}
+.gl-harf:nth-child(4){animation-delay:195ms}
+.gl-bilgi,.gl-kendi{animation:gl-bilgi .25s .22s both}
+}
+@media (prefers-reduced-motion:reduce){.gl-isik,.gl-halka,.gl-flas{display:none}}
+@keyframes gl-patla{0%{opacity:0;transform:translateY(.42em) scale(.12) rotate(-22deg)}20%{opacity:1;transform:scale(1.22) rotate(6deg)}36%{transform:scale(.94) rotate(-4deg)}55%{transform:rotate(3deg)}75%{transform:rotate(-2deg)}100%{transform:rotate(0)}}
+@keyframes gl-cikis{0%,78%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-42vh) scale(.68) rotate(9deg)}}
+@keyframes gl-bilgi{from{opacity:0;transform:translateY(1em) scale(.8)}to{opacity:1;transform:none}}
+@keyframes gl-isik{0%{opacity:0;transform:scale(.5)}16%,72%{opacity:var(--gl-guc)}100%{opacity:0;transform:rotate(32deg)}}
+@keyframes gl-dalga{from{opacity:var(--gl-guc);transform:scale(.25)}to{opacity:0;transform:scale(3)}}
+@keyframes gl-flas{0%,100%{opacity:0}25%{opacity:.24}}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -1325,16 +1362,18 @@ const etkin = new Set();
 const bellek = new Map();
 
 // Darbeleri ve oda yansımalarını tek kaynakta birleştir.
-function uret(ctx, ad) {
-  if (bellek.has(ad)) return bellek.get(ad);
+function uret(ctx, ad, gecikme) {
+  const anahtar = gecikme ? ad + ':' + gecikme : ad;
+  if (bellek.has(anahtar)) return bellek.get(anahtar);
   const [hz, sure, pay, hedef = 1, anlar = [0]] = palet[ad];
   const oran = ctx.sampleRate;
-  const b = ctx.createBuffer(1, Math.ceil((sure + anlar.at(-1) + .095) * oran), oran);
+  const bos = Math.ceil(gecikme * oran);
+  const b = ctx.createBuffer(1, bos + Math.ceil((sure + anlar.at(-1) + .095) * oran), oran);
   const d = b.getChannelData(0);
   const koro = ['tribun','ooo','ugultu'].includes(ad);
   const uzun = koro || ad === 'duduk' || pay > .8 || ad === 'ger';
   for (const [j, an] of anlar.entries()) {
-    const bas = Math.floor(an * oran);
+    const bas = bos + Math.floor(an * oran);
     const f = hz * (['kazan','dogru','rekor'].includes(ad) ? [1,1.25,1.5,2][j] : 1 + .09 * Math.sin(5*j));
     let renk = 0;
     let faz = 0;
@@ -1355,7 +1394,7 @@ function uret(ctx, ad) {
     const n = Math.round(ara * oran);
     for (let i = d.length-1; i >= n; i--) d[i] += guc * d[i-n];
   }
-  bellek.set(ad,b);
+  bellek.set(anahtar,b);
   return b;
 }
 
@@ -1367,10 +1406,10 @@ function efekt(ad, secenek = {}) {
     if (!Number.isFinite(an)) return;
     const once = son.get(ad) ?? [];
     if (etkin.size >= 24 || once.some(t => Math.abs(an-t) < .039999999)) return;
-    const b = uret(ctx,ad);
+    const b = uret(ctx,ad,secenek.gecikme ?? 0);
     const k = ctx.createBufferSource();
     k.buffer = b;
-    const hiz = Math.max(.35, Math.min(2, secenek.perde ?? 1)) * (.974 + Math.random() * .052);
+    const hiz = secenek.gecikme ? 1 : Math.max(.35, Math.min(2, secenek.perde ?? 1)) * (.974 + Math.random() * .052);
     k.playbackRate.value = hiz;
     k.connect(sesCikisi());
     k.onended = () => { etkin.delete(k); try { k.disconnect(); } catch { /* Bağlantı kapanmış. */ } };
@@ -1379,6 +1418,7 @@ function efekt(ad, secenek = {}) {
     etkin.add(k);
     son.set(ad,[...once.filter(t => t > ctx.currentTime - .04),an]);
     if (['kazan','kaybet','sira'].includes(ad)) navigator.vibrate?.(ad === 'sira' ? 16 : 32);
+    return () => { try { k.stop(); } catch { /* Ses bitmiş. */ } };
   } catch { /* Sessiz devam et. */ }
 }
 
@@ -1473,6 +1513,11 @@ function gorsel(ad, x = .5, y = .43) {
   } catch { temizle(); }
 }
 
+function golKonfetiSil() {
+  for (let i = parcalar.length - 1; i >= 0; i--) if (parcalar[i].ad === 'konfeti') parcalar.splice(i, 1);
+  if (!parcalar.length && kare) { cancelAnimationFrame(kare); temizle(); }
+}
+
 function yerinde(ad, alan, x, y) {
   try {
     const kutu = alan.getBoundingClientRect();
@@ -1480,7 +1525,7 @@ function yerinde(ad, alan, x, y) {
   } catch { /* Alan kapanmış olabilir. */ }
 }
 
-return { gorsel, yerinde };
+return { gorsel, golKonfetiSil, yerinde };
 })();
 M["gunun-sozu.js"] = (() => {
 // Gerçek atasözleri, anonim türküler ve eski ozanların sözleri (telif süresi dolmuş): [söz, kimin]. Uydurma söz eklenmez.
@@ -13735,6 +13780,106 @@ const antep = {
 
 return { ANTEP_SIMGE, antep };
 })();
+M["gol-efekt.js"] = (() => {
+const { efekt } = M["efekt.js"];
+const { gorsel, golKonfetiSil } = M["efekt-gorsel.js"];
+
+let golKat, golZaman, golSars, golKonfeti, golSesler = [], golSonFlas = -Infinity;
+
+function golKarari(once, no, sonuc, gizli) {
+  const gorulen = gizli ? once : Math.max(once ?? no, no);
+  return { gorulen, goster: once != null && !gizli && no > once && sonuc === 'gol' };
+}
+
+function golTemizle() {
+  try {
+    clearTimeout(golZaman);
+    for (const dur of golSesler) dur?.();
+    golSesler = [];
+    golSars?.cancel();
+    golSars = null;
+    golKat?.remove();
+    golKat = null;
+    if (golKonfeti) golKonfetiSil();
+    golKonfeti = false;
+    document.removeEventListener('visibilitychange', golTemizle);
+    window.removeEventListener('pagehide', golTemizle);
+    window.removeEventListener('hashchange', golTemizle);
+  } catch { /* Sayfa kapanmış olabilir. */ }
+}
+
+function golSesi(benim, an) {
+  golTemizle();
+  try {
+    if (document.hidden) return;
+    // Sıralı vuruşta ses kaynağı varışta başlar, ilk 60 ms sonuç gizlidir.
+    const ayar = an == null ? {} : { an, gecikme: .060 };
+    golSesler = benim ? [efekt('tribun', ayar), efekt('zil', ayar)] : [efekt('ooo', ayar)];
+    document.addEventListener('visibilitychange', golTemizle);
+    window.addEventListener('pagehide', golTemizle);
+    window.addEventListener('hashchange', golTemizle);
+  } catch { /* Sessiz devam et. */ }
+}
+
+function golGoster(e, no, son, gizli, { taraf = son?.gol ?? son?.i, skor = e.s.skor, sesHazir = false } = {}) {
+  try {
+    const karar = golKarari(e.yerel.golNo, no, son?.sonuc, gizli);
+    e.yerel.golNo = karar.gorulen;
+    if (!karar.goster) return;
+    const vuran = son.o ?? taraf;
+    const sol = e.b < 0 ? 0 : e.b;
+    // Masa adı HTML için kaçırılmış, katmanda textContent kullanılıyor.
+    const ad = e.ad(vuran).split(' ')[0].replace(/&(amp|lt|gt|quot|#39);/g,
+      (_, kod) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[kod]);
+    golEfekti({ benim: e.b < 0 || e.b === taraf, renk: taraf ? '#1b56a0' : '#c9281f',
+      ad, skor: skor[sol] + ' – ' + skor[1 - sol], kendi: taraf !== vuran }, sesHazir);
+  } catch { /* Maç devam eder. */ }
+}
+
+function golEfekti({ benim, renk, ad, skor, kendi }, sesHazir = false) {
+  try {
+    if (!sesHazir) golSesi(benim);
+    if (document.hidden) return;
+    const sade = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const kat = golKat = document.createElement('div');
+    kat.className = 'gl-kat' + (benim ? '' : ' gl-rakip') + (sade ? ' gl-sade' : '');
+    kat.style.setProperty('--gl-renk', renk);
+    kat.setAttribute('role', 'status');
+    function ekle(ust, sinif, metin = '') {
+      const el = document.createElement('div');
+      el.className = 'gl-' + sinif;
+      el.textContent = metin;
+      ust.append(el);
+      return el;
+    }
+    if (!sade) {
+      ekle(kat, 'isik');
+      ekle(kat, 'halka');
+      if (benim && performance.now() - golSonFlas > 510) {
+        golSonFlas = performance.now();
+        ekle(kat, 'flas');
+      }
+    }
+    const kutu = ekle(kat, 'kutu');
+    const baslik = ekle(kutu, 'baslik');
+    baslik.setAttribute('aria-label', 'GOL!');
+    for (const harf of 'GOL!') ekle(baslik, 'harf', harf);
+    if (kendi) ekle(kutu, 'kendi', 'KENDİ KALESİNE!');
+    const bilgi = ekle(kutu, 'bilgi');
+    ekle(bilgi, 'ad', ad);
+    ekle(bilgi, 'skor', skor);
+    document.body.append(kat);
+    golZaman = setTimeout(golTemizle, sade ? 1200 : 1600);
+    if (!sade && benim) {
+      golKonfeti = gorsel('konfeti');
+      golSars = (document.querySelector('.pk-tam') ?? document.querySelector('main'))?.animate(
+        { transform: ['translate(0)', 'translate(-3px,2px)', 'translate(2px,-1px)', 'translate(0)'] }, 155);
+    }
+  } catch { /* Görsel desteklenmese de oyun sürer. */ }
+}
+
+return { golKarari, golTemizle, golSesi, golGoster, golEfekti };
+})();
 M["kapak-uc.js"] = (() => {
 // Garaj — Kapak Maçı'nın 3B sahası: tırtıklı gazoz kapakları, cam misket, direkli kaleler. Zemin resmini kapak-ekran.js verir.
 const { EN, BOY, KALE, MISKET, yaricap } = M["../masa/kapak.js"];
@@ -13783,6 +13928,7 @@ function kapakSahne(tuval, { PAY, kapakCiz }) {
 return { kapakModeli, kapakSahne };
 })();
 M["kapak-ekran.js"] = (() => {
+const { golGoster, golTemizle } = M["gol-efekt.js"];
 const { efekt } = M["efekt.js"];
 const { gorsel } = M["efekt-gorsel.js"];
 // Garaj — Kapak Maçı ekranı: beton zemin, tebeşir çizgiler, gazoz kapakları. Kapağını geri çek, bırakınca fırlar.
@@ -13825,8 +13971,7 @@ function saha(at) {
     for (let i = 0; i < MISKET; i++) { c.save(); c.translate(p[i][0], p[i][1]); if (ters()) c.rotate(Math.PI); kapakCiz(c, 0, 0, i, bende && Math.floor(i / 4) !== n.b && !n.oynatma); c.restore(); }
     const [mx, my] = p[MISKET]; c.save(); c.translate(mx, my); if (ters()) c.rotate(Math.PI); c.fillStyle = '#0005'; c.beginPath(); c.arc(1.5, 3, 10, 0, 7); c.fill(); c.beginPath(); c.arc(0, 0, 10, 0, 7); c.fillStyle = '#dff3e4'; c.fill(); c.strokeStyle = '#141210'; c.lineWidth = 1.6; c.stroke(); c.save(); c.clip(); c.strokeStyle = '#1f9a5a'; c.lineWidth = 4; c.beginPath(); c.arc(-9, 2, 11, -0.9, 1); c.stroke(); c.strokeStyle = '#f0a51e'; c.lineWidth = 3; c.beginPath(); c.arc(11, -4, 11, 2, 4); c.stroke(); c.restore(); c.fillStyle = '#fff'; c.beginPath(); c.arc(-3.5, -4, 2.4, 0, 7); c.fill(); c.restore(); c.restore();
   }
-  function golSesi() { efekt('tribun'); gorsel('konfeti'); }
-  const bitir = () => { const o = n.oynatma; n.oynatma = null; if (o?.son.sonuc === 'gol') golSesi(); if (['gol', 'santra'].includes(o?.son.sonuc)) { const y = el.querySelector('.kp-yazi'); y.textContent = o.son.sonuc === 'gol' ? 'Gol!' : 'Faul!'; y.classList.add('acik'); setTimeout(() => y.classList.remove('acik'), 1300); } n.bitti(); };
+  const bitir = () => { const o = n.oynatma; n.oynatma = null; if (o?.son.sonuc === 'santra') { const y = el.querySelector('.kp-yazi'); y.textContent = 'Faul!'; y.classList.add('acik'); setTimeout(() => y.classList.remove('acik'), 1300); } n.bitti(); };
   let birikim = 0; let onceki = 0;
   function dongu(t) { if (kapandi || !el.isConnected) { kosuyor = false; return; } if (n.oynatma) { birikim += Math.min(60, t - onceki); while (birikim > 15 && n.oynatma) { birikim -= 15; const h = n.oynatma.h; const sayi = h.ses; const misket = h.misket; h.adimla();
       if (!misket && h.misket) { efekt('misket'); gorsel('kivilcim'); }
@@ -13834,7 +13979,7 @@ function saha(at) {
       if (h.dur) bitir(); } } onceki = t; ciz(); requestAnimationFrame(dongu); }
   n.surdur = () => { if (!kosuyor && !kapandi) { kosuyor = true; onceki = performance.now(); requestAnimationFrame(dongu); } };
   /** Yeni fiske geldiyse hareketini baştan oynatır; sayfa ilk açıldığında son konum gösterilir. */
-  n.guncelle = (s, b, oynar) => { n.b = b; n.oynar = oynar; if (n.gorulen === null) n.gorulen = s.atis; else if (s.son && s.atis > n.gorulen) { efekt('firlat'); n.gorulen = s.atis; nisan = null; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.oynatma = { son: s.son, h: hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy) }; else if (s.son.sonuc === 'gol') golSesi(); } n.s = s; if (!oynar) nisan = null; };
+  n.guncelle = (s, b, oynar) => { n.b = b; n.oynar = oynar; if (n.gorulen === null) n.gorulen = s.atis; else if (s.son && s.atis > n.gorulen) { efekt('firlat'); n.gorulen = s.atis; nisan = null; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.oynatma = { son: s.son, h: hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy) }; } n.s = s; if (!oynar) nisan = null; };
   tuval.addEventListener('pointerdown', (e) => { if (!n.oynar || n.oynatma) return; const [x, y] = nokta(e); let en = 34 * 34; let i = -1; for (let k = 0; k < 4; k++) { const [a, d] = n.s.yer[n.b * 4 + k]; const q = (a - x) ** 2 + (d - y) ** 2; if (q < en) { en = q; i = k; } } if (i < 0) return; e.preventDefault(); nisan = { i, x, y, dx: 0, dy: 0 }; try { tuval.setPointerCapture(e.pointerId); } catch { /* yok say */ } });
   tuval.addEventListener('pointermove', (e) => { if (!nisan) return; const [x, y] = nokta(e); let dx = ((nisan.x - x) / ENUZAK) * 100; let dy = ((nisan.y - y) / ENUZAK) * 100; const g = Math.sqrt(dx * dx + dy * dy); if (g > 100) { dx *= 100 / g; dy *= 100 / g; } nisan.dx = Math.trunc(dx); nisan.dy = Math.trunc(dy); });
   tuval.addEventListener('pointerup', () => { const q = nisan; nisan = null; if (q && n.oynar && q.dx ** 2 + q.dy ** 2 >= 64) at(`f|${q.i}|${q.dx}|${q.dy}`); }); tuval.addEventListener('pointercancel', () => { nisan = null; });
@@ -13846,7 +13991,9 @@ const kapak = {
   ciz(e) {
     const { s, b, yerel } = e; yerel.saha ??= saha((h) => yerel.at?.(h)); const a = yerel.saha; a.guncelle(s, b, s.sira === b && e.oynar); a.bitti = () => yerel.ciz?.();
     queueMicrotask(() => { const yer = document.querySelector('[data-kapak]'); if (yer && a.el.parentNode !== yer) yer.append(a.el); a.surdur(); if (!yerel.kaydi && !s.bitti) { yerel.kaydi = true; setTimeout(() => document.querySelector('.kp-skor')?.scrollIntoView({ block: 'start' }), 80); } }); // saha ve skor aynı anda görünsün
-    const oyn = a.oynatma; const skor = oyn ? oyn.son.skor : s.skor; const sol = b < 0 ? 0 : b; const kisi = (i) => `<div class="kp-kisi t${i} ${!oyn && e.sirada(i) ? 'sirada' : ''}">${e.av(i)}<span>${i === b ? 'Sen' : e.ad(i).split(' ')[0]}</span></div>`;
+    const oyn = a.oynatma;
+    golGoster(e, s.atis, s.son, !!oyn);
+    const skor = oyn ? oyn.son.skor : s.skor; const sol = b < 0 ? 0 : b; const kisi = (i) => `<div class="kp-kisi t${i} ${!oyn && e.sirada(i) ? 'sirada' : ''}">${e.av(i)}<span>${i === b ? 'Sen' : e.ad(i).split(' ')[0]}</span></div>`;
     const son = s.son ? `${s.son.o === b ? 'Sen' : e.ad(s.son.o).split(' ')[0]}: ${s.son.sonuc === 'gol' && s.son.gol !== s.son.o ? 'Kendi kalesine gol!' : SONUC[s.son.sonuc]}` : '';
     const metin = s.bitti && !oyn ? '' : oyn ? 'Fiske atıldı…' : s.sira === b ? (s.tekTek ? (santrada(s) ? 'Santra sende. Direkt gol sayılmaz.' : 'Sıra sende, bir fiske at.') : `Sıra sende, ${4 - s.fiske} fiske hakkın var.`) : s.sira >= 0 ? `Sıra: ${e.ad(s.sira)}` : '';
     return `<div class="kp-skor">${kisi(sol)}<b>${skor[sol]}<i>–</i>${skor[1 - sol]}</b>${kisi(1 - sol)}</div><p class="km-sure">${s.hedef} gol atan kazanır${s.bitti || oyn ? '' : `. Kalan süre ${e.saat}`}</p><div data-kapak></div>
@@ -13855,7 +14002,7 @@ const kapak = {
   },
   sonra({ yerel, oyna, ciz }) { yerel.ciz = ciz; yerel.at = (h) => oyna(h); },
   tikla() {},
-  kapat: (yerel) => yerel.saha?.kapat(),
+  kapat(yerel) { golTemizle(); yerel.saha?.kapat(); },
 };
 const KAPAK_SIMGE = `<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><path d="${Array.from({ length: 36 }, (_, k) => { const q = (k * Math.PI) / 18; const u = k % 2 ? 17 : 14.5; return `${k ? 'L' : 'M'}${(18 + u * Math.cos(q)).toFixed(1)} ${(19 + u * Math.sin(q)).toFixed(1)}`; }).join('')}z" fill="#c9281f" stroke="#141210" stroke-width="2.200"/><circle cx="18" cy="19" r="9.500" fill="none" stroke="#ffd9c9" stroke-width="2"/><path d="M19.500 12l-7 8h4.500l-1.500 6 7-8H18z" fill="#ffd9c9"/><circle cx="35" cy="35" r="7.500" fill="#dff3e4" stroke="#141210" stroke-width="2.200"/><path d="M31 32c3 1 4 4 3 7" stroke="#1f9a5a" stroke-width="2.600" fill="none"/></svg>`;
 
@@ -14049,13 +14196,13 @@ return { kaleNokta, nisanYeri, ucusSuresi, vurusAni, penaltiStadi };
 })();
 M["penalti-ekran.js"] = (() => {
 const { efekt } = M["efekt.js"];
-const { gorsel } = M["efekt-gorsel.js"];
+const { golGoster, golSesi } = M["gol-efekt.js"];
 const { sesBaglami } = M["kasa-sesi.js"];
 // Garaj — Penaltı'nın sıralı düzen ekranı: bir oyuncu vurur, öbürü kurtarır, sonra yer değişirler.
 const { YAVAS, SERT, hedefBolge, muhur } = M["../masa/penalti.js"];
 const { penaltiStadi, kaleNokta, nisanYeri, vurusAni } = M["penalti-stad.js"];
 
-const PK_YAZI = { gol: 'GOL!', kurtardi: 'KURTARDI!', aut: 'AUT!' }; const PK_SURE = 3000; const PK_BEKLE = 5000; // rakibin sayfası bu sürede işaret vermezse klasik düzen
+const PK_YAZI = { kurtardi: 'KURTARDI!', aut: 'AUT!' }; const PK_SURE = 3000; const PK_BEKLE = 5000; // rakibin sayfası bu sürede işaret vermezse klasik düzen
 const PK_YER = ['Sol üst köşe', 'Orta', 'Sağ üst köşe', 'Sol alt köşe', 'Orta', 'Sağ alt köşe']; const PK_ATLA = [[0, 'Sol yukarı', '↖'], [2, 'Sağ yukarı', '↗'], [3, 'Sol yere', '↙'], [1, 'Yerinde dur', '●'], [5, 'Sağ yere', '↘']];
 const pkRenk = (i) => (i ? '#1b56a0' : '#c9281f'); const pkKaleci = (i) => (i ? '#27a3dc' : '#f0842a'); const pkSayi = (h) => parseInt(h.slice(1), 16); const pkTur = 750; // güç çubuğunun tek yönü (ms)
 const pkOku = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k) ?? 'null'); } catch { return null; } }; const pkSakla = (k, v) => { for (const d of [localStorage, sessionStorage]) try { d.setItem(k, JSON.stringify(v)); return; } catch { /* sıradaki depo */ } };
@@ -14079,13 +14226,14 @@ const penaltiSirali = {
     return `<div class="pk-tam">${ic}<button class="pk-boy" data-pk="boy" aria-label="Tam ekrandan çık"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button></div>`;
   },
   govde(e, kisa) {
-    const { s, b, yerel } = e; if (yerel.stad === undefined) { try { yerel.stad = penaltiStadi(); } catch { yerel.stad = null; } } const n = s.vur[0].length + s.vur[1].length; if (yerel.pkN === undefined) yerel.pkN = n; else if (n > yerel.pkN) { yerel.pkN = n; yerel.pkOynat = performance.now(); penaltiSesi(s, yerel.pkOynat); yerel.nokta = null; yerel.atla = null; }
+    const { s, b, yerel } = e; if (yerel.stad === undefined) { try { yerel.stad = penaltiStadi(); } catch { yerel.stad = null; } } const n = s.vur[0].length + s.vur[1].length; if (yerel.pkN === undefined) yerel.pkN = n; else if (n > yerel.pkN) { yerel.pkN = n; yerel.pkOynat = performance.now(); penaltiSesi(s, yerel.pkOynat, b); yerel.nokta = null; yerel.atla = null; }
     const gecen = yerel.pkOynat ? performance.now() - yerel.pkOynat : Infinity; const g = gecen < PK_SURE ? s.son : null; const gizli = g && gecen < vurusAni(g) + 60; const ilk = b < 0 ? 0 : b; const v = g ? g.i : s.bitti ? s.son?.i ?? s.vuran : s.vuran; const gol = (i) => s.skor[i] - (gizli && g.i === i && g.sonuc === 'gol' ? 1 : 0);
+    golGoster(e, n, g, gizli, { sesHazir: true });
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, s.vur[0].length, s.vur[1].length) }, (_, k) => { const x = gizli && g.i === i && k === s.vur[i].length - 1 ? null : s.vur[i][k]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
     const skor = `<div class="kp-skor">${[ilk, 1 - ilk].map((i, k) => `<div class="kp-kisi t${i}">${e.av(i)}<span>${kisa(e, i)}${nokta(i)}</span></div>${k ? '' : `<b>${gol(ilk)}<i>–</i>${gol(1 - ilk)}</b>`}`).join('')}</div>`;
     yerel.stad?.guncelle({ g, vurucu: pkSayi(pkRenk(v)), kaleci: pkSayi(pkKaleci(1 - v)), gec: g ? Math.round(gecen) : 0 }); if (yerel.stad) queueMicrotask(() => { const yer = document.querySelector('.pk-tam') ?? document.querySelector('.pk-kutu'); if (yer && yerel.stad.el.parentNode !== yer) yer.prepend(yerel.stad.el); });
     const kutu = (ic, serit = '', sinif = '') => `<div class="pn-kutu pk-kutu ${yerel.stad ? '' : 'duz'}">${serit ? `<p class="pk-serit ${sinif}">${serit}</p>` : ''}<svg class="pk-kat" viewBox="0 0 400 500" role="img" aria-label="Kale">${ic}</svg>`;
-    if (g) { const t = vurusAni(g) + 60 - Math.round(gecen); return `${skor}<p class="km-sure">${Math.ceil(s.vur[g.i].length)}. penaltı, toplam ${s.atis}</p>${kutu('', g.i === b ? 'Sen vuruyorsun' : g.i === 1 - b ? 'Kalede sensin' : `${kisa(e, g.i)} vuruyor`, g.i === b ? 'vur' : 'kal')}<b class="pn-yazi pk-son ${g.sonuc}" style="animation-delay:${t}ms;--gec:${t}ms">${PK_YAZI[g.sonuc]}</b></div><div class="pk-alt"><p class="ms-durum" aria-live="polite">${gizli ? '&nbsp;' : g.sonuc === 'aut' ? `${kisa(e, g.i)} fazla sert ${g.i === b ? 'vurdun' : 'vurdu'}, top dışarıda.` : g.sonuc === 'gol' ? `${PK_YER[g.bolge]}, güç ${g.guc}.` : `${kisa(e, 1 - g.i)} ${1 - g.i === b ? 'kurtardın' : 'kurtardı'}.`}</p></div>`; }
+    if (g) { const t = vurusAni(g) + 60 - Math.round(gecen); return `${skor}<p class="km-sure">${Math.ceil(s.vur[g.i].length)}. penaltı, toplam ${s.atis}</p>${kutu('', g.i === b ? 'Sen vuruyorsun' : g.i === 1 - b ? 'Kalede sensin' : `${kisa(e, g.i)} vuruyor`, g.i === b ? 'vur' : 'kal')}${g.sonuc === 'gol' ? '' : `<b class="pn-yazi pk-son ${g.sonuc}" style="animation-delay:${t}ms;--gec:${t}ms">${PK_YAZI[g.sonuc]}</b>`}</div><div class="pk-alt"><p class="ms-durum" aria-live="polite">${gizli ? '&nbsp;' : g.sonuc === 'aut' ? `${kisa(e, g.i)} fazla sert ${g.i === b ? 'vurdun' : 'vurdu'}, top dışarıda.` : g.sonuc === 'gol' ? `${PK_YER[g.bolge]}, güç ${g.guc}.` : `${kisa(e, 1 - g.i)} ${1 - g.i === b ? 'kurtardın' : 'kurtardı'}.`}</p></div>`; }
     if (s.bitti) return `${skor}${kutu('')}</div>`;
     const kac = Math.ceil(s.no / 2); const uz = kac > s.atis ? 'Uzatma' : `${kac}. penaltı, toplam ${s.atis}`; const ust = `${skor}<p class="km-sure">${uz}. Kalan süre ${e.saat}</p>`; const benim = b >= 0 && e.s.aktif[b]; const vuran = b === s.vuran;
     if (!benim || s.faz === 'ac' || s.muhur[b] || yerel.pkGitti === s.no) return `${ust}${kutu('', !benim ? `${kisa(e, s.vuran)} vuracak` : vuran ? 'Sen vuruyorsun' : 'Kalede sensin', vuran ? 'vur' : 'kal')}</div><div class="pk-alt"><p class="ms-durum" aria-live="polite">${!benim ? 'Oyuncular hazırlanıyor…' : vuran ? 'Vuruşun hazır. Kaleci karar veriyor…' : 'Atlayışın hazır. Rakibin vuracak…'}</p></div>`;
@@ -14114,7 +14262,7 @@ const penaltiSirali = {
   oto(a) { const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b]) return; const r = (n) => Math.floor(Math.random() * n); penaltiSirali.yolla(a, b === s.vuran ? `${yerel.nokta ? pkNisan(yerel).join('') : `${r(9)}${r(9)}`}55` : `${yerel.atla ?? [0, 1, 2, 3, 5][r(5)]}`); },
 };
 
-function penaltiSesi(s, bas) {
+function penaltiSesi(s, bas, b) {
   try {
     const varis = vurusAni(s.son);
     const sifir = (sesBaglami()?.currentTime ?? 0) - (performance.now() - bas)/1000;
@@ -14122,10 +14270,7 @@ function penaltiSesi(s, bas) {
     efekt('top', { an: sifir + .620 });
     const an = sifir + varis/1000;
     if (s.son.sonuc === 'gol') {
-      efekt('file', { an });
-      efekt('tribun', { an });
-      const yol = globalThis.location?.hash;
-      setTimeout(() => { if (globalThis.location?.hash === yol && performance.now()-bas < varis+200) gorsel('konfeti'); }, varis - (performance.now()-bas));
+      golSesi(b < 0 || b === s.son.i, an);
     } else if (s.son.sonuc === 'kurtardi') {
       efekt('eldiven', { an });
       efekt('ugultu', { an });
@@ -14212,6 +14357,7 @@ function kartSahnesi() {
 return { kartSahnesi };
 })();
 M["yeni-ekran.js"] = (() => {
+const { golGoster, golTemizle } = M["gol-efekt.js"];
 const { efekt } = M["efekt.js"];
 const { gorsel } = M["efekt-gorsel.js"];
 // Garaj — tombala, pişti, penaltı ve zar ekranları.
@@ -14300,16 +14446,18 @@ const sahne = ({ sec, secili, g, renk = '#c9281f', gec = 0 }) => {
     <g class="${g ? 'pn-kaleci' : ''}" style="--x:${kx - 160}px;--y:${kz - 112}px;--a:${aci}deg;animation-delay:-${gec}ms"><g transform="translate(160 118)">${kaleci(renk)}</g></g>
     <g class="${g ? 'pn-top' : ''}" style="--x:${hx - 160}px;--y:${hy - 190}px;animation-delay:-${gec}ms;animation-duration:${g?.sert ? 420 : 620}ms"><circle cx="160" cy="190" r="13" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><path d="M160 182l7 5-3 8h-8l-3-8z" fill="#141210"/></g></svg>`;
 };
-const YAZI = { gol: 'Gol!', kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
+const YAZI = { kurtardi: 'Kurtardı!', aut: 'Auta gitti!' };
 const penalti = {
   not: (o, i) => `${o.s.skor[i]} gol`,
   ciz(e) {
     const duzen = penaltiDuzen(e.s, e.yerel); if (duzen) return penaltiSirali.ciz(e, kisa); if (duzen === null) return '<section class="on-bekle"><span class="donen"></span><p>Oyuncular sahaya çıkıyor…</p></section>';
     const { s, b, yerel, m } = e; if (yerel.uc === undefined) yerel.uc = penaltiSahne(); uc = yerel.uc; const g = s.gecmis; if (yerel.gorulen === undefined) yerel.gorulen = g.length; else if (g.length > yerel.gorulen) { yerel.gorulen = g.length; yerel.oynat = performance.now(); yerel.vurus = null; yerel.atlama = null; yerel.sert = false; }
     const gecen = yerel.oynat ? performance.now() - yerel.oynat : Infinity; const ilk = b < 0 ? 0 : b; const adim = gecen < KICK ? 0 : gecen < 2 * KICK ? 1 : null; const son = adim !== null ? g.at(-1) : null; const kim = adim === 0 ? ilk : 1 - ilk; const eskiSkor = (i) => s.skor[i] - (son && son[i].sonuc === 'gol' && (adim === 0 || i === kim) && !(adim === 0 && i === kim && gecen > 700) && !(adim === 1 && i === kim && gecen > KICK + 700) ? 1 : 0);
+    const gizli = son && gecen - adim * KICK <= 700;
+    golGoster(e, 2 * g.length - (adim === 0 ? 1 : 0), son?.[kim], gizli, { taraf: kim, skor: [eskiSkor(0), eskiSkor(1)] });
     const nokta = (i) => `<span class="pn-nokta">${Array.from({ length: Math.max(s.atis, g.length) }, (_, k) => { const x = k === g.length - 1 && son && (adim === 0 || i === kim) ? null : g[k]?.[i]; return `<i class="${x ? (x.sonuc === 'gol' ? 'gol' : 'yok') : ''}"></i>`; }).join('')}</span>`;
     const skor = `<div class="kp-skor">${[ilk, 1 - ilk].map((i, k) => `<div class="kp-kisi t${i}">${e.av(i)}<span>${kisa(e, i)}${nokta(i)}</span></div>${k ? '' : `<b>${eskiSkor(ilk)}<i>–</i>${eskiSkor(1 - ilk)}</b>`}`).join('')}</div>`; const renk = (i) => (i ? '#1b56a0' : '#c9281f');
-    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b></div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
+    if (son) { const v = son[kim]; const ic = gecen - (adim ? KICK : 0); return `${skor}<div class="pn-kutu">${sahne({ g: v, renk: renk(1 - kim), gec: Math.round(ic) })}${v.sonuc === 'gol' ? '' : `<b class="pn-yazi" style="animation-delay:${600 - Math.round(ic)}ms">${YAZI[v.sonuc]}</b>`}</div>${durum(`${kisa(e, kim)} ${v.sert ? 'sert' : 'plase'} ${kim === b ? 'vurdun' : 'vurdu'}.`)}`; }
     if (s.bitti) return `${skor}<div class="pn-kutu">${sahne({})}</div>`;
     const benim = b >= 0 && e.oynar; const bekle = !benim || s.faz === 'ac' || s.muhur[b]; const a = yerel.vurus == null ? 'vurus' : yerel.atlama == null ? 'atlama' : 'tamam'; const uz = s.tur > s.atis ? 'Uzatma, farkı açan kazanır' : `${s.tur}. atış, toplam ${s.atis}`;
     const ust = bekle ? durum(b < 0 ? 'Oyuncular seçiyor…' : s.faz === 'ac' ? 'Seçimler açılıyor…' : 'Seçimin gizlendi, rakibin seçiyor.') : durum({ vurus: 'Nereye vuracaksın?', atlama: 'Rakibin vururken nereye atlayacaksın?', tamam: 'Seçimin hazır.' }[a], true);
@@ -14329,7 +14477,7 @@ const penalti = {
     if (x.bolge) { if (yerel.vurus == null) yerel.vurus = Number(x.bolge); else if (yerel.atlama == null) yerel.atlama = Number(x.bolge); ciz(); return; } if ('gonder' in dugme.dataset) { yerel.gonderiliyor = true; penalti.muhurle(a, `${yerel.vurus}${yerel.sert ? 's' : 'p'}${yerel.atlama}`); }
   },
   oto(a) { if (a.s.mod === 'sirali') { penaltiSirali.oto(a); return; } const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b] || yerel.gonderiliyor) return; yerel.gonderiliyor = true; const r = () => Math.floor(Math.random() * 6); penalti.muhurle(a, `${yerel.vurus ?? r()}${yerel.sert ? 's' : 'p'}${yerel.atlama ?? r()}`); },
-  kapat(yerel) { clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
+  kapat(yerel) { golTemizle(); clearTimeout(yerel.zaman); yerel.uc?.kapat(); yerel.stad?.kapat(); if (uc === yerel.uc) uc = null; },
 };
 
 // ---------- Zar ----------

@@ -86,6 +86,11 @@ export function gorsel(ad, x = .5, y = .43) {
   } catch { temizle(); }
 }
 
+export function golKonfetiSil() {
+  for (let i = parcalar.length - 1; i >= 0; i--) if (parcalar[i].ad === 'konfeti') parcalar.splice(i, 1);
+  if (!parcalar.length && kare) { cancelAnimationFrame(kare); temizle(); }
+}
+
 export function yerinde(ad, alan, x, y) {
   try {
     const kutu = alan.getBoundingClientRect();
