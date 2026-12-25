@@ -11,6 +11,8 @@ import { pistiKur, pistiDagit, pistiIlerle, pistiUygula, pistiDus } from './pist
 import { penaltiKur, penaltiUygula, penaltiDus, penaltiBekleyen, penaltiHazir } from './penalti.js';
 import { zarKur, zarUygula, zarDus, zarGec, zarBekleyen } from './zar.js';
 import { sudokuKur, sudokuUygula, sudokuDus, sudokuSureBitti, ZORLUK } from './sudoku.js';
+import { lingoKur, lingoUygula, lingoDus, lingoBitir, HARF_SAYISI, LINGO_SURE } from './lingo.js';
+import { kiKur, kiUygula, kiDus, kiBitir, TUR, KI_SURE } from './kelimeislem.js';
 
 const siradaki = (s) => (s.sira >= 0 ? [s.sira] : []);
 export const KMASA = {
@@ -25,10 +27,12 @@ export const KMASA = {
   zar: { ad: 'Zar', az: 2, en: 10, ek: [[1, 'Tek atış'], [3, '3 tur'], [5, '5 tur']], kur: zarKur, ilerle: () => {}, uygula: zarUygula, dus: zarDus, bekleyen: zarBekleyen, acilacak: () => [] },
   tombala: { ad: 'Tombala', az: 2, en: 10, ek: [[1, '1 kart'], [2, '2 kart'], [3, '3 kart']], kur: tombalaKur, ilerle: () => {}, uygula: tombalaUygula, dus: tombalaDus, bekleyen: () => [], acilacak: () => [] },
   sudoku: { ad: 'Sudoku', az: 2, en: 6, ek: Object.entries(ZORLUK).map(([k, [ad]]) => [Number(k), ad]), kur: sudokuKur, ilerle: () => {}, uygula: sudokuUygula, dus: sudokuDus, bekleyen: () => [], acilacak: () => [] },
+  lingo: { ad: 'Lingo Türkiye', az: 2, en: 6, ek: [5, 4, 6].map((k) => [k, HARF_SAYISI[k]]), kur: lingoKur, ilerle: () => {}, uygula: lingoUygula, dus: lingoDus, bekleyen: () => [], acilacak: () => [] },
+  kelimeislem: { ad: 'Bir Kelime Bir İşlem', az: 2, en: 6, ek: Object.entries(TUR).map(([k, ad]) => [Number(k), ad]), kur: kiKur, ilerle: () => {}, uygula: kiUygula, dus: kiDus, bekleyen: () => [], acilacak: () => [] },
 };
 export const SUDOKU_SURE = 1800;
 /** Sıra beklemeden herkesin aynı anda oynadığı oyunlar: bütün oyunun süresi (sn) ve süre dolunca olacak. */
-export const TOPLU = { sudoku: SUDOKU_SURE, istif: ISTIF_SURE, tombala: TOMBALA_SURE };
+export const TOPLU = { sudoku: SUDOKU_SURE, istif: ISTIF_SURE, tombala: TOMBALA_SURE, lingo: LINGO_SURE, kelimeislem: KI_SURE };
 /** Masaya kaç kişi oturur; turnuva masası hep iki kişiliktir. */
 export const sinir = (m) => (m.izin ? { az: 2, en: 2, sayilar: [2] } : KMASA[m.oyun]);
 export const yeterli = (m, n) => { const k = sinir(m); return n >= k.az && n <= k.en && (!k.sayilar || k.sayilar.includes(n)); };
@@ -38,8 +42,8 @@ export const GEC = { antep: antepGec, kapak: kapakGec, zar: zarGec };
 export const DONUS = 90_000;
 const DONUS_BASI = Date.parse('2026-12-25T23:12:00+03:00');
 const donusPayi = (m) => (m.tur && m.basla?.z >= DONUS_BASI && !TOPLU[m.oyun] && !GEC[m.oyun] && m.oyun !== 'yuzbir' ? DONUS : 0);
-const SURE_BITTI = { sudoku: sudokuSureBitti, istif: istifBitir, tombala: tombalaBitir };
-export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', istif: 'En çok puanı toplayan kazandı', gol: 'Hedefe ilk ulaşan kazandı', duduk: 'Fiskeler bitti, önde olan kazandı', tombala: 'Tombala yapan kazandı', penalti: 'Penaltılarda önde bitirdi', zar: 'En yüksek zarı attı', esit: 'Uzatmalarda da eşitlik bozulmadı', suredoldu: 'Süre doldu, kimse çözemedi' };
+const SURE_BITTI = { sudoku: sudokuSureBitti, istif: istifBitir, tombala: tombalaBitir, lingo: lingoBitir, kelimeislem: kiBitir };
+export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', kelimepuan: 'En çok puanı toplayan kazandı', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', istif: 'En çok puanı toplayan kazandı', gol: 'Hedefe ilk ulaşan kazandı', duduk: 'Fiskeler bitti, önde olan kazandı', tombala: 'Tombala yapan kazandı', penalti: 'Penaltılarda önde bitirdi', zar: 'En yüksek zarı attı', esit: 'Uzatmalarda da eşitlik bozulmadı', suredoldu: 'Süre doldu, kimse çözemedi' };
 
 /** Oturanlar koltuk sırasıyla: [{k: koltuk, u: üye}] (aynı üye iki kez sayılmaz). */
 export function oturanlar(m) { const g = new Set(); return Object.keys(m.oyuncu ?? {}).sort().map((k) => ({ k, u: m.oyuncu[k]?.u })).filter((x) => x.u && !g.has(x.u) && g.add(x.u)); }

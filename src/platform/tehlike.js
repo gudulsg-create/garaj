@@ -2,7 +2,7 @@
 
 export const OYUN_EMOJI = {
   yuzbir: '🀄', batak: '♠️', pisti: '🃏', tavla: '🪵', antep: '🗺️', tombala: '🎟️', satranc: '♟️', dama: '⚪',
-  sudoku: '🔢', penalti: '⚽', kapak: '🥤', istif: '🧱',
+  sudoku: '🔢', penalti: '⚽', kapak: '🥤', istif: '🧱', lingo: '🔤', kelimeislem: '🧮',
 };
 
 const SOZLER = [
