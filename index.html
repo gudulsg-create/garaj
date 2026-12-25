@@ -903,6 +903,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .tr-patla{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:50}.tr-patla i{position:absolute;bottom:-14px;width:9px;height:15px;border-radius:2px;background:#ffc537;opacity:0;animation:tr-patla cubic-bezier(.12,.7,.35,1) both}.tr-patla i:nth-child(4n){background:#e5352b}.tr-patla i:nth-child(4n+1){background:#fff}.tr-patla i:nth-child(4n+2){background:#5aa2ff}@keyframes tr-patla{0%{opacity:1;transform:none}55%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--d))}100%{opacity:0;transform:translate(calc(var(--x)*1.15),calc(var(--y) + 45vh)) rotate(calc(var(--d)*2)) rotateX(300deg)}}
 .tr-gecit{padding-inline:0}.tr-kortej{width:100%;overflow:hidden;padding:12px 0}.tr-kortej>span{display:flex;gap:22px;width:max-content;animation:tr-kortej var(--tur) linear both}.tr-kortej>span>span{display:grid;justify-items:center;gap:12px;width:min(40vw,190px);color:#fff}.tr-kortej b{max-width:100%;overflow:hidden;text-overflow:ellipsis;font-size:20px}.tr-kortej .avatar{width:min(36vw,170px);height:min(36vw,170px);font-size:44px;border:4px solid #ffda81;box-shadow:0 0 0 6px #fff2,0 12px 38px #0009}.tr-gecit em{font:800 clamp(44px,14vw,96px)/1 Manrope,sans-serif;color:#ffe29b;text-shadow:0 6px 28px #de922a90;animation:tr-basari .6s cubic-bezier(.16,.84,.28,1.2) calc(var(--tur) - 500ms) both}@keyframes tr-kortej{from{transform:translateX(100vw)}to{transform:translateX(-100%)}}@keyframes tr-basari{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}@media (prefers-reduced-motion:reduce){.tr-kortej>span{flex-wrap:wrap;justify-content:center;width:auto}.tr-kortej>span>span{width:88px}.tr-kortej .avatar{width:64px;height:64px;font-size:22px}.tr-kortej b{font-size:15px}}
 .surum-bant{position:fixed;left:12px;right:12px;bottom:12px;z-index:9000;margin:0 auto;max-width:420px;background:#ffd23f;color:#141210}
+.tr-muzik{display:grid;justify-items:center;position:relative;z-index:1}.yt-muzik{display:block;width:min(100%,356px);height:200px;border:0;border-radius:16px;background:#000;box-shadow:0 8px 28px #0008}.tr-takdim .tr-muzik{width:100%}@media (max-height:560px) and (orientation:landscape){.tr-takdim .avatar{width:64px;height:64px}}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -1122,7 +1123,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.6.6 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.6.7 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -14638,8 +14639,34 @@ function marsKur(ctx, hedef, { bas = ctx.currentTime, bicim = 'tam' } = {}) {
 
 return { MARS, marsKur };
 })();
+M["muzik.js"] = (() => {
+// Kullanıcının seçtiği maç müziği YouTube'un kendi oynatıcısında çalar; kopyası sitede tutulmaz.
+const YT = 'https://www.youtube-nocookie.com'; const YT_ID = 'xoASIGYIKGo';
+const MUZIK_SURE = 17500;
+/** Gömme yalnız sitede çalışır; Claude sayfası dış çerçeveyi engeller. */
+const muzikVar = (ana = globalThis.location?.hostname ?? '') => /(^|\.)github\.io$|^127\.0\.0\.1$|^localhost$/.test(ana);
+/** Oynatıcıdan gelen iletinin durumu: 1 çalıyor, 0 bitti, 2 durdu; başka iletide null. */
+function muzikDurumu(kaynak, veri) {
+  if (kaynak !== YT) return null;
+  try { const v = typeof veri === 'string' ? JSON.parse(veri) : veri; if (v.event === 'onStateChange') return v.info; return v.event === 'infoDelivery' ? v.info?.playerState ?? null : null; } catch { return null; }
+}
+/** Oynatıcıyı yer'e koyar. durum: 'caliyor' | 'bitti' | 'yok' (süresinde başlamadı). Kapatma işlevi döner. */
+function muzikCal(yer, durum = () => {}, bekle = 4500) {
+  const f = document.createElement('iframe'); f.className = 'yt-muzik'; f.title = 'Maç müziği (YouTube)'; f.allow = 'autoplay; encrypted-media'; f.referrerPolicy = 'strict-origin-when-cross-origin';
+  f.src = `${YT}/embed/${YT_ID}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(location.origin)}`;
+  let basladi = false; let kapandi = false;
+  const dinle = (e) => { if (e.source !== f.contentWindow) return; const d = muzikDurumu(e.origin, e.data); if (d === 1 && !basladi) { basladi = true; clearTimeout(saat); durum('caliyor'); } else if (d === 0 && basladi) durum('bitti'); };
+  const saat = setTimeout(() => { if (!basladi && !kapandi) durum('yok'); }, bekle);
+  f.onload = () => { try { f.contentWindow.postMessage(JSON.stringify({ event: 'listening', id: 'garaj', channel: 'widget' }), YT); } catch { /* sayfa kapandı */ } };
+  window.addEventListener('message', dinle); yer.append(f);
+  return () => { if (kapandi) return; kapandi = true; clearTimeout(saat); window.removeEventListener('message', dinle); f.remove(); };
+}
+
+return { MUZIK_SURE, muzikVar, muzikDurumu, muzikCal };
+})();
 M["toren.js"] = (() => {
 const { marsKur } = M["mars.js"];
+const { muzikVar, muzikCal, MUZIK_SURE } = M["muzik.js"];
 const { sesAcik, sesBaglami, sesDegistir, sesDinle } = M["kasa-sesi.js"];
 const { katilanlar, turAdi } = M["turnuva-mantik.js"];
 
@@ -14766,7 +14793,7 @@ function baslikKur(kok) {
   function guncelle() {
     ses.setAttribute('aria-label', sesAcik() ? 'Sesleri kapat' : 'Sesleri aç');
     ses.classList.toggle('sessiz', !sesAcik());
-    cal.setAttribute('aria-label', caliyor ? 'Marşı durdur' : sesAcik() ? 'Marşı çal' : 'Sesleri aç ve marşı çal');
+    cal.setAttribute('aria-label', caliyor ? 'Müziği durdur' : sesAcik() ? 'Müziği çal' : 'Sesleri aç ve müziği çal');
     baslik.classList.toggle('tr-caliyor', caliyor);
   }
   function baslat(bicim) {
@@ -14782,12 +14809,19 @@ function baslikKur(kok) {
     ilkDokunus = false;
     if (caliyor) return dur();
     if (!sesAcik()) sesDegistir();
-    baslat('tam');
+    if (muzikVar()) muzikAc(); else baslat('tam');
   };
+  // Seçilen müzik görünür bir YouTube oynatıcısında çalar; ■ ya da videonun sonu kapatır.
+  function muzikAc() {
+    dur?.(); const yer = document.createElement('div'); yer.className = 'tr-muzik'; baslik.after(yer);
+    const birak = muzikCal(yer, (d) => { if (d === 'bitti') dur(); });
+    dur = () => { birak(); yer.remove(); if (dur === kapa) dur = null; caliyor = false; guncelle(); }; const kapa = dur;
+    caliyor = true; guncelle();
+  }
   const dinleme = sesDinle(guncelle);
   guncelle();
   const konfetiKapat = patlat();
-  if (!goruldu('garaj-mars', true, false)) baslat('tam');
+  if (!muzikVar() && !goruldu('garaj-mars', true, false)) baslat('tam');
   return {
     kutla(no, oyun) {
       if (document.hidden || goruldu(`garaj-zafer-${no}-${oyun}`)) return;
@@ -14805,16 +14839,23 @@ function takdim({ id, m, d, kim, uye, yas, av, ad, oyun }) {
   if (!d.turnuva?.[no]?.[m.oyun] || goruldu('garaj-takdim-' + id)) return;
   const R = Math.ceil(Math.log2(katilanlar(Number(no), m.oyun, d.turnuva).length));
   const kisi = ({ u }) => `<span>${av(u)}<b>${ad(u)}</b></span>`;
-  const el = document.createElement('button');
+  const muzik = muzikVar() && sesAcik();
+  const el = document.createElement(muzik ? 'div' : 'button');
   el.className = 'tr-takdim';
   el.innerHTML = `<span>Garaj Şampiyonlar Ligi</span><strong>${oyun} · ${turAdi(Number(r), R)}</strong><span class="tr-ikili">${kisi(kim[0])}<em>VS</em>${kisi(kim[1])}</span><small>Geçmek için dokun</small>`;
-  const gec = () => { el.remove(); clearTimeout(sayac); document.removeEventListener('visibilitychange', gec); };
-  const sayac = setTimeout(gec, 5600);
+  let birak; const gec = () => { el.remove(); clearTimeout(sayac); birak?.(); document.removeEventListener('visibilitychange', gec); };
+  let sayac = setTimeout(gec, 5600);
   el.onclick = gec;
   document.addEventListener('visibilitychange', gec);
   document.body.append(el);
-  const dur = marsCal('mac', undefined, null, 15000 - yas);
-  return () => { gec(); dur(); };
+  const mars = () => marsCal('mac', undefined, null, 15000 - yas);
+  if (!muzik) { const dur = mars(); return () => { gec(); dur(); }; }
+  let dur; const yer = document.createElement('div'); yer.className = 'tr-muzik'; el.insertBefore(yer, el.lastElementChild);
+  birak = muzikCal(yer, (d) => {
+    if (d === 'bitti') { gec(); return; } clearTimeout(sayac);
+    if (d === 'caliyor') sayac = setTimeout(gec, MUZIK_SURE); else { birak(); yer.remove(); dur = mars(); sayac = setTimeout(gec, 3500); } // telefon kendiliğinden çaldırmadı
+  }, 4000);
+  return () => { gec(); dur?.(); };
 }
 
 return { marsCal, patlat, gecit, baslikKur, takdim };
@@ -16206,7 +16247,7 @@ const sayacKutu = (x, t) => `<section class="cl-geri" data-hedef="${x.hedef}"><h
 
 function turnuvaSayfasi(kok) {
   let kapandi = false; let hata = ''; let mesgul = false; const ad = (u) => esc(adi(u)); const acikMasa = (m) => (m.masa ? `#oyun/${m.masa}` : null);
-  kok.innerHTML = `<div class="on-sayfa tr-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><button class="tr-ses" aria-label="Sesleri kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path d="m16 9 6 6m0-6-6 6"/></svg></button></div><div class="cl-taht" hidden></div><div class="cl-bas"><i class="tr-isik" aria-hidden="true"></i><button class="tr-cal" aria-label="Marşı çal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/><path d="M5 5h14v14H5z"/></svg></button>${simge3('sampiyonlar', KUPA_CIZIM, 'surekli')}<h2>Garaj<span>Şampiyonlar Ligi</span></h2></div><div class="cl-ic"></div></div>`;
+  kok.innerHTML = `<div class="on-sayfa tr-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><button class="tr-ses" aria-label="Sesleri kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><path d="M16 8q4 4 0 8m3-11q7 7 0 14"/><path d="m16 9 6 6m0-6-6 6"/></svg></button></div><div class="cl-taht" hidden></div><div class="cl-bas"><i class="tr-isik" aria-hidden="true"></i><button class="tr-cal" aria-label="Müziği çal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/><path d="M5 5h14v14H5z"/></svg></button>${simge3('sampiyonlar', KUPA_CIZIM, 'surekli')}<h2>Garaj<span>Şampiyonlar Ligi</span></h2></div><div class="cl-ic"></div></div>`;
   const toren = baslikKur(kok); const ic = kok.querySelector('.cl-ic'); const taht = kok.querySelector('.cl-taht'); const simgeKapat = simgeCanlandir(kok);
   const oyuncu = (u, m) => (u ? `<div class="cl-kisi ${m.kazanan ? (m.kazanan === u ? 'kazandi' : 'elendi') : ''}">${av(u)}<span>${isimlik(adi(u))}</span></div>` : '<div class="cl-kisi bos"><span class="avatar">?</span><span><b>Belli değil</b></span></div>');
   const kadro = (l) => `<ul class="cl-kadro">${l.map((u) => `<li>${av(u)}<span>${isimlik(adi(u))}</span></li>`).join('')}</ul>`;
