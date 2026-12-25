@@ -1122,7 +1122,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.6.4 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.6.5 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -13614,6 +13614,8 @@ const pkNisan = (y) => [8 - y.nokta[0], 8 - y.nokta[1]]; // topun sağına vurur
 /** Sıralı düzen mi? null: rakibin işareti bekleniyor. */
 function penaltiDuzen(s, yerel) { if (s.mod) return s.mod === 'sirali'; if (s.bitti) return false; yerel.pkIlk ??= performance.now(); return performance.now() - yerel.pkIlk < PK_BEKLE ? null : false; }
 
+/** Parmağın topta dokunduğu yer (0–8, 0–8). Ekran yenilenip top sayfadan kalktıysa kutusu 0 olur: null. */
+function nisanOku(r, cx, cy) { let x = ((cx - r.left) / r.width) * 104 - 52; let y = ((cy - r.top) / r.height) * 104 - 52; if (!Number.isFinite(x) || !Number.isFinite(y)) return null; const u = Math.hypot(x, y); if (u > 48) { x *= 48 / u; y *= 48 / u; } const k = (v) => Math.min(8, Math.max(0, Math.round(v / 8.5) + 4)); return [k(x), k(-y)]; }
 function pkNisanSvg(y) { const [nx, ny] = pkNisan(y); const [cx, cy] = kaleNokta(...nisanYeri(nx, ny)); return `<g class="pk-nisan"><circle cx="${cx}" cy="${cy}" r="17"/><path d="M${cx - 25} ${cy}h14M${cx + 11} ${cy}h14M${cx} ${cy - 25}v14M${cx} ${cy + 11}v14"/></g>`; }
 function pkKaleSvg(sec) { return PK_ATLA.map(([z, ad, ok]) => { const k = z % 3 - 1; const [a, b] = z === 1 ? [[-0.72, 2.2], [0.72, 0.12]] : [[k * 1.68 - 0.86, z < 3 ? 2.28 : 1.12], [k * 1.68 + 0.86, z < 3 ? 1.24 : 0.08]]; const [x, y] = kaleNokta(...a); const [u, w] = kaleNokta(...b); return `<g data-bolge="${z}" role="button" tabindex="0" aria-label="${ad}" aria-pressed="${sec === z}" class="pk-bolge ${sec === z ? 'secili' : ''}"><rect x="${x}" y="${y}" width="${u - x}" height="${w - y}" rx="8"/><text x="${(x + u) / 2}" y="${(y + w) / 2 + 9}">${ok}</text></g>`; }).join(''); }
 const pkTop = (n) => `<svg class="pk-top" viewBox="-52 -52 104 104" role="img" aria-label="Topa nereden vuracağını seç"><circle r="48" fill="#fbfaf5" stroke="#141210" stroke-width="3"/><g fill="#1d1b19"><path d="M0-15l14.300 10.400-5.500 16.700H-8.800l-5.500-16.700z"/><path d="M-14-46.300h28L9-35H-9zM42.500-22.500l5 14-4 15.500-9.500-14zM36 31.500L22 42.500l-3-12.500 11-7zM-36 31.500L-22 42.500l3-12.500-11-7zM-42.500-22.500l-5 14 4 15.500 9.500-14z"/></g><g stroke="#1d1b19" stroke-width="2"><path d="M0-15V-35M14.300-4.600L34-9M8.800 12L20 30M-8.800 12L-20 30M-14.300-4.600L-34-9"/></g><g class="pk-nokta" ${n ? `transform="translate(${(n[0] - 4) * 9.5} ${(4 - n[1]) * 9.5})"` : 'visibility="hidden"'}><circle r="10" fill="#c9281f" stroke="#fff" stroke-width="3.500"/><circle r="2.500" fill="#fff"/></g></svg>`;
@@ -13647,7 +13649,7 @@ const penaltiSirali = {
     const gecen = yerel.pkOynat ? performance.now() - yerel.pkOynat : Infinity; const sirada = s.son ? [vurusAni(s.son) + 60, PK_SURE].find((x) => x > gecen) : null; if (sirada) yerel.zaman = setTimeout(ciz, sirada - gecen + 20);
     if (!yerel.pkKaydi && !document.querySelector('.pk-tam')) { yerel.pkKaydi = true; requestAnimationFrame(() => document.querySelector('.kp-skor')?.scrollIntoView({ block: 'start', behavior: 'smooth' })); }
     const top = document.querySelector('.pk-top'); if (top) {
-      const al = (e) => { const r = top.getBoundingClientRect(); let x = ((e.clientX - r.left) / r.width) * 104 - 52; let y = ((e.clientY - r.top) / r.height) * 104 - 52; const u = Math.hypot(x, y); if (u > 48) { x *= 48 / u; y *= 48 / u; } const k = (v) => Math.min(8, Math.max(0, Math.round(v / 8.5) + 4)); yerel.nokta = [k(x), k(-y)]; yerel.gucBas ??= performance.now(); const n = top.querySelector('.pk-nokta'); n.removeAttribute('visibility'); n.setAttribute('transform', `translate(${(yerel.nokta[0] - 4) * 9.5} ${(4 - yerel.nokta[1]) * 9.5})`); const kat = document.querySelector('.pk-kat'); if (kat) kat.innerHTML = pkNisanSvg(yerel); const yer = document.querySelector('[data-pk-yer]'); if (yer) yer.textContent = `Hedef: ${PK_YER[hedefBolge(...pkNisan(yerel))].toLocaleLowerCase('tr')}`; };
+      const al = (e) => { const yeni = nisanOku(top.getBoundingClientRect(), e.clientX, e.clientY); if (!yeni) return; yerel.nokta = yeni; yerel.gucBas ??= performance.now(); const n = top.querySelector('.pk-nokta'); n.removeAttribute('visibility'); n.setAttribute('transform', `translate(${(yerel.nokta[0] - 4) * 9.5} ${(4 - yerel.nokta[1]) * 9.5})`); const kat = document.querySelector('.pk-kat'); if (kat) kat.innerHTML = pkNisanSvg(yerel); const yer = document.querySelector('[data-pk-yer]'); if (yer) yer.textContent = `Hedef: ${PK_YER[hedefBolge(...pkNisan(yerel))].toLocaleLowerCase('tr')}`; };
       let basili = false; top.onpointerdown = (e) => { e.preventDefault(); basili = true; try { top.setPointerCapture(e.pointerId); } catch { /* eski tarayıcı */ } al(e); }; top.onpointermove = (e) => { if (basili) al(e); }; top.onpointerup = top.onpointercancel = () => { if (basili) { basili = false; ciz(); } };
     }
     if (b < 0 || s.bitti || s.faz !== 'ac' || s.acik[b] || yerel.pkAcilan === s.no) return; const k = pkOku(pkAnahtar(id, b))?.[s.no] ?? yerel.pkSecim?.[s.no]; if (!k || muhur(k.v, k.t, s.tohum, `y${s.no}`) !== s.muhur[b]) return; yerel.pkAcilan = s.no; oyna(`b|${k.v}|${k.t}`, [], true).then((ok) => { if (!ok) { yerel.pkAcilan = null; setTimeout(ciz, 1500); } });
@@ -13655,12 +13657,12 @@ const penaltiSirali = {
   async yolla({ s, b, yerel, oyna, id, ciz }, v) { if (yerel.pkGitti === s.no) return; const { no } = s; yerel.pkGitti = no; const t = pkTuz(); const a = pkAnahtar(id, b); (yerel.pkSecim ??= {})[no] = { v, t }; pkSakla(a, { ...(pkOku(a) ?? {}), [no]: { v, t } }); ciz(); if (!await oyna(`a|${muhur(v, t, s.tohum, `y${no}`)}`, [], true)) { yerel.pkGitti = null; ciz(); } },
   tikla(a, x) {
     const { s, b, yerel, ciz } = a; if (x.pk === 'boy') { yerel.pkKucuk = !yerel.pkKucuk; ciz(); return; } if (b < 0 || s.bitti || s.faz !== 'sec' || s.muhur[b] || (yerel.pkOynat && performance.now() - yerel.pkOynat < PK_SURE)) return; const vuran = b === s.vuran;
-    if (!vuran && x.bolge !== undefined) { yerel.atla = Number(x.bolge); ciz(); } else if (!vuran && x.pk === 'atla' && yerel.atla != null) penaltiSirali.yolla(a, `${yerel.atla}`); else if (vuran && x.pk === 'vur' && yerel.nokta) penaltiSirali.yolla(a, `${pkNisan(yerel).join('')}${String(pkGuc(yerel)).padStart(2, '0')}`);
+    if (!vuran && x.bolge !== undefined) { yerel.atla = Number(x.bolge); ciz(); } else if (!vuran && x.pk === 'atla' && yerel.atla != null) penaltiSirali.yolla(a, `${yerel.atla}`); else if (vuran && x.pk === 'vur' && yerel.nokta) { const v = `${pkNisan(yerel).join('')}${String(pkGuc(yerel)).padStart(2, '0')}`; if (/^[0-8][0-8]\d\d$/.test(v)) penaltiSirali.yolla(a, v); else { yerel.nokta = null; ciz(); } }
   },
   oto(a) { const { s, b, yerel } = a; if (s.faz !== 'sec' || s.muhur[b]) return; const r = (n) => Math.floor(Math.random() * n); penaltiSirali.yolla(a, b === s.vuran ? `${yerel.nokta ? pkNisan(yerel).join('') : `${r(9)}${r(9)}`}55` : `${yerel.atla ?? [0, 1, 2, 3, 5][r(5)]}`); },
 };
 
-return { penaltiDuzen, penaltiSirali };
+return { penaltiDuzen, nisanOku, penaltiSirali };
 })();
 M["tombala-uc.js"] = (() => {
 // Garaj — tombalanın 3B çekilişi: telli küre, içinde dönen toplar, öne yuvarlanan sayı. Pencere 360 × 120.
