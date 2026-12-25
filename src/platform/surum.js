@@ -7,7 +7,7 @@ export const yeniMi = (a, b) => { const [x, y] = [a, b].map((s) => String(s).spl
 export function surumDenetle() {
   const benim = document.querySelector('footer.alt')?.textContent.match(/Garaj (\d+\.\d+\.\d+)/)?.[1]; if (!benim || !location.hostname.endsWith('github.io')) return;
   const acilis = Date.now(); let soruyor = false;
-  const yenile = (s) => { try { if (Date.now() - Number(sessionStorage.getItem(`garaj-surum-${s}`)) < 60_000) return; sessionStorage.setItem(`garaj-surum-${s}`, Date.now()); } catch { /* gizli sekme */ } location.replace(`${location.pathname}?s=${s}-${Date.now()}${location.hash}`); };
+  const yenile = (s) => { try { if (Date.now() - Number(sessionStorage.getItem(`garaj-surum-${s}`)) < 300_000) return; sessionStorage.setItem(`garaj-surum-${s}`, Date.now()); } catch { return; /* gizli sekme: döngüye girmesin */ } location.replace(`${location.pathname}?s=${s}${location.hash}`); };
   const sor = async () => {
     if (soruyor || document.visibilityState !== 'visible') return; soruyor = true;
     try {

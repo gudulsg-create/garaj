@@ -1,31 +1,45 @@
-// Garaj service worker: önce ağ (güncel sürüm), ağ yoksa son kaydedilen kopya.
-const ONBELLEK = 'garaj-v3';
-const taze = (u) => { const y = new URL(u); y.searchParams.set('z', Date.now()); return fetch(y.href, { cache: 'no-store' }); }; // dağıtım ağının 10 dakikalık kopyasını da atlar
-const DOSYALAR = ['./', './index.html', './manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/apple-touch-icon.png'];
+// Garaj service worker: telefondaki kopya anında açılır; sunucudaki sürüm farklıysa yeni sayfa indirilir.
+const ONBELLEK = 'garaj-v4';
+const DOSYALAR = ['./manifest.webmanifest', './ikon/ikon-192.png', './ikon/ikon-512.png', './ikon/apple-touch-icon.png'];
+const SAYFA = './index.html';
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(ONBELLEK).then((c) => Promise.all(DOSYALAR.map(async (f) => { const r = await fetch(`${f}?z=${Date.now()}`, { cache: 'no-store' }); if (r.ok) await c.put(f, r); }))).then(() => self.skipWaiting()));
+  self.skipWaiting();
+  e.waitUntil(caches.open(ONBELLEK).then((c) => Promise.allSettled(DOSYALAR.map((f) => c.add(f)))));
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil((async () => {
-    const k = await caches.keys(); await Promise.all(k.filter((a) => a !== ONBELLEK).map((a) => caches.delete(a))); await self.clients.claim();
-    // v2 sayfaları sürümünü kendi denetleyemiyor: açık olanlar bir kez yeni sürüme geçirilir.
-    if (k.includes('garaj-v2')) for (const c of await self.clients.matchAll({ type: 'window' })) { const u = new URL(c.url); u.searchParams.set('s', Date.now()); c.navigate(u.href).catch(() => {}); }
-  })());
+  e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((a) => a !== ONBELLEK).map((a) => caches.delete(a)))).then(() => self.clients.claim()));
 });
+
+/** Sunucudaki sürüm numarası; 2,5 saniyede gelmezse null. Dosya birkaç bayttır. */
+const sunucuSurumu = () => Promise.race([
+  fetch(`surum.json?z=${Date.now()}`, { cache: 'no-store' }).then((r) => r.json()).then((j) => j.surum).catch(() => null),
+  new Promise((r) => { setTimeout(r, 2500, null); }),
+]);
+
+async function sayfa(e) {
+  const c = await caches.open(ONBELLEK); const eski = await c.match(SAYFA);
+  const [benim, yeni] = eski ? await Promise.all([eski.clone().text().then((m) => m.match(/Garaj (\d+\.\d+\.\d+)/)?.[1]), sunucuSurumu()]) : [];
+  if (eski && (!yeni || yeni === benim)) return eski;
+  try {
+    // Sürüm numaralı adres: dağıtım ağındaki eski kopya gelmez, aynı sürüm ikinci kez indirilmez.
+    const r = await fetch(yeni ? `./?s=${yeni}` : e.request.url); if (!r.ok) throw new Error(r.status);
+    e.waitUntil(c.put(SAYFA, r.clone())); return r;
+  } catch (h) { if (eski) return eski; throw h; }
+}
 
 self.addEventListener('fetch', (e) => {
   const istek = e.request;
-  if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin) return;
+  if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin || istek.url.includes('surum.json')) return;
+  if (istek.mode === 'navigate') { e.respondWith(sayfa(e)); return; }
   e.respondWith(
-    // Sayfa açılışında telefondaki saklı kopya yerine her zaman sunucuya sorulur: yeni sürüm hemen gelir.
-    (istek.mode === 'navigate' ? taze(istek.url) : fetch(istek))
+    fetch(istek)
       .then((cevap) => {
-        if (cevap.ok && !istek.url.includes('surum.json')) { const kopya = cevap.clone(); caches.open(ONBELLEK).then((c) => c.put(istek.mode === 'navigate' ? './index.html' : istek, kopya)); }
+        if (cevap.ok) { const kopya = cevap.clone(); e.waitUntil(caches.open(ONBELLEK).then((c) => c.put(istek, kopya))); }
         return cevap;
       })
-      .catch(() => (istek.mode === 'navigate' ? caches.match('./index.html') : caches.match(istek).then((c) => c || Response.error()))),
+      .catch(() => caches.match(istek).then((c) => c || Response.error())),
   );
 });
 

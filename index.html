@@ -1122,7 +1122,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 7.6.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 7.6.3 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10973,7 +10973,7 @@ const ILK = 101; const GUN_BAZ = Date.parse('2026-12-25T21:00:00+03:00'); const 
 const GECIS = Date.parse('2026-12-25T16:00:00+03:00'); // günlük düzene geçiş anı
 const GUNLUK = ['penalti', 'pisti', 'kapak', 'istif', 'tombala']; // bir saate sığan oyunlar, sırayla
 /** Günlük takvimin dışında, istek üzerine açılan turnuvalar: numara → {oyun, ilan: kaydın açıldığı an, bas, eski: ertelenmeden önceki başlangıç; o saatle yapılan kayıtlar geçerli kalır, ucretsiz: giriş coini yok, odul: şampiyonun taban ödülü, iptal: yarıda bırakıldı, ödülü yok, devral: kayıtları da geçerli sayılan turnuva}. Kayıt maçlar başlayana kadar açıktır; kuralları günlük turnuvayla aynıdır. */
-const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:45:00+03:00'), eski: Date.parse('2026-12-25T22:30:00+03:00') }, 902: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:00:00+03:00'), bas: Date.parse('2026-12-25T23:20:00+03:00'), ucretsiz: true, odul: 1000, iptal: true }, 903: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:22:00+03:00'), bas: Date.parse('2026-12-25T23:30:00+03:00'), ucretsiz: true, odul: 1000, devral: 902 } };
+const OZEL = { 901: { oyun: 'penalti', ilan: Date.parse('2026-12-25T22:00:00+03:00'), bas: Date.parse('2026-12-25T22:45:00+03:00'), eski: Date.parse('2026-12-25T22:30:00+03:00') }, 902: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:00:00+03:00'), bas: Date.parse('2026-12-25T23:20:00+03:00'), ucretsiz: true, odul: 1000, iptal: true }, 903: { oyun: 'penalti', ilan: Date.parse('2026-12-25T23:22:00+03:00'), bas: Date.parse('2026-12-25T23:45:00+03:00'), eski: Date.parse('2026-12-25T23:30:00+03:00'), ucretsiz: true, odul: 1000, devral: 902 } };
 /** Günlük turnuva masalarının ayarı: hamle süresi kısa, maçlar birkaç dakikada biter. */
 const GUN_AYAR = { penalti: { ek: 5, sure: 45, not: '5 atış' }, pisti: { ek: 1, sure: 45, not: 'Tek deste' }, kapak: { ek: 16, sure: 45, not: '2 gol' }, istif: { ek: 1, sure: 60, not: '40 yük' }, tombala: { ek: 1, sure: 60, not: '1 kart' } };
 const GELME = 5 * DK; // maç saatinden sonra masaya gelmek için
@@ -16470,7 +16470,7 @@ const yeniMi = (a, b) => { const [x, y] = [a, b].map((s) => String(s).split('.')
 function surumDenetle() {
   const benim = document.querySelector('footer.alt')?.textContent.match(/Garaj (\d+\.\d+\.\d+)/)?.[1]; if (!benim || !location.hostname.endsWith('github.io')) return;
   const acilis = Date.now(); let soruyor = false;
-  const yenile = (s) => { try { if (Date.now() - Number(sessionStorage.getItem(`garaj-surum-${s}`)) < 60_000) return; sessionStorage.setItem(`garaj-surum-${s}`, Date.now()); } catch { /* gizli sekme */ } location.replace(`${location.pathname}?s=${s}-${Date.now()}${location.hash}`); };
+  const yenile = (s) => { try { if (Date.now() - Number(sessionStorage.getItem(`garaj-surum-${s}`)) < 300_000) return; sessionStorage.setItem(`garaj-surum-${s}`, Date.now()); } catch { return; /* gizli sekme: döngüye girmesin */ } location.replace(`${location.pathname}?s=${s}${location.hash}`); };
   const sor = async () => {
     if (soruyor || document.visibilityState !== 'visible') return; soruyor = true;
     try {
