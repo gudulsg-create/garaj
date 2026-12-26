@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sirala, siralamaBolumleri, madalyalar, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi, dovusKaydi } from '../../src/platform/siralama-mantik.js';
+import { sirala, siralamaBolumleri, ligSirasi, sayilirMi, LIG_PUAN, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi, dovusKaydi } from '../../src/platform/siralama-mantik.js';
 import { Benzetim } from './kural-benzetim.js';
 
 const U = { a: { ad: 'Ali' }, b: { ad: 'Bora' }, c: { ad: 'Cem' }, d: { ad: 'Deniz' } };
@@ -51,16 +51,33 @@ test('Garaj Dövüşü: galibiyet ve aldığı raund sıralanır; oynanmamış d
   const b = bul(siralamaBolumleri({ ...bos, sonuc: Object.fromEntries(l.map((x, i) => [i, { ...x, z: z + i }])) }), 'dovus'); assert.equal(b.ad, 'Garaj Dövüşü'); assert.deepEqual(olcut(b, 'galibiyet'), [['a', 2, 1], ['c', 1, 2]]); assert.deepEqual(olcut(b, 'raund'), [['a', 3, 1], ['c', 2, 2], ['b', 1, 3]]);
   const d = kur(); assert.ok(d.yaz('ua', 'oyunsonu/ABCD-1', { ...l[0], z })); assert.equal(d.yaz('ub', 'oyunsonu/ABCD-1', { ...l[0], y: 'b', z }), false, 'iki telefon da yazar, ilki kalır');
 });
-test('Madalya: her oyunun ilk ölçütünde ilk üç; altın önce gelir', () => {
-  const b = siralamaBolumleri({ ...bos, skor: { ucus: { a: { p: 9, z: 1 }, b: { p: 5, z: 1 }, c: { p: 3, z: 1 }, d: { p: 1, z: 1 } }, teker: { b: { p: 7, z: 1 }, c: { p: 6, z: 1 } }, parca: { c: { p: 2, z: 1 }, b: { p: 1, z: 1 } } } });
-  assert.deepEqual(madalyalar(b).map((x) => [x.u, x.altin, x.gumus, x.bronz, x.sira]), [['b', 1, 2, 0, 1], ['c', 1, 1, 1, 2], ['a', 1, 0, 0, 3]]);
-  const k = kisiKarnesi(b, 'd'); assert.deepEqual(k.map((x) => [x.id, x.sira, x.kisi]), [['ucankafa', 4, 4]]);
+const rekor = (h) => Object.fromEntries(Object.entries(h).map(([u, p]) => [u, { p, z: 1 }])); const ozet = (l) => l.map((x) => [x.u, x.puan, x.sira]);
+test('Oyun puanı: her oyunda ilk 10 kişi 25-18-15-12-10-8-6-4-2-1 alır, eşitler aynı puanı alır', () => {
+  assert.deepEqual(LIG_PUAN, [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]);
+  const kim = Array.from({ length: 12 }, (_, i) => `u${String(i).padStart(2, '0')}`); const uyeler = Object.fromEntries(kim.map((u) => [u, { ad: u }])); const l = ligSirasi(siralamaBolumleri({ ...bos, uyeler, skor: { ucus: rekor(Object.fromEntries(kim.map((u, i) => [u, 100 - i]))) } }), kim);
+  assert.deepEqual(l.map((x) => x.puan), [25, 18, 15, 12, 10, 8, 6, 4, 2, 1, 0, 0]); assert.equal(l.length, 12, 'puansız üye de listede');
+  assert.deepEqual(ozet(ligSirasi(siralamaBolumleri({ ...bos, skor: { ucus: rekor({ a: 9, b: 9, c: 5 }) } }), Object.keys(U))), [['a', 25, 1], ['b', 25, 1], ['c', 15, 3], ['d', 0, 4]]);
 });
-test('Lig seçim sırası: herkes listede; madalya eşitse galibiyet, sonra oynanan oyun ayırır', () => {
-  const masalar = { 1: masa('dama', 'c', 'd', 'c', 10), 2: masa('dama', 'c', 'd', 'c', 20), 3: masa('dama', 'c', 'd', 'd', 30) }; const skor = { ucus: { b: { p: 9, z: 1 } } }; const uyeler = { ...U, e: { ad: 'Ece' } };
-  const l = madalyalar(siralamaBolumleri({ ...bos, uyeler, masalar, skor }), Object.keys(uyeler)); assert.deepEqual(l.map((x) => [x.u, x.sira]), [['c', 1], ['b', 2], ['d', 3], ['a', 4], ['e', 4]]);
+test('Oyun puanı: 3 kişinin oynamadığı oyun ve uçuşlar sayılmaz; yenilen de oynamış sayılır', () => {
+  const kasa = Object.fromEntries(['a', 'b', 'c'].map((u, i) => [u, { 1: { o: 'gp', bahis: 10, odeme: 90 + i, bitti: true } }]));
+  const b = siralamaBolumleri({ ...bos, defter: { ...bos.defter, kasa }, skor: { teker: rekor({ a: 7, b: 6 }), ucus: rekor({ c: 3, b: 2, a: 1 }) }, masalar: { 1: masa('dama', 'd', 'a', 'd', 10), 2: masa('dama', 'd', 'b', 'd', 20) } });
+  assert.deepEqual(['gece', 'teker', 'ucankafa', 'dama', 'genel'].map((id) => sayilirMi(bul(b, id))), [false, false, true, true, false]);
+  assert.deepEqual(ozet(ligSirasi(b, Object.keys(U))), [['d', 25, 1], ['c', 25, 2], ['b', 18, 3], ['a', 15, 4]], 'd ile c puanda eşit, galibiyeti olan d öne geçer');
 });
-test('Hiç kayıt yokken boş döner, bozulmaz', () => { const b = siralamaBolumleri({ uyeler: U }); assert.ok(b.every((x) => x.olcutler.every((o) => o.liste.length))); assert.deepEqual(madalyalar(siralamaBolumleri({ uyeler: {} })), []); });
+test('Oyun puanı eşitse önce birinciliği, sonra galibiyeti çok olan öne geçer', () => {
+  const uyeler = Object.fromEntries('abcdefgh'.split('').map((u) => [u, { ad: u }])); // a: 25 + 0 + 0; b: 10 + 15
+  const l = ligSirasi(siralamaBolumleri({ ...bos, uyeler, skor: { ucus: rekor({ a: 9, c: 8, d: 7, e: 6, b: 5 }), teker: rekor({ c: 9, d: 8, b: 7 }) } }), Object.keys(uyeler)); const x = (u) => l.find((y) => y.u === u);
+  assert.equal(x('a').puan, 25); assert.equal(x('b').puan, 25); assert.ok(x('a').sira < x('b').sira); assert.deepEqual([x('c').altin, x('c').gumus, x('d').gumus, x('d').bronz], [1, 1, 1, 1]);
+});
+test('Kimsenin kazanmadığı oyun puan vermez', () => {
+  const masalar = { 1: masa('dama', 'a', 'b', 'berabere', 10), 2: masa('dama', 'a', 'c', 'berabere', 20), 3: masa('dama', 'b', 'c', 'berabere', 30) }; const b = siralamaBolumleri({ ...bos, masalar });
+  assert.equal(sayilirMi(bul(b, 'dama')), false); assert.ok(ligSirasi(b, Object.keys(U)).every((x) => x.puan === 0));
+});
+test('Kişi karnesi her oyundan aldığı puanı da verir', () => {
+  const b = siralamaBolumleri({ ...bos, skor: { ucus: rekor({ a: 9, b: 5, c: 3, d: 1 }), teker: rekor({ d: 4 }) } });
+  assert.deepEqual(kisiKarnesi(b, 'd').map((x) => [x.id, x.sira, x.kisi, x.puan]), [['teker', 1, 1, 0], ['ucankafa', 4, 4, 12]]);
+});
+test('Hiç kayıt yokken boş döner, bozulmaz', () => { const b = siralamaBolumleri({ uyeler: U }); assert.ok(b.every((x) => x.olcutler.every((o) => o.liste.length))); assert.deepEqual(ligSirasi(siralamaBolumleri({ uyeler: {} })), []); assert.deepEqual(ozet(ligSirasi(b, ['b', 'a'])), [['a', 0, 1], ['b', 0, 1]]); });
 
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const TS = { '.sv': 'timestamp' };
 const kur = () => new Benzetim(K, { uyeler: { a: { ad: 'A' }, b: { ad: 'B' } }, uidler: { ua: 'a', ub: 'b' } });
