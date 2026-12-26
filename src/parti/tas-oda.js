@@ -16,7 +16,7 @@ function sehpa() {
 }
 
 function dekor() {
-  const s = sekil().kutu(0, 11.2, -3.5, 40, 10.5, .3, 0, 0x98432a).kutu(0, 6.1, -3.1, 40, .3, .5, 0, 0x482e23);
+  const s = sekil().kutu(0, 11.2, -3.5, 40, 10.5, .3, 0, 0xd8d0ba).kutu(0, 6.1, -3.1, 40, .3, .5, 0, 0x482e23);
   for (const x of [-2, 0, 2]) {
     s.kutu(x, 7.9, -3.22, 1.52, 1.25, .12, 0, 0x472816).kutu(x, 7.9, -3.14, 1.36, 1.09, .06, 0, 0xf8dcac)
       .kutu(x, 7.9, -3.09, 1.2, .92, .05, 0, x ? 0x245366 : 0x95463a).kure(x + .2, 8, -3.04, .24, .24, .03, 0xffab46, 5, 9)
@@ -43,9 +43,7 @@ function dekor() {
 
 export function tasOdasi(K, l, tepki, ms) {
   const isik = mekan(K, l, 'garaj', 1, false, 1.4);
-  const kepenk = K.ag('kapi');
   for (const x of l) {
-    if (x.a === kepenk) x.r = 0xb19988;
     if (x.g === false && x.m[13] > 3) {
       const a = .26 * Math.sin(K.t * 1.8 + x.m[12]);
       x.a = K.ag('lamba', () => sekil().kure(0, 0, 0, 1, 1.15, 1, [1, .91, .64, .98], 7, 9)

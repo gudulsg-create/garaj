@@ -36,6 +36,15 @@ async function tikla(e) {
   const [yer, id] = x.davet.split('/'); const k = `${x.kime}/${id}`; yolda.add(k); hata = ''; ciz();
   try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x.kime, id); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
 }
+// Garaj TV'den gelen rövanş isteği: masa açılınca bu kişiler kendiliğinden çağrılır.
+let meydan = null;
+export function meydanKur(oyun, kime) { meydan = oyun && kime?.length ? { oyun, kime } : null; }
+export const meydandakiler = (oyun) => (meydan?.oyun === oyun ? meydan.kime.filter((u) => coinVerisi().uyeler[u]) : []);
+/** yer: 'masa' | 'oyun'. Çağrı gitmezse masadaki "Davet et" listesi yine durur. */
+export async function meydanGonder(oyun, yer, id) {
+  const l = meydandakiler(oyun); const u = aktifUye(); meydan = null; if (!u) return;
+  await Promise.all(l.filter((x) => x !== u.id).map(async (x) => { try { await yaz(`davet/${x}/${id}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x, id); } catch { /* listeden yeniden çağrılabilir */ } }));
+}
 /** Uygulama açılışında bir kez çağrılır. */
 export function davetBaslat() {
   if (!onlineMumkun()) return; document.addEventListener('click', tikla); window.addEventListener('hashchange', kutu); coinDinle(() => kutu()); setInterval(() => { if (document.visibilityState === 'visible') ciz(); }, 20_000);

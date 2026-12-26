@@ -9,7 +9,7 @@ const PX = 288; const GIRIS = 1100; const OYNAMA = 1700;
 /** 3B simgenin yeri. ek: 'donuk' yalnız bir kez çizilir, 'surekli' göründükçe döner. */
 export const simge3 = (ad, yedek = '', ek = '') => `<span class="s3" data-s3="${ad}" ${ek ? `data-${ek}` : ''} aria-hidden="true">${yedek}</span>`;
 
-const parcalari = (N, t) => Object.entries(N.diz(t)).filter(([k]) => !N.yok?.includes(k)).flatMap(([k, v]) => (Array.isArray(v) ? v : [v.m ? v : { m: v }]).map((x) => ({ k, ...x })));
+export const parcalari = (N, t) => Object.entries(N.diz(t)).filter(([k]) => !N.yok?.includes(k)).flatMap(([k, v]) => (Array.isArray(v) ? v : [v.m ? v : { m: v }]).map((x) => ({ k, ...x })));
 /** Modelin orta noktası ve ekrana sığdıran ölçeği. */
 export function simgeSigdir(N, ag) {
   const bak = yerlestir(0, 0, 0, N.rx ?? 0, 0); const don = carp4(bak, yerlestir(0, 0, 0, 0, N.ry ?? 0)); const en = [Infinity, Infinity, Infinity]; const cok = [-Infinity, -Infinity, -Infinity];

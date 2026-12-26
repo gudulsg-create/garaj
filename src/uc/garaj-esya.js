@@ -2,7 +2,7 @@
 import { sekil, cember } from './sekil.js';
 import { yerlestir } from './matris.js';
 
-const PI = Math.PI; const IKI = PI * 2; const TURKUAZ = 0x2f7f86; const KIREMIT = 0xd9643f; const HARDAL = 0xf4b52a; const KREM = 0xfff3d6; const AHSAP = 0x9a5a2a; const KOYU = 0x2a2f38; const CAY = 0xb8421c;
+const PI = Math.PI; const IKI = PI * 2; const TURKUAZ = 0x2f7f86; const KIREMIT = 0xd9643f; const HARDAL = 0xf4b52a; const KREM = 0xfff3d6; const AHSAP = 0x9a5a2a; const KOYU = 0x2a2f38; const CAY = 0xb8421c; const KOLLUK = 0x2f2622; const KADIFE = 0x9a5c32;
 const yatir = yerlestir(0, 0, 0, PI / 2); // y eksenli tornayı +z'ye baktırır
 /** Beş köşeli yıldız; levha yalnız dışbükey çizildiği için beş uçurtmadan kurulur. */
 const yildiz = (s, x, y, z, r, kalin, c) => { const k = (a, q) => [x + Math.cos(a) * q, y + Math.sin(a) * q]; for (let i = 0; i < 5; i++) { const a = PI / 2 + (i / 5) * IKI; s.levha([[x, y], k(a - PI / 5, r * 0.42), k(a, r), k(a + PI / 5, r * 0.42)], z, kalin, c); } return s; };
@@ -54,12 +54,12 @@ export function puf(a = KIREMIT, b = HARDAL) {
   const s = sekil().yuzey(14, 60, (u, w) => { const t = w * IKI; const f = u * PI; const d = 1 + 0.045 * Math.abs(Math.cos(t * 5)) - 0.03; const r = 0.42 * Math.sin(f) ** 0.55 * d; return [Math.cos(t) * r, 0.23 - 0.23 * Math.sign(Math.cos(f)) * Math.abs(Math.cos(f)) ** 0.8, Math.sin(t) * r]; }, (u, w) => { const c = Math.floor(w * 10) % 2 ? a : b; return [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255]; }); return s.kure(0, 0.455, 0, 0.05, 0.025, 0.05, KREM, 6, 12).bitir();
 }
 const berjer = () => olcekli(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(0, 0, 0.02, 0, 0, 0, 0.55));
-const kanepe = () => olcekli(koltukAgi(2.4, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(0, 0, 0.02, 0, 0, 0, [0.34, 0.5, 0.5]));
+const kanepe = () => olcekli(koltukAgi(2.4, KOLLUK, KADIFE, [0x7d4824]), yerlestir(0, 0, 0.02, 0, 0, 0, [0.34, 0.5, 0.5]));
 /** Döşenmiş garajın maketi: açık ön cephe, içeride kanepe, halı, abajur ve ampuller. */
 export function garajMaketi() {
   const s = sekil().kutu(0, 0.025, 0, 0.94, 0.05, 0.74, 0.012, 0xb9a184).kutu(0, 0.36, -0.34, 0.94, 0.64, 0.05, 0.01, 0xa85a3c); for (const x of [-1, 1]) s.kutu(x * 0.445, 0.36, -0.02, 0.05, 0.64, 0.66, 0.01, 0xb9684a);
   s.levha([[-0.5, 0.67], [0.5, 0.67], [0, 0.88]], 0, 0.72, 0x3a4048).levha([[-0.38, 0.69], [0.38, 0.69], [0, 0.845]], 0.365, 0.012, HARDAL); for (let i = 0; i < 3; i++) s.kutu(0, 0.6 - i * 0.035, 0.3 - i * 0.012, 0.84, 0.03, 0.03, 0.006, i % 2 ? 0xd9d2c2 : 0xf2eadb);
-  s.ekle(sekil().torna([[1, 0], [0.98, 0.03], [0, 0.03]], [0xb5482f, KIREMIT], 32).bitir(), yerlestir(0, 0.05, 0.08, 0, 0, 0, [0.34, 0.5, 0.22])).ekle(koltukAgi(3, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(-0.04, 0.05, -0.19, 0, 0, 0, 0.19)).ekle(abajur(), yerlestir(0.34, 0.05, -0.2, 0, 0, 0, 0.5)).silindir(0, 0.06, 0.1, 0.09, 0.05, AHSAP, 20).kure(0, 0.13, 0.1, 0.02, 0.03, 0.02, CAY, 6, 8);
+  s.ekle(sekil().torna([[1, 0], [0.98, 0.03], [0, 0.03]], [0xb5482f, KIREMIT], 32).bitir(), yerlestir(0, 0.05, 0.08, 0, 0, 0, [0.34, 0.5, 0.22])).ekle(koltukAgi(3, KOLLUK, KADIFE, [0x7d4824]), yerlestir(-0.04, 0.05, -0.19, 0, 0, 0, 0.19)).ekle(abajur(), yerlestir(0.34, 0.05, -0.2, 0, 0, 0, 0.5)).silindir(0, 0.06, 0.1, 0.09, 0.05, AHSAP, 20).kure(0, 0.13, 0.1, 0.02, 0.03, 0.02, CAY, 6, 8);
   for (let i = 0; i < 9; i++) s.kure(-0.36 + i * 0.09, 0.57 - Math.sin(((i / 8) * 2 % 1) * PI) * 0.05, -0.29, 0.014, 0.014, 0.014, [1, i % 2 ? 0.86 : 0.6, 0.45, 1], 5, 8); return s.bitir();
 }
 /** Garajı Döşe oyununun parçaları: küçükten büyüğe. */
@@ -100,7 +100,7 @@ export function salonParcasi({ zemin = true } = {}) {
   if (zemin) s.kutu(6, -0.1, 1.4, 12, 0.2, 5, 0, 0x9a8a78).ekle(sekil().torna([[1, 0], [0.98, 0.02], [0.86, 0.02], [0.8, 0.021], [0, 0.021]], [0xb5482f, KREM, 0xb5482f, KIREMIT], 48).bitir(), yerlestir(2.7, 0, 1.7, 0, 0, 0, [2.5, 1, 1.5]));
   // garaj kapısı: seksiyonlar, kulp ve üst ray
   for (let i = 0; i < 6; i++) s.kutu(9.1, 0.36 + i * 0.7, 0.1, 4.4, 0.64, 0.1, 0.05, i % 2 ? 0xd9d2c2 : 0xe9e2d3); s.kutu(9.1, 1.0, 0.18, 0.6, 0.09, 0.07, 0.03, 0x4a4f57).kutu(9.1, 4.36, 0.12, 4.9, 0.24, 0.2, 0.04, 0x4a5563); for (const x of [6.78, 11.42]) s.kutu(x, 2.2, 0.12, 0.22, 4.4, 0.2, 0.04, 0x4a5563);
-  s.ekle(koltukAgi(3, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(2.7, 0, 0.72)).ekle(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(7.4, 0, 0.95, 0, -0.35)).ekle(cayKosesi(), yerlestir(10.6, 0, 0.7)).ekle(abajur(), yerlestir(5.4, 0, 0.6, 0, 0, 0, [1.5, 2.9, 1.5])).ekle(puf(), yerlestir(9.0, 0, 1.1, 0, 0, 0, 1.25));
+  s.ekle(koltukAgi(3, KOLLUK, KADIFE, [0x7d4824]), yerlestir(2.7, 0, 0.72)).ekle(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(7.4, 0, 0.95, 0, -0.35)).ekle(cayKosesi(), yerlestir(10.6, 0, 0.7)).ekle(abajur(), yerlestir(5.4, 0, 0.6, 0, 0, 0, [1.5, 2.9, 1.5])).ekle(puf(), yerlestir(9.0, 0, 1.1, 0, 0, 0, 1.25));
   // duvardaki televizyon, raf ve çerçeveler
   s.kutu(2.7, 2.78, 0.08, 2.5, 1.44, 0.14, 0.04, 0x17161c).kutu(2.7, 2.78, 0.155, 2.34, 1.28, 0.02, 0, [0.16, 0.55, 0.34, 0.45]).kutu(2.7, 2.78, 0.17, 0.02, 1.28, 0.01, 0, [1, 1, 1, 0.5]).simit(2.7, 2.78, 0.17, 0.24, 0.012, [1, 1, 1, 0.5]); for (const [x, y, c] of [[-0.6, 0.3, HARDAL], [-0.3, -0.25, HARDAL], [0.45, 0.2, 0xd8302f], [0.8, -0.3, 0xd8302f], [0.1, 0.05, 0xffffff]]) s.kure(2.7 + x, 2.78 + y, 0.18, 0.045, 0.06, 0.02, c, 5, 8);
   s.kutu(5.35, 3.5, 0.22, 1.7, 0.08, 0.4, 0.02, 0x7a431f); [[4.75, 0.5, 0xd8432f], [4.93, 0.42, HARDAL], [5.11, 0.54, 0x2f7fb8], [5.29, 0.46, KREM]].forEach(([x, h, c]) => s.kutu(x, 3.54 + h / 2, 0.24, 0.15, h, 0.3, 0.02, c)); s.torna([[0, 0], [0.16, 0], [0.2, 0.26], [0, 0.26]], 0xcc5e41, 16, 5.85, 3.54, 0.24); for (let i = 0; i < 7; i++) s.kure(5.85 + 0.17 * Math.sin(i * 2.4), 3.95 + 0.05 * (i % 3), 0.24 + 0.12 * Math.cos(i * 2.4), 0.12, 0.2, 0.08, i % 2 ? 0x4f9a55 : 0x3c7f49, 6, 8);

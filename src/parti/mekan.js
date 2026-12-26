@@ -1,7 +1,7 @@
 // Garaj 3B parti — mekânlar: garaj, ajan üssü, köy meydanı (gündüz/gece). Her biri ışığını ve arka planını verir.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
-import { koltukAgi, cayKosesi, puf } from '../uc/garaj-esya.js';
+import { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } from '../uc/bizim-garaj.js';
 import { karis, birim } from './sahne.js';
 
 const PI = Math.PI; const D = PI / 2;
@@ -13,14 +13,16 @@ const zemin = (K, l, renk, p = 0.12) => l.push({ a: K.ag('zemin', () => sekil().
 const hali = (K, l, [r, rz], a, b) => { const g = K.ag('hali', () => sekil().torna([[1, 0], [0.99, 0.02], [0, 0.02]], 0xffffff, 64).bitir()); l.push({ a: g, m: yerlestir(0, 0, 0, 0, 0, 0, [r, 1, rz]), r: a, p: 0.05 }, { a: g, m: yerlestir(0, 0.008, 0, 0, 0, 0, [r - 0.18, 1, rz - 0.18]), r: b, p: 0.05 }); };
 const ampuller = (K, l, z, y, en) => { const n = 13; for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * en, y - Math.sin(((u * 3) % 1) * PI) * 0.45, z, 0, 0, 0, 0.09), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); } };
 
-// Arkadaş grubunun buluştuğu garaj: kapının önünde kanepe, berjer, abajur ve çay köşesi
+/** Koyu parke taşı: yakında taşlar görünür, uzağı düz renk sürer. */
+const parke = (K, l) => { zemin(K, l, 0x3c3936, 0.2); l.push({ a: K.ag('parke', () => parkeZemin(15, 9)), m: yerlestir(0, 0, 0), p: 0.25 }); };
+const esya = (K, l, ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`bg:${ad}`, ESYALAR[ad]), m: yerlestir(...p, 0, ry, 0, o), p: parlak });
+const plastik = (K, l, renk, p, ry) => l.push({ a: K.ag(`plastik${renk}`, () => plastikKoltuk(renk)), m: yerlestir(...p, 0, ry), p: 0.35 });
+// Grubun gerçek garajı: krem duvar, kahverengi kanepe, arkasında koliler ve poşetli vantilatörler, iki yanda plastik koltuklar, motor ve ısıtıcı
 function garaj(K, l, R, Rx) {
-  const z = -(R + 2.3); zemin(K, l, 0x8d8377); hali(K, l, [Rx + 0.75, R + 0.75], 0xb5482f, 0xd9643f);
-  l.push({ a: K.ag('kapi', () => { const s = sekil(); for (let i = 0; i < 9; i++) s.kutu(0, 0.33 + i * 0.66, 0, 9.4, 0.6, 0.16, 0.06, i % 2 ? 0xd9d2c2 : 0xe6dfcf); s.kutu(0, 1, 0.12, 0.7, 0.1, 0.08, 0.03, 0x4a4f57); for (const x of [-1, 1]) s.kutu(x * 5, 3, 0.1, 0.5, 6.4, 0.4, 0.05, 0x3f454e).kutu(x * 12.3, 3, -0.05, 14.1, 6.6, 0.2, 0, 0xa85a3c); return s.bitir(); }), m: yerlestir(0, 0, z), p: 0.3 });
-  const yan = Math.max(2.6, Rx + 0.7); l.push({ a: K.ag('kanepe', () => koltukAgi(3, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a])), m: yerlestir(0, 0, z + 0.72), p: 0.08 }, { a: K.ag('berjer', () => koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6])), m: yerlestir(-yan, 0, z + 1, 0, 0.45), p: 0.08 });
-  l.push({ a: K.ag('abajur', () => sekil().torna([[0, 0], [0.3, 0], [0.28, 0.05], [0.04, 0.09], [0.035, 2.05], [0, 2.05]], 0x3a3f47, 24).bitir()), m: yerlestir(-yan + 0.95, 0, z + 0.45), p: 0.5, k: 0.4 }, { a: K.ag('sapka', () => sekil().torna([[0.4, 1.85], [0.24, 2.4], [0, 2.4]], 0xffffff, 28).bitir()), m: yerlestir(-yan + 0.95, 0, z + 0.45), r: 0xffdf9a, i: 0.75, g: false });
-  l.push({ a: K.ag('caykose', cayKosesi), m: yerlestir(yan + 0.1, 0, z + 0.85, 0, -0.25), p: 0.45 }); ampuller(K, l, z + 0.5, 4.3, 11);
-  return { gun: [-0.55, 1, 0.55], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.52, 0.58], alt: [0.36, 0.28, 0.22], zemin: 0x5b4a40, cuha: 0x1c7a52, tabelaR: 0x7a431f };
+  const z = -(R + 2.3); const yan = Math.max(2.6, Rx + 0.7); parke(K, l); l.push({ a: K.ag('duvar', () => sekil().kutu(0, 4.4, 0, 40, 9, 0.2, 0, DUVAR).kutu(0, 0.07, 0.11, 40, 0.14, 0.04, 0, 0xbdb49d).bitir()), m: yerlestir(0, 0, z), p: 0.05 });
+  l.push({ a: K.ag('kanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, z + 1.05), p: 0.12 }); esya(K, l, 'koliler', [0.4, 0, z + 0.36]); esya(K, l, 'vantilatorler', [-1.5, 0, z + 0.4], 0, 1, 0.6); plastik(K, l, YESIL, [-yan, 0, z + 1.25], 0.55); plastik(K, l, MOR, [yan - 0.35, 0, z + 0.85], -0.4); plastik(K, l, YESIL, [yan + 0.45, 0, z + 1.9], -0.9);
+  esya(K, l, 'isitici', [-yan + 0.85, 0, z + 1.75], 0.4, 0.9); esya(K, l, 'motor', [yan + 2, 0, z + 1.1], -0.5, 1.1, 0.6); esya(K, l, 'masa', [-yan - 1.25, 0, z + 1.1], 0.4); ampuller(K, l, z + 0.5, 4.3, 11);
+  return { gun: [-0.55, 1, 0.55], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.52, 0.58], alt: [0.36, 0.28, 0.22], zemin: 0x3c3936, cuha: 0x1c7a52, tabelaR: 0x7a431f };
 }
 function us(K, l, R, Rx) {
   const z = -(R + 2.3); zemin(K, l, 0x1b2436, 0.55); hali(K, l, [Rx + 0.75, R + 0.75], 0x2f6f8f, 0x16283c);
@@ -41,16 +43,15 @@ function koy(K, l, R, gece, Rx) {
 }
 /** Mekânı l'ye ekler, ışık ve renklerini döner. */
 export function mekan(K, l, ad, R, gece, Rx = R) { return ad === 'koy' ? koy(K, l, R, gece, Rx) : ad === 'ajan' ? us(K, l, R, Rx) : garaj(K, l, R, Rx); }
-/** Garajın beton zemini ve üstünde halı; rx, rz halının yarı ölçüleri. */
-export function garajZemini(K, l, rx, rz) { zemin(K, l, 0x8d8377); hali(K, l, [rx, rz], 0xb5482f, 0xd9643f); }
-/** Parti sahnelerinin arkası: tuğla duvarda kepenk, ampuller, iki yanda kanepe ve berjer. z: duvarın yeri, yan: oyun alanının yarı eni, y: eşyaların bastığı yükseklik. */
+/** Garajın parke zemini ve üstünde halı; rx, rz halının yarı ölçüleri. */
+export function garajZemini(K, l, rx, rz) { parke(K, l); hali(K, l, [rx, rz], 0xb5482f, 0xd9643f); }
+/** Parti sahnelerinin arkası: krem duvarda kepenk, ampuller, iki yanda kanepe ve plastik koltuklar. z: duvarın yeri, yan: oyun alanının yarı eni, y: eşyaların bastığı yükseklik. */
 export function garajDuvari(K, l, z, yan, y = 0) {
   l.push({ a: K.ag('gduvar', () => {
-    const s = sekil().kutu(0, 6, -0.25, 40, 16, 0.3, 0, 0x9c5038); for (let i = 0; i < 11; i++) s.kutu(0, 0.38 + i * 0.76, 0, 8.6, 0.7, 0.16, 0.06, i % 2 ? 0xd2c8b4 : 0xe3dac8); for (const x of [-1, 1]) s.kutu(x * 4.55, 4.2, 0.05, 0.4, 8.6, 0.34, 0.05, 0x3f4a56); s.kutu(0, 8.55, 0.08, 9.6, 0.46, 0.4, 0.06, 0x3f4a56);
-    for (let r = 0; r < 26; r++) for (const x of [-1, 1]) for (let i = 0; i < 7; i++) if ((r * 7 + i * 5 + (x > 0 ? 3 : 0)) % 6 === 0) s.kutu(x * (5.3 + i * 1.1 + (r % 2) * 0.5), 0.3 + r * 0.42, -0.08, 0.92, 0.32, 0.05, 0, r % 3 ? 0xb4634a : 0x86402c);
+    const s = sekil().kutu(0, 6, -0.25, 40, 16, 0.3, 0, DUVAR); for (let i = 0; i < 11; i++) s.kutu(0, 0.38 + i * 0.76, 0, 8.6, 0.7, 0.16, 0.06, i % 2 ? 0xd2c8b4 : 0xe3dac8); for (const x of [-1, 1]) s.kutu(x * 4.55, 4.2, 0.05, 0.4, 8.6, 0.34, 0.05, 0x3f4a56); s.kutu(0, 8.55, 0.08, 9.6, 0.46, 0.4, 0.06, 0x3f4a56);
     for (const [x, h, w, c] of [[-5.9, 4.6, 1.1, 0x245366], [5.9, 4.9, 1.2, 0x6b3f7a], [-6.1, 6.6, 0.9, 0x95463a], [6.2, 6.8, 0.9, 0x2f7f5a]]) s.kutu(x, h, -0.02, w + 0.2, w * 1.3 + 0.2, 0.1, 0.03, 0x472816).kutu(x, h, 0.05, w, w * 1.3, 0.03, 0, 0xfff3d6).kutu(x, h, 0.07, w * 0.8, w * 1.08, 0.03, 0, c).kure(x + 0.1, h + 0.14, 0.09, 0.2, 0.2, 0.03, 0xffab46, 6, 12); return s.bitir();
   }), m: yerlestir(0, 0, z), p: 0.25 });
-  l.push({ a: K.ag('gkanepe', () => koltukAgi(2.2, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a])), m: yerlestir(-yan - 0.6, y, z + 1.5, 0, 0.5, 0, 1.25), p: 0.08 }, { a: K.ag('gberjer', () => koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6])), m: yerlestir(yan + 0.5, y, z + 1.5, 0, -0.5, 0, 1.3), p: 0.08 }, { a: K.ag('gpuf', () => puf()), m: yerlestir(yan + 0.2, y, z + 2.8, 0, 0, 0, 1.3), p: 0.15 });
+  l.push({ a: K.ag('gkanepe', () => bizimKanepe(2.2)), m: yerlestir(-yan - 0.6, y, z + 1.5, 0, 0.5, 0, 1.25), p: 0.12 }); plastik(K, l, YESIL, [yan + 0.5, y, z + 1.3], -0.5); plastik(K, l, MOR, [yan + 0.75, y, z + 2.5], -0.8); esya(K, l, 'isitici', [yan - 0.35, y, z + 2.9], -0.3);
   const n = 21; for (const [Y, d] of [[6.1, 0.55], [7.9, 0.4]]) for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 15, Y - Math.sin(((u * 4) % 1) * PI) * d, z + 0.5, 0, 0, 0, 0.11), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); }
 }
 /** Dalgalı kadife perde; tepede kıvrımlı saçak. */

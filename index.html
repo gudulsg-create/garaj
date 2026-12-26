@@ -1093,6 +1093,25 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .ara-liste .parti-kart{min-width:0;padding:10px}.ara-liste .parti-kart>.s3{grid-template-columns:minmax(0,1fr);height:92px}.ara-liste .parti-kart>.s3 canvas{justify-self:center;width:96px;height:96px;margin-top:-8px}.ara-liste .parti-kart>.s3>svg{width:50px;height:50px}
 .ara-liste .parti-kart b{font-size:14.5px;letter-spacing:-.04em}
 
+/* Garaj TV: ana sayfadaki televizyon ve tam ekran dikey akış */
+.tv-yer{position:relative;max-width:820px;margin:0 auto 18px;width:100%}.tv-yer .p3{margin-bottom:0;height:clamp(230px,34dvh,340px);cursor:pointer}.tv-bag{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding:0 4px;color:var(--ink);text-decoration:none}.tv-bag b{font-size:20px;white-space:nowrap}.tv-bag span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mut);font-weight:600}.tv-bag em{flex:none;font-style:normal;font-weight:800;padding:4px 12px;border-radius:14px;background:var(--brand);color:#14161b}
+body[data-sayfa=tv]{overflow:hidden}
+.tv{--klavye:0px;position:fixed;inset:0;z-index:45;height:100vh;height:100dvh;background:#24201e;color:#fffaf0;overflow:hidden}.tv .p3{position:absolute;inset:0;max-width:none;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
+.tv-akis{position:absolute;inset:0;overflow:hidden scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0;-webkit-overflow-scrolling:touch}.tv-akis::-webkit-scrollbar{display:none}
+.tv-kart{position:relative;isolation:isolate;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:14px;max-width:600px;margin:0 auto;padding:0 16px calc(20px + env(safe-area-inset-bottom))}.tv-alt{position:relative}.tv-alt::before{content:"";position:absolute;z-index:-1;inset:-76px -100vw calc(-20px - env(safe-area-inset-bottom));background:linear-gradient(#1b160f00,#1b160fd9 76px,#1b160ff5)}
+.tv-alt{display:grid;gap:8px;justify-items:start}.tv-alt p{margin:0;font-size:17px;line-height:1.4}.tv-alt h3{font-size:clamp(28px,8.4vw,40px);line-height:1.08;text-wrap:balance;overflow-wrap:anywhere}.tv-alt .tv-etiket{display:flex;flex-wrap:wrap;gap:8px;font-weight:800;font-size:16px;color:#ffd23f}.tv-etiket em{font-style:normal;padding:0 10px;border-radius:12px;background:#d8402f;color:#fff}.tv-alt time{font-size:15px;color:#e6d8cb}.tv-alt :is(button,a.dugme){min-height:54px;margin-top:6px;padding:0 26px;border:0;border-radius:27px;background:#ffd23f;color:#14161b;font-size:18px;font-weight:800}
+.tv-yan{grid-column:2;grid-row:1;display:grid;gap:5px}.tv-alt{grid-column:1;grid-row:1}.tv-yan button{display:grid;justify-items:center;align-content:center;gap:0;width:54px;min-height:50px;padding:2px 0;border:2px solid #ffffff00;border-radius:18px;background:#1b100c8c;color:#fffaf0;transition:transform .12s}.tv-yan i{font-style:normal;font-size:26px;line-height:1.15}.tv-yan b{font-size:14px;line-height:1.1}.tv-yan button[aria-pressed=true]{border-color:#ffd23f;background:#ffd23f38}.tv-yan button:active{transform:scale(.9)}
+.tv-ust{position:absolute;inset:0 0 auto;display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top)) 14px 22px;background:linear-gradient(#1b100cb3,#1b100c00);pointer-events:none}.tv-ust h2{flex:1;font-size:24px;color:#fffaf0}.tv-ust>:is(a,button){pointer-events:auto}.tv-kapat{display:grid;place-items:center;width:48px;height:48px;border-radius:24px;background:#1b100c99;color:#fffaf0}.tv-yeni{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:#ffd23f;color:#14161b;font-weight:800}
+.tv-durum{position:absolute;left:16px;right:16px;top:calc(76px + env(safe-area-inset-top));margin:0;text-align:center;font-weight:700;pointer-events:none}.tv-bos{height:100%;display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center;font-size:18px}.tv-bos .kart{color:var(--ink)}
+.tv :is(button,a):focus-visible,.tv-akis:focus-visible .tv-kapat{outline:3px solid #ffd23f;outline-offset:2px}
+.tv-yorum{position:absolute;z-index:3;left:0;right:0;bottom:var(--klavye);max-width:600px;max-height:min(62dvh,calc(100dvh - var(--klavye) - 70px));margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:16px 16px calc(14px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:var(--panel);color:var(--ink);box-shadow:0 -10px 40px #0007;animation:tv-gel .22s ease-out}@keyframes tv-gel{from{transform:translateY(40%);opacity:0}}
+.tv-yorum-ust{display:flex;align-items:center;justify-content:space-between}.tv-yorum ol{flex:1;min-height:110px;margin:0;padding:0;list-style:none;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;gap:12px}.tv-yorum li{display:flex;gap:10px;align-items:flex-start}.tv-yorum li>div{flex:1}.tv-yorum li b{font-size:15px}.tv-yorum li p{margin:0;overflow-wrap:anywhere}.tv-ilk{color:var(--mut)}.tv-yorum form{display:flex;gap:10px}.tv-yorum input{flex:1;min-height:50px}.tv-yorum form button{min-height:50px}
+.sl-meydan{margin:0;padding:12px 14px;border-radius:14px;background:var(--brand);color:#14161b}
+@media(max-height:520px){.tv-kart{max-width:none;padding-inline:24px}.tv-yan{grid-auto-flow:column}.tv-alt h3{font-size:26px}.tv-alt p{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.tv-yorum{animation:none}}
+@media(max-height:720px){.tv-alt h3{font-size:27px}.tv-alt{gap:5px}.tv-alt p{font-size:16px}.tv-alt::before{inset-block-start:-50px;background:linear-gradient(#1b160f00,#1b160fd9 50px,#1b160ff5)}}
+@media(max-height:520px){.tv-alt{max-width:46vw}.tv-alt::before{inset:-100vh 0 calc(-20px - env(safe-area-inset-bottom)) -100vw;background:linear-gradient(90deg,#1b160ff2 68%,#1b160f00)}.tv-ust{background:none}}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -3944,7 +3963,7 @@ M["../uc/garaj-esya.js"] = (() => {
 const { sekil, cember } = M["../uc/sekil.js"];
 const { yerlestir } = M["../uc/matris.js"];
 
-const PI = Math.PI; const IKI = PI * 2; const TURKUAZ = 0x2f7f86; const KIREMIT = 0xd9643f; const HARDAL = 0xf4b52a; const KREM = 0xfff3d6; const AHSAP = 0x9a5a2a; const KOYU = 0x2a2f38; const CAY = 0xb8421c;
+const PI = Math.PI; const IKI = PI * 2; const TURKUAZ = 0x2f7f86; const KIREMIT = 0xd9643f; const HARDAL = 0xf4b52a; const KREM = 0xfff3d6; const AHSAP = 0x9a5a2a; const KOYU = 0x2a2f38; const CAY = 0xb8421c; const KOLLUK = 0x2f2622; const KADIFE = 0x9a5c32;
 const yatir = yerlestir(0, 0, 0, PI / 2); // y eksenli tornayı +z'ye baktırır
 /** Beş köşeli yıldız; levha yalnız dışbükey çizildiği için beş uçurtmadan kurulur. */
 const yildiz = (s, x, y, z, r, kalin, c) => { const k = (a, q) => [x + Math.cos(a) * q, y + Math.sin(a) * q]; for (let i = 0; i < 5; i++) { const a = PI / 2 + (i / 5) * IKI; s.levha([[x, y], k(a - PI / 5, r * 0.42), k(a, r), k(a + PI / 5, r * 0.42)], z, kalin, c); } return s; };
@@ -3996,12 +4015,12 @@ function puf(a = KIREMIT, b = HARDAL) {
   const s = sekil().yuzey(14, 60, (u, w) => { const t = w * IKI; const f = u * PI; const d = 1 + 0.045 * Math.abs(Math.cos(t * 5)) - 0.03; const r = 0.42 * Math.sin(f) ** 0.55 * d; return [Math.cos(t) * r, 0.23 - 0.23 * Math.sign(Math.cos(f)) * Math.abs(Math.cos(f)) ** 0.8, Math.sin(t) * r]; }, (u, w) => { const c = Math.floor(w * 10) % 2 ? a : b; return [(c >> 16 & 255) / 255, (c >> 8 & 255) / 255, (c & 255) / 255]; }); return s.kure(0, 0.455, 0, 0.05, 0.025, 0.05, KREM, 6, 12).bitir();
 }
 const berjer = () => olcekli(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(0, 0, 0.02, 0, 0, 0, 0.55));
-const kanepe = () => olcekli(koltukAgi(2.4, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(0, 0, 0.02, 0, 0, 0, [0.34, 0.5, 0.5]));
+const kanepe = () => olcekli(koltukAgi(2.4, KOLLUK, KADIFE, [0x7d4824]), yerlestir(0, 0, 0.02, 0, 0, 0, [0.34, 0.5, 0.5]));
 /** Döşenmiş garajın maketi: açık ön cephe, içeride kanepe, halı, abajur ve ampuller. */
 function garajMaketi() {
   const s = sekil().kutu(0, 0.025, 0, 0.94, 0.05, 0.74, 0.012, 0xb9a184).kutu(0, 0.36, -0.34, 0.94, 0.64, 0.05, 0.01, 0xa85a3c); for (const x of [-1, 1]) s.kutu(x * 0.445, 0.36, -0.02, 0.05, 0.64, 0.66, 0.01, 0xb9684a);
   s.levha([[-0.5, 0.67], [0.5, 0.67], [0, 0.88]], 0, 0.72, 0x3a4048).levha([[-0.38, 0.69], [0.38, 0.69], [0, 0.845]], 0.365, 0.012, HARDAL); for (let i = 0; i < 3; i++) s.kutu(0, 0.6 - i * 0.035, 0.3 - i * 0.012, 0.84, 0.03, 0.03, 0.006, i % 2 ? 0xd9d2c2 : 0xf2eadb);
-  s.ekle(sekil().torna([[1, 0], [0.98, 0.03], [0, 0.03]], [0xb5482f, KIREMIT], 32).bitir(), yerlestir(0, 0.05, 0.08, 0, 0, 0, [0.34, 0.5, 0.22])).ekle(koltukAgi(3, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(-0.04, 0.05, -0.19, 0, 0, 0, 0.19)).ekle(abajur(), yerlestir(0.34, 0.05, -0.2, 0, 0, 0, 0.5)).silindir(0, 0.06, 0.1, 0.09, 0.05, AHSAP, 20).kure(0, 0.13, 0.1, 0.02, 0.03, 0.02, CAY, 6, 8);
+  s.ekle(sekil().torna([[1, 0], [0.98, 0.03], [0, 0.03]], [0xb5482f, KIREMIT], 32).bitir(), yerlestir(0, 0.05, 0.08, 0, 0, 0, [0.34, 0.5, 0.22])).ekle(koltukAgi(3, KOLLUK, KADIFE, [0x7d4824]), yerlestir(-0.04, 0.05, -0.19, 0, 0, 0, 0.19)).ekle(abajur(), yerlestir(0.34, 0.05, -0.2, 0, 0, 0, 0.5)).silindir(0, 0.06, 0.1, 0.09, 0.05, AHSAP, 20).kure(0, 0.13, 0.1, 0.02, 0.03, 0.02, CAY, 6, 8);
   for (let i = 0; i < 9; i++) s.kure(-0.36 + i * 0.09, 0.57 - Math.sin(((i / 8) * 2 % 1) * PI) * 0.05, -0.29, 0.014, 0.014, 0.014, [1, i % 2 ? 0.86 : 0.6, 0.45, 1], 5, 8); return s.bitir();
 }
 /** Garajı Döşe oyununun parçaları: küçükten büyüğe. */
@@ -4042,7 +4061,7 @@ function salonParcasi({ zemin = true } = {}) {
   if (zemin) s.kutu(6, -0.1, 1.4, 12, 0.2, 5, 0, 0x9a8a78).ekle(sekil().torna([[1, 0], [0.98, 0.02], [0.86, 0.02], [0.8, 0.021], [0, 0.021]], [0xb5482f, KREM, 0xb5482f, KIREMIT], 48).bitir(), yerlestir(2.7, 0, 1.7, 0, 0, 0, [2.5, 1, 1.5]));
   // garaj kapısı: seksiyonlar, kulp ve üst ray
   for (let i = 0; i < 6; i++) s.kutu(9.1, 0.36 + i * 0.7, 0.1, 4.4, 0.64, 0.1, 0.05, i % 2 ? 0xd9d2c2 : 0xe9e2d3); s.kutu(9.1, 1.0, 0.18, 0.6, 0.09, 0.07, 0.03, 0x4a4f57).kutu(9.1, 4.36, 0.12, 4.9, 0.24, 0.2, 0.04, 0x4a5563); for (const x of [6.78, 11.42]) s.kutu(x, 2.2, 0.12, 0.22, 4.4, 0.2, 0.04, 0x4a5563);
-  s.ekle(koltukAgi(3, TURKUAZ, 0x3b969c, [HARDAL, 0xe8694a]), yerlestir(2.7, 0, 0.72)).ekle(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(7.4, 0, 0.95, 0, -0.35)).ekle(cayKosesi(), yerlestir(10.6, 0, 0.7)).ekle(abajur(), yerlestir(5.4, 0, 0.6, 0, 0, 0, [1.5, 2.9, 1.5])).ekle(puf(), yerlestir(9.0, 0, 1.1, 0, 0, 0, 1.25));
+  s.ekle(koltukAgi(3, KOLLUK, KADIFE, [0x7d4824]), yerlestir(2.7, 0, 0.72)).ekle(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [KREM]), yerlestir(7.4, 0, 0.95, 0, -0.35)).ekle(cayKosesi(), yerlestir(10.6, 0, 0.7)).ekle(abajur(), yerlestir(5.4, 0, 0.6, 0, 0, 0, [1.5, 2.9, 1.5])).ekle(puf(), yerlestir(9.0, 0, 1.1, 0, 0, 0, 1.25));
   // duvardaki televizyon, raf ve çerçeveler
   s.kutu(2.7, 2.78, 0.08, 2.5, 1.44, 0.14, 0.04, 0x17161c).kutu(2.7, 2.78, 0.155, 2.34, 1.28, 0.02, 0, [0.16, 0.55, 0.34, 0.45]).kutu(2.7, 2.78, 0.17, 0.02, 1.28, 0.01, 0, [1, 1, 1, 0.5]).simit(2.7, 2.78, 0.17, 0.24, 0.012, [1, 1, 1, 0.5]); for (const [x, y, c] of [[-0.6, 0.3, HARDAL], [-0.3, -0.25, HARDAL], [0.45, 0.2, 0xd8302f], [0.8, -0.3, 0xd8302f], [0.1, 0.05, 0xffffff]]) s.kure(2.7 + x, 2.78 + y, 0.18, 0.045, 0.06, 0.02, c, 5, 8);
   s.kutu(5.35, 3.5, 0.22, 1.7, 0.08, 0.4, 0.02, 0x7a431f); [[4.75, 0.5, 0xd8432f], [4.93, 0.42, HARDAL], [5.11, 0.54, 0x2f7fb8], [5.29, 0.46, KREM]].forEach(([x, h, c]) => s.kutu(x, 3.54 + h / 2, 0.24, 0.15, h, 0.3, 0.02, c)); s.torna([[0, 0], [0.16, 0], [0.2, 0.26], [0, 0.26]], 0xcc5e41, 16, 5.85, 3.54, 0.24); for (let i = 0; i < 7; i++) s.kure(5.85 + 0.17 * Math.sin(i * 2.4), 3.95 + 0.05 * (i % 3), 0.24 + 0.12 * Math.cos(i * 2.4), 0.12, 0.2, 0.08, i % 2 ? 0x4f9a55 : 0x3c7f49, 6, 8);
@@ -4056,11 +4075,85 @@ function sehpaAgi(en, boy) {
 
 return { koltukAgi, cayKosesi, cayBardagi, puf, garajMaketi, DOSEME_MODEL, gazozKapagi, pufTeker, YUVARLAK_MODEL, minder, sarkit, salonParcasi, sehpaAgi };
 })();
+M["../uc/bizim-garaj.js"] = (() => {
+// Garaj 3B — grubun gerçek garajı: krem sıvalı duvar, koyu parke taşı, kahverengi kadife kanepe, yeşil ve mor plastik koltuklar, katlanır masa, ısıtıcı, motor, koliler.
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { koltukAgi } = M["../uc/garaj-esya.js"];
+
+const PI = Math.PI; const KREM = 0xe9dfc6; const KOYU = 0x24262b; const MAVI = 0x4f86a6;
+const DUVAR = 0xd8d0ba;
+const YESIL = 0x7ddc6a;
+const MOR = 0x6b4a94;
+
+/** Kahverengi, yer yer koyulaşan kadife kanepe; kolları siyah, bir ucunda aynı kumaştan yastık. */
+function bizimKanepe(en = 3) {
+  const s = sekil().ekle(koltukAgi(en, 0x2f2622, 0x9a5c32, []), yerlestir(0, 0, 0)); const n = Math.round(en * 7);
+  for (let i = 0; i < n; i++) { const x = (((i * 0.618) % 1) - 0.5) * (en - 0.35); const h = ((i * 37) % 17) / 17; const r = i % 3 ? 0x70401f : 0xb87443; s.kure(x, 0.7 + h * 0.38, -0.142, 0.1 + 0.07 * h, 0.06 + 0.05 * (1 - h), 0.012, r, 4, 9); if (i % 2) s.kure(x, 0.588, -0.05 + h * 0.42, 0.13 + 0.06 * h, 0.01, 0.07 + 0.04 * h, r, 4, 9); }
+  return s.ekle(sekil().kutu(0, 0, 0, 0.5, 0.46, 0.18, 0.09, 0x7d4824).kure(0.06, 0.05, 0.088, 0.13, 0.09, 0.012, 0x5e3519, 4, 9).bitir(), yerlestir(en / 2 - 0.32, 0.82, 0.02, -0.25, 0, -0.3)).bitir();
+}
+/** Tek parça plastik bahçe koltuğu; önü +z'ye bakar. */
+function plastikKoltuk(r = YESIL) {
+  const s = sekil().kutu(0, 0.5, 0.04, 0.74, 0.07, 0.68, 0.03, r); for (let i = 0; i < 5; i++) s.kutu(0, 0.538, -0.16 + i * 0.1, 0.5, 0.012, 0.045, 0, r); // oturaktaki ızgara
+  for (const x of [-1, 1]) {
+    s.cubuk([x * 0.34, 0.5, 0.33], [x * 0.43, 0.03, 0.42], 0.045, r, 8).cubuk([x * 0.32, 0.5, -0.27], [x * 0.41, 0.03, -0.42], 0.045, r, 8).kutu(x * 0.43, 0.015, 0.42, 0.11, 0.03, 0.11, 0.012, r).kutu(x * 0.41, 0.015, -0.42, 0.11, 0.03, 0.11, 0.012, r);
+    s.cubuk([x * 0.35, 0.5, 0.34], [x * 0.44, 0.83, 0.33], 0.04, r, 8).kutu(x * 0.44, 0.85, 0.02, 0.12, 0.05, 0.74, 0.025, r).cubuk([x * 0.33, 0.5, -0.27], [x * 0.38, 1.12, -0.43], 0.045, r, 8);
+  }
+  let once = null; for (let i = 0; i <= 10; i++) { const a = (i / 10) * PI; const p = [-Math.cos(a) * 0.38, 1.12 + Math.sin(a) * 0.17, -0.43 - Math.sin(a) * 0.035]; if (once) s.cubuk(once, p, 0.047, r, 8); once = p; }
+  for (let i = -2; i <= 2; i++) s.cubuk([i * 0.12, 0.52, -0.29], [i * 0.135, 1.27 - Math.abs(i) * 0.035, -0.455], 0.032, r, 6); return s.bitir();
+}
+/** Desenli karton bardak: altı kahverengi, üstü benekli. */
+const karton = () => { const s = sekil().torna([[0, 0], [0.056, 0], [0.062, 0.06], [0.076, 0.17], [0.08, 0.175], [0.074, 0.178], [0.066, 0.13], [0, 0.13]], [0x7a4a33, 0x7a4a33, 0xfaf5ec, 0xffffff, 0xffffff, 0xf2ebdf, 0xa8431f], 18); for (let i = 0; i < 12; i++) { const a = i * 2.4; const y = 0.075 + (i % 3) * 0.03; const r = 0.0635 + (y - 0.06) * 0.127; s.kure(Math.sin(a) * r, y, Math.cos(a) * r, 0.009, 0.009, 0.009, i % 2 ? 0x7a4a33 : 0x3f2a20, 3, 5); } return s.bitir(); };
+/** Küçük yeşil cam soda şişesi. */
+const soda = () => sekil().torna([[0, 0], [0.05, 0], [0.057, 0.02], [0.057, 0.07], [0.0585, 0.072], [0.0585, 0.15], [0.055, 0.155], [0.022, 0.25], [0.022, 0.29], [0.028, 0.292], [0.028, 0.315], [0, 0.315]], [0x1f8a46, 0x1f8a46, 0x2a9d54, 0xf4f1e6, 0xf4f1e6, 0x2a9d54, 0x2a9d54, 0x2a9d54, 0xd9dde0, 0xd9dde0, 0xd9dde0], 16).bitir();
+/** Açık dizüstü; ekranı +z'ye bakar ve ışır. */
+const dizustu = () => { const s = sekil().kutu(0, 0.012, 0, 0.52, 0.024, 0.36, 0.01, 0x3a3f48).kutu(0, 0.026, -0.04, 0.45, 0.006, 0.18, 0, 0x1a1c21).kutu(0, 0.026, 0.12, 0.15, 0.005, 0.08, 0, 0x565d68); return s.ekle(sekil().kutu(0, 0.17, 0, 0.52, 0.34, 0.02, 0.01, 0x3a3f48).kutu(0, 0.175, 0.012, 0.475, 0.285, 0.004, 0, [0.62, 0.84, 1, 0.8]).kutu(0, 0.2, 0.016, 0.12, 0.16, 0.003, 0, [0.16, 0.32, 0.86, 0.8]).kure(0, 0.215, 0.018, 0.03, 0.03, 0.003, [1, 0.82, 0.25, 0.9], 5, 10).bitir(), yerlestir(0, 0.02, -0.175, -0.24)).bitir(); };
+/** Çevresinde toplandığımız yuvarlak katlanır masa: ortada dizüstü, çevresinde karton bardaklar, sodalar, gazoz ve çekirdek. */
+const masa = () => {
+  const s = sekil().torna([[0, 0.8], [0.68, 0.8], [0.72, 0.82], [0.72, 0.85], [0.69, 0.865], [0, 0.865]], KREM, 40); for (const z of [-0.26, 0.26]) s.cubuk([-0.46, 0.03, z], [0.38, 0.8, z], 0.026, 0xd9ceb2, 8).cubuk([0.46, 0.03, z * 0.8], [-0.38, 0.8, z * 0.8], 0.026, 0xd9ceb2, 8); for (const [x, z] of [[-0.46, 0.26], [0.46, 0.21]]) s.cubuk([x, 0.03, -z], [x, 0.03, z], 0.026, 0xd9ceb2, 8);
+  s.ekle(dizustu(), yerlestir(0.1, 0.865, -0.12, 0, -0.18)).ekle(gazoz(), yerlestir(-0.36, 0.865, -0.3)); for (const [x, z] of [[-0.42, 0.02], [-0.3, 0.42], [-0.08, 0.5], [0.3, 0.44], [0.56, 0.16], [0.5, -0.32]]) s.ekle(karton(), yerlestir(x, 0.865, z, 0, x * 5)); for (const [x, z] of [[-0.52, 0.22], [-0.4, 0.24]]) s.ekle(soda(), yerlestir(x, 0.865, z));
+  for (let i = 0; i < 12; i++) s.kure(0.12 + 0.09 * Math.cos(i * 2.4), 0.872, 0.32 + 0.08 * Math.sin(i * 2.4), 0.022, 0.009, 0.012, i % 3 ? 0x3a332e : 0xe0d6c2, 4, 6); return s.bitir();
+};
+/** Büyük gazoz şişesi; etiketi bizim. */
+const gazoz = () => sekil().torna([[0, 0], [0.09, 0], [0.105, 0.03], [0.105, 0.13], [0.108, 0.135], [0.108, 0.27], [0.105, 0.275], [0.1, 0.33], [0.035, 0.44], [0.035, 0.47]], [0xb9d6d2, 0xb9d6d2, 0xc6dfdb, 0xd8302f, 0xd8302f, 0xd8302f, 0xc6dfdb, 0xc6dfdb, 0xc6dfdb], 22).torna([[0, 0.465], [0.045, 0.465], [0.045, 0.52], [0, 0.52]], 0xd8302f, 16).torna([[0.1095, 0.18], [0.1095, 0.215]], 0xfffaf0, 22).bitir();
+/** Bej üflemeli ısıtıcı; ızgarasının arkası kor gibi yanar. */
+const isitici = () => {
+  const B = 0xb7a695; const s = sekil().kutu(0, 0.31, 0, 0.56, 0.52, 0.3, 0.12, B).ekle(sekil().torna([[0.28, -0.15], [0.28, 0.15]], B, 30).torna([[0, -0.15], [0.28, -0.15]], B, 30).torna([[0.28, 0.15], [0, 0.15]], B, 30).bitir(), yerlestir(0, 0.46, 0, PI / 2)).ekle(sekil().torna([[0.21, 0], [0, 0.004]], [1, 0.42, 0.14, 0.85], 28).bitir(), yerlestir(0, 0.42, 0.152, PI / 2));
+  for (const r of [0.215, 0.15, 0.085]) s.simit(0, 0.42, 0.162, r, 0.011, 0x6f6358); for (let i = 0; i < 6; i++) { const a = (i / 6) * PI; s.cubuk([-Math.cos(a) * 0.21, 0.42 - Math.sin(a) * 0.21, 0.162], [Math.cos(a) * 0.21, 0.42 + Math.sin(a) * 0.21, 0.162], 0.008, 0x6f6358, 5); }
+  for (const x of [-0.13, 0.13]) s.kure(x, 0.12, 0.155, 0.045, 0.045, 0.035, 0xe9dccb, 8, 12); for (const x of [-0.2, 0.2]) s.kutu(x, 0.03, 0, 0.09, 0.06, 0.3, 0.02, 0x6f6358); return s.bitir();
+};
+/** Beyaz motor: siyah sele, ayna, gidon; yandan durur, önü +x'e bakar. */
+const motor = () => {
+  const B = 0xf3f2ee; const s = sekil(); for (const x of [-0.72, 0.78]) s.simit(x, 0.33, 0, 0.27, 0.075, KOYU).ekle(sekil().torna([[0, -0.04], [0.19, -0.04], [0.19, 0.04], [0, 0.04]], 0xb9bec4, 20).bitir(), yerlestir(x, 0.33, 0, PI / 2));
+  s.cubuk([0.78, 0.33, 0.1], [0.55, 1.08, 0.06], 0.035, 0x9aa1a8, 8).cubuk([0.78, 0.33, -0.1], [0.55, 1.08, -0.06], 0.035, 0x9aa1a8, 8).ekle(sekil().kutu(0, 0, 0, 0.2, 0.78, 0.4, 0.09, B).bitir(), yerlestir(0.52, 0.72, 0, 0, 0, 0.28)).kutu(0.78, 0.62, 0, 0.5, 0.06, 0.2, 0.03, B);
+  s.kutu(0.05, 0.42, 0, 0.8, 0.16, 0.34, 0.06, KOYU).kutu(-0.5, 0.66, 0, 0.88, 0.36, 0.36, 0.13, B).kutu(-0.42, 0.52, 0, 0.6, 0.2, 0.38, 0.05, 0x3a3d44).ekle(sekil().kutu(0, 0, 0, 1.02, 0.15, 0.36, 0.07, 0x1d1f24).bitir(), yerlestir(-0.42, 0.9, 0, 0, 0, 0.05)).kutu(-0.98, 0.76, 0, 0.09, 0.12, 0.22, 0.03, 0xd8302f);
+  s.kutu(0.42, 1.12, 0, 0.26, 0.2, 0.42, 0.08, KOYU).kure(0.6, 1.02, 0, 0.09, 0.12, 0.14, [1, 0.96, 0.8, 0.5], 10, 16).cubuk([0.36, 1.2, -0.4], [0.36, 1.2, 0.4], 0.024, 0x2b2e34, 8); for (const z of [-1, 1]) s.cubuk([0.36, 1.2, z * 0.28], [0.36, 1.2, z * 0.44], 0.038, 0x16181c, 10).cubuk([0.38, 1.2, z * 0.24], [0.34, 1.46, z * 0.34], 0.014, 0x2b2e34, 6).ekle(sekil().kure(0, 0, 0, 0.035, 0.085, 0.11, KOYU, 8, 14).kure(-0.022, 0, 0, 0.022, 0.07, 0.093, 0xb9d0da, 8, 14).bitir(), yerlestir(0.34, 1.5, z * 0.37));
+  return s.cubuk([-0.95, 0.42, -0.24], [0.02, 0.36, -0.24], 0.055, 0xaeb4ba, 10).cubuk([-0.1, 0.36, 0.14], [-0.02, 0.02, 0.34], 0.022, 0x3a3d44, 6).bitir();
+};
+/** Kanepenin arkasındaki koliler ve beyaz boru kangalı. */
+const koliler = () => {
+  const K = 0xb58a5c; const s = sekil(); for (let i = 0; i < 4; i++) s.simit(0.5, 1.5, -0.24 + (i % 2) * 0.07, 0.62 - i * 0.07, 0.035, 0xf1eee4); s.cubuk([0.5, 0, -0.22], [0.5, 0.9, -0.22], 0.03, 0xd9d4c4, 6);
+  const koli = (w, h, d) => sekil().kutu(0, 0, 0, w, h, d, 0.015, K).kutu(-w / 2 + 0.05, 0, 0, 0.11, h + 0.006, d + 0.006, 0.01, MAVI).kutu(w / 2 - 0.05, 0, 0, 0.11, h + 0.006, d + 0.006, 0.01, MAVI).kutu(0, h * 0.24, d / 2 + 0.003, w * 0.3, h * 0.16, 0.004, 0, 0xf4efe4).kutu(0, -h * 0.12, d / 2 + 0.003, w * 0.44, h * 0.05, 0.004, 0, 0x7d5a38).kutu(0, -h * 0.24, d / 2 + 0.003, w * 0.3, h * 0.05, 0.004, 0, 0x7d5a38).bitir();
+  return s.kutu(0, 0.45, 0.02, 1.3, 0.9, 0.44, 0.015, 0xa87d50).ekle(koli(1.3, 0.74, 0.44), yerlestir(0, 1.27, 0.02)).ekle(koli(1.14, 0.62, 0.36), yerlestir(-0.12, 1.98, 0.02, 0, 0, -0.52)).bitir();
+};
+/** Kış için mavi poşete sarılmış iki ayaklı vantilatör. */
+const vantilatorler = () => {
+  const s = sekil(); for (const [x, h, r, c] of [[-0.28, 2.05, 0.36, KOYU], [0.3, 1.66, 0.3, 0xf1eee4]]) { s.cubuk([x, 0.05, 0], [x, h - r, 0], 0.034, c, 8); for (const a of [0.6, 2.2]) s.cubuk([x - Math.cos(a) * 0.3, 0.035, -Math.sin(a) * 0.22], [x + Math.cos(a) * 0.3, 0.035, Math.sin(a) * 0.22], 0.034, c, 6); s.yuzey(14, 22, (u, w) => { const f = u * PI; const t = w * 2 * PI; const k = 1 + 0.045 * Math.sin(t * 7) * Math.sin(f); return [x + r * k * Math.sin(f) * Math.cos(t), h + r * 1.12 * Math.cos(f), r * 0.6 * k * Math.sin(f) * Math.sin(t)]; }, MAVI).torna([[0.05, 0], [0.1, -0.1], [0, -0.1]], 0x3f7391, 12, x, h - r * 1.1, 0); } return s.bitir();
+};
+const ESYALAR = { masa, isitici, motor, koliler, vantilatorler, gazoz };
+/** Koyu parke taşı zemin; üstü y = 0, en x boy, ortası (0, 0, 0). */
+function parkeZemin(en, boy) {
+  const s = sekil().kutu(0, -0.03, 0, en, 0.04, boy, 0, 0x2f2c2a); const R = [0x4b4744, 0x545049, 0x45413f, 0x4f4a4a]; const nz = Math.round(boy / 0.36); const nx = Math.round(en / 0.66); const w = en / nx; const d = boy / nz;
+  for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const kay = j % 2 ? w / 2 : 0; const x = -en / 2 + w * (i + 0.5) + kay; const g = Math.min(w, en / 2 - (x - w / 2)) - 0.03; if (g < 0.08) continue; s.kutu(x - w / 2 + (g + 0.03) / 2, -0.012, -boy / 2 + d * (j + 0.5), g, 0.024, d - 0.03, 0, R[(i * 7 + j * 5) % 4]); } return s.bitir();
+}
+
+return { DUVAR, YESIL, MOR, bizimKanepe, plastikKoltuk, ESYALAR, parkeZemin };
+})();
 M["../parti/mekan.js"] = (() => {
 // Garaj 3B parti — mekânlar: garaj, ajan üssü, köy meydanı (gündüz/gece). Her biri ışığını ve arka planını verir.
 const { sekil } = M["../uc/sekil.js"];
 const { yerlestir } = M["../uc/matris.js"];
-const { koltukAgi, cayKosesi, puf } = M["../uc/garaj-esya.js"];
+const { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } = M["../uc/bizim-garaj.js"];
 const { karis, birim } = M["../parti/sahne.js"];
 
 const PI = Math.PI; const D = PI / 2;
@@ -4072,14 +4165,16 @@ const zemin = (K, l, renk, p = 0.12) => l.push({ a: K.ag('zemin', () => sekil().
 const hali = (K, l, [r, rz], a, b) => { const g = K.ag('hali', () => sekil().torna([[1, 0], [0.99, 0.02], [0, 0.02]], 0xffffff, 64).bitir()); l.push({ a: g, m: yerlestir(0, 0, 0, 0, 0, 0, [r, 1, rz]), r: a, p: 0.05 }, { a: g, m: yerlestir(0, 0.008, 0, 0, 0, 0, [r - 0.18, 1, rz - 0.18]), r: b, p: 0.05 }); };
 const ampuller = (K, l, z, y, en) => { const n = 13; for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * en, y - Math.sin(((u * 3) % 1) * PI) * 0.45, z, 0, 0, 0, 0.09), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); } };
 
-// Arkadaş grubunun buluştuğu garaj: kapının önünde kanepe, berjer, abajur ve çay köşesi
+/** Koyu parke taşı: yakında taşlar görünür, uzağı düz renk sürer. */
+const parke = (K, l) => { zemin(K, l, 0x3c3936, 0.2); l.push({ a: K.ag('parke', () => parkeZemin(15, 9)), m: yerlestir(0, 0, 0), p: 0.25 }); };
+const esya = (K, l, ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`bg:${ad}`, ESYALAR[ad]), m: yerlestir(...p, 0, ry, 0, o), p: parlak });
+const plastik = (K, l, renk, p, ry) => l.push({ a: K.ag(`plastik${renk}`, () => plastikKoltuk(renk)), m: yerlestir(...p, 0, ry), p: 0.35 });
+// Grubun gerçek garajı: krem duvar, kahverengi kanepe, arkasında koliler ve poşetli vantilatörler, iki yanda plastik koltuklar, motor ve ısıtıcı
 function garaj(K, l, R, Rx) {
-  const z = -(R + 2.3); zemin(K, l, 0x8d8377); hali(K, l, [Rx + 0.75, R + 0.75], 0xb5482f, 0xd9643f);
-  l.push({ a: K.ag('kapi', () => { const s = sekil(); for (let i = 0; i < 9; i++) s.kutu(0, 0.33 + i * 0.66, 0, 9.4, 0.6, 0.16, 0.06, i % 2 ? 0xd9d2c2 : 0xe6dfcf); s.kutu(0, 1, 0.12, 0.7, 0.1, 0.08, 0.03, 0x4a4f57); for (const x of [-1, 1]) s.kutu(x * 5, 3, 0.1, 0.5, 6.4, 0.4, 0.05, 0x3f454e).kutu(x * 12.3, 3, -0.05, 14.1, 6.6, 0.2, 0, 0xa85a3c); return s.bitir(); }), m: yerlestir(0, 0, z), p: 0.3 });
-  const yan = Math.max(2.6, Rx + 0.7); l.push({ a: K.ag('kanepe', () => koltukAgi(3, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a])), m: yerlestir(0, 0, z + 0.72), p: 0.08 }, { a: K.ag('berjer', () => koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6])), m: yerlestir(-yan, 0, z + 1, 0, 0.45), p: 0.08 });
-  l.push({ a: K.ag('abajur', () => sekil().torna([[0, 0], [0.3, 0], [0.28, 0.05], [0.04, 0.09], [0.035, 2.05], [0, 2.05]], 0x3a3f47, 24).bitir()), m: yerlestir(-yan + 0.95, 0, z + 0.45), p: 0.5, k: 0.4 }, { a: K.ag('sapka', () => sekil().torna([[0.4, 1.85], [0.24, 2.4], [0, 2.4]], 0xffffff, 28).bitir()), m: yerlestir(-yan + 0.95, 0, z + 0.45), r: 0xffdf9a, i: 0.75, g: false });
-  l.push({ a: K.ag('caykose', cayKosesi), m: yerlestir(yan + 0.1, 0, z + 0.85, 0, -0.25), p: 0.45 }); ampuller(K, l, z + 0.5, 4.3, 11);
-  return { gun: [-0.55, 1, 0.55], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.52, 0.58], alt: [0.36, 0.28, 0.22], zemin: 0x5b4a40, cuha: 0x1c7a52, tabelaR: 0x7a431f };
+  const z = -(R + 2.3); const yan = Math.max(2.6, Rx + 0.7); parke(K, l); l.push({ a: K.ag('duvar', () => sekil().kutu(0, 4.4, 0, 40, 9, 0.2, 0, DUVAR).kutu(0, 0.07, 0.11, 40, 0.14, 0.04, 0, 0xbdb49d).bitir()), m: yerlestir(0, 0, z), p: 0.05 });
+  l.push({ a: K.ag('kanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, z + 1.05), p: 0.12 }); esya(K, l, 'koliler', [0.4, 0, z + 0.36]); esya(K, l, 'vantilatorler', [-1.5, 0, z + 0.4], 0, 1, 0.6); plastik(K, l, YESIL, [-yan, 0, z + 1.25], 0.55); plastik(K, l, MOR, [yan - 0.35, 0, z + 0.85], -0.4); plastik(K, l, YESIL, [yan + 0.45, 0, z + 1.9], -0.9);
+  esya(K, l, 'isitici', [-yan + 0.85, 0, z + 1.75], 0.4, 0.9); esya(K, l, 'motor', [yan + 2, 0, z + 1.1], -0.5, 1.1, 0.6); esya(K, l, 'masa', [-yan - 1.25, 0, z + 1.1], 0.4); ampuller(K, l, z + 0.5, 4.3, 11);
+  return { gun: [-0.55, 1, 0.55], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.52, 0.58], alt: [0.36, 0.28, 0.22], zemin: 0x3c3936, cuha: 0x1c7a52, tabelaR: 0x7a431f };
 }
 function us(K, l, R, Rx) {
   const z = -(R + 2.3); zemin(K, l, 0x1b2436, 0.55); hali(K, l, [Rx + 0.75, R + 0.75], 0x2f6f8f, 0x16283c);
@@ -4100,16 +4195,15 @@ function koy(K, l, R, gece, Rx) {
 }
 /** Mekânı l'ye ekler, ışık ve renklerini döner. */
 function mekan(K, l, ad, R, gece, Rx = R) { return ad === 'koy' ? koy(K, l, R, gece, Rx) : ad === 'ajan' ? us(K, l, R, Rx) : garaj(K, l, R, Rx); }
-/** Garajın beton zemini ve üstünde halı; rx, rz halının yarı ölçüleri. */
-function garajZemini(K, l, rx, rz) { zemin(K, l, 0x8d8377); hali(K, l, [rx, rz], 0xb5482f, 0xd9643f); }
-/** Parti sahnelerinin arkası: tuğla duvarda kepenk, ampuller, iki yanda kanepe ve berjer. z: duvarın yeri, yan: oyun alanının yarı eni, y: eşyaların bastığı yükseklik. */
+/** Garajın parke zemini ve üstünde halı; rx, rz halının yarı ölçüleri. */
+function garajZemini(K, l, rx, rz) { parke(K, l); hali(K, l, [rx, rz], 0xb5482f, 0xd9643f); }
+/** Parti sahnelerinin arkası: krem duvarda kepenk, ampuller, iki yanda kanepe ve plastik koltuklar. z: duvarın yeri, yan: oyun alanının yarı eni, y: eşyaların bastığı yükseklik. */
 function garajDuvari(K, l, z, yan, y = 0) {
   l.push({ a: K.ag('gduvar', () => {
-    const s = sekil().kutu(0, 6, -0.25, 40, 16, 0.3, 0, 0x9c5038); for (let i = 0; i < 11; i++) s.kutu(0, 0.38 + i * 0.76, 0, 8.6, 0.7, 0.16, 0.06, i % 2 ? 0xd2c8b4 : 0xe3dac8); for (const x of [-1, 1]) s.kutu(x * 4.55, 4.2, 0.05, 0.4, 8.6, 0.34, 0.05, 0x3f4a56); s.kutu(0, 8.55, 0.08, 9.6, 0.46, 0.4, 0.06, 0x3f4a56);
-    for (let r = 0; r < 26; r++) for (const x of [-1, 1]) for (let i = 0; i < 7; i++) if ((r * 7 + i * 5 + (x > 0 ? 3 : 0)) % 6 === 0) s.kutu(x * (5.3 + i * 1.1 + (r % 2) * 0.5), 0.3 + r * 0.42, -0.08, 0.92, 0.32, 0.05, 0, r % 3 ? 0xb4634a : 0x86402c);
+    const s = sekil().kutu(0, 6, -0.25, 40, 16, 0.3, 0, DUVAR); for (let i = 0; i < 11; i++) s.kutu(0, 0.38 + i * 0.76, 0, 8.6, 0.7, 0.16, 0.06, i % 2 ? 0xd2c8b4 : 0xe3dac8); for (const x of [-1, 1]) s.kutu(x * 4.55, 4.2, 0.05, 0.4, 8.6, 0.34, 0.05, 0x3f4a56); s.kutu(0, 8.55, 0.08, 9.6, 0.46, 0.4, 0.06, 0x3f4a56);
     for (const [x, h, w, c] of [[-5.9, 4.6, 1.1, 0x245366], [5.9, 4.9, 1.2, 0x6b3f7a], [-6.1, 6.6, 0.9, 0x95463a], [6.2, 6.8, 0.9, 0x2f7f5a]]) s.kutu(x, h, -0.02, w + 0.2, w * 1.3 + 0.2, 0.1, 0.03, 0x472816).kutu(x, h, 0.05, w, w * 1.3, 0.03, 0, 0xfff3d6).kutu(x, h, 0.07, w * 0.8, w * 1.08, 0.03, 0, c).kure(x + 0.1, h + 0.14, 0.09, 0.2, 0.2, 0.03, 0xffab46, 6, 12); return s.bitir();
   }), m: yerlestir(0, 0, z), p: 0.25 });
-  l.push({ a: K.ag('gkanepe', () => koltukAgi(2.2, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a])), m: yerlestir(-yan - 0.6, y, z + 1.5, 0, 0.5, 0, 1.25), p: 0.08 }, { a: K.ag('gberjer', () => koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6])), m: yerlestir(yan + 0.5, y, z + 1.5, 0, -0.5, 0, 1.3), p: 0.08 }, { a: K.ag('gpuf', () => puf()), m: yerlestir(yan + 0.2, y, z + 2.8, 0, 0, 0, 1.3), p: 0.15 });
+  l.push({ a: K.ag('gkanepe', () => bizimKanepe(2.2)), m: yerlestir(-yan - 0.6, y, z + 1.5, 0, 0.5, 0, 1.25), p: 0.12 }); plastik(K, l, YESIL, [yan + 0.5, y, z + 1.3], -0.5); plastik(K, l, MOR, [yan + 0.75, y, z + 2.5], -0.8); esya(K, l, 'isitici', [yan - 0.35, y, z + 2.9], -0.3);
   const n = 21; for (const [Y, d] of [[6.1, 0.55], [7.9, 0.4]]) for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 15, Y - Math.sin(((u * 4) % 1) * PI) * d, z + 0.5, 0, 0, 0, 0.11), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); }
 }
 /** Dalgalı kadife perde; tepede kıvrımlı saçak. */
@@ -14415,9 +14509,7 @@ function dekor() {
 
 function tasOdasi(K, l, tepki, ms) {
   const isik = mekan(K, l, 'garaj', 1, false, 1.4);
-  const kepenk = K.ag('kapi');
   for (const x of l) {
-    if (x.a === kepenk) x.r = 0xb19988;
     if (x.g === false && x.m[13] > 3) {
       const a = .26 * Math.sin(K.t * 1.8 + x.m[12]);
       x.a = K.ag('lamba', () => sekil().kure(0, 0, 0, 1, 1.15, 1, [1, .91, .64, .98], 7, 9)
@@ -20882,6 +20974,15 @@ async function tikla(e) {
   const [yer, id] = x.davet.split('/'); const k = `${x.kime}/${id}`; yolda.add(k); hata = ''; ciz();
   try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x.kime, id); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
 }
+// Garaj TV'den gelen rövanş isteği: masa açılınca bu kişiler kendiliğinden çağrılır.
+let meydan = null;
+function meydanKur(oyun, kime) { meydan = oyun && kime?.length ? { oyun, kime } : null; }
+const meydandakiler = (oyun) => (meydan?.oyun === oyun ? meydan.kime.filter((u) => coinVerisi().uyeler[u]) : []);
+/** yer: 'masa' | 'oyun'. Çağrı gitmezse masadaki "Davet et" listesi yine durur. */
+async function meydanGonder(oyun, yer, id) {
+  const l = meydandakiler(oyun); const u = aktifUye(); meydan = null; if (!u) return;
+  await Promise.all(l.filter((x) => x !== u.id).map(async (x) => { try { await yaz(`davet/${x}/${id}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x, id); } catch { /* listeden yeniden çağrılabilir */ } }));
+}
 /** Uygulama açılışında bir kez çağrılır. */
 function davetBaslat() {
   if (!onlineMumkun()) return; document.addEventListener('click', tikla); window.addEventListener('hashchange', kutu); coinDinle(() => kutu()); setInterval(() => { if (document.visibilityState === 'visible') ciz(); }, 20_000);
@@ -20892,7 +20993,7 @@ function davetBaslat() {
   });
 }
 
-return { davetAlani, davetBaslat };
+return { davetAlani, meydanKur, meydandakiler, meydanGonder, davetBaslat };
 })();
 M["devam.js"] = (() => {
 // Garaj — oyun bitince "Devam et": aynı ayarlı yeni masanın kimliği herkesin telefonunda aynı çıkar, ilk basan masayı kurar.
@@ -21018,7 +21119,7 @@ const SIMGELER = {
   kafatopu: { ry: -0.35, parca: () => ({ kafa: goz(sekil().kure(0, 0.86, 0, 0.72, 0.74, 0.7, TEN, 24, 36), 0.98, 0.64, 0.15).ekle(sekil().simit(0, 0, 0, 0.7, 0.075, ALTIN).bitir(), yerlestir(0, 1.22, 0, D, 0, 0, [0.95, 0.95, 1.6])).cubuk([-0.18, 0.56, 0.62], [0.2, 0.6, 0.62], 0.04, 0x8c3a2a, 8).kure(0.2, -0.06, 0.1, 0.46, 0.2, 0.26, KIRMIZI, 12, 18).kutu(0.16, -0.22, 0.1, 0.86, 0.08, 0.46, 0.03, KOYU).bitir(), top: topModeli() }), diz: (t) => ({ kafa: yerlestir(-0.3, 0, 0, 0, 0, Math.sin(t * 3) * 0.06), top: yerlestir(0.78, 1.2 + Math.abs(Math.sin(t * 3)) * 0.4, 0.2, 0, 0, -t * 3, 0.36) }) },
   dovus: { ry: -0.5, rx: 0.1, parca: () => ({ eldiven: sekil().kure(0, 0.62, 0.1, 0.62, 0.6, 0.66, 0xffffff, 22, 32).kure(0, 0.2, 0, 0.5, 0.42, 0.5, 0xffffff, 16, 28).kure(-0.5, 0.4, 0.3, 0.22, 0.4, 0.26, 0xffffff, 14, 20).bitir(), bilek: sekil().torna([[0, -0.5], [0.46, -0.5], [0.5, -0.44], [0.46, -0.02], [0, 0]], 0xffffff, 32).bitir() }), diz: (t) => { const v = Math.max(0, Math.sin(t * 3)) ** 3; const bir = (x, z, y, r) => ({ m: yerlestir(x, y, z, 0, x > 0 ? -0.35 : 0.35, 0, [x > 0 ? 0.86 : -0.86, 0.86, 0.86]), r }); const iki = (a, b) => [bir(-0.62, v * 0.5, 0.25, a), bir(0.62, 0.5 - v * 0.5, 0.05, b)]; return { eldiven: iki(KIRMIZI, 0x2459b8), bilek: iki(0xffffff, 0xffffff) }; } },
   sapan: { ry: 0.3, parca: () => { const s = sekil().cubuk([0, -0.5, 0], [0, 0.45, 0], 0.17, AHSAP, 14).kure(0, -0.5, 0, 0.17, 0.12, 0.17, AHSAP, 8, 14).kure(0, 0.45, 0, 0.18, 0.18, 0.18, AHSAP, 8, 14); for (const y of [-1, 1]) s.cubuk([0, 0.42, 0], [y * 0.58, 1.5, 0], 0.13, AHSAP, 14).kure(y * 0.58, 1.5, 0, 0.14, 0.14, 0.14, AHSAP, 8, 14).cubuk([y * 0.55, 1.32, 0], [y * 0.3, 1.02, 0.62], 0.05, KIRMIZI, 8).ekle(sekil().torna([[0.15, -0.06], [0.17, -0.06], [0.17, 0.06], [0.15, 0.06]], KIRMIZI, 16).bitir(), yerlestir(y * 0.53, 1.36, 0, 0, 0, -y * 0.5)); return { govde: s.bitir(), yastik: YUVARLAK_MODEL[7]() }; }, diz: () => ({ govde: yerlestir(0, 0, 0), yastik: yerlestir(0, 1.02, 0.7, 0, 0, 0, 0.42) }) },
-  parca: tek(() => koltukAgi(2.4, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a]), -0.45, 0.24),
+  parca: tek(() => koltukAgi(2.4, 0x2f2622, 0x9a5c32, [0xf4b52a]), -0.45, 0.24),
   cepbalik: { ry: -0.5, parca: () => { const L = sekil().kutu(0, 0, 0, 1.5, 2.3, 0.42, 0.2, 0x2a3d61).kutu(0, 0.42, 0.2, 1.2, 0.86, 0.08, 0.05, 0x0d1626).kutu(0, 0.42, 0.24, 1.06, 0.72, 0.06, 0.02, 0xb9c98a); for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) L.kutu(-0.4 + i * 0.4, -0.34 - j * 0.28, 0.22, 0.3, 0.19, 0.1, 0.05, 0xe4e7e4); const B = sekil().kure(0, 0, 0, 0.44, 0.28, 0.2, 0xf2803c, 14, 22).kure(0.22, 0.06, 0.15, 0.075, 0.075, 0.06, 0xffffff, 8, 12).kure(0.25, 0.06, 0.2, 0.04, 0.04, 0.03, KOYU, 6, 8).levha([[-0.36, 0], [-0.74, 0.3], [-0.64, 0], [-0.74, -0.3]], 0, 0.08, 0xffd23f).levha([[-0.14, 0.2], [0.14, 0.24], [-0.1, 0.46]], 0, 0.06, 0xffd23f); return { tel: L.bitir(), balik: B.bitir() }; }, diz: (t) => ({ tel: yerlestir(0, 0.4, 0), balik: yerlestir(Math.sin(t * 1.3) * 0.18, 0.84 + Math.sin(t * 2.6) * 0.1, 0.62, 0, Math.sin(t * 5) * 0.16, 0, 1.15) }) },
   kacaklastik: { ry: -0.62, rx: 0.16, parca: () => ({ puf: pufTeker(0.42), koni: (() => { const s = sekil(); s.kutu(0, 0.05, 0, 0.8, 0.1, 0.8, 0.03, KIRMIZI).torna([[0.31, 0], [0.23, 0.36]], 0xf0652f, 20, 0, 0.1, 0).torna([[0.23, 0], [0.15, 0.36]], 0xffffff, 20, 0, 0.46, 0).torna([[0.15, 0], [0.07, 0.34], [0, 0.35]], 0xf0652f, 20, 0, 0.82, 0); return s.bitir(); })() }), diz: (t) => { const y = 0.72 + Math.abs(Math.sin(t * 2.4)) * 0.5; const m = yerlestir(-0.35, y + 0.35, 0, 0, 0, -t * 3); return { puf: m, koni: yerlestir(0.85, 0, 0.25) }; } },
   teker: { ry: -0.3, rx: 0.2, parca: () => ({ koli: sekil().kutu(0, -0.2, -0.62, 1.9, 1.3, 0.08, 0.02, 0xc9955c).kutu(-0.95, -0.2, 0, 0.08, 1.3, 1.3, 0.02, 0xbd8950).kutu(0.95, -0.2, 0, 0.08, 1.3, 1.3, 0.02, 0xbd8950).kutu(0, -0.5, 0.62, 1.9, 0.7, 0.08, 0.02, 0xd6a46c).kutu(0, -0.5, 0.67, 0.26, 0.7, 0.02, 0, 0xe8cf9f).kutu(0, -0.84, 0, 1.9, 0.06, 1.3, 0.02, 0xb07f49).bitir(), top: YUVARLAK_MODEL[6](), plak: YUVARLAK_MODEL[5](), kapak: YUVARLAK_MODEL[1]() }), diz: (t) => ({ koli: yerlestir(0, 0, 0), top: yerlestir(-0.38, 0.36, 0, 0, 0.3, 0, 0.5), plak: yerlestir(0.45, 0.42, -0.1, 0, 0, -t * 0.8, 0.46), kapak: yerlestir(0.1, 1.15 + Math.abs(Math.sin(t * 2.4)) * 0.35, 0.15, 0, t * 2, 0, 0.26) }) },
@@ -21101,7 +21202,7 @@ const resimler = new Map();
 /** Simgenin durağan resmi (adres); sık yenilenen ekranlarda kullanılır. 3B yoksa boş. */
 function simgeResmi(ad) { if (!resimler.has(ad)) { let u = ''; const at = atolye(); if (at) { try { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, ad, 0, 0, 1); u = c.toDataURL('image/png'); } catch { /* resimsiz kalır */ } at.kapat(); } resimler.set(ad, u); } return resimler.get(ad); }
 
-return { simge3, simgeSigdir, simgeCanlandir, simgeBas, simgeResmi };
+return { simge3, parcalari, simgeSigdir, simgeCanlandir, simgeBas, simgeResmi };
 })();
 M["masa-cikis.js"] = (() => {
 // Garaj — masadan çıkış penceresi: masayı kapat, açık bırak ya da masada kal.
@@ -22563,6 +22664,7 @@ const { OYUN_EMOJI } = M["tehlike.js"];
 const { KMASA, KNEDEN, SUDOKU_SURE, SURESIZ, SURESIZ_OLUR, sureliMi, TOPLU, kmasaDurumu, oturanlar } = M["../masa/kmasa-mantik.js"];
 const { K_SIMGE } = M["kmasa-ekran.js"];
 const { ekAdi } = M["kmasa.js"];
+const { meydandakiler, meydanGonder, meydanKur } = M["davet.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
@@ -22576,7 +22678,7 @@ const GRUPLAR = [['Kart', ['yuzbir', 'batak', 'pisti']], ['Masa', ['tavla', 'tom
 function oyunSec(k) { secim.oyun = k; if (!sureleri(k).some((s) => s.sn === secim.sure)) secim.sure = 120; const ek = KMASA[k]?.ek; if (ek && !ek.some(([x]) => x === secim.ek)) secim.ek = ek[0][0]; }
 
 function salonSayfasi(dis, param) {
-  if (['sohbet', 'sira'].includes(param)) sekme = param; else if (param && GRUPLAR.some(([, l]) => l.includes(param))) { sekme = 'oyna'; ayar = true; oyunSec(param); } else ayar = false;
+  if (['sohbet', 'sira'].includes(param)) sekme = param; else if (param && GRUPLAR.some(([, l]) => l.includes(param))) { sekme = 'oyna'; ayar = true; oyunSec(param); if (meydandakiler(param).length) secim.kim = 'arkadas'; } else ayar = false;
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'sl-sohbet'; sohbetYeri.hidden = true; dis.append(kok, sohbetYeri); let kapatSohbet = null;
   let kapandi = false; let hata = ''; let mesgul = false; let misafirler = []; const hamle = {}; const izlenen = new Map();
   const cerceve = (ic) => `<div class="on-sayfa sl-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Oyun Salonu</h2></div>${ic}</div>`;
@@ -22608,7 +22710,7 @@ function salonSayfasi(dis, param) {
     const kbitenHtml = kbiten.sort((a, b) => b[1].sonuc.z - a[1].sonuc.z).slice(0, 8).map(([id, x]) => { const p = Object.entries(x.sonuc.pay ?? {}).sort((a, b) => b[1] - a[1]); const f = p.length ? p[0][1] - x.bahis : 0; return { z: x.sonuc.z, h: ksatir(id, x, `<b>${x.bahis && d.defter.masa[id] && f > 0 ? `+${sayi(f)}` : ''}</b>`, f > 0 || !x.bahis ? `${f > 0 ? `${ad(p[0][0])} kazandı. ` : ''}${KNEDEN[x.sonuc.neden] ?? ''}` : 'Coinler iade edildi') }; });
     const rakipId = (x) => (x.kurucu === u.id ? x.katilim.uye : x.kurucu);
     const sb = surenBotlar(); const botHtml = sb.map(([id, a]) => { const x = a.masa[id]; return `<a class="sl-masa" href="#bot/${id}"><span class="sl-simge">${SIM[x.oyun] ?? ''}</span><span class="id-kim">${esc(oyunAdi(x.oyun))}<small>${botRakipleri(a, id).length ? `${botRakipleri(a, id).map((y) => y.split(' ')[0]).join(', ')} (bot) ile, ${bahisYaz(x.bahis)}` : `Tek başına, ${esc(ekAdi(x).toLocaleLowerCase('tr'))}`}</small></span><em class="id-durum sira">Devam et</em></a>`; }).join(''); const kim = kimle(); const tek = kim === 'tek'; const botlu = kim !== 'arkadas'; const bs = botSayilari(secim.oyun); if (!bs.includes(secim.bot)) secim.bot = bs.at(-1) > 3 ? 3 : bs.at(-1); const tutar = botlu ? 0 : secim.bahis;
-    const ayarHtml = () => `<section class="kart sl-ac"><div class="sl-secili"><span class="sl-simge">${SIM[secim.oyun]}</span><h3>${oyunAdi(secim.oyun)}</h3>${kuralVar(secim.oyun) ? `<a href="#nasil/${secim.oyun}">Nasıl oynanır?</a>` : ''}</div>
+    const ayarHtml = () => `<section class="kart sl-ac"><div class="sl-secili"><span class="sl-simge">${SIM[secim.oyun]}</span><h3>${oyunAdi(secim.oyun)}</h3>${kuralVar(secim.oyun) ? `<a href="#nasil/${secim.oyun}">Nasıl oynanır?</a>` : ''}</div>${kim === 'arkadas' && meydandakiler(secim.oyun).length ? `<p class="sl-meydan" role="status">Masayı açınca davet gidecek: <b>${meydandakiler(secim.oyun).map(ad).join(', ')}</b></p>` : ''}
         <div class="id-sekmeler sl-kim" role="group" aria-label="Kiminle oynayacaksın?">${[['arkadas', 'Arkadaşlarla'], ['bot', 'Botlarla'], ...(secim.oyun === 'sudoku' ? [['tek', 'Tek başına']] : [])].map(([k, l]) => `<button data-kim="${k}" aria-pressed="${kim === k}" class="${kim === k ? 'secili' : ''}">${l}</button>`).join('')}</div>
         ${tek ? '<p class="not">Rakip yok, coin yok. Bulmacayı kendi hızında çöz.</p>' : botlu ? '<p class="not">Botlara karşı coin kazanılmaz, kaybedilmez. İstediğin kadar oyna.</p>' : `<div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${[0, 50, 100, 250, 500].map((n) => `<button class="kucuk ${tutar === n ? 'secili' : ''}" aria-pressed="${tutar === n}" data-bahis="${n}" ${n > elde ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div></div>`}
         ${kim === 'bot' && bs.length > 1 ? `<div><b id="sl-k">Kaç bot?</b><div class="sl-secenek" role="group" aria-labelledby="sl-k">${bs.map((n) => `<button class="kucuk ${secim.bot === n ? 'secili' : ''}" aria-pressed="${secim.bot === n}" data-bot="${n}">${n}</button>`).join('')}</div></div>` : ''}
@@ -22650,13 +22752,13 @@ function salonSayfasi(dis, param) {
     if (x.is === 'bot') { mesgul = true; hata = ''; ciz(); try { await botBaslat({ oyun: secim.oyun, ek: secim.ek, bot: kimle() === 'tek' ? 0 : secim.bot, sure: topluSure() }); mesgul = false; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Oyun açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : err.message; mesgul = false; ciz(); return; } }
     if (x.is === 'ac') {
       mesgul = true; hata = ''; ciz(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-      if (KMASA[secim.oyun]) { try { await yaz(`kmasa/${id}`, { oyun: secim.oyun, bahis: secim.bahis, sure: topluSure() ?? secim.sure, ek: secim.ek, kurucu: aktifUye().id, z: { '.sv': 'timestamp' }, oyuncu: { 0: { u: aktifUye().id, z: { '.sv': 'timestamp' } } } }); mesgul = false; location.hash = `#oyun/${id}`; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Masa açılamadı: ${err.message}`; mesgul = false; ciz(); return; } }
-      try { await yaz(`masalar/${id}`, { oyun: secim.oyun, bahis: secim.bahis, sure: secim.sure, kurucu: aktifUye().id, olusturma: { '.sv': 'timestamp' } }); mesgul = false; location.hash = `#masa/${id}`; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Masa açılamadı: ${err.message}`; mesgul = false; }
+      if (KMASA[secim.oyun]) { try { await yaz(`kmasa/${id}`, { oyun: secim.oyun, bahis: secim.bahis, sure: topluSure() ?? secim.sure, ek: secim.ek, kurucu: aktifUye().id, z: { '.sv': 'timestamp' }, oyuncu: { 0: { u: aktifUye().id, z: { '.sv': 'timestamp' } } } }); meydanGonder(secim.oyun, 'oyun', id); mesgul = false; location.hash = `#oyun/${id}`; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Masa açılamadı: ${err.message}`; mesgul = false; ciz(); return; } }
+      try { await yaz(`masalar/${id}`, { oyun: secim.oyun, bahis: secim.bahis, sure: secim.sure, kurucu: aktifUye().id, olusturma: { '.sv': 'timestamp' } }); meydanGonder(secim.oyun, 'masa', id); mesgul = false; location.hash = `#masa/${id}`; return; } catch (err) { hata = /permission/i.test(err.message) ? 'Masa açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : `Masa açılamadı: ${err.message}`; mesgul = false; }
     }
     const sec = Object.entries(x).map(([k, v]) => `[data-${k}="${v}"]`).join(''); ciz(); kok.querySelector(sec)?.focus({ preventScroll: true });
   });
   botOdemeleri(); const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz); const k3 = onlineMumkun() ? misafirMasalariDinle((l) => { if (!l.length && !misafirler.length) return; misafirler = l; ciz(); }) : () => {};
-  return () => { kapandi = true; k1(); k2(); k3(); izle([]); kapatSohbet?.(); };
+  return () => { kapandi = true; meydanKur(null); k1(); k2(); k3(); izle([]); kapatSohbet?.(); };
 }
 
 return { salonSayfasi };
@@ -23477,9 +23579,10 @@ const { sigdir } = M["../parti/figur.js"];
 const { figur, huzme } = M["../parti/sahne.js"];
 const { mekan } = M["../parti/mekan.js"];
 const { koltukAgi } = M["../uc/garaj-esya.js"];
+const { ESYALAR, bizimKanepe } = M["../uc/bizim-garaj.js"];
 
 const ACI = 0.5; const ARA = 1.16; const DERIN = 1.3; const YUKSEK = 1.36; const OTUR = 0.56;
-const RENK = [[0x2f7f86, 0x3b969c], [0xb5482f, 0xd9643f], [0xd98a2b, 0xe9a044], [0x4a5b8a, 0x6076ad]];
+const RENK = [[0x2f2622, 0x9a5c32], [0x4a3568, 0x6b4a94], [0x3f7a35, 0x63b053], [0x4f4a44, 0x8a8175]];
 /** n kişiyi kanepelere böler: sıralar arkaya doğru yükselir. → {kisi: [{x, y, z}], sira: [{n, en, y, z}]} */
 function koltukYerleri(n) {
   const enCok = n <= 12 ? 4 : 5; const adet = Math.max(1, Math.ceil(n / enCok)); const kisi = []; const sira = []; let kalan = n;
@@ -23493,14 +23596,15 @@ const GARAJDA = {
     const arka = []; const isik = mekan(K, arka, 'garaj', R, 0, Math.max(1.6, en / 2 - 0.1)); const eski = K.ag('kanepe', () => []); l.push(...arka.filter((x) => x.a !== eski)); // kanepelerini bu sahne kendisi koyar
     sira.forEach((s, k) => {
       const [g, m] = RENK[k % RENK.length]; if (k) l.push({ a: K.ag(`set${k}:${s.en.toFixed(2)}`, () => sekil().kutu(0, s.y / 2, s.z, s.en + 0.9, s.y, DERIN, 0.05, 0x9a6a3c).kutu(0, s.y - 0.03, s.z + DERIN / 2, s.en + 0.94, 0.09, 0.08, 0.03, 0xffd98a).bitir()), m: yerlestir(0, 0, 0), p: 0.3 });
-      l.push({ a: K.ag(`knp${k}:${s.en.toFixed(2)}`, () => koltukAgi(s.en, g, m, [])), m: yerlestir(0, s.y, s.z), p: 0.08 });
+      l.push({ a: K.ag(`knp${k}:${s.en.toFixed(2)}`, () => (k ? koltukAgi(s.en, g, m, []) : bizimKanepe(s.en))), m: yerlestir(0, s.y, s.z), p: 0.08 });
     });
     d.kisi.forEach((p, n) => {
       const y = kisi[n]; const g = K.gecen(`gel:${p.id}`, 1, true); const u = K.az ? 1 : 1 - (1 - Math.min(1, g / 0.55)) ** 3; const x = K.y(`x:${p.id}`, y.x, 6); const Y = K.y(`y:${p.id}`, y.y, 6); const z = K.y(`z:${p.id}`, y.z, 6); const selam = !K.az && g < 3;
-      figur(K, l, { i: p.i, no: `g:${p.id}`, p: [x, Y + OTUR + (1 - u) * 1.8, z + 0.12], o: 0.9 * Math.min(1, u * 1.3), foto: p.id, ad: p.ad, alt: p.kisa, altR: p.kisa === 'Garajda' ? '#bfe8cf' : '#ffd23f', vurgu: p.id === d.ben, kol: K.y(`s:${p.id}`, selam ? 1 : 0, 6, 0), ey: 0.13, ez: 0.62, eo: 1.12 });
+      figur(K, l, { i: p.i, no: `g:${p.id}`, p: [x, Y + OTUR + (1 - u) * 1.8, z + 0.12], o: 0.9 * Math.min(1, u * 1.3), foto: p.id, ad: p.ad, alt: p.kisa, altR: p.kisa === 'Garajda' ? '#bfe8cf' : '#ffd23f', vurgu: p.id === d.ben, kol: K.y(`s:${p.id}`, selam ? 1 : 0, 6, 0), ey: 0.32, ez: 0.62, eo: 1.12 });
       dokun.push({ id: p.id, p: [x, Y + OTUR + 0.65, z + 0.2], w: 0.55, h: 0.85 }); if (g < 1.6 && !K.az) huzme(K, l, [x, Y + OTUR, z + 0.1], 1 - g / 1.6, 0xffe08a, 0.5);
     });
-    const ust = son * YUKSEK + 2.25; const uz = sigdir(en / 2 + 0.5, ust / 2 + 0.16, ACI, K.oran) + 0.9; return { ...isik, goz: [0, ust / 2 + 0.75 + son * 0.5, uz], hedef: [0, ust / 2 + 0.02, -son * DERIN * 0.4], aci: ACI, sal: 0.05, golge: { m: [0, ust / 2, -son * DERIN * 0.5], r: Math.max(4, en * 0.75 + son) }, l, dokun };
+    l.push({ a: K.ag('bg:masa', ESYALAR.masa), m: yerlestir(0, 0, 2.15, 0, 0, 0, 0.72), p: 0.3 }); // herkes masanın çevresinde
+    const ust = son * YUKSEK + 2.25; const uz = sigdir(en / 2 + 0.5, ust / 2 + 0.16, ACI, K.oran) + 1.15; return { ...isik, goz: [0, ust / 2 + 0.75 + son * 0.5, uz], hedef: [0, ust / 2 - 0.12, -son * DERIN * 0.4], aci: ACI, sal: 0.05, golge: { m: [0, ust / 2, -son * DERIN * 0.5], r: Math.max(4, en * 0.75 + son) }, l, dokun };
   },
 };
 
@@ -23553,6 +23657,317 @@ function garajdaKur(kok) {
 }
 
 return { garajdaBaslat, garajdaKur };
+})();
+M["tv-mantik.js"] = (() => {
+// Garaj TV — akış kartları (saf): maç, rekor, turnuva ve lig kartları var olan kayıtlardan hesaplanır, ayrıca saklanmaz.
+const { bitenOyunlar } = M["istatistik-mantik.js"];
+const { odaMaclari, TEKLER } = M["siralama-mantik.js"];
+const { oduller } = M["turnuva-mantik.js"];
+const { ligSayaci } = M["lig-sayac-mantik.js"];
+const { kapaliMasa } = M["kapali-masa.js"];
+const { KMASA } = M["../masa/kmasa-mantik.js"];
+const { MASA_OYUNLARI } = M["../masa/masa-mantik.js"];
+
+const EN_COK = 60; const ARA = 2 * 3600_000; const LIG_GALIP = 3000; // ligde ve kupalarda galibiyetin en küçük ödülü
+const ODA = { sucortagi: 'Suç Ortağı', kimfarkli: 'Kim Farklı?', ajansensin: 'Ajan Sensin', kapis: 'Kapış!', kacak: 'Kaçak Puf Yarışı', kafatopu: 'Kafa Topu', dovus: 'Garaj Dövüşü' };
+const TEK = Object.fromEntries(TEKLER.map(([id, , ad]) => [id, ad])); const SKORLU = ['kafatopu', 'dovus'];
+const oyunAdi = (id) => ODA[id] ?? TEK[id] ?? (KMASA[id] ?? MASA_OYUNLARI[id])?.ad ?? 'Garaj Ligi';
+
+/** Maç kartları, eskiden yeniye. Aynı ikilinin aynı oyunda ara vermeden oynadığı maçlar tek karttır. */
+function macKartlari(d) {
+  const var_ = (u) => !!d.uyeler?.[u]; const turMu = (id) => !!(d.masalar?.[id]?.tur ?? d.kmasalar?.[id]?.tur); const kartlar = []; const seri = {}; const arada = {}; const acik = {};
+  const hepsi = [...bitenOyunlar(d.masalar, d.kmasalar).filter((x) => !kapaliMasa(x.oyun)), ...odaMaclari(d.sonuc).map((x) => ({ ...x, oda: true }))].filter((x) => x.kazanan && Number.isFinite(x.z)).sort((a, b) => a.z - b.z);
+  for (const x of hepsi) {
+    const kim = x.kim.filter(var_); if (kim.length < 2 || !x.kazanan.every(var_)) continue; const berabere = !x.kazanan.length || x.kazanan.length === x.kim.length; const galip = berabere ? [] : x.kazanan;
+    if (!berabere) for (const u of kim) seri[`${x.oyun} ${u}`] = galip.includes(u) ? (seri[`${x.oyun} ${u}`] ?? 0) + 1 : 0;
+    const tek = galip.length === 1 ? seri[`${x.oyun} ${galip[0]}`] : 0; const ortak = { z: x.z, seri: tek >= 3 ? tek : 0 }; const ikili = x.kim.length === 2; const tur = turMu(x.id);
+    if (!ikili) { kartlar.push({ id: `m-${x.id}`, tur: 'mac', oyun: x.oyun, oda: !!x.oda, turnuva: tur, kim, kazanan: galip, skor: null, adet: 1, arada: null, ...ortak }); continue; }
+    const cift = `${x.oyun} ${[...kim].sort().join(' ')}`; const h = arada[cift] ??= Object.fromEntries(kim.map((u) => [u, 0])); if (galip.length) h[galip[0]]++; const o = acik[cift];
+    if (o && !tur && !o.turnuva && x.z - o.z <= ARA) {
+      o.adet++; for (const u of galip) o.gal[u]++; const [a, b] = o.kim; o.skor = { ...o.gal }; o.kazanan = o.gal[a] === o.gal[b] ? [] : [o.gal[a] > o.gal[b] ? a : b]; Object.assign(o, ortak, { arada: { ...h } }); if (!o.kazanan.includes(galip[0])) o.seri = 0; continue;
+    }
+    const kayit = d.sonuc?.[x.id]?.k; const skor = x.oda && SKORLU.includes(x.oyun) && kim.every((u) => Number.isFinite(kayit?.[u]?.p)) ? Object.fromEntries(kim.map((u) => [u, kayit[u].p])) : null;
+    const k = { id: `m-${x.id}`, tur: 'mac', oyun: x.oyun, oda: !!x.oda, turnuva: tur, kim, kazanan: galip, skor, adet: 1, arada: { ...h }, ...ortak, gal: Object.fromEntries(kim.map((u) => [u, galip.includes(u) ? 1 : 0])) }; acik[cift] = k; kartlar.push(k);
+  }
+  return kartlar;
+}
+/** Tek kişilik oyunlar: zirvedeki puan rekor kartı, ötekiler kişinin en iyisi. */
+function rekorKartlari(d) {
+  return TEKLER.flatMap(([oyun, yol]) => {
+    const l = Object.entries(d.skor?.[yol] ?? {}).filter(([u, x]) => d.uyeler?.[u] && x?.p > 0 && Number.isFinite(x.z)).sort((a, b) => b[1].p - a[1].p || a[1].z - b[1].z);
+    return l.map(([u, x], i) => ({ id: `r-${yol}-${u}-${x.p}`, tur: i ? 'eniyi' : 'rekor', oyun, z: x.z, kim: [u], kazanan: [u], puan: x.p, sira: i + 1, ikinci: !i && l[1] ? { u: l[1][0], p: l[1][1].p } : null }));
+  });
+}
+/** Garaj Ligi'nin oynanan maç günleri: ödül kayıtlarından kim kazandı, kim kazanamadı. */
+function ligGunleri(d) {
+  const g = {}; for (const [id, h] of Object.entries(d.hediye ?? {})) { const m = /^mac(\d+)-(\d+)-/.exec(id); if (m && d.uyeler?.[h?.u] && Number.isFinite(h.z)) (g[`${m[1]}-${m[2]}`] ??= []).push(h); }
+  return Object.entries(g).map(([k, l]) => { const [no, gun] = k.split('-').map(Number); l.sort((a, b) => b.n - a.n || (a.u < b.u ? -1 : 1)); return { id: `l-${k}`, tur: 'liggun', oyun: 'lig', no, gun, z: Math.max(...l.map((h) => h.z)), kim: l.map((h) => h.u), kazanan: l.filter((h) => h.n >= LIG_GALIP).map((h) => h.u) }; });
+}
+function ligKarti(d) {
+  if (!d.lig) return null; const x = ligSayaci(d.lig, d.simdi ?? 0, d.ligKatilim, d.ben); if (!x.sayac.length) return null; const { ad, hedef } = x.sayac[0];
+  return { id: `s-${x.no}-${x.durum}`, tur: 'lig', oyun: 'lig', z: 0, kim: [], kazanan: [], ad, hedef, yazi: x.yazi, dugme: x.dugme };
+}
+/**
+ * d: coinVerisi() alanları + sonuc (oyunsonu), skor {yol: {üye: {p, z}}}, lig (lig/sezon), ben, simdi.
+ * → [{id, tur: 'mac' | 'rekor' | 'eniyi' | 'kupa' | 'liggun' | 'lig', oyun, z, kim, kazanan, …}], yeniden eskiye. Lig sayacı ikinci sırada durur.
+ */
+function tvKartlari(d) {
+  const kupa = oduller(d.turnuva, d.masalar, d.kmasalar, d.simdi ?? 0).filter((o) => d.uyeler?.[o.u]).map((o) => ({ id: `k-${o.no}-${o.oyun}`, tur: 'kupa', oyun: o.oyun, z: o.z, kim: [o.u], kazanan: [o.u], coin: o.n }));
+  const lig = ligKarti(d); const l = [...macKartlari(d).map(({ gal, ...k }) => k), ...rekorKartlari(d), ...ligGunleri(d), ...kupa].sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : 1)).slice(0, lig ? EN_COK - 1 : EN_COK);
+  if (lig) l.splice(1, 0, lig); return l;
+}
+const yeniSayisi = (kartlar, goruldu) => kartlar.filter((k) => k.z > goruldu).length;
+
+const say = (n) => n.toLocaleString('tr-TR'); const birlestir = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
+/** Kartın yazıları. ad(u): üyenin kısa adı. → {etiket, baslik, alt} */
+function kartYazisi(k, ad) { const y = yazilar(k, ad); return { ...y, alt: y.alt.replace(/\.\.(?=\s|$)/g, '.') }; } // kısa ad "Ali K." ile biten cümle
+function yazilar(k, ad) {
+  const oyun = oyunAdi(k.oyun); const galip = birlestir(k.kazanan.map(ad));
+  if (k.tur === 'rekor') return { etiket: oyun, baslik: `Rekor: ${say(k.puan)}`, alt: k.ikinci ? `${ad(k.kim[0])} zirvede. Arkasında ${ad(k.ikinci.u)} var, ${say(k.ikinci.p)} puan.` : `${ad(k.kim[0])} zirvede. Henüz rakibi yok.` };
+  if (k.tur === 'eniyi') return { etiket: oyun, baslik: `${ad(k.kim[0])}: ${say(k.puan)} puan`, alt: `Kendi en iyisi. Grupta ${k.sira}. sırada.` };
+  if (k.tur === 'kupa') return { etiket: `${oyun} turnuvası`, baslik: `Şampiyon ${ad(k.kim[0])}`, alt: `Kupayı aldı, ${say(k.coin)} coin kazandı.` };
+  if (k.tur === 'lig') return { etiket: 'Garaj Ligi', baslik: `${k.ad} kalan süre`, alt: k.yazi };
+  if (k.tur === 'liggun') { const diger = k.kim.filter((u) => !k.kazanan.includes(u)); return { etiket: `Garaj Ligi, ${k.gun}. maç günü`, baslik: galip ? `${galip} kazandı` : 'Bugün kazanan çıkmadı', alt: diger.length ? `Kazanamayanlar: ${birlestir(diger.map(ad))}.` : 'Herkes sahadan galip ayrıldı.' }; }
+  const etiket = k.turnuva ? `${oyun}, turnuva maçı` : oyun; const [a, b] = k.kim;
+  if (!k.arada) return { etiket, baslik: galip ? `${galip} kazandı` : 'Berabere', alt: `Oynayanlar: ${birlestir(k.kim.map(ad))}.${k.seri ? ` ${ad(k.kazanan[0])} üst üste ${k.seri}. kez kazandı.` : ''}` };
+  const skor = k.skor && `${k.skor[a]} – ${k.skor[b]}`; const ikili = skor ? `${ad(a)} ${skor} ${ad(b)}.` : `${ad(a)} ile ${ad(b)} oynadı.`; const toplam = k.arada[a] + k.arada[b];
+  const alt = [ikili, k.adet > 1 ? `${k.adet} maç üst üste oynandı.` : '', k.seri ? `Üst üste ${k.seri}. galibiyeti.` : '', toplam > k.adet ? `Bugüne kadar ${ad(a)} ${k.arada[a]}, ${ad(b)} ${k.arada[b]} kez kazandı.` : ''].filter(Boolean).join(' ');
+  return { etiket, baslik: galip ? `${galip} kazandı` : k.adet > 1 ? `Eşitlik: ${skor}` : 'Berabere', alt };
+}
+/** Kartın büyük düğmesi. salon: masa kurulur, kime listesi çağrılır; oda: oda kurulur; git: sayfa açılır. */
+function kartEylemi(k, ben) {
+  if (k.tur === 'rekor' || k.tur === 'eniyi') return { tur: 'git', href: `#${k.oyun}`, yazi: k.kim[0] === ben ? 'Yeniden oyna' : k.sira === 1 ? 'Rekoru kır' : 'Sen de oyna' };
+  if (k.tur === 'kupa') return { tur: 'git', href: '#turnuva', yazi: 'Turnuvaya git' }; if (k.tur === 'lig' || k.tur === 'liggun') return { tur: 'git', href: '#lig', yazi: k.dugme ?? 'Ligi aç' };
+  const oynadim = k.kim.includes(ben); const kime = oynadim ? k.kim.filter((u) => u !== ben) : k.kazanan.length ? k.kazanan : k.kim;
+  return { tur: k.oda ? 'oda' : 'salon', oyun: k.oyun, kime, yazi: k.oda ? (oynadim ? 'Rövanş için oda kur' : 'Oda kur') : oynadim ? 'Rövanş iste' : 'Meydan oku' };
+}
+
+/** Tepkiler: anahtar kayda yazılır, ad ekran okuyucuya söylenir. */
+const TEPKILER = { alkis: ['👏', 'Alkış'], ates: ['🔥', 'Ateş'], kahkaha: ['😂', 'Kahkaha'], saskin: ['😱', 'Şaşkın'] };
+const YORUM_SINIR = 140;
+// Tepki ve yorum tek sohbet odasında satır satır durur: "<kart> t <tepki>" ya da "<kart> y <yazı>". Kayıt değiştirilemediği için son tepki geçerlidir.
+const tepkiMetni = (kart, tepki) => `${kart} t ${tepki ?? '-'}`;
+function yorumMetni(kart, yazi) { const m = String(yazi).replace(/\s+/g, ' ').trim().slice(0, YORUM_SINIR).trim(); return m ? `${kart} y ${m}` : null; }
+/** Oda kaydı → {kart: {say: {tepki: n}, kimin: {üye: tepki}, yorum: [{id, u, m, z}]}} */
+function akisOku(kayit, uyeler) {
+  const o = {}; const l = Object.entries(kayit ?? {}).filter(([, x]) => uyeler?.[x?.u] && typeof x.m === 'string').sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1));
+  for (const [id, { u, m, z }] of l) {
+    const p = /^(\S+) ([ty]) (.+)$/.exec(m); if (!p) continue; const t = p[2] === 't'; if (t && p[3] !== '-' && !Object.hasOwn(TEPKILER, p[3])) continue;
+    const x = o[p[1]] ??= { say: {}, kimin: {}, yorum: [] }; if (!t) x.yorum.push({ id, u, m: p[3], z }); else if (p[3] === '-') delete x.kimin[u]; else x.kimin[u] = p[3];
+  }
+  for (const x of Object.values(o)) for (const t of Object.values(x.kimin)) x.say[t] = (x.say[t] ?? 0) + 1;
+  return o;
+}
+
+return { oyunAdi, tvKartlari, yeniSayisi, kartYazisi, kartEylemi, TEPKILER, YORUM_SINIR, tepkiMetni, yorumMetni, akisOku };
+})();
+M["tv-uc.js"] = (() => {
+// Garaj TV 3B — duvardaki televizyon ve akış: her kart garajın bir katıdır, kaydırınca kamera katlar arasında iner çıkar.
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir, uygula } = M["../uc/matris.js"];
+const { gazozKapagi, DOSEME_MODEL } = M["../uc/garaj-esya.js"];
+const { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } = M["../uc/bizim-garaj.js"];
+const { SATRANC } = M["../uc/taslar.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+const { sigdir } = M["../parti/figur.js"];
+const { figur, huzme, konfeti, tabela, sigan, birim } = M["../parti/sahne.js"];
+const { SIMGELER } = M["simge-model.js"];
+const { simgeSigdir, parcalari } = M["simge-uc.js"];
+
+const PI = Math.PI; const ACI = 0.5; const KAT = 8.6; const ASAGI = 0.37; // katın zemini ekranın altından bu oranda yukarıda durur
+const ALTIN = 0xffc531; const KREM = '#fffaf0'; const KOYU = '#14161b';
+const tekil = (f, r = 0xffffff, ry = 0.4, rx = 0.2) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: { m: yerlestir(0, 0, 0), r } }) });
+const EK = { tavla: tekil(DOSEME_MODEL[4]), pisti: tekil(DOSEME_MODEL[3]), batak: tekil(DOSEME_MODEL[3]), kapak: tekil(gazozKapagi), satranc: tekil(SATRANC.n, 0xf4ead2), dama: tekil(SATRANC.p, 0xd8402f), penalti: SIMGELER.mac, kacak: SIMGELER.kacaklastik };
+const model = (oyun) => EK[oyun] ?? SIMGELER[oyun] ?? SIMGELER.salon; const hazir = new Map();
+/** Oyunun modelini p noktasına, yarı boyu b olacak biçimde koyar; kendi çevresinde salınır. */
+function modelKoy(K, l, oyun, p, b, don) {
+  const N = model(oyun); let h = hazir.get(N); if (!h) { const v = N.parca(); h = { v, no: hazir.size, ...simgeSigdir(N, v) }; hazir.set(N, h); }
+  const k = h.o * b; const ry = (N.ry ?? 0) + don; const yerel = uygula(yerlestir(0, 0, 0, 0, -(N.ry ?? 0)), h.orta); const M = carp4(carp4(yerlestir(...p, N.rx ?? 0), yerlestir(0, 0, 0, 0, ry, 0, k)), yerlestir(-yerel[0], -yerel[1], -yerel[2]));
+  for (const { k: ad, m, ...x } of parcalari(N, K.az ? 0 : K.t)) l.push({ a: K.ag(`tvm${h.no}:${ad}`, () => h.v[ad]), p: 0.62, k: N.k?.[ad] ?? 0, ...x, m: carp4(M, m) });
+}
+const duvarAgi = () => {
+  const s = sekil().kutu(0, KAT / 2, -2.75, 26, KAT, 0.3, 0, DUVAR).kutu(0, 0.07, -2.58, 26, 0.14, 0.04, 0, 0xbdb49d);
+  s.kutu(0, -0.2, 2.93, 26, 0.4, 0.1, 0.03, 0x33302e).kutu(0, -0.05, 2.99, 26, 0.07, 0.05, 0.02, 0xffd98a); for (const x of [-1, 1]) s.kutu(x * 8.3, KAT / 2, 0.1, 9, KAT, 5.6, 0, DUVAR); return s.bitir();
+};
+const esya = (K, l, ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`tv:${ad}`, ESYALAR[ad]), m: yerlestir(...p, 0, ry, 0, o), p: parlak });
+/** Bir kat: grubun gerçek garajı. orta: masa ve ısıtıcının yeri, yoksa null. */
+function oda(K, l, orta = null) {
+  l.push({ a: K.ag('tvduvar', duvarAgi), m: yerlestir(0, 0, 0), p: 0.05, g: false }, { a: K.ag('tvparke', () => parkeZemin(7.8, 5.6)), m: yerlestir(0, 0, 0.1), p: 0.25 }, { a: K.ag('tvkanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, -1.5), p: 0.12 });
+  esya(K, l, 'koliler', [0.35, 0, -2.3]); esya(K, l, 'vantilatorler', [-1.35, 0, -2.25], 0, 1, 0.6); esya(K, l, 'motor', [-2.7, 0, 1.2], PI / 2 + 0.25, 1.1, 0.6); const yesil = K.ag('tvyesil', () => plastikKoltuk(YESIL)); const mor = K.ag('tvmor', () => plastikKoltuk(MOR));
+  l.push({ a: yesil, m: yerlestir(-2.15, 0, -0.75, 0, 0.75), p: 0.35 }, { a: mor, m: yerlestir(2.2, 0, -1, 0, -0.7), p: 0.35 }, { a: yesil, m: yerlestir(2.55, 0, 0.35, 0, -1.1), p: 0.35 });
+  if (orta) { esya(K, l, 'masa', orta.masa, 0.3, 1.05); esya(K, l, 'isitici', orta.isitici, orta.don ?? 0, 0.95); l.push({ a: birim.kure(K), m: yerlestir(orta.isitici[0], 0.02, orta.isitici[2] + 0.42, 0, 0, 0, [0.5, 0.01, 0.34]), r: 0xff8a3c, s: 0.22, i: 1, g: false }); }
+  for (let i = 0; i < 15; i++) { const u = i / 14; l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 7.4, 5.5 - Math.sin(((u * 4) % 1) * PI) * 0.4, -2.2, 0, 0, 0, 0.085), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + (K.az ? 0 : 0.25 * Math.sin(K.t * 2 + i)), g: false }); }
+}
+const kaide = () => sekil().kutu(0, 0.5, 0, 1, 1, 1, 0.05, 0xffffff).bitir();
+const levha = (K, l, slot, d, y, en = 3, boy = 1.12) => tabela(K, l, slot, `${d.ust}|${d.buyuk}`, yerlestir(0, y, -1.95, 0.02), en, boy, { px: 170, cerceve: 0x472816, kalin: 0.14, isi: 0.5 }, (g, w, b) => { g.fillStyle = KREM; g.fillRect(0, 0, w, b); g.fillStyle = '#b5482f'; g.fillRect(0, 0, w, b * 0.3); g.fillStyle = '#fff'; sigan(g, d.ust, w / 2, b * 0.155, w - 24, b * 0.26, 38, { enAz: 18 }); g.fillStyle = KOYU; sigan(g, d.buyuk, w / 2, b * 0.655, w - 30, b * 0.62, 104, { enAz: 24 }); });
+/** Karttaki herkesin yeri: galipler önde kaidede, ötekiler arkada. → [{...kisi, x, y, z, o, galip, renk}] */
+function tvYerleri(kisi, tur) {
+  const G = kisi.filter((x) => x.galip); const D = kisi.filter((x) => !x.galip); const sira = (l, y, z, o, en) => { const n = Math.min(l.length, 4); const ara = n > 1 ? Math.min(en, (n > 3 ? 2.55 : 3) / (n - 1)) : 0; return l.slice(0, 4).map((p, i) => ({ ...p, x: (i - (n - 1) / 2) * ara, y, z, o: n > 3 ? o * 0.7 : o })); };
+  if (kisi.length === 2 && tur === 'mac') return kisi.map((p, i) => ({ ...p, x: i ? 0.88 : -0.88, y: p.galip ? 0.62 : G.length ? 0.22 : 0.4, z: 0.55, o: 1 }));
+  if (!D.length) return sira(G, 0.6, 0.55, 1, 1.25); if (!G.length) return sira(D, 0.3, 0.5, 0.95, 1.15); return [...sira(D, 0.75, -0.55, 0.78, 1.05), ...sira(G, 0.4, 0.95, 0.98, 1.25)];
+}
+function kat(K, l, k, i, aktif, t) {
+  const no = i % 3; const tekli = k.tur === 'rekor' || k.tur === 'eniyi' || k.tur === 'kupa'; const don = K.az ? 0 : Math.sin(K.t * 0.9 + i) * 0.5; oda(K, l, k.tur === 'lig' ? null : tekli ? { masa: [0.85, 0, -0.45], isitici: [-1.32, 0, 1.5], don: 0.35 } : k.kisi.length === 2 ? { masa: [0, 0, -0.5], isitici: [0, 0, 1.75] } : null);
+  if (k.tur === 'lig') { modelKoy(K, l, 'lig', [0, 1.75, 0.4], 1.42, don * 0.7); levha(K, l, `tvl${no}`, k.levha, 3.98, 3.3); if (aktif) huzme(K, l, [0, 0.05, 0.4], 0.6, 0xffe08a, 1.3); return; }
+  levha(K, l, `tvl${no}`, k.levha, 3.72); modelKoy(K, l, k.tur === 'kupa' ? 'kupa' : k.oyun, tekli ? [1.16, 1.0, 0.95] : [0, 4.82, -1.7], tekli ? 0.56 : 0.44, don);
+  const gel = aktif && !K.az ? Math.min(1, t / 0.5) : 1; const zipla = aktif && t < 9;
+  for (const [j, p] of tvYerleri(k.kisi, k.tur).entries()) {
+    const x = p.x - (tekli ? 0.42 : 0); const kazandi = p.galip && !k.esit; l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(x, 0, p.z, 0, 0, 0, [1.05 * p.o, p.y, 1]), r: kazandi ? ALTIN : 0xcfd8df, p: 0.7, k: 0.4 });
+    figur(K, l, { i: p.i, no: `tv${no}:${j}`, p: [x, p.y + (1 - gel) ** 2 * 0.7, p.z], o: p.o * (0.75 + 0.25 * gel), foto: p.id, ad: p.ad, vurgu: p.ben, sapka: kazandi ? 'tac' : null, saskin: !p.galip && !k.esit && k.tur === 'mac', kol: kazandi && zipla ? 1 : 0, ikiKol: true, zip: kazandi && zipla ? 0.7 : 0, ey: 0.14, ez: 0.6, eo: p.o < 0.75 ? 0.84 : 1.22 });
+    if (kazandi && aktif) huzme(K, l, [x, p.y + 0.03, p.z], 0.7 * gel, 0xffe08a, 0.55);
+  }
+  if (aktif && k.kisi.some((p) => p.galip) && !k.esit) konfeti(K, l, t - 0.35, [0, 2.4, 0.7], 1.9, t < 7 ? 40 : 10);
+}
+const kaydir = (m, dy) => { const y = new Float32Array(m); y[13] += dy; return y; };
+/** durum: {p: kaydırma yeri (kart, kesirli), kart: [{tur, oyun, esit, levha: {ust, buyuk}, kisi: [{id, i, ad, galip, ben}]}], patla: {no, emoji} | null} */
+const TV_AKIS = {
+  kare(K, d) {
+    const l = []; const n = d.kart.length; const p = Math.min(n - 1, Math.max(0, d.p)); const a = Math.floor(p); const aktif = Math.round(p); const t = K.gecen('tvakt', aktif, true); const yarim = p - a;
+    for (let i = a; i <= a + 2; i++) {
+      const dy = (p - i) * KAT; const m = []; const gorunur = d.kart[i] && (i === a ? yarim < 0.97 : i === a + 1 && yarim > 0.02); if (gorunur) kat(K, m, d.kart[i], i, i === aktif, t); else oda(K, m); for (const x of m) l.push({ ...x, m: kaydir(x.m, dy) });
+    }
+    const pt = d.patla ? K.gecen('tvpat', d.patla.no) : 9; if (d.patla && pt < 1.8 && !K.az) { const e = d.patla.emoji; const D = K.yazi(`tve:${e}`, e, 96, 96, (g, w) => { g.font = '72px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, w / 2, w / 2 + 4); }); for (let i = 0; i < 14; i++) { const u = pt * (0.75 + ((i * 37) % 11) / 22) - i * 0.03; if (u < 0 || u > 1.3) continue; const s = 0.3 * Math.min(1, u * 6) * Math.max(0, 1 - Math.max(0, u - 0.9) / 0.4); l.push({ a: birim.levha(K), m: yerlestir(1.5 - (((i * 53) % 17) / 17) * 3 + Math.sin(u * 7 + i) * 0.18, 0.1 + u * 4.4, 2.4, 0, 0, Math.sin(u * 6 + i) * 0.4, s), d: D, dm: 2, i: 0.9, g: false, p: 0 }); } }
+    const uz = Math.max(KAT / (2 * Math.tan(ACI / 2)), sigdir(1.72, 1, ACI, K.oran)); const y = (0.5 - ASAGI) * 2 * Math.tan(ACI / 2) * uz;
+    return { goz: [0, y + 1.7, uz], hedef: [0, y, 0], aci: ACI, sal: 0.03, gun: [-0.45, 1, 0.8], gunR: [1.55, 1.42, 1.2], ust: [0.52, 0.53, 0.58], alt: [0.36, 0.29, 0.24], zemin: 0x24201e, golge: { m: [0, 1.6, 0], r: 4.6 }, l, dokun: [] };
+  },
+};
+
+const kasaAgi = () => {
+  const s = sekil().kutu(0, 0, -0.1, 3.5, 2.24, 0.42, 0.16, 0x7a431f).kutu(0, 0, 0.1, 3.3, 2.04, 0.1, 0.1, 0x1b1e24).kutu(1.42, 0, 0.17, 0.3, 1.8, 0.05, 0.03, 0x2b2f38); for (const [y, r] of [[0.62, 0.11], [0.26, 0.11]]) s.ekle(sekil().torna([[r, 0], [r * 0.9, 0.09], [0, 0.1]], ALTIN, 20).bitir(), yerlestir(1.42, y, 0.19, PI / 2)); for (let i = 0; i < 5; i++) s.kutu(1.42, -0.16 - i * 0.13, 0.205, 0.2, 0.05, 0.02, 0.01, 0x8b919c);
+  for (const x of [-1, 1]) s.cubuk([x * 0.08, 1.1, -0.1], [x * 0.75, 1.72, -0.2], 0.025, 0xcfd8df, 10).kure(x * 0.75, 1.72, -0.2, 0.06, 0.06, 0.06, 0xd8402f, 8, 12); return s.kutu(0, 1.12, -0.1, 0.4, 0.12, 0.26, 0.05, 0x3a3f47).bitir();
+};
+/** Ana sayfadaki televizyon. durum: {no: sıradaki kart, kart: {tur, oyun, ust, baslik, kisi} | null, yeni: yeni kart sayısı} */
+const TV_DUVAR = {
+  kare(K, d) {
+    const l = []; const k = d.kart; const t = K.gecen('no', d.no, true); const acik = K.az ? 1 : Math.min(1, t / 0.35); const dar = K.oran < 2; const X = dar ? -0.62 : -0.95; const Y = 1.86; oda(K, l);
+    l.push({ a: K.ag('tvkasa', kasaAgi), m: yerlestir(X, Y, -0.9), p: 0.5 });
+    const e = K.yazi('tvek', `${k?.ust}|${k?.baslik}|${d.yeni}`, 560, 368, (g, w, b) => {
+      const r = g.createLinearGradient(0, 0, w, b); r.addColorStop(0, '#1f5f66'); r.addColorStop(1, '#10252c'); g.fillStyle = r; g.fillRect(0, 0, w, b); g.fillStyle = '#ffd23f'; sigan(g, k?.ust ?? 'Garaj TV', w / 2, 58, w - 50, 60, 42, { enAz: 22 }); g.fillStyle = '#fff'; sigan(g, k?.baslik ?? 'İlk maçla yayın başlar', w / 2, 190, w - 50, 190, 74, { enAz: 30 });
+      g.fillStyle = '#ffffff2e'; g.beginPath(); g.roundRect(w / 2 - 120, b - 74, 240, 50, 25); g.fill(); g.fillStyle = '#fff'; sigan(g, d.yeni ? `${d.yeni} yeni` : 'İzle', w / 2, b - 49, 200, 44, 32);
+    });
+    const E = yerlestir(X - 0.17, Y, -0.735, 0, 0, 0, [1.36 * (0.2 + 0.8 * acik), 0.9 * Math.max(0.02, acik), 1]); l.push({ a: birim.levha(K), m: E, d: e, i: 0.85, g: false, p: 0.4 });
+    if (acik < 1) l.push({ a: birim.levha(K), m: yerlestir(X - 0.17, Y, -0.72, 0, 0, 0, [1.36, 0.9, 1]), r: 0xeaf6ff, s: 0.5 * (1 - acik), i: 1, g: false });
+    const kisi = k?.kisi?.[0]; const fx = dar ? 1.72 : 1.95; if (kisi) figur(K, l, { i: kisi.i, no: 'tvd', p: [fx, 0.5 + (1 - acik) * 0.4, 0.2], o: 0.98, foto: kisi.id, ad: kisi.ad, sapka: kisi.galip ? 'tac' : null, kol: t < 2.2 && !K.az ? 1 : 0, ikiKol: true, zip: t < 2.2 ? 0.5 : 0, ey: 0.14, ez: 0.6, eo: 1.2 }); if (kisi) l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(fx, 0, 0.2, 0, 0, 0, [1.05, 0.5, 1]), r: ALTIN, p: 0.7, k: 0.4 });
+    if (k) modelKoy(K, l, k.oyun, kisi ? [dar ? -1.95 : -2.75, 0.5, 0.75] : [fx, 1.2, 0.2], kisi ? 0.45 : 0.8, K.az ? 0 : Math.sin(K.t * 0.9) * 0.5);
+    const uz = sigdir(dar ? 2.5 : 3, 1.72, ACI, K.oran) + 0.4; return { goz: [0, 2.7, uz], hedef: [0, 1.62, 0], aci: ACI, sal: 0.04, gun: [-0.45, 1, 0.8], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.51, 0.56], alt: [0.36, 0.28, 0.22], zemin: 0x24201e, golge: { m: [0, 1.4, 0], r: 4 }, l, dokun: [{ id: 'tv', p: [0, 1.6, 0], w: 9, h: 9 }] };
+  },
+};
+
+return { tvYerleri, TV_AKIS, TV_DUVAR };
+})();
+M["tv.js"] = (() => {
+// Garaj TV — ana sayfadaki 3B televizyon ve tam ekran dikey akış: maç, rekor, turnuva ve lig kartları, tepkiler, yorumlar, rövanş.
+const { onlineMumkun, dinle, dinleSon, yaz, sil } = M["bulut.js"];
+const { aktifUye, uyeDinle, avatarHtml, fotoAl } = M["online.js"];
+const { coinDinle, coinVerisi, simdi, baglantiHatasi } = M["coin.js"];
+const { TEKLER } = M["siralama-mantik.js"];
+const { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR } = M["tv-mantik.js"];
+const { TV_AKIS, TV_DUVAR } = M["tv-uc.js"];
+const { sahneBagla } = M["../parti/bagla.js"];
+const { kisaAdlar } = M["../parti/sahne.js"];
+const { meydanKur } = M["davet.js"];
+const { efekt } = M["efekt.js"];
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const YOLLAR = [['sonuc', 'oyunsonu'], ['lig', 'lig/sezon'], ...TEKLER.map(([, yol]) => [`skor.${yol}`, `skor/${yol}`])]; const SON = 600; const GUN = 86400_000;
+let ek = { skor: {} }; let gelen = new Set(); let kayit = null; let sahip = null; let nesil = 0; let kapatlar = []; let bekleyen = 0; const dinleyenler = new Set();
+const haber = () => { if (!bekleyen) bekleyen = setTimeout(() => { bekleyen = 0; for (const f of [...dinleyenler]) f(); }, 60); };
+/** Akışın okuduğu kayıtlar: üye başına bir kez bağlanır, sayfa değişince yeniden indirilmez. */
+function kaynak() {
+  const u = aktifUye()?.id ?? null; if (u === sahip) return; sahip = u; const n = ++nesil; kapatlar.forEach((f) => f()); kapatlar = []; ek = { skor: {} }; gelen = new Set(); kayit = null; if (!u || !onlineMumkun()) return;
+  const tut = (s) => s.then((f) => { if (n === nesil) kapatlar.push(f); else f(); });
+  for (const [ad, yol] of YOLLAR) { const tamam = () => { if (n !== nesil) return; gelen.add(ad); haber(); }; tut(dinle(yol, (v) => { if (n !== nesil) return; const [a, b] = ad.split('.'); if (b) ek.skor[b] = v; else ek[a] = v; tamam(); }, tamam)).catch(tamam); }
+  tut(dinleSon('sohbet/tv', SON, (v) => { if (n === nesil) { kayit = v; haber(); } }, () => {})).catch(() => {});
+}
+function tvDinle(f) { kaynak(); dinleyenler.add(f); const k1 = coinDinle(haber); const k2 = uyeDinle(() => { kaynak(); haber(); }); return () => { dinleyenler.delete(f); k1(); k2(); }; }
+const hazirMi = () => coinVerisi().hazir && gelen.size >= YOLLAR.length;
+const kartlar = () => tvKartlari({ ...coinVerisi(), ...ek, ben: aktifUye()?.id, simdi: simdi() });
+const GORULDU = () => `garaj-tv-${aktifUye()?.id}`; const goruldu = () => { try { return Number(localStorage.getItem(GORULDU())) || 0; } catch { return 0; } };
+const isaretle = (l) => { const z = Math.max(0, ...l.map((k) => k.z)); try { if (z > goruldu()) localStorage.setItem(GORULDU(), z); } catch { /* yer yok: yeni sayısı kalır */ } };
+
+const kisaAd = () => { const uy = coinVerisi().uyeler ?? {}; const l = Object.keys(uy).sort(); const kisa = kisaAdlar(l.map((u) => uy[u].ad)); const h = Object.fromEntries(l.map((u, i) => [u, kisa[i]])); return (u) => h[u] ?? u; };
+const renk = () => { const l = Object.keys(coinVerisi().uyeler ?? {}).sort(); return (u) => Math.max(0, l.indexOf(u)); };
+function neZaman(z, an) { const f = Math.max(0, an - z); return f < 60_000 ? 'az önce' : f < 3600_000 ? `${Math.floor(f / 60_000)} dakika önce` : f < GUN ? `${Math.floor(f / 3600_000)} saat önce` : f < 7 * GUN ? `${Math.floor(f / GUN)} gün önce` : new Date(z).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long' }); }
+const kalan = (ms) => { const dk = Math.max(0, Math.ceil(ms / 60_000)); const g = Math.floor(dk / 1440); const s = Math.floor(dk / 60) % 24; return g ? `${g} gün ${s} saat` : s ? `${s} saat ${dk % 60} dk` : `${dk} dakika`; };
+/** Kartın 3B sahnedeki karşılığı. */
+function sahneKarti(k, ad, i, ben) {
+  const y = kartYazisi(k, ad); const [a, b] = k.kim; const buyuk = k.tur === 'lig' ? kalan(k.hedef - simdi()) : k.puan ? k.puan.toLocaleString('tr-TR') : k.skor ? `${k.skor[a]} – ${k.skor[b]}` : k.tur === 'kupa' ? 'ŞAMPİYON' : k.tur === 'liggun' ? `${k.kazanan.length} galibiyet` : !k.kazanan.length ? 'BERABERE' : k.seri ? `${k.seri} KEZ ÜST ÜSTE` : 'KAZANDI';
+  return { tur: k.tur, oyun: k.oyun, esit: !k.kazanan.length, levha: { ust: k.tur === 'lig' ? k.ad : y.etiket, buyuk }, kisi: k.kim.map((u) => ({ id: u, i: i(u), ad: ad(u), galip: k.kazanan.includes(u), ben: u === ben })) };
+}
+
+/** Ana sayfadaki televizyonun yeri; yalnız girişli üyeye. */
+const tvYeri = () => '<section class="tv-yer" aria-label="Garaj TV"></section>';
+function tvKur(kok) {
+  kok.innerHTML = '<a class="tv-bag" href="#tv"><b>Garaj TV</b><span role="status"></span><em hidden></em></a>'; const bag = kok.firstElementChild; const uc = sahneBagla(kok, bag, TV_DUVAR, () => { location.hash = '#tv'; }, { foto: fotoAl }); let l = []; let i = 0; let son = ''; let yeni = 0;
+  const goster = () => { const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const r = renk(); const kisi = k ? (k.kazanan.length ? k.kazanan : k.kim).slice(0, 1).map((u) => ({ id: u, i: r(u), ad: ad(u), galip: k.kazanan.includes(u) })) : []; uc?.goster({ boy: 'tv', no: k?.id ?? '', yeni, kart: k ? { tur: k.tur, oyun: k.oyun, ust: y.etiket, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, kisi } : null }); };
+  const ciz = () => {
+    if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0;
+    bag.querySelector('span').textContent = l[0] ? kartYazisi(l[0], kisaAd()).baslik : hazirMi() ? 'Oynadıkça kartlar burada çıkar.' : 'Yayın açılıyor…'; const e = bag.querySelector('em'); e.hidden = !yeni; e.textContent = `${yeni} yeni`; goster();
+  };
+  const birak = tvDinle(ciz); goster(); ciz(); const saat = setInterval(() => { if (document.hidden || l.length < 2) return; const r = kok.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; i = (i + 1) % l.length; goster(); }, 4500);
+  return () => { clearInterval(saat); birak(); uc?.kapat(); };
+}
+
+/** Tam ekran akış sayfası (#tv). */
+function tvSayfasi(kok) {
+  let kapandi = false; let l = null; let uc = null; let sahne = []; let p = 0; let patla = null; let yorumda = null; let onceki = goruldu(); let odak = null; const imza = new Map(); const birakilan = [];
+  kok.innerHTML = '<div class="tv"><div class="tv-akis" tabindex="0" role="feed" aria-label="Garaj TV"></div><header class="tv-ust"><h2>Garaj TV</h2><button type="button" class="tv-yeni" hidden>Yeni kart var</button><a href="#" class="tv-kapat" aria-label="Garaj TV’yi kapat"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></a></header><p class="tv-durum" role="status"></p></div>';
+  const tv = kok.firstElementChild; const akis = tv.querySelector('.tv-akis'); const durum = tv.querySelector('.tv-durum'); const yeniTus = tv.querySelector('.tv-yeni'); const kartEl = (id) => [...akis.children].find((e) => e.dataset.kart === id);
+  const bildir = (m) => { durum.textContent = m; clearTimeout(bildir.no); if (m) bildir.no = setTimeout(() => { durum.textContent = ''; }, 4000); };
+  const mesaj = (h) => { uc?.kapat(); uc = null; tv.querySelector('.p3')?.remove(); l = null; imza.clear(); akis.innerHTML = `<div class="tv-bos">${h}</div>`; };
+  const cizSahne = () => { if (uc && sahne.length) uc.goster({ boy: 'tam', p, kart: sahne, patla }); };
+  const sahneKur = () => { const ad = kisaAd(); const r = renk(); const ben = aktifUye()?.id; sahne = l.map((k) => sahneKarti(k, ad, r, ben)); cizSahne(); };
+  const YORUM = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H11l-5 4v-4H4z"/></svg>';
+  function icerik(k, x, ben) {
+    const y = kartYazisi(k, kisaAd()); const e = kartEylemi(k, ben); const t = x?.kimin[ben];
+    return `<div class="tv-yan">${Object.entries(TEPKILER).map(([a, [em, ad]]) => `<button type="button" data-tepki="${a}" aria-pressed="${t === a}" aria-label="${ad}, ${x?.say[a] ?? 0} kişi"><i>${em}</i><b>${x?.say[a] ?? ''}</b></button>`).join('')}<button type="button" data-yorum aria-label="Yorumlar, ${x?.yorum.length ?? 0}">${YORUM}<b>${x?.yorum.length || ''}</b></button></div>
+      <div class="tv-alt"><p class="tv-etiket">${esc(y.etiket)}${onceki && k.z > onceki ? '<em>Yeni</em>' : ''}</p><h3>${esc(y.baslik)}</h3><p>${esc(y.alt)}</p>${k.z ? `<time>${neZaman(k.z, simdi())}</time>` : ''}${e.tur === 'git' ? `<a class="dugme ana" href="${e.href}">${esc(e.yazi)}</a>` : `<button type="button" class="ana" data-eylem${e.tur === 'oda' ? ` data-online-kur="${e.oyun}"` : ''}>${esc(e.yazi)}</button>`}</div>`;
+  }
+  function yorumlar() {
+    const kutu = tv.querySelector('.tv-yorum'); if (!yorumda || !kutu) return; const u = aktifUye(); const y = akisOku(kayit, coinVerisi().uyeler)[yorumda]?.yorum ?? []; const ol = kutu.querySelector('ol'); const alt = ol.scrollHeight - ol.scrollTop - ol.clientHeight < 60; const ad = (id) => coinVerisi().uyeler[id]?.ad ?? id;
+    ol.innerHTML = y.length ? y.map((m) => `<li>${avatarHtml(m.u, ad(m.u))}<div><b>${esc(ad(m.u))}</b><p>${esc(m.m)}</p></div>${u?.yonetici ? `<button type="button" class="kucuk" data-yorum-sil="${esc(m.id)}">Sil</button>` : ''}</li>`).join('') : '<li class="tv-ilk">Henüz yorum yok. İlk sen yaz.</li>'; if (alt) ol.scrollTop = ol.scrollHeight;
+  }
+  function yorumKapat() { if (!yorumda) return; yorumda = null; tv.querySelector('.tv-yorum')?.remove(); odak?.focus({ preventScroll: true }); odak = null; }
+  function yorumAc(id, dugme) {
+    yorumKapat(); yorumda = id; odak = dugme; const s = document.createElement('section'); s.className = 'tv-yorum'; s.setAttribute('role', 'dialog'); s.setAttribute('aria-label', 'Yorumlar');
+    s.innerHTML = `<div class="tv-yorum-ust"><h3>Yorumlar</h3><button type="button" class="kucuk" data-yorum-kapat>Kapat</button></div><ol></ol><form><input maxlength="${YORUM_SINIR}" autocomplete="off" enterkeyhint="send" placeholder="Yorum yaz" aria-label="Yorum"><button class="ana">Gönder</button></form>`; tv.append(s); yorumlar(); s.querySelector('ol').scrollTop = 1e6; s.querySelector('input').focus({ preventScroll: true });
+  }
+  function ciz() {
+    if (kapandi) return; const d = coinVerisi(); const u = aktifUye();
+    if (!onlineMumkun()) { mesaj('<p>Garaj TV yalnızca Garaj sitesinde çalışır.</p>'); return; } if (!u) { mesaj('<p>Garaj TV’yi izlemek için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a>'); return; }
+    if (d.hata || d.salonHata) { mesaj(baglantiHatasi('Garaj TV açılamadı')); return; } if (!hazirMi()) { if (!l) mesaj('<span class="donen"></span><p>Yayın açılıyor…</p>'); return; }
+    const taze = kartlar(); const tepki = akisOku(kayit, d.uyeler);
+    if (!l || !l.length) {
+      if (!taze.length) { mesaj('<p>Henüz gösterecek bir şey yok. İlk maçla yayın başlar.</p><a class="dugme ana" href="#salon">Oyun Salonu</a>'); return; }
+      l = taze; akis.innerHTML = l.map((k, i) => `<article class="tv-kart" data-kart="${esc(k.id)}" aria-posinset="${i + 1}" aria-setsize="${l.length}"></article>`).join(''); akis.scrollTop = 0; p = 0; imza.clear(); if (!uc) uc = sahneBagla(tv, akis, TV_AKIS, () => {}, { foto: fotoAl }); isaretle(taze); akis.focus({ preventScroll: true });
+    } else { const h = new Map(taze.map((k) => [k.id, k])); l = l.map((k) => h.get(k.id) ?? k); const var_ = new Set(l.map((k) => k.id)); const son = Math.max(...l.map((k) => k.z)); yeniTus.hidden = !taze.some((k) => !var_.has(k.id) && k.z >= son); }
+    for (const [i, k] of l.entries()) { const x = tepki[k.id]; const h = icerik(k, x, u.id); if (imza.get(k.id) === h) continue; imza.set(k.id, h); const e = akis.children[i]; const f = e.contains(document.activeElement) ? document.activeElement.dataset : null; e.innerHTML = h; if (f?.tepki) e.querySelector(`[data-tepki="${f.tepki}"]`)?.focus({ preventScroll: true }); else if (f && 'yorum' in f) e.querySelector('[data-yorum]')?.focus({ preventScroll: true }); }
+    sahneKur(); yorumlar();
+  }
+  const gonder = async (m) => { const u = aktifUye(); if (!u || !m) return false; const id = `${Math.floor(simdi()).toString(36).padStart(9, '0')}${Math.random().toString(36).slice(2, 6)}`; try { await yaz(`sohbet/tv/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); return true; } catch { bildir('Gönderilemedi, bağlantını kontrol et.'); return false; } };
+  const yol = new Set();
+  tv.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-giris]')) { sessionStorage.setItem('garaj-sonra', '#tv'); return; } const b = e.target.closest('button'); if (!b || b.disabled) return; const id = b.closest('.tv-kart')?.dataset.kart; const x = b.dataset;
+    if (b === yeniTus) { yorumKapat(); onceki = goruldu(); l = null; yeniTus.hidden = true; ciz(); return; }
+    if (x.tepki) {
+      if (yol.has(id)) return; yol.add(id); const ayni = b.getAttribute('aria-pressed') === 'true'; if (!ayni) { patla = { no: (patla?.no ?? 0) + 1, emoji: TEPKILER[x.tepki][0] }; cizSahne(); efekt('tik'); }
+      await gonder(tepkiMetni(id, ayni ? null : x.tepki)); yol.delete(id); return;
+    }
+    if ('yorum' in x) { yorumAc(id, b); return; } if ('yorumKapat' in x) { yorumKapat(); return; }
+    if (x.yorumSil) { if (confirm('Bu yorum silinsin mi?')) sil(`sohbet/tv/${x.yorumSil}`).catch(() => bildir('Yorum silinemedi.')); return; }
+    if ('eylem' in x && !x.onlineKur) { const k = l?.find((y) => y.id === id); const y = k && kartEylemi(k, aktifUye()?.id); if (y?.tur === 'salon') { meydanKur(y.oyun, y.kime); location.hash = `#salon/${y.oyun}`; } }
+  });
+  tv.addEventListener('submit', async (e) => { e.preventDefault(); const g = e.target.querySelector('input'); const m = yorumda && yorumMetni(yorumda, g.value); if (!m) return; const eski = g.value; g.value = ''; if (!(await gonder(m)) && !g.value) g.value = eski; });
+  akis.addEventListener('scroll', () => { if (!akis.clientHeight) return; p = akis.scrollTop / akis.clientHeight; cizSahne(); }, { passive: true });
+  const git = (y) => { const h = akis.clientHeight; akis.scrollTo({ top: Math.round(akis.scrollTop / h + y) * h, behavior: 'smooth' }); };
+  const tus = (e) => { if (e.key === 'Escape') { if (yorumda) yorumKapat(); else location.hash = ''; return; } if (yorumda || e.target.closest?.('input')) return; const y = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (y) { e.preventDefault(); git(y); } }; document.addEventListener('keydown', tus);
+  // iPhone klavyesi sayfayı küçültmez, üstüne biner: yorum kutusu klavyenin üstünde kalsın
+  const v = window.visualViewport; const klavye = () => tv.style.setProperty('--klavye', `${Math.max(0, Math.round(innerHeight - v.height - v.offsetTop))}px`); v?.addEventListener('resize', klavye); v?.addEventListener('scroll', klavye);
+  const saat = setInterval(() => { if (!document.hidden) ciz(); }, 30_000); birakilan.push(tvDinle(ciz)); ciz();
+  return () => { kapandi = true; clearInterval(saat); clearTimeout(bildir.no); document.removeEventListener('keydown', tus); v?.removeEventListener('resize', klavye); v?.removeEventListener('scroll', klavye); birakilan.forEach((f) => f()); uc?.kapat(); };
+}
+
+return { neZaman, tvYeri, tvKur, tvSayfasi };
 })();
 M["kutu-mantik.js"] = (() => {
 // Garaj — duygu, dilek ve şikâyet kutusu: not türleri ve kaydın biçimi (firebase/database.rules.json ile aynı sınırlar).
@@ -23775,6 +24190,7 @@ const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
 const { lobiVarlik } = M["bulut.js"];
 const { cagriKatmani } = M["lobi.js"];
 const { garajdaBaslat, garajdaKur } = M["garajda.js"];
+const { tvYeri, tvKur, tvSayfasi } = M["tv.js"];
 const { kutuKur } = M["kutu.js"];
 const { banSakasiBaslat } = M["ban-saka.js"];
 const { araDugmesi, aramaKur } = M["oyun-ara.js"];
@@ -23858,6 +24274,7 @@ function anaSayfa() {
   $app.innerHTML = `<div class="ana-bas"><h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>${araDugmesi()}</div>
     ${ligSayacYeri()}
     ${site && u ? '<section class="garajda" aria-label="Kim online"></section>' : ''}
+    ${site && u ? tvYeri() : ''}
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <aside class="gun-soz" aria-label="Günün Sözü">
       <span class="gun-isaret" aria-hidden="true">“</span>
@@ -23883,7 +24300,7 @@ function anaSayfa() {
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>
     ${site && u ? '<section class="ana-bolum dilek" aria-label="Duygu, dilek ve şikâyet kutusu"></section>' : ''}`;
   const lg = $app.querySelector('.ls-yer'); const kapatLig = lg ? ligSayacKur(lg) : null;
-  const kapatAra = aramaKur($app.querySelector('.ana-bas')); const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatAra(); kapatLig?.(); kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
+  const kapatAra = aramaKur($app.querySelector('.ana-bas')); const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const ty = $app.querySelector('.tv-yer'); const kapatTv = ty ? tvKur(ty) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatAra(); kapatLig?.(); kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatTv?.(); kapatKutu?.(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
@@ -23906,6 +24323,7 @@ const SAYFALAR = {
   lig: (kok) => ligSayfasi(kok),
   ligkatalog: (kok) => ligKatalogSayfasi(kok),
   gunluk: (kok) => gunlukSayfasi(kok),
+  tv: (kok) => tvSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),
   misafir: (kok, id) => (id ? misafirMasasi(kok, id) : misafirSayfasi(kok)),
