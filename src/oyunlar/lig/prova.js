@@ -3,7 +3,7 @@ import { KULUPLER, LIG_N } from './kadro.js';
 import { TARZ, DIZILIS, VARSAYILAN } from './motor.js';
 import { KULUP_BILGI } from './sezon.js';
 import { deger, donem, kadrosu, bosKasa, GIRIS } from './transfer.js';
-import { sezonuKur, coinHareketleri, GUN_SAYISI } from './grup.js';
+import { sezonuKur, coinHareketleri, macOdulleri, GUN_SAYISI } from './grup.js';
 import { firsatBul, enAz, firsatEngel } from './firsat.js';
 import { zar, sec, karistir } from './ortak.js';
 
@@ -27,7 +27,7 @@ export function provaKur() {
   };
   return {
     prova: true, ben: BEN, ad: (u) => uyeler[u] ?? u, L, sirali: () => v.sirali, gun: () => v.gun, secimAcik: () => v.secim, yerel: true,
-    coin: () => { if (v.secim) return ILK_COIN; return ILK_COIN + coinHareketleri(sezonuKur(L(), v.gun, BEN)).filter((x) => x.u === BEN).reduce((t, x) => t + x.n, 0); },
+    coin: () => { if (v.secim) return ILK_COIN; const s = sezonuKur(L(), v.gun, BEN); return ILK_COIN + [...coinHareketleri(s), ...macOdulleri(s)].filter((x) => x.u === BEN).reduce((t, x) => t + x.n, 0); },
     tercihYaz(l) { const r = zar(`${L().tohum}|tercih`); const guclu = KULUP_BILGI.map((_, i) => i).sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira); for (const u of Object.keys(uyeler)) L().tercih[u] = (u === BEN ? l : [...guclu].sort((a, b) => KULUP_BILGI[a].sira + (karistir([0, 3, 6], zar(`${u}${a}`))[0]) - KULUP_BILGI[b].sira - (karistir([0, 3, 6], zar(`${u}${b}`))[0]) + r() * 0.01)).map((k) => KULUPLER[k].id).join(','); v.secim = false; arkadaslar(); yaz(); },
     islemYaz(x) {
       const id = kayit({ ...x, u: BEN }); if (x.tur === 'teklif') { const s = sezonuKur(L(), v.gun, BEN); const y = firsatBul(s, x.k, x.i); if (y) { if (y.alici === s.kulup) yukselt(s, y, zar(`${L().tohum}|${id}`)); return yaz(); } } if (x.tur === 'teklif' && x.k < LIG_N) { const s = sezonuKur(L(), v.gun, BEN); const t = s.teklif.find((y) => y.id === id); const u = s.menajer[x.k]?.u; if (t && u) kayit({ u, tur: x.p >= deger(KULUPLER[x.k].oyuncular[x.i]) * 1.25 ? 'kabul' : 'ret', r: id }); if (sezonuKur(L(), v.gun, BEN).teklif.some((y) => y.id === id)) kayit({ u, tur: 'ret', r: id }); } yaz(); },

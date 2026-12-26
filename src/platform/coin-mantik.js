@@ -35,8 +35,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, s] of Object.entries(seri)) for (const x of s.gunler) if (x.cark !== null && CARK[x.cark].coin) sirala(x.z, 0, `${u}${x.gun}c`, () => ekle(u, CARK[x.cark].coin));
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
-  tur = 'hediye';
-  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) sirala(h.z, 0, id, () => ekle(h.u, h.n));
+  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) { tur = ligOdulu(id) ? 'lig' : 'hediye'; sirala(h.z, 0, id, () => ekle(h.u, h.n)); }
 
   // Bir geceye özel tamamlama: o andaki bakiyesi sınırın altında olan sınıra tamamlanır, olmayana ek coin verilir
   tur = 'gece';
@@ -65,7 +64,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
   for (const o of odul) sirala(o.z, 0, `t${o.no}${o.oyun}`, () => ekle(o.u, o.n));
 
-  // Garaj Ligi: sezona giriş ve kulüp kasasına eklenen coin. Ödüller yönetici hediyesi olarak gelir. Bakiye eksiye düşmez.
+  // Garaj Ligi: sezona giriş ve kulüp kasasına eklenen coin. Maç ve sezon ödülleri yönetici hediyesi olarak gelir (yukarıda). Bakiye eksiye düşmez.
   tur = 'lig';
   for (const x of ligCoinleri(lig)) sirala(x.z, 1, x.id, () => ekle(x.u, -Math.min(x.n, Math.max(0, al(x.u)))));
 
@@ -156,6 +155,14 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
+/** Hediye kaydı Garaj Ligi ödülü mü? 'mac': maç ödülü, 'lig': sezon sonu ödülü, değilse null. */
+export const ligOdulu = (id) => /^(mac|lig)\d+-/.exec(id)?.[1] ?? null;
+const LIG_GUN = 47;
+/** Son sezon ve o âna kadar oynanan gün sayısı. */
+export function ligGunu(sezonlar, an) {
+  const no = Math.max(0, ...Object.keys(sezonlar ?? {}).filter((x) => sezonlar[x]).map(Number)); if (!no) return { no, n: 0 }; const { gun } = sezonlar[no];
+  let n = 0; while (n < LIG_GUN && (gun[`g${n}`]?.k ?? gun.g0.k + n * 86400_000) <= an) n++; return { no, n };
+}
 export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
 /** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 1.000. */
 export function ligCoinleri(lig) {

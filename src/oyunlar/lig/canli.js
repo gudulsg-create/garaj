@@ -2,7 +2,7 @@
 // G: ana sayfadaki köprü (src/platform/lig.js): {ben, simdi, dinle, oku, guncelle, veri, kullanilabilir, sira, geri}; sira(): takım seçme sırası [{u, puan}], Sıralama sayfasıyla aynı
 import { KULUPLER } from './kadro.js';
 import { GIRIS } from './transfer.js';
-import { coinHareketleri, GUN_SAYISI } from './grup.js';
+import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
 
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
@@ -18,6 +18,12 @@ export const gunu = (s, g) => s.gun[`g${g}`] ?? { a: s.gun.g0.k + (g - 1) * GUN,
 /** Veritabanı kuralı kulüp numarasını 99'da sınırlar; sonrakiler oyuncu numarasına 100 eklenerek yazılır. */
 export const kulupYaz = (x) => (x.k > 99 ? { ...x, k: x.k - 100, i: x.i + 100 } : x);
 export const kulupOku = (x) => (x?.k !== undefined && x.i > 99 ? { ...x, k: x.k + 100, i: x.i - 100 } : x);
+
+/** Maç ödüllerinin hediye kayıtları: [[kimlik, {u, n}]]. Kimlik sezon, gün ve üyeden oluşur; kayıt değiştirilemediği için aynı maç iki kez ödenmez. */
+const macKimlik = (no, gun, u) => `mac${no}-${gun}-${u}`;
+const macKayit = (no, s) => macOdulleri(s).map((x) => [macKimlik(no, x.gun, x.u), { u: x.u, n: x.n }]);
+/** Son saniyede gönderilen taktik ve transferler ulaşsın diye ödeme maçtan bu kadar sonra yapılır. */
+const ODUL_BEKLE = 60_000;
 
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
@@ -61,7 +67,7 @@ export function canliKur(G) {
     sirali: () => { const l = S.sira.split(','); const p = S.puan.split(','); return l.map((u, i) => ({ u, puan: Number(p[i]) || 0 })); },
     katilan: () => Object.keys(K.katilim ?? {}), listem: () => (K.benim ? K.benim.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)).filter((i) => i >= 0) : []),
     gunSaati: (n) => gunu(S, n).k, secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
-    coin: () => G.kullanilabilir(ben), giris: GIRIS,
+    coin: () => G.kullanilabilir(ben), giris: GIRIS, macOdendi: (n) => !!G.veri().hediye?.[macKimlik(no, n, ben)],
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < GIRIS) { hata = `Giriş ${GIRIS} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
@@ -76,7 +82,7 @@ export function canliKur(G) {
     /** Sezon bitince yöneticinin işleri: ödüller, yeni sezon. */
     serit(s) {
       const h = hata ? `<p class="uyari" role="alert">${hata}</p>` : ''; if (!s || !yonetici() || gun() < GUN_SAYISI) return h; const kalan = odulKayit(s);
-      return `${h}<div class="onay"><p>${kalan.length ? `Sezon bitti. Kazananlara ${kalan.reduce((t, [, y]) => t + y.n, 0).toLocaleString('tr-TR')} coin dağıtılmayı bekliyor.` : 'Ödüller dağıtıldı. Yeni sezonun ilk maç gününü seç.'}</p>${kalan.length ? '<div><button class="ana" data-is="g-odul">Ödülleri dağıt</button></div>' : acForm()}</div>`;
+      return `${h}<div class="onay"><p>${kalan.length ? `Sezon bitti. Menajerlere ${kalan.reduce((t, [, y]) => t + y.n, 0).toLocaleString('tr-TR')} coin dağıtılmayı bekliyor.` : 'Ödüller dağıtıldı. Yeni sezonun ilk maç gününü seç.'}</p>${kalan.length ? '<div><button class="ana" data-is="g-odul">Ödülleri dağıt</button></div>' : acForm()}</div>`;
     },
     eylem(x, s) {
       if (x === 'odul') { const l = odulKayit(s); yaz(Object.fromEntries(l.map(([id, y]) => [`coin/hediye/${id}`, { ...y, v: ben, z: TS }]))); }
@@ -90,9 +96,21 @@ export function canliKur(G) {
     kapat() { gonderKarar(); clearInterval(saat); sezonKapat.forEach((f) => f()); kapat.forEach((f) => f()); },
   };
   const acForm = () => `<label for="g-gun">İlk maç günü</label><select id="g-gun">${Array.from({ length: 7 }, (_, i) => i + 2).map((n) => `<option value="${n}">${tarihYaz(aksam(G.simdi(), n))}</option>`).join('')}</select><div><button class="ana" data-is="g-ac">Sezonu aç</button></div>`;
-  const odulKayit = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => { const n = Math.round(x.n); return Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => [`lig${no}-${i}-${p}`, { u: x.u, n: Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR) }]); }).filter(([id]) => !G.veri().hediye?.[id]);
+  const odulKayit = (s) => [...sezonOdulu(s), ...macKayit(no, s)].filter(([id]) => !G.veri().hediye?.[id]);
+  const sezonOdulu = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => { const n = Math.round(x.n); return Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => [`lig${no}-${i}-${p}`, { u: x.u, n: Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR) }]); });
   G.dinle('lig/sezon', (v) => { sezonlar = v ?? {}; const son = Math.max(0, ...Object.keys(sezonlar).filter((x) => sezonlar[x]).map(Number)); if (son && son !== no) sezonAc(son); else { S = sezonlar[no] ?? null; } degisti(); }, () => { hata = 'Lig kayıtları okunamadı. Garaj güncellenmiş ama veritabanı kuralları henüz yüklenmemiş olabilir.'; bildir(); }).then((k) => kapat.push(k)).catch(() => { hata = 'Bağlantı kurulamadı.'; bildir(); });
   const saat = setInterval(tik, 2000); return O;
+}
+/** Oynanan maçların ödenmemiş ödüllerini yazar; yalnız yöneticinin telefonunda çalışır. → {no, gun: ödenen gün sayısı} */
+export async function macOdulYatir(G) {
+  const O = canliKur(G);
+  try {
+    for (let i = 0; O.ekran(); i++) { if (i > 300) throw new Error('lig kayıtları gelmedi'); await new Promise((r) => { setTimeout(r, 200); }); }
+    const L = O.L(); let gun = O.gun(); if (gun && G.simdi() < O.gunSaati(gun - 1) + ODUL_BEKLE) gun--; if (O.secimAcik() || !gun) return { no: L.no, gun: 0 };
+    const var_ = (await G.oku('coin/hediye')) ?? {}; const l = macKayit(L.no, sezonuKur(L, gun)).filter(([id]) => !var_[id]);
+    for (let i = 0; i < l.length; i += 100) await G.guncelle(Object.fromEntries(l.slice(i, i + 100).map(([id, y]) => [`coin/hediye/${id}`, { ...y, v: G.ben, z: TS }])));
+    return { no: L.no, gun };
+  } finally { O.kapat(); }
 }
 /** Sınama ve ana sayfa kartı için: sezon kaydından o anki durum. */
 export const sezonDurumu = (s, simdi) => (!s ? 'yok' : simdi < s.gun.g0.a ? 'secim' : simdi < gunu(s, GUN_SAYISI - 1).k ? 'suruyor' : 'bitti');

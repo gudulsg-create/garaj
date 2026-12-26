@@ -6,6 +6,7 @@ import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, 
 import { al, sat, coinEkle, tasi, donem, satEngel, kadrosu, bagli, bosKasa, GIRIS, KADRO_SINIR } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
+import { takvim } from './takvim.js';
 
 const GUN_MS = 86400_000;
 export const GUN_SAYISI = HAFTA + GECE_SAYISI;
@@ -61,6 +62,13 @@ export function sezonuKur(L, gun, ben = null) {
 }
 /** Menajer sıralaması: hedefini en çok aşan üstte. [{u, k, sira, puan}] */
 export function menajerler(s) { const t = puanDurumu(s.sonuc); return Object.entries(s.sahip).map(([u, k]) => { const sira = t.findIndex((x) => x.k === k) + 1; return { u, k, sira, puan: menajerPuani(sira, KULUP_BILGI[k].hedef) }; }).sort((a, b) => b.puan - a.puan || a.sira - b.sira); }
+/** Kulübün her maçından sonra menajerine giden Sevap Coin: galibiyet, beraberlik, yenilgi. */
+export const MAC_ODUL = { g: 3000, b: 1000, m: 300 };
+export const MAC_ODUL_AD = { g: 'Galibiyet', b: 'Beraberlik', m: 'Yenilgi' };
+/** Tek maçın ödülü. m: {e, d, skor, pen?}. Penaltılarda kazanan galip, kaybeden berabere sayılır. → {tur, n} */
+export function macOdulu(m, k) { const i = m.e === k ? 0 : 1; const fark = m.skor[i] - m.skor[1 - i]; const tur = fark > 0 || (fark === 0 && m.pen && m.pen[i] > m.pen[1 - i]) ? 'g' : fark === 0 ? 'b' : 'm'; return { tur, n: MAC_ODUL[tur] }; }
+/** Üyelerin şu ana kadar oynanan bütün maçları, lig ve Avrupa: [{u, k, gun, tur, n}] */
+export const macOdulleri = (s) => Object.entries(s.sahip).flatMap(([u, k]) => takvim(s, k).filter((m) => m.skor).map((m) => ({ u, k, gun: m.gun, ...macOdulu(m, k) })));
 /** Sezonun coin hareketleri: giriş, kasaya eklenen, bitince ödüller. Girişler şampiyon ve sezonun menajeri arasında bölünür. [{u, n, ne}] */
 /** Ligi ilk üçte bitirenlerin ödülü (Sevap Coin). */
 export const LIG_ODUL = [25_000, 20_000, 15_000];

@@ -9,7 +9,7 @@ import { turnuvaKutusu } from './turnuva.js';
 import { misafirMasalariDinle, misafirSatiri } from './misafir.js';
 import { botBaslat, surenBotlar, botRakipleri, botOdemeleri } from './bot.js';
 import { botSayilari } from '../masa/bot-masa.js';
-import { sonGiris } from './coin-mantik.js';
+import { sonGiris, ligOdulu } from './coin-mantik.js';
 import { kuralVar } from './nasil.js';
 import { sohbetKur, okunmayan } from './sohbet.js';
 import { OYUN_EMOJI } from './tehlike.js';
@@ -77,7 +77,7 @@ export function salonSayfasi(dis, param) {
       ${acik.length || kacik.length || misafirler.length ? `<h3 class="bolum">Bekleyen masalar</h3>
       <section class="kart sl-liste">${kacikHtml + misafirler.map(misafirSatiri).join('') + acik.map(([id, x]) => satir(id, x, x.kurucu === u.id ? '<em class="id-durum">Senin masan</em>' : '<em class="id-durum sira">Otur</em>', `${ad(x.kurucu)}, ${bahisYaz(x.bahis)}, ${sureAdi(x.sure).toLocaleLowerCase('tr')}`)).join('')}</section>` : ''}
       ${listeHtml()}`);
-    const yonetici = !!d.uyeler[u.id]?.yonetici; const hediyeler = Object.values(d.hediye).filter((h) => yonetici || h.u === u.id).sort((a, b) => b.z - a.z).slice(0, 10); // verilen coini yalnız yönetici ve alan kişi görür
+    const yonetici = !!d.uyeler[u.id]?.yonetici; const hediyeler = Object.entries(d.hediye).filter(([id]) => ligOdulu(id) !== 'mac').map(([, h]) => h).filter((h) => yonetici || h.u === u.id).sort((a, b) => b.z - a.z).slice(0, 10); // verilen coini yalnız yönetici ve alan kişi görür
     const siralama = () => `
       <h3 class="bolum">Sevap Coin sıralaması</h3><a class="misafir-kart" href="#istatistik"><b>Kim kimi yeniyor?</b><span>Galibiyetler ve rakiplerine karşı durumun istatistik sayfasında.</span></a>
       <section class="kart"><ol class="id-tablo">${sirali.map((s, i) => `<li><span class="id-sira">${i + 1}</span>${av(s.id)}<span class="id-kim">${ad(s.id)}<small>${s.id === u.id ? 'Sen, ' : ''}${s.id === u.id ? 'bugün girdin' : sonGiris(d.gunluk[s.id], simdi())}${s.id === u.id || yonetici ? `. <a href="#dokum/${s.id}">Döküm</a>` : ''}</small></span><b>${sayi(s.top)}</b></li>`).join('')}</ol><p class="not">Son giriş günlerini bütün üyeler görür.</p></section>

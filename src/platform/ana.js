@@ -30,6 +30,7 @@ import { simge3, simgeCanlandir, simgeBas } from './simge-uc.js';
 import { gunlukSayfasi, gunlukKarti } from './gunluk-odul.js';
 import { davetBaslat } from './davet.js';
 import { kasaSeridi } from './kasa-serit.js';
+import { ligOdulBaslat } from './lig-odul.js';
 import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
@@ -81,6 +82,7 @@ sesDinle(sesGoster);
 sesGoster();
 coinBaslat();
 davetBaslat();
+ligOdulBaslat();
 if (onlineMumkun()) garajdaBaslat();
 let sonBakiye;
 coinDinle((d) => {

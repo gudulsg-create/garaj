@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { KULUPLER, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { Benzetim } from '../platform/kural-benzetim.js';
 import { canliKur, sezonKaydi, sezonDurumu, aksam, gunu, kulupYaz, kulupOku } from '../../src/oyunlar/lig/canli.js';
-import { sezonuKur, coinHareketleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
+import { sezonuKur, coinHareketleri, macOdulleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
 import { puanDurumu } from '../../src/oyunlar/lig/sezon.js';
 import { donem } from '../../src/oyunlar/lig/transfer.js';
 import { defter, ligCoinleri } from '../../src/platform/coin-mantik.js';
@@ -81,7 +81,7 @@ test('canlı: sezon açma, liste, transfer, taktik ve maç iki telefonda aynı s
   B.islemYaz({ tur: 'coin', n: 500 }); await bekle(); assert.equal(A.L().islem[0] && Object.values(A.L().islem[0])[0].n, 500);
   B.kararYaz({ t: {}, on: [] }); await new Promise((r) => { setTimeout(r, 760); }); assert.ok(s.d.veri.lig.karar[1].g0.b);
   s.z = BAS + 1000; await ilerle(); assert.equal(A.gun(), 1); assert.equal(A.ekran(), null); assert.ok(A.L().karar[0].b); sa = sezonuKur(A.L(), 1, 'a'); assert.deepEqual(sa.sonuc, sezonuKur(B.L(), 1, 'b').sonuc); assert.equal(s.ret, 0);
-  s.z = BAS + 46 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 47, 'a'); assert.match(A.serit(sa), /dağıtılmayı bekliyor/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); { const v = Object.values(s.d.veri.coin.hediye); const top = (l) => l.reduce((t, x) => t + x.n, 0); assert.equal(top(v), Math.round(top(coinHareketleri(sa).filter((x) => x.n > 0)))); } assert.match(A.serit(sa), /Yeni sezon/);
+  s.z = BAS + 46 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 47, 'a'); assert.match(A.serit(sa), /dağıtılmayı bekliyor/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); { const v = Object.values(s.d.veri.coin.hediye); const top = (l) => l.reduce((t, x) => t + x.n, 0); assert.equal(top(v), Math.round(top(coinHareketleri(sa).filter((x) => x.n > 0)) + top(macOdulleri(sa)))); } assert.match(A.serit(sa), /Yeni sezon/);
   globalThis.document = { getElementById: () => ({ value: '3' }) }; A.eylem('ac', sa); delete globalThis.document; await bekle(); await bekle(); assert.ok(s.d.veri.lig.sezon[2].onceki); assert.equal(s.d.veri.lig.sezon[2].sira, 'b,c,a', 'sonraki sezonda da sıra Sıralama’dan gelir'); assert.equal(s.d.veri.lig.sezon[2].puan, '90,43,18'); assert.ok(B.secimAcik()); assert.equal(B.L().onceki.length, 18); A.kapat(); B.kapat();
 });
 
