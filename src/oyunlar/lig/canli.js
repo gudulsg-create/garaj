@@ -1,7 +1,7 @@
 // Garaj Ligi — canlı grup sezonu: veritabanı kayıtlarını oyunun beklediği biçime getirir. prova.js ile aynı işlevleri verir.
 // G: ana sayfadaki köprü (src/platform/lig.js): {ben, simdi, dinle, oku, guncelle, veri, kullanilabilir, sira, geri}; sira(): takım seçme sırası [{u, puan}], Sıralama sayfasıyla aynı
 import { KULUPLER } from './kadro.js';
-import { GIRIS } from './transfer.js';
+import { girisUcreti } from './transfer.js';
 import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
 
@@ -67,8 +67,8 @@ export function canliKur(G) {
     sirali: () => { const l = S.sira.split(','); const p = S.puan.split(','); return l.map((u, i) => ({ u, puan: Number(p[i]) || 0 })); },
     katilan: () => Object.keys(K.katilim ?? {}), listem: () => (K.benim ? K.benim.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)).filter((i) => i >= 0) : []),
     gunSaati: (n) => gunu(S, n).k, secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
-    coin: () => G.kullanilabilir(ben), giris: GIRIS, macOdendi: (n) => !!G.veri().hediye?.[macKimlik(no, n, ben)],
-    tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < GIRIS) { hata = `Giriş ${GIRIS} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
+    coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n) => !!G.veri().hediye?.[macKimlik(no, n, ben)],
+    tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
       bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...kulupYaz(x), u: ben, z: TS } }, () => bekleyen.delete(id)); },

@@ -3,6 +3,8 @@ import { KULUPLER, LIG_N, SERBEST, kadroKur } from './kadro.js';
 import { zar, karistir, kis } from './ortak.js';
 
 export const GIRIS = 500;
+/** Grup sezonuna giriş: ilk sezon ücretsiz. src/platform/coin-mantik.js aynı kuralı uygular. */
+export const girisUcreti = (no) => (no === 1 ? 0 : GIRIS);
 export const EK_SINIR = 1000;
 export const KADRO_SINIR = 32;
 export const COIN_M = 100; // 100 coin = 1 milyon €

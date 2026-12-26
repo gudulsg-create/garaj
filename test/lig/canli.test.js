@@ -6,7 +6,7 @@ import { Benzetim } from '../platform/kural-benzetim.js';
 import { canliKur, sezonKaydi, sezonDurumu, aksam, gunu, kulupYaz, kulupOku } from '../../src/oyunlar/lig/canli.js';
 import { sezonuKur, coinHareketleri, macOdulleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
 import { puanDurumu } from '../../src/oyunlar/lig/sezon.js';
-import { donem } from '../../src/oyunlar/lig/transfer.js';
+import { donem, girisUcreti } from '../../src/oyunlar/lig/transfer.js';
 import { defter, ligCoinleri } from '../../src/platform/coin-mantik.js';
 
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8'));
@@ -42,10 +42,19 @@ test('işlem ve coin: yalnız kendi adına, yalnız o günün saatinde', () => {
   assert.ok(d.yaz('ub', 'lig/coin/1/b/c1', { g: 'g0', n: 500, z: TS }, z));
 });
 test('defter: giriş 500, dönem başına en çok 1.000 ek coin, bakiye eksiye düşmez', () => {
-  const lig = { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g25', n: 250, z: 50 } } } } };
-  assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
+  const lig = { katilim: { 2: { b: 10 } }, coin: { 2: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g25', n: 250, z: 50 } } } } };
+  assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
 });
 
+test('ilk sezona giriş ücretsiz, sonrakiler 500; ödüller aynı kalır', () => {
+  assert.deepEqual([1, 2, 3].map(girisUcreti), [0, 500, 500]); assert.deepEqual(ligCoinleri({ katilim: { 1: { b: 10 }, 2: { b: 20 } } }).map((x) => x.n), [500]);
+  assert.equal(defter({ lig: { katilim: { 1: { b: 10 } } } }).uye('b').bakiye, 1000); assert.equal(defter({ lig: { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 400, z: 20 } } } } } }).uye('b').bakiye, 600, 'kasaya eklenen coin yine düşer');
+  const L = { tohum: 'gr', onceki: null, sira: ['a', 'b'], tercih: { a: 'gs', b: 'fb' }, karar: {}, islem: {} }; const giris = (no) => coinHareketleri(sezonuKur({ ...L, no }, 0)).filter((x) => x.ne === 'Sezona giriş').map((x) => x.n); assert.deepEqual(giris(1), []); assert.deepEqual(giris(2), [-500, -500]);
+  const odul = (no) => coinHareketleri(sezonuKur({ ...L, no }, 47)).filter((x) => x.n > 0); assert.deepEqual(odul(1), odul(2));
+});
+test('ilk sezon: coini olmayan da listesini gönderebilir', async () => {
+  const s = sunucu(); const B = canliKur({ ...s.G('ub', 'b'), kullanilabilir: () => 0 }); ac(s.d); s.dinleyen.forEach((f) => f()); await bekle(); assert.equal(B.giris(), 0); B.tercihYaz([0, 2]); await bekle(); assert.equal(B.hata(), ''); assert.ok(s.d.veri.lig.katilim[1].b); B.kapat();
+});
 test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kurallardan geçer ve deftere tam yazılır', () => {
   assert.deepEqual(LIG_ODUL, [25_000, 20_000, 15_000]); const L = { no: 1, tohum: 'o', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'bjk' }, karar: {}, islem: {} }; const gorulen = new Set();
   for (let i = 0; i < 12 && gorulen.size < 3; i++) { const s = sezonuKur({ ...L, tohum: `o${i}` }, 47, 'a'); const t = puanDurumu(s.sonuc).slice(0, 3).map((x) => x.k); const od = coinHareketleri(s).filter((x) => LIG_ODUL_AD.includes(x.ne)); assert.equal(od.length, Object.values(s.sahip).filter((k) => t.includes(k)).length); for (const x of od) { const y = LIG_ODUL_AD.indexOf(x.ne); gorulen.add(y); assert.equal(x.n, LIG_ODUL[y]); assert.equal(s.sahip[x.u], t[y]); } }
@@ -55,7 +64,7 @@ test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kur
 
 test('coin defteri transfer döneminin günlerini lig takvimiyle aynı bilir', () => {
   const L = { no: 1, tohum: 'dn', onceki: null, sira: ['a'], tercih: { a: 'gs' }, karar: {}, islem: {} };
-  for (const g of [0, 3, 4, 5, 21, 22, 23, 24, 26, 28, 29, 30, 46]) assert.equal(ligCoinleri({ katilim: { 1: { b: 1 } }, coin: { 1: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 2, donem(sezonuKur(L, g)) >= 0, `gün ${g}`);
+  for (const g of [0, 3, 4, 5, 21, 22, 23, 24, 26, 28, 29, 30, 46]) assert.equal(ligCoinleri({ katilim: { 2: { b: 1 } }, coin: { 2: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 2, donem(sezonuKur(L, g)) >= 0, `gün ${g}`);
 });
 test('kulüp ve gün kaydı: 99’dan büyük numara kurala sığar, 40 günlük açılmış sezon 47 güne uzar', () => {
   for (const [k, i] of [[3, 4], [99, 17], [100, 0], [121, 17], [SERBEST, KULUPLER[SERBEST].oyuncular.length - 1]]) { const y = kulupYaz({ tur: 'teklif', k, i }); assert.ok(y.k <= 99 && y.i <= 199); assert.deepEqual(kulupOku(y), { tur: 'teklif', k, i }); } assert.deepEqual(kulupOku({ tur: 'sat', i: 4 }), { tur: 'sat', i: 4 });

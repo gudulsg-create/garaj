@@ -167,7 +167,7 @@ export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [2
 /** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 1.000. */
 export function ligCoinleri(lig) {
   const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {
-    l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); const top = [0, 0];
+    if (Number(no) !== 1) l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); /* ilk sezon ücretsiz */ const top = [0, 0];
     for (const [id, x] of Object.entries(lig.coin?.[no]?.[u] ?? {}).sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1))) { const g = Number(String(x.g).slice(1)); const d = LIG_DONEM.findIndex(([a, b]) => g >= a && g <= b); const n = d < 0 || !Number.isInteger(x.n) || x.n < 1 ? 0 : Math.min(x.n, LIG_EK - top[d]); if (n > 0) { top[d] += n; l.push({ id, u, z: x.z, n }); } }
   }
   return l;

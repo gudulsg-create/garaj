@@ -3,7 +3,7 @@
 import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } from './motor.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA } from './sezon.js';
-import { al, sat, coinEkle, tasi, donem, satEngel, kadrosu, bagli, bosKasa, GIRIS, KADRO_SINIR } from './transfer.js';
+import { al, sat, coinEkle, tasi, donem, satEngel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { takvim } from './takvim.js';
@@ -74,7 +74,7 @@ export const macOdulleri = (s) => Object.entries(s.sahip).flatMap(([u, k]) => ta
 export const LIG_ODUL = [25_000, 20_000, 15_000];
 export const LIG_ODUL_AD = ['Süper Lig şampiyonu', 'Süper Lig ikincisi', 'Süper Lig üçüncüsü'];
 export function coinHareketleri(s) {
-  const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const l = Object.keys(s.sahip).map((u) => ({ u, n: -GIRIS, ne: 'Sezona giriş' })); for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' });
-  if (s.gun < GUN_SAYISI) return l; const yari = Object.keys(s.sahip).length * GIRIS / 2; const ver = (k, n, ne) => { if (kim[k]) l.push({ u: kim[k], n, ne }); };
+  const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const giris = girisUcreti(s.no); const l = giris ? Object.keys(s.sahip).map((u) => ({ u, n: -giris, ne: 'Sezona giriş' })) : []; for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' });
+  if (s.gun < GUN_SAYISI) return l; /* ücretsiz ilk sezonda da ödül aynıdır */ const yari = Object.keys(s.sahip).length * GIRIS / 2; const ver = (k, n, ne) => { if (kim[k]) l.push({ u: kim[k], n, ne }); };
   puanDurumu(s.sonuc).slice(0, 3).forEach((x, i) => ver(x.k, LIG_ODUL[i], LIG_ODUL_AD[i])); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); return l;
 }

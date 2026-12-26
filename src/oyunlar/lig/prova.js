@@ -2,7 +2,7 @@
 import { KULUPLER, LIG_N } from './kadro.js';
 import { TARZ, DIZILIS, VARSAYILAN } from './motor.js';
 import { KULUP_BILGI } from './sezon.js';
-import { deger, donem, kadrosu, bosKasa, GIRIS } from './transfer.js';
+import { deger, donem, kadrosu, bosKasa, girisUcreti } from './transfer.js';
 import { sezonuKur, coinHareketleri, macOdulleri, GUN_SAYISI } from './grup.js';
 import { firsatBul, enAz, firsatEngel } from './firsat.js';
 import { zar, sec, karistir } from './ortak.js';
@@ -32,6 +32,6 @@ export function provaKur() {
     islemYaz(x) {
       const id = kayit({ ...x, u: BEN }); if (x.tur === 'teklif') { const s = sezonuKur(L(), v.gun, BEN); const y = firsatBul(s, x.k, x.i); if (y) { if (y.alici === s.kulup) yukselt(s, y, zar(`${L().tohum}|${id}`)); return yaz(); } } if (x.tur === 'teklif' && x.k < LIG_N) { const s = sezonuKur(L(), v.gun, BEN); const t = s.teklif.find((y) => y.id === id); const u = s.menajer[x.k]?.u; if (t && u) kayit({ u, tur: x.p >= deger(KULUPLER[x.k].oyuncular[x.i]) * 1.25 ? 'kabul' : 'ret', r: id }); if (sezonuKur(L(), v.gun, BEN).teklif.some((y) => y.id === id)) kayit({ u, tur: 'ret', r: id }); } yaz(); },
     kararYaz(k) { (L().karar[v.gun] ??= {})[BEN] = JSON.stringify(k); yaz(); },
-    ilerle() { if (v.gun < GUN_SAYISI) { v.gun++; if (v.gun < GUN_SAYISI) arkadaslar(); yaz(); } }, sifirla: bastan, giris: GIRIS,
+    ilerle() { if (v.gun < GUN_SAYISI) { v.gun++; if (v.gun < GUN_SAYISI) arkadaslar(); yaz(); } }, sifirla: bastan, giris: () => girisUcreti(1),
   };
 }
