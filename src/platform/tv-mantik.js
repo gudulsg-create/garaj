@@ -60,6 +60,8 @@ export const yeniSayisi = (kartlar, goruldu) => kartlar.filter((k) => k.z > goru
 const say = (n) => n.toLocaleString('tr-TR'); const birlestir = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
 /** Kartın yazıları. ad(u): üyenin kısa adı. → {etiket, baslik, alt} */
 export function kartYazisi(k, ad) { const y = yazilar(k, ad); return { ...y, alt: y.alt.replace(/\.\.(?=\s|$)/g, '.') }; } // kısa ad "Ali K." ile biten cümle
+/** Televizyonun altından akan haberler: en yeni altı kart. */
+export function seritYazilari(l, ad) { return l.filter((k) => k.tur !== 'lig').slice(0, 6).map((k) => { const y = kartYazisi(k, ad); return `${y.etiket}: ${y.baslik}`; }); }
 function yazilar(k, ad) {
   const oyun = oyunAdi(k.oyun); const galip = birlestir(k.kazanan.map(ad));
   if (k.tur === 'rekor') return { etiket: oyun, baslik: `Rekor: ${say(k.puan)}`, alt: k.ikinci ? `${ad(k.kim[0])} zirvede. Arkasında ${ad(k.ikinci.u)} var, ${say(k.ikinci.p)} puan.` : `${ad(k.kim[0])} zirvede. Henüz rakibi yok.` };

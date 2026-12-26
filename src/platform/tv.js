@@ -3,8 +3,9 @@ import { onlineMumkun, dinle, dinleSon, yaz, sil } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml, fotoAl } from './online.js';
 import { coinDinle, coinVerisi, simdi, baglantiHatasi } from './coin.js';
 import { TEKLER } from './siralama-mantik.js';
-import { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR } from './tv-mantik.js';
-import { TV_AKIS, TV_DUVAR } from './tv-uc.js';
+import { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR, seritYazilari } from './tv-mantik.js';
+import { TV_AKIS } from './tv-uc.js';
+import { TV_DUVAR } from './tv-duvar-uc.js';
 import { sahneBagla } from '../parti/bagla.js';
 import { kisaAdlar } from '../parti/sahne.js';
 import { meydanKur } from './davet.js';
@@ -40,14 +41,20 @@ function sahneKarti(k, ad, i, ben) {
 /** Ana sayfadaki televizyonun yeri; yalnız girişli üyeye. */
 export const tvYeri = () => '<section class="tv-yer" aria-label="Garaj TV"></section>';
 export function tvKur(kok) {
-  kok.innerHTML = '<a class="tv-bag" href="#tv"><b>Garaj TV</b><span role="status"></span><em hidden></em></a>'; const bag = kok.firstElementChild; const uc = sahneBagla(kok, bag, TV_DUVAR, () => { location.hash = '#tv'; }, { foto: fotoAl }); let l = []; let i = 0; let son = ''; let yeni = 0;
-  const goster = () => { const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const r = renk(); const kisi = k ? (k.kazanan.length ? k.kazanan : k.kim).slice(0, 1).map((u) => ({ id: u, i: r(u), ad: ad(u), galip: k.kazanan.includes(u) })) : []; uc?.goster({ boy: 'tv', no: k?.id ?? '', yeni, kart: k ? { tur: k.tur, oyun: k.oyun, ust: y.etiket, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, kisi } : null }); };
+  kok.innerHTML = '<a class="tv-bag" href="#tv"><b>Garaj TV</b><span role="status"></span><em hidden></em></a>'; const bag = kok.firstElementChild; let l = []; let i = 0; let son = ''; let yeni = 0; let serit = []; let durum = null; let giris = 0;
+  // dokununca kamera ekranın içine girer, sonra akış açılır
+  const gir = () => { if (giris) return; if (!uc || !durum || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { location.hash = '#tv'; return; } efekt('tik'); uc.goster({ ...durum, gir: true }); giris = setTimeout(() => { location.hash = '#tv'; }, 480); };
+  const uc = sahneBagla(kok, bag, TV_DUVAR, gir, { foto: fotoAl });
+  const goster = () => {
+    if (giris) return; const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const z = goruldu(); const sk = k && sahneKarti(k, ad, renk(), aktifUye()?.id);
+    durum = { boy: 'tv', no: k?.id ?? '', sira: l.length ? i % l.length : 0, adet: l.length, yeni, serit, kart: k ? { ...sk, levha: { ...sk.levha, ust: y.etiket }, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, rozet: k.tur === 'lig' ? 'YAKINDA' : z && k.z > z ? 'YENİ' : neZaman(k.z, simdi()) } : null }; uc?.goster(durum);
+  };
   const ciz = () => {
-    if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0;
+    if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); serit = seritYazilari(hepsi, kisaAd()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0;
     bag.querySelector('span').textContent = l[0] ? kartYazisi(l[0], kisaAd()).baslik : hazirMi() ? 'Oynadıkça kartlar burada çıkar.' : 'Yayın açılıyor…'; const e = bag.querySelector('em'); e.hidden = !yeni; e.textContent = `${yeni} yeni`; goster();
   };
   const birak = tvDinle(ciz); goster(); ciz(); const saat = setInterval(() => { if (document.hidden || l.length < 2) return; const r = kok.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; i = (i + 1) % l.length; goster(); }, 4500);
-  return () => { clearInterval(saat); birak(); uc?.kapat(); };
+  return () => { clearInterval(saat); clearTimeout(giris); birak(); uc?.kapat(); };
 }
 
 /** Tam ekran akış sayfası (#tv). */

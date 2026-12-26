@@ -1,4 +1,4 @@
-// Garaj TV 3B — duvardaki televizyon ve akış: her kart garajın bir katıdır, kaydırınca kamera katlar arasında iner çıkar.
+// Garaj TV 3B — akış: her kart garajın bir katıdır, kaydırınca kamera katlar arasında iner çıkar.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir, uygula } from '../uc/matris.js';
 import { gazozKapagi, DOSEME_MODEL } from '../uc/garaj-esya.js';
@@ -16,7 +16,7 @@ const tekil = (f, r = 0xffffff, ry = 0.4, rx = 0.2) => ({ ry, rx, parca: () => (
 const EK = { tavla: tekil(DOSEME_MODEL[4]), pisti: tekil(DOSEME_MODEL[3]), batak: tekil(DOSEME_MODEL[3]), kapak: tekil(gazozKapagi), satranc: tekil(SATRANC.n, 0xf4ead2), dama: tekil(SATRANC.p, 0xd8402f), penalti: SIMGELER.mac, kacak: SIMGELER.kacaklastik };
 const model = (oyun) => EK[oyun] ?? SIMGELER[oyun] ?? SIMGELER.salon; const hazir = new Map();
 /** Oyunun modelini p noktasına, yarı boyu b olacak biçimde koyar; kendi çevresinde salınır. */
-function modelKoy(K, l, oyun, p, b, don) {
+export function modelKoy(K, l, oyun, p, b, don) {
   const N = model(oyun); let h = hazir.get(N); if (!h) { const v = N.parca(); h = { v, no: hazir.size, ...simgeSigdir(N, v) }; hazir.set(N, h); }
   const k = h.o * b; const ry = (N.ry ?? 0) + don; const yerel = uygula(yerlestir(0, 0, 0, 0, -(N.ry ?? 0)), h.orta); const M = carp4(carp4(yerlestir(...p, N.rx ?? 0), yerlestir(0, 0, 0, 0, ry, 0, k)), yerlestir(-yerel[0], -yerel[1], -yerel[2]));
   for (const { k: ad, m, ...x } of parcalari(N, K.az ? 0 : K.t)) l.push({ a: K.ag(`tvm${h.no}:${ad}`, () => h.v[ad]), p: 0.62, k: N.k?.[ad] ?? 0, ...x, m: carp4(M, m) });
@@ -65,26 +65,5 @@ export const TV_AKIS = {
     const pt = d.patla ? K.gecen('tvpat', d.patla.no) : 9; if (d.patla && pt < 1.8 && !K.az) { const e = d.patla.emoji; const D = K.yazi(`tve:${e}`, e, 96, 96, (g, w) => { g.font = '72px serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(e, w / 2, w / 2 + 4); }); for (let i = 0; i < 14; i++) { const u = pt * (0.75 + ((i * 37) % 11) / 22) - i * 0.03; if (u < 0 || u > 1.3) continue; const s = 0.3 * Math.min(1, u * 6) * Math.max(0, 1 - Math.max(0, u - 0.9) / 0.4); l.push({ a: birim.levha(K), m: yerlestir(1.5 - (((i * 53) % 17) / 17) * 3 + Math.sin(u * 7 + i) * 0.18, 0.1 + u * 4.4, 2.4, 0, 0, Math.sin(u * 6 + i) * 0.4, s), d: D, dm: 2, i: 0.9, g: false, p: 0 }); } }
     const uz = Math.max(KAT / (2 * Math.tan(ACI / 2)), sigdir(1.72, 1, ACI, K.oran)); const y = (0.5 - ASAGI) * 2 * Math.tan(ACI / 2) * uz;
     return { goz: [0, y + 1.7, uz], hedef: [0, y, 0], aci: ACI, sal: 0.03, gun: [-0.45, 1, 0.8], gunR: [1.55, 1.42, 1.2], ust: [0.52, 0.53, 0.58], alt: [0.36, 0.29, 0.24], zemin: 0x24201e, golge: { m: [0, 1.6, 0], r: 4.6 }, l, dokun: [] };
-  },
-};
-
-const kasaAgi = () => {
-  const s = sekil().kutu(0, 0, -0.1, 3.5, 2.24, 0.42, 0.16, 0x7a431f).kutu(0, 0, 0.1, 3.3, 2.04, 0.1, 0.1, 0x1b1e24).kutu(1.42, 0, 0.17, 0.3, 1.8, 0.05, 0.03, 0x2b2f38); for (const [y, r] of [[0.62, 0.11], [0.26, 0.11]]) s.ekle(sekil().torna([[r, 0], [r * 0.9, 0.09], [0, 0.1]], ALTIN, 20).bitir(), yerlestir(1.42, y, 0.19, PI / 2)); for (let i = 0; i < 5; i++) s.kutu(1.42, -0.16 - i * 0.13, 0.205, 0.2, 0.05, 0.02, 0.01, 0x8b919c);
-  for (const x of [-1, 1]) s.cubuk([x * 0.08, 1.1, -0.1], [x * 0.75, 1.72, -0.2], 0.025, 0xcfd8df, 10).kure(x * 0.75, 1.72, -0.2, 0.06, 0.06, 0.06, 0xd8402f, 8, 12); return s.kutu(0, 1.12, -0.1, 0.4, 0.12, 0.26, 0.05, 0x3a3f47).bitir();
-};
-/** Ana sayfadaki televizyon. durum: {no: sıradaki kart, kart: {tur, oyun, ust, baslik, kisi} | null, yeni: yeni kart sayısı} */
-export const TV_DUVAR = {
-  kare(K, d) {
-    const l = []; const k = d.kart; const t = K.gecen('no', d.no, true); const acik = K.az ? 1 : Math.min(1, t / 0.35); const dar = K.oran < 2; const X = dar ? -0.62 : -0.95; const Y = 1.86; oda(K, l);
-    l.push({ a: K.ag('tvkasa', kasaAgi), m: yerlestir(X, Y, -0.9), p: 0.5 });
-    const e = K.yazi('tvek', `${k?.ust}|${k?.baslik}|${d.yeni}`, 560, 368, (g, w, b) => {
-      const r = g.createLinearGradient(0, 0, w, b); r.addColorStop(0, '#1f5f66'); r.addColorStop(1, '#10252c'); g.fillStyle = r; g.fillRect(0, 0, w, b); g.fillStyle = '#ffd23f'; sigan(g, k?.ust ?? 'Garaj TV', w / 2, 58, w - 50, 60, 42, { enAz: 22 }); g.fillStyle = '#fff'; sigan(g, k?.baslik ?? 'İlk maçla yayın başlar', w / 2, 190, w - 50, 190, 74, { enAz: 30 });
-      g.fillStyle = '#ffffff2e'; g.beginPath(); g.roundRect(w / 2 - 120, b - 74, 240, 50, 25); g.fill(); g.fillStyle = '#fff'; sigan(g, d.yeni ? `${d.yeni} yeni` : 'İzle', w / 2, b - 49, 200, 44, 32);
-    });
-    const E = yerlestir(X - 0.17, Y, -0.735, 0, 0, 0, [1.36 * (0.2 + 0.8 * acik), 0.9 * Math.max(0.02, acik), 1]); l.push({ a: birim.levha(K), m: E, d: e, i: 0.85, g: false, p: 0.4 });
-    if (acik < 1) l.push({ a: birim.levha(K), m: yerlestir(X - 0.17, Y, -0.72, 0, 0, 0, [1.36, 0.9, 1]), r: 0xeaf6ff, s: 0.5 * (1 - acik), i: 1, g: false });
-    const kisi = k?.kisi?.[0]; const fx = dar ? 1.72 : 1.95; if (kisi) figur(K, l, { i: kisi.i, no: 'tvd', p: [fx, 0.5 + (1 - acik) * 0.4, 0.2], o: 0.98, foto: kisi.id, ad: kisi.ad, sapka: kisi.galip ? 'tac' : null, kol: t < 2.2 && !K.az ? 1 : 0, ikiKol: true, zip: t < 2.2 ? 0.5 : 0, ey: 0.14, ez: 0.6, eo: 1.2 }); if (kisi) l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(fx, 0, 0.2, 0, 0, 0, [1.05, 0.5, 1]), r: ALTIN, p: 0.7, k: 0.4 });
-    if (k) modelKoy(K, l, k.oyun, kisi ? [dar ? -1.95 : -2.75, 0.5, 0.75] : [fx, 1.2, 0.2], kisi ? 0.45 : 0.8, K.az ? 0 : Math.sin(K.t * 0.9) * 0.5);
-    const uz = sigdir(dar ? 2.5 : 3, 1.72, ACI, K.oran) + 0.4; return { goz: [0, 2.7, uz], hedef: [0, 1.62, 0], aci: ACI, sal: 0.04, gun: [-0.45, 1, 0.8], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.51, 0.56], alt: [0.36, 0.28, 0.22], zemin: 0x24201e, golge: { m: [0, 1.4, 0], r: 4 }, l, dokun: [{ id: 'tv', p: [0, 1.6, 0], w: 9, h: 9 }] };
   },
 };

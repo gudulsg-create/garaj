@@ -1094,7 +1094,7 @@ dialog.ara{position:fixed;inset:0;width:100vw;height:100vh;height:100dvh;max-wid
 .ara-liste .parti-kart b{font-size:14.5px;letter-spacing:-.04em}
 
 /* Garaj TV: ana sayfadaki televizyon ve tam ekran dikey akış */
-.tv-yer{position:relative;max-width:820px;margin:0 auto 18px;width:100%}.tv-yer .p3{margin-bottom:0;height:clamp(230px,34dvh,340px);cursor:pointer}.tv-bag{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding:0 4px;color:var(--ink);text-decoration:none}.tv-bag b{font-size:20px;white-space:nowrap}.tv-bag span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mut);font-weight:600}.tv-bag em{flex:none;font-style:normal;font-weight:800;padding:4px 12px;border-radius:14px;background:var(--brand);color:#14161b}
+.tv-yer{position:relative;max-width:820px;margin:0 auto 18px;width:100%}.tv-yer .p3{margin-bottom:0;height:clamp(270px,41dvh,430px);cursor:pointer}.tv-bag{display:flex;align-items:center;gap:10px;min-height:48px;margin-top:12px;padding:0 4px;color:var(--ink);text-decoration:none}.tv-bag b{font-size:20px;white-space:nowrap}.tv-bag span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--mut);font-weight:600}.tv-bag em{flex:none;font-style:normal;font-weight:800;padding:4px 12px;border-radius:14px;background:var(--brand);color:#14161b}
 body[data-sayfa=tv]{overflow:hidden}
 .tv{--klavye:0px;position:fixed;inset:0;z-index:45;height:100vh;height:100dvh;background:#24201e;color:#fffaf0;overflow:hidden}.tv .p3{position:absolute;inset:0;max-width:none;width:100%;height:100%;margin:0;border-radius:0;box-shadow:none}
 .tv-akis{position:absolute;inset:0;overflow:hidden scroll;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none;outline:0;-webkit-overflow-scrolling:touch}.tv-akis::-webkit-scrollbar{display:none}
@@ -1111,6 +1111,7 @@ body[data-sayfa=tv]{overflow:hidden}
 @media(prefers-reduced-motion:reduce){.tv-yorum{animation:none}}
 @media(max-height:720px){.tv-alt h3{font-size:27px}.tv-alt{gap:5px}.tv-alt p{font-size:16px}.tv-alt::before{inset-block-start:-50px;background:linear-gradient(#1b160f00,#1b160fd9 50px,#1b160ff5)}}
 @media(max-height:520px){.tv-alt{max-width:46vw}.tv-alt::before{inset:-100vh 0 calc(-20px - env(safe-area-inset-bottom)) -100vw;background:linear-gradient(90deg,#1b160ff2 68%,#1b160f00)}.tv-ust{background:none}}
+@media(prefers-reduced-motion:no-preference){.tv{animation:tv-ac .38s cubic-bezier(.2,.8,.2,1)}}@keyframes tv-ac{from{clip-path:inset(49.6% 0);filter:brightness(2.4)}55%{filter:brightness(1.5)}to{clip-path:inset(0);filter:none}}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -1500,7 +1501,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.25 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.26 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -23721,6 +23722,8 @@ const yeniSayisi = (kartlar, goruldu) => kartlar.filter((k) => k.z > goruldu).le
 const say = (n) => n.toLocaleString('tr-TR'); const birlestir = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
 /** Kartın yazıları. ad(u): üyenin kısa adı. → {etiket, baslik, alt} */
 function kartYazisi(k, ad) { const y = yazilar(k, ad); return { ...y, alt: y.alt.replace(/\.\.(?=\s|$)/g, '.') }; } // kısa ad "Ali K." ile biten cümle
+/** Televizyonun altından akan haberler: en yeni altı kart. */
+function seritYazilari(l, ad) { return l.filter((k) => k.tur !== 'lig').slice(0, 6).map((k) => { const y = kartYazisi(k, ad); return `${y.etiket}: ${y.baslik}`; }); }
 function yazilar(k, ad) {
   const oyun = oyunAdi(k.oyun); const galip = birlestir(k.kazanan.map(ad));
   if (k.tur === 'rekor') return { etiket: oyun, baslik: `Rekor: ${say(k.puan)}`, alt: k.ikinci ? `${ad(k.kim[0])} zirvede. Arkasında ${ad(k.ikinci.u)} var, ${say(k.ikinci.p)} puan.` : `${ad(k.kim[0])} zirvede. Henüz rakibi yok.` };
@@ -23759,10 +23762,10 @@ function akisOku(kayit, uyeler) {
   return o;
 }
 
-return { oyunAdi, tvKartlari, yeniSayisi, kartYazisi, kartEylemi, TEPKILER, YORUM_SINIR, tepkiMetni, yorumMetni, akisOku };
+return { oyunAdi, tvKartlari, yeniSayisi, kartYazisi, seritYazilari, kartEylemi, TEPKILER, YORUM_SINIR, tepkiMetni, yorumMetni, akisOku };
 })();
 M["tv-uc.js"] = (() => {
-// Garaj TV 3B — duvardaki televizyon ve akış: her kart garajın bir katıdır, kaydırınca kamera katlar arasında iner çıkar.
+// Garaj TV 3B — akış: her kart garajın bir katıdır, kaydırınca kamera katlar arasında iner çıkar.
 const { sekil } = M["../uc/sekil.js"];
 const { yerlestir, uygula } = M["../uc/matris.js"];
 const { gazozKapagi, DOSEME_MODEL } = M["../uc/garaj-esya.js"];
@@ -23832,28 +23835,106 @@ const TV_AKIS = {
   },
 };
 
+return { modelKoy, tvYerleri, TV_AKIS };
+})();
+M["tv-duvar-uc.js"] = (() => {
+// Garaj TV 3B — ana sayfadaki ayaklı eski televizyon: ekranın içi derin bir yayın sahnesidir, kanal değişince karıncalanır, dokununca kamera içine girer.
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { ESYALAR, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } = M["../uc/bizim-garaj.js"];
+const { carp4 } = M["../oyunlar/gece/motor.js"];
+const { sigdir } = M["../parti/figur.js"];
+const { figur, konfeti, sigan, kutucuk, karis, css, birim } = M["../parti/sahne.js"];
+const { modelKoy } = M["tv-uc.js"];
+
+const PI = Math.PI; const ACI = 0.5; const YAZI = 'Manrope, system-ui, sans-serif'; const ALTIN = 0xffc531; const AHSAP = 0x8a4f26; const KOYU = 0x1d2026;
+/** Ekran boşluğu: kasanın ortasına göre x kayması, eni, boyu; dünya birimi. */
+const EKRAN = { x: -0.44, en: 3.46, boy: 2.42 };
+const KASA = { en: 4.72, boy: 2.98, y: 2.12, z: -0.35 }; const BANT = 0.6; const SERIT = 0.27; const SAHNE = -EKRAN.boy / 2 + SERIT + BANT; // sahnenin zemini alt yazının üstünde başlar
+const RENK = { rekor: [0x5b2f8f, 0x8b4fc4], eniyi: [0x23688c, 0x3a94bf], kupa: [0x173a86, 0x2c62c9], lig: [0x43188a, 0x6d33c2], liggun: [0x43188a, 0x6d33c2], esit: [0x4c5566, 0x6d7890], mac: [0xc4472a, 0xee7a3c], bos: [0x1f6d70, 0x34a09b] };
+
+/** Köşesi yuvarlak dikdörtgenin çevresi, saat yönünün tersine. */
+const cevre = (en, boy, r, x = 0, y = 0, n = 7) => { const l = []; for (const [k, sx, sy] of [[0, 1, 1], [1, -1, 1], [2, -1, -1], [3, 1, -1]]) for (let i = 0; i < n; i++) { const a = (k + i / (n - 1)) * PI / 2; l.push([x + sx * (en / 2 - r) + Math.cos(a) * r, y + sy * (boy / 2 - r) + Math.sin(a) * r]); } return l; };
+/** Ekranın arkasından yayılan ışınlar, ekran boşluğuna göre kesilmiş. faz: 0–2, sırayla parlarlar. */
+function isinAgi(faz) {
+  const s = sekil(); const W = EKRAN.en / 2 + 0.12; const H = EKRAN.boy / 2 + 0.12; const n = 24; const m = [0, 0.05]; const uc = (a) => { const c = Math.cos(a); const d = Math.sin(a); const t = Math.min(c ? ((c > 0 ? W : -W) - m[0]) / c : Infinity, d ? ((d > 0 ? H : -H) - m[1]) / d : Infinity); return [m[0] + c * t, m[1] + d * t]; };
+  for (let i = faz; i < n; i += 3) { const a = (i / n) * PI * 2; const b = a + (PI * 2 / n) * 0.55; s.levha([m, uc(a), uc((a + b) / 2), uc(b)], 0, 0.01, 0xffffff); } return s.bitir();
+}
+/** Ön yüzü bombeli cam; dokusu düz levhanınki gibi oturur. */
+const camAgi = () => sekil().yuzey(18, 14, (u, w) => { const x = u * 2 - 1; const y = w * 2 - 1; return [x, y, 0.1 * (1 - x * x) * (1 - y * y)]; }, 0xffffff).bitir();
 const kasaAgi = () => {
-  const s = sekil().kutu(0, 0, -0.1, 3.5, 2.24, 0.42, 0.16, 0x7a431f).kutu(0, 0, 0.1, 3.3, 2.04, 0.1, 0.1, 0x1b1e24).kutu(1.42, 0, 0.17, 0.3, 1.8, 0.05, 0.03, 0x2b2f38); for (const [y, r] of [[0.62, 0.11], [0.26, 0.11]]) s.ekle(sekil().torna([[r, 0], [r * 0.9, 0.09], [0, 0.1]], ALTIN, 20).bitir(), yerlestir(1.42, y, 0.19, PI / 2)); for (let i = 0; i < 5; i++) s.kutu(1.42, -0.16 - i * 0.13, 0.205, 0.2, 0.05, 0.02, 0.01, 0x8b919c);
-  for (const x of [-1, 1]) s.cubuk([x * 0.08, 1.1, -0.1], [x * 0.75, 1.72, -0.2], 0.025, 0xcfd8df, 10).kure(x * 0.75, 1.72, -0.2, 0.06, 0.06, 0.06, 0xd8402f, 8, 12); return s.kutu(0, 1.12, -0.1, 0.4, 0.12, 0.26, 0.05, 0x3a3f47).bitir();
+  const { en, boy } = KASA; const s = sekil().halka(cevre(en, boy, 0.42), cevre(en - 0.3, boy - 0.3, 0.3), 0, 1.3, AHSAP).halka(cevre(en - 0.02, boy - 0.02, 0.42), cevre(en - 0.4, boy - 0.4, 0.26), 0.66, 0.06, 0xb06a35);
+  s.halka(cevre(en - 0.28, boy - 0.28, 0.3), cevre(EKRAN.en, EKRAN.boy, 0.4, EKRAN.x), 0.6, 0.14, KOYU).halka(cevre(EKRAN.en + 0.1, EKRAN.boy + 0.1, 0.44, EKRAN.x), cevre(EKRAN.en - 0.02, EKRAN.boy - 0.02, 0.39, EKRAN.x), 0.68, 0.06, 0xd9b25a);
+  s.kutu(0, 0, -0.62, en - 0.2, boy - 0.2, 0.08, 0.02, 0x15171c); for (const [x, y, w, h] of [[EKRAN.x, EKRAN.boy / 2 + 0.05, EKRAN.en, 0.06], [EKRAN.x - EKRAN.en / 2 - 0.05, 0, 0.06, EKRAN.boy], [EKRAN.x + EKRAN.en / 2 + 0.05, 0, 0.06, EKRAN.boy]]) s.kutu(x, y, 0, w, h, 1.2, 0, 0x15171c);
+  for (let i = 0; i < 9; i++) s.kutu(1.82, -0.36 - i * 0.095, 0.69, 0.62, 0.045, 0.05, 0.015, 0x59606c); s.kutu(1.82, 1.02, 0.685, 0.64, 0.24, 0.03, 0.03, 0xd9b25a); return s.bitir();
 };
-/** Ana sayfadaki televizyon. durum: {no: sıradaki kart, kart: {tur, oyun, ust, baslik, kisi} | null, yeni: yeni kart sayısı} */
+const ayakAgi = () => { const s = sekil().kutu(0, 0.6, -0.35, 4.1, 0.1, 0.9, 0.03, 0x6b3a1c); for (const x of [-1, 1]) for (const z of [-0.72, 0.02]) s.cubuk([x * 1.6, 0.6, z], [x * 1.92, 0.07, z + (z < -0.3 ? -0.14 : 0.16)], 0.066, AHSAP, 10).kure(x * 1.92, 0.05, z + (z < -0.3 ? -0.14 : 0.16), 0.075, 0.05, 0.075, 0xd9b25a, 6, 10); return s.bitir(); };
+const dugmeAgi = () => sekil().ekle(sekil().torna([[0.2, 0], [0.2, 0.05], [0.15, 0.07], [0.14, 0.15], [0.12, 0.17], [0, 0.17]], [0x3a3f49, 0x3a3f49, 0xe8c56b, 0xe8c56b, 0xf6dd94], 26).bitir(), yerlestir(0, 0, 0, PI / 2)).kutu(0, 0.075, 0.175, 0.03, 0.12, 0.02, 0.008, 0xc9372c).bitir();
+const antenAgi = () => sekil().cubuk([0, 0, 0], [0, 1.02, 0], 0.017, 0xd5dbe1, 8).cubuk([0, 0, 0], [0, 0.5, 0], 0.026, 0xb4bcc5, 8).kure(0, 1.04, 0, 0.055, 0.055, 0.055, 0xd8402f, 8, 12).bitir();
+/** Televizyonun üstündeki dantel: üstte örtü, önden sarkan üçgen ucu. */
+const dantel = (K) => K.yazi('tvdantel', 'v1', 512, 256, (g, w, b) => {
+  g.fillStyle = '#fffdf6'; g.strokeStyle = '#fffdf6'; g.beginPath(); g.moveTo(0, 0); const n = 12; for (let i = 0; i <= n; i++) { const u = i / n; const y = 30 + (b - 74) * (1 - Math.abs(u * 2 - 1)); g.lineTo(u * w, y); } g.lineTo(w, 0); g.closePath(); g.fill();
+  for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; const y = 30 + (b - 74) * (1 - Math.abs(u * 2 - 1)); g.beginPath(); g.arc(u * w, y, 23, 0, PI * 2); g.fill(); } g.globalCompositeOperation = 'destination-out'; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; const y = 30 + (b - 74) * (1 - Math.abs(u * 2 - 1)); g.beginPath(); g.arc(u * w, y, 9, 0, PI * 2); g.fill(); }
+  for (let j = 0; j < 4; j++) for (let i = j; i < n - j; i++) { const x = ((i + 0.5) / n) * w; const y = 22 + j * 36; if (y > 6 + (b - 74) * (1 - Math.abs((x / w) * 2 - 1))) continue; for (let a = 0; a < 4; a++) { g.beginPath(); g.ellipse(x + Math.cos(a * PI / 2 + 0.78) * 8, y + Math.sin(a * PI / 2 + 0.78) * 8, 5.5, 3, a * PI / 2 + 0.78, 0, PI * 2); g.fill(); } }
+});
+/** Yayındaki kişilerin yeri; ekranın ortasına göre. → [{...kisi, x, y, z, o}] */
+function ekranYerleri(kisi, tekli) {
+  const G = kisi.filter((p) => p.galip); const D = kisi.filter((p) => !p.galip); if (tekli) return (G.length ? G : D).slice(0, 1).map((p) => ({ ...p, x: -0.72, y: SAHNE - 0.06, z: 0.02, o: 0.92 }));
+  if (kisi.length === 2) return kisi.map((p, i) => ({ ...p, x: i ? 1.06 : -1.06, y: SAHNE - (p.galip || !G.length ? 0.04 : 0.16), z: p.galip ? 0.06 : -0.1, o: p.galip ? 0.82 : 0.74 }));
+  const l = (G.length ? G : D).slice(0, 4); const n = l.length; const ara = n > 1 ? Math.min(0.95, 2.3 / (n - 1)) : 0; return l.map((p, i) => ({ ...p, x: (i - (n - 1) / 2) * ara, y: SAHNE - 0.08, z: i % 2 ? -0.12 : 0.04, o: n > 3 ? 0.72 : 0.84 }));
+}
+/** Akan haber şeridi: yazı dokuda iki kez durur, pencere üstünde kayar. */
+function serit(K, l, M, yazilar) {
+  const EN = 3072; const pen = (EKRAN.en / SERIT) * 64; const d = K.yazi('tvserit', yazilar.join('|'), EN, 64, (g, w, b) => {
+    g.fillStyle = '#ffd23f'; g.fillRect(0, 0, w, b); g.font = `800 38px ${YAZI}`; g.textBaseline = 'middle'; g.fillStyle = '#14161b'; let m = ''; for (const y of yazilar.length ? yazilar : ['Garaj TV yayında']) { const s = `${m}${y}     ●     `; if (m && g.measureText(s).width > w - pen) break; m = s; }
+    const u = Math.min(w - pen, g.measureText(m).width); K.tvtur = u; for (let x = 24; x < w; x += u) g.fillText(m, x, b / 2 + 3);
+  });
+  const u = K.az ? 0 : ((K.t * 95) % (K.tvtur ?? 1000)) / EN; l.push({ a: birim.levha(K), m: carp4(M, yerlestir(EKRAN.x, -EKRAN.boy / 2 + SERIT / 2, 0.545, 0, 0, 0, [EKRAN.en / 2, SERIT / 2, 1])), d, dk: [u, 0, pen / EN, 1], i: 0.8, g: false, p: 0.1 });
+}
+function yayin(K, l, M, d, t) {
+  const k = d.kart; const [a, b] = RENK[!k ? 'bos' : k.tur === 'mac' && k.esit ? 'esit' : k.tur] ?? RENK.mac; const koy = (x, y, z, o = 1, rx = 0) => carp4(M, yerlestir(EKRAN.x + x, y, z, rx, 0, 0, o)); const acik = K.az ? 1 : Math.min(1, t / 0.4); const E = 1 - (1 - acik) ** 3;
+  l.push({ a: birim.levha(K), m: koy(0, 0, -0.5, [EKRAN.en / 2 + 0.14, EKRAN.boy / 2 + 0.14, 1]), r: a, i: 0.8, g: false, p: 0 }); for (const f of [0, 1, 2]) { const g = K.az ? 0.5 : 0.5 + 0.5 * Math.sin(K.t * 1.6 - f * 2.1); l.push({ a: K.ag(`tvisin${f}`, () => isinAgi(f)), m: koy(0, 0, -0.47), r: karis(a, b, 0.35 + 0.65 * g), i: 0.85, g: false, p: 0 }); }
+  l.push({ a: K.ag('tvsahne', () => sekil().torna([[0, -0.2], [1.62, -0.2], [1.62, -0.02], [1.56, 0], [0, 0]], [0xffffff, 0xffffff, 0xffffff, 0xf2ead8], 44).bitir()), m: koy(0, SAHNE - 0.05, -0.05, [1, 1, 0.26]), r: karis(b, 0xffffff, 0.45), p: 0.6, i: 0.2, g: false });
+  if (k) {
+    const tekli = k.kisi.length === 1; const ikili = k.kisi.length === 2; const don = K.az ? 0.2 : Math.sin(K.t * 0.9) * 0.55; const buyuk = k.tur === 'lig'; const icine = []; const zipla = t < 5;
+    for (const [i, p] of ekranYerleri(k.kisi, tekli).entries()) { const kazandi = p.galip && !k.esit; figur(K, icine, { i: p.i, no: `tvd${i}`, p: [EKRAN.x + p.x, p.y - (1 - E) * 0.9, p.z], o: p.o, foto: p.id, sapka: kazandi ? 'tac' : null, saskin: ikili && !p.galip && !k.esit, gri: ikili && !p.galip && !k.esit ? 0.35 : 0, kol: kazandi && zipla ? 1 : 0, ikiKol: true, zip: kazandi && zipla ? 0.35 : 0 }); }
+    if (buyuk) modelKoy(K, icine, 'lig', [EKRAN.x, 0.36, 0], 0.74 * (0.6 + 0.4 * E), don * 0.6); else modelKoy(K, icine, k.tur === 'kupa' ? 'kupa' : k.oyun, [EKRAN.x + (tekli ? 0.82 : 0), tekli ? 0.2 : ikili ? 0.86 : 0.86, tekli ? 0 : -0.2], (tekli ? 0.56 : 0.26) * (0.5 + 0.5 * E), don);
+    if (ikili) { const s = K.yazi('tvskor', k.levha.buyuk, 360, 190, (g, w, h) => { kutucuk(g, 6, 6, w - 12, h - 12, 34, '#14161be8'); g.fillStyle = '#fff'; sigan(g, k.levha.buyuk, w / 2, h / 2, w - 44, h - 24, 112, { enAz: 34 }); }); icine.push({ a: birim.levha(K), m: yerlestir(EKRAN.x, 0.22, 0.2, 0, 0, 0, [0.52 * E + 0.001, 0.275, 1]), d: s, dm: 2, i: 0.8, g: false, p: 0 }); }
+    if (k.kisi.some((p) => p.galip) && !k.esit && t < 7) { const m = []; konfeti(K, m, t + 0.9, [0, 0.4, 0.1], 1.5, 22); for (const x of m) if (Math.abs(x.m[12]) < EKRAN.en / 2 - 0.1 && x.m[13] < EKRAN.boy / 2 && x.m[13] > SAHNE) { x.m = carp4(yerlestir(EKRAN.x, 0, 0), x.m); x.m[14] = Math.max(-0.4, Math.min(0.45, x.m[14])); icine.push(x); } }
+    for (const x of icine) l.push({ ...x, m: carp4(M, x.m), g: false, i: Math.max(x.i ?? 0, 0.16) });
+  }
+  const bant = K.yazi('tvbant', `${k?.levha.ust}|${k?.baslik}|${a}`, 1040, 180, (g, w, h) => { g.fillStyle = '#14161b'; g.fillRect(0, 0, w, h); g.fillStyle = css(b); g.fillRect(0, 0, w, 10); g.fillStyle = '#ffd23f'; sigan(g, k?.levha.ust ?? 'Garaj TV', w / 2, 40, w - 60, 44, 38, { enAz: 22 }); g.fillStyle = '#fff'; sigan(g, k?.baslik ?? 'İlk maçla yayın başlar', w / 2, 118, w - 60, 104, 86, { enAz: 36 }); });
+  l.push({ a: birim.levha(K), m: koy((1 - E) * -0.5, -EKRAN.boy / 2 + SERIT + BANT / 2, 0.54, [EKRAN.en / 2, BANT / 2, 1]), d: bant, i: 0.85, g: false, p: 0.1 }); serit(K, l, M, d.serit ?? []);
+  if (k?.rozet) { const yeni = k.rozet === 'YENİ'; const r = K.yazi('tvrozet', k.rozet, 420, 84, (g, w, h) => { g.font = `800 46px ${YAZI}`; const e = Math.min(w - 4, g.measureText(k.rozet).width + (yeni ? 84 : 48)); kutucuk(g, 2, 6, e, h - 12, 22, yeni ? '#e0301e' : '#14161bcc'); g.fillStyle = '#fff'; if (yeni) { g.beginPath(); g.arc(36, h / 2, 12, 0, PI * 2); g.fill(); } g.textBaseline = 'middle'; g.fillText(k.rozet, yeni ? 60 : 26, h / 2 + 3, w - 50); }); l.push({ a: birim.levha(K), m: koy(-0.98, SAHNE + 0.04, 0.55, [0.6, 0.12, 1]), d: r, dm: 2, i: 0.85, g: false, p: 0 }); }
+}
+function cam(K, l, M, t) {
+  const m = carp4(M, yerlestir(EKRAN.x, 0, 0.56, 0, 0, 0, [EKRAN.en / 2, EKRAN.boy / 2, 1])); const a = K.ag('tvcam', camAgi);
+  if (!K.az && t < 0.55) { const no = Math.floor(K.t * 18) % 3; const d = K.yazi(`tvkar${no}`, 'v1', 128, 88, (g, w, h) => { const q = g.createImageData(w, h); for (let i = 0; i < q.data.length; i += 4) { const v = 40 + Math.random() * 215; q.data[i] = q.data[i + 1] = v; q.data[i + 2] = v * 1.06; q.data[i + 3] = 255; } g.putImageData(q, 0, 0); }); l.push({ a, m, d, s: t < 0.2 ? 0.96 : 0.96 * (1 - (t - 0.2) / 0.35), i: 0.9, g: false, p: 0 }); }
+  const y = K.yazi('tvyansima', 'v2', 512, 360, (g, w, h) => { for (let i = 0; i < h; i += 4) { g.fillStyle = '#00000012'; g.fillRect(0, i, w, 2); } const r = g.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62); r.addColorStop(0, '#0000'); r.addColorStop(1, '#0009'); g.fillStyle = r; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff14'; g.beginPath(); g.moveTo(w * 0.62, 0); g.lineTo(w * 0.84, 0); g.lineTo(w * 0.5, h); g.lineTo(w * 0.28, h); g.fill(); g.beginPath(); g.moveTo(w * 0.88, 0); g.lineTo(w * 0.93, 0); g.lineTo(w * 0.59, h); g.lineTo(w * 0.54, h); g.fill(); }); l.push({ a, m, d: y, dm: 2, i: 0.6, g: false, p: 0 });
+}
+/** durum: {no, sira, adet, yeni, serit: [yazı], gir: ekrana giriliyor, kart: {tur, oyun, esit, levha, kisi, baslik, rozet} | null} */
 const TV_DUVAR = {
   kare(K, d) {
-    const l = []; const k = d.kart; const t = K.gecen('no', d.no, true); const acik = K.az ? 1 : Math.min(1, t / 0.35); const dar = K.oran < 2; const X = dar ? -0.62 : -0.95; const Y = 1.86; oda(K, l);
-    l.push({ a: K.ag('tvkasa', kasaAgi), m: yerlestir(X, Y, -0.9), p: 0.5 });
-    const e = K.yazi('tvek', `${k?.ust}|${k?.baslik}|${d.yeni}`, 560, 368, (g, w, b) => {
-      const r = g.createLinearGradient(0, 0, w, b); r.addColorStop(0, '#1f5f66'); r.addColorStop(1, '#10252c'); g.fillStyle = r; g.fillRect(0, 0, w, b); g.fillStyle = '#ffd23f'; sigan(g, k?.ust ?? 'Garaj TV', w / 2, 58, w - 50, 60, 42, { enAz: 22 }); g.fillStyle = '#fff'; sigan(g, k?.baslik ?? 'İlk maçla yayın başlar', w / 2, 190, w - 50, 190, 74, { enAz: 30 });
-      g.fillStyle = '#ffffff2e'; g.beginPath(); g.roundRect(w / 2 - 120, b - 74, 240, 50, 25); g.fill(); g.fillStyle = '#fff'; sigan(g, d.yeni ? `${d.yeni} yeni` : 'İzle', w / 2, b - 49, 200, 44, 32);
-    });
-    const E = yerlestir(X - 0.17, Y, -0.735, 0, 0, 0, [1.36 * (0.2 + 0.8 * acik), 0.9 * Math.max(0.02, acik), 1]); l.push({ a: birim.levha(K), m: E, d: e, i: 0.85, g: false, p: 0.4 });
-    if (acik < 1) l.push({ a: birim.levha(K), m: yerlestir(X - 0.17, Y, -0.72, 0, 0, 0, [1.36, 0.9, 1]), r: 0xeaf6ff, s: 0.5 * (1 - acik), i: 1, g: false });
-    const kisi = k?.kisi?.[0]; const fx = dar ? 1.72 : 1.95; if (kisi) figur(K, l, { i: kisi.i, no: 'tvd', p: [fx, 0.5 + (1 - acik) * 0.4, 0.2], o: 0.98, foto: kisi.id, ad: kisi.ad, sapka: kisi.galip ? 'tac' : null, kol: t < 2.2 && !K.az ? 1 : 0, ikiKol: true, zip: t < 2.2 ? 0.5 : 0, ey: 0.14, ez: 0.6, eo: 1.2 }); if (kisi) l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(fx, 0, 0.2, 0, 0, 0, [1.05, 0.5, 1]), r: ALTIN, p: 0.7, k: 0.4 });
-    if (k) modelKoy(K, l, k.oyun, kisi ? [dar ? -1.95 : -2.75, 0.5, 0.75] : [fx, 1.2, 0.2], kisi ? 0.45 : 0.8, K.az ? 0 : Math.sin(K.t * 0.9) * 0.5);
-    const uz = sigdir(dar ? 2.5 : 3, 1.72, ACI, K.oran) + 0.4; return { goz: [0, 2.7, uz], hedef: [0, 1.62, 0], aci: ACI, sal: 0.04, gun: [-0.45, 1, 0.8], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.51, 0.56], alt: [0.36, 0.28, 0.22], zemin: 0x24201e, golge: { m: [0, 1.4, 0], r: 4 }, l, dokun: [{ id: 'tv', p: [0, 1.6, 0], w: 9, h: 9 }] };
+    const l = []; const t = K.gecen('no', d.no, true); const genis = K.oran > 1.7; const M = yerlestir(0, KASA.y, KASA.z); const [a, b] = RENK[!d.kart ? 'bos' : d.kart.tur === 'mac' && d.kart.esit ? 'esit' : d.kart.tur] ?? RENK.mac;
+    l.push({ a: K.ag('twduvar', () => sekil().kutu(0, 5, -2.1, 40, 12, 0.2, 0, DUVAR).kutu(0, 0.09, -1.98, 40, 0.18, 0.05, 0, 0xbdb49d).bitir()), m: yerlestir(0, 0, 0), p: 0.05 }, { a: K.ag('twparke', () => parkeZemin(15, 6.4)), m: yerlestir(0, 0, 1.1), p: 0.3 });
+    const esya = (ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`tw:${ad}`, ESYALAR[ad]), m: yerlestir(...p, 0, ry, 0, o), p: parlak }); esya('koliler', [2.75, 0, -1.55], 0, 1.05); esya('vantilatorler', [-2.75, 0, -1.55], 0, 1.05, 0.6); if (genis) { esya('motor', [-4.7, 0, -0.1], 0.5, 1.15, 0.6); esya('masa', [4.55, 0, -0.1], -0.3, 1.1); esya('isitici', [3.3, 0, 0.7], -0.4, 1); }
+    // önde televizyonu izleyen iki plastik koltuk, arkadan
+    for (const [x, r, y] of [[-1, YESIL, 0.42], [1, MOR, -0.42]]) l.push({ a: K.ag(`tw${r}`, () => plastikKoltuk(r)), m: yerlestir(x * (genis ? 3.1 : 2.28), 0, 1.75, 0, PI + y, 0, 1.02), p: 0.4 });
+    l.push({ a: birim.kure(K), m: yerlestir(0, 0.004, -0.3, 0, 0, 0, [2.5, 0.003, 1]), r: 0x000000, s: 0.34, g: false, p: 0 }, { a: birim.kure(K), m: yerlestir(EKRAN.x, 0.008, 1.05, 0, 0, 0, [1.9, 0.003, 0.95]), r: karis(b, 0xffffff, 0.25), s: 0.2 + (K.az ? 0 : 0.05 * Math.sin(K.t * 5) + 0.25 * Math.max(0, 1 - t / 0.6)), i: 1, g: false, p: 0 });
+    l.push({ a: K.ag('twayak', ayakAgi), m: yerlestir(0, 0, 0), p: 0.5 }, { a: K.ag('twkasa', kasaAgi), m: M, p: 0.62, g: false }); const kanal = K.y('kanal', d.sira ?? 0, 9, d.sira ?? 0); const dugme = K.ag('twdugme', dugmeAgi); l.push({ a: dugme, m: carp4(M, yerlestir(1.82, 0.58, 0.67, 0, 0, -kanal * 0.9)), p: 0.7 }, { a: dugme, m: carp4(M, yerlestir(1.82, 0.06, 0.67, 0, 0, 0.7, 0.86)), p: 0.7 });
+    const ad = K.yazi('twad', 'v1', 256, 88, (g, w, h) => { g.fillStyle = '#d9b25a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a1a0c'; sigan(g, 'GARAJ TV', w / 2, h / 2, w - 16, h, 50); }); l.push({ a: birim.levha(K), m: carp4(M, yerlestir(1.82, 1.02, 0.704, 0, 0, 0, [0.29, 0.1, 1])), d: ad, p: 0.4, i: 0.2, g: false });
+    const n = Math.min(5, d.adet ?? 0); for (let i = 0; i < n; i++) { const yan = i === d.sira; l.push({ a: birim.kure(K), m: carp4(M, yerlestir(1.82 + (i - (n - 1) / 2) * 0.125, 0.325, 0.69, 0, 0, 0, yan ? 0.042 : 0.032)), r: yan ? 0xff5a3c : 0x5a4a44, i: yan ? 1 : 0.1, g: false, p: 0.4 }); }
+    yayin(K, l, M, d, t); cam(K, l, M, t);
+    const ust = KASA.y + KASA.boy / 2; const D = dantel(K); l.push({ a: birim.levha(K), m: yerlestir(-0.1, ust - 0.135, KASA.z + 0.706, 0.06, 0, 0, [0.92, 0.155, 1]), d: D, dm: 2, i: 0.35, g: false, p: 0 }, { a: birim.kutu(K), m: yerlestir(-0.1, ust + 0.012, KASA.z + 0.2, 0, 0, 0, [1.84, 0.024, 1]), r: 0xfffdf6, p: 0.1 });
+    const titre = K.az ? 0 : Math.sin(K.t * 26) * 0.07 * Math.max(0, 1 - t / 0.9) + Math.sin(K.t * 1.1) * 0.012; l.push({ a: K.ag('twtaban', () => sekil().torna([[0, 0], [0.24, 0], [0.22, 0.08], [0.1, 0.16], [0, 0.17]], 0x2b2f38, 24).bitir()), m: yerlestir(0.35, ust + 0.02, KASA.z + 0.1), p: 0.6 }); for (const x of [-1, 1]) l.push({ a: K.ag('twanten', antenAgi), m: yerlestir(0.35 + x * 0.05, ust + 0.14, KASA.z + 0.1, 0, 0, -x * (0.72 + titre)), p: 0.8, k: 0.5 });
+    l.push({ a: K.ag('tw:gazoz', ESYALAR.gazoz), m: yerlestir(-0.72, ust + 0.02, KASA.z + 0.2, 0, 0, 0, 1.15), p: 0.7 });
+    for (let i = 0; i < 17; i++) { const u = i / 16; l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 11, 4.75 - Math.sin(((u * 4) % 1) * PI) * 0.38, -1.7, 0, 0, 0, 0.085), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + (K.az ? 0 : 0.25 * Math.sin(K.t * 2 + i)), g: false }); }
+    const uz = sigdir(genis ? 4.3 : 2.5, 2.2, ACI, K.oran) + 0.35; const kam = d.gir ? { goz: [EKRAN.x, KASA.y, 3.4], hedef: [EKRAN.x, KASA.y, 0] } : { goz: [0, 2.75, uz], hedef: [0, 2.14, 0] };
+    return { ...kam, aci: ACI, sal: d.gir ? 0 : 0.055, gun: [-0.45, 1, 0.8], gunR: [1.42, 1.28, 1.08], ust: [0.48, 0.49, 0.54], alt: [0.35, 0.27, 0.22], zemin: 0x24201e, golge: { m: [0, 1.6, 0], r: 4.4 }, l, dokun: [{ id: 'tv', p: [0, 1.9, 0], w: 9, h: 9 }], a };
   },
 };
 
-return { tvYerleri, TV_AKIS, TV_DUVAR };
+return { EKRAN, isinAgi, ekranYerleri, TV_DUVAR };
 })();
 M["tv.js"] = (() => {
 // Garaj TV — ana sayfadaki 3B televizyon ve tam ekran dikey akış: maç, rekor, turnuva ve lig kartları, tepkiler, yorumlar, rövanş.
@@ -23861,8 +23942,9 @@ const { onlineMumkun, dinle, dinleSon, yaz, sil } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml, fotoAl } = M["online.js"];
 const { coinDinle, coinVerisi, simdi, baglantiHatasi } = M["coin.js"];
 const { TEKLER } = M["siralama-mantik.js"];
-const { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR } = M["tv-mantik.js"];
-const { TV_AKIS, TV_DUVAR } = M["tv-uc.js"];
+const { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR, seritYazilari } = M["tv-mantik.js"];
+const { TV_AKIS } = M["tv-uc.js"];
+const { TV_DUVAR } = M["tv-duvar-uc.js"];
 const { sahneBagla } = M["../parti/bagla.js"];
 const { kisaAdlar } = M["../parti/sahne.js"];
 const { meydanKur } = M["davet.js"];
@@ -23898,14 +23980,20 @@ function sahneKarti(k, ad, i, ben) {
 /** Ana sayfadaki televizyonun yeri; yalnız girişli üyeye. */
 const tvYeri = () => '<section class="tv-yer" aria-label="Garaj TV"></section>';
 function tvKur(kok) {
-  kok.innerHTML = '<a class="tv-bag" href="#tv"><b>Garaj TV</b><span role="status"></span><em hidden></em></a>'; const bag = kok.firstElementChild; const uc = sahneBagla(kok, bag, TV_DUVAR, () => { location.hash = '#tv'; }, { foto: fotoAl }); let l = []; let i = 0; let son = ''; let yeni = 0;
-  const goster = () => { const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const r = renk(); const kisi = k ? (k.kazanan.length ? k.kazanan : k.kim).slice(0, 1).map((u) => ({ id: u, i: r(u), ad: ad(u), galip: k.kazanan.includes(u) })) : []; uc?.goster({ boy: 'tv', no: k?.id ?? '', yeni, kart: k ? { tur: k.tur, oyun: k.oyun, ust: y.etiket, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, kisi } : null }); };
+  kok.innerHTML = '<a class="tv-bag" href="#tv"><b>Garaj TV</b><span role="status"></span><em hidden></em></a>'; const bag = kok.firstElementChild; let l = []; let i = 0; let son = ''; let yeni = 0; let serit = []; let durum = null; let giris = 0;
+  // dokununca kamera ekranın içine girer, sonra akış açılır
+  const gir = () => { if (giris) return; if (!uc || !durum || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { location.hash = '#tv'; return; } efekt('tik'); uc.goster({ ...durum, gir: true }); giris = setTimeout(() => { location.hash = '#tv'; }, 480); };
+  const uc = sahneBagla(kok, bag, TV_DUVAR, gir, { foto: fotoAl });
+  const goster = () => {
+    if (giris) return; const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const z = goruldu(); const sk = k && sahneKarti(k, ad, renk(), aktifUye()?.id);
+    durum = { boy: 'tv', no: k?.id ?? '', sira: l.length ? i % l.length : 0, adet: l.length, yeni, serit, kart: k ? { ...sk, levha: { ...sk.levha, ust: y.etiket }, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, rozet: k.tur === 'lig' ? 'YAKINDA' : z && k.z > z ? 'YENİ' : neZaman(k.z, simdi()) } : null }; uc?.goster(durum);
+  };
   const ciz = () => {
-    if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0;
+    if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); serit = seritYazilari(hepsi, kisaAd()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0;
     bag.querySelector('span').textContent = l[0] ? kartYazisi(l[0], kisaAd()).baslik : hazirMi() ? 'Oynadıkça kartlar burada çıkar.' : 'Yayın açılıyor…'; const e = bag.querySelector('em'); e.hidden = !yeni; e.textContent = `${yeni} yeni`; goster();
   };
   const birak = tvDinle(ciz); goster(); ciz(); const saat = setInterval(() => { if (document.hidden || l.length < 2) return; const r = kok.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return; i = (i + 1) % l.length; goster(); }, 4500);
-  return () => { clearInterval(saat); birak(); uc?.kapat(); };
+  return () => { clearInterval(saat); clearTimeout(giris); birak(); uc?.kapat(); };
 }
 
 /** Tam ekran akış sayfası (#tv). */
