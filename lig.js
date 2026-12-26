@@ -1701,7 +1701,7 @@ function sahneKur() {
     // Kulübün antrenman tesisi: kale kameraya yakın kenarda, tesis binası ve tabela karşıda; oyuncular iri çizilir
     kip = (n) => {
       const z = sakin || !animasyon ? 9 : n - ilk; const l = []; const goz = dn(0, 56, 68); const hedef = dn(0, 0, -5.5); S.tesis(l, ev);
-      K.forEach((x, s) => { const [px, pz] = yer[s]; if (secili === s) l.push({ a: A.halka, m: yerlestir(...dn(px, 0.15, pz), PI / 2, 0, 0, 3.4), r: 0xffbc00, i: 1, g: false }); if (!x) return; const u = ss((z - s * 0.045) / 0.5); const P = kutla || secili === s ? sevinc(sakin ? 0.4 : n, s) : poz(n + s); kisi(l, ag[s], yerlestir(...dn(px, (1 - u) * 22, pz), 0, -PI / 2 + Math.sin(s * 2.1) * 0.12, 0, 4.2), P, null); });
+      K.forEach((x, s) => { const [px, pz] = yer[s]; if (secili === s) l.push({ a: A.halka, m: yerlestir(...dn(px, 0.15, pz), PI / 2, 0, 0, 3.4), r: 0xffbc00, i: 1, g: false }); if (!x) return; const u = ss((z - s * 0.045) / 0.5); const P = kutla || secili === s ? sevinc(sakin ? 0.4 : n, s) : poz(n + s); kisi(l, ag[s], yerlestir(...dn(px, (1 - u) * 22, pz), 0, PI / 2 + Math.sin(s * 2.1) * 0.12, 0, 4.2), P, x.o.no); });
       bas(l, goz, hedef, 0.53, 52, dn(0, 0, -6), GUNDUZ); const im = `${el.clientWidth}|${el.clientHeight}|${secili}`; if (im !== sonKoy) { sonKoy = im; yer.forEach(([px, pz], s) => koy(s, nokta(dn(px, 0, pz)), nokta(dn(px, 7.5, pz)))); } return !sakin && (z < 1.4 || kutla || secili !== null);
     };
     uyan();
