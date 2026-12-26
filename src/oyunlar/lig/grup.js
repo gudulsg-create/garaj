@@ -24,6 +24,13 @@ export function kulupDagit(sira, tercih) {
   for (const u of sira) { if (typeof tercih?.[u] !== 'string') continue; const l = tercih[u].split(',').map((id) => KULUPLER.findIndex((k, i) => i < LIG_N && k.id === id)); const k = [...l, ...guclu].find((x) => bos.has(x)); if (k === undefined) continue; s[u] = k; bos.delete(k); }
   return s;
 }
+/** Seçimde yer. sıradaki üyenin listesinden bir kulübün kesin kalması için kaç kulüp daha yazması gerekir? */
+export const listeEksigi = (yer, liste) => Math.max(0, Math.min(yer, LIG_N) - liste.length);
+/** Listeyi garanti oluncaya kadar en güçlü kulüplerle tamamlar; elle seçilenler başta kalır. yer: 1'den başlar, 0 ise sırada değil. */
+export function otoListe(yer, liste = []) {
+  const kalan = KULUP_BILGI.map((_, i) => i).filter((k) => !liste.includes(k)).sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira);
+  return [...liste, ...kalan.slice(0, listeEksigi(yer, liste))];
+}
 const T0 = { ...VARSAYILAN, dizilis: '4-3-3' };
 /** Veritabanından gelen taktik kaydını denetler; bozuk alan varsayılana döner. */
 export function temizKarar(x, k) {
