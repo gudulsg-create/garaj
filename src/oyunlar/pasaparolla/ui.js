@@ -1,6 +1,6 @@
 // Pasaparolla — arayüz. baslat(kok, ortam) platforma bağlanır.
 import { efekt } from '../../platform/efekt.js';
-import { gorsel } from '../../platform/efekt-gorsel.js';
+
 import { rekorAl, rekorYaz } from '../atari/sahne.js';
 import { SURELER, EN_COK, yeniOyun, soruSec, basla, durdur, cevapla, duzelt, kalanSure, siradakiSoru, siralama, say, dogruMu, sade } from './oyun.js';
 import { HARFLER, SORULAR } from './sorular.js';
@@ -19,7 +19,7 @@ export function baslat(kok, ortam) {
   const $ = (s) => $app.querySelector(s);
 
   let S = { ekran: 'kurulum', oyun: null, taslak: { adlar: ['Sen'], sure: 180, usul: 'yaz' }, kullanilan: [], rekor: false };
-  let hata = ''; let saat = null; let sonSaniye = Infinity; let kapandi = false; let uc = null; let yazi = '';
+  let hata = ''; let saat = null; let sonSaniye = Infinity; let kapandi = false; let uc = null; let olay = 0; let sonSoru = null; let yazi = '';
   const kaydet = () => { try { localStorage.setItem(KAYIT, JSON.stringify(S)); } catch { /* yok say */ } };
   try {
     const k = JSON.parse(localStorage.getItem(KAYIT) || 'null');
@@ -62,7 +62,7 @@ export function baslat(kok, ortam) {
 
   // ---------- Oyun ekranı: tam ekran 3B masa. İskelet bir kez kurulur, sonra parçalar güncellenir ----------
   const iskelet = () => `<div class="to-tam pp-oyun">${tasUst({ geri: 'data-cik', geriAd: 'Garaja dön', ad: 'Pasaparolla', sag: '<button id="pp-bitir" class="to-metin">Oyunu bitir</button>' })}<ol class="to-kisi pp-skor"></ol>
-    <div class="to-govde"><div class="pp-kap"><div class="pp-sahne" data-t3="yazitahta" data-yuv data-yazisiz data-k="tahta" data-sabit data-z="-14">${HARFLER.map((h, i) => { const a = (i / HARFLER.length) * 2 * Math.PI; return `<span class="pp-harf" data-yuv data-don data-k="h${i}" data-g="0" style="left:${(50 + 44 * Math.sin(a)).toFixed(2)}%;top:${(50 - 44 * Math.cos(a)).toFixed(2)}%">${h}</span>`; }).join('')}
+    <div class="to-govde"><div class="pp-kap"><div class="pp-sahne" data-t3="yazitahta" data-yuv data-yazisiz data-k="tahta" data-sabit data-z="-14">${HARFLER.map((h, i) => { const a = (i / HARFLER.length) * 2 * Math.PI; return `<span class="pp-harf" data-yuv data-aci="${a}" data-k="h${i}" data-g="0" style="left:${(50 + 44 * Math.sin(a)).toFixed(2)}%;top:${(50 - 44 * Math.cos(a)).toFixed(2)}%">${h}</span>`; }).join('')}
       <div class="pp-orta"><div class="pp-sayac" role="timer"></div><div class="pp-metin" aria-live="polite"></div></div></div></div>
     <div class="pp-taraf"><div class="pp-son to-yazi" role="status"></div><div class="pp-alt"></div></div></div></div>`;
 
@@ -80,10 +80,19 @@ export function baslat(kok, ortam) {
     if (!$('.pp-oyun')) $app.innerHTML = iskelet();
     const cok = o.oyuncular.length > 1;
     $('.pp-skor').innerHTML = o.oyuncular.map((x, i) => `<li class="${cok && i === o.sira ? 'ben' : ''} ${x.kalan <= 0 ? 'yok' : ''}"><div><span>${esc(x.ad)}</span><b>${say(x, 'dogru')}</b> <small>doğru, ${say(x, 'yanlis')} yanlış${cok && i !== o.sira ? `, ${dk(x.kalan)}` : ''}</small></div></li>`).join('');
-    $app.querySelectorAll('.pp-harf').forEach((e, i) => { const x = p.cember[i]; const simdi = i === p.yer; e.className = `pp-harf ${simdi ? 'simdi' : ''}`; e.dataset.t3 = simdi ? 'vurgu' : { dogru: 'dogru', yanlis: 'kirmizi', pas: 'yer' }[x.d] ?? 'mavi'; e.dataset.k = `${o.sira}-${i}`; e.dataset.z = simdi ? 20 : 4; e.toggleAttribute('data-canli', simdi && oynuyor); e.setAttribute('aria-label', `${x.h}: ${DURUM[x.d ?? 'acik']}`); });
-    $('.pp-metin').innerHTML = oynuyor
-      ? `<div class="pp-baslik">${esc(q.h)} ile başlıyor</div><p class="pp-soru">${esc(q.s)}</p>`
+    $app.querySelectorAll('.pp-harf').forEach((e, i) => { const x = p.cember[i]; const simdi = i === p.yer; e.className = `pp-harf ${simdi ? 'simdi' : ''}`; e.dataset.t3 = simdi ? 'vurgu' : { dogru: 'dogru', yanlis: 'kirmizi', pas: 'yer' }[x.d] ?? 'mavi'; e.toggleAttribute('data-buyuk', simdi); e.dataset.z = simdi ? 22 : 6;
+      delete e.dataset.ara;
+      if (o.son?.yer === i && olay) {
+        if (o.son.oyuncu !== o.sira) e.dataset.ara = { dogru: 'dogru', yanlis: 'kirmizi', pas: 'yer' }[o.son.sonuc] ?? 'soluk';
+        e.dataset.olay = String(olay); e.dataset.hareket = o.son.sonuc === 'pas' ? 'pas' : 'ac';
+      } else { delete e.dataset.olay; delete e.dataset.hareket; } e.toggleAttribute('data-canli', simdi && oynuyor); e.setAttribute('aria-label', `${x.h}: ${DURUM[x.d ?? 'acik']}`); });
+    const soru = oynuyor ? `${o.sira}-${p.yer}-${olay}` : `hazir-${o.sira}`;
+    $('.pp-oyun').dataset.tepki = olay ? `${o.son?.sonuc}-${olay}` : '';
+    $('.pp-sahne').dataset.yon = String(p.yer * 2 * Math.PI / HARFLER.length);
+    if (sonSoru !== soru) $('.pp-metin').innerHTML = oynuyor
+      ? `<div class="pp-levha"><div class="pp-baslik">${esc(q.h)} ile başlıyor</div><p class="pp-soru">${esc(q.s)}</p></div>`
       : `<div class="pp-baslik">${cok ? 'Sıra' : 'Hazır mısın?'}</div><div class="dev">${esc(p.ad)}</div><button id="pp-devam" data-t3="vurgu" data-k="devam" data-z="10">${p.kalan < o.sure * 1000 ? 'Devam et' : 'Başla'}</button>`;
+    sonSoru = soru;
     const $alt = $('.pp-alt'); const tur = oynuyor ? S.taslak.usul : 'bos';
     if ($alt.dataset.tur !== tur) {
       $alt.dataset.tur = tur;
@@ -110,7 +119,13 @@ export function baslat(kok, ortam) {
     const o = S.oyun; const l = siralama(o); const bir = l.filter((x) => x.derece === 1); const tek = l.length === 1;
     const baslik = tek ? `${l[0].dogru} / ${HARFLER.length}` : bir.length > 1 ? `Berabere: ${bir.map((x) => esc(x.ad)).join(', ')}` : `${esc(bir[0].ad)} kazandı!`;
     const alt = tek ? (S.rekor ? 'Yeni rekor!' : l[0].dogru === HARFLER.length ? 'Çember tamam!' : `Rekorun: ${rekorAl(`pasaparolla-${o.sure}`)} doğru`) : 'Oyun bitti';
-    $app.innerHTML = `<div class="sahne pp-bitis"><section class="kart kazanan"><div>${alt}</div><div class="dev">${baslik}</div></section>
+    $app.innerHTML = `<div class="sahne pp-bitis"><div class="to-tam to-kucuk pp-final ${uc ? 'pp-geldi' : ''}" data-tepki="${o.son?.sonuc}-${olay}"><div class="pp-kap"><div class="pp-sahne" data-t3="yazitahta" data-yazisiz data-yuv data-k="tahta" data-sabit data-z="-14">
+        ${o.oyuncular[o.sira].cember.map((x, i) => {
+          const a = 2 * Math.PI * i / HARFLER.length;
+          return `<span class="pp-harf" data-k="h${i}" data-yuv data-hareket="patla" data-olay="son" data-g="${i * 38}" data-t3="${{ dogru: 'dogru', yanlis: 'kirmizi', pas: 'yer' }[x.d] ?? 'mavi'}" style="left:${50 + 44 * Math.sin(a)}%;top:${50 - 44 * Math.cos(a)}%">${x.h}</span>`;
+        }).join('')}
+        <div class="pp-orta"><div class="pp-odul"><div>${alt}</div><div class="dev">${baslik}</div></div></div>
+      </div></div></div>
       ${tek ? '' : `<section class="kart"><table class="tablo"><tbody>${l.map((x) => `<tr><td>${x.derece}. <b>${esc(x.ad)}</b></td><td>${x.dogru} doğru, ${x.yanlis} yanlış</td></tr>`).join('')}</tbody></table></section>`}
       <div class="eylem"><button id="pp-tekrar" class="ana">Yeni sorularla tekrar</button><button id="pp-kurulum">Kuruluma dön</button></div>
       ${o.oyuncular.map((p) => `<section class="kart pp-dokum"><details${tek ? ' open' : ''}><summary>${tek ? 'Bütün cevaplar' : `${esc(p.ad)}: bütün cevaplar`}</summary><ol>${p.cember.map((x) => `<li class="${x.d ?? ''}"><i aria-hidden="true">${x.h}</i><span><b>${esc(x.c[0])}</b><small>${esc(x.s)}</small></span><em>${DURUM[x.d ?? 'acik']}</em></li>`).join('')}</ol></details></section>`).join('')}</div>`;
@@ -119,8 +134,8 @@ export function baslat(kok, ortam) {
   function ciz() {
     const o = S.oyun; const oyunda = S.ekran === 'oyun' && o;
     $durum.textContent = oyunda ? '' : 'A’dan Z’ye harf çemberi';
-    if (!oyunda || o.asama === 'bitti') { uc?.kapat(); uc = null; }
-    if (!oyunda) $app.innerHTML = kurulum(); else if (o.asama === 'bitti') bitisCiz(); else oyunCiz();
+    if (!oyunda) { sonSoru = null; uc?.kapat(); uc = null; }
+    if (!oyunda) $app.innerHTML = kurulum(); else if (o.asama === 'bitti') { bitisCiz(); uc ??= tasSahnesi(); uc.bagla($('.pp-final'), 1800); } else oyunCiz();
     const gerek = !kapandi && oyunda && o.asama === 'oyun';
     if (gerek && !saat) saat = setInterval(tik, 200); else if (!gerek && saat) { clearInterval(saat); saat = null; }
   }
@@ -136,8 +151,9 @@ export function baslat(kok, ortam) {
   function hamle(fn, sesli = true) {
     const once = S.oyun; const o = fn(once); S.oyun = o; sonSaniye = Infinity;
     if (sesli) {
+      olay++;
       const r = o.son?.sonuc;
-      if (r === 'dogru') efekt('dogru'); else if (r === 'yanlis') { efekt('hata'); gorsel('sars'); } else if (r === 'pas') efekt('gecis'); else if (r === 'sure') efekt('duduk');
+      if (r === 'dogru') efekt('dogru'); else if (r === 'yanlis') efekt('hata'); else if (r === 'pas') efekt('gecis'); else if (r === 'sure') efekt('duduk');
     }
     if (o.asama === 'bitti') bitir();
     kaydet(); ciz();
@@ -146,11 +162,11 @@ export function baslat(kok, ortam) {
 
   function bitir() {
     const o = S.oyun; S.rekor = o.oyuncular.length === 1 && rekorYaz(`pasaparolla-${o.sure}`, say(o.oyuncular[0], 'dogru'));
-    efekt(S.rekor ? 'rekor' : 'kazan'); if (S.rekor || o.oyuncular.length > 1) gorsel('konfeti');
+    efekt(S.rekor ? 'rekor' : 'kazan');
   }
 
   function kur() {
-    const t = S.taslak; hata = '';
+    const t = S.taslak; hata = ''; sonSoru = null; olay = 0; uc?.kapat(); uc = null;
     try {
       const cemberler = soruSec({ sorular: SORULAR, harfler: HARFLER, adet: t.adlar.length, kullanilan: S.kullanilan });
       S.oyun = yeniOyun({ adlar: t.adlar, sure: t.sure, cemberler });
