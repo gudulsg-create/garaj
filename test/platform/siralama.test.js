@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sirala, siralamaBolumleri, madalyalar, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi } from '../../src/platform/siralama-mantik.js';
+import { sirala, siralamaBolumleri, madalyalar, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi, dovusKaydi } from '../../src/platform/siralama-mantik.js';
 import { Benzetim } from './kural-benzetim.js';
 
 const U = { a: { ad: 'Ali' }, b: { ad: 'Bora' }, c: { ad: 'Cem' }, d: { ad: 'Deniz' } };
@@ -44,6 +44,12 @@ test('Kafa Topu: galibiyet ve gol sıralanır, beraberlik kimseye yazılmaz, kur
   const z = Date.now(); const l = [kafaTopuKaydi(['a', 'b'], 'a', [4, 2], 'a'), kafaTopuKaydi(['a', 'c'], 'c', [1, 3], 'a'), kafaTopuKaydi(['c', 'b'], 'berabere', [2, 2], 'a'), kafaTopuKaydi(['a', 'b'], 'a', [3, 0], 'a')]; assert.deepEqual(l[0].k, { a: { g: 1, p: 4 }, b: { g: 0, p: 2 } });
   const b = bul(siralamaBolumleri({ ...bos, sonuc: Object.fromEntries(l.map((x, i) => [i, { ...x, z: z + i }])) }), 'kafatopu'); assert.deepEqual(olcut(b, 'galibiyet'), [['a', 2, 1], ['c', 1, 2]]); assert.deepEqual(olcut(b, 'gol'), [['a', 8, 1], ['c', 5, 2], ['b', 4, 3]]);
   const d = kur(); assert.ok(d.yaz('ua', 'oyunsonu/ABCD-1', { ...l[0], z })); assert.equal(d.yaz('ub', 'oyunsonu/ABCD-2', { ...l[0], z }), false);
+});
+test('Garaj Dövüşü: galibiyet ve aldığı raund sıralanır; oynanmamış dövüş kayda girmez, kural kabul eder', () => {
+  const z = Date.now(); const l = [dovusKaydi(['a', 'b'], 'a', [2, 1], 'a'), dovusKaydi(['a', 'c'], 'c', [0, 2], 'c'), dovusKaydi(['a', 'b'], 'a', [1, 0], 'a')]; assert.deepEqual(l[0], { o: 'dovus', y: 'a', k: { a: { g: 1, p: 2 }, b: { g: 0, p: 1 } } });
+  assert.equal(dovusKaydi(['a', 'b'], 'berabere', [0, 0], 'a'), null, 'sürüm uyuşmazlığı ya da iki tarafın kopması'); assert.equal(dovusKaydi(['a', 'b'], undefined, [0, 0], 'a'), null);
+  const b = bul(siralamaBolumleri({ ...bos, sonuc: Object.fromEntries(l.map((x, i) => [i, { ...x, z: z + i }])) }), 'dovus'); assert.equal(b.ad, 'Garaj Dövüşü'); assert.deepEqual(olcut(b, 'galibiyet'), [['a', 2, 1], ['c', 1, 2]]); assert.deepEqual(olcut(b, 'raund'), [['a', 3, 1], ['c', 2, 2], ['b', 1, 3]]);
+  const d = kur(); assert.ok(d.yaz('ua', 'oyunsonu/ABCD-1', { ...l[0], z })); assert.equal(d.yaz('ub', 'oyunsonu/ABCD-1', { ...l[0], y: 'b', z }), false, 'iki telefon da yazar, ilki kalır');
 });
 test('Madalya: her oyunun ilk ölçütünde ilk üç; altın önce gelir', () => {
   const b = siralamaBolumleri({ ...bos, skor: { ucus: { a: { p: 9, z: 1 }, b: { p: 5, z: 1 }, c: { p: 3, z: 1 }, d: { p: 1, z: 1 } }, teker: { b: { p: 7, z: 1 }, c: { p: 6, z: 1 } }, parca: { c: { p: 2, z: 1 }, b: { p: 1, z: 1 } } } });
