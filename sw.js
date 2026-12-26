@@ -31,7 +31,7 @@ async function sayfa(e) {
 
 self.addEventListener('fetch', (e) => {
   const istek = e.request;
-  if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin || istek.url.includes('surum.json')) return;
+  if (istek.method !== 'GET' || new URL(istek.url).origin !== self.location.origin || istek.url.includes('surum.json') || istek.url.includes('.mp4')) return; // film parça parça iner, önbelleğe girmez
   if (istek.mode === 'navigate') { e.respondWith(sayfa(e)); return; }
   e.respondWith(
     fetch(istek)

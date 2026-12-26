@@ -157,3 +157,5 @@ tr.ben td{background:light-dark(#ffe9f0,#3a1f45);color:var(--ink)}tr.ben td:firs
 .fen{margin-top:12px;padding-top:12px;border-top:1px solid var(--cizgi)}.fen b{font-size:20px;font-variant-numeric:tabular-nums}.fen button{flex:none;min-height:46px;margin:0;width:auto;padding-inline:16px}.fen em{flex:none}
 .firsat ol{list-style:none;margin:12px 0 0;padding:0}.firsat li{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0;color:var(--mut)}.firsat li b{font-variant-numeric:tabular-nums}.gecildi{margin:10px 0 0;color:var(--vur);font-weight:700}
 .transfer .dortlu{display:grid;grid-template-columns:repeat(3,1fr) 1.45fr}.transfer .dortlu button{padding-inline:4px;white-space:nowrap}.fen em{font-style:normal}
+/* Tanıtım filmi: dikey, telefonda ekrana sığar */
+.tanitim{margin:18px auto 0;width:min(100%,calc(78vh*9/16))}.tanitim video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;background:var(--gece);object-fit:cover}
