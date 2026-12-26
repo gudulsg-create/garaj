@@ -1025,6 +1025,9 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 /* Garaj Ligi: tam ekran çerçeve */
 .lig-cerceve{position:fixed;inset:0;z-index:60;width:100%;height:100dvh;border:0;background:#170a36}body.lig-acik{overflow:hidden}
 .ana-bolum .online-kart.lig-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);color:#fff;border:0}.ana-bolum .online-kart.lig-kart b{font-size:21px;color:#fff}.ana-bolum .online-kart.lig-kart span{color:#e9defc}
+/* Garaj Ligi duyurusu */
+.lk-sayfa{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#210a50;color:#fff}.lk-ust{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}.lk-ust .geri{min-height:44px;display:inline-flex;align-items:center;background:#fff;color:#210a50;margin:0}.lk-sayfa iframe{flex:1;width:100%;border:0;background:#fff}.lk-durum{padding:24px 20px}body.lk-acik{overflow:hidden}
+.ana-bolum .online-kart.lk-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);border:0}.ana-bolum .online-kart.lk-kart b{color:#fff;font-size:21px}.ana-bolum .online-kart.lk-kart span{color:#e9defc}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -20298,6 +20301,25 @@ function ligSayfasi(kok) {
 
 return { ligSayfasi };
 })();
+M["lig-katalog.js"] = (() => {
+// Garaj — Garaj Ligi duyurusu (#ligkatalog). Katalog ayrı bir sayfadır (katalog/garaj-ligi/); açılınca iner, kendi çerçevesinde durur, stilleri Garaj'a karışmaz.
+const YER = 'katalog/garaj-ligi/';
+function ligKatalogSayfasi(kok) {
+  let kapandi = false; kok.innerHTML = '<div class="lk-sayfa"><div class="lk-ust"><a class="kucuk geri" href="#">← Garaj</a><b>Garaj Ligi</b></div><p class="lk-durum" role="status">Katalog açılıyor…</p></div>'; const sayfa = kok.firstElementChild;
+  document.body.classList.add('lk-acik');
+  async function ac() {
+    const durum = sayfa.querySelector('.lk-durum');
+    try {
+      const r = await fetch(`${YER}index.html`); if (!r.ok) throw new Error(r.status); const m = await r.text(); if (kapandi) return;
+      // Adresle açılsa service worker çerçeveye ana sayfayı verirdi; bu yüzden içerik doğrudan konur.
+      const f = document.createElement('iframe'); f.title = 'Garaj Ligi kataloğu'; f.srcdoc = m.replace('<head>', `<head><base href="${new URL(YER, location.href.split('#')[0]).href}">`); durum.replaceWith(f);
+    } catch { if (!kapandi) { durum.innerHTML = 'Katalog açılamadı. Bağlantını denetle. <button class="ana">Yeniden dene</button>'; durum.querySelector('button').addEventListener('click', () => { durum.textContent = 'Katalog açılıyor…'; ac(); }); } }
+  }
+  ac(); return () => { kapandi = true; document.body.classList.remove('lk-acik'); kok.replaceChildren(); };
+}
+
+return { ligKatalogSayfasi };
+})();
 M["kadro.js"] = (() => {
 // Garaj — Haftanın 11'i için kadrolar (16 Aralık 2026). Mevki: K kaleci, D defans, O orta saha, F forvet; kanatlar hem O hem F olabilir.
 // Transferleri yönetici uygulamadan ekler / gizler (onbir/kadro).
@@ -21044,6 +21066,7 @@ const { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } = M["turnuva.js"];
 const { botSayfasi } = M["bot.js"];
 const { misafirSayfasi, misafirMasasi } = M["misafir.js"];
 const { ligSayfasi } = M["lig.js"];
+const { ligKatalogSayfasi } = M["lig-katalog.js"];
 const { onbirSayfasi, onbirDurumu } = M["onbir.js"];
 const { logoHtml, logoDinle, ozelLogo, LOGO_ADI } = M["logo.js"];
 const { simge3, simgeCanlandir, simgeBas } = M["simge-uc.js"];
@@ -21178,6 +21201,7 @@ const SAYFALAR = {
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
   lig: (kok) => ligSayfasi(kok),
+  ligkatalog: (kok) => ligKatalogSayfasi(kok),
   gunluk: (kok) => gunlukSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),

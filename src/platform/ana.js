@@ -23,6 +23,7 @@ import { turnuvaSayfasi, turnuvaKutusu, turnuvaDuyurusu } from './turnuva.js';
 import { botSayfasi } from './bot.js';
 import { misafirSayfasi, misafirMasasi } from './misafir.js';
 import { ligSayfasi } from './lig.js';
+import { ligKatalogSayfasi } from './lig-katalog.js';
 import { onbirSayfasi, onbirDurumu } from './onbir.js';
 import { logoHtml, logoDinle, ozelLogo, LOGO_ADI } from './logo.js';
 import { simge3, simgeCanlandir, simgeBas } from './simge-uc.js';
@@ -157,6 +158,7 @@ const SAYFALAR = {
   nasil: (kok, oyun) => nasilSayfasi(kok, oyun),
   onbir: (kok) => onbirSayfasi(kok),
   lig: (kok) => ligSayfasi(kok),
+  ligkatalog: (kok) => ligKatalogSayfasi(kok),
   gunluk: (kok) => gunlukSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),
