@@ -1024,7 +1024,6 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 
 /* Garaj Ligi: tam ekran çerçeve */
 .lig-cerceve{position:fixed;inset:0;z-index:60;width:100%;height:100dvh;border:0;background:#170a36}body.lig-acik{overflow:hidden}
-.ana-bolum .online-kart.lig-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);color:#fff;border:0}.ana-bolum .online-kart.lig-kart b{font-size:21px;color:#fff}.ana-bolum .online-kart.lig-kart span{color:#e9defc}
 /* Garaj Ligi duyurusu */
 .lk-sayfa{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#210a50;color:#fff}.lk-ust{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}.lk-ust .geri{min-height:44px;display:inline-flex;align-items:center;background:#fff;color:#210a50;margin:0}.lk-sayfa iframe{flex:1;width:100%;border:0;background:#fff}.lk-durum{padding:24px 20px}body.lk-acik{overflow:hidden}
 .ana-bolum .online-kart.lk-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);border:0}.ana-bolum .online-kart.lk-kart b{color:#fff;font-size:21px}.ana-bolum .online-kart.lk-kart span{color:#e9defc}
@@ -1060,7 +1059,6 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .kt-form textarea{width:100%;box-sizing:border-box;min-height:112px;resize:vertical;font:500 17px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kt-form textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}.kt-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}.kt-alt small{color:var(--mut);font-size:14px;line-height:1.35}.kt-alt button{flex:none;min-height:48px}.kt-form .not{margin:0;min-height:1.4em}
 @media(min-width:760px){.dilek{grid-template-columns:1fr 1fr;column-gap:22px}.dilek>h3{grid-column:1/-1}.dilek:not(:has(.p3)) .kt-form{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.kt-tur span{transition:none}}
-.ana-bolum .online-kart.lig-kart{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px 12px 10px}.lig-kart>.s3{width:112px;height:112px}.lig-kart>div{display:grid;gap:4px}
 
 /* Masadan çıkış penceresi */
 .mc{width:min(380px,calc(100vw - 32px));border:0;border-radius:24px;padding:14px 18px 18px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 24px 60px #0006}.mc::backdrop{background:#000a}.mc[open]{display:grid;gap:10px}.mc>.s3{width:168px;height:168px;margin:-6px auto -14px}.mc h3{margin:0;font-size:24px}.mc p{margin:0;font-size:16px;line-height:1.4}.mc>button{min-height:50px;width:100%}.mc>.hata:empty{display:none}
@@ -1075,6 +1073,16 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .on-sayfa .pk-tam.kp-tam button.pk-boy{z-index:3;right:6px;left:auto;top:calc(max(8px,env(safe-area-inset-top)) + 56px);background:none}
 @media (max-height:520px) and (orientation:landscape){.kp-ust,.kp-alt{left:0;right:auto;margin:0;width:min(250px,30vw);padding-left:max(10px,env(safe-area-inset-left))}.kp-alt{padding-right:0}.pk-tam .kp-ust .kp-skor{height:auto;grid-template-columns:1fr 1fr;padding:6px}.pk-tam .kp-ust .kp-skor>b{order:-1;grid-column:1/-1}.pk-tam .kp-ust p.km-sure{padding-inline:0}.on-sayfa .pk-tam.kp-tam button.pk-boy{top:8px}.kp-tam .kp-saha::after{background:radial-gradient(ellipse at 50% 48%,transparent 62%,#1a0c0599)}}
 .pk-tam .kp-ust .ms-saat{font-size:15px;color:#ffd23f}.pk-tam .kp-ust .ms-saat.az{color:#ff8a78}
+/* Garaj Ligi geri sayımı: ana sayfanın en üstündeki büyük kart */
+.ls-yer{max-width:820px;margin:0 auto 22px;width:100%}.ls-kart{position:relative;display:grid;gap:16px;padding:18px 16px 16px;border-radius:24px;overflow:hidden;color:#fff;text-decoration:none;background:radial-gradient(circle at 12% 8%,#fa4b8c88,transparent 42%),radial-gradient(circle at 96% 92%,#b14cff99,transparent 48%),linear-gradient(140deg,#1b0a44,#4a1fb0 62%,#2a0f6b);box-shadow:0 18px 40px -16px #4a1fb0cc,inset 0 1px 0 #ffffff40}
+.ls-kart::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 40%,#ffffff30 50%,transparent 60%);transform:translateX(-100%);animation:ls-isik 5.5s ease-in-out infinite;pointer-events:none}@keyframes ls-isik{0%,55%{transform:translateX(-100%)}100%{transform:translateX(100%)}}
+.ls-ust{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:14px}.ls-ust .s3{width:104px;height:104px;filter:drop-shadow(0 10px 14px #0008)}.ls-kart h3{margin:0;font:800 clamp(30px,8.6vw,44px)/1 Manrope,sans-serif;letter-spacing:-.04em;color:#fff}.ls-yazi{margin:8px 0 0;font-size:16px;line-height:1.35;color:#efe6ff}
+.ls-sayaclar{display:grid;gap:14px}.ls-sayaclar:empty{display:none}.ls-sayac{padding:12px 10px 10px;border-radius:18px;background:#0d0528a6;box-shadow:inset 0 0 0 1px #ffffff24}.ls-sayac.ilk{box-shadow:inset 0 0 0 2px #ffd23f}.ls-sayac p{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:2px 10px;margin:0 4px 10px}.ls-sayac p b{font:800 19px/1.2 Manrope,sans-serif}.ls-sayac.ilk p b{color:#ffd23f}.ls-sayac p small{font-size:14px;color:#d9cdf5}
+.ls-rakam{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;perspective:620px}.ls-birim{display:grid;justify-items:center;gap:7px}.ls-ikili{display:grid;grid-template-columns:1fr 1fr;gap:3px;width:100%;max-width:120px}.ls-birim em{font:600 14px/1 Manrope,sans-serif;color:#e4daf9}
+.ls-kup{--y:58px;position:relative;height:var(--y);transform-style:preserve-3d;transform:translateZ(calc(var(--y)/-2)) rotateX(0)}.ls-kup i{position:absolute;inset:0;display:grid;place-items:center;border-radius:8px;font:800 38px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;backface-visibility:hidden;color:#1b0a44;background:linear-gradient(#fff 0 49%,#d9d0ee 51%,#f4efff);box-shadow:inset 0 -3px 0 #b7a8dd,0 6px 10px -4px #000a}.ls-sayac.ilk .ls-kup i{background:linear-gradient(#ffe27a 0 49%,#f0b400 51%,#ffd23f);box-shadow:inset 0 -3px 0 #b97a00,0 6px 10px -4px #000a}
+.ls-kup i:first-child{transform:rotateX(90deg) translateZ(calc(var(--y)/2))}.ls-kup i:last-child{transform:translateZ(calc(var(--y)/2))}.ls-kup.don{animation:ls-don .5s cubic-bezier(.3,1.25,.5,1)}@keyframes ls-don{from{transform:translateZ(calc(var(--y)/-2)) rotateX(-90deg)}to{transform:translateZ(calc(var(--y)/-2)) rotateX(0)}}
+.ls-dugme{display:grid;place-items:center;min-height:54px;padding:8px 16px;border-radius:16px;background:#ffd23f;color:#1b0a44;font:800 18px/1.2 Manrope,sans-serif;text-align:center;box-shadow:0 5px 0 #b97a00}.ls-kart:active .ls-dugme{transform:translateY(4px);box-shadow:0 1px 0 #b97a00}.ls-kart:focus-visible{outline:4px solid #ffd23f;outline-offset:3px}.ls-kart.son .ls-sayac.ilk{animation:ls-nabiz 1.6s ease-in-out infinite}@keyframes ls-nabiz{50%{box-shadow:inset 0 0 0 2px #ffd23f,0 0 26px #ffd23f99}}
+@media(min-width:720px){.ls-kart{padding:24px}.ls-ust{grid-template-columns:132px minmax(0,1fr)}.ls-ust .s3{width:132px;height:132px}.ls-sayaclar:has(.ls-sayac+.ls-sayac){grid-template-columns:1fr 1fr}.ls-sayac p{display:grid}}@media(prefers-reduced-motion:reduce){.ls-kart::after,.ls-kup.don,.ls-kart.son .ls-sayac.ilk{animation:none}}
 
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
@@ -1460,7 +1468,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.15 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.16 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -23198,6 +23206,61 @@ function ligOdulBaslat() { if (onlineMumkun()) { setTimeout(bak, 6000); setInter
 
 return { ligOdulBaslat };
 })();
+M["lig-sayac-mantik.js"] = (() => {
+// Garaj — ana sayfadaki Garaj Ligi sayacı (saf): sezonun o anki durumu ve hangi saate sayılacağı.
+const { ligGunu } = M["coin-mantik.js"];
+
+const GUN = 86400_000; const LIG_GUN = 47;
+/** Kalan süre → ['gün', 'saat', 'dakika', 'saniye'], ikişer haneli. */
+function parcala(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); return [Math.floor(s / 86400), Math.floor(s / 3600) % 24, Math.floor(s / 60) % 60, s % 60].map((x) => String(x).padStart(2, '0')); }
+/**
+ * sezonlar: lig/sezon kaydı, katilim: sezonlara katılanlar {no: {üye: z}}, ben: bakan üye.
+ * → {durum: 'yok' | 'secim' | 'bekle' | 'suruyor' | 'bitti', yazi, dugme, sayac: [{ad, hedef}], son: takım seçiminin son günü mü}
+ */
+function ligSayaci(sezonlar, an, katilim, ben) {
+  const { no, n } = ligGunu(sezonlar, an); if (!no) return { durum: 'yok', no, yazi: 'İlk sezon yakında başlıyor.', dugme: 'Ligi gör', sayac: [], son: false };
+  const { gun } = sezonlar[no]; const ilk = gun.g0.k; const saat = (g) => gun[`g${g}`]?.k ?? ilk + g * GUN; const var_ = !!katilim?.[no]?.[ben]; const git = var_ ? 'Kulübüne git' : 'Ligi izle';
+  if (an < gun.g0.a) return { durum: 'secim', no, yazi: var_ ? 'Takım seçimini bekliyorsun.' : `${no === 1 ? 'İlk sezona giriş ücretsiz. ' : ''}Listeni göndermeyen bu sezon oynayamaz.`, dugme: var_ ? 'Listeni gönderdin, değiştir' : 'Kulüp listeni gönder', sayac: [{ ad: 'Takım seçimine', hedef: gun.g0.a }, { ad: 'İlk maçlara', hedef: ilk }], son: gun.g0.a - an < GUN };
+  if (n >= LIG_GUN) return { durum: 'bitti', no, yazi: `${no}. sezon bitti. Şampiyonu gör.`, dugme: 'Sonuçlara bak', sayac: [], son: false };
+  return n ? { durum: 'suruyor', no, yazi: `${no}. sezon sürüyor, ${n} maç günü oynandı.`, dugme: git, sayac: [{ ad: 'Sıradaki maçlara', hedef: saat(n) }], son: false } : { durum: 'bekle', no, yazi: 'Takımlar belli oldu. Kadronu ve taktiğini hazırla.', dugme: git, sayac: [{ ad: 'İlk maçlara', hedef: ilk }], son: false };
+}
+
+return { parcala, ligSayaci };
+})();
+M["lig-sayac.js"] = (() => {
+// Garaj — ana sayfadaki büyük Garaj Ligi kartı: 3B logo ve her saniye dönen rakam küpleriyle takım seçimine ve maçlara geri sayım.
+const { dinle, onlineMumkun } = M["bulut.js"];
+const { aktifUye } = M["online.js"];
+const { coinVerisi, simdi } = M["coin.js"];
+const { simge3 } = M["simge-uc.js"];
+const { ligSayaci, parcala } = M["lig-sayac-mantik.js"];
+
+const BIRIM = ['gün', 'saat', 'dakika', 'saniye']; let sezonlar; // son okunan kayıt durur, ana sayfaya dönünce kart boş açılmaz
+const tarih = (z) => new Date(z).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' });
+const hane = (r) => `<span class="ls-kup" data-r="${r}"><i>${r}</i><i>${r}</i></span>`;
+const sayacHtml = (x, i, an) => `<div class="ls-sayac ${i ? '' : 'ilk'}"><p><b>${x.ad} kalan süre</b><small>${tarih(x.hedef)}</small></p><div class="ls-rakam" data-hedef="${x.hedef}" aria-hidden="true">${parcala(x.hedef - an).map((r, j) => `<span class="ls-birim"><span class="ls-ikili">${[...r].map(hane).join('')}</span><em>${BIRIM[j]}</em></span>`).join('')}</div></div>`;
+
+const ligSayacYeri = () => (onlineMumkun() ? '<section class="ls-yer" aria-label="Garaj Ligi"></section>' : '');
+/** Kartı kurar; dönen işlev kapatır. Logo için ana sayfanın simgeCanlandir çağrısından önce kurulmalıdır. */
+function ligSayacKur(kok) {
+  const u = aktifUye(); let kapat = null; let bitti = false; let son = '';
+  kok.innerHTML = `<a class="ls-kart" href="${u ? '#lig' : '#giris'}"><div class="ls-ust">${simge3('lig')}<div><h3>Garaj Ligi</h3><p class="ls-yazi"></p></div></div><div class="ls-sayaclar"></div><span class="ls-dugme"></span></a>`;
+  const kart = kok.firstElementChild; const yaz = (s, y) => { kart.querySelector(s).textContent = y; };
+  function ciz() {
+    const an = simdi(); const d = coinVerisi();
+    const x = u && sezonlar !== undefined ? ligSayaci(sezonlar, an, d.ligKatilim, u.id) : { durum: 'kapali', yazi: 'Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.', dugme: u ? 'Ligi aç' : 'Giriş yap', sayac: [], son: false };
+    const k = JSON.stringify(x); if (k !== son) { son = k; kart.dataset.durum = x.durum; kart.classList.toggle('son', x.son); yaz('.ls-yazi', x.yazi); yaz('.ls-dugme', x.dugme); kart.querySelector('.ls-sayaclar').innerHTML = x.sayac.map((y, i) => sayacHtml(y, i, an)).join(''); return; }
+    for (const r of kart.querySelectorAll('.ls-rakam')) {
+      const yeni = parcala(r.dataset.hedef - an).join(''); r.querySelectorAll('.ls-kup').forEach((e, i) => { if (e.dataset.r === yeni[i]) return; e.children[0].textContent = e.dataset.r; e.children[1].textContent = yeni[i]; e.dataset.r = yeni[i]; e.classList.remove('don'); void e.offsetWidth; e.classList.add('don'); });
+    }
+  }
+  ciz(); const saat = setInterval(() => { if (!document.hidden) ciz(); }, 1000);
+  if (u) dinle('lig/sezon', (v) => { sezonlar = v ?? null; if (!bitti) ciz(); }, () => {}).then((f) => { if (bitti) f(); else kapat = f; }).catch(() => {});
+  return () => { bitti = true; clearInterval(saat); kapat?.(); };
+}
+
+return { ligSayacYeri, ligSayacKur };
+})();
 M["lobi.js"] = (() => {
 // Garaj — "Herkesi çağır" kartı: her sayfada alttan çıkar; oyun oynanırken gösterilmez.
 const { dinle } = M["bulut.js"];
@@ -23476,6 +23539,7 @@ const { gunlukSayfasi, gunlukKarti } = M["gunluk-odul.js"];
 const { davetBaslat } = M["davet.js"];
 const { kasaSeridi } = M["kasa-serit.js"];
 const { ligOdulBaslat } = M["lig-odul.js"];
+const { ligSayacYeri, ligSayacKur } = M["lig-sayac.js"];
 const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
 
 const { lobiVarlik } = M["bulut.js"];
@@ -23560,6 +23624,7 @@ function anaSayfa() {
   temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
   $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
+    ${ligSayacYeri()}
     ${site && u ? '<section class="garajda" aria-label="Kim online"></section>' : ''}
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
     <aside class="gun-soz" aria-label="Günün Sözü">
@@ -23573,7 +23638,6 @@ function anaSayfa() {
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
-      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}">${simge3('lig')}<div><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></div></a>` : ''}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
@@ -23586,7 +23650,8 @@ function anaSayfa() {
     <section class="ana-bolum"><h3>Grup</h3>
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>
     ${site && u ? '<section class="ana-bolum dilek" aria-label="Duygu, dilek ve şikâyet kutusu"></section>' : ''}`;
-  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
+  const lg = $app.querySelector('.ls-yer'); const kapatLig = lg ? ligSayacKur(lg) : null;
+  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatLig?.(); kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
