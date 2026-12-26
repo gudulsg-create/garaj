@@ -38,6 +38,7 @@ import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
 import { garajdaBaslat, garajdaKur } from './garajda.js';
 import { kutuKur } from './kutu.js';
+import { banSakasiBaslat } from './ban-saka.js';
 
 
 const $app = document.getElementById('app');
@@ -192,6 +193,7 @@ document.addEventListener('click', async (e) => {
   b.disabled = true; b.textContent = 'Oda kuruluyor…'; try { location.hash = `#oda/${await odaKur(u, oyun)}`; } catch { b.disabled = false; b.textContent = 'Kurulamadı, tekrar dene'; }
 });
 window.addEventListener('hashchange', yonlendir);
+banSakasiBaslat();
 turnuvaDuyurusu(document.getElementById('turnuva-bant'));
 surumDenetle();
 setInterval(turnuvaYenile, 5000);

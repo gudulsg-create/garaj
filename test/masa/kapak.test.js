@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as K from '../../src/masa/kapak.js';
 import { kmasaOynat } from '../../src/masa/kmasa-mantik.js';
+import { botHamle } from '../../src/masa/bot-zeka.js';
 
 const kur = (ek = 2) => K.kapakKur({ ilk: 0, bahis: 100, ek, tohum: 'x' }); const yer = (s, l) => { for (const [i, x, y] of l) s.yer[i] = [x, y]; };
 test('kapak: diziliş çakışmaz, yağ lekeleri eş', () => {
@@ -39,4 +40,26 @@ test('kapak: santradan gol fauldür, sayılmaz ve sıra geçer; misket oynadıkt
 test('kapak: yeni masada fiske sınırı yok, maç 2 golle biter', () => {
   const s = kur(16); for (let k = 0; k < 130; k++) { const o = s.sira; s.yer = K.dizilis(); K.kapakUygula(s, o, 'f|1|-10|0'); assert.equal(s.sira, 1 - o); } assert.equal(s.atis, 130); assert.equal(s.bitti, null);
   for (let k = 0; k < 2; k++) { s.sira = 0; yer(s, [[8, 150, 40], [3, 150, 90], [4, 260, 60]]); K.kapakUygula(s, 0, 'f|3|0|-100'); } assert.deepEqual(s.bitti.kazanan, [0]);
+});
+
+const oynat = (l, i, dx, dy, ic = true) => { const h = K.hareket(l, [], i, dx, dy, ic); while (!h.dur) h.adimla(); return h; };
+const bos = (ek) => { const l = K.dizilis().map((x) => x); [[0, 40, 200], [1, 40, 250], [2, 260, 200], [3, 260, 250], [4, 40, 60], [5, 40, 110], [6, 260, 60], [7, 260, 110]].forEach(([i, x, y]) => { l[i] = [x, y]; }); for (const [i, x, y] of ek) l[i] = [x, y]; return l; };
+test('kapak: yeni masada kapak kalenin içine girer, filede durur; eski masada çizgide kalır', () => {
+  assert.equal(K.hedefi(K.KALE_ICI), 2); assert.ok(kur(K.KALE_ICI).kaleIci); assert.ok(!kur(16).kaleIci); const l = bos([[1, 150, 60], [8, 40, 400]]);
+  for (const [i, yon] of [[1, -1], [0, -1]]) { const b = bos([[i, 150, 60], [8, 40, 400]]); const h = oynat(b, i, 0, yon * 100); assert.ok(h.p[i][1] < -8, `${i}: ${h.p[i][1]}`); assert.ok(h.p[i][1] >= -K.DERIN + K.yaricap(i) - 0.01); assert.ok(h.p[i][0] > K.KALE[0] + K.yaricap(i) && h.p[i][0] < K.KALE[1] - K.yaricap(i)); }
+  assert.ok(oynat(l, 1, 0, -100, false).p[1][1] >= 17); const kose = oynat(bos([[1, 60, 60], [8, 40, 400]]), 1, 0, -100); assert.ok(kose.p[1][1] >= 17, 'kale dışında çizgiyi geçemez');
+});
+test('kapak: misketin tamamı çizgiyi geçmeden gol olmaz, çizgideki misket kalenin içinden çıkarılır', () => {
+  const l = bos([[5, 150, -29], [8, 150, -1]]); const h = oynat(l, 5, 0, 60); assert.equal(h.gol, null); assert.ok(h.p[8][1] > 40, `misket ${h.p[8][1]}`);
+  const yan = oynat(bos([[5, 128, -14], [8, 156, -4]]), 5, 60, 25); assert.equal(yan.gol, null); assert.ok(yan.p[8][1] > 10, `yandan ${yan.p[8][1]}`);
+  assert.equal(oynat(bos([[1, 150, 60], [8, 150, 12]]), 1, 0, -100).gol, 0); assert.equal(oynat(bos([[1, 150, 60], [8, 150, 12]]), 1, 0, -100, false).gol, 0);
+  const cizgi = kur(K.KALE_ICI); cizgi.yer = bos([[1, 200, 60], [8, 150, -9]]); K.kapakUygula(cizgi, 0, 'f|3|0|10'); assert.deepEqual(cizgi.skor, [0, 0], 'çizgide duran misket gol değil');
+});
+test('kapak: yeni kuralda cisimler sahada ya da kalenin içinde kalır, iki yarı eştir, her hareket durur', () => {
+  let t = 11; const r = (n) => { t = (t * 7919 + 13) % 104729; return t % n; }; for (let m = 0; m < 40; m++) { const s = K.kapakKur({ ilk: m % 2, bahis: 50, ek: K.KALE_ICI, tohum: `k${m}` }); for (let q = 0; q < 60 && !s.bitti; q++) { const o = s.sira; const i = r(4); let dx = r(141) - 70; let dy = r(141) - 70; if (q % 2) { const [x, y] = s.yer[o * 4 + i]; const u = 150 - x; const v = (r(2) ? K.BOY + 30 : -30) - y; const b = Math.hypot(u, v); dx = Math.trunc((u / b) * 98); dy = Math.trunc((v / b) * 98); } if (dx * dx + dy * dy < 36) continue; K.kapakUygula(s, o, `f|${i}|${dx}|${dy}`);
+    s.yer.forEach(([x, y], j) => { const ic = x > K.KALE[0] && x < K.KALE[1]; const a = K.yaricap(j); assert.ok(x > 5 && x < K.EN - 5 && y > (ic ? -K.DERIN + a - 6 : a - 12) && y < (ic ? K.BOY + K.DERIN - a + 6 : K.BOY - a + 12), `${m}/${q} cisim ${j}: ${x} ${y}`); }); } }
+  const l = bos([[1, 170, 90], [8, 158, 30]]); const a = oynat(l, 1, -20, -90); const ters = l.map(([x, y]) => [K.EN - x, K.BOY - y]); const b = oynat(ters, 1, 20, 90); a.p.forEach(([x, y], j) => assert.ok(Math.hypot(K.EN - x - b.p[j][0], K.BOY - y - b.p[j][1]) < 1e-6)); assert.equal(a.gol === null ? null : 1 - a.gol, b.gol);
+});
+test('kapak botu: misket kendi çizgisindeyken onu kaleye itmez', () => {
+  for (const o of [0, 1]) for (const mx of [130, 150, 170]) { const s = kur(K.KALE_ICI); s.sira = o; s.atis = 1; const y = (v) => (o ? v : K.BOY - v); s.yer[8] = [mx, y(-3)]; s.yer[o * 4] = [mx > 150 ? 125 : 175, y(40)]; K.kapakUygula(s, o, botHamle('kapak', s, o, null, () => 0.5)); assert.notEqual(s.son.gol, 1 - o, `${o}/${mx}`); }
 });

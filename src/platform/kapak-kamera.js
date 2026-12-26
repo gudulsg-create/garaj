@@ -1,9 +1,9 @@
 // Garaj — Kapak Maçı'nın kamerası: masaya hafif eğik bakar; sahanın dört kenarı, çerçevesi ve kaleler hep ekrana sığar.
-import { EN, BOY, KALE } from '../masa/kapak.js';
+import { EN, BOY, KALE, DERIN } from '../masa/kapak.js';
 import { carp4, bakis } from '../oyunlar/gece/motor.js';
 import { ters4, uygula } from '../uc/matris.js';
 
-export const PAY = 26; // kale arkası boşluğu
+export const PAY = DERIN; // kale arkası boşluğu
 export const TAHTA = 17; // çerçevenin eni
 export const YUK = 13; // çerçevenin yüksekliği
 const EGIM = 0.4; const UZAK = 1250;

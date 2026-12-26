@@ -37,7 +37,7 @@ function acacakModeli() {
 }
 export const sahneEsyasi = () => ({ bardak: cayBardagi(), cekirdek: DOSEME_MODEL[2](), deste: DOSEME_MODEL[3](), sise: siseModeli(), acacak: acacakModeli() });
 /** Eşyaların yeri: [model, x, y, dönüş, büyüklük, parlaklık, metallik] */
-const ESYA = [['bardak', 48, 92, 0.6, 118, 0.85, 0], ['cekirdek', 246, 104, 0.3, 112, 0.35, 0], ['sise', -118, 60, 0, 230, 0.95, 0.05], ['bardak', 62, -BOY - 96, 2.3, 112, 0.85, 0], ['acacak', 176, -BOY - 74, -0.35, 96, 0.8, 0.45], ['deste', 440, -120, 0.5, 130, 0.3, 0], ['cekirdek', -130, -330, 1.4, 120, 0.35, 0], ['sise', 452, 30, 1, 230, 0.95, 0.05], ['bardak', 430, -390, 1.1, 118, 0.85, 0]];
+const ESYA = [['bardak', 48, 92, 0.6, 118, 0.85, 0], ['cekirdek', 246, 104, 0.3, 112, 0.35, 0], ['sise', -118, 60, 0, 230, 0.95, 0.05], ['bardak', 62, -BOY - 96, 2.3, 112, 0.85, 0], ['acacak', 176, -BOY - 98, -0.35, 96, 0.8, 0.45], ['deste', 440, -120, 0.5, 130, 0.3, 0], ['cekirdek', -130, -330, 1.4, 120, 0.35, 0], ['sise', 452, 30, 1, 230, 0.95, 0.05], ['bardak', 430, -390, 1.1, 118, 0.85, 0]];
 const BOS_KAPAK = [[262, -BOY - 62, 0.4, 0xf2b632], [286, -BOY - 98, 2.2, 0x2f9f68], [156, 88, 1.2, 0xf2b632]];
 
 const KALE_YARI = (KALE[1] - KALE[0]) / 2; // çuha yalnız çerçevenin ve kalelerin içinde görünür
