@@ -6,7 +6,6 @@ import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, 
 import { al, sat, coinEkle, tasi, donem, satEngel, kadrosu, bagli, bosKasa, GIRIS, KADRO_SINIR } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif } from './firsat.js';
 import { KUPA, kupaSampiyonu } from './kupa.js';
-import { karma } from './ortak.js';
 
 const GUN_MS = 86400_000;
 export const GUN_SAYISI = HAFTA + 6;
@@ -18,16 +17,6 @@ export const secimBiter = (bas) => bas - GUN_MS;
 /** Şu ana kadar kaç gün oynandı? */
 export const oynanan = (bas, simdi) => Math.max(0, Math.min(GUN_SAYISI, Math.floor((simdi - bas) / GUN_MS) + 1));
 
-/**
- * Kulüp seçme sırası: çevrimiçi oyunlar (galibiyet 3, beraberlik 1) ve tek kişilik oyunlardaki grup sıraları yarı yarıya sayılır.
- * online: {üye: {k, b}}, skor: {oyun: {üye: {p}}}. → [{u, puan, on, tek}] en üstten aşağı
- */
-export function secimSirasi(uyeler, online = {}, skor = {}) {
-  const on = (u) => (online[u]?.k ?? 0) * 3 + (online[u]?.b ?? 0); const tek = Object.fromEntries(uyeler.map((u) => [u, 0]));
-  for (const x of Object.values(skor)) { const l = Object.entries(x ?? {}).filter(([u, y]) => u in tek && y?.p > 0); for (const [u, y] of l) tek[u] += uyeler.length - l.filter(([, z]) => z.p > y.p).length; } // birinci en çok puanı alır, eşitler aynı puanı
-  const eo = Math.max(1, ...uyeler.map(on)); const et = Math.max(1, ...Object.values(tek));
-  return uyeler.map((u) => ({ u, on: on(u), tek: tek[u], puan: Math.round((on(u) / eo) * 500 + (tek[u] / et) * 500) / 10 })).sort((a, b) => b.puan - a.puan || b.on - a.on || karma(a.u) - karma(b.u));
-}
 /** Sırası gelen, listesindeki boş ilk kulübü alır; listesi bittiyse kalanların en güçlüsünü. Liste vermeyen o sezon oynamaz. → {üye: kulüp no} */
 export function kulupDagit(sira, tercih) {
   const bos = new Set(KULUP_BILGI.map((_, i) => i)); const guclu = [...bos].sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira); const s = {};

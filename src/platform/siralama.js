@@ -1,8 +1,8 @@
-// Garaj — sıralama sayfası: madalya tablosu, her oyunun ilk üçü ve bütün sıralaması, kişinin her oyundaki yeri. Üstte 3B kürsü durur.
+// Garaj — sıralama sayfası: takım seçme sırası, her oyunun ilk üçü ve bütün sıralaması, kişinin her oyundaki yeri ve puanı. Üstte 3B kürsü durur.
 import { onlineMumkun, dinle } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml, fotoAl } from './online.js';
 import { coinDinle, coinVerisi, baglantiHatasi, simdi } from './coin.js';
-import { siralamaBolumleri, madalyalar, kisiKarnesi, TEKLER, EN_AZ_OYUN } from './siralama-mantik.js';
+import { siralamaBolumleri, ligSirasi, sayilirMi, kisiKarnesi, TEKLER, EN_AZ_OYUN, EN_AZ_KISI, LIG_PUAN } from './siralama-mantik.js';
 import { sonuclariGonder } from './sonuc-kayit.js';
 import { simge3, simgeCanlandir } from './simge-uc.js';
 import { SIMGE } from '../masa/tahta.js';
@@ -28,12 +28,12 @@ export function siralamaSayfasi(kok, p) {
   const ad = (u) => coinVerisi().uyeler[u]?.ad ?? u; const av = (u) => avatarHtml(u, ad(u)); const renk = (u) => Math.max(0, Object.keys(coinVerisi().uyeler).sort().indexOf(u));
   const yaz = (h) => { if (h === son) return; son = h; ic.innerHTML = h; kapatSimge?.(); kapatSimge = simgeCanlandir(ic); };
   const kursu = (l) => { if (!yer) return; yer.hidden = !l.length; if (!l.length) return; const ben = aktifUye()?.id; const k = JSON.stringify([l, ben]); if (k === sonKursu) return; sonKursu = k; uc.goster({ boy: 'kurulum', no: k, ben, kisi: l.slice(0, 3).map((x) => ({ id: x.u, i: renk(x.u), ad: ad(x.u), deger: x.y, sira: x.sira })) }); };
-  const satir = (x, y, ben) => `<li${x.u === ben ? ' class="ben" aria-current="true"' : ''}>${pul(x.sira)}<a class="stt-kisi" href="#siralama/kisi-${encodeURIComponent(x.u)}">${av(x.u)}<span class="id-kim">${esc(ad(x.u))}${x.u === ben ? ' (sen)' : ''}</span></a>${y}</li>`;
+  const satir = (x, y, ben, alt = '') => `<li${x.u === ben ? ' class="ben" aria-current="true"' : ''}>${pul(x.sira)}<a class="stt-kisi" href="#siralama/kisi-${encodeURIComponent(x.u)}">${av(x.u)}<span class="id-kim">${esc(ad(x.u))}${x.u === ben ? ' (sen)' : ''}${alt ? `<small>${alt}</small>` : ''}</span></a>${y}</li>`;
   const ilkUc = (b) => { const o = b.olcutler[0]; return `<a class="sr-oyun" href="#siralama/${b.id}">${simge(b)}<div><b>${esc(b.ad)}</b><small>${esc(o.ad)}</small><ol>${o.liste.slice(0, 3).map((x) => `<li>${pul(x.sira)}<span>${esc(ad(x.u))}</span><em>${degerYaz(x.v, o.bicim)}</em></li>`).join('')}</ol></div></a>`; };
 
   function anaGorunum(ben) {
-    const m = madalyalar(bolumler, bolumler.length ? Object.keys(coinVerisi().uyeler) : []); const genel = bolumler.find((b) => b.tur === 'genel'); kursu(m.filter((x) => x.sira <= 3 && madalyaYazi(x)).slice(0, 3).map((x) => ({ u: x.u, sira: x.sira, y: madalyaYazi(x) })));
-    yaz(`${m.length ? `<h3 class="bolum">Madalya tablosu</h3><section class="kart"><ol class="id-tablo sr-tablo">${m.map((x) => satir(x, `<span class="sr-mad" aria-label="${madalyaYazi(x) || 'Madalya yok'}"><i class="m1">${x.altin}</i><i class="m2">${x.gumus}</i><i class="m3">${x.bronz}</i></span>`, ben)).join('')}</ol><p class="not">Her oyunun birincisi altın, ikincisi gümüş, üçüncüsü bronz alır. Önce altına bakılır; madalyalar eşitse galibiyeti, sonra oyunu çok olan öne geçer. Garaj Ligi'nde takım seçme sırası bu tablodan gelir.</p></section>` : '<section class="kart"><p>Henüz sıralanacak oyun yok. İlk biten oyunla tablo açılır.</p></section>'}
+    const m = ligSirasi(bolumler, bolumler.length ? Object.keys(coinVerisi().uyeler) : []); const genel = bolumler.find((b) => b.tur === 'genel'); kursu(m.filter((x) => x.sira <= 3 && x.puan).slice(0, 3).map((x) => ({ u: x.u, sira: x.sira, y: degerYaz(x.puan, 'puan') })));
+    yaz(`${m.length ? `<h3 class="bolum">Garaj Ligi takım seçme sırası</h3><section class="kart"><ol class="id-tablo sr-tablo">${m.map((x) => satir(x, `<b>${degerYaz(x.puan, 'puan')}</b>`, ben, madalyaYazi(x))).join('')}</ol><p class="not">En üstteki takımını ilk seçer. Her oyunun ilk ${LIG_PUAN.length} kişisi puan alır: ${LIG_PUAN.join(', ')}. En az ${EN_AZ_KISI} kişinin oynadığı oyunlar sayılır. Uçuşlar ve botlara karşı oyunlar sayılmaz. Puan eşitse birinciliği, sonra galibiyeti, en son oyunu çok olan öne geçer.</p></p></section>` : '<section class="kart"><p>Henüz sıralanacak oyun yok. İlk biten oyunla tablo açılır.</p></section>'}
       ${genel ? `<h3 class="bolum">Bütün oyunlar birlikte</h3><div class="sr-oyunlar">${ilkUc(genel)}</div>` : ''}
       ${TUR.map(([t, y]) => { const l = bolumler.filter((b) => b.tur === t); return l.length ? `<h3 class="bolum">${y}</h3><div class="sr-oyunlar">${l.map(ilkUc).join('')}</div>` : ''; }).join('')}
       <p class="not">Bir oyuna dokun: bütün ölçütleri ve tam sıralaması açılır. Kimse kaydı silemez, tablo hep burada kalır.</p>`);
@@ -41,16 +41,17 @@ export function siralamaSayfasi(kok, p) {
   function oyunGorunumu(ben) {
     const b = bolumler.find((x) => x.id === bolumId); if (!b) { kursu([]); yaz('<section class="kart"><p>Bu oyunda henüz kayıt yok. İlk biten oyunla sıralama açılır.</p></section>'); return; }
     const o = b.olcutler.find((x) => x.id === olcutId) ?? b.olcutler[0]; baslik.textContent = b.ad; kursu(o.liste.slice(0, 3).map((x) => ({ u: x.u, sira: x.sira, y: degerYaz(x.v, o.bicim) }))); const not = o.id === 'yuzde' ? `En az ${b.tur === 'genel' ? 5 : EN_AZ_OYUN} sonuçlu oyunu olanlar sıralanır.` : o.id === 'ortalama' ? `En az ${EN_AZ_OYUN} oyunu olanlar sıralanır.` : '';
+    const lig = b.tur === 'genel' ? '' : b.tur === 'ucus' ? 'Takım seçme puanına sayılmaz: uçuşlar şansa dayanır.' : o !== b.olcutler[0] ? `Takım seçme puanı “${b.olcutler[0].ad}” sırasından gelir.` : sayilirMi(b) ? 'İlk 10 kişi bu sıradan takım seçme puanı alır.' : `Takım seçme puanı için en az ${EN_AZ_KISI} kişinin oynaması ve bir kazananın olması gerekir.`;
     yaz(`<div class="sr-olcut" role="group" aria-label="Neye göre sıralansın">${b.olcutler.map((x) => `<button type="button" data-olcut="${x.id}" aria-pressed="${x === o}">${esc(x.ad)}</button>`).join('')}</div>
-      <section class="kart"><ol class="id-tablo sr-tablo">${o.liste.map((x) => satir(x, `<b>${degerYaz(x.v, o.bicim)}</b>`, ben)).join('')}</ol>${not ? `<p class="not">${not}</p>` : ''}</section>`);
+      <section class="kart"><ol class="id-tablo sr-tablo">${o.liste.map((x) => satir(x, `<b>${degerYaz(x.v, o.bicim)}</b>`, ben)).join('')}</ol>${not || lig ? `<p class="not">${[not, lig].filter(Boolean).join(' ')}</p>` : ''}</section>`);
     const s = ic.querySelector('.sr-olcut [aria-pressed="true"]'); if (s) s.parentElement.scrollLeft = s.offsetLeft - s.parentElement.clientWidth / 2 + s.offsetWidth / 2;
   }
   function kisiGorunumu(ben) {
     if (!coinVerisi().uyeler[kisi]) { kursu([]); yaz('<section class="kart"><p>Böyle bir üye yok.</p></section>'); return; }
-    const l = kisiKarnesi(bolumler, kisi); const m = madalyalar(bolumler).find((x) => x.u === kisi && madalyaYazi(x)); baslik.textContent = ad(kisi); kursu(m ? [{ u: kisi, sira: m.sira, y: madalyaYazi(m) }] : []); const g = bolumler.find((b) => b.tur === 'genel');
+    const l = kisiKarnesi(bolumler, kisi); const m = ligSirasi(bolumler, Object.keys(coinVerisi().uyeler)).find((x) => x.u === kisi && x.puan); baslik.textContent = ad(kisi); kursu(m ? [{ u: kisi, sira: m.sira, y: degerYaz(m.puan, 'puan') }] : []); const g = bolumler.find((b) => b.tur === 'genel');
     const genel = (g?.olcutler ?? []).flatMap((o) => { const x = o.liste.find((y) => y.u === kisi); return x ? [`<div>${pul(x.sira)}<span class="id-kim">${esc(o.ad)}</span><b>${degerYaz(x.v, o.bicim)}</b></div>`] : []; }).join('');
-    yaz(`${m ? `<p class="sr-ozet">Madalya tablosunda <b>${m.sira}.</b> sırada: ${madalyaYazi(m)}.</p>` : `<p class="sr-ozet">${kisi === ben ? 'Henüz madalyan yok.' : 'Henüz madalyası yok.'}</p>`}
-      ${l.length ? `<h3 class="bolum">Oyun oyun yeri</h3><section class="kart stt-oyun sr-karne">${l.map((x) => `<a href="#siralama/${x.id}">${pul(x.sira)}<span class="id-kim">${esc(x.ad)}<small>${esc(x.olcut)}, ${x.kisi} kişide ${x.sira}.</small></span><b>${degerYaz(x.v, x.bicim)}</b></a>`).join('')}</section>` : ''}${genel ? `<h3 class="bolum">Bütün oyunlar birlikte</h3><section class="kart stt-oyun sr-karne">${genel}</section>` : ''}`);
+    yaz(`${m ? `<p class="sr-ozet">Takım seçerken <b>${m.sira}.</b> sırada: ${degerYaz(m.puan, 'puan')}${madalyaYazi(m) ? `, ${madalyaYazi(m)}` : ''}.</p>` : `<p class="sr-ozet">${kisi === ben ? 'Henüz takım seçme puanın yok.' : 'Henüz takım seçme puanı yok.'}</p>`}
+      ${l.length ? `<h3 class="bolum">Oyun oyun yeri</h3><section class="kart stt-oyun sr-karne">${l.map((x) => `<a href="#siralama/${x.id}">${pul(x.sira)}<span class="id-kim">${esc(x.ad)}<small>${esc(x.olcut)}, ${x.kisi} kişide ${x.sira}.${x.puan ? `, takım seçmede ${x.puan} puan` : ''}</small></span><b>${degerYaz(x.v, x.bicim)}</b></a>`).join('')}</section>` : ''}${genel ? `<h3 class="bolum">Bütün oyunlar birlikte</h3><section class="kart stt-oyun sr-karne">${genel}</section>` : ''}`);
   }
   function ciz() {
     if (kapandi) return; const d = coinVerisi(); const u = aktifUye(); const kart = (h) => { if (yer) yer.hidden = true; sonKursu = ''; yaz(h); };

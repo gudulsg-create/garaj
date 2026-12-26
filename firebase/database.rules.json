@@ -957,6 +957,9 @@
      "sira": {
       ".validate": "newData.isString() && newData.val().length <= 4000"
      },
+     "puan": {
+      ".validate": "newData.isString() && newData.val().length <= 1000"
+     },
      "onceki": {
       ".validate": "newData.isString() && newData.val().length <= 300"
      },

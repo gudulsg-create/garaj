@@ -69,15 +69,23 @@ export function siralamaBolumleri(d) {
   for (const [id, yol, ad] of TEKLER) { const t = Object.entries(d.tekil?.[yol] ?? {}).filter(([, x]) => x?.n > 0); ekle(id, ad, 'tek', [olc('rekor', 'Rekor', 'puan', Object.entries(d.skor?.[yol] ?? {}).filter(([, x]) => x?.p > 0).map(([u, x]) => [u, x.p])), olc('oynanan', 'Oynanan oyun', 'oyun', t.map(([u, x]) => [u, x.n])), olc('toplam', 'Toplam puan', 'puan', t.map(([u, x]) => [u, x.t])), olc('ortalama', 'Ortalama puan', 'puan', t.filter(([, x]) => x.n >= EN_AZ_OYUN).map(([u, x]) => [u, Math.round(x.t / x.n)]))]); }
   return bolumler;
 }
-/** Madalya tablosu: her oyunun ilk ölçütünde birinci altın, ikinci gümüş, üçüncü bronz alır. Eşitlikte toplam galibiyet, sonra oynanan oyun ayırır. uyeler verilirse madalyasızlar da sonda yer alır (Garaj Ligi takım seçme sırası). [{u, altin, gumus, bronz, g, o, sira}] */
-export function madalyalar(bolumler, uyeler = []) {
-  const m = {}; for (const u of uyeler) m[u] = { u, altin: 0, gumus: 0, bronz: 0 }; const genel = bolumler.find((b) => b.tur === 'genel'); const al = (id, u) => genel?.olcutler.find((o) => o.id === id)?.liste.find((x) => x.u === u)?.v ?? 0; for (const b of bolumler) if (b.tur !== 'genel') for (const x of b.olcutler[0].liste) if (x.sira <= 3) (m[x.u] ??= { u: x.u, altin: 0, gumus: 0, bronz: 0 })[['altin', 'gumus', 'bronz'][x.sira - 1]]++;
-  const SIRA = ['altin', 'gumus', 'bronz', 'g', 'o']; const fark = (a, b) => SIRA.reduce((f, k) => f || b[k] - a[k], 0);
+/** Garaj Ligi'nde takım seçme puanı: her oyunda birinciden onuncuya. */
+export const LIG_PUAN = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1];
+/** Bir oyun ancak bu kadar üye oynayınca puan verir: tek başına oynayan birinci sayılmasın. */
+export const EN_AZ_KISI = 3;
+/** Oyun takım seçme puanına sayılır mı? Uçuşlar şansa dayanır, sayılmaz; kimsenin kazanmadığı oyun da puan vermez. */
+export const sayilirMi = (b) => b.tur !== 'genel' && b.tur !== 'ucus' && ['galibiyet', 'rekor'].includes(b.olcutler[0].id) && Math.max(...b.olcutler.map((o) => o.liste.length)) >= EN_AZ_KISI;
+const oyunPuani = (b, sira) => (sayilirMi(b) ? LIG_PUAN[sira - 1] ?? 0 : 0);
+/** Takım seçme sırası: her oyunun ilk ölçütündeki yere göre puan. Eşitlikte birinciliği, sonra galibiyeti, en son oyunu çok olan öne geçer. uyeler verilirse puansızlar da sonda yer alır. Sıralama sayfası da Garaj Ligi de bunu kullanır. [{u, puan, altin, gumus, bronz, g, o, sira}] */
+export function ligSirasi(bolumler, uyeler = []) {
+  const m = {}; const kisi = (u) => m[u] ??= { u, puan: 0, altin: 0, gumus: 0, bronz: 0 }; uyeler.forEach(kisi); const genel = bolumler.find((b) => b.tur === 'genel'); const al = (id, u) => genel?.olcutler.find((o) => o.id === id)?.liste.find((x) => x.u === u)?.v ?? 0;
+  for (const b of bolumler.filter(sayilirMi)) for (const x of b.olcutler[0].liste) { const k = kisi(x.u); k.puan += oyunPuani(b, x.sira); if (x.sira <= 3) k[['altin', 'gumus', 'bronz'][x.sira - 1]]++; }
+  const SIRA = ['puan', 'altin', 'g', 'o']; const fark = (a, b) => SIRA.reduce((f, k) => f || b[k] - a[k], 0);
   const l = Object.values(m).map((x) => ({ ...x, g: al('galibiyet', x.u), o: al('oynanan', x.u) })).sort((a, b) => fark(a, b) || (a.u < b.u ? -1 : 1)); let sira = 0;
   return l.map((x, i) => { if (!i || fark(l[i - 1], x)) sira = i + 1; return { ...x, sira }; });
 }
-/** Üyenin her oyundaki yeri: [{id, ad, tur, sira, kisi, olcut, v, bicim}]; iyi sıradan kötüye. */
-export const kisiKarnesi = (bolumler, u) => bolumler.filter((b) => b.tur !== 'genel').flatMap((b) => { const o = b.olcutler[0]; const x = o.liste.find((y) => y.u === u); return x ? [{ id: b.id, ad: b.ad, tur: b.tur, sira: x.sira, kisi: o.liste.length, olcut: o.ad, v: x.v, bicim: o.bicim }] : []; }).sort((a, b) => a.sira - b.sira || b.kisi - a.kisi);
+/** Üyenin her oyundaki yeri: [{id, ad, tur, sira, kisi, olcut, v, bicim, puan}]; iyi sıradan kötüye. */
+export const kisiKarnesi = (bolumler, u) => bolumler.filter((b) => b.tur !== 'genel').flatMap((b) => { const o = b.olcutler[0]; const x = o.liste.find((y) => y.u === u); return x ? [{ id: b.id, ad: b.ad, tur: b.tur, sira: x.sira, kisi: o.liste.length, olcut: o.ad, v: x.v, bicim: o.bicim, puan: oyunPuani(b, x.sira) }] : []; }).sort((a, b) => a.sira - b.sira || b.kisi - a.kisi);
 
 // ---------- Oda oyunu bitince yazılan kayıtlar. g: kazandı mı, r: kötü roldeydi mi, p: puan ya da süre ----------
 const rolluKayit = (a, o, yazan, kotu) => ({ o, y: yazan, k: Object.fromEntries(Object.entries(a.sonuc.roller).map(([u, x]) => { const r = kotu(x) ? 1 : 0; return [u, { g: (a.kazanan === 'masum') === !r ? 1 : 0, r }]; })) });
