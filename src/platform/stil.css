@@ -1003,3 +1003,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .garajda{position:relative;max-width:820px;margin:0 auto 18px;width:100%}.gr-ust{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.gr-ust h3{display:flex;align-items:center;gap:12px;margin:0;font-size:20px}
 .gr-liste{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.gr-liste button{width:100%;display:grid;grid-template-columns:auto 1fr;column-gap:10px;align-items:center;text-align:left;padding:8px 10px}.gr-liste .avatar{grid-row:span 2}.gr-liste small{color:var(--mut)}
 .garajda.uc3 .gr-liste:not(:focus-within){position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);left:0;top:0;display:block}
+
+/* Garaj Ligi duyurusu */
+.lk-sayfa{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#210a50;color:#fff}.lk-ust{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}.lk-ust .geri{min-height:44px;display:inline-flex;align-items:center;background:#fff;color:#210a50;margin:0}.lk-sayfa iframe{flex:1;width:100%;border:0;background:#fff}.lk-durum{padding:24px 20px}body.lk-acik{overflow:hidden}
+.ana-bolum .online-kart.lk-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);border:0}.ana-bolum .online-kart.lk-kart b{color:#fff;font-size:21px}.ana-bolum .online-kart.lk-kart span{color:#e9defc}

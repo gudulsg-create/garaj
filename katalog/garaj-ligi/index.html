@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Garaj Ligi yakında başlıyor</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160735);--ink:light-dark(#1c0b3d,#f7f4ff);--mut:light-dark(#5d5077,#c5b6e6);--cizgi:light-dark(#dcd3ef,#43287c);--koyu:#210a50;--yildiz:radial-gradient(circle at 3% 14%,#e9d8ff 0 1px,transparent 1.6px),radial-gradient(circle at 97% 84%,#fff 0 1.2px,transparent 1.8px),radial-gradient(circle at 52% 5%,#e9d8ff 0 1px,transparent 1.6px),radial-gradient(circle at 74% 96%,#fff 0 1px,transparent 1.6px),radial-gradient(circle at 24% 95%,#e9d8ff 0 1px,transparent 1.6px),radial-gradient(circle at 88% 6%,#fff 0 1.2px,transparent 1.8px);--gece:var(--yildiz),radial-gradient(60% 90% at 95% 0,#a53df299,transparent),radial-gradient(70% 90% at 5% 100%,#7a2be099,transparent),linear-gradient(118deg,#4d23b3 0 24%,#4219a4 24% 47%,#4b1fb4 47% 71%,#3a1496 71%)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(40px,6vw,76px) max(20px,calc((100vw - 1180px)/2))}
+h1,h2,h3,p,ul,ol{margin:0;text-wrap:balance}ul,ol{padding:0;list-style:none}h1,h2,h3{font-weight:800;letter-spacing:-.03em;line-height:1.05}
+h1{font-size:clamp(42px,8vw,68px)}h2{font-size:clamp(30px,5vw,44px);margin-bottom:10px}h3{font-size:23px;margin-bottom:6px}
+img{display:block;width:100%;height:auto}
+.git{display:inline-block;min-height:50px;padding:12px 24px;border-radius:14px;background:#fff;color:var(--koyu);font-weight:800;text-decoration:none}
+:focus-visible{outline:3px solid #b45cff;outline-offset:3px}
+header{background:var(--gece);color:#fff;display:grid;gap:12px;overflow:hidden;padding-bottom:0}
+header p{font-size:19px;margin:14px 0 22px;max-width:30em}
+.yelpaze{display:flex;justify-content:center;height:clamp(330px,44vw,480px);padding-top:28px}
+.yelpaze img{width:clamp(150px,20vw,226px);height:max-content;border-radius:24px;border:6px solid var(--koyu);flex:none;margin-inline:-24px;transform-origin:50% 120%}
+.yelpaze img:nth-child(1){transform:rotate(-9deg) translateY(26px)}.yelpaze img:nth-child(2){z-index:1}.yelpaze img:nth-child(3){transform:rotate(9deg) translateY(26px)}
+.ekranlar{display:grid;gap:44px 36px;margin-top:30px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.kare{border-radius:22px;overflow:hidden;border:5px solid var(--koyu);aspect-ratio:390/560;margin-bottom:16px;max-width:360px}.kare img{object-fit:cover;object-position:top;height:100%}
+.ekranlar p,.alt{color:var(--mut);text-wrap:pretty}
+#gun{background:#5a2bc2;color:#fff}#gun ol{display:grid;gap:18px 32px;margin-top:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}#gun b{display:block;font-size:32px;font-weight:800;color:#fff;line-height:1.2}
+.bar span{display:flex;align-items:center;gap:8px}.bar img{width:30px;height:30px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:2px}.bar{display:grid;grid-template-columns:164px 1fr 34px;gap:10px;align-items:center;padding:5px 0;font-weight:700;font-size:16px}.bar i{display:block;height:20px;border-radius:6px;border:1px solid var(--cizgi)}.bar b{font-weight:800;text-align:right}
+.kol{column-gap:56px;margin-top:22px}
+.odul{display:grid;margin-bottom:8px}.odul b{font-size:clamp(58px,13vw,104px);line-height:1;letter-spacing:-.05em;font-weight:800;color:#ffe27a}.odul span{font-size:19px;font-weight:700}
+.adim{counter-reset:a;display:grid;gap:26px 36px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}.adim li{counter-increment:a;border-top:4px solid #6d2fee;padding-top:12px}.adim li::before{content:counter(a);display:block;font-size:34px;font-weight:800;line-height:1.2;color:light-dark(#5a2bc2,#c9a4ff)}.adim p{color:var(--mut);text-wrap:pretty}
+.not{margin-top:28px;font-weight:700;text-wrap:pretty}
+#oduller{background:var(--gece);color:#fff}.kupa{margin:18px 0 20px;max-width:760px}.kupa li{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:2px 16px;padding:12px 0;border-bottom:1px solid #fff5;font-weight:700}.kupa b{font-weight:800;font-size:20px}.kupa .bas{font-size:22px}.kupa .bas b{font-size:40px;color:#ffe27a;line-height:1.1}#oduller p{max-width:42em;text-wrap:pretty}
+footer{background:var(--koyu);color:#fff;display:grid;gap:18px;justify-items:start}footer small{font-size:14px;color:#cdbdf0;max-width:60em}
+@media(min-width:900px){header{grid-template-columns:5fr 7fr;align-items:center;padding-top:48px}header>div:first-child{padding-bottom:48px}.kol{columns:2}.bar{break-inside:avoid}}
+</style></head><body>
+<header><div><h1>Garaj Ligi yakında başlıyor</h1><p>Süper Lig’den bir takımın başına geç, her akşam 20.30’da gruptakilerle karşılaş.</p><div class="odul"><b>25.000</b><span>Sevap Coin şampiyona. İkinciye 20.000, üçüncüye 15.000.</span></div></div>
+<div class="yelpaze"><img src="img/kulup.jpg" alt="Sahada dizili ilk 11"><img src="img/canli.jpg" alt="Üç boyutlu maçta gol sevinci"><img src="img/onbir.jpg" alt="Haftanın 11’i ekranı"></div></header>
+
+<section id="sira"><h2>Takımlar sırayla seçilecek</h2><p class="alt">Sırayı kura değil, Garaj’daki başarın belirler.</p><ol class="adim">
+<li><h3>Bütün oyunlar hesaplanır</h3><p>Gruptaki herkesin Garaj istatistiği toplanır. Çevrimiçi oyunların galibiyet ve beraberlikleri ile tek kişilik oyunlardaki rekor sıraların eşit ağırlıkta sayılır.</p></li>
+<li><h3>Seçim sırası çıkar</h3><p>İstatistikte en üstteki ilk seçer, sıra en alta kadar iner. Sıra, sezon açıldığı anda sabitlenir. O ana kadar oynadığın her oyun yerini değiştirebilir.</p></li>
+<li><h3>Takımını seçersin</h3><p>İstediğin takımları sırasıyla listene yazarsın. Sıran gelince listendeki ilk boş takım senin olur. Hiçbiri kalmadıysa kalanların en güçlüsünü alırsın.</p></li>
+<li><h3>Lig başlar</h3><p>Listeler ilk maçtan bir gün önce 20.30’da kapanır. Boş kalan takımları botlar yönetir.</p></li></ol>
+<p class="not">Başlangıç günü henüz belli değil, gruba ayrıca duyurulacak. Katılım 500 Sevap Coin.</p></section>
+
+<section id="oduller"><h2>Ödüller</h2><ul class="kupa"><li class="bas"><span>Lig birincisi</span><b>25.000</b></li><li class="bas"><span>Lig ikincisi</span><b>20.000</b></li><li class="bas"><span>Lig üçüncüsü</span><b>15.000</b></li><li><span>Sezonun menajeri</span><b>5.000 + katılım coinlerinin yarısı</b></li><li><span>Şampiyonlar Ligi’ni kazanan</span><b>5.000</b></li><li><span>Avrupa Ligi’ni kazanan</span><b>2.500</b></li><li><span>Konferans Ligi’ni kazanan</span><b>1.000</b></li></ul><p>Sezonun menajeri, takımının hedefini en çok aşan kişidir. Bir ödülü botun yönettiği takım kazanırsa o ödül verilmez. Sevap Coin gerçek para değildir.</p></section>
+
+<section><h2>Hangi takımı isterdin?</h2><p class="alt">Çubuklar ilk 11 gücünü gösterir. Son sıralarda seçsen de şansın var: hedefini en çok aşan, sezonun menajeri olur.</p><div class="kol" id="kulupler"></div></section>
+
+<section id="gun"><h2>Ligde bir gün</h2><ol>
+<li><b>Gün içinde</b>Kadronu, dizilişini ve taktiğini seç. Birkaç dakika yeter.</li><li><b>20.30</b>Taktikler kilitlenir, bütün maçlar aynı anda oynanır. Rakibin taktiği o ana kadar gizlidir.</li><li><b>Maçtan sonra</b>Maçını 3B statta izle, puan durumuna bak.</li><li><b>21.00</b>Garaj turnuvası başlar. İkisi çakışmaz.</li></ol><p class="not">Sezon 40 gün sürer: 34 lig maçı ve 6 Avrupa kupası gecesi.</p></section>
+
+<section><h2>Oyunun içinden</h2><p class="alt">Görüntüler deneme sürümünden, rakipler botlar ve hayalî arkadaşlar.</p><div class="ekranlar" id="ekranlar"></div></section>
+
+<footer><h2>Takımını şimdiden düşün</h2><p>Seçim sırası Garaj istatistiğinden çıkacak. O güne kadar oynadığın her oyun seni yukarı taşıyabilir.</p><small>Armalar ESPN’den, 26 Aralık 2026. Kadrolar ESPN’in 2026-27 takım sayfalarından, Ekim–Aralık 2026. Güç puanları Garaj’ın kendi puanıdır. Gerçek lig sırası, form ve Avrupa kupası bilgisi Garaj’ın Maç Merkezi verisinden, 25 Aralık 2026. Oyuncu istatistikleri 18 kulübün ilk 16 haftadaki 144 maçından, ESPN.</small></footer>
+<script>
+{
+const E=[['secim','Takımları tanı','Her kulübün gücü ve sezon hedefi baştan belli. Galatasaray’dan şampiyonluk beklenir, Eyüpspor’dan ligde kalması.'],
+['kulup','İlk 11’ini kur','Yedi dizilişten birini seç. Formanın üstündeki sayı oyuncunun gücü, altındaki çubuk kondisyonu.'],
+['degis','Doğru adamı bul','Sahadaki oyuncuya dokun, yerine geçebilecekler sıralansın. Kırmızı sayı, oyuncunun kendi mevkisinde olmadığını söyler.'],
+['taktik','Taktiğini ver','Beş oyun tarzı, baskı, tempo, savunma çizgisi, markaj. Hepsinin iyi ve kötü geldiği bir rakip var.'],
+['once','Gerçek ligi gör','Maç Merkezi’ndeki sıra, puan ve form maçtan önce karşında. Gerçekte formda olan oyuncu oyunda da biraz daha güçlü.'],
+['canli','Maçı statta izle','22 futbolcu, dolu tribün, pankart ve kendi kulübünün forması. Gol gelince kamera sevince iner.'],
+['tekrar','Golü bir daha gör','Her golün ağır çekim tekrarı kale arkasından gelir. Vaktin yoksa özet izle ya da sonuca geç.'],
+['onbir','Haftanın 11’i','Her hafta ligin en iyileri kendi formalarıyla sahaya dizilir, moralleri artar. Yanında gerçek ligin 11’i de var.'],
+['lig','Ligi takip et','34 hafta, 306 maç. Bütün sonuçlar, averaj ve sıradaki haftanın maçları tek sayfada.'],
+['kral','Gol ve asist krallığı','Osimhen mi, Shomurodov mu, senin forvetin mi? Yarış her hafta değişir.'],
+['transfer','Transfer yap','Sezon başında ve devre arasında pazar açılır. Listeden al, oyuncunu sat, istersen kasana coin ekle.'],
+['kupamac','Avrupa’ya çık','Galatasaray ve Fenerbahçe Şampiyonlar Ligi’nde, Beşiktaş Avrupa Ligi’nde, Trabzonspor Konferans Ligi’nde. Rakiplerin kadroları gerçek.'],
+['kupalar','Üç kupa, altı gece','Gruplar, çeyrek final, yarı final, final. Beraberlikte penaltılar karar verir.'],
+['grup','Listeni yap','İstediğin takımlara sırayla dokun. Seçim sıran ve kimin kaçıncı olduğu aynı ekranda.'],
+['menajer','Sezonun menajeri','Hedefini en çok aşan kazanır. Kasımpaşa’yı ilk altıya sokan, şampiyonla yarışır.'],
+['final','Sezonu kapat','Şampiyonu ve menajer puanını gör, yeni sezonda takımlar yeniden seçilir.']];
+document.getElementById('ekranlar').innerHTML=E.map(([f,b,m])=>`<article><div class="kare"><img src="img/${f}.jpg" alt="${b} ekranı" loading="lazy" width="600" height="1298"></div><h3>${b}</h3><p>${m}</p></article>`).join('');
+const I=["gs","fb","bjk","ts","amed","ibfk","goztepe","rize","kasimpasa","kocaeli","corum","alanya","konya","samsun","gaziantep","erzurum","gencler","eyup"];
+const K=[["Galatasaray",85,"#a3142e","#fdb912"],["Fenerbahçe",84,"#132a63","#ffe100"],["Beşiktaş",82,"#111111","#ffffff"],["Trabzonspor",81,"#7b1e3a","#4fb0dd"],["Amedspor",77,"#0c8a43","#d5202b"],["Başakşehir",77,"#f26a21","#14284b"],["Göztepe",76,"#e0231c","#ffd200"],["Rizespor",75,"#0b8f4d","#1c4fa1"],["Kasımpaşa",74,"#17356f","#ffffff"],["Kocaelispor",74,"#0a7a3d","#111111"],["Çorum FK",73,"#d01f2e","#111111"],["Alanyaspor",73,"#f07c00","#0c7a3c"],["Konyaspor",73,"#0a8a3f","#ffffff"],["Samsunspor",73,"#d71920","#ffffff"],["Gaziantep FK",71,"#c8102e","#1a1a1a"],["Erzurumspor",71,"#1565c0","#ffffff"],["Gençlerbirliği",71,"#c8102e","#111111"],["Eyüpspor",68,"#6a2c91","#ffd400"]];
+document.getElementById('kulupler').innerHTML=K.map(([a,g,x,y],n)=>{const i=I[n];return `<div class="bar"><span><img src="img/arma/${i}.webp" alt="" loading="lazy">${a}</span><i style="width:${(g-55)/30*100}%;background:linear-gradient(90deg,${x} 50%,${y} 50%)"></i><b>${g}</b></div>`}).join('');
+}
+</script></body></html>
