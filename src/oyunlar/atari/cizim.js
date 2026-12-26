@@ -12,10 +12,12 @@ export function tuval(kok, W, H, duz = true) { // duz: false ise tuval 3B sahnen
   const nokta = (e) => { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height }; };
   return { c, g, nokta };
 }
+/** Ekranın kare süresi: zaman damgası birkaç milisaniye oynar. Yaklaşık 60 Hz'in katıysa tam değere oturtulur; yoksa bir kare hiç ilerlemez, sonraki iki adım atlar. */
+const kareSuresi = (ms) => { const n = Math.round((ms * 60) / 1000); const tam = (n * 1000) / 60; if (n > 0 && n < 7 && Math.abs(ms - tam) < 2) return n / 60; return Math.abs(ms - 1000 / 120) < 1 ? 1 / 120 : Math.max(0, ms / 1000); };
 /** Sabit adımlı döngü: oyun hızı ekran yenileme hızından bağımsızdır. Durduran işlevi döner. */
 export function dongu(dt, adim, ciz) {
   let son = performance.now(); let birikim = 0; let no = 0; let dur = false;
-  const kare = (t) => { if (dur) return; birikim += Math.min(0.1, Math.max(0, (t - son) / 1000)); son = t; while (birikim >= dt) { adim(dt); birikim -= dt; } ciz(); no = requestAnimationFrame(kare); };
+  const kare = (t) => { if (dur) return; birikim += Math.min(0.1, kareSuresi(t - son)); son = t; while (birikim >= dt - 1e-7) { adim(dt); birikim -= dt; } ciz(); no = requestAnimationFrame(kare); };
   no = requestAnimationFrame(kare); return () => { dur = true; cancelAnimationFrame(no); };
 }
 

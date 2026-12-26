@@ -3,15 +3,16 @@
 import { dinle, guncelle } from './bulut.js';
 
 const SUNUCU_ARA = 66; const NABIZ = 3000; const TOPLA = 2000; const DENE = 9000; const EN_COK_DENEME = 3; const ZAMAN = { '.sv': 'timestamp' };
+const SESSIZ = 500; // doğrudan hat bu kadar susarsa sunucu yolu da kullanılır
 const BUZ = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 /** kuran: tanışmayı başlatan taraf (soldaki). al(paket): karşıdan gelen; tanit(h): karşının dövüşçüsü. */
-export function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
-  let kapandi = false; let kes = null; let pc = null; let dc = null; let oturum = null; let cevaplanan = null; let deneme = 0; let saat = 0; let sonYaz = 0; let sonNabiz = Date.now(); let yolda = 0; let sonPaket = null; let sonT = null; let haber = 0; let sonH = null; const benim = `${yol}/${ben}`;
-  const yazdir = (v) => { yolda++; return guncelle(benim, v).catch(() => {}).finally(() => { yolda--; }); }; const acikMi = () => dc?.readyState === 'open';
-  const isle = (m) => { let p; try { p = JSON.parse(m); } catch { return; } haber = Date.now(); al(p); };
+export function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit, sunucu = { dinle, guncelle } }) {
+  let kapandi = false; let kes = null; let pc = null; let dc = null; let oturum = null; let cevaplanan = null; let deneme = 0; let saat = 0; let sonYaz = 0; let sonNabiz = Date.now(); let yolda = 0; let sonPaket = null; let sonT = null; let haber = 0; let sonDogru = 0; let duymuyor = 0; let sonH = null; const benim = `${yol}/${ben}`;
+  const yazdir = (v) => { yolda++; return sunucu.guncelle(benim, v).catch(() => {}).finally(() => { yolda--; }); }; const acikMi = () => dc?.readyState === 'open';
+  const isle = (m) => { let p; try { p = JSON.parse(m); } catch { return; } haber = Date.now(); if (p?.y) duymuyor = haber; al(p); };
   const birak = () => { clearTimeout(saat); const e = pc; dc = null; pc = null; try { e?.close(); } catch { /* zaten kapalı */ } };
-  const kanal = (d) => { dc = d; d.onmessage = (e) => { if (!kapandi) isle(e.data); }; d.onopen = () => { clearTimeout(saat); if (!kapandi) yazdir({ s: null, p: null }); }; d.onclose = () => { if (d === dc && !kapandi) { dc = null; if (kuran) basla(); } }; }; // tanışma bilgisi iş bitince silinir
+  const kanal = (d) => { dc = d; d.onmessage = (e) => { if (kapandi) return; sonDogru = Date.now(); isle(e.data); }; d.onopen = () => { clearTimeout(saat); sonDogru = Date.now(); if (!kapandi) yazdir({ s: null, p: null }); }; d.onclose = () => { if (d === dc && !kapandi) { dc = null; if (kuran) basla(); } }; }; // tanışma bilgisi iş bitince silinir
   const topla = (c) => new Promise((r) => { if (c.iceGatheringState === 'complete') { r(); return; } const s = setTimeout(r, TOPLA); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(s); r(); } }); });
   const kurPc = () => { birak(); const c = new RTCPeerConnection(BUZ); pc = c; c.onconnectionstatechange = () => { if (c === pc && c.connectionState === 'failed' && !kapandi) { birak(); if (kuran) basla(); } }; return c; };
   async function basla() {
@@ -25,7 +26,7 @@ export function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
     } catch { /* sunucu üstünden sürer */ }
   }
   yazdir({ h: ilk, t: ZAMAN, p: null, s: null });
-  dinle(`${yol}/${karsi}`, (v) => {
+  sunucu.dinle(`${yol}/${karsi}`, (v) => {
     if (kapandi || !v) return; if (v.t !== sonT) { sonT = v.t; haber = Date.now(); }
     if (v.h && v.h.o !== sonH) { const once = sonH; sonH = v.h.o; tanit(v.h); if (kuran) { if (once !== null) deneme = 0; basla(); } } // karşı taraf geldi ya da sayfasını yeniledi
     if (v.s && typeof v.s.d === 'string') tanis(v.s); if (typeof v.p === 'string' && v.p !== sonPaket) { sonPaket = v.p; isle(v.p); }
@@ -34,8 +35,9 @@ export function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
     get dogrudan() { return acikMi(); }, get haber() { return haber; }, sifirla() { if (haber) haber = Date.now(); },
     /** Her karede çağrılır; sunucu yolunda seyrekleştirir. */
     gonder(paketAl) {
-      const d = Date.now(); if (acikMi()) { if (dc.bufferedAmount < 65536) { try { dc.send(JSON.stringify(paketAl())); } catch { /* kapanıyor */ } } if (d - sonNabiz > NABIZ) { sonNabiz = d; yazdir({ t: ZAMAN }); } return; }
-      if (d - sonYaz < SUNUCU_ARA || yolda > 4) return; sonYaz = d; yazdir({ p: JSON.stringify(paketAl()), t: ZAMAN });
+      const d = Date.now(); const yolla = (m) => { if (dc.bufferedAmount < 65536) { try { dc.send(m); } catch { /* kapanıyor */ } } }; const sustu = acikMi() && d - sonDogru > SESSIZ;
+      if (acikMi() && !sustu && d - duymuyor > SESSIZ * 2) { yolla(JSON.stringify(paketAl())); if (d - sonNabiz > NABIZ) { sonNabiz = d; yazdir({ t: ZAMAN }); } return; }
+      if (d - sonYaz < SUNUCU_ARA || yolda > 4) return; sonYaz = d; const m = JSON.stringify(sustu ? { ...paketAl(), y: 1 } : paketAl()); if (acikMi()) yolla(m); yazdir({ p: m, t: ZAMAN }); // hat açık görünüp susmuşsa iki yoldan da gider
     },
     kapat() { kapandi = true; kes?.(); birak(); },
   };

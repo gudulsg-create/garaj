@@ -1,6 +1,7 @@
 // Garaj Dövüşü — seçim ekranı, bota karşı dövüş ve alıştırma. Yüzler üyelerin profil fotoğraflarından gelir.
 import { macKur, adim } from './dovus.js';
 import { botKur, botTus } from './bot.js';
+import { agirMi, yarimKare } from './agir.js';
 import { DERS, dersKur, dersAdim, dersRakip } from './ders.js';
 import { ekranKur, secimHtml, varsayilan, ayarAl, ayarYaz, OZEL_AD } from './ekran.js';
 import { yuzSec, YUZ_PENCERE } from './yuz.js';
@@ -13,7 +14,7 @@ import { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } from '../../platf
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const YEDEK = ['Kaptan', 'Kanat', 'Stoper', 'Golcü'].map((ad, i) => ({ id: `yedek-${i}`, ad })); // üye listesi açılmayan yerde
-const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = Object.entries(YER_AD); const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
+const HAZIR_BEKLE = 6000; const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = Object.entries(YER_AD); const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
 
 export function baslat(kok) {
   let uyeler = null; let kapandi = false; let mac = null; let ayar = ayarAl(aktifUye()?.id); let pencere = false;
@@ -37,7 +38,7 @@ export function baslat(kok) {
   };
   const oyna = (dersli) => {
     mac?.kapat(); sakla(); sesAc(); const kim = [ayar.ben, ayar.rakip]; const r = varsayilan(ayar.rakip); const tip = [ayar.tip, r.tip]; const kisi = kim.map((id, i) => ({ ad: kisa(id), foto: fotoAl(id), renk: i ? r.renk : ayar.renk, yuz: ayar.yuz[id] }));
-    let s; let bot; let ders; let durdu; let bitti; let ozet; let yavas = 0;
+    let s; let bot; let ders; let durdu; let bitti; let ozet; let yarim = false; let bekle = performance.now() + HAZIR_BEKLE;
     const kur = (d) => { s = macKur(tip); bot = botKur(ayar.zor, Date.now()); ders = d ? dersKur() : null; if (d) s.ft = 90; durdu = false; bitti = false; ozet = [0, 0]; V.panel(''); V.ders(''); V.sifirla(s); if (d) dersYaz(); };
     const dersYaz = (tamam) => V.ders(ders ? `<button type="button" data-gd="dersgec">Geç</button><b>${tamam ? 'Tamam!' : `${ders.no + 1} / ${DERS.length}`}</b><span>${esc(DERS[ders.no].yazi)}</span>` : '', tamam);
     const V = ekranKur(kok, { kisi, arena: ayar.arena, ben: 0, is: (ad) => {
@@ -48,7 +49,8 @@ export function baslat(kok) {
     kur(dersli);
     const dur = dongu(1 / 60, () => {
       if (durdu) return; if (bitti) { s.k++; s.o.forEach((f) => { f.t++; }); V.ilerle(s, true); return; }
-      if (!ders && s.faz === 'nakavt' && s.ft < 46 && s.kazanan >= 0 && !s.o[1 - s.kazanan].can && yavas++ % 3) return; // nakavt ağır çekim
+      if (bekle) { if (!V.hazir() && performance.now() < bekle) { V.haber('Dövüş yeri hazırlanıyor'); return; } bekle = 0; V.haber(''); } // modeller dövüşün ortasında yüklenip takılmasın
+      if (!ders && agirMi(s) && (yarim = !yarim)) { V.ilerle(yarimKare(s)); return; } // nakavt ağır çekim
       adim(s, V.tus(), ders ? dersRakip(ders, s) : botTus(bot, s, 1)); V.olaylar(s.olay, s); for (const o of s.olay) if (o.ad === 'vurdu') ozet[o.i]++;
       if (ders && s.faz === 'dovus') { const d = dersAdim(ders, s); if (d === 'tamam') { cal('dolu'); dersYaz(true); } else if (d === 'gecti') dersYaz(); else if (d === 'bitti') { ders = null; durdu = true; V.ders(''); V.panel('<h2>Hazırsın!</h2><p>Temel hareketlerin hepsini yaptın.</p><button type="button" class="ana" data-gd="rovans">Dövüşe çık</button><button type="button" data-gd="kadro">Seçime dön</button>'); return; } }
       const m = s.olay.find((o) => o.ad === 'macbitti'); if (m) { bitti = true; cal(m.kazanan ? 'maglup' : 'galip'); V.panel(`<h2>${m.kazanan ? `${esc(kisi[1].ad)} kazandı` : 'Kazandın!'}</h2><p>Raund ${s.o[0].galip}–${s.o[1].galip}, vuruş ${ozet[0]}–${ozet[1]}</p>${m.kazanan ? '<button type="button" class="ana" data-gd="rovans">Rövanş</button>' : '<button type="button" class="ana" data-gd="sonraki">Sıradaki rakip</button><button type="button" data-gd="rovans">Rövanş</button>'}<button type="button" data-gd="kadro">Seçime dön</button>`, 'sonuc'); }

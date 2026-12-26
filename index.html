@@ -1460,7 +1460,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.10 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.11 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10752,10 +10752,12 @@ function tuval(kok, W, H, duz = true) { // duz: false ise tuval 3B sahnenin, yal
   const nokta = (e) => { const r = c.getBoundingClientRect(); return { x: ((e.clientX - r.left) * W) / r.width, y: ((e.clientY - r.top) * H) / r.height }; };
   return { c, g, nokta };
 }
+/** Ekranın kare süresi: zaman damgası birkaç milisaniye oynar. Yaklaşık 60 Hz'in katıysa tam değere oturtulur; yoksa bir kare hiç ilerlemez, sonraki iki adım atlar. */
+const kareSuresi = (ms) => { const n = Math.round((ms * 60) / 1000); const tam = (n * 1000) / 60; if (n > 0 && n < 7 && Math.abs(ms - tam) < 2) return n / 60; return Math.abs(ms - 1000 / 120) < 1 ? 1 / 120 : Math.max(0, ms / 1000); };
 /** Sabit adımlı döngü: oyun hızı ekran yenileme hızından bağımsızdır. Durduran işlevi döner. */
 function dongu(dt, adim, ciz) {
   let son = performance.now(); let birikim = 0; let no = 0; let dur = false;
-  const kare = (t) => { if (dur) return; birikim += Math.min(0.1, Math.max(0, (t - son) / 1000)); son = t; while (birikim >= dt) { adim(dt); birikim -= dt; } ciz(); no = requestAnimationFrame(kare); };
+  const kare = (t) => { if (dur) return; birikim += Math.min(0.1, kareSuresi(t - son)); son = t; while (birikim >= dt - 1e-7) { adim(dt); birikim -= dt; } ciz(); no = requestAnimationFrame(kare); };
   no = requestAnimationFrame(kare); return () => { dur = true; cancelAnimationFrame(no); };
 }
 
@@ -12022,6 +12024,7 @@ const SON = `${BAS}in vec2 vU; uniform sampler2D uA; uniform sampler2D uB; unifo
 const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 const dogruR = (h) => onalti(h).map((x) => x * x * (x * 0.305 + 0.695));
 
+let bilinen = null; // bu telefona uyan çözünürlük: sonraki dövüş aramaya baştan başlamaz
 /** Motoru kurar; WebGL2 yoksa null. */
 function gercekMotor(tuval) {
   const g = tuval.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
@@ -12049,8 +12052,8 @@ function gercekMotor(tuval) {
   kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
 
   // çözünürlük ve etkiler: yavaş telefonda kendiliğinden düşer
-  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; let sade = false;
-  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 1500) return; const pay = f > 60 ? 0.12 : 0.04; agir = agir * (1 - pay) + (f > 24 ? pay : 0); if (agir > 0.7) { if (oran > 1.3) oran = Math.max(1.3, oran - 0.35); else if (!sade) sade = true; else if (oran > 0.8) oran = Math.max(0.8, oran - 0.25); agir = 0; } };
+  let oran = Math.min(bilinen?.oran ?? 2, window.devicePixelRatio || 1); let son = 0; let agir = 0; let sade = bilinen?.sade ?? false;
+  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 1500) return; const pay = f > 40 ? 0.12 : 0.05; agir = agir * (1 - pay) + (f > 24 ? pay : 0); if (agir > 0.7) { if (oran > 1.3) oran = Math.max(1.3, oran - 0.35); else if (!sade) sade = true; else if (oran > 0.8) oran = Math.max(0.8, oran - 0.25); agir = 0; bilinen = { oran, sade }; } };
   const katman = (w, h) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, w, h); suz(g.LINEAR, false); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, f, w, h }; };
   const hedefKur = (w, h) => {
     if (H?.w === w && H.h === h) return; if (H) { for (const k of [H.a, H.b, H.c, H.d]) { g.deleteTexture(k.t); g.deleteFramebuffer(k.f); } g.deleteRenderbuffer(H.r); g.deleteRenderbuffer(H.z); g.deleteFramebuffer(H.ms); }
@@ -12806,13 +12809,14 @@ function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   kisi.forEach((k, i) => { E[`ad${i}`].textContent = k.ad; const f = E[`foto${i}`]; if (k.foto) f.style.backgroundImage = `url("${k.foto}")`; else f.textContent = (k.ad || 'G')[0].toLocaleUpperCase('tr'); yuzYap(k.foto, k.yuz).then((y) => { if (!y || kapandi) return; gor[i].yuz = y.tuval; gor[i].ten = y.ten; goster('yuzle', i); }); });
 
   // Tuşlar
-  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; const birakHepsi = () => { tuslar.clear(); kol = 0; bekleyen = 0; topuz(0, 0); };
+  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; let no = null; const birakHepsi = () => { tuslar.clear(); kol = 0; no = null; bekleyen = 0; topuz(0, 0); kutu.querySelectorAll('.basili').forEach((b) => b.classList.remove('basili')); };
+  const tut = (b, e) => { try { b.setPointerCapture(e.pointerId); } catch { /* parmak çoktan kalktı */ } }; // kalktığı duyulmayan parmak tuşu kilitlemesin diye her yeni dokunuş eskisinin yerine geçer
   if (ben >= 0) {
     dinle(window, 'keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { is('dur'); return; } const t = KLAVYE[e.code]; if (t && kutu.dataset.ekran === 'dovus') { e.preventDefault(); if (!e.repeat) { tuslar.add(`${t}:${e.code}`); bekleyen |= t; sesAc(); } } }); dinle(window, 'keyup', (e) => { const t = KLAVYE[e.code]; if (t) tuslar.delete(`${t}:${e.code}`); }); dinle(window, 'blur', birakHepsi);
-    for (const b of kutu.querySelectorAll('[data-tus]')) { const t = Number(b.dataset.tus); const bitti = (e) => { tuslar.delete(`${t}:p${e.pointerId}`); if (![...tuslar].some((x) => x.startsWith(`${t}:p`))) b.classList.remove('basili'); }; dinle(b, 'pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); tuslar.add(`${t}:p${e.pointerId}`); bekleyen |= t; b.classList.add('basili'); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(b, a, bitti); }
-    let no = null; let m = null; const R = 46; const yonler = [TUS.SAG, TUS.SAG | TUS.ASAGI, TUS.ASAGI, TUS.SOL | TUS.ASAGI, TUS.SOL, TUS.SOL | TUS.YUKARI, TUS.YUKARI, TUS.SAG | TUS.YUKARI];
+    for (const b of kutu.querySelectorAll('[data-tus]')) { const t = Number(b.dataset.tus); const bitti = (e) => { tuslar.delete(`${t}:p${e.pointerId}`); if (![...tuslar].some((x) => x.startsWith(`${t}:p`))) b.classList.remove('basili'); }; dinle(b, 'pointerdown', (e) => { e.preventDefault(); for (const x of tuslar) if (x.startsWith(`${t}:p`)) tuslar.delete(x); tut(b, e); tuslar.add(`${t}:p${e.pointerId}`); bekleyen |= t; b.classList.add('basili'); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(b, a, bitti); }
+    let m = null; const R = 46; const yonler = [TUS.SAG, TUS.SAG | TUS.ASAGI, TUS.ASAGI, TUS.SOL | TUS.ASAGI, TUS.SOL, TUS.SOL | TUS.YUKARI, TUS.YUKARI, TUS.SAG | TUS.YUKARI];
     const oku = (e) => { let x = e.clientX - m[0]; let y = e.clientY - m[1]; const u = Math.hypot(x, y); if (u > R) { m = [m[0] + x * (1 - R / u), m[1] + y * (1 - R / u)]; x *= R / u; y *= R / u; } topuz(x, y); if (u < 13) { kol = 0; return; } const yeni = yonler[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8]; if (yeni & TUS.YUKARI && !(kol & TUS.YUKARI)) bekleyen |= yeni; kol = yeni; };
-    dinle(E.kol, 'pointerdown', (e) => { if (no !== null) return; e.preventDefault(); E.kol.setPointerCapture(e.pointerId); no = e.pointerId; const r = E.yuva.getBoundingClientRect(); const o = [r.left + r.width / 2, r.top + r.height / 2]; m = Math.hypot(e.clientX - o[0], e.clientY - o[1]) < r.width * 0.75 ? o : [e.clientX, e.clientY]; oku(e); }); dinle(E.kol, 'pointermove', (e) => { if (e.pointerId === no) oku(e); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kol, a, (e) => { if (e.pointerId === no) { no = null; kol = 0; topuz(0, 0); } });
+    dinle(E.kol, 'pointerdown', (e) => { e.preventDefault(); tut(E.kol, e); no = e.pointerId; const r = E.yuva.getBoundingClientRect(); const o = [r.left + r.width / 2, r.top + r.height / 2]; m = Math.hypot(e.clientX - o[0], e.clientY - o[1]) < r.width * 0.75 ? o : [e.clientX, e.clientY]; oku(e); }); dinle(E.kol, 'pointermove', (e) => { if (e.pointerId === no) oku(e); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kol, a, (e) => { if (e.pointerId === no) { no = null; kol = 0; topuz(0, 0); } });
     dinle(E.kumanda, 'touchstart', (e) => e.preventDefault(), { passive: false });
   }
   dinle(kutu, 'pointerdown', sesAc); dinle(kutu, 'contextmenu', (e) => e.preventDefault()); dinle(kutu, 'click', (e) => { const b = e.target.closest('[data-gd]'); if (b && !b.disabled) is(b.dataset.gd); });
@@ -12842,7 +12846,7 @@ function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   const panel = (h, ad = h ? 'panel' : 'dovus') => { if (h === sonPanel) return; sonPanel = h; E.panel.hidden = !h; E.panel.innerHTML = h || ''; if (kutu.dataset.ekran !== ad) birakHepsi(); kutu.dataset.ekran = ad; };
   let sonRaund = 0;
   return {
-    var: !!sahne, sahne, duyur, canlar, olaylar, panel, cal,
+    var: !!sahne, sahne, hazir: () => !sahne || sahne.hazir(), duyur, canlar, olaylar, panel, cal,
     tus() { let g = kol | bekleyen; bekleyen = 0; for (const t of tuslar) g |= Number(t.split(':')[0]); return (g & 3) === 3 ? g & ~3 : g; },
     haber(m) { if (m === sonHaber) return; sonHaber = m; E.haber.hidden = !m; E.haber.textContent = m || ''; },
     ders(h, tamam) { const x = `${h}${tamam}`; if (x === sonDers) return; sonDers = x; E.ders.hidden = !h; E.ders.innerHTML = h || ''; E.ders.classList.toggle('tamam', !!tamam); },
@@ -12869,15 +12873,16 @@ M["dovus-bag.js"] = (() => {
 const { dinle, guncelle } = M["bulut.js"];
 
 const SUNUCU_ARA = 66; const NABIZ = 3000; const TOPLA = 2000; const DENE = 9000; const EN_COK_DENEME = 3; const ZAMAN = { '.sv': 'timestamp' };
+const SESSIZ = 500; // doğrudan hat bu kadar susarsa sunucu yolu da kullanılır
 const BUZ = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
 
 /** kuran: tanışmayı başlatan taraf (soldaki). al(paket): karşıdan gelen; tanit(h): karşının dövüşçüsü. */
-function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
-  let kapandi = false; let kes = null; let pc = null; let dc = null; let oturum = null; let cevaplanan = null; let deneme = 0; let saat = 0; let sonYaz = 0; let sonNabiz = Date.now(); let yolda = 0; let sonPaket = null; let sonT = null; let haber = 0; let sonH = null; const benim = `${yol}/${ben}`;
-  const yazdir = (v) => { yolda++; return guncelle(benim, v).catch(() => {}).finally(() => { yolda--; }); }; const acikMi = () => dc?.readyState === 'open';
-  const isle = (m) => { let p; try { p = JSON.parse(m); } catch { return; } haber = Date.now(); al(p); };
+function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit, sunucu = { dinle, guncelle } }) {
+  let kapandi = false; let kes = null; let pc = null; let dc = null; let oturum = null; let cevaplanan = null; let deneme = 0; let saat = 0; let sonYaz = 0; let sonNabiz = Date.now(); let yolda = 0; let sonPaket = null; let sonT = null; let haber = 0; let sonDogru = 0; let duymuyor = 0; let sonH = null; const benim = `${yol}/${ben}`;
+  const yazdir = (v) => { yolda++; return sunucu.guncelle(benim, v).catch(() => {}).finally(() => { yolda--; }); }; const acikMi = () => dc?.readyState === 'open';
+  const isle = (m) => { let p; try { p = JSON.parse(m); } catch { return; } haber = Date.now(); if (p?.y) duymuyor = haber; al(p); };
   const birak = () => { clearTimeout(saat); const e = pc; dc = null; pc = null; try { e?.close(); } catch { /* zaten kapalı */ } };
-  const kanal = (d) => { dc = d; d.onmessage = (e) => { if (!kapandi) isle(e.data); }; d.onopen = () => { clearTimeout(saat); if (!kapandi) yazdir({ s: null, p: null }); }; d.onclose = () => { if (d === dc && !kapandi) { dc = null; if (kuran) basla(); } }; }; // tanışma bilgisi iş bitince silinir
+  const kanal = (d) => { dc = d; d.onmessage = (e) => { if (kapandi) return; sonDogru = Date.now(); isle(e.data); }; d.onopen = () => { clearTimeout(saat); sonDogru = Date.now(); if (!kapandi) yazdir({ s: null, p: null }); }; d.onclose = () => { if (d === dc && !kapandi) { dc = null; if (kuran) basla(); } }; }; // tanışma bilgisi iş bitince silinir
   const topla = (c) => new Promise((r) => { if (c.iceGatheringState === 'complete') { r(); return; } const s = setTimeout(r, TOPLA); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(s); r(); } }); });
   const kurPc = () => { birak(); const c = new RTCPeerConnection(BUZ); pc = c; c.onconnectionstatechange = () => { if (c === pc && c.connectionState === 'failed' && !kapandi) { birak(); if (kuran) basla(); } }; return c; };
   async function basla() {
@@ -12891,7 +12896,7 @@ function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
     } catch { /* sunucu üstünden sürer */ }
   }
   yazdir({ h: ilk, t: ZAMAN, p: null, s: null });
-  dinle(`${yol}/${karsi}`, (v) => {
+  sunucu.dinle(`${yol}/${karsi}`, (v) => {
     if (kapandi || !v) return; if (v.t !== sonT) { sonT = v.t; haber = Date.now(); }
     if (v.h && v.h.o !== sonH) { const once = sonH; sonH = v.h.o; tanit(v.h); if (kuran) { if (once !== null) deneme = 0; basla(); } } // karşı taraf geldi ya da sayfasını yeniledi
     if (v.s && typeof v.s.d === 'string') tanis(v.s); if (typeof v.p === 'string' && v.p !== sonPaket) { sonPaket = v.p; isle(v.p); }
@@ -12900,8 +12905,9 @@ function hatKur({ yol, ben, karsi, kuran, ilk, al, tanit }) {
     get dogrudan() { return acikMi(); }, get haber() { return haber; }, sifirla() { if (haber) haber = Date.now(); },
     /** Her karede çağrılır; sunucu yolunda seyrekleştirir. */
     gonder(paketAl) {
-      const d = Date.now(); if (acikMi()) { if (dc.bufferedAmount < 65536) { try { dc.send(JSON.stringify(paketAl())); } catch { /* kapanıyor */ } } if (d - sonNabiz > NABIZ) { sonNabiz = d; yazdir({ t: ZAMAN }); } return; }
-      if (d - sonYaz < SUNUCU_ARA || yolda > 4) return; sonYaz = d; yazdir({ p: JSON.stringify(paketAl()), t: ZAMAN });
+      const d = Date.now(); const yolla = (m) => { if (dc.bufferedAmount < 65536) { try { dc.send(m); } catch { /* kapanıyor */ } } }; const sustu = acikMi() && d - sonDogru > SESSIZ;
+      if (acikMi() && !sustu && d - duymuyor > SESSIZ * 2) { yolla(JSON.stringify(paketAl())); if (d - sonNabiz > NABIZ) { sonNabiz = d; yazdir({ t: ZAMAN }); } return; }
+      if (d - sonYaz < SUNUCU_ARA || yolda > 4) return; sonYaz = d; const m = JSON.stringify(sustu ? { ...paketAl(), y: 1 } : paketAl()); if (acikMi()) yolla(m); yazdir({ p: m, t: ZAMAN }); // hat açık görünüp susmuşsa iki yoldan da gider
     },
     kapat() { kapandi = true; kes?.(); birak(); },
   };
@@ -17833,6 +17839,21 @@ function botTus(b, s, i) {
 
 return { SEVIYE, botKur, botTus };
 })();
+M["../oyunlar/dovus/agir.js"] = (() => {
+// Garaj Dövüşü — nakavtın ağır çekimi. Kurallar yarı hızda yürür; aradaki her karede iki adımın ortası gösterilir, görüntü hiç durmaz.
+const { DUVAR } = M["../oyunlar/dovus/dovus.js"];
+
+const AGIR = 34; // ağır çekimde geçen kural karesi
+/** Son vuruş anı ağır çekimde mi? Darbe duruşu (s.dur) zaten durgundur, uzatılmaz. */
+const agirMi = (s) => s.faz === 'nakavt' && s.dur === 0 && s.ft < AGIR && s.kazanan >= 0 && !s.o[1 - s.kazanan].can;
+/** Bu kare ile sıradakinin ortası; asıl duruma dokunmaz. */
+function yarimKare(s) {
+  const o = s.o.map((f) => ({ ...f, t: f.t + 0.5, x: Math.max(-DUVAR, Math.min(DUVAR, f.x + f.vx / 2)), y: f.y > 0 ? Math.max(0, f.y + f.vy / 2) : f.y }));
+  return { ...s, k: s.k + 0.5, ft: s.ft + 0.5, olay: [], o, mermi: s.mermi.map((q) => ({ ...q, x: q.x + 31 * q.yon })) };
+}
+
+return { agirMi, yarimKare };
+})();
 M["../oyunlar/dovus/ders.js"] = (() => {
 // Garaj Dövüşü — alıştırma: hiç dövüş oyunu oynamamış birine sekiz adımda oynanışı öğretir. Rakip yalnız adımın gerektirdiğini yapar.
 const { TUS, CAN, GUC, RAUND_SURE } = M["../oyunlar/dovus/dovus.js"];
@@ -17864,6 +17885,7 @@ M["../oyunlar/dovus/ui.js"] = (() => {
 // Garaj Dövüşü — seçim ekranı, bota karşı dövüş ve alıştırma. Yüzler üyelerin profil fotoğraflarından gelir.
 const { macKur, adim } = M["../oyunlar/dovus/dovus.js"];
 const { botKur, botTus } = M["../oyunlar/dovus/bot.js"];
+const { agirMi, yarimKare } = M["../oyunlar/dovus/agir.js"];
 const { DERS, dersKur, dersAdim, dersRakip } = M["../oyunlar/dovus/ders.js"];
 const { ekranKur, secimHtml, varsayilan, ayarAl, ayarYaz, OZEL_AD } = M["../oyunlar/dovus/ekran.js"];
 const { yuzSec, YUZ_PENCERE } = M["../oyunlar/dovus/yuz.js"];
@@ -17876,7 +17898,7 @@ const { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } = M["online.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const YEDEK = ['Kaptan', 'Kanat', 'Stoper', 'Golcü'].map((ad, i) => ({ id: `yedek-${i}`, ad })); // üye listesi açılmayan yerde
-const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = Object.entries(YER_AD); const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
+const HAZIR_BEKLE = 6000; const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = Object.entries(YER_AD); const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
 
 function baslat(kok) {
   let uyeler = null; let kapandi = false; let mac = null; let ayar = ayarAl(aktifUye()?.id); let pencere = false;
@@ -17900,7 +17922,7 @@ function baslat(kok) {
   };
   const oyna = (dersli) => {
     mac?.kapat(); sakla(); sesAc(); const kim = [ayar.ben, ayar.rakip]; const r = varsayilan(ayar.rakip); const tip = [ayar.tip, r.tip]; const kisi = kim.map((id, i) => ({ ad: kisa(id), foto: fotoAl(id), renk: i ? r.renk : ayar.renk, yuz: ayar.yuz[id] }));
-    let s; let bot; let ders; let durdu; let bitti; let ozet; let yavas = 0;
+    let s; let bot; let ders; let durdu; let bitti; let ozet; let yarim = false; let bekle = performance.now() + HAZIR_BEKLE;
     const kur = (d) => { s = macKur(tip); bot = botKur(ayar.zor, Date.now()); ders = d ? dersKur() : null; if (d) s.ft = 90; durdu = false; bitti = false; ozet = [0, 0]; V.panel(''); V.ders(''); V.sifirla(s); if (d) dersYaz(); };
     const dersYaz = (tamam) => V.ders(ders ? `<button type="button" data-gd="dersgec">Geç</button><b>${tamam ? 'Tamam!' : `${ders.no + 1} / ${DERS.length}`}</b><span>${esc(DERS[ders.no].yazi)}</span>` : '', tamam);
     const V = ekranKur(kok, { kisi, arena: ayar.arena, ben: 0, is: (ad) => {
@@ -17911,7 +17933,8 @@ function baslat(kok) {
     kur(dersli);
     const dur = dongu(1 / 60, () => {
       if (durdu) return; if (bitti) { s.k++; s.o.forEach((f) => { f.t++; }); V.ilerle(s, true); return; }
-      if (!ders && s.faz === 'nakavt' && s.ft < 46 && s.kazanan >= 0 && !s.o[1 - s.kazanan].can && yavas++ % 3) return; // nakavt ağır çekim
+      if (bekle) { if (!V.hazir() && performance.now() < bekle) { V.haber('Dövüş yeri hazırlanıyor'); return; } bekle = 0; V.haber(''); } // modeller dövüşün ortasında yüklenip takılmasın
+      if (!ders && agirMi(s) && (yarim = !yarim)) { V.ilerle(yarimKare(s)); return; } // nakavt ağır çekim
       adim(s, V.tus(), ders ? dersRakip(ders, s) : botTus(bot, s, 1)); V.olaylar(s.olay, s); for (const o of s.olay) if (o.ad === 'vurdu') ozet[o.i]++;
       if (ders && s.faz === 'dovus') { const d = dersAdim(ders, s); if (d === 'tamam') { cal('dolu'); dersYaz(true); } else if (d === 'gecti') dersYaz(); else if (d === 'bitti') { ders = null; durdu = true; V.ders(''); V.panel('<h2>Hazırsın!</h2><p>Temel hareketlerin hepsini yaptın.</p><button type="button" class="ana" data-gd="rovans">Dövüşe çık</button><button type="button" data-gd="kadro">Seçime dön</button>'); return; } }
       const m = s.olay.find((o) => o.ad === 'macbitti'); if (m) { bitti = true; cal(m.kazanan ? 'maglup' : 'galip'); V.panel(`<h2>${m.kazanan ? `${esc(kisi[1].ad)} kazandı` : 'Kazandın!'}</h2><p>Raund ${s.o[0].galip}–${s.o[1].galip}, vuruş ${ozet[0]}–${ozet[1]}</p>${m.kazanan ? '<button type="button" class="ana" data-gd="rovans">Rövanş</button>' : '<button type="button" class="ana" data-gd="sonraki">Sıradaki rakip</button><button type="button" data-gd="rovans">Rövanş</button>'}<button type="button" data-gd="kadro">Seçime dön</button>`, 'sonuc'); }

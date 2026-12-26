@@ -56,6 +56,7 @@ const SON = `${BAS}in vec2 vU; uniform sampler2D uA; uniform sampler2D uB; unifo
 const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 export const dogruR = (h) => onalti(h).map((x) => x * x * (x * 0.305 + 0.695));
 
+let bilinen = null; // bu telefona uyan çözünürlük: sonraki dövüş aramaya baştan başlamaz
 /** Motoru kurar; WebGL2 yoksa null. */
 export function gercekMotor(tuval) {
   const g = tuval.getContext('webgl2', { antialias: false, alpha: false, powerPreference: 'high-performance' }); if (!g) return null;
@@ -83,8 +84,8 @@ export function gercekMotor(tuval) {
   kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
 
   // çözünürlük ve etkiler: yavaş telefonda kendiliğinden düşer
-  let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; let sade = false;
-  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 1500) return; const pay = f > 60 ? 0.12 : 0.04; agir = agir * (1 - pay) + (f > 24 ? pay : 0); if (agir > 0.7) { if (oran > 1.3) oran = Math.max(1.3, oran - 0.35); else if (!sade) sade = true; else if (oran > 0.8) oran = Math.max(0.8, oran - 0.25); agir = 0; } };
+  let oran = Math.min(bilinen?.oran ?? 2, window.devicePixelRatio || 1); let son = 0; let agir = 0; let sade = bilinen?.sade ?? false;
+  const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 1500) return; const pay = f > 40 ? 0.12 : 0.05; agir = agir * (1 - pay) + (f > 24 ? pay : 0); if (agir > 0.7) { if (oran > 1.3) oran = Math.max(1.3, oran - 0.35); else if (!sade) sade = true; else if (oran > 0.8) oran = Math.max(0.8, oran - 0.25); agir = 0; bilinen = { oran, sade }; } };
   const katman = (w, h) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.RGBA8, w, h); suz(g.LINEAR, false); const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, t, 0); return { t, f, w, h }; };
   const hedefKur = (w, h) => {
     if (H?.w === w && H.h === h) return; if (H) { for (const k of [H.a, H.b, H.c, H.d]) { g.deleteTexture(k.t); g.deleteFramebuffer(k.f); } g.deleteRenderbuffer(H.r); g.deleteRenderbuffer(H.z); g.deleteFramebuffer(H.ms); }
