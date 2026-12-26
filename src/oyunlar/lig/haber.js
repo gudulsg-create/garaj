@@ -1,5 +1,5 @@
 // Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz.
-import { KULUPLER, LIG_N } from './kadro.js';
+import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
 import { puanDurumu, krallik, fikstur, KULUP_BILGI, HAFTA, kupaSirasi } from './sezon.js';
 import { KUPA, GECE, ARALIK, kupaMaci, kazanan } from './kupa.js';
 import { kisaAd } from './anlatim.js';
@@ -63,7 +63,7 @@ function kadroHaberi(s) {
 
 function transferHaberi(s) {
   const l = (s.tr ?? []).filter((x) => x[4] === s.hafta - 1 && x[2] >= 0); if (!l.length) return null; const z = [...l].sort((a, b) => (b[5] ?? 0) - (a[5] ?? 0)); const [a, i, b, , , u] = z[0]; const mn = (x) => `${x.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} milyon €`; const isim = oy(a, i)?.ad; if (!isim) return null;
-  return { etiket: 'Transfer', baslik: `${kisaAd(isim)} artık ${ekle(ad(b), 'de')}`, ozet: `${isim}, ${ekle(ad(a), 'den')} ${ekle(ad(b), 'e')} ${mn(u)} karşılığında geçti.`, govde: z.length > 1 ? [`Diğer transferler: ${z.slice(1, 6).map(([p, j, q, , , c]) => `${kisaAd(oy(p, j).ad)} (${ad(p)} → ${ad(q)}, ${mn(c)})`).join(', ')}.`] : [], k: b };
+  return { etiket: 'Transfer', baslik: `${kisaAd(isim)} artık ${ekle(ad(b), 'de')}`, ozet: a === SERBEST ? `Boştaki ${isim}, açık artırmada ${mn(u)} veren ${ekle(ad(b), 'e')} imza attı.` : `${isim}, ${ekle(ad(a), 'den')} ${ekle(ad(b), 'e')} ${mn(u)} karşılığında geçti.`, govde: z.length > 1 ? [`Diğer transferler: ${z.slice(1, 6).map(([p, j, q, , , c]) => `${kisaAd(oy(p, j).ad)} (${ad(p)} → ${ad(q)}, ${mn(c)})`).join(', ')}.`] : [], k: b };
 }
 
 function kralHaberi(s) { const l = krallik(s); if (s.sonuc.length < 4 || l.length < 3) return null; const [a, b] = l; const isim = (x) => oy(x.k, x.i).ad; return { etiket: 'Krallık', baslik: a.n === b.n ? 'Gol krallığında baş başa yarış' : `Krallıkta ${kisaAd(isim(a))} önde`, ozet: `${isim(a)} (${ad(a.k)}) ${a.n} golde.`, govde: [`Takipçileri: ${l.slice(1, 5).map((x) => `${kisaAd(isim(x))} (${ad(x.k)}, ${x.n})`).join(', ')}.`], k: a.k }; }

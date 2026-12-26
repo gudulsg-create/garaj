@@ -2,7 +2,7 @@ import test from 'node:test'; import assert from 'node:assert/strict';
 import { KULUPLER, LIG_N, kadroKur } from '../../src/oyunlar/lig/kadro.js'; import { yerler, DIZILIS } from '../../src/oyunlar/lig/motor.js'; import { anlat } from '../../src/oyunlar/lig/anlatim.js';
 import { fikstur, yeniSezon, haftaOyna, puanDurumu, enIyi, HAFTA, krallik } from '../../src/oyunlar/lig/sezon.js';
 test('18 kulüp, her birinde en az 2 kaleci ve 22 oyuncu, kimse iki kulüpte değil', () => {
-  assert.equal(LIG_N, 18); assert.equal(KULUPLER.length, 62); const g = new Map();
+  assert.equal(LIG_N, 18); assert.equal(KULUPLER.length, 63); const g = new Map();
   for (const k of KULUPLER.slice(0, 18)) { assert.ok(k.oyuncular.length >= 22, k.ad); assert.ok(k.oyuncular.filter((o) => o.mv === 'K').length >= 2, k.ad); for (const o of k.oyuncular) { assert.ok(o.ad && ['K', 'D', 'O', 'F', 'DO', 'OF', 'DF'].includes(o.mv) && o.guc >= 55 && o.guc <= 95, `${k.ad} ${o.ad}`); assert.ok(!g.has(o.ad), `${o.ad}: ${g.get(o.ad)} ve ${k.ad}`); g.set(o.ad, k.ad); } }
 });
 test('fikstür: herkes herkesle içeride ve dışarıda bir kez, haftada bir maç', () => { const F = fikstur('a'); assert.equal(F.length, 34); const c = new Set(); for (const h of F) { assert.equal(new Set(h.flatMap((m) => [m.e, m.d])).size, 18); h.forEach((m) => c.add(`${m.e}-${m.d}`)); } assert.equal(c.size, 306); });

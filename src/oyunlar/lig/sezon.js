@@ -2,6 +2,7 @@
 import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
 import { kupaKur, katilanlar, geceMaclari, penaltilar, kazanan, KUPA, ARALIK } from './kupa.js';
 import { ilkKasa, macGeliri, gelir, botTransfer } from './transfer.js';
+import { firsatAc, firsatKapat } from './firsat.js';
 import { GERCEK } from './gercek.js';
 import { zar, karma, karistir, kis } from './ortak.js';
 import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './motor.js';
@@ -53,12 +54,12 @@ export const hedefYazi = (h) => (h === 1 ? 'Şampiyon ol' : h === 15 ? 'Ligde ka
 export function yeniSezon(kulup, tohum, no = 1, onceki = null) {
   kadroKur([]); const durum = KULUPLER.slice(0, N).map((k) => { const [, o, p] = GERCEK.puan[k.id]; return k.oyuncular.map(() => ({ ...bosDurum(), moral: Math.round(46 + (p / o) * 9) })); }); // moral gerçek ligdeki puanla başlar
   const s = { v: 2, no, kulup, tohum, hafta: 0, kg: 0, sonuc: [], durum, kasa: durum.map((_, k) => ilkKasa(k)), tr: [], ek: {}, kupa: kupaKur(tohum, katilanlar(onceki)), taktik: { ...VARSAYILAN, dizilis: '4-3-3' }, on: null, sonMac: null };
-  if (kulup >= 0) s.on = enIyi(KULUPLER[kulup], durum[kulup], s.taktik.dizilis).on; return s;
+  if (kulup >= 0) s.on = enIyi(KULUPLER[kulup], durum[kulup], s.taktik.dizilis).on; firsatAc(s); return s;
 }
 /** Eski sürümün kaydını yeniye taşır; ilerlemiş sezonda o yıl kupa yoktur. */
 export function tamamla(s) {
   if (!s || (s.v !== 1 && s.v !== 2)) return null; if (s.v === 1) { s.v = 2; s.tr = []; s.ek = {}; s.kg = s.hafta < ARALIK ? 0 : 6; kadroKur([]); s.durum.forEach((D, k) => { while (D.length < KULUPLER[k].oyuncular.length) D.push(bosDurum()); }); s.kasa = s.durum.map((_, k) => ilkKasa(k)); s.kupa = s.kg ? null : kupaKur(s.tohum, katilanlar(null)); }
-  kadroKur(s.tr); return s;
+  kadroKur(s.tr); firsatAc(s); return s;
 }
 /** Sırada kupa gecesi mi var? */
 export const kupaSirasi = (s) => !!s.kupa && s.kg < 6 && s.hafta >= ARALIK * (s.kg + 1);
@@ -109,7 +110,7 @@ function etkile(s, k, i, x, t, lig, aday) {
 const macOzeti = (m, x, A, B, hakem, ek) => ({ e: m.e, d: m.d, ...x, sure: undefined, hakem: hakem.ad, t: [A.t, B.t], on: [A.on11, B.on11], ...ek });
 /** Bu haftayı oynatır, durumu ilerletir; s.kulup'ün maçını döner. Grupta (s.grup) her telefon aynı maçları hesaplar. */
 export function haftaOyna(s) {
-  kadroKur(s.tr); botTransfer(s); const hafta = []; const M = []; let benim = null;
+  kadroKur(s.tr); firsatKapat(s); botTransfer(s); const hafta = []; const M = []; let benim = null;
   for (const m of fikstur(s.tohum)[s.hafta]) {
     const A = taraf(s, m.e, m.d, true); const B = taraf(s, m.d, m.e, false); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = macHakemi(s, m);
     const x = macOyna(A, B, `${s.tohum}|${s.hafta}|${m.e}-${m.d}`, { hakem, ayrinti: bizim || !!s.grup, saha: sahaEtkisi(s, m) }); hafta.push([m.e, m.d, ...x.skor]); // grupta her telefon aynı maçı hesaplar, ayrıntı hep açık
@@ -117,13 +118,13 @@ export function haftaOyna(s) {
   }
   const aday = []; for (const { m, x, t } of M) [m.e, m.d].forEach((k, i) => { etkile(s, k, i, x, t[i], true, aday); const g = macGeliri(k); gelir(s, k, g * 0.5 + (i ? 0 : g) + (x.skor[i] > x.skor[1 - i] ? 0.3 : 0)); });
   s.onbir = haftaninOnbiri(aday); for (const [k, i] of s.onbir) s.durum[k][i].moral = Math.min(100, s.durum[k][i].moral + 8);
-  s.sonuc.push(hafta); s.sonMac = benim; s.hafta++; return benim;
+  s.sonuc.push(hafta); s.sonMac = benim; s.hafta++; firsatAc(s); return benim;
 }
 /** Kupa gecesi primi (milyon €): grupta galibiyet, beraberlik; sonra her tur. */
 export const kupaPrimi = (c, gece, sonuc) => Math.round(KUPA[c].carpan * (gece < 3 ? { g: 2, b: 0.7, m: 0 }[sonuc] : sonuc === 'g' ? [4, 6, 10][gece - 3] : 0) * 10) / 10;
 /** Kupa gecesini oynatır: üç kupanın bütün maçları. s.kulup'ün maçını döner, yoksa null. */
 export function kupaOyna(s) {
-  kadroKur(s.tr); let benim = null; const gece = s.kg;
+  kadroKur(s.tr); firsatKapat(s); let benim = null; const gece = s.kg;
   for (const c of Object.keys(KUPA)) {
     const K = s.kupa[c]; const l = [];
     for (const m of geceMaclari(K, gece)) {
@@ -134,7 +135,7 @@ export function kupaOyna(s) {
     }
     K.m.push(l);
   }
-  s.kg++; if (benim) s.sonMac = benim; return benim;
+  s.kg++; firsatAc(s); if (benim) s.sonMac = benim; return benim;
 }
 
 /** Puan durumu: [{k, o, g, b, m, a, y, av, p, form}] */

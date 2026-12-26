@@ -1,5 +1,5 @@
 // Garaj Ligi — para ve transfer (saf): oyuncu değeri, kulüp kasası, dönemler, günün listesi, alım ve satım. Paralar milyon €.
-import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
+import { KULUPLER, LIG_N, SERBEST, kadroKur } from './kadro.js';
 import { zar, karistir, kis } from './ortak.js';
 
 export const GIRIS = 500;
@@ -18,13 +18,16 @@ export const ilkKasa = (k) => yuvar(3 * Math.exp((kulupGucu(k) - 69) / 5.8));
 export const macGeliri = (k) => yuvar(0.25 * Math.exp((kulupGucu(k) - 70) / 9));
 
 const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
-const verebilir = (k, o) => { const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
+export const verebilir = (k, o) => { const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
+/** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */
+export const bagli = (s, k) => (s.firsat?.l ?? []).reduce((t, x) => (x.alici === k ? { n: t.n + 1, p: t.p + x.p } : t), { n: 0, p: 0 });
+export const bosKasa = (s, k) => yuvar(s.kasa[k] - bagli(s, k).p);
 /** Günün transfer listesi: her gün 12 oyuncu, rayiç fiyata yakın. [{k, i, ucret}] */
 export function pazar(s) {
   if (donem(s) < 0) return []; const r = zar(`${gun(s)}|pazar`); const insan = s.insan ?? [s.kulup]; const l = [];
   const cek = (n, uygun) => { const a = karistir(uygun, r); for (const [k, o] of a) { if (n <= 0) break; if (l.some((x) => x.k === k)) continue; l.push({ k, i: o.i, ucret: yuvar(deger(o) * (0.9 + r() * 0.35)) }); n--; } };
   const taban = (k) => { const T = KULUPLER[k].oyuncular.filter((o) => o.i < KULUPLER[k].taban); return T; }; // liste gün içinde değişmesin diye asıl kadrodan çekilir, sonra gidenler elenir
-  const lig = [...Array(LIG_N).keys()].filter((k) => !insan.includes(k)); const avr = KULUPLER.map((_, k) => k).slice(LIG_N);
+  const lig = [...Array(LIG_N).keys()].filter((k) => !insan.includes(k)); const avr = KULUPLER.map((_, k) => k).slice(LIG_N, SERBEST);
   const sirali = (k) => [...taban(k)].sort((a, b) => b.guc - a.guc || a.i - b.i);
   cek(3, lig.flatMap((k) => sirali(k).slice(12, 22).map((o) => [k, o]))); cek(4, lig.flatMap((k) => sirali(k).slice(4, 13).map((o) => [k, o]))); cek(12 - l.length, avr.flatMap((k) => sirali(k).slice(6).map((o) => [k, o])));
   return l.filter(({ k, i }) => !KULUPLER[k].oyuncular[i].gitti && verebilir(k, KULUPLER[k].oyuncular[i]));
@@ -33,8 +36,8 @@ export function pazar(s) {
 export function istenen(s, k, i) { const x = pazar(s).find((y) => y.k === k && y.i === i); if (x) return x.ucret; const o = KULUPLER[k].oyuncular[i]; return yuvar(deger(o) * (enIyi11(k).includes(o) ? 1.7 : 1.35)); }
 /** Alım neden olmaz? Olursa null. */
 export function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
-  const o = KULUPLER[k].oyuncular[i]; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
-  if (!verebilir(k, o)) return 'Kulübü kadrosu daraldığı için satmıyor.'; if (kadrosu(alici).length >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; if (s.kasa[alici] < ucret) return 'Kasandaki para yetmiyor.'; return null;
+  const o = KULUPLER[k].oyuncular[i]; if (s.firsat?.l.some((x) => x.k === k && x.i === i)) return 'Bugün açık artırmada; Fırsat bölümünden teklif ver.'; if (k === SERBEST) return 'Boştaki oyuncu yalnız açık artırmayla alınır.'; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
+  if (!verebilir(k, o)) return 'Kulübü kadrosu daraldığı için satmıyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; if (bosKasa(s, alici) < ucret) return s.kasa[alici] < ucret ? 'Kasandaki para yetmiyor.' : 'Paranın bir kısmı açık artırmadaki teklifine ayrıldı.'; return null;
 }
 /** Oyuncuyu taşır: kadro, durum, kasa ve geçmiş birlikte ilerler. */
 export function tasi(s, k, i, alici, ucret) {
@@ -47,7 +50,7 @@ export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = e
 /** Oyuncuna bugün gelen teklif: {k, ucret} ya da null (bugün ilgilenen yok). */
 export function teklif(s, k, i) {
   if (donem(s) < 0) return null; const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
-  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && !insan.includes(j) && kadrosu(j).length < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || s.kasa[j] >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
+  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || s.kasa[j] >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
 }
 export function satEngel(k, i) { const l = kadrosu(k); const o = KULUPLER[k].oyuncular[i]; if (l.length <= 18) return 'En az 18 oyuncun kalmalı.'; if (o.mv === 'K' && l.filter((x) => x.mv === 'K').length <= 2) return 'En az 2 kalecin kalmalı.'; return null; }
 export function sat(s, k, i) { const t = teklif(s, k, i); const e = !t ? 'Bugün teklif yok.' : satEngel(k, i); if (e) return e; tasi(s, k, i, t.k, t.ucret); return null; }

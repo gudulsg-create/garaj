@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { KULUPLER, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { Benzetim } from '../platform/kural-benzetim.js';
 import { canliKur, sezonKaydi, sezonDurumu, aksam } from '../../src/oyunlar/lig/canli.js';
 import { sezonuKur, coinHareketleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
@@ -34,6 +35,7 @@ test('taktik 20.30’a kadar gizli ve değişebilir, sonra kilitli', () => {
 });
 test('işlem ve coin: yalnız kendi adına, yalnız o günün saatinde', () => {
   const d = kur(); ac(d); d.yaz('ub', 'lig/katilim/1/b', TS, T0); const x = { u: 'b', z: TS, tur: 'al', k: 3, i: 4 }; const z = BAS - 9;
+  assert.ok(d.yaz('ub', 'lig/islem/1/g0/f1', { u: 'b', z: TS, tur: 'teklif', k: SERBEST, i: KULUPLER[SERBEST].oyuncular.length - 1, p: 2.4 }, z)); // açık artırma teklifi aynı kurallardan geçer
   assert.ok(d.yaz('ub', 'lig/islem/1/g0/x1', x, z)); assert.equal(d.yaz('ub', 'lig/islem/1/g0/x1', x, z), false);
   for (const [u, p, v, t] of [['uc', 'lig/islem/1/g0/x2', x, z], ['ub', 'lig/islem/1/g1/x2', x, z], ['ub', 'lig/islem/1/g0/x2', x, BAS + 1], ['ub', 'lig/islem/1/g0/x2', { ...x, tur: 'hile' }, z], ['ub', 'lig/islem/1/g0/x2', { ...x, z: 5 }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g0', n: 5000, z: TS }, z], ['uc', 'lig/coin/1/b/c2', { g: 'g0', n: 500, z: TS }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g3', n: 500, z: TS }, z]]) assert.equal(d.yaz(u, p, v, t), false, JSON.stringify([p, v]));
   assert.ok(d.yaz('ub', 'lig/coin/1/b/c1', { g: 'g0', n: 500, z: TS }, z));

@@ -5,6 +5,7 @@ import { karma } from './ortak.js';
 import { GERCEK } from './gercek.js';
 import { HAM } from './kadro-ham.js';
 import { AVRUPA_HAM } from './avrupa.js';
+import { SERBEST_HAM } from './serbest.js';
 
 
 const sinir = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -23,6 +24,10 @@ export const KULUPLER = [...HAM, ...AVRUPA_HAM].map((h) => {
   const enCok = Math.max(1, ...l.map((o) => o.mac));
   return { id: h.id, ad: h.ad, kisa: h.kisa, renk: h.renk, duzey: h.duzey, kupa: h.kupa ?? null, taban: l.length, oyuncular: l.map((o, i) => ({ i, no: o.no, ad: o.ad, mv: o.mv, yas: o.yas, guc: Math.min(95, (o.g ?? guc(o, h.duzey, enCok)) + formEk(h.id, o.no)), form: formEk(h.id, o.no) })) };
 });
+
+/** Boştaki oyuncular da sonda bir kulüp gibi durur, böylece transfer kaydı onlar için de aynı çalışır. Maç oynamaz, listelerde görünmez. */
+export const SERBEST = KULUPLER.length;
+KULUPLER.push({ id: 'serbest', ad: 'Boşta', kisa: '–', renk: ['#8d86a8', '#5d5678'], duzey: 75, kupa: null, taban: SERBEST_HAM.split('\n').length, oyuncular: SERBEST_HAM.split('\n').map((x, i) => { const [no, ad, mv, yas, g, son] = x.split('|'); return { i, no: Number(no), ad, mv, yas: Number(yas) || null, guc: Number(g), form: 0, son }; }) });
 
 let kurulu = '';
 /** Transferleri asıl kadrolara uygular: [[eski kulüp, sıra, yeni kulüp, forma no, hafta, ücret]]. Giden oyuncu eski yerinde "gitti" olarak kalır, yenisi sona eklenir; böylece eski maçlardaki sıralar bozulmaz. */
