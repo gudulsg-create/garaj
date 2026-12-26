@@ -3,7 +3,7 @@ const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
 /** durum: acik | oyun | bitti | iptal; oyunda: hâlâ oynuyor ve kalkabilir; kisi: oyundaki kişi. → null ya da {tip, baslik, yazi, tus, kalsin, sonradan} */
 export function cikisSorusu({ m, u, durum, bot = false, oyunda = false, kisi = 2 }) {
   if (!m || !u || m.tur) return null;
-  if (bot) return durum === 'oyun' ? { tip: 'bot', baslik: 'Oyun yarım kalıyor', yazi: 'Masayı kapatırsan bu bot oyunu silinir.', tus: 'Masayı kapat', kalsin: 'Sonra devam ederim', sonradan: true } : null;
+  if (bot) return durum === 'oyun' ? { tip: 'bot', baslik: 'Oyun yarım kalıyor', yazi: 'Masayı kapatırsan bu oyun silinir.', tus: 'Masayı kapat', kalsin: 'Sonra devam ederim', sonradan: true } : null;
   if (m.kurucu !== u) return null;
   if (durum === 'acik') return { tip: 'iptal', baslik: 'Masan açık duruyor', yazi: 'Açık bırakırsan salonda görünür, isteyen oturabilir.', tus: 'Masayı kapat', kalsin: 'Açık kalsın', sonradan: true };
   if (durum !== 'oyun' || !oyunda) return null;

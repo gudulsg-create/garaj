@@ -10,6 +10,7 @@ import { tombala, pisti, penalti, zar, YENI_SIMGE } from './yeni-ekran.js';
 import { istif, ISTIF_SIMGE } from './istif-ekran.js';
 import { lingo, kelimeislem, KELIME_SIMGE } from './kelime-ekran.js';
 import { kartSahnesi } from './kart-uc.js';
+import { notBos, notlariDuzelt, notDegistir, notHtml, notOku } from './sudoku-not.js';
 
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const RENK = ['♠', '♥', '♦', '♣']; const RAD = ['maça', 'kupa', 'karo', 'sinek']; const DEGER = ['2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A'];
 const simge = (r) => `<i class="sm ${r === 1 || r === 2 ? 'kirmizi' : ''}">${RENK[r]}︎</i>`;
@@ -135,20 +136,20 @@ const yuzbir = {
 };
 
 // ---------- Sudoku ----------
-const kayitAdi = (id) => `garaj-sudoku-${id}`;
+const kayitAdi = (id) => `garaj-sudoku-${id}`; const notYukle = (id) => { let l = null; try { l = JSON.parse(localStorage.getItem(`${kayitAdi(id)}-not`)); } catch { /* yok say */ } return notlariDuzelt(l); };
 const sudoku = {
   not: (o, i) => `%${Math.round((100 * o.s.dolu[i]) / Math.max(1, o.s.bulmaca.filter((x) => !x).length))} doldurdu`.replace(/%\d{3,}/, '%100'),
   ciz(e) {
-    const { s, b, yerel, id } = e; if (!yerel.cevap) { try { yerel.cevap = JSON.parse(localStorage.getItem(kayitAdi(id))); } catch { /* yok say */ } if (yerel.cevap?.length !== 81) yerel.cevap = Array(81).fill(0); yerel.not = Array.from({ length: 81 }, () => []); yerel.gonderilen = 0; }
+    const { s, b, yerel, id } = e; if (!yerel.cevap) { try { yerel.cevap = JSON.parse(localStorage.getItem(kayitAdi(id))); } catch { /* yok say */ } if (yerel.cevap?.length !== 81) yerel.cevap = Array(81).fill(0); yerel.not = notYukle(id); yerel.gonderilen = 0; }
     const bos = s.bulmaca.filter((x) => !x).length; const t = s.bulmaca.map((x, i) => x || yerel.cevap[i]); const k = yerel.kare; const cakisan = (i) => t[i] && t.some((v, j) => v === t[i] && j !== i && (Math.floor(i / 9) === Math.floor(j / 9) || i % 9 === j % 9 || (Math.floor(i / 27) === Math.floor(j / 27) && Math.floor((i % 9) / 3) === Math.floor((j % 9) / 3))));
     const kalan = Array.from({ length: 10 }, (_, d) => 9 - t.filter((x) => x === d).length); const oynar = b >= 0 && s.aktif[b] && !s.bitti;
-    return `${oyuncular(e, (i) => `%${Math.min(100, Math.round((100 * (i === b ? yerel.cevap.filter(Boolean).length : s.dolu[i])) / bos))} doldurdu`)}<p class="km-sure">Kalan süre ${e.saat}</p><div class="km-sudoku">${t.map((v, i) => `<button data-kare="${i}" class="${s.bulmaca[i] ? 'verili' : ''} ${k === i ? 'secili' : k != null && (Math.floor(k / 9) === Math.floor(i / 9) || k % 9 === i % 9) ? 'iz' : ''} ${v && k != null && t[k] === v && k !== i ? 'ayni' : ''} ${cakisan(i) && !s.bulmaca[i] ? 'yanlis' : ''}" aria-label="${Math.floor(i / 9) + 1}. satır ${(i % 9) + 1}. sütun ${v || 'boş'}">${v || (yerel.not[i].length ? `<small>${yerel.not[i].join('')}</small>` : '')}</button>`).join('')}</div>
-      ${oynar ? `<div class="km-rakam">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-rakam="${d}" ${kalan[d] <= 0 ? 'disabled' : ''}>${d}</button>`).join('')}<button data-rakam="0">Sil</button><button data-notlu aria-pressed="${!!yerel.notlu}" class="${yerel.notlu ? 'secili' : ''}">Not</button></div>` : ''}${durum(yerel.mesaj ?? (oynar ? 'Bulmacayı ilk bitiren ortadaki coini alır.' : ''), false)}`;
+    return `${oyuncular(e, (i) => `%${Math.min(100, Math.round((100 * (i === b ? yerel.cevap.filter(Boolean).length : s.dolu[i])) / bos))} doldurdu`)}<p class="km-sure">Kalan süre ${e.saat}</p><div class="km-sudoku">${t.map((v, i) => `<button data-kare="${i}" class="${s.bulmaca[i] ? 'verili' : ''} ${k === i ? 'secili' : k != null && (Math.floor(k / 9) === Math.floor(i / 9) || k % 9 === i % 9) ? 'iz' : ''} ${v && k != null && t[k] === v && k !== i ? 'ayni' : ''} ${cakisan(i) && !s.bulmaca[i] ? 'yanlis' : ''}" aria-label="${Math.floor(i / 9) + 1}. satır ${(i % 9) + 1}. sütun ${v || `boş${notOku(yerel.not[i])}`}">${v || notHtml(yerel.not[i])}</button>`).join('')}</div>
+      ${oynar ? `<div class="km-rakam">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map((d) => `<button data-rakam="${d}" ${kalan[d] <= 0 ? 'disabled' : ''}>${d}</button>`).join('')}<button data-rakam="0">Sil</button>${[['orta', 'Orta'], ['kose', 'Köşe']].map(([y, ad]) => `<button data-notlu="${y}" aria-label="${ad} notu" aria-pressed="${yerel.notlu === y}" class="${yerel.notlu === y ? 'secili' : ''}">${ad}</button>`).join('')}</div>` : ''}${durum(yerel.mesaj ?? (!oynar ? '' : yerel.notlu ? `Seçtiğin sayı karenin ${yerel.notlu === 'orta' ? 'ortasına' : 'köşesine'} not olarak yazılır.` : s.n === 1 ? 'Boş kareye dokun, alttan sayını seç.' : 'Bulmacayı ilk bitiren ortadaki coini alır.'), false)}`;
   },
   tikla({ s, b, yerel, ciz, oyna, id }, x, dugme) {
-    if (x.kare) { yerel.kare = Number(x.kare); ciz(); return; } if ('notlu' in dugme.dataset) { yerel.notlu = !yerel.notlu; ciz(); return; } const k = yerel.kare; if (!x.rakam || k == null || s.bulmaca[k] || !s.aktif[b]) return; const d = Number(x.rakam);
-    if (yerel.notlu && d) { const n = yerel.not[k]; yerel.not[k] = n.includes(d) ? n.filter((y) => y !== d) : [...n, d].sort(); yerel.cevap[k] = 0; } else { yerel.cevap[k] = yerel.cevap[k] === d ? 0 : d; yerel.not[k] = []; sudokuEfekti(s, yerel.cevap, k); }
-    try { localStorage.setItem(kayitAdi(id), JSON.stringify(yerel.cevap)); } catch { /* yok say */ } yerel.mesaj = undefined; const dolu = yerel.cevap.filter(Boolean).length; const bos = s.bulmaca.filter((y) => !y).length;
+    if (x.kare) { yerel.kare = Number(x.kare); ciz(); return; } if ('notlu' in dugme.dataset) { yerel.notlu = yerel.notlu === x.notlu ? null : x.notlu; ciz(); return; } const k = yerel.kare; if (!x.rakam || k == null || s.bulmaca[k] || !s.aktif[b]) return; const d = Number(x.rakam);
+    if (yerel.notlu && d) { yerel.not[k] = notDegistir(yerel.not[k], yerel.notlu, d); yerel.cevap[k] = 0; } else { yerel.cevap[k] = yerel.cevap[k] === d ? 0 : d; yerel.not[k] = notBos(); sudokuEfekti(s, yerel.cevap, k); }
+    try { localStorage.setItem(kayitAdi(id), JSON.stringify(yerel.cevap)); localStorage.setItem(`${kayitAdi(id)}-not`, JSON.stringify(yerel.not)); } catch { /* yok say */ } yerel.mesaj = undefined; const dolu = yerel.cevap.filter(Boolean).length; const bos = s.bulmaca.filter((y) => !y).length;
     if (dolu === bos) { const c = s.bulmaca.map((y, i) => y || yerel.cevap[i]).join(''); if (c === s.cozum.join('')) { yerel.mesaj = 'Çözdün, gönderiliyor…'; oyna(`b|${c}`, [], true); } else yerel.mesaj = 'Bir yerde hata var, kontrol et.'; } else if (Math.abs(dolu - yerel.gonderilen) >= 4) { yerel.gonderilen = dolu; oyna(`i|${dolu}`, [], true); } ciz();
   },
 };

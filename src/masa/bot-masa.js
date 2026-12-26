@@ -1,6 +1,6 @@
 // Garaj — botlu masa (saf): bütün kayıtlar veritabanı yerine telefondaki ağaçta durur, botların işi bu ağaca bakılarak belirlenir.
 // Ağaç: {masa: {id: …}, hamle, kart, acik, kacek, tuz}; yollar veritabanındakilerle aynı biçimdedir, bu yüzden masa ekranları aynen kullanılır.
-import { KMASA, TOPLU, kmasaOynat, kmasaDurumu, karistir } from './kmasa-mantik.js';
+import { KMASA, TOPLU, masaSuresi, kmasaOynat, kmasaDurumu, karistir } from './kmasa-mantik.js';
 import { MASA_OYUNLARI, masaOynat, masaDurumu } from './masa-mantik.js';
 import { botHamle, acilanlar, istifSec, penaltiSec, penaltiVur, penaltiAtla, satrancDurumu, damaDurumu } from './bot-zeka.js';
 import { muhur } from './penalti.js';
@@ -17,8 +17,8 @@ export const botAdi = (u) => `${BOTLAR[Number(u.slice(3)) - 1]} Bot`;
 export const botSayilari = (oyun) => { const k = KMASA[oyun]; if (!k) return [1]; return (k.sayilar ?? Array.from({ length: k.en - k.az + 1 }, (_, i) => k.az + i)).map((n) => n - 1).filter((n) => n <= 3 || n === 5 || n === 9); };
 
 /** Yeni botlu masanın ağacı. ben: {id, ad} */
-export function botAgaci(id, { oyun, bahis, ek, bot }, ben, t) {
-  const ortak = { oyun, bahis, sure: TOPLU[oyun] ?? 604800, kurucu: ben.id }; const adlar = BOTLAR.map((_, i) => i + 1).sort((a, b) => karma(`${id}|${a}`) - karma(`${id}|${b}`)).slice(0, bot).map((n) => `bot${n}`);
+export function botAgaci(id, { oyun, bahis, ek, bot, sure }, ben, t) {
+  const ortak = { oyun, bahis, sure: TOPLU[oyun] ? masaSuresi({ oyun, sure }) : 604800, kurucu: ben.id }; const adlar = BOTLAR.map((_, i) => i + 1).sort((a, b) => karma(`${id}|${a}`) - karma(`${id}|${b}`)).slice(0, bot).map((n) => `bot${n}`);
   const masa = KMASA[oyun] ? { ...ortak, ek, z: t, basla: { z: t }, oyuncu: Object.fromEntries([ben.id, ...adlar].map((u, k) => [k, { u, z: t }])) } : { ...ortak, olusturma: t, katilim: { uye: adlar[0], zaman: t } };
   return { ben, masa: { [id]: masa }, hamle: {}, kart: {}, acik: {}, kacek: {}, tuz: {} };
 }
@@ -47,7 +47,7 @@ export function botIsi(a, id, yaz, simdi) {
     if (teklif) return { ms: 1200, yap: () => { if ((m.oyun === 'dama' ? damaDurumu : satrancDurumu)(s, b) < -120) yaz(`masa/${id}/sonuc`, { kazanan: 'berabere', neden: 'anlasma', yazan: o.kim[b], zaman: simdi() }); else yaz(`masa/${id}/teklifGoruldu`, o.n); } };
     return s.sira === b ? { ms: GECIKME[m.oyun], yap: () => hamle(o.kim[b], botHamle(m.oyun, s, b)) } : null;
   }
-  if (s.bitti || kmasaDurumu(m) !== 'oyun') return null; const ben = o.kim.findIndex((x) => !botMu(x.u)); const hizli = ben >= 0 && !s.aktif[ben]; const ms = (x) => (hizli ? 10 : x);
+  if (s.bitti || kmasaDurumu(m) !== 'oyun' || !o.kim.some((x) => botMu(x.u))) return null; const ben = o.kim.findIndex((x) => !botMu(x.u)); const hizli = ben >= 0 && !s.aktif[ben]; const ms = (x) => (hizli ? 10 : x);
   if (TOPLU[m.oyun]) return topluIs(a, id, m, o, yaz, simdi, hizli);
   const deste = a.kart[id]?.[s.el]; const t = (ref) => { const [k, j] = ref.split('-'); return o.deger(s.el, ref) ?? (k === 'p' ? deste?.p?.[j] : deste?.e?.[o.kim[k].k]?.[j]) ?? null; };
   const ac = (l) => l.forEach((ref) => { const [k, j] = ref.split('-'); if (o.deger(s.el, ref) === null) yaz(`acik/${id}/${s.el}/${k === 'p' ? 'p' : `e/${o.kim[k].k}`}/${j}`, t(ref)); });

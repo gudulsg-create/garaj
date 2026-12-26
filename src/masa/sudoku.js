@@ -31,5 +31,5 @@ export function sudokuUygula(s, i, h) {
   if (k === 'b') { if (v === s.cozum.join('')) { s.dolu[i] = 81; kazan(s, i, 'cozdu'); } else s.hata[i]++; return; }
   throw new Error('Geçersiz hamle');
 }
-export function sudokuDus(s, i) { if (!s.aktif[i]) return; s.aktif[i] = false; const k = s.aktif.map((a, j) => (a ? j : -1)).filter((j) => j >= 0); if (k.length === 1) kazan(s, k[0], 'kalan'); }
+export function sudokuDus(s, i) { if (!s.aktif[i]) return; s.aktif[i] = false; const k = s.aktif.map((a, j) => (a ? j : -1)).filter((j) => j >= 0); if (k.length === 1) kazan(s, k[0], 'kalan'); else if (!k.length) s.bitti = { pay: Array(s.n).fill(s.bahis), kazanan: [], neden: 'yarim' }; /* tek başına oynarken */ }
 export function sudokuSureBitti(s) { s.bitti = { pay: Array(s.n).fill(s.bahis), kazanan: [], neden: 'suredoldu' }; }

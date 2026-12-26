@@ -17,6 +17,11 @@ test('klavyede Türkçe harflerin hepsi birer kez var ve Pasaparolla cevapları 
   const k = [...tasKlavye().matchAll(/data-harf="(.)"/g)].map((x) => x[1]); assert.equal(new Set(k).size, k.length); assert.deepEqual([...k].sort(), [...HARFLER].sort());
   for (const h of PP_HARF) for (const x of SORULAR[h]) for (const c of x.c) for (const b of sade(c)) assert.ok(k.includes(b), `${c}: ${b}`);
 });
+test('Pasaparolla klavyesi tam Türkçe Q klavyedir', () => {
+  const satir = tasKlavye(undefined, { tam: true }).split('</div>').map((x) => [...x.matchAll(/data-harf="(.)"/g)].map((y) => y[1]).join('')).filter(Boolean); assert.deepEqual(satir, ['qwertyuıopğü', 'asdfghjklşi', 'zxcvbnmöç']);
+  const alt = tasKlavye(undefined, { tam: true }).split('</div>')[2]; assert.ok(alt.indexOf('>Gir<') >= 0 && alt.indexOf('>Gir<') < alt.indexOf('>Sil<'), 'Gir solda, Sil sağda');
+  assert.match(readFileSync('src/oyunlar/pasaparolla/ui.js', 'utf8'), /tasKlavye\(undefined, \{ tam: true \}\)/);
+});
 test('arka plan dikey ve yatay ekranı doldurur, rengi kısılır', () => {
   for (const [w, h] of [[375, 812], [360, 640], [740, 360]]) { const o = odaYeri(w, h); assert.ok(o.s * 9 >= w * 1.5 && o.s * 12.6 >= h * 1.5); }
   assert.equal(kis(0xffffff, 0.5), 0x808080);

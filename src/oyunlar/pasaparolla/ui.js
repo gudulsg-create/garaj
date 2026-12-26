@@ -96,7 +96,7 @@ export function baslat(kok, ortam) {
     const $alt = $('.pp-alt'); const tur = oynuyor ? S.taslak.usul : 'bos';
     if ($alt.dataset.tur !== tur) {
       $alt.dataset.tur = tur;
-      $alt.innerHTML = tur === 'yaz' ? `<div class="pp-yaz"><p class="pp-cevabin" aria-live="polite"></p><button id="pp-pas" data-t3="yer" data-k="pas" data-sabit>Pas</button></div>${tasKlavye()}`
+      $alt.innerHTML = tur === 'yaz' ? `<div class="pp-yaz"><p class="pp-cevabin" aria-live="polite"></p><button id="pp-pas" data-t3="yer" data-k="pas" data-sabit>Pas</button></div>${tasKlavye(undefined, { tam: true })}`
         : tur === 'sunucu' ? '<p class="pp-cevap to-yazi">Cevap: <b></b></p><div class="to-dugmeler buyuk"><button id="pp-yanlis" data-t3="kirmizi" data-k="yanlis" data-sabit>Yanlış</button><button id="pp-pas" data-t3="yer" data-k="pas" data-sabit>Pas</button><button id="pp-dogru" data-t3="dogru" data-k="dogru" data-sabit>Doğru</button></div>' : '';
     }
     yazi = ''; if (tur === 'yaz') yaziCiz();

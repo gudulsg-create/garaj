@@ -33,6 +33,12 @@ export const KMASA = {
 export const SUDOKU_SURE = 1800;
 /** Sıra beklemeden herkesin aynı anda oynadığı oyunlar: bütün oyunun süresi (sn) ve süre dolunca olacak. */
 export const TOPLU = { sudoku: SUDOKU_SURE, istif: ISTIF_SURE, tombala: TOMBALA_SURE, lingo: LINGO_SURE, kelimeislem: KI_SURE };
+/** Süresiz açılabilen masa: kayıtta 7 gün yazar (veri kurallarının izin verdiği en uzun süre), o da dolarsa coinler iade edilir. */
+export const SURESIZ = 604800;
+export const SURESIZ_OLUR = ['sudoku'];
+export const sureliMi = (m) => !(SURESIZ_OLUR.includes(m.oyun) && m.sure === SURESIZ);
+/** Masanın gerçek süresi (sn). */
+export const masaSuresi = (m) => (sureliMi(m) ? TOPLU[m.oyun] ?? m.sure : SURESIZ);
 /** Masaya kaç kişi oturur; turnuva masası hep iki kişiliktir. */
 export const sinir = (m) => (m.izin ? { az: 2, en: 2, sayilar: [2] } : KMASA[m.oyun]);
 export const yeterli = (m, n) => { const k = sinir(m); return n >= k.az && n <= k.en && (!k.sayilar || k.sayilar.includes(n)); };
@@ -43,7 +49,7 @@ export const DONUS = 90_000;
 const DONUS_BASI = Date.parse('2026-12-25T23:12:00+03:00');
 const donusPayi = (m) => (m.tur && m.basla?.z >= DONUS_BASI && !TOPLU[m.oyun] && !GEC[m.oyun] && m.oyun !== 'yuzbir' ? DONUS : 0);
 const SURE_BITTI = { sudoku: sudokuSureBitti, istif: istifBitir, tombala: tombalaBitir, lingo: lingoBitir, kelimeislem: kiBitir };
-export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', kelimepuan: 'En çok puanı toplayan kazandı', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', cozdu: 'Bulmacayı ilk çözen', istif: 'En çok puanı toplayan kazandı', gol: 'Hedefe ilk ulaşan kazandı', duduk: 'Fiskeler bitti, önde olan kazandı', tombala: 'Tombala yapan kazandı', penalti: 'Penaltılarda önde bitirdi', zar: 'En yüksek zarı attı', esit: 'Uzatmalarda da eşitlik bozulmadı', suredoldu: 'Süre doldu, kimse çözemedi' };
+export const KNEDEN = { elbitti: 'Elini bitirdi', kalan: 'Diğerleri masadan kalktı', tasbitti: 'Ortada taş bitti, elinde en az ceza kalan kazandı', kimseacmadi: 'Ortada taş bitti, kimse elini açamadı', puan: 'En yüksek puan', kelimepuan: 'En çok puanı toplayan kazandı', zengin: 'Turlar bitti, en zengin olan kazandı', ayrildi: 'Bir oyuncu ayrıldı, ortadaki coin kalanlara bölündü', fis: 'Fişler coine çevrildi', yarim: 'Bulmaca yarım kaldı', cozdu: 'Bulmacayı ilk çözen', istif: 'En çok puanı toplayan kazandı', gol: 'Hedefe ilk ulaşan kazandı', duduk: 'Fiskeler bitti, önde olan kazandı', tombala: 'Tombala yapan kazandı', penalti: 'Penaltılarda önde bitirdi', zar: 'En yüksek zarı attı', esit: 'Uzatmalarda da eşitlik bozulmadı', suredoldu: 'Süre doldu, kimse çözemedi' };
 
 /** Oturanlar koltuk sırasıyla: [{k: koltuk, u: üye}] (aynı üye iki kez sayılmaz). */
 export function oturanlar(m) { const g = new Set(); return Object.keys(m.oyuncu ?? {}).sort().map((k) => ({ k, u: m.oyuncu[k]?.u })).filter((x) => x.u && !g.has(x.u) && g.add(x.u)); }

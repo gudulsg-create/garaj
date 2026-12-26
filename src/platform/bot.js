@@ -30,7 +30,7 @@ export async function botOdemeleri() {
 /** Eski bitmiş oyunları telefondan siler. */
 function temizle() { const bitmis = hepsi().filter(([id, a]) => a.masa[id].sonuc && (!a.coinli || a.yazildi)).sort((x, y) => acilis(y[1].masa[y[0]]) - acilis(x[1].masa[x[0]])); for (const [id] of bitmis.slice(3)) try { localStorage.removeItem(ON + id); } catch { /* yok say */ } const t = simdi(); for (const [id, a] of hepsi()) if (t - acilis(a.masa[id]) > 7 * 86400_000) try { localStorage.removeItem(ON + id); } catch { /* yok say */ } }
 
-/** Oyunu kurar ve sayfasına gider. secim: {oyun, ek, bot}. Botlara karşı oyun her zaman coinsizdir. */
+/** Oyunu kurar ve sayfasına gider. secim: {oyun, ek, bot, sure?}; bot 0 ise tek başına oynanır. Botlara karşı oyun her zaman coinsizdir. */
 export async function botBaslat(secim, ad) {
   const u = aktifUye(); if (kapaliMasa(secim.oyun) || !botOyunu(secim.oyun)) return;
   temizle(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 7)}`; const a = botAgaci(id, { ...secim, bahis: 0 }, u ? { id: u.id, ad: u.ad } : { id: 'ben', ad: ad || 'Sen' }, simdi());
@@ -52,7 +52,7 @@ export function botSayfasi(dis, id) {
   const veri = () => ({ hazir: true, hata: false, kasaHata: false, salonHata: false, uyeler, masalar: { [id]: masa() }, kmasalar: { [id]: masa() }, defter: { uye: () => ({ bakiye: Infinity, oyunda: 0 }), masa: { [id]: true } } });
   // Sayfa kapalıyken geçen sürede botların yaptıkları, ekran açılmadan önce eklenir
   for (let i = 0; i < 400; i++) { const is = botIsi(a, id, koy, simdi); if (!is?.yap || is.ms > 0) break; is.yap(); } sakla(id, a);
-  const ort = { aktifUye: () => a.ben, uyeDinle: () => () => {}, coinDinle: (f) => { ekran.add(f); f(); return () => ekran.delete(f); }, coinVerisi: veri, kullanilabilir: () => Infinity, simdi, KOK: 'masa', HAMLE: 'hamle', misafir: true, bot: true, depo, kapat: a.coinli ? null : () => { silindi = true; clearTimeout(saat); localStorage.removeItem(ON + id); }, devam: (m) => botBaslat({ oyun: m.oyun, ek: m.ek, bot: KMASA[m.oyun] ? oturanlar(m).length - 1 : 1, }, a.ben.ad) };
+  const ort = { aktifUye: () => a.ben, uyeDinle: () => () => {}, coinDinle: (f) => { ekran.add(f); f(); return () => ekran.delete(f); }, coinVerisi: veri, kullanilabilir: () => Infinity, simdi, KOK: 'masa', HAMLE: 'hamle', misafir: true, bot: true, depo, kapat: a.coinli ? null : () => { silindi = true; clearTimeout(saat); localStorage.removeItem(ON + id); }, devam: (m) => botBaslat({ oyun: m.oyun, ek: m.ek, bot: KMASA[m.oyun] ? oturanlar(m).length - 1 : 1, sure: m.sure }, a.ben.ad) };
   const kapat = (KMASA[masa().oyun] ? kmasaSayfasi : masaSayfasi)(dis, id, ort); const k2 = uyeDinle(() => { botOdemeleri(); }); bitir(); kur();
   return () => { kapandi = true; clearTimeout(saat); izleyen.clear(); if (!silindi) sakla(id, a); k2(); kapat(); };
 }
