@@ -1,18 +1,18 @@
 // Garaj — masa listeleri: süren oyunların, oturulabilecek açık masalar, son biten oyunlar.
+import { oyunSimge } from './oyun-resim.js';
 import { kapaliMasa } from './kapali-masa.js';
 import { aktifUye } from './online.js';
 import { coinVerisi } from './coin.js';
 import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/masa-mantik.js';
 import { KMASA, KNEDEN, sureliMi, kmasaDurumu, oturanlar } from '../masa/kmasa-mantik.js';
-import { SIMGE } from '../masa/tahta.js';
-import { K_SIMGE } from './kmasa-ekran.js';
 import { ekAdi } from './kmasa.js';
 import { surenBotlar, botRakipleri } from './bot.js';
+import { surenSirasi } from './masalar-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
+const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 const ad = (id) => esc(coinVerisi().uyeler[id]?.ad ?? id); const kisa = (id) => ad(id).split(' ')[0]; const bahisYaz = (n) => (n ? `${sayi(n)} coin` : 'Coinsiz');
-const satir = (href, oyun, alt, sag) => `<a class="sl-masa" href="${href}"><span class="sl-simge">${SIM[oyun] ?? ''}</span><span class="id-kim">${esc(oyunAdi(oyun))}<small>${alt}</small></span>${sag}</a>`; const em = (y, sira) => `<em class="id-durum${sira ? ' sira' : ''}">${y}</em>`;
+const satir = (href, oyun, alt, sag) => `<a class="sl-masa" href="${href}">${oyunSimge(oyun)}<span class="id-kim">${esc(oyunAdi(oyun))}<small>${alt}</small></span>${sag}</a>`; const em = (y, sira) => `<em class="id-durum${sira ? ' sira' : ''}">${y}</em>`;
 const ikili = () => Object.entries(coinVerisi().masalar).filter(([, m]) => MASA_OYUNLARI[m.oyun]).sort((a, b) => b[1].olusturma - a[1].olusturma);
 const cokluHepsi = () => Object.entries(coinVerisi().kmasalar).filter(([, m]) => KMASA[m.oyun] && !kapaliMasa(m.oyun)).sort((a, b) => b[1].z - a[1].z);
 
@@ -26,9 +26,8 @@ export const surenBotMasalari = () => surenBotlar().map(([id, a]) => { const m =
 /** Süren oyunlarım (bot oyunları dahil). hamle: {masa: hamleler} */
 export function surenMasalar(u, hamle) {
   const d = coinVerisi(); const sira = (id, m) => { const o = masaOynat(id, m, hamle[id]); return o.kim[o.s.sira] === u; };
-  return [...surenIkili(u).map((id) => { const m = d.masalar[id]; const benim = sira(id, m); return satir(`#masa/${id}`, m.oyun, `${ad(m.kurucu === u ? m.katilim.uye : m.kurucu)} ile, ${m.tur ? 'turnuva' : bahisYaz(m.bahis)}`, em(benim ? 'Sıra sende' : 'Rakipte', benim)); }),
-    ...surenCoklu(u).map(([id, m]) => satir(`#oyun/${id}`, m.oyun, `${oturanlar(m).filter((x) => x.u !== u).map((x) => kisa(x.u)).join(', ')} ile, ${m.tur ? 'turnuva' : bahisYaz(m.bahis)}`, em('Devam et', true))),
-    ...surenBotMasalari()];
+  return [...surenSirasi([...surenIkili(u).map((id) => { const m = d.masalar[id]; const benim = sira(id, m); return { sira: benim, z: m.olusturma, h: satir(`#masa/${id}`, m.oyun, `${ad(m.kurucu === u ? m.katilim.uye : m.kurucu)} ile, ${m.tur ? 'turnuva' : bahisYaz(m.bahis)}`, em(benim ? 'Sıra sende' : 'Rakipte', benim)) }; }),
+    ...surenCoklu(u).map(([id, m]) => ({ sira: true, z: m.z, h: satir(`#oyun/${id}`, m.oyun, `${oturanlar(m).filter((x) => x.u !== u).map((x) => kisa(x.u)).join(', ')} ile, ${m.tur ? 'turnuva' : bahisYaz(m.bahis)}`, em('Devam et', true)) }))]).map((x) => x.h), ...surenBotMasalari()];
 }
 /** Kurulmuş, oyuncu bekleyen masalar; kendi masam da görünür. */
 export function acikMasalar(u) {

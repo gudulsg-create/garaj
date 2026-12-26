@@ -128,3 +128,5 @@ export const girilir = (m, t) => !m.acilis || t >= m.acilis;
 /** Bu maç için sıradaki masanın kimliği iki telefonda aynı çıkar: açık masa varsa o, yoksa biten ya da kapananlardan sonraki. */
 export function masaKimligi(m, masalar, kmasalar) { if (m.masa) return m.masa; return `t${m.ad}-${(turnuvaMaclari(masalar, kmasalar)[m.ad] ?? []).length}`; }
 export const turAdi = (r, R) => ['Final', 'Yarı final', 'Çeyrek final', 'Son 16', 'Son 32'][R - 1 - r] ?? `${r + 1}. tur`;
+/** Turnuvalar kartındaki tuş: ücreti yazar; coin yetiyorsa dokununca kaydeder. */
+export const katilTusu = (giris, para) => (para < giris ? { yazi: `Coin yetmiyor, giriş ${giris} coin`, katil: false } : { yazi: giris ? `Katıl, ${giris} coin` : 'Ücretsiz katıl', katil: true });

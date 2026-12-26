@@ -19,7 +19,7 @@ const saat = (z) => { const d = new Date(z); const s = d.toLocaleTimeString('tr-
 
 export function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, yeni = () => {} }) {
   let kapandi = false; let kapat = null; const temizlik = new AbortController(); const olay = { signal: temizlik.signal };
-  yer.innerHTML = `<section class="kart sh-kutu" aria-label="${esc(baslik)}"><h3>${esc(baslik)}</h3><ol class="sh-liste" aria-live="polite" tabindex="0"><li class="not">Yükleniyor…</li></ol>
+  yer.innerHTML = `<section class="kart sh-kutu" aria-label="${esc(baslik || 'Grup sohbeti')}">${baslik ? `<h3>${esc(baslik)}</h3>` : ''}<ol class="sh-liste" aria-live="polite" tabindex="0"><li class="not">Yükleniyor…</li></ol>
     <div class="sh-hazir">${hazir.map((h) => `<button type="button" class="kucuk" data-hazir="${esc(h)}">${esc(h)}</button>`).join('')}</div>
     <p class="hata" role="alert" hidden></p><form><input maxlength="${SINIR}" autocomplete="off" enterkeyhint="send" placeholder="Mesaj yaz" aria-label="Mesaj"><button class="ana">Gönder</button></form></section>`;
   const $l = yer.querySelector('ol'); const $h = yer.querySelector('.hata'); const $i = yer.querySelector('input');

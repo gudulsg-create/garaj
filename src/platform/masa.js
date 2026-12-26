@@ -1,3 +1,4 @@
+import { oyunSimge } from './oyun-resim.js';
 import { efekt } from './efekt.js';
 import { sonucEfekti, tahtaEfekti } from './masa-efekt.js';
 // Garaj — tek masa ekranı: bekleme, oturma, oyun, süre, çekilme / beraberlik ve sonuç (satranç, dama, tavla).
@@ -10,7 +11,7 @@ import { MASA_OYUNLARI, SURELER, NEDEN, masaDurumu, masaOynat } from '../masa/ma
 import { satrancAdimlari, sahta } from '../masa/satranc.js';
 import { damaAdimlari, damaAdimla } from '../masa/dama.js';
 import { tavlaAra } from '../masa/tavla.js';
-import { kareTahta, tavlaTahta, SIMGE } from '../masa/tahta.js';
+import { kareTahta, tavlaTahta } from '../masa/tahta.js';
 import { tahtaSahnesi } from './tahta-uc.js';
 import { sohbetKur } from './sohbet.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
@@ -113,7 +114,7 @@ export function masaSayfasi(dis, id, ort = {}) {
     const uyari = hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : '';
     if (durum === 'acik') {
       const benim = m.kurucu === u.id; const yeter = kullanilabilir(u.id) >= m.bahis; const onun = d.defter.uye(m.kurucu).bakiye >= m.bahis; const sure = SURELER.find((s) => s.sn === m.sure)?.ad ?? '';
-      kok.innerHTML = cerceve(oyun.ad, `<section class="kart ms-bekle"><span class="sl-simge buyuk">${SIMGE[m.oyun]}</span>
+      kok.innerHTML = cerceve(oyun.ad, `<section class="kart ms-bekle">${oyunSimge(m.oyun, 'buyuk')}
         <h3>${benim ? 'Rakip bekleniyor' : `${adi(m.kurucu)} rakip arıyor`}</h3><p><b>${m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : bahisYaz(m.bahis)}</b>${m.bahis ? `, kazanan ${sayi(m.bahis * 2)} coin alır` : ''}<br>${sure}</p>
         ${benim ? `${misafir || m.tur ? '' : davetAlani('masa', id)}<button class="${misafir || m.tur ? 'ana' : ''}" data-is="paylas">Linki arkadaşına gönder</button><button class="kucuk" data-is="iptal" ${mesgul ? 'disabled' : ''}>Masayı kapat</button><p class="not">Bu sayfadan çıksan da masa salonda durur.</p>`
     : `<button class="ana" data-is="otur" ${yeter && onun && !mesgul && (!m.izin || Object.values(m.izin).includes(u.id)) ? '' : 'disabled'}>${m.izin && !Object.values(m.izin).includes(u.id) ? 'Bu maç iki rakibe ait' : m.bahis ? `${sayi(m.bahis)} coinle otur` : 'Otur'}</button>${!yeter ? '<p class="not">Bu masa için coinin yetmiyor.</p>' : !onun ? '<p class="not">Masayı açanın coini artık yetmiyor.</p>' : '<p class="not">Oturunca oyun hemen başlar. Kimin başlayacağı kurayla belli olur.</p>'}`}</section>${uyari}`);

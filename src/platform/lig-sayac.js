@@ -15,7 +15,8 @@ export function rakamTazele(kok, an) {
     const yeni = parcala(r.dataset.hedef - an).join(''); r.querySelectorAll('.ls-kup').forEach((e, i) => { if (e.dataset.r === yeni[i]) return; e.children[0].textContent = e.dataset.r; e.children[1].textContent = yeni[i]; e.dataset.r = yeni[i]; e.classList.remove('don'); void e.offsetWidth; e.classList.add('don'); });
   }
 }
-const sayacHtml = (x, i, an) => `<div class="ls-sayac ${i ? '' : 'ilk'}"><p><b>${x.ad} kalan süre</b><small>${tarih(x.hedef)}</small></p>${rakamHtml(x.hedef, an)}</div>`;
+/** İlk geri sayım küplerle, sonraki tek satır yazıyla durur. */
+const sayacHtml = (x, i, an) => (i ? `<p class="ls-sonra">${x.ad.replace(/[ae]$/, '')}: ${tarih(x.hedef)}</p>` : `<div class="ls-sayac ilk"><p><b>${x.ad} kalan süre</b><small>${tarih(x.hedef)}</small></p>${rakamHtml(x.hedef, an)}</div>`);
 
 export const ligSayacYeri = () => (onlineMumkun() ? '<section class="ls-yer" aria-label="Garaj Ligi"></section>' : '');
 /** Kartı kurar; dönen işlev kapatır. Logo için sayfanın simgeCanlandir çağrısından önce kurulmalıdır. */

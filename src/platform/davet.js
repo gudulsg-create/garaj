@@ -39,9 +39,12 @@ async function tikla(e) {
   try { await yaz(`davet/${k}`, { k: u.id, y: yer, z: ZAMAN }); haberVer('davet', x.kime, id); } catch (h) { hata = /permission/i.test(h.message) ? 'Davet gitmedi. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : 'Davet gitmedi, internetini kontrol et.'; } yolda.delete(k); ciz();
 }
 // Garaj TV'den gelen rövanş isteği: masa açılınca bu kişiler kendiliğinden çağrılır.
-let meydan = null;
-export function meydanKur(oyun, kime) { meydan = oyun && kime?.length ? { oyun, kime } : null; }
-export const meydandakiler = (oyun) => (meydan?.oyun === oyun ? meydan.kime.filter((u) => coinVerisi().uyeler[u]) : []);
+let meydan = null; // {oyun: null ise hangi oyun seçilirse, kime}
+export function meydanKur(oyun, kime) { meydan = kime?.length ? { oyun, kime } : null; }
+export const meydandakiler = (oyun) => (meydan && (!meydan.oyun || meydan.oyun === oyun) ? meydan.kime.filter((u) => coinVerisi().uyeler[u]) : []);
+/** Kişi kartından çağrılan: oyun daha seçilmedi, hangi masa açılırsa davet oraya gider. */
+export const cagrilanlar = () => meydandakiler(null);
+export const cagriAd = (l) => l.map((u) => (coinVerisi().uyeler[u]?.ad ?? u).split(' ')[0]).join(', ');
 /** yer: 'masa' | 'oyun'. Çağrı gitmezse masadaki "Davet et" listesi yine durur. */
 export async function meydanGonder(oyun, yer, id) {
   const l = meydandakiler(oyun); const u = aktifUye(); meydan = null; if (!u) return;

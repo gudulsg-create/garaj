@@ -1,10 +1,9 @@
 // Garaj — misafir masaları: üye olmayan biri adını yazıp linkle oynar. Coine, sohbete ve grubun verilerine dokunmaz.
+import { oyunSimge } from './oyun-resim.js';
 import { onlineMumkun, yaz, dinle, kimlikAl } from './bulut.js';
 import { aktifUye, uyeYukle } from './online.js';
 import { MASA_OYUNLARI, sureleri, masaDurumu } from '../masa/masa-mantik.js';
-import { SIMGE } from '../masa/tahta.js';
 import { KMASA, TOPLU, SURESIZ, SURESIZ_OLUR, kmasaDurumu, oturanlar } from '../masa/kmasa-mantik.js';
-import { K_SIMGE } from './kmasa-ekran.js';
 import { kmasaSayfasi } from './kmasa.js';
 import { masaSayfasi } from './masa.js';
 import { botBaslat } from './bot.js';
@@ -12,7 +11,7 @@ import { varsayilanBot } from '../masa/bot-masa.js';
 import { misafirAdi, adKutusu, adAl } from './misafir-ad.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ZAMAN = { '.sv': 'timestamp' }; const SIM = { ...SIMGE, ...K_SIMGE }; const adi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
+const ZAMAN = { '.sv': 'timestamp' }; const adi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k]).ad;
 let uid = null; let fark = 0; let farkKapat = null;
 const ben = () => { const u = aktifUye(); return u ? { id: u.id, ad: u.ad } : uid && misafirAdi() ? { id: `m_${uid}`, ad: misafirAdi() } : null; };
 async function hazirla() { await uyeYukle().catch(() => {}); uid ??= await kimlikAl(); farkKapat ??= await dinle('.info/serverTimeOffset', (v) => { fark = v ?? 0; }, () => {}); }
@@ -34,7 +33,7 @@ export function misafirKurulumu(kok, oyun) {
     if (kapandi) return; if (!uid) { kok.innerHTML = cer(hata ? `<p class="hata" role="alert">${esc(hata)}</p>` : '<section class="kart on-bekle"><span class="donen"></span><p>Bağlanılıyor…</p></section>'); return; }
     const b = ben(); if (!b || adDegis) { kok.innerHTML = cer(adKutusu('Devam et')); return; }
     kok.innerHTML = cer(`<p class="ms-kim">Merhaba <b>${esc(b.ad)}</b> <button class="kucuk" data-degis>Adı değiştir</button></p>
-      <section class="kart sl-ac"><div class="sl-secili"><span class="sl-simge">${SIM[oyun]}</span><h3>${esc(adi(oyun))}</h3></div>
+      <section class="kart sl-ac"><div class="sl-secili">${oyunSimge(oyun)}<h3>${esc(adi(oyun))}</h3></div>
       ${k?.ek.length > 1 ? `<div class="sl-secenek" role="group" aria-label="Uzunluk">${k.ek.map(([x, l]) => `<button class="kucuk ${secim.ek === x ? 'secili' : ''}" aria-pressed="${secim.ek === x}" data-ek="${x}">${l}</button>`).join('')}</div>` : ''}
       ${SURESIZ_OLUR.includes(oyun) ? `<div class="sl-secenek" role="group" aria-label="Süre">${[['0', `${TOPLU[oyun] / 60} dakika`], ['1', 'Süresiz']].map(([y, l]) => `<button class="kucuk ${secim.suresiz === (y === '1') ? 'secili' : ''}" aria-pressed="${secim.suresiz === (y === '1')}" data-suresiz="${y}">${l}</button>`).join('')}</div>` : ''}
       ${TOPLU[oyun] ? '' : `<div class="sl-secenek" role="group" aria-label="Hamle süresi">${sureleri(oyun).map((x) => `<button class="kucuk ${secim.sure === x.sn ? 'secili' : ''}" aria-pressed="${secim.sure === x.sn}" data-sure="${x.sn}">${x.ad.replace('Hamle başına ', '')}</button>`).join('')}</div>`}
@@ -73,4 +72,4 @@ export function misafirMasasi(dis, id) {
 
 /** Salondaki liste için bekleyen misafir masaları (yalnız üyeler okuyabilir). */
 export function misafirMasalariDinle(f) { let k = null; let bitti = false; dinle('mmasa', (v) => f(Object.entries(v ?? {}).filter(([, m]) => (KMASA[m.oyun] ? kmasaDurumu(m) === 'acik' && oturanlar(m).length < KMASA[m.oyun].en && oturanlar(m).length : masaDurumu(m) === 'acik') && Date.now() - (m.z ?? m.olusturma) < 6 * 3600_000)), () => f([])).then((x) => { if (bitti) x(); else k = x; }).catch(() => {}); return () => { bitti = true; k?.(); }; }
-export const misafirSatiri = ([id, m]) => `<a class="sl-masa" href="#misafir/${id}"><span class="sl-simge">${SIM[m.oyun] ?? ''}</span><span class="id-kim">${esc(adi(m.oyun))}<small>${esc(m.ad)} bekliyor, misafir masası, coinsiz</small></span><em class="id-durum sira">Git</em></a>`;
+export const misafirSatiri = ([id, m]) => `<a class="sl-masa" href="#misafir/${id}">${oyunSimge(m.oyun)}<span class="id-kim">${esc(adi(m.oyun))}<small>${esc(m.ad)} bekliyor, misafir masası, coinsiz</small></span><em class="id-durum sira">Git</em></a>`;

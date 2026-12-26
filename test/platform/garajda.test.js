@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { yerKodu, yerYazi, onlineOlanlar } from '../../src/platform/garajda-mantik.js';
+import { yerKodu, yerYazi, onlineOlanlar, kisiDugmesi } from '../../src/platform/garajda-mantik.js';
 import { koltukYerleri } from '../../src/platform/oda-uc.js';
 
 const veri = { masalar: { m1: { oyun: 'tavla' } }, kmasalar: { k1: { oyun: 'yuzbir' } } };
@@ -25,4 +25,9 @@ test('online olanlar: ben her zaman başta, adsız ve üye olmayan kayıt görü
 test('koltuklar 1–19 kişiyi üst üste bindirmeden oturtur', () => {
   for (let n = 1; n <= 19; n++) { const { kisi, sira } = koltukYerleri(n); assert.equal(kisi.length, n); assert.equal(sira.reduce((t, s) => t + s.n, 0), n);
     for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) assert.ok(Math.hypot(kisi[i].x - kisi[j].x, kisi[i].z - kisi[j].z) >= 0.9, `${n}: ${i}-${j}`); }
+});
+test('kişi kartında tek düğme var: odadaysa yanına, değilse oyuna çağırma; kendi kartında yok', () => {
+  assert.deepEqual(kisiDugmesi({ id: 'can', oda: 'ABCD' }, 'ali'), { yazi: 'Odasına katıl', href: '#oda/ABCD' });
+  assert.deepEqual(kisiDugmesi({ id: 'can', oda: null }, 'ali'), { yazi: 'Oyuna çağır', href: '#oyunlar', cagir: 'can' });
+  assert.equal(kisiDugmesi({ id: 'ali', oda: null }, 'ali'), null);
 });

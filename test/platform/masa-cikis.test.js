@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cikisSorusu, sonraSorulur } from '../../src/platform/masa-cikis-mantik.js';
+import { cikisSorusu, cikisTuslari, sonraSorulur } from '../../src/platform/masa-cikis-mantik.js';
 
 const m = (ek = {}) => ({ oyun: 'tavla', bahis: 0, kurucu: 'ali', ...ek });
 test('bekleyen masayı yalnız açan kapatır; sayfadan çıktıktan sonra da sorulur', () => {
@@ -17,3 +17,8 @@ test('süren oyunda kapatmak çekilmektir: coin sonucu açıkça yazar, oyunda d
 });
 test('bot masası: yarım oyun kapatılabilir', () => { const s = cikisSorusu({ m: m(), u: 'ali', durum: 'oyun', bot: true, oyunda: true }); assert.equal(s.tip, 'bot'); assert.ok(s.sonradan); assert.equal(cikisSorusu({ m: m(), u: 'ali', durum: 'bitti', bot: true }), null); });
 test('başka bir oyuna geçerken araya girmez', () => { for (const h of ['', '#', '#salon', '#profil', '#salon/tavla', '#misafir', '#oyunlar', '#turnuvalar', '#grup', '#bildirim', '#sohbet']) assert.ok(sonraSorulur(h), h); for (const h of ['#oyun/a', '#masa/a', '#oda/ABCD', '#bot/x', '#misafir/x', '#gece', '#giris']) assert.ok(!sonraSorulur(h), h); });
+test('pencerede ilk ve ana tuş oyunu korur, silen tuş en altta kırmızı yazıdır', () => {
+  const q = cikisSorusu({ m: m(), u: 'ali', durum: 'oyun', bot: true, oyunda: true }); assert.equal(q.tus, 'Oyunu sil');
+  assert.deepEqual(cikisTuslari(q, false), [['kalsin', 'Sonra devam ederim', 'ana'], ['don', 'Masada kal', ''], ['kapat', 'Oyunu sil', 'mc-sil']]);
+  assert.equal(cikisTuslari(q, true)[1][1], 'Masaya dön');
+});

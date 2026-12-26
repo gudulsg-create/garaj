@@ -57,6 +57,10 @@ export function simgeCanlandir(kok) {
 }
 /** Tek seferlik simgeler (başlık ve kapı): çizer, bağlamı hemen bırakır. */
 export function simgeBas(yerler) { const l = yerler.filter(Boolean); if (!l.length) return; const at = atolye(); if (!at) return; try { for (const e of l) { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, e.dataset.s3, 0, 0, 1); e.replaceChildren(c); e.classList.add('dolu'); } } catch { /* yedek çizim kalır */ } at.kapat(); }
-const resimler = new Map();
-/** Simgenin durağan resmi (adres); sık yenilenen ekranlarda kullanılır. 3B yoksa boş. */
-export function simgeResmi(ad) { if (!resimler.has(ad)) { let u = ''; const at = atolye(); if (at) { try { const c = document.createElement('canvas'); c.width = c.height = PX; at.ciz(c, ad, 0, 0, 1); u = c.toDataURL('image/png'); } catch { /* resimsiz kalır */ } at.kapat(); } resimler.set(ad, u); } return resimler.get(ad); }
+const resimler = new Map(); let resimAt = null; let resimSaat = 0;
+/** Simgenin durağan resmi (adres); sık yenilenen ekranlarda kullanılır. 3B yoksa boş. Peş peşe istenen resimler aynı bağlamda çizilir. */
+export function simgeResmi(ad) {
+  if (resimler.has(ad)) return resimler.get(ad); if (!SIMGELER[ad]) return ''; let u = ''; resimAt ??= atolye();
+  if (resimAt) { try { const c = document.createElement('canvas'); c.width = c.height = PX; resimAt.ciz(c, ad, 0, 0, 1); u = c.toDataURL('image/png'); } catch { /* resimsiz kalır */ } clearTimeout(resimSaat); resimSaat = setTimeout(() => { resimAt?.kapat(); resimAt = null; }, 1500); }
+  resimler.set(ad, u); return u;
+}

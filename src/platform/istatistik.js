@@ -1,4 +1,5 @@
 // Garaj — istatistik sayfası: kişinin özeti, rakiplerine karşı durumu, oyunların ustaları.
+import { oyunSimge } from './oyun-resim.js';
 import { siraSekmeleri } from './coin-sira.js';
 import { onlineMumkun } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
@@ -6,11 +7,9 @@ import { coinDinle, coinVerisi, baglantiHatasi } from './coin.js';
 import { bitenOyunlar, uyeOzeti, ustalar } from './istatistik-mantik.js';
 import { KMASA } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
-import { SIMGE } from '../masa/tahta.js';
-import { K_SIMGE } from './kmasa-ekran.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
+ const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 const yuzde = (x) => { const n = x.k + x.y + x.b; return n ? Math.round((x.k / n) * 100) : 0; };
 
 export function istatistikSayfasi(kok, secilen) {
@@ -26,8 +25,8 @@ export function istatistikSayfasi(kok, secilen) {
       ${ben ? '' : '<button class="kucuk" data-kisi="ben">Kendi sayılarıma dön</button>'}
       ${o.o ? `<p class="stt-seri">${o.seri > 1 ? `Şu an üst üste <b>${o.seri}</b> galibiyet. ` : ''}${o.enSeri > 1 ? `En uzun seri <b>${o.enSeri}</b>. ` : ''}${bk.length ? `Botlara karşı coinli ${bk.length} oyunda <b>${bz}</b> galibiyet.` : ''}</p>` : ''}
       ${rakip.length ? `<h3 class="bolum">${ben ? 'Rakiplerin' : 'Rakipleri'}</h3><section class="kart stt-rakip">${rakip.map(([x, r]) => `<div><span>${av(x)}${ad(x)}</span><b class="${r.k > r.y ? 'arti' : r.k < r.y ? 'eksi' : ''}">${r.k} – ${r.y}</b><small>${r.k > r.y ? (ben ? 'Öndesin' : 'Önde') : r.k < r.y ? (ben ? 'O önde' : 'Geride') : 'Başa baş'}${r.b ? `, ${r.b} berabere` : ''}</small></div>`).join('')}</section>` : ''}
-      ${oyunlar.length ? `<h3 class="bolum">Oyun oyun</h3><section class="kart stt-oyun">${oyunlar.map(([k, x]) => `<div><span class="sl-simge">${SIM[k] ?? ''}</span><span class="id-kim">${oyunAdi(k)}<small>${x.o} oyun</small></span><b>${x.k} galibiyet</b></div>`).join('')}</section>` : ''}
-      ${Object.keys(us).length ? `<h3 class="bolum">Oyunların ustaları</h3><section class="kart stt-oyun">${Object.entries(us).sort((a, b) => b[1].k - a[1].k).map(([k, x]) => `<div><span class="sl-simge">${SIM[k] ?? ''}</span><span class="id-kim">${x.u.map((y) => ad(y).split(' ')[0]).join(', ')}<small>${oyunAdi(k)}</small></span><b>${x.k} galibiyet</b></div>`).join('')}</section>` : ''}
+      ${oyunlar.length ? `<h3 class="bolum">Oyun oyun</h3><section class="kart stt-oyun">${oyunlar.map(([k, x]) => `<div>${oyunSimge(k)}<span class="id-kim">${oyunAdi(k)}<small>${x.o} oyun</small></span><b>${x.k} galibiyet</b></div>`).join('')}</section>` : ''}
+      ${Object.keys(us).length ? `<h3 class="bolum">Oyunların ustaları</h3><section class="kart stt-oyun">${Object.entries(us).sort((a, b) => b[1].k - a[1].k).map(([k, x]) => `<div>${oyunSimge(k)}<span class="id-kim">${x.u.map((y) => ad(y).split(' ')[0]).join(', ')}<small>${oyunAdi(k)}</small></span><b>${x.k} galibiyet</b></div>`).join('')}</section>` : ''}
       ${tablo.length ? `<h3 class="bolum">Grup tablosu</h3><section class="kart"><ol class="id-tablo">${tablo.map((x, i) => `<li><span class="id-sira">${i + 1}</span><button class="stt-kisi" data-kisi="${esc(x.u)}">${av(x.u)}<span class="id-kim">${ad(x.u)}<small>${x.o} oyun, %${yuzde(x)}</small></span></button><b>${x.k}</b></li>`).join('')}</ol><p class="not">Sağdaki sayı galibiyettir. Birinin adına dokununca onun sayıları açılır.</p></section>` : ''}
       <p class="not">Arkadaşlarla biten masa oyunları sayılır. Coinsiz kart ve masa oyunlarında kazanan 4.5.0 sürümünden beri kaydediliyor, öncekiler yalnızca oynanan sayısına girer.</p>`);
   }

@@ -103,3 +103,6 @@ test('geri sayım ve açılış geçidi: başlangıca, sürerken bitişe sayar; 
   assert.deepEqual(say(T.kapanis(102) - dk), { no: 102, oyun: 'pisti', hedef: B, suruyor: false }); assert.deepEqual(say(B - dk), { no: 102, oyun: 'pisti', hedef: B, suruyor: false }); assert.deepEqual(say(B + dk), { no: 102, oyun: 'pisti', hedef: T.bitisi(102), suruyor: true }); assert.equal(say(B + dk, {}).no, 103); assert.equal(say(T.bitisi(102) + dk).no, 103);
   assert.equal(T.acilisGecidi(k, B - 1), null); assert.equal(T.acilisGecidi(k, B).kisi.length, 4); assert.equal(T.acilisGecidi(k, B + 5 * dk), null); assert.equal(T.acilisGecidi({}, B), null);
 });
+test('karttaki katıl tuşu ücreti yazar ve yalnız coin yetiyorsa doğrudan kaydeder', () => {
+  assert.deepEqual(T.katilTusu(250, 5300), { yazi: 'Katıl, 250 coin', katil: true }); assert.deepEqual(T.katilTusu(0, 0), { yazi: 'Ücretsiz katıl', katil: true }); assert.deepEqual(T.katilTusu(250, 100), { yazi: 'Coin yetmiyor, giriş 250 coin', katil: false });
+});

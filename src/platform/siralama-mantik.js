@@ -98,3 +98,5 @@ export const kafaTopuKaydi = (kim, galip, skor, yazan) => ({ o: 'kafatopu', y: y
 export const dovusKaydi = (kim, galip, raund, yazan) => (kim.includes(galip) ? { o: 'dovus', y: yazan, k: Object.fromEntries(kim.map((u, i) => [u, { g: u === galip ? 1 : 0, p: raund[i] }])) } : null);
 /** l: siralama() çıktısı. Kimse varamadıysa kazanan yoktur. */
 export const yarisKaydi = (yaris, l, yazan) => ({ o: 'kacak', y: yazan, m: yaris.metre, k: Object.fromEntries(l.map((x, i) => [x.id, { g: !i && x.durum === 'bitti' ? 1 : 0, ...(x.durum === 'bitti' ? { p: Math.round(x.b) } : {}) }])) });
+/** Genel tabloyu böler: kürsüdeki ilk üç, puanı olan ötekiler, puansızlar. varKursu: 3B kürsü çizilebiliyor mu; çizilemiyorsa liste baştan başlar. */
+export function kursuAyir(l, varKursu) { const kursu = l.filter((x) => x.sira <= 3 && x.puan).slice(0, 3); return { kursu, liste: l.filter((x) => x.puan && !(varKursu && kursu.includes(x))), puansiz: l.filter((x) => !x.puan) }; }

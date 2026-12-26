@@ -16,7 +16,7 @@ export function grupSayfasi(kok) {
   const k = [coinDinle(tazele), uyeDinle(kutuBak)]; return () => { simge(); kutu?.(); k.forEach((f) => f()); };
 }
 export function sohbetSayfasi(kok) {
-  kok.innerHTML = '<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#grup">← Grup</a><h2>Sohbet</h2></div><div class="sl-sohbet"></div></div>'; const yer = kok.querySelector('.sl-sohbet'); let kapat = null;
-  const kur = (u) => { if (kapat) return; if (!onlineMumkun()) { yer.innerHTML = '<section class="kart"><p>Sohbet yalnızca Garaj sitesinde çalışır.</p></section>'; return; } if (!u) { yer.innerHTML = '<section class="kart"><p>Grupla yazışmak için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'; return; } kapat = sohbetKur(yer, 'salon', { baslik: 'Grup sohbeti', hazir: ['101’e kim var?', 'Batağa kim var?', 'Tavlaya kim var?'] }); yer.dispatchEvent(new Event('goster')); };
+  kok.innerHTML = '<div class="on-sayfa sh-sayfa"><div class="oyunust"><a class="kucuk geri" href="#grup">← Grup</a><h2>Sohbet</h2></div><div class="sl-sohbet"></div></div>'; const yer = kok.querySelector('.sl-sohbet'); let kapat = null;
+  const kur = (u) => { if (kapat) return; if (!onlineMumkun()) { yer.innerHTML = '<section class="kart"><p>Sohbet yalnızca Garaj sitesinde çalışır.</p></section>'; return; } if (!u) { yer.innerHTML = '<section class="kart"><p>Grupla yazışmak için giriş yap.</p><a class="dugme ana" href="#giris" data-giris>Giriş yap</a></section>'; return; } kapat = sohbetKur(yer, 'salon', { baslik: '',  hazir: ['101’e kim var?', 'Batağa kim var?', 'Tavlaya kim var?'] }); yer.dispatchEvent(new Event('goster')); };
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-giris]')) sessionStorage.setItem('garaj-sonra', '#sohbet'); }); kur(aktifUye()); const k = uyeDinle(kur); return () => { k(); kapat?.(); };
 }

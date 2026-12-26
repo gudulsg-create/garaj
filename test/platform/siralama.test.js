@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { sirala, siralamaBolumleri, ligSirasi, sayilirMi, LIG_PUAN, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi, dovusKaydi } from '../../src/platform/siralama-mantik.js';
+import { kursuAyir, sirala, siralamaBolumleri, ligSirasi, sayilirMi, LIG_PUAN, kisiKarnesi, odaMaclari, sucKaydi, kelimeKaydi, kapisKaydi, yarisKaydi, kafaTopuKaydi, dovusKaydi } from '../../src/platform/siralama-mantik.js';
 import { Benzetim } from './kural-benzetim.js';
 
 const U = { a: { ad: 'Ali' }, b: { ad: 'Bora' }, c: { ad: 'Cem' }, d: { ad: 'Deniz' } };
@@ -94,4 +94,9 @@ test('Kayıt biçimleri kurallardan geçer; kayıt değişmez ve silinmez', () =
 test('Oyun sayacı yalnız kendine ve yalnız artar', () => {
   const d = kur(); assert.ok(d.yaz('ua', 'tekil/ucus/a', { n: 1, t: 30, z: TS })); assert.ok(d.yaz('ua', 'tekil/ucus/a', { n: 3, t: 70, z: TS })); assert.ok(d.oku('ub', 'tekil'));
   for (const [u, p, v] of [['ub', 'tekil/ucus/a', { n: 4, t: 70, z: TS }], ['ua', 'tekil/ucus/a', { n: 3, t: 90, z: TS }], ['ua', 'tekil/ucus/a', { n: 4, t: 10, z: TS }], ['ua', 'tekil/ucus/a', { n: 900, t: 90, z: TS }], ['ua', 'tekil/ucus/a', null], ['ua', 'tekil/yok/a', { n: 1, t: 1, z: TS }]]) assert.equal(d.yaz(u, p, v), false, JSON.stringify(v));
+});
+test('listede kürsüdekiler tekrar etmez, puansızlar ayrı durur', () => {
+  const l = [['a', 1, 60], ['b', 2, 40], ['c', 3, 30], ['d', 3, 30], ['e', 5, 8], ['f', 6, 0], ['g', 6, 0]].map(([u, sira, puan]) => ({ u, sira, puan }));
+  const x = kursuAyir(l, true); assert.deepEqual(x.kursu.map((y) => y.u), ['a', 'b', 'c']); assert.deepEqual(x.liste.map((y) => y.u), ['d', 'e']); assert.deepEqual(x.puansiz.map((y) => y.u), ['f', 'g']);
+  assert.deepEqual(kursuAyir(l, false).liste.map((y) => y.u), ['a', 'b', 'c', 'd', 'e'], 'kürsü çizilemiyorsa liste baştan başlar');
 });

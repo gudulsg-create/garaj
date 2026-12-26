@@ -2,6 +2,7 @@
 import { onlineMumkun, dinle, yaz } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { armaHtml } from './arma.js';
+import { macAyrintisi, macAyir } from './mac-mantik.js';
 import { tahminPuani, puanTablosu, kilitliMi, tahminGecerli } from './tahmin.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -55,9 +56,9 @@ const tarihYaz = (iso) => {
 
 export function macSayfasi(kok) {
   let kapandi = false; let veri = null; let hata = ''; let tahminler = {}; let uyeler = {};
-  let kapatTahmin = null; let kapatUye = null; const hava = {}; let bilgi = '';
+  let kapatTahmin = null; let kapatUye = null; const hava = {}; let bilgi = ''; let bolum = 'tahmin'; let hepsi = false; let gecmisHepsi = false; const acik = new Set();
 
-  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Maç Merkezi</h2><p class="durum">GS · FB · BJK</p></div>${ic}</div>`;
+  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Maç Merkezi</h2></div>${ic}</div>`;
 
   const secenekler = (m) => [['1', `${kisaAd(m.ev)} kazanır`], ['X', 'Berabere'], ['2', `${kisaAd(m.dep)} kazanır`]];
   const etiket = (m, d) => (secenekler(m).find(([x]) => x === d) ?? [d, d])[1];
@@ -66,7 +67,7 @@ export function macSayfasi(kok) {
     const uye = aktifUye();
     const kilit = kilitliMi(m, Date.now());
     const benim = uye ? tahminler[m.macId]?.[uye.id] : null;
-    const h = hava[m.macId];
+    const ayrinti = macAyrintisi(m, hava[m.macId]);
     const skor = m.skor ?? veri.sonuclar?.[m.macId] ?? null;
     let tahminHtml;
     if (!onlineMumkun()) tahminHtml = '<p class="not">Tahmin için Garaj sitesinden giriş yap.</p>';
@@ -83,12 +84,8 @@ export function macSayfasi(kok) {
     return `<section class="kart mac-kart">
       <div class="mac-ust"><span class="not">${m.hafta}. hafta · ${esc(tarihYaz(m.tarih))}</span></div>
       <div class="mac-takimlar"><span class="mac-takim">${armaHtml(m.ev, kisaAd(m.ev))}<b>${esc(kisaAd(m.ev))}</b></span><span class="mac-skor">${skor ? `${skor.ev} - ${skor.dep}` : 'vs'}</span><span class="mac-takim">${armaHtml(m.dep, kisaAd(m.dep))}<b>${esc(kisaAd(m.dep))}</b></span></div>
-      <dl class="mac-bilgi">
-        <div><dt>Stadyum</dt><dd>${esc(m.stadyum ?? 'Açıklanmadı')}</dd></div>
-        <div><dt>Hakem</dt><dd>${esc(m.hakem ?? 'Henüz açıklanmadı')}</dd></div>
-        <div><dt>Hava</dt><dd>${h ? `${h.derece}°C · ${esc(h.durum)}${h.yagis != null ? ` · yağış %${h.yagis}` : ''} · rüzgar ${h.ruzgar} km/s` : h === null ? 'Tahmin yok (maça 16 günden fazla var ya da alınamadı)' : 'Yükleniyor…'}</dd></div>
-      </dl>
       ${tahminHtml}
+      ${ayrinti.length ? `<details class="mac-ayrinti" data-ayrinti="${m.macId}" ${acik.has(m.macId) ? 'open' : ''}><summary>Ayrıntı</summary><dl class="mac-bilgi">${ayrinti.map(([a, y]) => `<div><dt>${a}</dt><dd>${esc(y)}</dd></div>`).join('')}</dl></details>` : ''}
     </section>`;
   }
 
@@ -96,27 +93,25 @@ export function macSayfasi(kok) {
     if (kapandi) return;
     if (hata) { kok.innerHTML = cerceve(`<p class="hata">${esc(hata)}</p>`); return; }
     if (!veri) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Maçlar yükleniyor…</p></section>'); return; }
-    const simdi = Date.now();
-    const gelecek = veri.maclar.filter((m) => !m.skor && !veri.sonuclar?.[m.macId] && (!m.tarih || Date.parse(m.tarih) > simdi - 3 * 3600_000));
-    const gecmis = veri.maclar.filter((m) => !gelecek.includes(m)).slice(-6).reverse();
+    const { gelecek, gecmis } = macAyir(veri, Date.now());
     const tablo = puanTablosu(tahminler, veri.sonuclar);
-    kok.innerHTML = cerceve(`${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
-      <h3 class="bolum">Sıradaki maçlar</h3>
-      <div class="mac-izgara">${gelecek.length ? gelecek.map(macKarti).join('') : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}</div>
-      ${ligTablosu(veri.puan)}
-      <h3 class="bolum">Son 5 maç</h3>
-      <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<section class="kart form-kart"><h3 class="form-ad">${armaHtml({ id: '', ad: KISA[k] }, KISA[k], 'orta')}${KISA[k]}</h3>
-        <div class="form-seri">${liste.map((m) => `<span class="f-${m.sonuc}" title="${esc(m.rakip)}">${m.sonuc}</span>`).join('')}</div>
-        <ul class="form-liste">${liste.map((m) => `<li><span class="f-${m.sonuc}">${m.sonuc}</span>${armaHtml({ id: '', ad: m.rakip }, kisaAd({ id: '', ad: m.rakip }), 'ufak')}<span class="form-rakip">${esc(kisaAd({ id: '', ad: m.rakip }))} <small>${m.evMi ? 'evde' : 'deplasman'}</small></span><b>${esc(m.skor)}</b></li>`).join('')}</ul></section>`).join('')}</div>
-      ${gecmis.length ? `<h3 class="bolum">Tahmin yapılan geçmiş maçlar</h3><div class="mac-izgara">${gecmis.map(macKarti).join('')}</div>` : ''}
-      <h3 class="bolum">Tahmin puan tablosu</h3>
-      <section class="kart">${tablo.length ? `<table class="tablo"><tr><td><b>Üye</b></td><td><b>Puan</b></td></tr>${tablo.map((s, i) => `<tr><td>${i + 1}. ${esc(uyeler[s.uyeId]?.ad ?? s.uyeId)} <small class="not">(${s.dogru} doğru / ${s.tahmin} tahmin)</small></td><td>${s.puan}</td></tr>`).join('')}</table>` : '<p class="not">Puanlar ilk maç bitince oluşur. Her doğru tahmin 1 puan.</p>'}</section>
-      <p class="not">Maç bilgileri TFF resmi sitesinden, hava durumu Open-Meteo'dan alınır. Son güncelleme: ${esc(new Date(veri.guncelleme).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul' }))}</p>`);
+    const tahminBolumu = () => `${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
+      <div class="mac-izgara">${gelecek.length ? gelecek.slice(0, hepsi ? gelecek.length : 3).map(macKarti).join('') : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}</div>
+      ${gelecek.length > 3 && !hepsi ? `<button type="button" class="mac-hepsi" data-hepsi>${gelecek.length - 3} maç daha göster</button>` : ''}
+      <h3 class="bolum">Kim kaç maç bildi?</h3>
+      <section class="kart">${tablo.length ? `<table class="tablo"><tr><td><b>Üye</b></td><td><b>Puan</b></td></tr>${tablo.map((x, i) => `<tr><td>${i + 1}. ${esc(uyeler[x.uyeId]?.ad ?? x.uyeId)} <small class="not">(${x.dogru} doğru / ${x.tahmin} tahmin)</small></td><td>${x.puan}</td></tr>`).join('')}</table>` : '<p class="not">Puanlar ilk maç bitince oluşur. Her doğru tahmin 1 puan.</p>'}</section>`;
+    const sonucBolumu = () => `<h3 class="bolum">Son 5 maç</h3>
+      <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<details class="kart form-kart" data-ayrinti="form-${k}" ${acik.has(`form-${k}`) ? 'open' : ''}><summary><span class="form-ad">${armaHtml({ id: '', ad: KISA[k] }, KISA[k], 'orta')}<b>${KISA[k]}</b></span><span class="form-seri">${liste.map((m) => `<span class="f-${m.sonuc}" title="${esc(m.rakip)}">${m.sonuc}</span>`).join('')}</span></summary>
+        <ul class="form-liste">${liste.map((m) => `<li><span class="f-${m.sonuc}">${m.sonuc}</span>${armaHtml({ id: '', ad: m.rakip }, kisaAd({ id: '', ad: m.rakip }), 'ufak')}<span class="form-rakip">${esc(kisaAd({ id: '', ad: m.rakip }))} <small>${m.evMi ? 'evde' : 'deplasman'}</small></span><b>${esc(m.skor)}</b></li>`).join('')}</ul></details>`).join('')}</div>
+      ${gecmis.length ? `<h3 class="bolum">Tahmin yapılan maçlar</h3><div class="mac-izgara">${gecmis.slice(0, gecmisHepsi ? gecmis.length : 3).map(macKarti).join('')}</div>${gecmis.length > 3 && !gecmisHepsi ? `<button type="button" class="mac-hepsi" data-gecmis>${gecmis.length - 3} maç daha göster</button>` : ''}` : ''}`;
+    kok.innerHTML = cerceve(`<div class="id-sekmeler" role="group" aria-label="Bölüm">${[['tahmin', 'Tahmin'], ['puan', 'Puan durumu'], ['sonuc', 'Sonuçlar']].map(([k, y]) => `<button type="button" data-bolum="${k}" aria-pressed="${bolum === k}" class="${bolum === k ? 'secili' : ''}">${y}</button>`).join('')}</div>
+      ${bolum === 'tahmin' ? tahminBolumu() : bolum === 'puan' ? ligTablosu(veri.puan) || '<p class="not">Puan durumu şu an alınamıyor.</p>' : sonucBolumu()}
+      <p class="not">Maçlar TFF’den, hava Open-Meteo’dan. Güncelleme: ${esc(new Date(veri.guncelleme).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</p>`);
   }
 
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (!b.dataset.tahmin) return;
+    if (b.dataset.bolum) { bolum = b.dataset.bolum; bilgi = ''; ciz(); kok.querySelector(`[data-bolum="${bolum}"]`)?.focus({ preventScroll: true }); return; } if ('gecmis' in b.dataset) { gecmisHepsi = true; ciz(); return; } if ('hepsi' in b.dataset) { hepsi = true; ciz(); return; } if (!b.dataset.tahmin) return;
     const uye = aktifUye(); const m = veri.maclar.find((x) => x.macId === b.dataset.mac);
     if (!uye || !m) return;
     if (kilitliMi(m, Date.now())) { ciz(); return; }
@@ -124,6 +119,9 @@ export function macSayfasi(kok) {
     if (!tahminGecerli(t)) return;
     try { await yaz(`tahminler/${m.macId}/${uye.id}`, { ...t, zaman: Date.now() }); bilgi = `${kisaAd(m.ev)} – ${kisaAd(m.dep)}: ${etiket(m, t.sonuc)}`; ciz(); } catch (err) { bilgi = ''; alert(`Kaydedilemedi: ${err.message}`); }
   });
+
+  // Açılan ayrıntı, sayfa yeniden çizilince açık kalır
+  kok.addEventListener('toggle', (e) => { const k = e.target.dataset?.ayrinti; if (k) { if (e.target.open) acik.add(k); else acik.delete(k); } }, true);
 
   (async () => {
     try {

@@ -92,10 +92,10 @@ export function figur(K, l, f) {
   if (f.ad) etiket(K, l, `ad${f.no ?? n}`, f, [f.p[0], f.p[1] + (f.ey ?? 0.12) * o, f.p[2] + (f.ez ?? 0.56) * o], f.eo ?? 1.16, f.egim ?? 0, f.uzak);
 }
 /** Ad levhası; altta isteğe bağlı küçük yazı. */
-export function etiket(K, l, slot, { ad, alt = '', altR = '#ffd23f', vurgu = false, gri = 0, cizik = false }, p, en, egim = 0, goz = null) {
+export function etiket(K, l, slot, { ad, alt = '', altR = '#ffd23f', vurgu = false, gri = 0, cizik = false, punto = 58 }, p, en, egim = 0, goz = null) {
   if (goz) { const u = 0.3; p = p.map((v, i) => v + (goz[i] - v) * u); en *= 1 - u; } // ekranda aynı yerde kalır ama öndekilerin arkasına düşmez
   const d = K.yazi(slot, `${ad}|${alt}|${altR}|${vurgu}|${gri > 0.5}|${cizik}`, 288, 144, (g, w) => {
-    g.globalAlpha = gri > 0.5 ? 0.72 : 1; kutucuk(g, 4, 6, w - 8, 72, 22, vurgu ? '#ffd23f' : '#14161bf0'); g.fillStyle = vurgu ? '#14161b' : '#ffffff'; sigan(g, ad, w / 2, 43, w - 30, 72, 58, { enAz: 24 }); if (cizik) { g.fillStyle = '#ff7a66'; g.fillRect(28, 42, w - 56, 6); }
+    g.globalAlpha = gri > 0.5 ? 0.72 : 1; kutucuk(g, 4, 6, w - 8, 72, 22, vurgu ? '#ffd23f' : '#14161bf0'); g.fillStyle = vurgu ? '#14161b' : '#ffffff'; sigan(g, ad, w / 2, 43, w - 30, 72, punto, { enAz: 24 }); if (cizik) { g.fillStyle = '#ff7a66'; g.fillRect(28, 42, w - 56, 6); }
     if (alt) { g.font = `800 40px ${YAZI}`; const q = Math.min(w - 8, g.measureText(alt).width + 34); kutucuk(g, (w - q) / 2, 82, q, 54, 18, altR); g.fillStyle = '#14161b'; sigan(g, alt, w / 2, 110, q - 16, 50, 40, { enAz: 20 }); }
   });
   l.push({ a: birim.levha(K), m: yerlestir(p[0], p[1], p[2], -egim, 0, 0, [en / 2, en / 4, 1]), d, dm: 2, i: 0.55, g: false, p: 0 });

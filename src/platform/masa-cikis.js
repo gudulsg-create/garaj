@@ -1,5 +1,5 @@
 // Garaj — masadan çıkış penceresi: masayı kapat, açık bırak ya da masada kal.
-import { sonraSorulur } from './masa-cikis-mantik.js';
+import { sonraSorulur, cikisTuslari } from './masa-cikis-mantik.js';
 import { simge3, simgeCanlandir } from './simge-uc.js';
 
 /** soru(): o anki soru ya da null (masa-cikis-mantik.js). uygula(soru): masayı kapatır, olmazsa hata verir. → masa ekranı kapanırken çağrılacak işlev. */
@@ -7,7 +7,7 @@ export function masaCikisi(soru, uygula) {
   let acik = null; let karar = false; const yer = location.hash;
   function sor(q, git) {
     acik?.close(); const cikti = git === null; const k = document.createElement('dialog'); k.className = 'mc'; k.setAttribute('aria-labelledby', 'mc-b'); let kapatSimge = null;
-    k.innerHTML = `${simge3('masakapat', '', 'surekli')}<h3 id="mc-b">${q.baslik}</h3><p>${q.yazi}</p><button class="ana" data-c="kapat">${q.tus}</button><button data-c="kalsin">${q.kalsin}</button><button class="kucuk" data-c="don">${cikti ? 'Masaya dön' : 'Masada kal'}</button><p class="hata" role="alert"></p>`;
+    k.innerHTML = `${simge3('masakapat', '', 'surekli')}<h3 id="mc-b">${q.baslik}</h3><p>${q.yazi}</p>${cikisTuslari(q, cikti).map(([is, y, s]) => `<button class="${s}" data-c="${is}">${y}</button>`).join('')}<p class="hata" role="alert"></p>`;
     k.addEventListener('close', () => { kapatSimge?.(); k.remove(); if (acik === k) acik = null; });
     k.addEventListener('click', async (e) => {
       if (e.target === k) { k.close(); return; } const is = e.target.closest('[data-c]')?.dataset.c; if (!is) return;

@@ -1,3 +1,4 @@
+import { oyunSimge } from './oyun-resim.js';
 import { efekt } from './efekt.js';
 import { sonucEfekti, masaEfekti } from './masa-efekt.js';
 import { takdim } from './toren.js';
@@ -14,7 +15,7 @@ import { atilacakTas } from '../masa/yuzbir.js';
 import { hedefi } from '../masa/kapak.js';
 import { davetAlani } from './davet.js';
 import { KMASA, KNEDEN, TOPLU, GEC, masaSuresi, sureliMi, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
-import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
+import { EKRAN } from './kmasa-ekran.js';
 import { gunluk } from './turnuva-mantik.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
 import { cikisSorusu } from './masa-cikis-mantik.js';
@@ -88,7 +89,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     const k = sinir(m); const l = oturanlar(m); const oturdum = l.some((x) => x.u === u.id); const dolu = l.length >= k.en; const yeter = kullanilabilir(u.id) >= bahsi(m); const kurucu = m.kurucu === u.id; const fakir = l.filter((x) => coinVerisi().defter.uye(x.u).bakiye < bahsi(m));
     const esli = m.oyun === 'yuzbir' && m.ek === 2; const izinli = !m.izin || Object.values(m.izin).includes(u.id);
     const koltuk = (n) => { const x = m.oyuncu?.[n]?.u; return x ? `<li>${av(x)}<span>${ad(x)}${x === u.id ? ' (sen)' : ''}</span></li>` : `<li class="bos"><span class="avatar"></span>${oturdum ? '<span>Boş</span>' : `<button class="kucuk ana" data-is="otur" data-k="${n}" ${yeter && !mesgul && izinli ? '' : 'disabled'}>Buraya otur</button>`}</li>`; };
-    return `<section class="kart ms-bekle"><span class="sl-simge buyuk">${K_SIMGE[m.oyun]}</span><h3>${k.az === k.en ? `${l.length} / ${k.en} kişi` : `${l.length} kişi oturdu, en çok ${k.en}`}</h3>
+    return `<section class="kart ms-bekle">${oyunSimge(m.oyun, 'buyuk')}<h3>${k.az === k.en ? `${l.length} / ${k.en} kişi` : `${l.length} kişi oturdu, en çok ${k.en}`}</h3>
       <p><b>${bahsi(m) ? `${sayi(bahsi(m))} coin` : m.tur ? 'Turnuva maçı' : misafir ? 'Misafir masası, coinsiz' : 'Coinsiz'}</b>, ${esc(ekAdi(m).toLocaleLowerCase('tr'))}<br>${sureYaz(m)}</p>
       ${esli ? `<div class="km-takim">${[[0, 2], [1, 3]].map((t, n) => `<div><b>Takım ${n + 1}</b><ul class="km-oturan">${t.map(koltuk).join('')}</ul></div>`).join('')}</div>` : `<ul class="km-oturan">${l.map((x) => `<li>${av(x.u)}<span>${ad(x.u)}</span></li>`).join('')}${k.az === k.en ? Array.from({ length: k.en - l.length }, () => '<li class="bos"><span class="avatar"></span><span>Boş</span></li>').join('') : ''}</ul>`}
       ${oturdum && k.az < k.en && kurucu ? `<button class="ana" data-is="baslat" ${yeterli(m, l.length) && !fakir.length && !mesgul ? '' : 'disabled'}>${yeterli(m, l.length) ? 'Oyunu başlat' : k.sayilar ? `${k.sayilar.join(' ya da ')} kişi gerekli` : 'En az 2 kişi gerekli'}</button>` : ''}

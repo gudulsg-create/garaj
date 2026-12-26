@@ -19,3 +19,5 @@ export function onlineOlanlar(kayit, uyeler, ben, adlar) {
   const l = Object.entries(kayit ?? {}).filter(([id, v]) => v?.ad && id !== ben.id && (!uyeler || uyeler[id])).map(([id, v]) => ({ id, ad: String(v.ad), oda: v.oda ?? null, ...yerYazi(v, adlar) })).sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
   return [{ id: ben.id, ad: ben.ad, oda: null, ...yerYazi(null, adlar) }, ...l];
 }
+/** Kişi kartının tek düğmesi: açık odası varsa oraya, yoksa onu çağırarak oyun seçmeye. Kendi kartımda düğme yok. → {yazi, href, cagir?} | null */
+export const kisiDugmesi = (k, ben) => (k.id === ben ? null : k.oda ? { yazi: 'Odasına katıl', href: `#oda/${k.oda}` } : { yazi: 'Oyuna çağır', href: '#oyunlar', cagir: k.id });

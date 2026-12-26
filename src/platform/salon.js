@@ -1,21 +1,20 @@
 // Garaj — bir masa oyununun kurulum sayfası (#salon/<oyun>): kiminle, kaç coin, ne kadar süre. Üye olmayan misafir kurulumunu görür.
+import { oyunSimge } from './oyun-resim.js';
 import { kapaliMasa } from './kapali-masa.js';
 import { onlineMumkun, yaz } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi, baglantiHatasi } from './coin.js';
 import { MASA_OYUNLARI, KENDI_GECER, sureleri } from '../masa/masa-mantik.js';
-import { SIMGE } from '../masa/tahta.js';
 import { misafirKurulumu, misafirMasaAc } from './misafir.js';
 import { botBaslat, botOdemeleri } from './bot.js';
 import { botSayilari } from '../masa/bot-masa.js';
 import { kuralVar } from './nasil.js';
 import { KMASA, SUDOKU_SURE, SURESIZ, SURESIZ_OLUR, TOPLU } from '../masa/kmasa-mantik.js';
-import { K_SIMGE } from './kmasa-ekran.js';
 import { SALON_OYUNLARI } from './oyun-ara-mantik.js';
-import { meydandakiler, meydanGonder, meydanKur } from './davet.js';
+import { cagrilanlar, cagriAd, meydandakiler, meydanGonder, meydanKur } from './davet.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const SIM = { ...SIMGE, ...K_SIMGE }; const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
+const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const oyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;
 const secim = { oyun: 'yuzbir', bahis: 100, sure: 120, ek: 1, kim: 'arkadas', bot: 3, suresiz: null };
 /** Tek başına oynama yalnız sudokuda var; süresi seçilmediyse tek başına süresiz, masada 30 dakikadır. */
 const kimle = () => (secim.kim === 'tek' && secim.oyun !== 'sudoku' ? 'arkadas' : secim.kim); const suresizMi = () => SURESIZ_OLUR.includes(secim.oyun) && (secim.suresiz ?? kimle() === 'tek'); const topluSure = () => (suresizMi() ? SURESIZ : TOPLU[secim.oyun]);
@@ -32,7 +31,7 @@ export function salonSayfasi(dis, oyun) {
     if (!u) { if (!misafir) { kok.innerHTML = ''; const y = document.createElement('div'); kok.append(y); misafir = misafirKurulumu(y, oyun); } return; } misafir?.(); misafir = null;
     if (d.hata || d.salonHata) { kok.innerHTML = cerceve(baglantiHatasi('Oyun açılamadı')); return; } if (!d.hazir) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Coinler sayılıyor…</p></section>'); return; }
     const elde = kullanilabilir(u.id); const kim = kimle(); const tek = kim === 'tek'; const link = kim === 'link'; const botlu = kim !== 'arkadas'; const bs = botSayilari(oyun); if (!bs.includes(secim.bot)) secim.bot = bs.at(-1) > 3 ? 3 : bs.at(-1); const tutar = botlu ? 0 : secim.bahis;
-    kok.innerHTML = cerceve(`<section class="kart sl-ac"><div class="sl-secili"><span class="sl-simge">${SIM[secim.oyun]}</span><h3>${oyunAdi(secim.oyun)}</h3>${kuralVar(secim.oyun) ? `<a href="#nasil/${secim.oyun}">Nasıl oynanır?</a>` : ''}</div>${kim === 'arkadas' && meydandakiler(secim.oyun).length ? `<p class="sl-meydan" role="status">Masayı açınca davet gidecek: <b>${meydandakiler(secim.oyun).map(ad).join(', ')}</b></p>` : ''}
+    kok.innerHTML = cerceve(`<section class="kart sl-ac"><div class="sl-secili">${oyunSimge(secim.oyun)}<h3>${oyunAdi(secim.oyun)}</h3>${kuralVar(secim.oyun) ? `<a href="#nasil/${secim.oyun}">Nasıl oynanır?</a>` : ''}</div>${kim === 'arkadas' && meydandakiler(secim.oyun).length ? `<div class="cagri" role="status"><span>Masa açılınca <b>${esc(cagriAd(meydandakiler(secim.oyun)))}</b> çağrılacak</span><button type="button" class="kucuk" data-vazgec>Vazgeç</button></div>` : ''}
         <div class="id-sekmeler sl-kim" role="group" aria-label="Kiminle oynayacaksın?">${[['arkadas', 'Üyelerle'], ['link', 'Linkle davet'], ['bot', 'Botlarla'], ...(secim.oyun === 'sudoku' ? [['tek', 'Tek başına']] : [])].map(([k, l]) => `<button data-kim="${k}" aria-pressed="${kim === k}" class="${kim === k ? 'secili' : ''}">${l}</button>`).join('')}</div>
         ${tek ? '<p class="not">Rakip yok, coin yok. Bulmacayı kendi hızında çöz.</p>' : link ? '<p class="not">Üye olmayan arkadaşın da oynar: masa açılınca linki gönder, adını yazıp otursun. Coin kullanılmaz.</p>' : botlu ? '<p class="not">Botlara karşı coin kazanılmaz, kaybedilmez. İstediğin kadar oyna.</p>' : `<div><b id="sl-b">Ortaya kaç coin?</b><div class="sl-secenek bes" role="group" aria-labelledby="sl-b">${[0, 50, 100, 250, 500].map((n) => `<button class="kucuk ${tutar === n ? 'secili' : ''}" aria-pressed="${tutar === n}" data-bahis="${n}" ${n > elde ? 'disabled' : ''}>${n || 'Coinsiz'}</button>`).join('')}</div></div>`}
         ${kim === 'bot' && bs.length > 1 ? `<div><b id="sl-k">Kaç bot?</b><div class="sl-secenek" role="group" aria-labelledby="sl-k">${bs.map((n) => `<button class="kucuk ${secim.bot === n ? 'secili' : ''}" aria-pressed="${secim.bot === n}" data-bot="${n}">${n}</button>`).join('')}</div></div>` : ''}
@@ -46,7 +45,7 @@ export function salonSayfasi(dis, oyun) {
   }
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled || misafir) return; const x = b.dataset;
-    if (x.kim) secim.kim = x.kim; else if (x.suresiz) secim.suresiz = x.suresiz === '1'; else if (x.bot) secim.bot = Number(x.bot); else if (x.ek) secim.ek = Number(x.ek); else if (x.bahis) secim.bahis = Number(x.bahis); else if (x.sure) secim.sure = Number(x.sure);
+    if ('vazgec' in x) meydanKur(null); else if (x.kim) secim.kim = x.kim; else if (x.suresiz) secim.suresiz = x.suresiz === '1'; else if (x.bot) secim.bot = Number(x.bot); else if (x.ek) secim.ek = Number(x.ek); else if (x.bahis) secim.bahis = Number(x.bahis); else if (x.sure) secim.sure = Number(x.sure);
     if (x.is) {
       mesgul = true; hata = ''; ciz(); const u = aktifUye(); const id = `${Math.floor(simdi() / 1000).toString(36)}${Math.random().toString(36).slice(2, 6)}`; const Z = { '.sv': 'timestamp' };
       try {
@@ -59,5 +58,5 @@ export function salonSayfasi(dis, oyun) {
     }
     const sec = Object.entries(x).map(([k, v]) => `[data-${k}="${v}"]`).join(''); ciz(); if (sec) kok.querySelector(sec)?.focus({ preventScroll: true });
   });
-  botOdemeleri(); const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz); return () => { kapandi = true; meydanKur(null); misafir?.(); k1(); k2(); };
+  botOdemeleri(); const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz); return () => { kapandi = true; if (!cagrilanlar().length || location.hash !== '#oyunlar') meydanKur(null); misafir?.(); k1(); k2(); };
 }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sade, ara, SALON_OYUNLARI, ES_AD, TURLER, oyunTuru } from '../../src/platform/oyun-ara-mantik.js';
+import { gorunurOyun, KISI, sade, ara, SALON_OYUNLARI, ES_AD, TURLER, oyunTuru } from '../../src/platform/oyun-ara-mantik.js';
 import { OYUNLAR, TEK_OYUNLAR } from '../../src/platform/oyunlar.js';
 import { kapaliMasa } from '../../src/platform/kapali-masa.js';
 import { KMASA } from '../../src/masa/kmasa-mantik.js';
@@ -14,3 +14,9 @@ test('başka adıyla da bulunur', () => { assert.ok(b('okey').includes('yuzbir')
 test('boş aramada hepsi, bulunmayanda boş döner', () => { assert.equal(b('').length, L.length); assert.equal(b('  ').length, L.length); assert.deepEqual(b('zzz'), []); });
 test('salonda açık olan her oyun listede, kapalı olan yok', () => { const acik = [...Object.keys(MASA_OYUNLARI), ...Object.keys(KMASA)].filter((k) => !kapaliMasa(k)).sort(); assert.deepEqual([...SALON_OYUNLARI].sort(), acik); assert.ok(Object.values(ES_AD).every((x) => x === sade(x))); });
 test('her oyun tek türdedir; süzgeçler birbirine karışmaz', () => { const t = new Set(TURLER.map(([k]) => k)); for (const id of [...SALON_OYUNLARI, ...[...OYUNLAR, ...TEK_OYUNLAR].map((o) => o.id)]) assert.ok(t.has(oyunTuru(id)), id); assert.equal(oyunTuru('tavla'), 'masa'); assert.equal(oyunTuru('kapis'), 'parti'); assert.equal(oyunTuru('dovus'), 'aksiyon'); });
+test('her oyun kartında kişi sayısı yazar', () => { for (const o of [...OYUNLAR, ...TEK_OYUNLAR]) assert.match(KISI[o.id] ?? '', /^\d+(–\d+|\+)? kişi$/, o.id); });
+test('birini çağırırken yalnız davet giden masa oyunları listelenir; arama yazılınca tür süzgeci kalkar', () => {
+  assert.ok(gorunurOyun('tavla', { cagri: true, tur: 'hepsi' })); assert.ok(!gorunurOyun('kapis', { cagri: true, tur: 'hepsi' })); assert.ok(gorunurOyun('kapis', { cagri: false, tur: 'hepsi' }));
+  assert.ok(gorunurOyun('tavla', { cagri: true, tur: 'parti' }), 'önceden seçili tür çağrıda listeyi boşaltmaz');
+  const t = oyunTuru('tavla'); const baska = TURLER.map(([k]) => k).find((k) => k !== t && k !== 'hepsi'); assert.ok(!gorunurOyun('tavla', { tur: baska })); assert.ok(gorunurOyun('tavla', { tur: baska, aranan: true }));
+});
