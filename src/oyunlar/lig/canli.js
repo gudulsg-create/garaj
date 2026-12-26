@@ -61,7 +61,7 @@ export function canliKur(G) {
     kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
     /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */
     ekran() {
-      if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
+      if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata, ek: sezonlar !== null && yonetici() ? acForm() : '' }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
       if (!S) return { baslik: 'İlk sezon yakında', yazi: yonetici() ? 'İlk maç gününü seç. Kulüp listeleri bir gün önce 20.30’da kapanır; seçim sırası Garaj’daki Sıralama’nın şu anki oyun puanından alınır ve sonra değişmez.' : 'Yönetici sezonu açınca kulüp listeni buradan göndereceksin.', ek: yonetici() ? acForm() : '' };
       return hazirMi() ? null : { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
     },
