@@ -1,36 +1,113 @@
-// Garaj — Teker Düşür: tekerler yukarıdan bırakılır, aynı boy iki teker değince bir büyüğü olur.
+// Garaj — Koliye Düşür: aynı iki eşya değince bir büyüğü olur. Çizginin üstünde durursa oyun biter.
+import { dunyaKur, cisimEkle, cisimSil, darbe, fizikAdim } from '../../uc/fizik.js';
+
 export const W = 360;
 export const H = 500;
 export const CIZGI = 92;
 export const BIRAKMA_Y = 46;
-export const TEKER = [['Bilye', 13], ['Oyuncak', 18], ['Kaykay', 25], ['Scooter', 32], ['Bisiklet', 40], ['Motosiklet', 49], ['Otomobil', 59], ['Jip', 70], ['Kamyon', 82], ['Traktör', 95]].map(([ad, r]) => ({ ad, r }));
-const YERCEKIMI = 1300; const BEKLE = 0.5; const TASMA = 1.6;
+export const TEKER = [['Misket', 13], ['Gazoz kapağı', 18], ['Kurabiye', 25], ['Çay tabağı', 32], ['Duvar saati', 40], ['Plak', 49], ['Basket topu', 59], ['Yastık', 70], ['Puf', 82], ['Halı', 95]].map(([ad, r]) => ({ ad, r }));
+const BEKLE = 0.5; const TASMA = 1.6;
 
-export function tekerKur(rast = Math.random) { const sec = () => Math.floor(rast() * 5); return { rast, teker: [], eldeki: Math.floor(rast() * 3), siradaki: sec(), bekle: 0, puan: 0, tasma: 0, bitti: false, pat: [], sonId: 0 }; }
-export const sigdir = (s, x) => { const { r } = TEKER[s.eldeki]; return Math.max(r, Math.min(W - r, x)); };
+export function tekerKur(rast = Math.random) {
+  const dunya = dunyaKur({ g: 1300, duvar: { sol: 0, sag: W, alt: H } });
+  return { rast, dunya, teker: [], eldeki: Math.floor(rast() * 3), siradaki: Math.floor(rast() * 5), bekle: 0, puan: 0,
+    tasma: 0, bitti: false, pat: [], sonId: 0, degisti: false, sallama: 2, sarsinti: 0, odul: [], zincir: 0, zincirSure: 0, vurus: [] };
+}
+const kis = (x, r) => Math.max(r, Math.min(W - r, x));
+export const sigdir = (s, x) => kis(x, TEKER[s.eldeki].r);
+
+function ekle(s, o) {
+  const r = TEKER[o.k].r;
+  const c = cisimEkle(s.dunya, { sekil: 'daire', r, yogunluk: 1 / Math.PI, surtunme: 0.47, sekme: 0.17,
+    sonum: 0.62, yas: 0, ez: 0, ...o });
+  s.sonId = c.id; return c;
+}
 export function birak(s, x) {
   if (s.bitti || s.bekle > 0) return false;
-  s.teker.push({ id: ++s.sonId, k: s.eldeki, x: sigdir(s, x) + (s.rast() - 0.5) * 0.4, y: BIRAKMA_Y, vx: 0, vy: 0, yas: 0, aci: 0 });
-  s.eldeki = s.siradaki; s.siradaki = Math.floor(s.rast() * 5); s.bekle = BEKLE; return true;
+  s.teker.push(ekle(s, { k: s.eldeki, x: sigdir(s, x + (s.rast() - 0.5) * 0.4), y: BIRAKMA_Y }));
+  s.eldeki = s.siradaki; s.siradaki = Math.floor(s.rast() * 5); s.bekle = BEKLE; s.degisti = false; return true;
 }
+export function degistir(s) {
+  if (s.bitti || s.degisti) return false;
+  [s.eldeki, s.siradaki] = [s.siradaki, s.eldeki]; s.degisti = true; return true;
+}
+export function salla(s, yon) {
+  if (s.bitti || !s.sallama || !s.teker.length || Math.abs(yon) !== 1) return false;
+  s.sallama--; s.sarsinti = 1;
+  for (let i = 0; i < s.teker.length; i++) {
+    const c = hazirla(s, i);
+    const j = c.m * (1.2 - c.r / 160);
+    darbe(c, yon * 245 * j, -210 * j, c.x, c.y + c.r / 4);
+  }
+  return true;
+}
+
 function birlestir(s, a, b) {
-  const k = a.k + 1; const x = (a.x + b.x) / 2; const y = (a.y + b.y) / 2; s.teker = s.teker.filter((t) => t !== a && t !== b); s.puan += (k * (k + 1)) / 2; s.pat.push({ x, y, r: TEKER[a.k].r, t: 0 });
-  if (k < TEKER.length) s.teker.push({ id: ++s.sonId, k, x, y, vx: 0, vy: 0, yas: Math.min(a.yas, b.yas), aci: a.aci }); else s.puan += 100;
+  const k = a.k + 1; const x = (a.x + b.x) / 2; const y = (a.y + b.y) / 2;
+  cisimSil(s.dunya, a); cisimSil(s.dunya, b);
+  s.zincir++; s.zincirSure = 0.9;
+  const kat = Math.min(5, s.zincir); const puan = ((k * (k + 1)) / 2 + (k === TEKER.length ? 100 : 0)) * kat;
+  s.puan += puan; s.pat.push({ x, y, r: a.r, t: 0, k, kat, puan });
+  if (k >= 7 && !s.odul[k]) { s.odul[k] = true; s.sallama = Math.min(3, s.sallama + 1); }
+  if (k === TEKER.length) return;
+  const r = TEKER[k].r;
+  const c = ekle(s, { k, x: kis(x, r), y: Math.min(H - r, y), aci: a.aci, ez: 0.7,
+    vx: (a.vx + b.vx) / 2, vy: (a.vy + b.vy) / 2, va: (a.va + b.va) * a.r ** 2 / (2 * r ** 2) });
+  s.teker.push(c);
+}
+
+// Yeni dairenin kapladığı ek alanı ters kütle oranında paylaş, hızları koru.
+function yerAc(s, c) {
+  for (const b of s.teker) {
+    if (b === c) continue;
+    const dx = b.x - c.x; const dy = b.y - c.y; const l = Math.hypot(dx, dy);
+    const pay = c.r + b.r - l; if (pay <= 0) continue;
+    const j = pay / (c.im + b.im); const x = l ? dx / l : 1; const y = l ? dy / l : 0;
+    b.x += x * j * b.im; b.y += y * j * b.im;
+    c.x -= x * j * c.im; c.y -= y * j * c.im;
+    b.uyku = false; b.sakin = 0;
+  }
+}
+
+function hazirla(s, i) {
+  const c = s.teker[i];
+  if (c.im == null) s.teker[i] = ekle(s, c);
+  return s.teker[i];
+}
+
+function adim(s, dt) {
+  for (const p of s.pat) p.t += dt;
+  if (s.pat.length) s.pat = s.pat.filter((p) => p.t < 0.6 - 1e-9);
+  s.sarsinti = Math.max(0, s.sarsinti - 2.5 * dt);
+  s.zincirSure = Math.max(0, s.zincirSure - dt); if (s.zincirSure < 1e-9) s.zincir = s.zincirSure = 0;
+  if (s.bitti) return;
+  s.bekle = Math.max(0, s.bekle - dt);
+  for (let i = 0; i < s.teker.length; i++) {
+    const c = hazirla(s, i);
+    c.yas += dt; c.ez = Math.max(0, c.ez - dt * 3.6);
+  }
+  fizikAdim(s.dunya, dt);
+  const biten = new Set(); const oncekiId = s.sonId;
+  for (const p of s.dunya.temas) {
+    const { a, b, x, y } = p; if (biten.has(a) || biten.has(b)) continue;
+    if (a.k === b.k) { biten.add(a); biten.add(b); birlestir(s, a, b); continue; }
+    const guc = p.guc / p.mn;
+    if (guc > 95) {
+      s.vurus.push({ x, y, guc });
+      for (const c of [a, b]) if (c.im) c.ez = Math.max(c.ez, Math.min(1, guc / 620));
+    }
+  }
+  if (biten.size) {
+    s.teker = s.teker.filter((c) => !biten.has(c));
+    for (const c of s.teker) if (c.id > oncekiId) yerAc(s, c);
+  }
+  for (const c of s.teker) { c.x = kis(c.x, c.r); c.y = Math.min(H - c.r, c.y); }
+  const tasiyor = s.teker.some((c) => c.yas > 1 && c.y - c.r < CIZGI && c.vx ** 2 + c.vy ** 2 < 12 ** 2);
+  if (tasiyor) s.tasma += dt;
+  else if (!s.teker.some((c) => c.yas > 1 && c.y - c.r < CIZGI)) s.tasma = 0;
+  if (s.tasma > TASMA) s.bitti = true;
 }
 export function tekerAdim(s, dt) {
-  for (const p of s.pat) p.t += dt; s.pat = s.pat.filter((p) => p.t < 0.35); if (s.bitti) return;
-  s.bekle = Math.max(0, s.bekle - dt); const l = s.teker;
-  for (const t of l) { t.yas += dt; t.ox = t.x; t.oy = t.y; t.vy += YERCEKIMI * dt; t.x += t.vx * dt; t.y += t.vy * dt; }
-  const esler = [];
-  for (let n = 0; n < 8; n++) {
-    for (let i = 0; i < l.length; i++) for (let j = i + 1; j < l.length; j++) {
-      const a = l[i]; const b = l[j]; const ra = TEKER[a.k].r; const rb = TEKER[b.k].r; const dx = b.x - a.x; const dy = b.y - a.y; const u = Math.hypot(dx, dy) || 0.01; const g = ra + rb - u; if (g <= 0) continue;
-      if (a.k === b.k && !n) esler.push([a, b]);
-      const ma = ra * ra; const mb = rb * rb; const p = (g * 0.8) / (ma + mb) / u; a.x -= dx * p * mb; a.y -= dy * p * mb; b.x += dx * p * ma; b.y += dy * p * ma;
-    }
-    for (const t of l) { const { r } = TEKER[t.k]; t.x = Math.max(r, Math.min(W - r, t.x)); t.y = Math.min(H - r, t.y); }
-  }
-  for (const t of l) { const sinir = (v) => Math.max(-900, Math.min(900, v)); t.vx = sinir((t.x - t.ox) / dt) * 0.985; t.vy = sinir((t.y - t.oy) / dt) * 0.995; if (t.vy < -140) t.vy = -140; t.aci += (t.x - t.ox) / TEKER[t.k].r; }
-  const biten = new Set(); for (const [a, b] of esler) { if (biten.has(a) || biten.has(b)) continue; biten.add(a); biten.add(b); birlestir(s, a, b); }
-  s.tasma = s.teker.some((t) => t.yas > 1 && t.y - TEKER[t.k].r < CIZGI) ? s.tasma + dt : 0; if (s.tasma > TASMA) s.bitti = true;
+  s.vurus = []; const n = Math.ceil(dt * 120);
+  for (let i = 0; i < n; i++) adim(s, dt / n);
 }

@@ -1,10 +1,10 @@
-// Garaj 3B parti — Kapış! müzayede salonu: tabelada satıştaki seçenek, sahnede teklif verenler, satışta inen tokmak, sonunda kürsü.
+// Garaj 3B parti — Kapış! açık artırması garajımızda: tabelada satıştaki seçenek, sahnede teklif verenler, satışta inen tokmak, sonunda kürsü.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { siraDuzeni, sigdir } from './figur.js';
 import { figur, tabela, huzme, konfeti, sigan, kutucuk, birim, kisaAdlar } from './sahne.js';
-import { perde, sahneZemini, SALON_ISIK } from './mekan.js';
+import { garajDuvari, garajZemini, SALON_ISIK } from './mekan.js';
 import { nesne, NESNE } from './nesne.js';
 
 const PI = Math.PI; const ACI = 0.6;
@@ -15,7 +15,7 @@ export const KAPIS = {
   kare(K, d) {
     const l = []; const dokun = []; const n = d.kisiler.length; const genis = K.oran > 1.45; const yer = siraDuzeni(n, genis ? 8 : n <= 4 ? 4 : Math.min(5, Math.ceil(n / 2)), 1.2); const arka = Math.max(...yer.map((p) => p.sira)); const kursu = d.kisiler.some((k) => k.puan != null); const ky = K.y('kursu', kursu ? 1 : 0, 3); const adlar = kisaAdlar(d.kisiler.map((k) => k.ad));
     const by = 3.12 + arka * 0.62 + ky * (0.75 + arka * 0.5); const bz = -1.9 - arka * 0.95; const yb = Math.max(2.55, ...yer.map((p) => Math.abs(p.x) + 0.66)); const ust = by + 1.15; const hy = (ust - 0.45) / 2; const uz = sigdir(yb * 1.03, (ust + 0.72) / 2, ACI, K.oran) + 0.7; const egim = 0.15; const hedef = [0, hy + 0.05, 0]; const goz = [0, hedef[1] + Math.sin(egim) * uz, Math.cos(egim) * uz];
-    perde(K, l, bz - 0.8, 0xa32a2f, 18, 10); sahneZemini(K, l, 2.1); for (const x of [-1, 1]) l.push({ a: K.ag('direk', () => sekil().torna([[0, 0], [0.34, 0], [0.34, 0.2], [0.2, 0.32], [0.2, 6], [0.34, 6.2], [0, 6.2]], 0xe3c98d, 24).bitir()), m: yerlestir(x * (yb + 0.55), 0, bz - 0.2), p: 0.5 });
+    garajDuvari(K, l, bz - 1.4, yb); garajZemini(K, l, yb + 0.7, 2.6 + arka);
     // satış: tabela önce satılanı gösterir, sonra çevrilip yeni seçeneğe geçer
     const s = K.gecen('satis', d.satis?.no ?? 0); const satiliyor = d.satis && s < 1.7; const don = d.satis && s < 2 ? Math.min(1, Math.max(0, (s - 1.7) / 0.3)) : 1; const b = satiliyor ? { satis: true, ust: d.satis.kime ? 'SATILDI!' : 'SATILMADI', buyuk: d.satis.sec, alt: d.satis.kime ? `${d.satis.kime} · ${d.satis.fiyat} TL` : '', vurgu: !!d.satis.kime } : d.tabela;
     if (b) { const vur = satiliyor && s > 0.42 && s < 0.62 ? Math.sin(s * 90) * 0.035 : 0; const tw = genis ? 5 : 4.5; const M = yerlestir(vur, by, bz, -0.1 + (don < 1 && !satiliyor ? (1 - don) * PI * 0.5 : 0), 0, vur); tabela(K, l, 'pano', JSON.stringify(b), M, tw, 1.9, { px: 200, cerceve: 0xc99a3c, kalin: 0.18, isi: 0.55 }, tabelaCiz(b)); for (const x of [-1, 1]) l.push({ a: birim.kutu(K), m: yerlestir(x * tw * 0.36, by / 2 - 0.4, bz - 0.12, 0, 0, 0, [0.12, by - 0.8, 0.1]), r: 0x7a431f }); }
@@ -30,6 +30,6 @@ export const KAPIS = {
       dokun.push({ id: k.id, p: [x, y + 0.65, z], w: 0.5, h: 0.9 });
     });
     if (d.konfeti) konfeti(K, l, K.gecen('konfeti', d.konfeti, true), [0, by - 0.4, 0.6], yb); else if (satiliyor && d.satis.kime) { const i = d.kisiler.findIndex((k) => k.ad === d.satis.kime); if (i >= 0) konfeti(K, l, s * 2, [yer[i].x, yer[i].y + 0.9, 1.1], 0.7, 16); }
-    return { ...SALON_ISIK, zemin: 0x4a1518, goz, hedef, aci: ACI, golge: { m: [0, 1.4, 0], r: yb + 2 }, l, dokun };
+    return { ...SALON_ISIK, zemin: 0x5a3527, goz, hedef, aci: ACI, golge: { m: [0, 1.4, 0], r: yb + 2 }, l, dokun };
   },
 };

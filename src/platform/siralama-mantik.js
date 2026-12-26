@@ -8,8 +8,8 @@ import { kotuMu } from '../oyunlar/sucortagi/oyun.js';
 /** Yüzde ve ortalama bu kadar oyundan sonra sıralamaya girer: tek oyunla birinci olunmasın. */
 export const EN_AZ_OYUN = 3;
 /** Tek kişilik oyunlar: sayfa adı, puanın veritabanındaki adı. */
-export const TEKLER = [['cepbalik', 'balik', 'Cep Balığı'], ['kacaklastik', 'kacak', 'Kaçak Lastik'], ['ucankafa', 'ucus', 'Uçan Kafa'], ['sapan', 'sapan', 'Lastik Sapanı'], ['parca', 'parca', 'Parça Birleştir'], ['teker', 'teker', 'Teker Düşür']];
-const ODALAR = [['sucortagi', 'Suç Ortağı'], ['kimfarkli', 'Kim Farklı?'], ['ajansensin', 'Ajan Sensin'], ['kapis', 'Kapış!'], ['kacak', 'Kaçak Lastik Yarışı'], ['kafatopu', 'Kafa Topu'], ['dovus', 'Garaj Dövüşü']];
+export const TEKLER = [['cepbalik', 'balik', 'Cep Balığı'], ['kacaklastik', 'kacak', 'Kaçak Puf'], ['ucankafa', 'ucus', 'Uçan Kafa'], ['sapan', 'sapan', 'Yastık Sapanı'], ['parca', 'parca', 'Garajı Döşe'], ['teker', 'teker', 'Koliye Düşür']];
+const ODALAR = [['sucortagi', 'Suç Ortağı'], ['kimfarkli', 'Kim Farklı?'], ['ajansensin', 'Ajan Sensin'], ['kapis', 'Kapış!'], ['kacak', 'Kaçak Puf Yarışı'], ['kafatopu', 'Kafa Topu'], ['dovus', 'Garaj Dövüşü']];
 const UCUSLAR = [['gece', 'gp', 'Gece Postası'], ['irtifa', 'yi', 'Yüksek İrtifa']]; const PARKURLAR = [[800, 'Kısa parkur'], [1500, 'Orta parkur'], [2500, 'Uzun parkur']];
 
 /** [[üye, değer]] → [{u, v, sira}]. Eşit değer aynı sırayı paylaşır, sonraki sıra atlanır. artan: küçük olan önde (süre). */

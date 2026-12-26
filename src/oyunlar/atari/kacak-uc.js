@@ -1,15 +1,15 @@
-// Garaj — Kaçak Lastik'in 3B sahnesi: gün batımında taş dükkânlı sanayi sokağı. Gökyüzü tuvalin arkasındaki düz resimdir (gokyuzu), 3B onun üstüne saydam çizilir.
+// Garaj — Kaçak Puf'un 3B sahnesi: garajdan kaçan puf, gün batımında taş dükkânlı çarşı sokağında. Gökyüzü tuvalin arkasındaki düz resimdir (gokyuzu), 3B onun üstüne saydam çizilir.
 import { SERIT, ENGEL, DUSME } from './kacak.js';
 import { motorKur } from '../../uc/motor.js';
-import { sekil, lastikModeli, diskModeli, silindirModeli, levhaModeli } from '../../uc/sekil.js';
+import { sekil, diskModeli, silindirModeli, levhaModeli } from '../../uc/sekil.js';
 import { yerlestir, uygula, arasi } from '../../uc/matris.js';
-import { somun } from '../../uc/parcalar.js';
+import { gazozKapagi, pufTeker, koltukAgi, puf, minder } from '../../uc/garaj-esya.js';
 import { yuzDokusu, yaziDokusu } from '../../uc/ortak.js';
 import { carp4, perspektif, bakis } from '../gece/motor.js';
 
 const PI = Math.PI; const UFUK = 0xf0a878; const TAS = [0xe2c9a0, 0xd6b88a, 0xe9d5b3]; const R = 0.62; const BLOK = 12; const YOL = 24;
 const ISIK = { gun: [-0.62, 0.62, 0.36], gunR: [2.5, 1.85, 1.25], ust: [0.5, 0.52, 0.72], alt: [0.4, 0.27, 0.24] };
-const TABELA = ['BALANS', 'EGZOZ', 'KAPORTA', 'ROT AYARI', 'OTO BOYA', 'JANT', 'ÇAY OCAĞI', 'YEDEK PARÇA', 'AKÜ', 'RADYATÖR'];
+const TABELA = ['ÇAY OCAĞI', 'KİTAPÇI', 'FIRIN', 'PLAKÇI', 'OYUNCAKÇI', 'ÇİÇEKÇİ', 'MANAV', 'BERBER', 'TATLICI', 'HALICI'];
 const TABELA_RENK = [0x1f5f63, 0xb23a2c, 0x27395c, 0x3c6b3f, 0x7a3b5e]; const KEPENK = [0x4d7f86, 0xb5533c, 0x5c6a7a, 0xc79a3c]; const ARAC = [0xd9583b, 0x2f7f86, 0xe9e2d0, 0x3f5f9a];
 const J = [1, 0.86, 0.5]; const FAR = [1, 0.22, 0.16];
 
@@ -40,24 +40,30 @@ function kemer() { // sokağın üstünden geçen taş kemer
   for (let i = 0; i < 13; i++) { const a = ((i + 0.5) / 13) * PI; s.ekle(sekil().kutu(0, 0, 0, 1.06, 1.05, 1.5, 0.05, i === 6 ? 0xe0b23c : TAS[i % 3]).bitir(), yerlestir(Math.cos(a) * 4.45, 4.1 + Math.sin(a) * 2.35, 0, 0, 0, a - PI / 2)); }
   s.kutu(0, 7.35, 0, 11, 0.5, 1.5, 0.05, TAS[1]); for (let i = 0; i < 8; i++) s.kutu(-4.9 + i * 1.4, 7.85, 0, 0.7, 0.55, 1.4, 0.05, TAS[2]); return s.bitir();
 }
-/** Uzaktan görülen lastikler için hafif model; ekseni y, yarıçapı 1. */
+/** Taşıt tekeri için hafif model; ekseni y, yarıçapı 1. */
 const hafif = (r = 0x2b2e35) => { const s = sekil().torna([[0.56, -0.24], [0.9, -0.33], [1, -0.24], [1, 0.24], [0.9, 0.33], [0.56, 0.24], [0.56, -0.24]], r, 16); for (let i = 0; i < 12; i++) { const a = (i / 12) * 2 * PI; s.ekle(sekil().kutu(1, 0, 0, 0.09, 0.5, 0.3, 0, 0x1f2228).bitir(), yerlestir(0, 0, 0, 0, a)); } return s.bitir(); };
-function yigin(n = 4, y0 = 0) { const L = hafif(); const s = sekil(); for (let i = 0; i < n; i++) s.ekle(L, yerlestir(Math.sin(i * 2.4) * 0.06, y0 + 0.23 + i * 0.44, Math.cos(i * 3.1) * 0.06, 0, i, 0, 0.64)); return s.bitir(); }
+/** Kaldırımda üst üste minderler ve bir puf. */
+function yigin() { const s = sekil(); [0xd9643f, 0x2f8f96, 0xf4b52a].forEach((r, i) => s.ekle(minder(r), yerlestir(Math.sin(i * 2.4) * 0.05, 0.16 + i * 0.31, 0, 0, i * 0.5, 0, [0.46, 0.31, 0.46]))); return s.ekle(puf(0x7a4f9e, 0xfff3d6), yerlestir(0, 0.93, 0, 0, 0, 0, 1.1)).bitir(); }
 const teker = () => sekil().ekle(sekil().ekle(hafif(0x24262c), yerlestir(0, 0, 0)).torna([[0, 0.2], [0.24, 0.24], [0.5, 0.14], [0.57, 0.2]], 0xb9c0c6, 16).torna([[0, -0.2], [0.57, -0.2]], 0x3a3d44, 10).bitir(), yerlestir(0, 0, 0, PI / 2)).bitir();
 const tekerler = (s, x, l, r) => { const t = teker(); for (const z of l) for (const y of [-1, 1]) s.ekle(t, yerlestir(y * x, r, z, 0, y * PI / 2, 0, r)); return s; };
 /** Engeller: ön yüzleri (oyuncuya bakan) z = 0'da, gövde -z'ye uzanır. Boyanan gövde beyazdır. */
 const MODEL = {
   koni: () => { const s = sekil(); for (const x of [-0.62, 0, 0.62]) s.kutu(x, 0.04, -0.35, 0.5, 0.08, 0.5, 0.02, 0xe2562b).torna([[0.19, 0], [0.145, 0.2]], 0xf0652f, 18, x, 0.07, -0.35).torna([[0.145, 0], [0.095, 0.2]], [1, 0.97, 0.9, 0.12], 18, x, 0.27, -0.35).torna([[0.095, 0], [0.045, 0.2], [0, 0.21]], 0xf0652f, 18, x, 0.47, -0.35); return s.bitir(); },
-  varil: () => { const s = sekil(); const v = sekil().torna([[0, -0.85], [0.4, -0.85], [0.4, -0.3], [0.43, -0.27], [0.4, -0.24], [0.4, 0.24], [0.43, 0.27], [0.4, 0.3], [0.4, 0.85], [0, 0.85]], 0x2f7f86, 22).torna([[0.405, -0.16], [0.405, 0.16]], 0xe9c14a, 22).bitir(); return s.ekle(v, yerlestir(0, 0.42, -0.45, 0, 0, PI / 2)).kutu(-0.6, 0.06, -0.02, 0.2, 0.12, 0.2, 0.02, 0x8a5a34).kutu(0.6, 0.06, -0.02, 0.2, 0.12, 0.2, 0.02, 0x8a5a34).bitir(); },
+  varil: () => { // rulo halı
+    const s = sekil(); const v = sekil().torna([[0, -0.93], [0.37, -0.93], [0.4, -0.9], [0.4, -0.62], [0.41, -0.6], [0.41, -0.42], [0.4, -0.4], [0.4, 0.4], [0.41, 0.42], [0.41, 0.6], [0.4, 0.62], [0.4, 0.9], [0.37, 0.93], [0, 0.93]], [0xfff3d6, 0xfff3d6, 0xb5482f, 0xf4b52a, 0xf4b52a, 0x2f7f86, 0xb5482f, 0x2f7f86, 0xf4b52a, 0xf4b52a, 0xb5482f, 0xfff3d6, 0xfff3d6], 24);
+    for (const y of [-1, 1]) for (let i = 0; i < 22; i++) { const o = i / 22; const r = 0.05 + o * 0.31; const a = o * PI * 6; v.kutu(Math.cos(a) * r, y * 0.935, Math.sin(a) * r, 0.035, 0.012, 0.035, 0, 0xb5482f); }
+    for (let i = 0; i < 9; i++) { const a = (i / 9) * 2 * PI; v.ekle(sekil().levha([[-0.09, 0], [0, -0.16], [0.09, 0], [0, 0.16]], 0, 0.02, i % 2 ? 0xfff3d6 : 0xf4b52a).bitir(), yerlestir(Math.sin(a) * 0.4, 0, Math.cos(a) * 0.4, 0, a)); }
+    return s.ekle(v.bitir(), yerlestir(0, 0.41, -0.45, 0, 0, PI / 2)).kutu(0.32, 0.015, -0.08, 1.2, 0.03, 0.5, 0, 0xb5482f).bitir();
+  },
   bariyer: () => { const s = sekil(); for (const x of [-0.98, 0.98]) s.kutu(x, 0.9, -0.2, 0.12, 1.8, 0.12, 0.02, 0x37333e).kutu(x, 0.06, -0.2, 0.3, 0.12, 0.7, 0.03, 0x37333e); for (let i = 0; i < 7; i++) s.kutu(-0.84 + i * 0.28, 1.22, -0.2, 0.28, 0.5, 0.14, 0, i % 2 ? 0xf4ead2 : 0xd43d2a); return s.kutu(0, 1.74, -0.2, 2.1, 0.1, 0.16, 0.02, 0x37333e).kure(-0.98, 1.9, -0.2, 0.11, 0.11, 0.11, [1, 0.62, 0.16, 0.9], 8, 12).kure(0.98, 1.9, -0.2, 0.11, 0.11, 0.11, [1, 0.62, 0.16, 0.9], 8, 12).bitir(); },
-  lastikler: () => sekil().ekle(yigin(3), yerlestir(-0.42, 0, -0.6, 0, 0, 0, 0.98)).ekle(yigin(3), yerlestir(0.5, 0, -0.75, 0, 1, 0, 0.98)).ekle(yigin(2, 1.28), yerlestir(0.02, 0, -0.68, 0, 2, 0, 0.98)).bitir(),
+  lastikler: () => sekil().ekle(koltukAgi(1.15, 0x2f7f86, 0x3b969c, []), yerlestir(0, 0, -0.75, 0, 0.08, 0, 1.12)).ekle(koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6]), yerlestir(0.04, 1.02, -0.78, 0.04, PI + 0.3, 0.06, 0.98)).bitir(), // üst üste berjerler
 };
 const GOVDE = {
   kamyonet: () => { const s = sekil().kutu(0, 0.72, -1.35, 1.72, 0.18, 2.6, 0.04, 0xffffff).kutu(0, 1.42, -3.35, 1.66, 1.25, 1.5, 0.22, 0xffffff).kutu(0, 0.95, -4.25, 1.6, 0.55, 0.7, 0.14, 0xffffff); for (const x of [-0.83, 0.83]) s.kutu(x, 0.98, -1.35, 0.08, 0.42, 2.6, 0.02, 0xffffff); return s.kutu(0, 0.98, -0.06, 1.72, 0.42, 0.08, 0.02, 0xffffff).bitir(); },
   minibus: () => sekil().kutu(0, 1.28, -2.35, 1.78, 1.62, 4.7, 0.24, 0xffffff).kutu(0, 0.85, -4.75, 1.7, 0.6, 0.45, 0.14, 0xffffff).bitir(),
 };
 const AYRINTI = {
-  kamyonet: () => { const s = sekil().kutu(0, 1.62, -2.585, 1.3, 0.5, 0.06, 0, 0x2a2f40).kutu(0, 0.5, -2.3, 1.5, 0.22, 4.4, 0, 0x2a262e).kutu(0, 0.6, 0.02, 1.76, 0.12, 0.1, 0.02, 0x3c3842); for (const x of [-0.72, 0.72]) s.kutu(x, 0.86, 0, 0.16, 0.26, 0.06, 0.02, FAR.concat(0.7)); for (const [x, y, z, c] of [[-0.42, 1.12, -0.6, 0xc98f4f], [0.4, 1.12, -0.62, 0xb67a3e], [-0.38, 1.12, -1.45, 0xd6a263], [0.42, 1.12, -1.5, 0xc98f4f], [0, 1.72, -1.05, 0xd6a263]]) { s.kutu(x, y, z, 0.74, 0.6, 0.72, 0.02, c); for (const k of [-0.18, 0.18]) s.kutu(x, y + k, z + 0.365, 0.76, 0.09, 0.03, 0, 0x8a5a2e); } return tekerler(s, 0.8, [-0.85, -3.75], 0.4).bitir(); },
+  kamyonet: () => { const s = sekil().kutu(0, 1.62, -2.585, 1.3, 0.5, 0.06, 0, 0x2a2f40).kutu(0, 0.5, -2.3, 1.5, 0.22, 4.4, 0, 0x2a262e).kutu(0, 0.6, 0.02, 1.76, 0.12, 0.1, 0.02, 0x3c3842); for (const x of [-0.72, 0.72]) s.kutu(x, 0.86, 0, 0.16, 0.26, 0.06, 0.02, FAR.concat(0.7)); s.ekle(koltukAgi(1.15, 0xc9372c, 0xe05a4c, [0xfff3d6]), yerlestir(0, 0.82, -0.75, 0, 0, 0, 1.0)).kutu(-0.4, 1.15, -1.95, 0.72, 0.66, 0.8, 0.02, 0xc9955c).kutu(-0.4, 1.49, -1.95, 0.16, 0.02, 0.82, 0, 0xe8cf9f).kutu(0.42, 1.05, -2.0, 0.66, 0.48, 0.7, 0.02, 0xb9854e).ekle(puf(), yerlestir(0.42, 1.28, -2.0)); return tekerler(s, 0.8, [-0.85, -3.75], 0.4).bitir(); },
   minibus: () => { const s = sekil().kutu(0, 1.68, 0.005, 1.36, 0.56, 0.06, 0.06, 0x2a2f40).kutu(0, 0.5, -2.35, 1.6, 0.2, 4.4, 0, 0x2a262e).kutu(0, 0.56, 0.03, 1.72, 0.14, 0.12, 0.03, 0x3c3842).kutu(0, 1.2, 0.01, 0.03, 1.3, 0.05, 0, 0x6b6470); for (const x of [-0.76, 0.76]) s.kutu(x, 1.05, 0, 0.14, 0.42, 0.06, 0.02, FAR.concat(0.7)); for (const x of [-0.893, 0.893]) for (const z of [-0.95, -2.2, -3.45]) s.kutu(x, 1.62, z, 0.03, 0.5, 1.05, 0, 0x2a2f40); for (const x of [-0.6, 0.6]) s.cubuk([x, 2.2, -0.6], [x, 2.2, -4], 0.03, 0x37333e, 5); s.kutu(0, 2.3, -1.6, 1.25, 0.24, 1.3, 0.05, 0x8a5a34).kutu(0.1, 2.34, -3.1, 1, 0.3, 1.1, 0.08, 0x3c6b3f); return tekerler(s, 0.84, [-0.95, -3.8], 0.4).bitir(); },
 };
 const GUC_MODEL = {
@@ -85,18 +91,18 @@ export function gokyuzu(W, H, ufuk) {
 
 /** Sahneyi kurar; 3B yoksa null. */
 export function kacakSahne(tuval, yuz) {
-  const m = motorKur(tuval, null, true); if (!m) return null; const L = lastikModeli(6, 0.74, 20); const cagir = (o) => Object.fromEntries(Object.entries(o).map(([k, f]) => [k, m.ag(f())]));
-  const A = { yol: m.ag(yolModeli()), dukkan: [0, 1, 2, 3].map((t) => m.ag(dukkan(t))), direk: m.ag(direk()), kemer: m.ag(kemer()), kapi: m.ag(kapi()), yigin: m.ag(yigin()), kaucuk: m.ag(L.kaucuk), jant: m.ag(L.jant), disk: m.ag(diskModeli(0.12)), kusak: m.ag(sekil().torna([[1.0, -0.075], [1.035, -0.06], [1.035, 0.06], [1.0, 0.075]], 0xffffff, 48).bitir()), somun: m.ag(somun(true)), kure: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 7, 10).bitir()), balon: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 18, 26).bitir()), ip: m.ag(silindirModeli()), levha: m.ag(levhaModeli()), tahta: m.ag(sekil().kutu(0, 0, 0, 0.14, 0.86, 3.9, 0.03, 0xffffff).bitir()), ...cagir(MODEL), govde: cagir(GOVDE), ayrinti: cagir(AYRINTI), guc: cagir(GUC_MODEL) };
+  const m = motorKur(tuval, null, true); if (!m) return null; const cagir = (o) => Object.fromEntries(Object.entries(o).map(([k, f]) => [k, m.ag(f())]));
+  const A = { yol: m.ag(yolModeli()), dukkan: [0, 1, 2, 3].map((t) => m.ag(dukkan(t))), direk: m.ag(direk()), kemer: m.ag(kemer()), kapi: m.ag(kapi()), yigin: m.ag(yigin()), puf: m.ag(pufTeker(0.36)), disk: m.ag(diskModeli(0.12)), kusak: m.ag(sekil().torna([[0.96, -0.1], [1.03, -0.075], [1.03, 0.075], [0.96, 0.1]], 0xffffff, 48).bitir()), somun: m.ag(gazozKapagi()), kure: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 7, 10).bitir()), balon: m.ag(sekil().kure(0, 0, 0, 1, 1, 1, 0xffffff, 18, 26).bitir()), ip: m.ag(silindirModeli()), levha: m.ag(levhaModeli()), tahta: m.ag(sekil().kutu(0, 0, 0, 0.14, 0.86, 3.9, 0.03, 0xffffff).bitir()), ...cagir(MODEL), govde: cagir(GOVDE), ayrinti: cagir(AYRINTI), guc: cagir(GUC_MODEL) };
   const foto = yuzDokusu(m, yuz); const yazi = yaziDokusu(m, TABELA, { en: 512, boy: 112, renk: '#fff3d6', punto: 76 }); const plaka = yaziDokusu(m, ['27 KAÇAK 01'], { en: 256, boy: 64, renk: '#23212b', punto: 40 });
   const bitis = yaziDokusu(m, ['BİTİŞ'], { en: 512, boy: 96, renk: '#23212b', punto: 84 }); const rakip = new Map();
   const s0 = { kx: 0, aci: 0, yatis: 0, gor: 0, son: performance.now(), saril: 0, ez: 0 }; const kivilcim = []; const RAD = 0.96;
-  /** Bir lastiği çizer. T: dönüş, yatış ve ezilme durumu; dt0: çarpmadan beri geçen saniye (yoksa null). */
+  /** Bir pufu çizer. T: dönüş, yatış ve ezilme durumu; dt0: çarpmadan beri geçen saniye (yoksa null). */
   function teker3(l, T, o, dt) {
-    const yerde = o.dt0 !== null && o.dt0 !== undefined; T.aci -= (o.hiz / R) * dt; T.yatis += ((o.yat ? 1.32 : 0) - T.yatis) * Math.min(1, dt * 17); const dusus = yerde ? Math.min(1, o.dt0 * 1.7) : 0; const zp = yerde ? Math.abs(Math.sin(dusus * PI)) * 1.1 : 0; const eg = o.yan + T.yatis + dusus * 1.5; T.ez += (o.ez - T.ez) * Math.min(1, dt * 22); const ky = R * Math.abs(Math.cos(eg)) + 0.23 * Math.abs(Math.sin(eg)); if (!o.goster) return;
+    const yerde = o.dt0 !== null && o.dt0 !== undefined; T.aci = o.donme ?? T.aci - (o.hiz / R) * dt; T.yatis += ((o.yat ? 1.32 : 0) - T.yatis) * Math.min(1, dt * 17); const dusus = yerde ? Math.min(1, o.dt0 * 1.7) : 0; const zp = yerde ? Math.abs(Math.sin(dusus * PI)) * 1.1 : 0; const eg = o.yan + T.yatis + dusus * 1.5; T.ez += (o.ez - T.ez) * Math.min(1, dt * 22); const ky = R * Math.abs(Math.cos(eg)) + 0.23 * Math.abs(Math.sin(eg)); if (!o.goster) return;
     const duz = carp4(yerlestir(o.x, o.y + ky * (1 - T.ez) + zp + o.hop, o.z + dusus * 1.5, 0, dusus * 2.2, eg), yerlestir(0, 0, 0, 0, PI / 2, 0, [R * RAD * (1 + T.ez * 0.5), R * RAD * (1 - T.ez), R * RAD * 1.05])); const govde = carp4(duz, yerlestir(0, 0, 0, 0, 0, T.aci)); const e = o.s ? { s: o.s, g: false } : {};
-    l.push({ a: A.kaucuk, m: govde, r: 0xffffff, p: 0.35, ...e }, { a: A.jant, m: govde, r: o.renk, p: 0.85, k: 0.3, ...e }, { a: A.kusak, m: carp4(govde, yerlestir(0, 0, 0, PI / 2)), r: o.renk, p: 0.4, i: 0.08, ...e }); const f = o.foto(); for (const y of [0, PI]) l.push({ a: A.disk, m: carp4(duz, carp4(yerlestir(0, 0, 0, 0, y), yerlestir(0, 0, 0.36, 0, 0, Math.sin(T.aci) * 0.16, [0.46, 0.46, 0.5]))), d: f, p: 0.35, g: false });
+    l.push({ a: A.puf, m: govde, r: 0xffffff, p: 0.12, ...e }, { a: A.kusak, m: carp4(govde, yerlestir(0, 0, 0, PI / 2)), r: o.renk, p: 0.4, i: 0.08, ...e }); const f = o.foto(); for (const y of [0, PI]) l.push({ a: A.disk, m: carp4(duz, carp4(yerlestir(0, 0, 0, 0, y), yerlestir(0, 0, 0.35, 0, 0, Math.sin(T.aci) * 0.16, [0.52, 0.52, 0.5]))), d: f, p: 0.35, g: false });
   }
-  /** t: 0 vitrin (lastiğin yanından), 1 oyun kamerası. dur: oyun başlamadıysa true. */
+  /** dur: oyun başlamadıysa true. */
   function ciz(s, dur, { rakipler = [], renk = 0xffd23f } = {}) {
     const n = performance.now(); const dt = Math.min(0.05, (n - s0.son) / 1000); s0.son = n; const en = tuval.clientWidth / Math.max(1, tuval.clientHeight); s0.gor += ((dur ? 0 : 1) - s0.gor) * Math.min(1, dt * (dur ? 9 : 4.2)); const gk = s0.gor * s0.gor * (3 - 2 * s0.gor); const l = []; const yol = dur ? s.yol + (n / 1000) * 2.2 : s.yol; const Z = (d) => -(d - s.yol);
     s0.kx += (s.x - s0.kx) * Math.min(1, dt * 9); const dt0 = s.bitti ? s.sonra ?? 0 : s.dustu > 0 ? DUSME - s.dustu : null; const yerde = dt0 !== null; const sars = yerde ? Math.max(0, 0.5 - dt0) * 0.7 : 0; const ti = Math.sin(n / 23) * sars;
@@ -115,13 +121,16 @@ export function kacakSahne(tuval, yuz) {
     }
     // Engeller
     for (const e of s.engel) { const q = yerlestir((e.serit - 1) * SERIT, 0, Z(e.d)); if (GOVDE[e.t]) { l.push({ a: A.govde[e.t], m: q, r: ARAC[e.renk], p: 0.75 }, { a: A.ayrinti[e.t], m: q, p: 0.35 }); if (e.d - s.yol < 40) l.push({ a: A.levha, m: yerlestir((e.serit - 1) * SERIT, 0.72, Z(e.d) + 0.1, 0, 0, 0, [0.36, 0.09, 1]), r: 0xfff6e0, g: false }, { a: A.levha, m: yerlestir((e.serit - 1) * SERIT, 0.72, Z(e.d) + 0.11, 0, 0, 0, [0.36, 0.09, 1]), d: plaka.doku, dm: 2, g: false }); } else l.push({ a: A[e.t], m: q, p: 0.35 }); }
-    for (const e of s.esya) { const x = e.x ?? (e.serit - 1) * SERIT; if (e.t === 'somun') l.push({ a: A.somun, m: yerlestir(x, e.y, Z(e.d), 0, n / 420 + e.d * 0.3, 0, 0.3), p: 0.9, k: 0.7, i: 0.12 }); else { l.push({ a: A.guc[e.t], m: yerlestir(x, e.y + 0.1 + Math.sin(n / 260) * 0.09, Z(e.d), 0, n / 520, 0, 1.25), p: 0.8, k: 0.2, i: 0.1 }, { a: A.balon, m: yerlestir(x, e.y + 0.1, Z(e.d), 0, 0, 0, 0.72), r: 0xfff0c0, s: 0.2, i: 0.4 }); } }
+    for (const e of s.esya) { const x = e.x ?? (e.serit - 1) * SERIT; if (e.t === 'somun') l.push({ a: A.somun, m: yerlestir(x, e.y, Z(e.d), 0, n / 420 + e.d * 0.3, 0, 0.3), p: 0.8, k: 0.35, i: 0.16 }); else { l.push({ a: A.guc[e.t], m: yerlestir(x, e.y + 0.1 + Math.sin(n / 260) * 0.09, Z(e.d), 0, n / 520, 0, 1.25), p: 0.8, k: 0.2, i: 0.1 }, { a: A.balon, m: yerlestir(x, e.y + 0.1, Z(e.d), 0, 0, 0, 0.72), r: 0xfff0c0, s: 0.2, i: 0.4 }); } }
 
     if (s.hedef && s.hedef - s.yol < 100 && s.hedef - s.yol > -9) l.push({ a: A.kapi, m: yerlestir(0, 0, Z(s.hedef)), p: 0.3 }, { a: A.levha, m: yerlestir(0, 3.6, Z(s.hedef) + 0.07, 0, 0, 0, [1.9, 0.36, 1]), d: bitis.doku, dm: 2, g: false });
 
-    // Kahraman: jantında oyuncunun yüzü olan lastik
+    // Turboda kırılan engeller momentumla savrulur
+    for (const e of s.ucan ?? []) { const q = yerlestir(e.x, e.y, Z(e.d), e.ax, 0, e.az, Math.max(0.01, Math.min(1, (2.5 - s.sure + e.t0) / 0.4))); if (GOVDE[e.t]) l.push({ a: A.govde[e.t], m: q, r: ARAC[e.renk], p: 0.75 }, { a: A.ayrinti[e.t], m: q, p: 0.35 }); else l.push({ a: A[e.t], m: q, p: 0.35 }); }
+
+    // Kahraman: yanağında oyuncunun yüzü olan puf
     const yat = s.yat > 0 && !yerde; if (s.turbo > 0 && !dur) for (let i = 0; i < 2; i++) kivilcim.push({ x: s.x + (Math.random() - 0.5) * 0.5, y: 0.25 + Math.random() * 0.5, z: 0.6, vx: 0, vy: 0.6, vz: 7 + Math.random() * 6, t: 0 });
-    teker3(l, s0, { x: s.x, y: s.y, z: 0, hiz: yerde ? 0 : dur ? 3.4 : s.hiz, yan: (s.x - (s.serit - 1) * SERIT) * 0.42, yat, ez: s.pat.some((p) => p.tur === 'toz' && p.t < 0.1) ? 0.16 : s.vy > 4 ? -0.1 : 0, dt0, hop: dur ? Math.abs(Math.sin(n / 170)) * 0.05 : 0, goster: !s.dokunmaz || Math.floor(n / 80) % 2, renk, foto }, dt);
+    teker3(l, s0, { x: s.x, y: s.y, z: 0, hiz: yerde ? 0 : dur ? 3.4 : s.hiz, yan: (s.x - (s.serit - 1) * SERIT) * 0.42, yat, donme: dur || yerde || s.donme === undefined ? undefined : -s.donme, ez: s.ez !== undefined && !dur ? Math.max(-0.14, Math.min(0.24, s.ez * 0.24)) - (s.vy > 4 ? 0.08 : 0) : 0, dt0, hop: dur ? Math.abs(Math.sin(n / 170)) * 0.05 : 0, goster: !s.dokunmaz || Math.floor(n / 80) % 2, renk, foto }, dt);
     // Rakipler: kendi yüzleri ve adlarıyla; üst üste gelince saydamlaşır
     for (const r of rakipler) {
       const u = r.d - s.yol; if (u < -5 || u > 88) continue; let R0 = rakip.get(r.id); if (!R0) { R0 = { x: r.x, aci: 0, yatis: 0, ez: 0, foto: yuzDokusu(m, r.yuz), ad: yaziDokusu(m, [r.ad], { en: 320, boy: 64, punto: 46 }) }; rakip.set(r.id, R0); }
@@ -130,10 +139,11 @@ export function kacakSahne(tuval, yuz) {
       const b = 0.62 + Math.max(0, u) * 0.022; const yy = r.y + 1.62 + b * 0.25; l.push({ a: A.levha, m: yerlestir(R0.x, yy, -u, 0, 0, 0, [b * 1.05, b * 0.23, 1]), r: 0x1b1826, s: 0.72, g: false }, { a: A.levha, m: yerlestir(R0.x, yy, -u + 0.03, 0, 0, 0, [b, b * 0.2, 1]), d: R0.ad.doku, dm: 2, i: 0.9, g: false });
     }
     if (s.kalkan) l.push({ a: A.balon, m: yerlestir(s.x, s.y + 0.64, 0, 0, 0, 0, 0.98 + Math.sin(n / 180) * 0.03), r: 0x7fe6e6, s: 0.26, i: 0.3 }); if (s.miknatis > 0) for (let i = 0; i < 6; i++) { const a = n / 240 + (i / 6) * 2 * PI; l.push({ a: A.kure, m: yerlestir(s.x + Math.cos(a) * 0.95, s.y + 0.62 + Math.sin(n / 200 + i) * 0.16, Math.sin(a) * 0.95, 0, 0, 0, 0.07), r: i % 2 ? 0xd43d2a : 0xf4f6f8, i: 0.5, g: false }); }
-    // Yatarken jant yolda kıvılcım çıkarır
+    // Yan yatınca yoldan toz ve kıvılcım kaldırır
     if (s0.yatis > 0.9 && s.y < 0.05 && !yerde && !dur) for (let i = 0; i < 2; i++) kivilcim.push({ x: s.x - 0.5 + Math.random() * 0.3, y: 0.08, z: 0.3, vx: -1 + Math.random() * 2, vy: 1 + Math.random() * 2.4, vz: 4 + Math.random() * 5, t: 0 });
     for (const k of kivilcim) { k.t += dt; k.x += k.vx * dt; k.y += k.vy * dt; k.z += k.vz * dt; k.vy -= 9 * dt; l.push({ a: A.kure, m: yerlestir(k.x, Math.max(0.03, k.y), k.z, 0, 0, 0, 0.05 * Math.max(0.01, 1 - k.t / 0.4)), r: 0xffc34a, i: 1, g: false }); } for (let i = kivilcim.length - 1; i >= 0; i--) if (kivilcim[i].t > 0.4) kivilcim.splice(i, 1);
     for (const p of s.pat) { const o = p.t / 0.45; const say = p.tur === 'carp' ? 16 : p.tur === 'toz' ? 8 : 7; const cr = p.tur === 'toz' ? 0xe3c7a4 : p.tur === 'carp' ? 0xff9a3c : p.tur === 'somun' ? 0xffd23f : 0x7fe6e6; for (let i = 0; i < say; i++) { const a = (i / say) * 2 * PI + p.d; const r = (p.tur === 'carp' ? 2.4 : 0.95) * Math.sqrt(o) + 0.1; l.push({ a: A.kure, m: yerlestir(p.x + Math.cos(a) * r, p.y + (p.tur === 'toz' ? 0.12 : Math.sin(a) * r), Z(p.d) + (p.tur === 'toz' ? Math.sin(a) * r : 0.3), 0, 0, 0, (p.tur === 'carp' ? 0.17 : 0.085) * (1 - o)), r: cr, i: p.tur === 'toz' ? 0.1 : 0.9, g: false }); } }
+    if (s.turbo > 0 && !dur) for (let i = 0; i < 10; i++) { const a = (i / 10) * 2 * PI; const u = ((n / 260 + i * 0.37) % 1); l.push({ a: A.kure, m: yerlestir(s0.kx * 0.7 + Math.cos(a) * 3.1, 2.1 + Math.sin(a) * 2, 2 - (1 - u) * 24, 0, 0, 0, [0.025, 0.025, 0.9]), r: 0xfff0c0, i: 1, g: false }); }
     m.ciz({ ...ISIK, pv, goz, golge: { m: [s0.kx * 0.4, 0, -9 * gk], r: 7 + 7 * gk }, zemin: UFUK, sis: [UFUK, 0.97, 34, 96], l });
   }
   return { ciz, kapat: m.kapat };

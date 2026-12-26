@@ -12,7 +12,8 @@ export function kacakEfekti(s, yol) {
       else if (p.tur === 'toz') {
         if (s.vy > 0) efekt('zipla');
         else efekt('adim');
-      } else { efekt('zil'); gorsel('yildiz'); }
+      } else if (p.tur === 'kil') efekt('gecis');
+      else { efekt('zil'); gorsel('yildiz'); }
     }
     if (!s.bitti && !s.dustu && s.engel.some(e => {
       const son = e.d + ENGEL[e.t].b + .3;

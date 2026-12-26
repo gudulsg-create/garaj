@@ -22,3 +22,5 @@ test('şekiller: köşeler sayı, normaller birim ve dışa dönük', () => {
   assert.ok(Math.abs(enX - 1) < 1e-6);
   const l = lastikModeli(5); for (const v of [l.kaucuk, l.jant, silindirModeli(), diskModeli()]) { assert.equal(v.length % 30, 0); assert.ok(v.every(Number.isFinite)); } let r = 0; for (let i = 0; i < l.kaucuk.length; i += 10) r = Math.max(r, Math.hypot(l.kaucuk[i], l.kaucuk[i + 1])); assert.ok(r > 0.95 && r < 1.03, String(r));
 });
+
+test('torna: dört parçalı renk listesi tek renk sanılmaz', () => { const v = sekil().torna([[1, 0], [0.9, 0.1], [0.8, 0.2], [0.7, 0.3], [0, 0.4]], [0xff0000, 0x00ff00, 0x0000ff, 0xffffff], 8).bitir(); for (let i = 0; i < v.length; i += 10) assert.ok(v[i + 6] <= 1 && v[i + 7] <= 1 && v[i + 8] <= 1); });

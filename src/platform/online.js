@@ -205,7 +205,7 @@ export const ONLINE_OYUNLAR = [
   { id: 'kimfarkli', ad: 'Kim Farklı?' },
   { id: 'sucortagi', ad: 'Suç Ortağı' },
   { id: 'kapis', ad: 'Kapış! (açık artırma)' },
-  { id: 'kacaklastik', ad: 'Kaçak Lastik' },
+  { id: 'kacaklastik', ad: 'Kaçak Puf' },
   { id: 'kafatopu', ad: 'Kafa Topu' },
   { id: 'dovus', ad: 'Garaj Dövüşü' },
 ];

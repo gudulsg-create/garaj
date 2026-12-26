@@ -1,6 +1,7 @@
 // Garaj 3B parti — mekânlar: garaj, ajan üssü, köy meydanı (gündüz/gece). Her biri ışığını ve arka planını verir.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
+import { koltukAgi, cayKosesi, puf } from '../uc/garaj-esya.js';
 import { karis, birim } from './sahne.js';
 
 const PI = Math.PI; const D = PI / 2;
@@ -12,19 +13,6 @@ const zemin = (K, l, renk, p = 0.12) => l.push({ a: K.ag('zemin', () => sekil().
 const hali = (K, l, [r, rz], a, b) => { const g = K.ag('hali', () => sekil().torna([[1, 0], [0.99, 0.02], [0, 0.02]], 0xffffff, 64).bitir()); l.push({ a: g, m: yerlestir(0, 0, 0, 0, 0, 0, [r, 1, rz]), r: a, p: 0.05 }, { a: g, m: yerlestir(0, 0.008, 0, 0, 0, 0, [r - 0.18, 1, rz - 0.18]), r: b, p: 0.05 }); };
 const ampuller = (K, l, z, y, en) => { const n = 13; for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * en, y - Math.sin(((u * 3) % 1) * PI) * 0.45, z, 0, 0, 0, 0.09), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); } };
 
-/** Kanepe ya da berjer: en oturma genişliği; yastıklar serbest durur. */
-export function koltukAgi(en, govde, minder, yastik) {
-  const n = en > 3.2 ? Math.round(en / 1.16) : en > 2 ? 2 : 1; const s = sekil().kutu(0, 0.27, 0, en + 0.3, 0.28, 1, 0.07, govde).kutu(0, 0.74, -0.4, en + 0.3, 0.92, 0.26, 0.11, govde); for (const x of [-1, 1]) { s.kutu(x * (en / 2 + 0.17), 0.5, 0.02, 0.3, 0.6, 1.04, 0.12, govde); for (const y of [-0.38, 0.38]) s.kutu(x * (en / 2 + 0.1), 0.06, y, 0.1, 0.14, 0.1, 0.02, 0x6b3f20); }
-  for (let i = 0; i < n; i++) { const x = (i - (n - 1) / 2) * (en / n); s.kutu(x, 0.49, 0.1, en / n - 0.03, 0.2, 0.84, 0.08, minder).kutu(x, 0.88, -0.24, en / n - 0.05, 0.6, 0.2, 0.09, minder); }
-  yastik.forEach((r, i) => s.ekle(sekil().kutu(0, 0, 0, 0.46, 0.46, 0.16, 0.08, r).bitir(), yerlestir(n > 1 ? (i ? 1 : -1) * (en / 2 - 0.3) : 0, 0.82, 0, -0.25, 0, i ? -0.2 : 0.2))); return s.bitir();
-}
-/** Çay köşesi: ahşap konsol, demlik, ince belli bardaklar ve hoparlör. */
-function cayKosesi() {
-  const s = sekil().kutu(0, 0.78, 0, 1.5, 0.09, 0.66, 0.03, 0x9a5a2a).kutu(0, 0.3, 0, 1.34, 0.07, 0.56, 0.02, 0x9a5a2a); for (const x of [-0.66, 0.66]) for (const y of [-0.24, 0.24]) s.kutu(x, 0.38, y, 0.08, 0.76, 0.08, 0.02, 0x7a431f);
-  s.torna([[0, 0], [0.2, 0], [0.23, 0.1], [0.2, 0.24], [0.13, 0.28], [0.15, 0.31], [0.16, 0.42], [0.1, 0.5], [0, 0.52]], 0xdde1e6, 24, -0.4, 0.825, 0).kure(-0.4, 1.37, 0, 0.035, 0.035, 0.035, 0x22252a, 8, 10).cubuk([-0.24, 1.18, 0], [-0.06, 1.3, 0], 0.03, 0xdde1e6, 8);
-  for (const x of [0.02, 0.24]) s.torna([[0, 0], [0.12, 0], [0.12, 0.012], [0, 0.012]], 0xffffff, 20, x, 0.825, 0.16).torna([[0, 0], [0.05, 0], [0.055, 0.03], [0.038, 0.08], [0.06, 0.15], [0, 0.15]], 0xb8421c, 16, x, 0.838, 0.16);
-  return s.kutu(0.52, 1.1, -0.06, 0.34, 0.55, 0.3, 0.04, 0x2a2f38).kure(0.52, 1.0, 0.09, 0.11, 0.11, 0.03, 0x8b95a1, 10, 18).kure(0.52, 1.24, 0.09, 0.06, 0.06, 0.03, 0x8b95a1, 8, 14).kutu(-0.3, 0.42, 0, 0.5, 0.16, 0.4, 0.02, 0xc9372c).kutu(-0.28, 0.55, 0, 0.44, 0.1, 0.36, 0.02, 0x2f7fd6).kutu(0.35, 0.42, 0, 0.4, 0.16, 0.36, 0.02, 0xf4b52a).bitir();
-}
 // Arkadaş grubunun buluştuğu garaj: kapının önünde kanepe, berjer, abajur ve çay köşesi
 function garaj(K, l, R, Rx) {
   const z = -(R + 2.3); zemin(K, l, 0x8d8377); hali(K, l, [Rx + 0.75, R + 0.75], 0xb5482f, 0xd9643f);
@@ -53,6 +41,18 @@ function koy(K, l, R, gece, Rx) {
 }
 /** Mekânı l'ye ekler, ışık ve renklerini döner. */
 export function mekan(K, l, ad, R, gece, Rx = R) { return ad === 'koy' ? koy(K, l, R, gece, Rx) : ad === 'ajan' ? us(K, l, R, Rx) : garaj(K, l, R, Rx); }
+/** Garajın beton zemini ve üstünde halı; rx, rz halının yarı ölçüleri. */
+export function garajZemini(K, l, rx, rz) { zemin(K, l, 0x8d8377); hali(K, l, [rx, rz], 0xb5482f, 0xd9643f); }
+/** Parti sahnelerinin arkası: tuğla duvarda kepenk, ampuller, iki yanda kanepe ve berjer. z: duvarın yeri, yan: oyun alanının yarı eni, y: eşyaların bastığı yükseklik. */
+export function garajDuvari(K, l, z, yan, y = 0) {
+  l.push({ a: K.ag('gduvar', () => {
+    const s = sekil().kutu(0, 6, -0.25, 40, 16, 0.3, 0, 0x9c5038); for (let i = 0; i < 11; i++) s.kutu(0, 0.38 + i * 0.76, 0, 8.6, 0.7, 0.16, 0.06, i % 2 ? 0xd2c8b4 : 0xe3dac8); for (const x of [-1, 1]) s.kutu(x * 4.55, 4.2, 0.05, 0.4, 8.6, 0.34, 0.05, 0x3f4a56); s.kutu(0, 8.55, 0.08, 9.6, 0.46, 0.4, 0.06, 0x3f4a56);
+    for (let r = 0; r < 26; r++) for (const x of [-1, 1]) for (let i = 0; i < 7; i++) if ((r * 7 + i * 5 + (x > 0 ? 3 : 0)) % 6 === 0) s.kutu(x * (5.3 + i * 1.1 + (r % 2) * 0.5), 0.3 + r * 0.42, -0.08, 0.92, 0.32, 0.05, 0, r % 3 ? 0xb4634a : 0x86402c);
+    for (const [x, h, w, c] of [[-5.9, 4.6, 1.1, 0x245366], [5.9, 4.9, 1.2, 0x6b3f7a], [-6.1, 6.6, 0.9, 0x95463a], [6.2, 6.8, 0.9, 0x2f7f5a]]) s.kutu(x, h, -0.02, w + 0.2, w * 1.3 + 0.2, 0.1, 0.03, 0x472816).kutu(x, h, 0.05, w, w * 1.3, 0.03, 0, 0xfff3d6).kutu(x, h, 0.07, w * 0.8, w * 1.08, 0.03, 0, c).kure(x + 0.1, h + 0.14, 0.09, 0.2, 0.2, 0.03, 0xffab46, 6, 12); return s.bitir();
+  }), m: yerlestir(0, 0, z), p: 0.25 });
+  l.push({ a: K.ag('gkanepe', () => koltukAgi(2.2, 0x2f7f86, 0x3b969c, [0xf4b52a, 0xe8694a])), m: yerlestir(-yan - 0.6, y, z + 1.5, 0, 0.5, 0, 1.25), p: 0.08 }, { a: K.ag('gberjer', () => koltukAgi(1.15, 0xd98a2b, 0xe9a044, [0xfff3d6])), m: yerlestir(yan + 0.5, y, z + 1.5, 0, -0.5, 0, 1.3), p: 0.08 }, { a: K.ag('gpuf', () => puf()), m: yerlestir(yan + 0.2, y, z + 2.8, 0, 0, 0, 1.3), p: 0.15 });
+  const n = 21; for (const [Y, d] of [[6.1, 0.55], [7.9, 0.4]]) for (let i = 0; i < n; i++) { const u = i / (n - 1); l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 15, Y - Math.sin(((u * 4) % 1) * PI) * d, z + 0.5, 0, 0, 0, 0.11), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + 0.25 * Math.sin(K.t * 2 + i), g: false }); }
+}
 /** Dalgalı kadife perde; tepede kıvrımlı saçak. */
 export function perde(K, l, z, renk, en = 16, boy = 8) {
   l.push({ a: K.ag('perde', () => sekil().yuzey(120, 1, (u, w) => [(u - 0.5) * 16, w * 8, 0.2 * Math.sin(u * 95) + 0.06 * Math.sin(u * 41)], 0xffffff).bitir()), m: yerlestir(0, 0, z, 0, 0, 0, [en / 16, boy / 8, 1]), r: renk, p: 0.35 });

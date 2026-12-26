@@ -1,7 +1,7 @@
 import { kacakEfekti } from '../oyunlar/atari/kacak-efekt.js';
 import { efekt } from './efekt.js';
 import { gorsel } from './efekt-gorsel.js';
-// Garaj Online — Kaçak Lastik yarışı. Yol tohumdan kurulur, başlangıç sunucu saatine bağlıdır; her telefon yalnız kendi yerini yazar (oylar/{kod}/y{no}/{üye}).
+// Garaj Online — Kaçak Puf yarışı. Yol tohumdan kurulur, başlangıç sunucu saatine bağlıdır; her telefon yalnız kendi yerini yazar (oylar/{kod}/y{no}/{üye}).
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { sonucKaydet } from './sonuc-kayit.js';
 import { yarisKaydi } from './siralama-mantik.js';
@@ -21,7 +21,7 @@ export function kacakLobiAyarlari(oda, kurucu) {
   const n = katilanlar(oda).length; const uygun = n >= 2; const metre = String(oda.ayar?.metre ?? 1500);
   if (!kurucu) return `<p class="not">Kurucu parkuru seçip yarışı başlatacak.${uygun ? '' : ' En az 2 kişi gerekli.'}</p>`;
   return `<section class="kart"><h3>Parkur</h3><div class="kl-parkur" role="group" aria-label="Parkur">${Object.entries(PARKUR).map(([m, ad]) => `<button type="button" data-metre="${m}" aria-pressed="${m === metre}"><b>${ad}</b><small>${Number(m).toLocaleString('tr-TR')} m</small></button>`).join('')}</div>
-    <p class="not">Bitişe ilk varan kazanır. Çarpan elenmez, kalkıp devam eder. ${DEPO} somun turbo verir. En çok ${EN_COK} kişi yarışır.</p><button id="kl-basla" class="ana"${uygun ? '' : ' disabled'}>${uygun ? 'Yarışı başlat' : 'En az 2 kişi gerekli'}</button></section>`;
+    <p class="not">Bitişe ilk varan kazanır. Çarpan elenmez, kalkıp devam eder. ${DEPO} kapak turbo verir. En çok ${EN_COK} kişi yarışır.</p><button id="kl-basla" class="ana"${uygun ? '' : ' disabled'}>${uygun ? 'Yarışı başlat' : 'En az 2 kişi gerekli'}</button></section>`;
 }
 export function kacakLobiOlaylari(kok, kod, oda, uye, hataGoster) {
   kok.querySelectorAll('[data-metre]').forEach((b) => b.addEventListener('click', () => yaz(`odalar/${kod}/ayar`, { metre: Number(b.dataset.metre) }).catch((e) => hataGoster(e.message))));
@@ -29,7 +29,7 @@ export function kacakLobiOlaylari(kok, kod, oda, uye, hataGoster) {
 }
 
 export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
-  kok.innerHTML = `<div class="at-sayfa kl-oda"><div class="at-alan dik kacak"><canvas aria-label="Kaçak Lastik yarış alanı"></canvas><div class="kl-ust"><div class="kl-yol" aria-hidden="true"></div><div class="kl-bilgi"><b class="kl-sira"></b><div class="kl-depo" aria-label="Turbo"><span>Turbo</span><i><u></u></i></div></div></div><div class="kl-guc" hidden><span></span><i><u></u></i></div><div class="kl-say" aria-live="assertive"></div><div class="at-perde alt" hidden></div></div><section class="kart kl-tablo" hidden></section><p class="not at-not">Sağa sola kaydır: şerit değiştir. Yukarı: zıpla. Aşağı: yan yat.</p></div>`;
+  kok.innerHTML = `<div class="at-sayfa kl-oda"><div class="at-alan dik kacak"><canvas aria-label="Kaçak Puf yarış alanı"></canvas><div class="kl-ust"><div class="kl-yol" aria-hidden="true"></div><div class="kl-bilgi"><b class="kl-sira"></b><div class="kl-depo" aria-label="Turbo"><span>Turbo</span><i><u></u></i></div></div></div><div class="kl-guc" hidden><span></span><i><u></u></i></div><div class="kl-say" aria-live="assertive"></div><div class="at-perde alt" hidden></div></div><section class="kart kl-tablo" hidden></section><p class="not at-not">Sağa sola kaydır: şerit değiştir. Yukarı: zıpla. Aşağı: yan yat.</p></div>`;
   const $ = (q) => kok.querySelector(q); const alan = $('.at-alan'); const c = alan.querySelector('canvas'); const yuzler = new Map(); let oda = null; const adi = (id) => oda?.yaris?.katilan?.[id]?.ad ?? oda?.oyuncular?.[id]?.ad ?? '?';
   const yuz = (id) => { if (!yuzler.has(id)) yuzler.set(id, kafaKur(() => adi(id), () => foto(id))); return yuzler.get(id); };
   const sahne = kacakSahne(c, yuz(uye.id)); const { g } = tuval(alan, W, H, !sahne); if (sahne) alan.style.backgroundImage = `url(${gokyuzu(720, 1120, ufukOrani(W / H)).toDataURL('image/jpeg', 0.85)})`;

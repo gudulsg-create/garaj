@@ -24,7 +24,7 @@ export function sekil() {
     torna(profil, r, n = 24, x = 0, y = 0, z = 0) {
       const duz = profil.slice(1).map((b, i) => bir([b[1] - profil[i][1], profil[i][0] - b[0], 0])); const nor = (i, uc) => { const o = duz[uc ? i + 1 : i - 1]; return o && o[0] * duz[i][0] + o[1] * duz[i][1] > 0.7 ? bir([o[0] + duz[i][0], o[1] + duz[i][1], 0]) : duz[i]; };
       for (let i = 0; i < duz.length; i++) {
-        const c = rk(Array.isArray(r) && (r.length !== 4 || Array.isArray(r[0])) ? r[i] : r); const [a, b] = [profil[i], profil[i + 1]]; const [na, nb] = [nor(i, 0), nor(i, 1)]; const p = (k, t) => [x + k[0] * Math.cos(t), y + k[1], z + k[0] * Math.sin(t)]; const u = (k, t) => [k[0] * Math.cos(t), k[1], k[0] * Math.sin(t)];
+        const c = rk(Array.isArray(r) && (r.length !== 4 || Array.isArray(r[0]) || r.some((q) => q > 8)) ? r[i] : r); const [a, b] = [profil[i], profil[i + 1]]; const [na, nb] = [nor(i, 0), nor(i, 1)]; const p = (k, t) => [x + k[0] * Math.cos(t), y + k[1], z + k[0] * Math.sin(t)]; const u = (k, t) => [k[0] * Math.cos(t), k[1], k[0] * Math.sin(t)];
         for (let j = 0; j < n; j++) { const t = (j / n) * IKIPI; const w = ((j + 1) / n) * IKIPI; if (b[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, t), u(nb, t), c); kose(p(b, w), u(nb, w), c); } if (a[0] > 0) { kose(p(a, t), u(na, t), c); kose(p(b, w), u(nb, w), c); kose(p(a, w), u(na, w), c); } }
       }
       return s;
