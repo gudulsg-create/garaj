@@ -148,3 +148,4 @@ tr.ben td{background:light-dark(#ffe9f0,#3a1f45);color:var(--ink)}tr.ben td:firs
 .gazete .ana.dev{margin:20px 0 0}.gazete .sonmac{text-align:center}.gazete .sonmac h3{text-align:left}
 @media(min-width:900px){.haber-l{grid-template-columns:1fr 1fr;align-items:start}.manset{grid-column:1/-1}.manset summary{grid-template-columns:1.3fr 1fr}nav button[aria-current=page]{box-shadow:inset 0 -3px 0 var(--pembe)}}
 .mac3 .olaylar{margin-inline:14px;padding:0}@media(min-width:800px){.mac3 .olaylar{margin-inline:auto}}.mac3 .olaylar li{padding-inline:12px}
+.saha-et{text-align:left}.saha-et .ist{grid-template-columns:0 1fr auto;padding:8px 0}.saha-et p{font-size:16px}.saha-et .ist i{background:light-dark(#d9e1eb,#352f5a)}

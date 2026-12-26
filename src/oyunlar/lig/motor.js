@@ -64,19 +64,23 @@ export function eslesme(a, b) {
 
 export const HAKEM = [{ ad: 'Oyunu akıtan hakem', k: 0.65 }, { ad: 'Dengeli hakem', k: 1 }, { ad: 'Kartına sık başvuran hakem', k: 1.5 }];
 
+/** Tribün baskısı (0–1) → [ev sahibinin, deplasmanın] gol beklentisi çarpanı. */
+export const sahaCarpani = (atm) => [1.08 + 0.14 * atm, 0.94 - 0.12 * atm];
+
 /**
  * Maçı oynatır. takim: {on: [{o, yer, kond, moral}], yedek: [{o, kond, moral}], t: taktik}
  * → {skor: [e, d], olay: [{dk, t: 0|1, tur, o, o2}], sut, topa, sure: [Map(oyuncu no → dakika)], kart...}
  */
-export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tarafsiz = false } = {}) {
+export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tarafsiz = false, saha = null } = {}) {
   const r = zar(tohum); const T = [ev, dep].map((x) => ({ t: x.t, on: x.on.map((y) => ({ ...y, gir: 0, sari: 0 })), yedek: [...x.yedek], hak: 5, eksik: 0 }));
+  if (saha && !tarafsiz) T[1].on.forEach((y) => { y.kond = Math.max(20, y.kond - saha.yol); }); const [evC, depC] = tarafsiz ? [1, 1] : sahaCarpani(saha?.atm ?? 0.5); // yol yorgunluğu ve tribün
   const olay = []; const skor = [0, 0]; const sut = [0, 0]; const isabet = [0, 0]; const sure = [{}, {}];
   let xg; let topa = 50;
   const hesapla = () => {
     const g = T.map((x) => takimGucu(x.on)); const fark = kis((g[0].orta * (1 + 0.03 * (g[0].ortaSayi - 4)) - g[1].orta * (1 + 0.03 * (g[1].ortaSayi - 4))) / 60, -0.25, 0.25);
     topa = Math.round(kis(51 + fark * 60 + (T[0].t.baski - T[1].t.baski) / 14 + (T[0].t.tarz === 'pas' ? 5 : 0) - (T[1].t.tarz === 'pas' ? 5 : 0) - (T[0].t.tarz === 'kontra' ? 4 : 0) + (T[1].t.tarz === 'kontra' ? 4 : 0), 24, 76));
     xg = [0, 1].map((i) => { const a = g[i]; const b = g[1 - i];
-      return kis(1.3 * Math.exp((a.hucum - b.savunma) / 17) * a.hacimH ** 0.62 * b.hacimS ** -0.75 * (1 + (i ? -1 : 1) * fark * 0.5) * (tarafsiz ? 1 : i ? 0.89 : 1.13) * eslesme(T[i].t, T[1 - i].t) * 0.8 ** T[i].eksik * 1.22 ** T[1 - i].eksik, 0.12, 6); });
+      return kis(1.3 * Math.exp((a.hucum - b.savunma) / 17) * a.hacimH ** 0.62 * b.hacimS ** -0.75 * (1 + (i ? -1 : 1) * fark * 0.5) * (i ? depC : evC) * eslesme(T[i].t, T[1 - i].t) * 0.8 ** T[i].eksik * 1.22 ** T[1 - i].eksik, 0.12, 6); });
   };
   hesapla(); const yaz = (dk, t, tur, o, o2) => olay.push({ dk, t, tur, o: o?.i, o2: o2?.i });
   const cikar = (i, x, dk) => { sure[i][x.o.i] = dk - x.gir; T[i].on = T[i].on.filter((y) => y !== x); };
