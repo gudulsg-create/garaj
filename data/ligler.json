@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-26T08:59:23.662Z",
+ "okuma": "2026-12-26T15:37:56.849Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1265,7 +1265,10 @@
     "kisa": "Leeds United"
    },
    "tarih": "2026-12-26T12:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 2.3,
     "MSX": 3.2,
