@@ -39,6 +39,7 @@ import { cagriKatmani } from './lobi.js';
 import { garajdaBaslat, garajdaKur } from './garajda.js';
 import { kutuKur } from './kutu.js';
 import { banSakasiBaslat } from './ban-saka.js';
+import { araDugmesi, aramaKur } from './oyun-ara.js';
 
 
 const $app = document.getElementById('app');
@@ -116,7 +117,7 @@ const grupKart = ([k, href, b, m]) => `<a class="grup-kart" data-grup="${k}" hre
 function anaSayfa() {
   temizle?.();
   const u = aktifUye(); const site = onlineMumkun();
-  $app.innerHTML = `<h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>
+  $app.innerHTML = `<div class="ana-bas"><h2 class="ana-soru">Bugün ne <span>oynuyoruz?</span></h2>${araDugmesi()}</div>
     ${ligSayacYeri()}
     ${site && u ? '<section class="garajda" aria-label="Kim online"></section>' : ''}
     ${site ? (u ? '<div data-bildirim style="text-align:center"><button type="button" class="kucuk">Bildirimleri aç</button><p class="not" role="status"></p></div>' : '<div style="text-align:center"><a class="dugme kucuk" href="#giris">Bildirimler için giriş yap</a></div>') : ''}
@@ -144,7 +145,7 @@ function anaSayfa() {
       <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>
     ${site && u ? '<section class="ana-bolum dilek" aria-label="Duygu, dilek ve şikâyet kutusu"></section>' : ''}`;
   const lg = $app.querySelector('.ls-yer'); const kapatLig = lg ? ligSayacKur(lg) : null;
-  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatLig?.(); kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
+  const kapatAra = aramaKur($app.querySelector('.ana-bas')); const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatAra(); kapatLig?.(); kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
