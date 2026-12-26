@@ -1133,7 +1133,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .at-bolumler{grid-template-columns:repeat(6,1fr)}.at-bolumler button{display:grid;place-items:center;align-content:center;gap:1px;min-height:46px;line-height:1}.at-bolumler small{font-size:11px;letter-spacing:1px;min-height:11px}
 @media(prefers-reduced-motion:reduce){.at-ucan{animation-name:at-ucan-sakin}}@keyframes at-ucan-sakin{0%,80%{opacity:1}100%{opacity:0}}
 .at-cik{display:none}.at-tam{position:fixed;inset:0;z-index:40;max-width:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 0 max(8px,env(safe-area-inset-bottom));background:linear-gradient(#24403f,#5a3527);overflow:hidden;overscroll-behavior:none}
-.at-tam>:is(.oyunust,.at-not,.at-sira,.kl-birlikte){display:none}.at-tam .at-cik{display:grid;place-items:center;position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));width:46px;height:52px;padding:0;border-radius:14px;background:rgb(255 255 255/.14);border-color:transparent;color:#fff}
+.at-tam>:is(.oyunust,.at-not,.at-sira,.kl-birlikte){display:none}.at-tam:has(>.kacak){touch-action:none;user-select:none;-webkit-user-select:none}.at-tam .at-cik{display:grid;place-items:center;position:absolute;right:8px;top:max(8px,env(safe-area-inset-top));width:46px;height:52px;padding:0;border-radius:14px;background:rgb(255 255 255/.14);border-color:transparent;color:#fff}
 .at-tam .at-gosterge{flex:none;box-sizing:border-box;max-width:520px;padding:0 60px 0 8px;gap:6px}.at-tam .at-gosterge>*{min-height:52px;padding:2px 6px}.at-tam .at-dugmeler{flex:none;box-sizing:border-box;padding:0 8px}
 .at-tam .at-alan{--b:70px;width:min(100%,calc((100dvh - var(--b) - 16px)*var(--o)));flex:none;margin:auto}.at-tam .at-alan.dik{--o:.6428}.at-tam .at-alan.teker{--o:.72;--b:124px}.at-tam .at-alan.doseme{--o:.779;--b:124px}.at-tam .at-alan.yatay{--o:1.5238;--b:190px}.at-tam .at-bolumler{box-sizing:border-box;padding:0 8px}
 @media(orientation:landscape) and (max-height:520px){.at-tam{flex-direction:row;gap:10px;padding:0 max(8px,env(safe-area-inset-right)) 0 max(8px,env(safe-area-inset-left))}.at-tam .at-gosterge{order:0;flex-direction:column;width:92px;padding:0}.at-tam .at-gosterge>*{flex:none;width:100%}.at-tam .at-alan{--b:-16px!important;margin:auto 0}.at-tam .at-dugmeler,.at-tam .at-bolumler{width:110px;padding:58px 0 0}.at-tam .at-dugmeler{flex-direction:column}.at-tam .at-dugmeler button{flex:none}.at-tam .at-bolumler{grid-template-columns:1fr 1fr}.at-tam .at-bolumler button{min-height:38px}.at-tam:has(.yatay)>.kucuk{display:none}}
@@ -1450,7 +1450,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.8 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.9 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -10972,14 +10972,30 @@ return { duzCiz };
 })();
 M["../oyunlar/atari/kacak-kumanda.js"] = (() => {
 // Garaj — Kaçak Puf'un kaydırma ve klavye kumandası.
-const ESIK = 22;
+// Piksel. ILK: ilk hareket; AYNI: aynı yöne ikinci şerit; GERI: ters yön; YAN: yatayken dikey, dikeyken yatay.
+const ILK = 10; const AYNI = 48; const GERI = 16; const YAN = 20;
+const EKSEN = { sag: [1, 0], sol: [-1, 0], yat: [0, 1], zipla: [0, -1] };
+const yonu = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'yat' : 'zipla');
 const TUS = { ArrowLeft: 'sol', a: 'sol', ArrowRight: 'sag', d: 'sag', ArrowUp: 'zipla', w: 'zipla', ' ': 'zipla', ArrowDown: 'yat', s: 'yat' };
-/** Kaydırma parmak kalkmadan sayılır; aynı dokunuşta art arda hareket yapılabilir. Dokunup bırakmak zıplatır. */
-function kaydirma(c, oyna) {
-  let ilk = null;
-  c.addEventListener('pointerdown', (e) => { e.preventDefault(); ilk = { x: e.clientX, y: e.clientY, n: 0 }; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', (e) => { if (!ilk) return; const x = e.clientX - ilk.x; const y = e.clientY - ilk.y; if (Math.max(Math.abs(x), Math.abs(y)) < ESIK * (ilk.n ? 1.7 : 1)) return; oyna(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'yat' : 'zipla'); ilk = { x: e.clientX, y: e.clientY, n: ilk.n + 1 }; });
-  c.addEventListener('pointerup', () => { if (ilk && !ilk.n) oyna('zipla'); ilk = null; }); c.addEventListener('pointercancel', () => { ilk = null; });
+/** Kaydırma parmak kalkmadan sayılır; aynı dokunuşta art arda hareket yapılabilir. Dokunup bırakmak zıplatır. olur(e): dokunuş burada başlayabilir mi. */
+function kaydirma(c, oyna, olur = () => true) {
+  let p = null; // son: son yer, bas: son hareketin yeri, uc: parmağın o yönde vardığı en uç yer
+  const yap = (h, x, y) => { p.yon = h; p.bas = [x, y]; p.uc = [x, y]; oyna(h); };
+  const kay = (e) => {
+    if (!p) return; const x = e.clientX; const y = e.clientY; const adim = [x - p.son[0], y - p.son[1]]; p.son = [x, y];
+    if (!adim[0] && !adim[1]) return;
+    if (!p.yon) { const d = [x - p.bas[0], y - p.bas[1]]; if (Math.hypot(...d) >= ILK) yap(yonu(...d), x, y); return; }
+    const [ex, ey] = EKSEN[p.yon];
+    if (yonu(...adim) === p.yon) { // aynı yöne gidiyor: geri dönüş ve yana dönüş bu uçtan ölçülür
+      if ((x - p.uc[0]) * ex + (y - p.uc[1]) * ey > 0) p.uc = [x, y];
+      if ((x - p.bas[0]) * ex + (y - p.bas[1]) * ey >= AYNI) yap(p.yon, x, y); return;
+    }
+    const u = [x - p.uc[0], y - p.uc[1]]; const h = yonu(...u); if (h === p.yon) return;
+    const ters = EKSEN[h][0] === -ex && EKSEN[h][1] === -ey; if (Math.hypot(...u) >= (ters ? GERI : YAN)) yap(h, x, y);
+  };
+  c.addEventListener('pointerdown', (e) => { if (!olur(e)) return; e.preventDefault(); const y = [e.clientX, e.clientY]; p = { yon: null, son: y, bas: y, uc: y }; c.setPointerCapture(e.pointerId); });
+  c.addEventListener('pointermove', kay);
+  c.addEventListener('pointerup', (e) => { kay(e); if (p && !p.yon) oyna('zipla'); p = null; }); c.addEventListener('pointercancel', () => { p = null; });
 }
 
 return { TUS, kaydirma };
@@ -17744,8 +17760,10 @@ function baslat(kok) {
     if (sahne) sahne.ciz(s, !basladi); else duzCiz(g, s, yuz);
   });
   const oyna = (h) => { if (basladi && !s.bitti && kacakHareket(s, h)) { if (h === 'zipla') efekt('zipla'); else efekt('kumas'); } };
-  kaydirma(c, oyna);
-  for (const o of ['pointerup', 'pointercancel']) c.addEventListener(o, () => birak(s)); // erken bırakılan zıplayış alçak olur
+  // Tam ekranda oyun alanının üstündeki ve altındaki boşluk da kumandadır
+  const sayfa = kok.querySelector('.at-sayfa');
+  kaydirma(sayfa, oyna, (e) => e.target === c || (sayfa.classList.contains('at-tam') && !e.target.closest('button,a,.at-perde')));
+  for (const o of ['pointerup', 'pointercancel']) sayfa.addEventListener(o, () => birak(s)); // erken bırakılan zıplayış alçak olur
   const basla = () => { clearTimeout(bekleyen); s = kacakKur(); basladi = true; perde(kok); };
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });
   const tus = (e) => { const h = TUS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!h || e.target.closest?.('a,button,input')) return; e.preventDefault(); if (!e.repeat) oyna(h); }; document.addEventListener('keydown', tus);
