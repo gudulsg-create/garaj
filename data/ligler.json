@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-26T15:37:56.849Z",
+ "okuma": "2026-12-26T20:01:56.098Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1628,6 +1628,209 @@
     "CS1X": 1.53,
     "CS12": 1.15,
     "CSX2": 1.27
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560712",
+   "faz": "lig",
+   "ev": {
+    "id": "63",
+    "ad": "Fulham FC",
+    "kisa": "Fulham"
+   },
+   "dep": {
+    "id": "57",
+    "ad": "Arsenal FC",
+    "kisa": "Arsenal"
+   },
+   "tarih": "2026-12-30T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.8,
+    "MSX": 3.3,
+    "MS2": 1.71,
+    "ALT": 1.51,
+    "UST": 2.05,
+    "VAR": 1.9,
+    "YOK": 1.6,
+    "CS1X": 1.76,
+    "CS12": 1.17,
+    "CSX2": 1.12
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560713",
+   "faz": "lig",
+   "ev": {
+    "id": "1076",
+    "ad": "Coventry City FC",
+    "kisa": "Coventry City"
+   },
+   "dep": {
+    "id": "402",
+    "ad": "Brentford FC",
+    "kisa": "Brentford"
+   },
+   "tarih": "2026-12-30T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 4.32,
+    "MSX": 4.14,
+    "MS2": 1.48,
+    "ALT": 2.26,
+    "UST": 1.41,
+    "VAR": 1.48,
+    "YOK": 2.11,
+    "CS1X": 2.11,
+    "CS12": 1.1,
+    "CSX2": 1.09
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560715",
+   "faz": "lig",
+   "ev": {
+    "id": "67",
+    "ad": "Newcastle United FC",
+    "kisa": "Newcastle"
+   },
+   "dep": {
+    "id": "351",
+    "ad": "Nottingham Forest FC",
+    "kisa": "Nottingham"
+   },
+   "tarih": "2026-12-30T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.72,
+    "MSX": 3.48,
+    "MS2": 3.56,
+    "ALT": 1.7,
+    "UST": 1.78,
+    "VAR": 1.7,
+    "YOK": 1.78,
+    "CS1X": 1.15,
+    "CS12": 1.15,
+    "CSX2": 1.75
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560717",
+   "faz": "lig",
+   "ev": {
+    "id": "66",
+    "ad": "Manchester United FC",
+    "kisa": "Man. United"
+   },
+   "dep": {
+    "id": "71",
+    "ad": "Sunderland AFC",
+    "kisa": "Sunderland"
+   },
+   "tarih": "2026-12-30T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.94,
+    "MSX": 3.52,
+    "MS2": 2.85,
+    "ALT": 1.9,
+    "UST": 1.6,
+    "VAR": 1.52,
+    "YOK": 2.02,
+    "CS1X": 1.25,
+    "CS12": 1.15,
+    "CSX2": 1.57
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560721",
+   "faz": "lig",
+   "ev": {
+    "id": "354",
+    "ad": "Crystal Palace FC",
+    "kisa": "Crystal Palace"
+   },
+   "dep": {
+    "id": "1044",
+    "ad": "AFC Bournemouth",
+    "kisa": "Bournemouth"
+   },
+   "tarih": "2026-12-30T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.61,
+    "MSX": 3.84,
+    "MS2": 1.97,
+    "ALT": 2.48,
+    "UST": 1.34,
+    "VAR": 1.32,
+    "YOK": 2.53,
+    "CS1X": 1.55,
+    "CS12": 1.12,
+    "CSX2": 1.3
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560714",
+   "faz": "lig",
+   "ev": {
+    "id": "58",
+    "ad": "Aston Villa FC",
+    "kisa": "Aston Villa"
+   },
+   "dep": {
+    "id": "64",
+    "ad": "Liverpool FC",
+    "kisa": "Liverpool"
+   },
+   "tarih": "2026-12-30T20:15:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.05,
+    "MSX": 3.44,
+    "MS2": 2.68,
+    "ALT": 1.82,
+    "UST": 1.66,
+    "VAR": 1.56,
+    "YOK": 1.97,
+    "CS1X": 1.28,
+    "CS12": 1.16,
+    "CSX2": 1.5
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560718",
+   "faz": "lig",
+   "ev": {
+    "id": "349",
+    "ad": "Ipswich Town FC",
+    "kisa": "Ipswich Town"
+   },
+   "dep": {
+    "id": "61",
+    "ad": "Chelsea FC",
+    "kisa": "Chelsea"
+   },
+   "tarih": "2026-12-30T20:15:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.85,
+    "MSX": 4.19,
+    "MS2": 1.79,
+    "ALT": 3.24,
+    "UST": 1.19,
+    "VAR": 1.22,
+    "YOK": 3.05,
+    "CS1X": 1.69,
+    "CS12": 1.09,
+    "CSX2": 1.25
    }
   },
   {
