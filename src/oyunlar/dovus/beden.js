@@ -7,18 +7,58 @@ import { FUTBOLCU } from '../../platform/futbolcu-veri.js';
 const cozB = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); const J = FUTBOLCU.eklem; const C = [0, J.kalcaL[1], J.kalcaL[2]]; const BEL = [0, C[1] + 0.1, C[2]]; const OLCEK = 0.98;
 const cikar = (a, b) => a.map((x, i) => x - b[i]); const uz = (a, b) => Math.hypot(...cikar(a, b)); const eksi = (p) => yerlestir(...p.map((x) => -x));
 function sarkit(a, b) { const u = uz(a, b); const [x, y, z] = cikar(b, a).map((v) => v / u); const c = -y; const [kx, kz] = [z, -x]; const t = 1 / (1 + c); return new Float32Array([c + kx * kx * t, kz, kx * kz * t, 0, -kz, c, kx, 0, kx * kz * t, -kx, c + kz * kz * t, 0, 0, 0, 0, 1]); }
-const UZUV = [['L', 3], ['R', 7]].map(([y, no]) => ({ no, omuz: cikar(J[`omuz${y}`], BEL), ust: carp4(sarkit(J[`omuz${y}`], J[`dirsek${y}`]), eksi(J[`omuz${y}`])), Lu: uz(J[`omuz${y}`], J[`dirsek${y}`]), alt: carp4(sarkit(J[`dirsek${y}`], J[`el${y}`]), eksi(J[`dirsek${y}`])), kalca: cikar(J[`kalca${y}`], C), uyluk: carp4(sarkit(J[`kalca${y}`], J[`diz${y}`]), eksi(J[`kalca${y}`])), Lt: uz(J[`kalca${y}`], J[`diz${y}`]), baldir: carp4(sarkit(J[`diz${y}`], J[`bilek${y}`]), eksi(J[`diz${y}`])) }));
+const UZUV = [['L', 3], ['R', 7]].map(([y, no]) => ({ no, omuz: cikar(J[`omuz${y}`], BEL), ust: carp4(sarkit(J[`omuz${y}`], J[`dirsek${y}`]), eksi(J[`omuz${y}`])), Lu: uz(J[`omuz${y}`], J[`dirsek${y}`]), alt: carp4(sarkit(J[`dirsek${y}`], J[`el${y}`]), eksi(J[`dirsek${y}`])), kalca: cikar(J[`kalca${y}`], C), uyluk: carp4(sarkit(J[`kalca${y}`], J[`diz${y}`]), eksi(J[`kalca${y}`])), Lt: uz(J[`kalca${y}`], J[`diz${y}`]), Lb: uz(J[`diz${y}`], J[`bilek${y}`]), baldir: carp4(sarkit(J[`diz${y}`], J[`bilek${y}`]), eksi(J[`diz${y}`])) }));
 const YUM = ['L', 'R'].map((y) => { const e = J[`el${y}`]; return [e[0] * 1.06, e[1] - 0.06, e[2] + 0.07]; }); const AYAK = ['L', 'R'].map((y) => [J[`bilek${y}`][0] * 1.08, 0.03, 0.15]); const TOPUK = ['L', 'R'].map((y) => [J[`bilek${y}`][0], 0.0, -0.03]);
 /** Yere değebilecek noktalar: [kemik, yer, pay]. En alttaki yere oturtulur, ayak kaymaz. */
 const DEGEN = [[6, AYAK[0], 0.03], [6, TOPUK[0], 0], [10, AYAK[1], 0.03], [10, TOPUK[1], 0], [0, [0, 1.0, -0.06], 0.1], [1, [0.12, 1.4, -0.05], 0.1], [1, [-0.12, 1.4, -0.05], 0.1], [2, [0, 1.72, -0.02], 0.12], [5, J.dizL, 0.06], [9, J.dizR, 0.06], [4, YUM[0], 0.05], [8, YUM[1], 0.05]];
 
+// Çevrimin ilk yarısında taban dünya koordinatında sabittir.
+export function adimYeri(mesafe, geri, k) {
+  const boy = geri ? 0.44 : 0.56; const u = mesafe / boy + k * 0.5; const a = u - Math.floor(u);
+  const v = Math.max(0, 2 * a - 1); const yay = Math.sin(Math.PI * v) ** 2;
+  return [(geri ? -1 : 1) * boy * (0.25 - a + v * v * (3 - 2 * v)), yay * (geri ? 0.068 : 0.108)];
+}
+const birim = (a) => { const u = Math.hypot(...a) || 1; return a.map((x) => x / u); };
+function bacakKur(a, b, u, on, koy) {
+  const d = birim(cikar(b, a)); const r = Math.min(u.Lt + u.Lb - 0.001, uz(a, b) / OLCEK);
+  const ileri = [Math.sin(on), 0, Math.cos(on)]; const izd = d[0] * ileri[0] + d[2] * ileri[2];
+  const yan = birim(ileri.map((x, i) => x - d[i] * izd));
+  const v = (r * r + u.Lt ** 2 - u.Lb ** 2) / (2 * r); const h = Math.sqrt(Math.max(0, u.Lt ** 2 - v * v));
+  const diz = a.map((x, i) => x + OLCEK * (d[i] * v + yan[i] * h));
+  const carpi = ([x, y, z], [l, m, n]) => [y * n - z * m, z * l - x * n, x * m - y * l];
+  const en = birim(carpi(yan, d));
+  const kemik = (p, q, boy) => {
+    const y = cikar(p, q).map((v) => v / boy); const z = birim(carpi(en, y));
+    return new Float32Array([...en.map((v) => v * OLCEK), 0, ...y, 0, ...z.map((v) => v * OLCEK), 0, ...p, 1]);
+  };
+  koy(u.no + 2, carp4(kemik(a, diz, u.Lt), u.uyluk));
+  koy(u.no + 3, carp4(kemik(diz, b, u.Lb), u.baldir));
+}
+
 /** p: duruş dizisi (durus.js), on: baktığı yön, yuk: yerden yükseklik (0 = yerde). → kemik matrisleri ve vuruş noktaları */
-export function kemikler(p, x, on, yuk, z = 0) {
+export function kemikler(p, x, on, yuk, z = 0, adim = null, destek = null) {
   const [, eg, yat, bur, , bx, by, bz, ...a] = p; const o = new Float32Array(176); const koy = (i, m) => o.set(m, i * 16); const al = (i) => o.subarray(i * 16, i * 16 + 16);
   const kok = carp4(yerlestir(x, 0, z, 0, 0, yat), yerlestir(0, 0, 0, 0, on, 0, OLCEK)); const ust = carp4(kok, yerlestir(0, 0.1, 0, eg, bur)); koy(0, carp4(kok, eksi(C))); koy(1, carp4(ust, eksi(BEL))); koy(2, carp4(carp4(ust, yerlestir(...cikar(J.boyun, BEL), -eg * 0.6 + bx, by - bur * 0.7, bz)), eksi(J.boyun)));
   for (const [k, u] of UZUV.entries()) { const [k1, k2, k3] = a.slice(k * 3); const [h1, h2, h3] = a.slice(6 + k * 3); const kol = carp4(ust, yerlestir(...u.omuz, k1, 0, k2)); koy(u.no, carp4(kol, u.ust)); koy(u.no + 1, carp4(carp4(kol, yerlestir(0, -u.Lu, 0, k3)), u.alt)); const b = carp4(kok, yerlestir(...u.kalca, h1, 0, h2)); koy(u.no + 2, carp4(b, u.uyluk)); koy(u.no + 3, carp4(carp4(b, yerlestir(0, -u.Lt, 0, h3)), u.baldir)); }
-  let alt = 9; for (const [i, q, pay] of DEGEN) alt = Math.min(alt, uygula(al(i), q)[1] - pay); const dy = yuk - alt; for (let i = 0; i < 11; i++) o[i * 16 + 13] += dy;
-  const n = (i, q) => uygula(al(i), q); return { ke: o, el: [n(4, YUM[0]), n(8, YUM[1])], ayak: [n(6, AYAK[0]), n(10, AYAK[1])], bas: n(2, [0, 1.69, 0.06]), gogus: n(1, [0, 1.35, 0.1]) };
+  let alt = 9; for (const [i, q, pay] of DEGEN) alt = Math.min(alt, uygula(al(i), q)[1] - pay); const dy = adim ? 0.875 + adim.y : yuk - alt; for (let i = 0; i < 11; i++) o[i * 16 + 13] += dy;
+  const n = (i, q) => uygula(al(i), q); const bot = [al(6), al(10)];
+  if (adim) UZUV.forEach((u, k) => {
+    const yon = Math.sin(on); const isaret = k ? -1 : 1;
+    const [dx, y] = adim.sabit ? [0, 0] : adimYeri(adim.s, adim.geri, k); const b = [adim.x + isaret * 0.19 + Math.sign(yon) * dx, 0.103 + y, z - yon * isaret * 0.155];
+    bacakKur(n(0, k ? J.kalcaR : J.kalcaL), b, u, on, koy);
+    bot[k] = carp4(yerlestir(...b, -y * 1.8, on + isaret * 0.14, 0, OLCEK), eksi(k ? J.bilekR : J.bilekL));
+  });
+  if (destek) {
+    const { k, p: hedef } = destek; const u = UZUV[k]; const kalca = n(0, k ? J.kalcaR : J.kalcaL);
+    const b = [hedef[0], 0.103, hedef[2]];
+    // Uzun seride bacak gerilmeden önce ayağı küçük bir adımla yeniden yerleştir.
+    const dx = b[0] - kalca[0]; const sinir = 0.31;
+    if (Math.abs(dx) > sinir) b[0] = kalca[0] + Math.sign(dx) * sinir;
+    bacakKur(kalca, b, u, on, koy);
+    bot[k] = carp4(yerlestir(...b, 0, on, 0, OLCEK), eksi(k ? J.bilekR : J.bilekL));
+  }
+  const bilek = [uygula(bot[0], J.bilekL), uygula(bot[1], J.bilekR)];
+  return { ke: o, bot, bilek, el: [n(4, YUM[0]), n(8, YUM[1])], ayak: [uygula(bot[0], AYAK[0]), uygula(bot[1], AYAK[1])], bas: n(2, [0, 1.69, 0.06]), gogus: n(1, [0, 1.35, 0.1]) };
 }
 
 // Yüz resminin gövdedeki yeri: model x −0.09…0.09, y 1.57…1.80 (önden izdüşüm). Göz çizgisi resmin %40'ında, ağız %73'ünde kalır.
