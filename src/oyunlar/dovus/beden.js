@@ -4,14 +4,9 @@ import { carp4 } from '../gece/motor.js';
 import { sekil } from '../../uc/sekil.js';
 import { FUTBOLCU } from '../../platform/futbolcu-veri.js';
 
-const cozB = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); const J = FUTBOLCU.eklem; const C = [0, J.kalcaL[1], J.kalcaL[2]]; const BEL = [0, C[1] + 0.1, C[2]]; const OLCEK = 0.98;
+const cozB = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); const J = FUTBOLCU.eklem; const OLCEK = 0.98;
 const cikar = (a, b) => a.map((x, i) => x - b[i]); const uz = (a, b) => Math.hypot(...cikar(a, b)); const eksi = (p) => yerlestir(...p.map((x) => -x));
 function sarkit(a, b) { const u = uz(a, b); const [x, y, z] = cikar(b, a).map((v) => v / u); const c = -y; const [kx, kz] = [z, -x]; const t = 1 / (1 + c); return new Float32Array([c + kx * kx * t, kz, kx * kz * t, 0, -kz, c, kx, 0, kx * kz * t, -kx, c + kz * kz * t, 0, 0, 0, 0, 1]); }
-const UZUV = [['L', 3], ['R', 7]].map(([y, no]) => ({ no, omuz: cikar(J[`omuz${y}`], BEL), ust: carp4(sarkit(J[`omuz${y}`], J[`dirsek${y}`]), eksi(J[`omuz${y}`])), Lu: uz(J[`omuz${y}`], J[`dirsek${y}`]), alt: carp4(sarkit(J[`dirsek${y}`], J[`el${y}`]), eksi(J[`dirsek${y}`])), kalca: cikar(J[`kalca${y}`], C), uyluk: carp4(sarkit(J[`kalca${y}`], J[`diz${y}`]), eksi(J[`kalca${y}`])), Lt: uz(J[`kalca${y}`], J[`diz${y}`]), Lb: uz(J[`diz${y}`], J[`bilek${y}`]), baldir: carp4(sarkit(J[`diz${y}`], J[`bilek${y}`]), eksi(J[`diz${y}`])) }));
-const YUM = ['L', 'R'].map((y) => { const e = J[`el${y}`]; return [e[0] * 1.06, e[1] - 0.06, e[2] + 0.07]; }); const AYAK = ['L', 'R'].map((y) => [J[`bilek${y}`][0] * 1.08, 0.03, 0.15]); const TOPUK = ['L', 'R'].map((y) => [J[`bilek${y}`][0], 0.0, -0.03]);
-/** Yere değebilecek noktalar: [kemik, yer, pay]. En alttaki yere oturtulur, ayak kaymaz. */
-const DEGEN = [[6, AYAK[0], 0.03], [6, TOPUK[0], 0], [10, AYAK[1], 0.03], [10, TOPUK[1], 0], [0, [0, 1.0, -0.06], 0.1], [1, [0.12, 1.4, -0.05], 0.1], [1, [-0.12, 1.4, -0.05], 0.1], [2, [0, 1.72, -0.02], 0.12], [5, J.dizL, 0.06], [9, J.dizR, 0.06], [4, YUM[0], 0.05], [8, YUM[1], 0.05]];
-
 // Çevrimin ilk yarısında taban dünya koordinatında sabittir.
 export function adimYeri(mesafe, geri, k) {
   const boy = geri ? 0.44 : 0.56; const u = mesafe / boy + k * 0.5; const a = u - Math.floor(u);
@@ -35,8 +30,15 @@ function bacakKur(a, b, u, on, koy) {
   koy(u.no + 3, carp4(kemik(diz, b, u.Lb), u.baldir));
 }
 
-/** p: duruş dizisi (durus.js), on: baktığı yön, yuk: yerden yükseklik (0 = yerde). → kemik matrisleri ve vuruş noktaları */
-export function kemikler(p, x, on, yuk, z = 0, adim = null, destek = null) {
+/** Eklem yerlerinden duruş çözücü kurar; Garaj'ın gövdesi ve gerçekçi modeller aynı duruşları kullanır. yum: yumrukların duran yeri. */
+export function iskeletKur(J, yum) {
+  const C = [0, J.kalcaL[1], J.kalcaL[2]]; const BEL = [0, C[1] + 0.1, C[2]];
+  const UZUV = [['L', 3], ['R', 7]].map(([y, no]) => ({ no, omuz: cikar(J[`omuz${y}`], BEL), ust: carp4(sarkit(J[`omuz${y}`], J[`dirsek${y}`]), eksi(J[`omuz${y}`])), Lu: uz(J[`omuz${y}`], J[`dirsek${y}`]), alt: carp4(sarkit(J[`dirsek${y}`], J[`el${y}`]), eksi(J[`dirsek${y}`])), kalca: cikar(J[`kalca${y}`], C), uyluk: carp4(sarkit(J[`kalca${y}`], J[`diz${y}`]), eksi(J[`kalca${y}`])), Lt: uz(J[`kalca${y}`], J[`diz${y}`]), Lb: uz(J[`diz${y}`], J[`bilek${y}`]), baldir: carp4(sarkit(J[`diz${y}`], J[`bilek${y}`]), eksi(J[`diz${y}`])) }));
+const YUM = yum ?? ['L', 'R'].map((y) => { const e = J[`el${y}`]; return [e[0] * 1.06, e[1] - 0.06, e[2] + 0.07]; }); const AYAK = ['L', 'R'].map((y) => [J[`bilek${y}`][0] * 1.08, 0.03, 0.15]); const TOPUK = ['L', 'R'].map((y) => [J[`bilek${y}`][0], 0.0, -0.03]);
+  // Yere değebilecek noktalar: [kemik, yer, pay]. En alttaki yere oturtulur, ayak kaymaz.
+  const DEGEN = [[6, AYAK[0], 0.03], [6, TOPUK[0], 0], [10, AYAK[1], 0.03], [10, TOPUK[1], 0], [0, [0, 1.0, -0.06], 0.1], [1, [0.12, 1.4, -0.05], 0.1], [1, [-0.12, 1.4, -0.05], 0.1], [2, [0, 1.72, -0.02], 0.12], [5, J.dizL, 0.06], [9, J.dizR, 0.06], [4, YUM[0], 0.05], [8, YUM[1], 0.05]];
+  /** p: duruş dizisi (durus.js), on: baktığı yön, yuk: yerden yükseklik (0 = yerde). → kemik matrisleri ve vuruş noktaları */
+  return function kemikler(p, x, on, yuk, z = 0, adim = null, destek = null) {
   const [, eg, yat, bur, , bx, by, bz, ...a] = p; const o = new Float32Array(176); const koy = (i, m) => o.set(m, i * 16); const al = (i) => o.subarray(i * 16, i * 16 + 16);
   const kok = carp4(yerlestir(x, 0, z, 0, 0, yat), yerlestir(0, 0, 0, 0, on, 0, OLCEK)); const ust = carp4(kok, yerlestir(0, 0.1, 0, eg, bur)); koy(0, carp4(kok, eksi(C))); koy(1, carp4(ust, eksi(BEL))); koy(2, carp4(carp4(ust, yerlestir(...cikar(J.boyun, BEL), -eg * 0.6 + bx, by - bur * 0.7, bz)), eksi(J.boyun)));
   for (const [k, u] of UZUV.entries()) { const [k1, k2, k3] = a.slice(k * 3); const [h1, h2, h3] = a.slice(6 + k * 3); const kol = carp4(ust, yerlestir(...u.omuz, k1, 0, k2)); koy(u.no, carp4(kol, u.ust)); koy(u.no + 1, carp4(carp4(kol, yerlestir(0, -u.Lu, 0, k3)), u.alt)); const b = carp4(kok, yerlestir(...u.kalca, h1, 0, h2)); koy(u.no + 2, carp4(b, u.uyluk)); koy(u.no + 3, carp4(carp4(b, yerlestir(0, -u.Lt, 0, h3)), u.baldir)); }
@@ -59,7 +61,9 @@ export function kemikler(p, x, on, yuk, z = 0, adim = null, destek = null) {
   }
   const bilek = [uygula(bot[0], J.bilekL), uygula(bot[1], J.bilekR)];
   return { ke: o, bot, bilek, el: [n(4, YUM[0]), n(8, YUM[1])], ayak: [uygula(bot[0], AYAK[0]), uygula(bot[1], AYAK[1])], bas: n(2, [0, 1.69, 0.06]), gogus: n(1, [0, 1.35, 0.1]) };
+};
 }
+export const kemikler = iskeletKur(J);
 
 // Yüz resminin gövdedeki yeri: model x −0.09…0.09, y 1.57…1.80 (önden izdüşüm). Göz çizgisi resmin %40'ında, ağız %73'ünde kalır.
 export const YUZ = { en: 360, boy: 460, goz: 0.4, agiz: 0.735, gozAra: 0.178 };

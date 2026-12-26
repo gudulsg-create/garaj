@@ -1,6 +1,7 @@
 // Garaj Dövüşü — dövüş ekranı: 3B sahne, can çubukları, tuşlar, duyurular. Tek kişilik ve online maç bunu kullanır.
 import { TUS, CAN, GEREKEN, GUC, OZELLER } from './dovus.js';
 import { sahneKur } from './sahne.js';
+import { YERLER } from './yerler.js';
 import { yuzYap } from './yuz.js';
 import { sesAc, cal } from './ses.js';
 
@@ -85,5 +86,5 @@ export const secimHtml = (ayar) => `<h3>Gücün</h3><div class="kl-parkur gd-guc
 
 const ANAHTAR = 'garaj-dovus';
 /** Bu telefondaki seçimler: güç, forma, dövüş yeri, zorluk ve yüz ayarları. */
-export function ayarAl(id) { let k = {}; try { k = JSON.parse(localStorage.getItem(ANAHTAR)) ?? {}; } catch { /* kayıt yok */ } const v = varsayilan(id ?? ''); return { ...k, tip: OZELLER.includes(k.tip) ? k.tip : v.tip, renk: RENKLER.includes(k.renk) ? k.renk : v.renk, arena: k.arena === 'kupa' ? 'kupa' : 'bulusma', zor: ['kolay', 'orta', 'zor'].includes(k.zor) ? k.zor : 'kolay', yuz: k.yuz && typeof k.yuz === 'object' ? k.yuz : {} }; }
+export function ayarAl(id) { let k = {}; try { k = JSON.parse(localStorage.getItem(ANAHTAR)) ?? {}; } catch { /* kayıt yok */ } const v = varsayilan(id ?? ''); return { ...k, tip: OZELLER.includes(k.tip) ? k.tip : v.tip, renk: RENKLER.includes(k.renk) ? k.renk : v.renk, arena: YERLER.includes(k.arena) ? k.arena : 'bulusma', zor: ['kolay', 'orta', 'zor'].includes(k.zor) ? k.zor : 'kolay', yuz: k.yuz && typeof k.yuz === 'object' ? k.yuz : {} }; }
 export function ayarYaz(a) { try { localStorage.setItem(ANAHTAR, JSON.stringify(a)); } catch { /* yer yok */ } }

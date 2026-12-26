@@ -5,6 +5,8 @@ import { OZELLER } from '../oyunlar/dovus/dovus.js';
 import { agKur, izleyiciKur, SURUM, GECIKME } from '../oyunlar/dovus/ag.js';
 import { ekranKur, secimHtml, ayarAl, ayarYaz, RENKLER } from '../oyunlar/dovus/ekran.js';
 import { yuzAyari } from '../oyunlar/dovus/yuz.js';
+import { YERLER, YER_AD } from '../oyunlar/dovus/yerler.js';
+import { onHazirla } from '../oyunlar/dovus/varlik.js';
 import { hatKur } from './dovus-bag.js';
 import { HAZIRLIK, baglilar, sonrakiIkili, yeniMac } from '../oyunlar/kafatopu/mac.js';
 import { yonetenKim, galibiyet } from '../oyunlar/atari/kacak-yaris.js';
@@ -14,19 +16,19 @@ import { sonucKaydet } from './sonuc-kayit.js';
 import { dovusKaydi } from './siralama-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000; const YERLER = ['bulusma', 'kupa'];
+const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000;
 const baslatMac = async (kod, oda) => { const mac = yeniMac(oda, 90, ZAMAN); if (!mac) throw new Error('En az 2 kişi gerekli.'); mac.yer = YERLER.includes(oda.ayar?.yer) ? oda.ayar.yer : 'bulusma'; await sil(`oylar/${kod}`).catch(() => {}); await guncelle(`odalar/${kod}`, { durum: 'oyun', mac }); };
 /** Karşıdan gelen dövüşçü bilgisi; bozuksa güvenli değerler. */
 const dovuscu = (h) => ({ tip: OZELLER.includes(h?.tip) ? h.tip : 'penalti', renk: RENKLER.includes(h?.renk) ? h.renk : RENKLER[1], yuz: yuzAyari(h?.yuz), v: h?.v });
 
 export function dovusLobiAyarlari(oda, kurucu, uye) {
-  const uygun = baglilar(oda).length >= 2; const yer = oda.ayar?.yer === 'kupa' ? 'kupa' : 'bulusma'; const secim = `<section class="kart kt-secim" data-dovus-secim>${secimHtml(ayarAl(uye.id))}</section>`;
+  const uygun = baglilar(oda).length >= 2; const yer = YERLER.includes(oda.ayar?.yer) ? oda.ayar.yer : YERLER[0]; const secim = `<section class="kart kt-secim" data-dovus-secim>${secimHtml(ayarAl(uye.id))}</section>`;
   if (!kurucu) return `${secim}<p class="not">Kurucu dövüşü başlatacak.${uygun ? '' : ' En az 2 kişi gerekli.'}</p>`;
-  return `${secim}<section class="kart"><h3>Dövüş yeri</h3><div class="kl-parkur gd-iki" role="group" aria-label="Dövüş yeri">${[['bulusma', 'Buluşma'], ['kupa', 'Kupa gecesi']].map(([id, ad]) => `<button type="button" data-gdyer="${id}" aria-pressed="${id === yer}"><b>${ad}</b></button>`).join('')}</div>
+  return `${secim}<section class="kart"><h3>Dövüş yeri</h3><div class="kl-parkur gd-iki" role="group" aria-label="Dövüş yeri">${Object.entries(YER_AD).map(([id, ad]) => `<button type="button" data-gdyer="${id}" aria-pressed="${id === yer}"><i style="background-image:url(dovus/yer-${id}.webp)"></i><b>${ad}</b></button>`).join('')}</div>
     <p class="not">İki raundu alan kazanır. Kazanan kalır, sıradaki karşısına çıkar, bekleyenler izler.</p><button id="gd-basla" class="ana"${uygun ? '' : ' disabled'}>${uygun ? 'Dövüşü başlat' : 'En az 2 kişi gerekli'}</button></section>`;
 }
 export function dovusLobiOlaylari(kok, kod, oda, uye, hataGoster) {
-  const kutu = kok.querySelector('[data-dovus-secim]'); kutu?.addEventListener('click', (e) => { const v = e.target.closest('button')?.dataset; if (!v?.tip && !v?.renk) return; const a = ayarAl(uye.id); if (v.tip) a.tip = v.tip; else a.renk = Number(v.renk); ayarYaz(a); kutu.innerHTML = secimHtml(a); });
+  onHazirla(oda.ayar?.yer); const kutu = kok.querySelector('[data-dovus-secim]'); kutu?.addEventListener('click', (e) => { const v = e.target.closest('button')?.dataset; if (!v?.tip && !v?.renk) return; const a = ayarAl(uye.id); if (v.tip) a.tip = v.tip; else a.renk = Number(v.renk); ayarYaz(a); kutu.innerHTML = secimHtml(a); });
   kok.querySelectorAll('[data-gdyer]').forEach((b) => b.addEventListener('click', () => yaz(`odalar/${kod}/ayar`, { yer: b.dataset.gdyer }).catch((e) => hataGoster(e.message))));
   kok.querySelector('#gd-basla')?.addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { await baslatMac(kod, oda); } catch (err) { hataGoster(err.message); } });
 }

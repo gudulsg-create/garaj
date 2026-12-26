@@ -4,6 +4,8 @@ import { botKur, botTus } from './bot.js';
 import { DERS, dersKur, dersAdim, dersRakip } from './ders.js';
 import { ekranKur, secimHtml, varsayilan, ayarAl, ayarYaz, OZEL_AD } from './ekran.js';
 import { yuzSec, YUZ_PENCERE } from './yuz.js';
+import { YER_AD } from './yerler.js';
+import { onHazirla } from './varlik.js';
 import { sesAc, cal } from './ses.js';
 import { dongu } from '../atari/cizim.js';
 import { onlineMumkun, uyeleriGetir } from '../../platform/bulut.js';
@@ -11,7 +13,7 @@ import { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } from '../../platf
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const YEDEK = ['Kaptan', 'Kanat', 'Stoper', 'Golcü'].map((ad, i) => ({ id: `yedek-${i}`, ad })); // üye listesi açılmayan yerde
-const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = [['bulusma', 'Buluşma'], ['kupa', 'Kupa gecesi']]; const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
+const ZOR = [['kolay', 'Kolay'], ['orta', 'Orta'], ['zor', 'Zor']]; const YER = Object.entries(YER_AD); const MOLA = '<h2>Mola</h2><p>Geri çekersen savunursun. Hep savunan rakibi yumruk ve tekmeye birlikte basıp fırlat. Aşağı ile yumruk aparkat, aşağı ile tekme çelme olur. Güç çubuğu vurdukça ve vuruş yedikçe dolar.</p><button type="button" class="ana" data-gd="devam">Devam et</button><button type="button" data-gd="kadro">Dövüşü bitir</button>';
 
 export function baslat(kok) {
   let uyeler = null; let kapandi = false; let mac = null; let ayar = ayarAl(aktifUye()?.id); let pencere = false;
@@ -19,7 +21,7 @@ export function baslat(kok) {
   const duzelt = () => { const var2 = (id) => uyeler.some((u) => u.id === id); if (!var2(ayar.ben)) { ayar.ben = var2(aktifUye()?.id) ? aktifUye().id : uyeler[0].id; } if (!var2(ayar.rakip) || ayar.rakip === ayar.ben) ayar.rakip = uyeler.find((u) => u.id !== ayar.ben).id; };
   const kartlar = (tur) => uyeler.map(({ id }) => `<button type="button" class="kt-uye" data-${tur}="${esc(id)}" aria-pressed="${ayar[tur] === id}"${tur === 'rakip' && id === ayar.ben ? ' disabled' : ''}>${avatarHtml(id, adi(id))}<b>${esc(kisa(id))}</b>${tur === 'rakip' ? `<small>${OZEL_AD[varsayilan(id).tip]}</small>` : ''}</button>`).join('');
   const secim = () => {
-    mac?.kapat(); mac = null; if (pencere) return; const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj Dövüşü</h2></div>';
+    mac?.kapat(); mac = null; if (pencere) return; onHazirla(ayar.arena); const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj Dövüşü</h2></div>';
     if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const yuzDugme = (id, ad) => (fotoAl(id) ? `<button type="button" class="kucuk" data-yuz="${esc(id)}">${ad}</button>` : '');
     kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}
       ${onlineMumkun() ? '<button type="button" class="kl-birlikte ana" data-online-kur="dovus">Arkadaşınla karşılıklı dövüş</button>' : ''}
@@ -27,10 +29,10 @@ export function baslat(kok) {
       ${secimHtml(ayar)}
       <h3>Rakibin</h3><div class="kt-serit" role="group" aria-label="Rakibin">${kartlar('rakip')}</div>
       <div class="eylem">${yuzDugme(ayar.ben, 'Yüzünü ayarla')}${yuzDugme(ayar.rakip, 'Rakibin yüzünü ayarla')}</div>
-      <h3>Dövüş yeri</h3><div class="kl-parkur gd-iki" role="group" aria-label="Dövüş yeri">${YER.map(([id, ad]) => `<button type="button" data-yer="${id}" aria-pressed="${ayar.arena === id}"><b>${ad}</b></button>`).join('')}</div>
+      <h3>Dövüş yeri</h3><div class="kl-parkur gd-iki" role="group" aria-label="Dövüş yeri">${YER.map(([id, ad]) => `<button type="button" data-yer="${id}" aria-pressed="${ayar.arena === id}"><i style="background-image:url(dovus/yer-${id}.webp)"></i><b>${ad}</b></button>`).join('')}</div>
       <h3>Botun gücü</h3><div class="kl-parkur" role="group" aria-label="Botun gücü">${ZOR.map(([id, ad]) => `<button type="button" data-zor="${id}" aria-pressed="${ayar.zor === id}"><b>${ad}</b></button>`).join('')}</div>
       <button type="button" class="ana kt-basla" data-basla>Bota karşı dövüş</button><button type="button" data-ders>Nasıl oynanır? Alıştırma</button></section>
-      <p class="not at-not">Yüzler profil fotoğraflarından gelir. İki raundu alan kazanır.</p>${YUZ_PENCERE}</div>`;
+      <p class="not at-not">Yüzler profil fotoğraflarından gelir. İki raundu alan kazanır. Karakter modelleri: <a href="dovus/LISANS.txt" target="_blank" rel="noopener">Microsoft Rocketbox (MIT)</a>.</p>${YUZ_PENCERE}</div>`;
     kok.querySelectorAll('.kt-serit').forEach((e, i) => { if (kaydi[i] !== undefined) e.scrollLeft = kaydi[i]; else { const s = e.querySelector('[aria-pressed=true]'); if (s) e.scrollLeft = s.offsetLeft - e.offsetLeft - 60; } });
   };
   const oyna = (dersli) => {
