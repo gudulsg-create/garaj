@@ -20288,7 +20288,7 @@ function ligSayfasi(kok) {
       istatistik: () => { const d = coinVerisi(); const l = [...bitenOyunlar(d.masalar, d.kmasalar), ...odaMaclari(ek.sonuc)].sort((a, b) => b.z - a.z); return { online: Object.fromEntries(Object.keys(d.uyeler ?? {}).map((x) => [x, uyeOzeti(l, x)])), skor: ek.skor }; },
     };
     const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi';
-    f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap"></head><body><div id="app"></div><${B} src="lig.js?s=${surum()}"></${B}></body></html>`;
+    f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div><${B} src="lig.js?s=${surum()}"></${B}></body></html>`;
     kok.replaceChildren(f); document.body.classList.add('lig-acik');
   }
   function ciz() {
