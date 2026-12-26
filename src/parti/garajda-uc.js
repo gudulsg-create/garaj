@@ -29,7 +29,7 @@ export const GARAJDA = {
       figur(K, l, { i: p.i, no: `g:${p.id}`, p: [x, Y + OTUR + (1 - u) * 1.8, z + 0.12], o: 0.9 * Math.min(1, u * 1.3), foto: p.id, ad: p.ad, alt: p.kisa, altR: p.kisa === 'Garajda' ? '#bfe8cf' : '#ffd23f', vurgu: p.id === d.ben, kol: K.y(`s:${p.id}`, selam ? 1 : 0, 6, 0), ey: 0.32, ez: 0.62, eo: 1.12 });
       dokun.push({ id: p.id, p: [x, Y + OTUR + 0.65, z + 0.2], w: 0.55, h: 0.85 }); if (g < 1.6 && !K.az) huzme(K, l, [x, Y + OTUR, z + 0.1], 1 - g / 1.6, 0xffe08a, 0.5);
     });
-    l.push({ a: K.ag('bg:masa', ESYALAR.masa), m: yerlestir(0, 0, 2.15, 0, 0, 0, 0.72), p: 0.3 }); // herkes masanın çevresinde
+    l.push({ a: K.ag('bg:masa', ESYALAR.masa), m: yerlestir(0, 0, 2.5, 0, 0, 0, 0.68), p: 0.3 }); // herkes masanın çevresinde
     const ust = son * YUKSEK + 2.25; const uz = sigdir(en / 2 + 0.5, ust / 2 + 0.16, ACI, K.oran) + 1.15; return { ...isik, goz: [0, ust / 2 + 0.75 + son * 0.5, uz], hedef: [0, ust / 2 - 0.12, -son * DERIN * 0.4], aci: ACI, sal: 0.05, golge: { m: [0, ust / 2, -son * DERIN * 0.5], r: Math.max(4, en * 0.75 + son) }, l, dokun };
   },
 };
