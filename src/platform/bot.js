@@ -38,7 +38,7 @@ export async function botBaslat(secim, ad) {
 }
 
 export function botSayfasi(dis, id) {
-  const a = getir(id); let kapandi = false; let saat = null; let tur = false; const ekran = new Set(); const izleyen = new Set();
+  const a = getir(id); let kapandi = false; let silindi = false; let saat = null; let tur = false; const ekran = new Set(); const izleyen = new Set();
   if (!a?.masa?.[id] || kapaliMasa(a.masa[id].oyun)) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon">← Salon</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="${aktifUye() ? '#salon' : '#misafir'}">Yeni oyun</a></section></div>`; return () => {}; }
   const masa = () => a.masa[id]; const uyeler = { [a.ben.id]: { ad: a.ben.ad } }; for (const b of KMASA[masa().oyun] ? oturanlar(masa()).map((x) => x.u) : [masa().katilim.uye]) if (botMu(b)) uyeler[b] = { ad: botAdi(b) };
   const ilgili = (x, y) => x === y || x.startsWith(`${y}/`) || y.startsWith(`${x}/`);
@@ -46,14 +46,14 @@ export function botSayfasi(dis, id) {
   const koy = (yol, v, t) => { agacYaz(a, yol, v, t ?? simdi()); haber(yol); };
   const bitir = () => { if (masa().sonuc && !a.kapandi) { a.kapandi = true; sakla(id, a); botOdemeleri(); } };
   /** Botların sıradaki işini kurar; her değişiklikten sonra çağrılır. */
-  const kur = () => { clearTimeout(saat); if (kapandi) return; const is = botIsi(a, id, koy, simdi); if (is) saat = setTimeout(() => { if (kapandi) return; if (is.yap) { is.yap(); sakla(id, a); } kur(); }, is.ms); };
-  const sonra = () => { if (tur) return; tur = true; queueMicrotask(() => { tur = false; sakla(id, a); bitir(); kur(); }); };
+  const kur = () => { clearTimeout(saat); if (kapandi || silindi) return; const is = botIsi(a, id, koy, simdi); if (is) saat = setTimeout(() => { if (kapandi) return; if (is.yap) { is.yap(); sakla(id, a); } kur(); }, is.ms); };
+  const sonra = () => { if (tur) return; tur = true; queueMicrotask(() => { tur = false; if (silindi) return; sakla(id, a); bitir(); kur(); }); };
   const depo = { yaz: async (yol, v) => { koy(yol, v); sonra(); }, sil: async (yol) => { koy(yol, null); sonra(); }, oku: async (yol) => agacOku(a, yol), dinle: async (yol, al) => { const z = { yol, al }; izleyen.add(z); queueMicrotask(() => izleyen.has(z) && al(agacOku(a, yol))); return () => izleyen.delete(z); } };
   const veri = () => ({ hazir: true, hata: false, kasaHata: false, salonHata: false, uyeler, masalar: { [id]: masa() }, kmasalar: { [id]: masa() }, defter: { uye: () => ({ bakiye: Infinity, oyunda: 0 }), masa: { [id]: true } } });
   // Sayfa kapalıyken geçen sürede botların yaptıkları, ekran açılmadan önce eklenir
   for (let i = 0; i < 400; i++) { const is = botIsi(a, id, koy, simdi); if (!is?.yap || is.ms > 0) break; is.yap(); } sakla(id, a);
-  const ort = { aktifUye: () => a.ben, uyeDinle: () => () => {}, coinDinle: (f) => { ekran.add(f); f(); return () => ekran.delete(f); }, coinVerisi: veri, kullanilabilir: () => Infinity, simdi, KOK: 'masa', HAMLE: 'hamle', misafir: true, bot: true, depo, devam: (m) => botBaslat({ oyun: m.oyun, ek: m.ek, bot: KMASA[m.oyun] ? oturanlar(m).length - 1 : 1, }, a.ben.ad) };
+  const ort = { aktifUye: () => a.ben, uyeDinle: () => () => {}, coinDinle: (f) => { ekran.add(f); f(); return () => ekran.delete(f); }, coinVerisi: veri, kullanilabilir: () => Infinity, simdi, KOK: 'masa', HAMLE: 'hamle', misafir: true, bot: true, depo, kapat: a.coinli ? null : () => { silindi = true; clearTimeout(saat); localStorage.removeItem(ON + id); }, devam: (m) => botBaslat({ oyun: m.oyun, ek: m.ek, bot: KMASA[m.oyun] ? oturanlar(m).length - 1 : 1, }, a.ben.ad) };
   const kapat = (KMASA[masa().oyun] ? kmasaSayfasi : masaSayfasi)(dis, id, ort); const k2 = uyeDinle(() => { botOdemeleri(); }); bitir(); kur();
-  return () => { kapandi = true; clearTimeout(saat); izleyen.clear(); sakla(id, a); k2(); kapat(); };
+  return () => { kapandi = true; clearTimeout(saat); izleyen.clear(); if (!silindi) sakla(id, a); k2(); kapat(); };
 }
 export const botOyunAdi = (k) => (KMASA[k] ?? MASA_OYUNLARI[k])?.ad ?? k;

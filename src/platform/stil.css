@@ -1043,3 +1043,7 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 @media(min-width:760px){.dilek{grid-template-columns:1fr 1fr;column-gap:22px}.dilek>h3{grid-column:1/-1}.dilek:not(:has(.p3)) .kt-form{grid-column:1/-1}}
 @media(prefers-reduced-motion:reduce){.kt-tur span{transition:none}}
 .ana-bolum .online-kart.lig-kart{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px 12px 10px}.lig-kart>.s3{width:112px;height:112px}.lig-kart>div{display:grid;gap:4px}
+
+/* Masadan çıkış penceresi */
+.mc{width:min(380px,calc(100vw - 32px));border:0;border-radius:24px;padding:14px 18px 18px;background:var(--panel);color:var(--ink);text-align:center;box-shadow:0 24px 60px #0006}.mc::backdrop{background:#000a}.mc[open]{display:grid;gap:10px}.mc>.s3{width:168px;height:168px;margin:-6px auto -14px}.mc h3{margin:0;font-size:24px}.mc p{margin:0;font-size:16px;line-height:1.4}.mc>button{min-height:50px;width:100%}.mc>.hata:empty{display:none}
+@media(prefers-reduced-motion:no-preference){.mc[open]{animation:mc-gel .22s cubic-bezier(.2,.8,.3,1)}@keyframes mc-gel{from{opacity:0;transform:translateY(18px) scale(.97)}}}

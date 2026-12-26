@@ -14,6 +14,8 @@ import { kareTahta, tavlaTahta, SIMGE } from '../masa/tahta.js';
 import { tahtaSahnesi } from './tahta-uc.js';
 import { sohbetKur } from './sohbet.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
+import { cikisSorusu } from './masa-cikis-mantik.js';
+import { masaCikisi } from './masa-cikis.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR');
@@ -185,5 +187,7 @@ export function masaSayfasi(dis, id, ort = {}) {
   let bitti = false;
   const saat = setInterval(() => { if (!o || !masa() || masa().sonuc) return; const k = kok.querySelector('[data-saat]'); const kalan = o.bitis - simdi(); if (k) { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); } if ((kalan <= 0) !== bitti) { bitti = kalan <= 0; ciz(); } }, 500);
   const k1 = coinDinle(ciz); const k2 = uyeDinle(ciz);
-  return () => { kapandi = true; sahne?.kapat?.(); clearInterval(saat); k1(); k2(); kapatHamle?.(); kapatSohbet?.(); };
+  const kapatCikis = masaCikisi(() => { const m = masa(); return bot && !ort.kapat ? null : cikisSorusu({ m, u: aktifUye()?.id, durum: m && masaDurumu(m), bot, oyunda: benTaraf() >= 0 && !o.s.bitti }); },
+    (q) => (q.tip === 'bot' ? ort.kapat() : q.tip === 'iptal' ? yaz(`${KOK}/${id}/iptal`, ZAMAN) : sonucYaz(o.kim[1 - benTaraf()], 'cekildi')));
+  return () => { kapandi = true; sahne?.kapat?.(); clearInterval(saat); k1(); k2(); kapatHamle?.(); kapatSohbet?.(); kapatCikis(); };
 }

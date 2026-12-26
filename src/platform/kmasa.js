@@ -17,6 +17,8 @@ import { KMASA, KNEDEN, TOPLU, GEC, sinir, yeterli, kmasaDurumu, kmasaOynat, otu
 import { EKRAN, K_SIMGE } from './kmasa-ekran.js';
 import { gunluk } from './turnuva-mantik.js';
 import { devamId, oturIste, oturIstendi, devamDugmesi } from './devam.js';
+import { cikisSorusu } from './masa-cikis-mantik.js';
+import { masaCikisi } from './masa-cikis.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const sayi = (n) => Math.round(n).toLocaleString('tr-TR'); const ZAMAN = { '.sv': 'timestamp' };
@@ -165,5 +167,9 @@ export function kmasaSayfasi(dis, id, ort = {}) {
   });
   let gecti = 0; const saat = setInterval(() => { const m = masa(); if (!o || !m || m.sonuc) return; const kalan = o.bitis - simdi(); kok.querySelectorAll('[data-saat]').forEach((k) => { k.textContent = kalanYaz(kalan); k.classList.toggle('az', kalan < 20000); }); kok.querySelectorAll('[data-donus]').forEach((k) => { k.textContent = kalanYaz(o.dusur - simdi()); }); const asama = kalan > 0 ? 0 : simdi() < o.dusur ? 1 : 2; if (asama !== gecti) { gecti = asama; ciz(); } }, 500);
   kapat.push(coinDinle(ciz), uyeDinle(ciz));
-  return () => { kapandi = true; takdimKapat?.(); clearInterval(saat); isler.forEach((t) => clearTimeout(t)); kapat.forEach((k) => k()); kapatSohbet?.(); EKRAN[masa()?.oyun]?.kapat?.(yerel); };
+  const kapatCikis = masaCikisi(() => { const m = masa(); return bot && !ort.kapat ? null : cikisSorusu({ m, u: aktifUye()?.id, durum: m && kmasaDurumu(m), bot, oyunda: m?.oyun !== 'tombala' && !!o && oyundayim() && !o.s.bitti, kisi: o?.s.aktif.filter(Boolean).length }); }, async (q) => {
+    if (q.tip === 'bot') { ort.kapat(); return; } if (q.tip === 'iptal') { await yaz(`${KOK}/${id}/iptal`, ZAMAN); return; }
+    if (!await oyna('q', [], true)) throw new Error('kalkılamadı'); for (let i = 0; i < 28 && !masa()?.sonuc && (o.s.bitti || i < 6); i++) await new Promise((r) => setTimeout(r, 250)); // oyun bittiyse sonucu bu telefon yazabilsin
+  });
+  return () => { kapandi = true; takdimKapat?.(); clearInterval(saat); isler.forEach((t) => clearTimeout(t)); kapat.forEach((k) => k()); kapatSohbet?.(); EKRAN[masa()?.oyun]?.kapat?.(yerel); kapatCikis(); };
 }
