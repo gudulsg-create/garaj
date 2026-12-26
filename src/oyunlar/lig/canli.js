@@ -1,8 +1,8 @@
 // Garaj Ligi — canlı grup sezonu: veritabanı kayıtlarını oyunun beklediği biçime getirir. prova.js ile aynı işlevleri verir.
-// G: ana sayfadaki köprü (src/platform/lig.js): {ben, simdi, dinle, oku, guncelle, veri, kullanilabilir, istatistik, geri}
+// G: ana sayfadaki köprü (src/platform/lig.js): {ben, simdi, dinle, oku, guncelle, veri, kullanilabilir, sira, geri}
 import { KULUPLER } from './kadro.js';
 import { GIRIS } from './transfer.js';
-import { secimSirasi, coinHareketleri, menajerler, GUN_SAYISI } from './grup.js';
+import { coinHareketleri, menajerler, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
 
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
@@ -61,7 +61,7 @@ export function canliKur(G) {
     /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */
     ekran() {
       if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
-      if (!S) return { baslik: 'İlk sezon yakında', yazi: yonetici() ? 'İlk maç gününü seç. Kulüp listeleri bir gün önce 20.30’da kapanır; seçim sırası şu anki Garaj istatistiğinden alınır ve sonra değişmez.' : 'Yönetici sezonu açınca kulüp listeni buradan göndereceksin.', ek: yonetici() ? acForm() : '' };
+      if (!S) return { baslik: 'İlk sezon yakında', yazi: yonetici() ? 'İlk maç gününü seç. Kulüp listeleri bir gün önce 20.30’da kapanır; seçim sırası şu anki Sıralama puanından alınır ve sonra değişmez.' : 'Yönetici sezonu açınca kulüp listeni buradan göndereceksin.', ek: yonetici() ? acForm() : '' };
       return hazirMi() ? null : { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
     },
     /** Sezon bitince yöneticinin işleri: ödüller, yeni sezon. */
@@ -71,12 +71,12 @@ export function canliKur(G) {
     },
     eylem(x, s) {
       if (x === 'odul') { const l = odulKayit(s); yaz(Object.fromEntries(l.map(([id, y]) => [`coin/hediye/${id}`, { ...y, v: ben, z: TS }]))); }
-      if (x === 'ac') { const n = Number(document.getElementById('g-gun').value); if (!(n >= 2 && n <= 8)) return; const bas = aksam(G.simdi(), n); const son = s && gun() >= GUN_SAYISI ? s : null; const tum = sirala0().map((y) => y.u); const once = son ? menajerler(son).map((y) => y.u) : []; const sira = [...once, ...tum.filter((u) => !once.includes(u))]; yaz({ [`lig/sezon/${no + 1}`]: sezonKaydi({ bas, sira, onceki: son ? puanDurumu(son.sonuc).map((y) => KULUPLER[y.k].id) : null, tohum: kimlik(), v: ben }) }); }
+      if (x === 'ac') { const n = Number(document.getElementById('g-gun').value); if (!(n >= 2 && n <= 8)) return; const bas = aksam(G.simdi(), n); const son = s && gun() >= GUN_SAYISI ? s : null; const tum = sirala0().map((y) => y.u); if (!tum.length) { hata = 'Sıralama kayıtları okunamadı, sezon açılmadı. Sayfayı yenileyip yeniden dene.'; bildir(); return; } const once = son ? menajerler(son).map((y) => y.u) : []; const sira = [...once, ...tum.filter((u) => !once.includes(u))]; yaz({ [`lig/sezon/${no + 1}`]: sezonKaydi({ bas, sira, onceki: son ? puanDurumu(son.sonuc).map((y) => KULUPLER[y.k].id) : null, tohum: kimlik(), v: ben }) }); }
     },
     dinle(f) { bildir = f; },
     kapat() { gonderKarar(); clearInterval(saat); sezonKapat.forEach((f) => f()); kapat.forEach((f) => f()); },
   };
-  const sirala0 = () => { const { online, skor } = G.istatistik(); return secimSirasi(Object.keys(G.veri().uyeler ?? {}), online, skor); };
+  const sirala0 = () => G.sira() ?? []; // Garaj'ın Sıralama sayfasındaki takım seçme puanı
   const acForm = () => `<label for="g-gun">İlk maç günü</label><select id="g-gun">${Array.from({ length: 7 }, (_, i) => i + 2).map((n) => `<option value="${n}">${tarihYaz(aksam(G.simdi(), n))}</option>`).join('')}</select><div><button class="ana" data-is="g-ac">Sezonu aç</button></div>`;
   const odulKayit = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => { const n = Math.round(x.n); return Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => [`lig${no}-${i}-${p}`, { u: x.u, n: Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR) }]); }).filter(([id]) => !G.veri().hediye?.[id]);
   G.dinle('lig/sezon', (v) => { sezonlar = v ?? {}; const son = Math.max(0, ...Object.keys(sezonlar).filter((x) => sezonlar[x]).map(Number)); if (son && son !== no) sezonAc(son); else { S = sezonlar[no] ?? null; } degisti(); }, () => { hata = 'Lig kayıtları okunamadı. Garaj güncellenmiş ama veritabanı kuralları henüz yüklenmemiş olabilir.'; bildir(); }).then((k) => kapat.push(k)).catch(() => { hata = 'Bağlantı kurulamadı.'; bildir(); });

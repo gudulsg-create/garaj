@@ -42,7 +42,7 @@ const G = await import('../../src/oyunlar/lig/grup.js'); const M0 = await import
 const uyeler = Array.from({ length: 17 }, (_, i) => `uye-${i}`);
 const ornek = () => { const L = { no: 1, tohum: 'grup', sira: uyeler, tercih: Object.fromEntries(uyeler.map((u, i) => [u, i % 2 ? 'gs,fb,bjk,ts' : 'fb,gs'])), karar: {}, islem: {} }; return L; };
 test('seçim sırası: en iyi istatistikten aşağı; listede boş kalan ilk kulüp, sonra kalanların en güçlüsü', () => {
-  const s = G.secimSirasi(['a', 'b', 'c'], { a: { k: 2, b: 0 }, b: { k: 10, b: 1 } }, { ucus: { c: { p: 900 }, a: { p: 100 } }, sapan: { b: { p: 5 } } }); assert.equal(s[0].u, 'b'); assert.equal(s.length, 3);
+  const s = G.secimSirasi(['a', 'b', 'c'], { ucus: { c: { p: 900 }, b: { p: 100 } }, sapan: { b: { p: 5 } } }); assert.equal(s[0].u, 'b'); assert.equal(s.length, 3);
   const d = G.kulupDagit(['b', 'a', 'c', 'x'], { a: 'gs,fb', b: 'gs,ts', c: 'gs,fb' }); assert.equal(KULUPLER[d.b].id, 'gs'); assert.equal(KULUPLER[d.a].id, 'fb'); assert.ok(!('x' in d)); assert.equal(KULUPLER[d.c].id, 'bjk');
   assert.equal(new Set(Object.values(G.kulupDagit(uyeler, ornek().tercih))).size, 17);
 });

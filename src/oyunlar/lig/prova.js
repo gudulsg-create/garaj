@@ -13,8 +13,8 @@ export function provaKur() {
   try { v = JSON.parse(localStorage.getItem(KAYIT)); if (v?.s !== 1) v = null; } catch { v = null; }
   const yaz = () => { try { localStorage.setItem(KAYIT, JSON.stringify(v)); } catch { /* yok say */ } };
   const bastan = () => {
-    const tohum = `p${Date.now()}`; const r = zar(tohum); const on = Object.fromEntries(Object.keys(uyeler).map((u) => [u, { k: Math.floor(r() * 30), b: Math.floor(r() * 5) }])); on[BEN] = { k: 22, b: 3 };
-    const skor = Object.fromEntries(['ucus', 'sapan', 'parca'].map((o) => [o, Object.fromEntries(Object.keys(uyeler).map((u) => [u, { p: 50 + Math.floor(r() * 900) }]))])); const sirali = secimSirasi(Object.keys(uyeler), on, skor);
+    const tohum = `p${Date.now()}`; const r = zar(tohum);
+    const skor = Object.fromEntries(['ucus', 'sapan', 'parca', 'dama', 'tavla'].map((o) => [o, Object.fromEntries(Object.keys(uyeler).map((u) => [u, { p: 50 + Math.floor(r() * 900) }]))])); const sirali = secimSirasi(Object.keys(uyeler), skor);
     v = { s: 1, gun: 0, secim: true, sirali, L: { no: 1, tohum, onceki: null, sira: sirali.map((x) => x.u), tercih: {}, karar: {}, islem: {} } }; yaz();
   };
   if (!v) bastan(); const L = () => v.L; let sayac = 0;

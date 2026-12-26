@@ -18,15 +18,10 @@ export const secimBiter = (bas) => bas - GUN_MS;
 /** Şu ana kadar kaç gün oynandı? */
 export const oynanan = (bas, simdi) => Math.max(0, Math.min(GUN_SAYISI, Math.floor((simdi - bas) / GUN_MS) + 1));
 
-/**
- * Kulüp seçme sırası: çevrimiçi oyunlar (galibiyet 3, beraberlik 1) ve tek kişilik oyunlardaki grup sıraları yarı yarıya sayılır.
- * online: {üye: {k, b}}, skor: {oyun: {üye: {p}}}. → [{u, puan, on, tek}] en üstten aşağı
- */
-export function secimSirasi(uyeler, online = {}, skor = {}) {
-  const on = (u) => (online[u]?.k ?? 0) * 3 + (online[u]?.b ?? 0); const tek = Object.fromEntries(uyeler.map((u) => [u, 0]));
-  for (const x of Object.values(skor)) { const l = Object.entries(x ?? {}).filter(([u, y]) => u in tek && y?.p > 0); for (const [u, y] of l) tek[u] += uyeler.length - l.filter(([, z]) => z.p > y.p).length; } // birinci en çok puanı alır, eşitler aynı puanı
-  const eo = Math.max(1, ...uyeler.map(on)); const et = Math.max(1, ...Object.values(tek));
-  return uyeler.map((u) => ({ u, on: on(u), tek: tek[u], puan: Math.round((on(u) / eo) * 500 + (tek[u] / et) * 500) / 10 })).sort((a, b) => b.puan - a.puan || b.on - a.on || karma(a.u) - karma(b.u));
+/** Provanın kulüp seçme sırası: her oyunda ilk 10 kişi puan alır (Garaj'ın Sıralama sayfasındaki puanlar). skor: {oyun: {üye: {p}}} → [{u, puan}] en üstten aşağı. Canlı sezonda sıra Garaj'dan gelir. */
+export function secimSirasi(uyeler, skor = {}) {
+  const PUAN = [25, 18, 15, 12, 10, 8, 6, 4, 2, 1]; const t = Object.fromEntries(uyeler.map((u) => [u, 0])); for (const x of Object.values(skor)) { const l = Object.entries(x ?? {}).filter(([u, y]) => u in t && y?.p > 0); for (const [u, y] of l) t[u] += PUAN[l.filter(([, z]) => z.p > y.p).length] ?? 0; }
+  return uyeler.map((u) => ({ u, puan: t[u] })).sort((a, b) => b.puan - a.puan || karma(a.u) - karma(b.u));
 }
 /** Sırası gelen, listesindeki boş ilk kulübü alır; listesi bittiyse kalanların en güçlüsünü. Liste vermeyen o sezon oynamaz. → {üye: kulüp no} */
 export function kulupDagit(sira, tercih) {

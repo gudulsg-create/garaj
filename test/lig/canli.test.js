@@ -56,7 +56,7 @@ test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kur
 function sunucu() {
   const d = kur(); const s = { d, z: T0, dinleyen: new Set(), ret: 0 }; const al = (p) => p.split('/').filter(Boolean).reduce((o, k) => o?.[k] ?? null, d.veri);
   s.G = (uid, ben) => ({
-    ben, simdi: () => s.z, geri() {}, veri: () => ({ uyeler, hediye: d.veri.coin?.hediye ?? {} }), kullanilabilir: () => 1000, istatistik: () => ({ online: { c: { k: 3, b: 0 } }, skor: {} }),
+    ben, simdi: () => s.z, geri() {}, veri: () => ({ uyeler, hediye: d.veri.coin?.hediye ?? {} }), kullanilabilir: () => 1000, sira: () => Object.keys(uyeler).sort((a, b) => (b === 'c') - (a === 'c')).map((u) => ({ u, puan: u === 'c' ? 25 : 0 })),
     async oku(p) { if (!okur(d, uid, p, s.z)) throw new Error('izin yok'); return structuredClone(al(p)); },
     async guncelle(v) { for (const [p, x] of Object.entries(v)) if (!d.yaz(uid, p, x, s.z)) { s.ret++; throw new Error(`izin yok: ${p}`); } s.dinleyen.forEach((f) => f()); },
     async dinle(p, f) { assert.ok(okur(d, uid, p, s.z), p); const g = () => f(structuredClone(al(p))); s.dinleyen.add(g); g(); return () => s.dinleyen.delete(g); },

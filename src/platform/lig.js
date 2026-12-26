@@ -2,8 +2,7 @@
 import { onlineMumkun, dinle, oku, guncelle } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
-import { bitenOyunlar, uyeOzeti } from './istatistik-mantik.js';
-import { odaMaclari, TEKLER } from './siralama-mantik.js';
+import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
 const surum = () => document.querySelector('footer.alt')?.textContent.match(/Garaj (\d+\.\d+\.\d+)/)?.[1] ?? '0';
@@ -11,10 +10,11 @@ export function ligSayfasi(kok) {
   const cerceve = (ic) => `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj Ligi</h2></div><section class="kart">${ic}</section></div>`;
   let kapandi = false; let acik = null; let kapatU = null; let kapatC = null; let ek = null;
   async function ac(u) {
-    acik = u.id; const [skor, sonuc] = await Promise.all([Promise.all(TEKLER.map(([, o]) => oku(`skor/${o}`).catch(() => null).then((v) => [o, v ?? {}]))).then(Object.fromEntries), oku('oyunsonu').catch(() => null)]); if (kapandi || acik !== u.id) return; ek = { skor, sonuc: sonuc ?? {} };
+    acik = u.id; let eksik = false; const al = (yol) => oku(yol).catch(() => { eksik = true; return null; }).then((v) => v ?? {});
+    const [skor, tekil, sonuc] = await Promise.all([Promise.all(TEKLER.map(([, o]) => al(`skor/${o}`).then((v) => [o, v]))).then(Object.fromEntries), al('tekil'), al('oyunsonu')]); if (kapandi || acik !== u.id) return; ek = eksik ? null : { skor, tekil, sonuc };
     window.garajLig = {
       ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; },
-      istatistik: () => { const d = coinVerisi(); const l = [...bitenOyunlar(d.masalar, d.kmasalar), ...odaMaclari(ek.sonuc)].sort((a, b) => b.z - a.z); return { online: Object.fromEntries(Object.keys(d.uyeler ?? {}).map((x) => [x, uyeOzeti(l, x)])), skor: ek.skor }; },
+      sira: () => { const d = coinVerisi(); return ek && ligSirasi(siralamaBolumleri({ ...d, ...ek, simdi: simdi() }), Object.keys(d.uyeler ?? {})); }, // Sıralama sayfasındaki tabloyla aynı; kayıtlar eksik geldiyse null
     };
     const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi';
     f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div><${B} src="lig.js?s=${surum()}"></${B}></body></html>`;
