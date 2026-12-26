@@ -50,5 +50,5 @@ test('botlar iki oyunu da süre içinde bitirir; oyuncu bitirince bekletmez', ()
 });
 function lingoBitirBen(a) { L.lingoKelimeleri(`h|${z0}`, 5).forEach((k, i) => agacYaz(a, `hamle/h/${botDurumu(a, 'h').n}`, { h: `t|${i}|0|${k}`, u: 'ben', z: 2000 + i }, 2000)); }
 test('veritabanı kuralları ve masa listesi yeni oyunları tanır', () => {
-  const r = readFileSync('firebase/database.rules.json', 'utf8'); assert.equal(r.match(/lingo\|kelimeislem\)\$/g).length, 2); for (const k of ['lingo', 'kelimeislem']) { assert.equal(KMASA[k].az, 2); assert.equal(KMASA[k].en, 6); }
+  const r = readFileSync('firebase/database.rules.json', 'utf8'); assert.equal(r.match(/lingo\|kelimeislem\)\$/g).length, 3); for (const k of ['lingo', 'kelimeislem']) { assert.equal(KMASA[k].az, 2); assert.equal(KMASA[k].en, 6); }
 });

@@ -30,7 +30,7 @@ export const sureYaz = (m) => (!sureliMi(m) ? 'Süresiz' : TOPLU[m.oyun] ? `En �
 
 /** ort verilirse (misafir masası) kimlik, kayıt yeri ve veriler oradan gelir; verilmezse üye ve coin defteri kullanılır. */
 export function kmasaSayfasi(dis, id, ort = {}) {
-  const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'kmasa', HAMLE = 'khamle', misafir = false, bot = false, imza = () => ({}), baglan = null } = ort; const { yaz, sil, oku, dinle } = ort.depo ?? { yaz: yazB, sil: silB, oku: okuB, dinle: dinleB }; const bahsi = (m) => (m.tur ? 0 : m.bahis); const suresiz = (m) => (bot && !TOPLU[m.oyun]) || !sureliMi(m); const gecen = (m) => kalanYaz((m.sonuc?.z ?? simdi()) - m.basla.z); const tekBasina = () => o.kim.length === 1;
+  const { aktifUye = uyeA, uyeDinle = uyeD, coinDinle = coinD, coinVerisi = coinV, kullanilabilir = kullanK, simdi = simdiA, KOK = 'kmasa', HAMLE = 'khamle', KART = '', misafir = false, bot = false, imza = () => ({}), baglan = null } = ort; const { yaz, sil, oku, dinle } = ort.depo ?? { yaz: yazB, sil: silB, oku: okuB, dinle: dinleB }; const bahsi = (m) => (m.tur ? 0 : m.bahis); const suresiz = (m) => (bot && !TOPLU[m.oyun]) || !sureliMi(m); const gecen = (m) => kalanYaz((m.sonuc?.z ?? simdi()) - m.basla.z); const tekBasina = () => o.kim.length === 1;
   const kok = document.createElement('div'); const sohbetYeri = document.createElement('div'); sohbetYeri.className = 'ms-sohbet'; dis.append(kok, sohbetYeri);
   let kapandi = false; let o = null; let hata = ''; let mesgul = false; let yolda = 0; let gelen = null; let bekleniyor = false; let kapatSohbet = null; let hamleler = null; let acik = null; const deste = {}; const gizli = {}; const kapat = []; const dinlenen = new Set(); const isler = new Map(); let takdimKapat; let oncekiN = -1; let koltuk; let sonucGoruldu; const yerel = {};
   const masa = () => { const m = coinVerisi().kmasalar[id]; return kapaliMasa(m?.oyun) ? null : m; }; const ad = (u) => esc(coinVerisi().uyeler[u]?.ad ?? u ?? ''); const av = (u) => avatarHtml(u, coinVerisi().uyeler[u]?.ad ?? '?');
@@ -43,7 +43,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
 
   /** Kartın değeri: açılmışsa herkese, değilse yalnız bendeyse. */
   const bak = (ref, el = o.s.el) => { const v = o.deger(el, ref); if (v !== null) return v; const [a, j] = ref.split('-'); return (a === 'p' ? gizli[el]?.p?.[j] : Number(a) === ben() ? gizli[el]?.e?.[j] : null) ?? null; };
-  const acYol = (ref) => { const [a, j] = ref.split('-'); return `acik/${id}/${o.s.el}/${a === 'p' ? 'p' : `e/${o.kim[a].k}`}/${j}`; };
+  const acYol = (ref) => { const [a, j] = ref.split('-'); return `${KART}acik/${id}/${o.s.el}/${a === 'p' ? 'p' : `e/${o.kim[a].k}`}/${j}`; };
   const ac = (refler) => Promise.all(refler.filter((r) => o.deger(o.s.el, r) === null).map(async (r) => { const v = bak(r); if (v === null) throw new Error('Kart daha gelmedi'); await yaz(acYol(r), v); }));
 
   async function oyna(kod, refler = [], yarisli = false) {
@@ -70,11 +70,11 @@ export function kmasaSayfasi(dis, id, ort = {}) {
     if (o.dusur > o.bitis && simdi() >= o.dusur && o.bekleyen.length && !o.bekleyen.includes(b)) { const k = o.n; const [i] = o.bekleyen; planla(`dus${k}`, 1500, async () => { if (o.n === k && o.bekleyen.includes(i)) await oyna(`x|${i}`, [], true); }); } // turnuvada dönmeyen rakip kendiliğinden düşer
     if (EKRAN[m.oyun].oto && o.bekleyen.includes(b)) { const k = o.n; planla(`oto${k}`, Math.max(500, o.bitis - simdi() - 4000), async () => { if (o.n === k && o.bekleyen.includes(b)) EKRAN[m.oyun].oto(olay({})); }); } // süre biterken telefon açıksa onun yerine oynar
     if (KMASA[m.oyun].kartsiz) return;
-    const el = s.el; izle(`kart/${id}/${el}/z`, (v) => { if (v) deste[el] = v; });
-    if (s.faz === 'dagit' && !deste[el] && s.aktif[b]) planla(`dagit${el}`, (el > 1 ? (m.oyun === 'pisti' ? 1500 : 6000) : 300) + ((b + el) % n) * 2500, async () => { if (deste[el]) return; const d = KMASA[m.oyun].dagit(s, karistir); await yaz(`kart/${id}/${el}`, { d: aktifUye().id, z: ZAMAN, e: Object.fromEntries(Object.entries(d.e).map(([i, l]) => [o.kim[i].k, l])), ...(d.p ? { p: d.p } : {}) }); });
-    if (deste[el]) izle(`kart/${id}/${el}/e/${o.kim[b].k}`, (v) => { (gizli[el] ??= {}).e = v ?? []; });
-    for (const j of deste[el] ? o.acilacak : []) planla(`ac${el}-${j}`, 100 + b * 1200, async () => { await yaz(`kacek/${id}/${el}/${j}`, '*').catch(() => {}); const v = await oku(`kart/${id}/${el}/p/${j}`); if (v !== null && o.deger(el, `p-${j}`) === null) await yaz(`acik/${id}/${el}/p/${j}`, v); });
-    if (m.oyun === 'yuzbir') for (const r of s.tas?.[b] ?? []) if (r[0] === 'p' && bak(r) === null) { const j = r.slice(2); planla(`cek${j}`, 0, async () => { await yaz(`kacek/${id}/${el}/${j}`, aktifUye().id).catch(() => {}); const v = await oku(`kart/${id}/${el}/p/${j}`); ((gizli[el] ??= {}).p ??= {})[j] = v; ciz(); }); }
+    const el = s.el; izle(`${KART}kart/${id}/${el}/z`, (v) => { if (v) deste[el] = v; });
+    if (s.faz === 'dagit' && !deste[el] && s.aktif[b]) planla(`dagit${el}`, (el > 1 ? (m.oyun === 'pisti' ? 1500 : 6000) : 300) + ((b + el) % n) * 2500, async () => { if (deste[el]) return; const d = KMASA[m.oyun].dagit(s, karistir); await yaz(`${KART}kart/${id}/${el}`, { d: aktifUye().id, z: ZAMAN, e: Object.fromEntries(Object.entries(d.e).map(([i, l]) => [o.kim[i].k, l])), ...(d.p ? { p: d.p } : {}) }); });
+    if (deste[el]) izle(`${KART}kart/${id}/${el}/e/${o.kim[b].k}`, (v) => { (gizli[el] ??= {}).e = v ?? []; });
+    for (const j of deste[el] ? o.acilacak : []) planla(`ac${el}-${j}`, 100 + b * 1200, async () => { await yaz(`${KART}kacek/${id}/${el}/${j}`, '*').catch(() => {}); const v = await oku(`${KART}kart/${id}/${el}/p/${j}`); if (v !== null && o.deger(el, `p-${j}`) === null) await yaz(`${KART}acik/${id}/${el}/p/${j}`, v); });
+    if (m.oyun === 'yuzbir') for (const r of s.tas?.[b] ?? []) if (r[0] === 'p' && bak(r) === null) { const j = r.slice(2); planla(`cek${j}`, 0, async () => { await yaz(`${KART}kacek/${id}/${el}/${j}`, aktifUye().id).catch(() => {}); const v = await oku(`${KART}kart/${id}/${el}/p/${j}`); ((gizli[el] ??= {}).p ??= {})[j] = v; ciz(); }); }
     if (m.oyun === 'yuzbir' && s.faz === 'oyna' && s.sira >= 0) {
       if (s.sira !== b) yerel.oto = false; else if (simdi() >= o.bitis) yerel.oto = true;
       if (yerel.oto) planla(`oto${o.n}`, 150, otoAt);
@@ -127,7 +127,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
       kok.innerHTML = cerceve(oyun.ad, beklemeHtml(m, u) + uyari); if (!oturanlar(m).some((x) => x.u === u.id) && oturIstendi(id)) setTimeout(() => kok.querySelector('[data-is="otur"]:not([disabled])')?.click()); const l = oturanlar(m); const b = l.findIndex((x) => x.u === u.id); const sn = sinir(m);
       if (sn.az === sn.en && l.length === sn.en && b >= 0 && l.every((x) => d.defter.uye(x.u).bakiye >= bahsi(m))) planla('basla', (l.length - 1 - b) * 1500, baslat); return;
     }
-    izle(`${HAMLE}/${id}`, (v) => { gelen = v ?? []; if (!yolda || !SAATLI.includes(m.oyun)) hamleler = gelen; }); if (!TOPLU[m.oyun] && !GEC[m.oyun] && !oyun.kartsiz) izle(`acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
+    izle(`${HAMLE}/${id}`, (v) => { gelen = v ?? []; if (!yolda || !SAATLI.includes(m.oyun)) hamleler = gelen; }); if (!TOPLU[m.oyun] && !GEC[m.oyun] && !oyun.kartsiz) izle(`${KART}acik/${id}`, (v) => { acik = v ?? {}; }); else acik ??= {};
     if (!hamleler || !acik) { bekle('Masa hazırlanıyor…'); return; }
     const eskiEl = o?.s;
     o = kmasaOynat(id, { ...m, sure: masaSuresi(m) }, hamleler, acik, deste);

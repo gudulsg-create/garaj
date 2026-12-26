@@ -62,14 +62,20 @@
   "odalar": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$kod": {
-    ".write": "auth != null && root.child('uidler').child(auth.uid).exists()"
+    ".write": "auth != null && (root.child('uidler').child(auth.uid).exists() || (data.child('misafir').val() === true && data.child('oyuncular').child('m_' + auth.uid).exists() && !data.child('atilan').child('m_' + auth.uid).exists() && !newData.child('atilan').child('m_' + auth.uid).exists() && newData.child('kurucu').val() === data.child('kurucu').val() && newData.child('misafir').val() === true))",
+    ".read": "auth != null && data.child('misafir').val() === true",
+    "oyuncular": {
+     "$uye": {
+      ".write": "auth != null && $uye === 'm_' + auth.uid && root.child('odalar').child($kod).child('misafir').val() === true && !root.child('odalar').child($kod).child('atilan').child('m_' + auth.uid).exists() && newData.child('ad').isString() && newData.child('ad').val().length >= 1 && newData.child('ad').val().length <= 24"
+     }
+    }
    }
   },
   "gizli": {
    "$kod": {
     ".write": "auth != null && root.child('uidler').child(auth.uid).exists()",
     "$uye": {
-     ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+     ".read": "auth != null && (root.child('uidler').child(auth.uid).val() === $uye || $uye === 'm_' + auth.uid)"
     }
    }
   },
@@ -79,9 +85,10 @@
     ".write": "auth != null && !newData.exists() && root.child('uidler').child(auth.uid).exists() && (root.child('odalar').child($kod).child('kurucu').val() === root.child('uidler').child(auth.uid).val() || !root.child('odalar').child($kod).exists())",
     "$tur": {
      "$uye": {
-      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye"
+      ".write": "auth != null && (root.child('uidler').child(auth.uid).val() === $uye || ($uye === 'm_' + auth.uid && root.child('odalar').child($kod).child('misafir').val() === true && root.child('odalar').child($kod).child('oyuncular').child('m_' + auth.uid).exists() && !root.child('odalar').child($kod).child('atilan').child('m_' + auth.uid).exists()))"
      }
-    }
+    },
+    ".read": "auth != null && root.child('odalar').child($kod).child('misafir').val() === true && root.child('odalar').child($kod).child('oyuncular').child('m_' + auth.uid).exists() && !root.child('odalar').child($kod).child('atilan').child('m_' + auth.uid).exists()"
    }
   },
   "skor": {
@@ -386,7 +393,7 @@
     ".write": "auth != null && !data.exists() && newData.exists() && (newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val() || newData.child('kurucu').val() === 'm_' + auth.uid) && !newData.child('basla').exists() && !newData.child('katilim').exists() && !newData.child('sonuc').exists()",
     ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'kurucu', 'ad']) && $masa.length <= 24",
     "oyun": {
-     ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku|kapak)$/)"
+     ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku|kapak|yuzbir|batak|pisti|tombala|penalti|lingo|kelimeislem)$/)"
     },
     "bahis": {
      ".validate": "newData.val() === 0"
@@ -518,6 +525,71 @@
      },
      "$diger": {
       ".validate": false
+     }
+    }
+   }
+  },
+  "mkart": {
+   "$masa": {
+    "$el": {
+     ".write": "auth != null && !data.exists() && newData.exists() && root.child('mmasa').child($masa).child('basla').exists() && !root.child('mmasa').child($masa).child('sonuc').exists() && root.child('mmasa').child($masa).child('oturan').child(auth.uid).exists()",
+     ".validate": "newData.hasChildren(['d', 'z', 'e']) && $el.length < 3",
+     "d": {
+      ".read": "auth != null",
+      ".validate": "(newData.val() === root.child('uidler').child(auth.uid).val() || newData.val() === 'm_' + auth.uid)"
+     },
+     "z": {
+      ".read": "auth != null",
+      ".validate": "newData.val() === now"
+     },
+     "e": {
+      "$koltuk": {
+       ".read": "auth != null && root.child('mmasa').child($masa).child('oyuncu').child($koltuk).exists() && (root.child('mmasa').child($masa).child('oyuncu').child($koltuk).child('u').val() === root.child('uidler').child(auth.uid).val() || root.child('mmasa').child($masa).child('oyuncu').child($koltuk).child('u').val() === 'm_' + auth.uid)",
+       "$j": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 106"
+       }
+      }
+     },
+     "p": {
+      "$j": {
+       ".read": "auth != null && root.child('mkacek').child($masa).child($el).child($j).exists() && root.child('mmasa').child($masa).child('oturan').child(auth.uid).exists() && ((root.child('mkacek').child($masa).child($el).child($j).val() === root.child('uidler').child(auth.uid).val() || root.child('mkacek').child($masa).child($el).child($j).val() === 'm_' + auth.uid) || root.child('mkacek').child($masa).child($el).child($j).val() === '*')",
+       ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 106"
+      }
+     },
+     "$diger": {
+      ".validate": false
+     }
+    }
+   }
+  },
+  "mkacek": {
+   "$masa": {
+    ".read": "auth != null",
+    "$el": {
+     "$j": {
+      ".write": "auth != null && !data.exists() && root.child('mmasa').child($masa).child('basla').exists() && !root.child('mmasa').child($masa).child('sonuc').exists() && root.child('mmasa').child($masa).child('oturan').child(auth.uid).exists()",
+      ".validate": "(newData.val() === root.child('uidler').child(auth.uid).val() || newData.val() === 'm_' + auth.uid) || newData.val() === '*'"
+     }
+    }
+   }
+  },
+  "macik": {
+   "$masa": {
+    ".read": "auth != null",
+    "$el": {
+     "e": {
+      "$koltuk": {
+       "$j": {
+        ".write": "auth != null && !data.exists() && root.child('mmasa').child($masa).child('oyuncu').child($koltuk).exists() && (root.child('mmasa').child($masa).child('oyuncu').child($koltuk).child('u').val() === root.child('uidler').child(auth.uid).val() || root.child('mmasa').child($masa).child('oyuncu').child($koltuk).child('u').val() === 'm_' + auth.uid)",
+        ".validate": "newData.isNumber() && newData.val() === root.child('mkart').child($masa).child($el).child('e').child($koltuk).child($j).val()"
+       }
+      }
+     },
+     "p": {
+      "$j": {
+       ".write": "auth != null && !data.exists() && root.child('mkacek').child($masa).child($el).child($j).exists() && root.child('mmasa').child($masa).child('oturan').child(auth.uid).exists() && ((root.child('mkacek').child($masa).child($el).child($j).val() === root.child('uidler').child(auth.uid).val() || root.child('mkacek').child($masa).child($el).child($j).val() === 'm_' + auth.uid) || root.child('mkacek').child($masa).child($el).child($j).val() === '*')",
+       ".validate": "newData.isNumber() && newData.val() === root.child('mkart').child($masa).child($el).child('p').child($j).val()"
+      }
      }
     }
    }

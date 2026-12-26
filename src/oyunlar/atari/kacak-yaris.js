@@ -12,7 +12,7 @@ export function rastKur(tohum) { let t = (Math.floor(Math.abs(tohum)) % 21474836
 export const katilanlar = (oda) => Object.entries(oda?.oyuncular ?? {}).filter(([, p]) => p?.ad && p.cevrimici).sort((a, b) => a[1].katilma - b[1].katilma).slice(0, EN_COK);
 export const yarisKur = (oda, metre, tohum, z) => ({ no: (oda.yaris?.no ?? 0) + 1, tohum, metre: PARKUR[metre] ? Number(metre) : 1500, z, katilan: Object.fromEntries(katilanlar(oda).map(([id, p], i) => [id, { ad: p.ad, s: i }])) });
 /** Düğmeleri görecek kişi: kurucu, o bağlı değilse ilk bağlı oyuncu. */
-export const yonetenKim = (oda) => (oda?.oyuncular?.[oda.kurucu]?.cevrimici ? oda.kurucu : katilanlar(oda)[0]?.[0] ?? oda?.kurucu);
+export const yonetenKim = (oda) => (oda?.oyuncular?.[oda.kurucu]?.cevrimici ? oda.kurucu : (katilanlar(oda).find(([id]) => !id.startsWith('m_')) ?? katilanlar(oda)[0])?.[0] ?? oda?.kurucu);
 
 /** Sıra: bitirenler süreye göre, koşanlar metreye göre, kopanlar en sonda. odada(id): kişi hâlâ odada mı. */
 export function siralama(yaris, kayit, simdi, odada = () => true) {

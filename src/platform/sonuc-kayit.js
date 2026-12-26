@@ -1,5 +1,6 @@
 // Garaj — biten oyunların kalıcı kaydı. Önce telefonda sıraya girer, sunucu onaylayınca sıradan düşer; bağlantı koparsa sonuç kaybolmaz.
 import { onlineMumkun, birKez, degistir } from './bulut.js';
+import { uyeKaydi } from './misafir-mantik.js';
 
 let kimim = () => null; let simdi = () => Date.now();
 /** Uygulama açılırken bir kez: giriş yapan üyenin kimliği ve sunucu saati nereden okunacak. */
@@ -11,7 +12,7 @@ const degis = (f) => { const k = oku(); f(k); sakla(k); };
 
 /** Oda oyununun sonucu. id aynı kaldıkça bir kez yazılır; kur() kaydı yalnız ilk seferde üretir. */
 export function sonucKaydet(id, kur) {
-  if (yazildi.has(id) || !onlineMumkun()) return; yazildi.add(id); const x = { ...kur(), z: Math.round(simdi()) };
+  if (yazildi.has(id) || !onlineMumkun()) return; yazildi.add(id); const u = uyeKaydi(kur()); if (!u) return; const x = { ...u, z: Math.round(simdi()) };
   degis((k) => { k.oda[id] = x; const l = Object.entries(k.oda).sort((a, b) => b[1].z - a[1].z); k.oda = Object.fromEntries(l.slice(0, COK)); }); sonuclariGonder();
 }
 /** Tek kişilik oyun bitti: üyenin oyun sayısı ve toplam puanı artar. */
