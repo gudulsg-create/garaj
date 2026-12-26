@@ -2051,6 +2051,9 @@ const SOZ = {
   ara: ['{k} boşluk arıyor.', 'Topu {o} kullanıyor.', '{k} acele etmiyor.', 'Tribünler maçın içinde.', '{k} topu ayağında tutuyor.', 'Çaylar soğumasın, maç güzel.'],
   bitis: ['Son düdük!', 'Maç bitti!'],
 };
+/** Gol çığlığı ayrı sözlerdir: her biri öncekinden tiz okunur, cihaz sesi sönmez. */
+const GOL = [['Gol!', 'Gol!', 'Gooooool!'], ['Vurdu!', 'Ve gol!', 'Gooooool!'], ['Gol!', 'Goool!', 'Gooooool!']];
+const CIGLIK = 4; // çığlık ve golü atanın adı: bitmeden kesilmez
 /** Okunacak ad: kısaltma noktası varsa adın tamamı. */
 const soyAd = (ad) => (kisaAd(ad).includes('.') ? ad : kisaAd(ad));
 const skorSozu = (m, sk) => `${KULUPLER[m.e].ad} ${sk[0]}, ${KULUPLER[m.d].ad} ${sk[1]}.`;
@@ -2059,14 +2062,15 @@ const koy = (s, v) => s.replace(/\{(\w+)\}/g, (_, a) => v[a]);
 function olaySozu(m, x, sk) {
   const k = [m.e, m.d]; const o = KULUPLER[k[x.t]].oyuncular; const o2 = (x.tur === 'kurtaris' ? KULUPLER[k[1 - x.t]].oyuncular : o)[x.o2]; const v = { o: soyAd(o[x.o].ad), o2: o2 ? soyAd(o2.ad) : '', k: KULUPLER[k[x.t]].ad };
   let l = x.tur === 'gol' ? SOZ.gol[m.t[x.t].tarz] : SOZ[x.tur]; if (!o2) { const z = l.filter((c) => !c.includes('{o2}')); l = z.length ? z : ['{o} vurdu, kaleci çıkardı!']; } const c = koy(l[karma(`${m.h}|s|${x.dk}|${x.o}`) % l.length], v);
-  return x.tur === 'gol' || x.tur === 'penalti' ? [`Gooool! ${v.o}!`, x.tur === 'gol' && o2 ? `${c} Pası veren ${v.o2}.` : c, skorSozu(m, sk)] : [c];
+  return x.tur === 'gol' || x.tur === 'penalti' ? [...GOL[karma(`${m.h}|g|${x.dk}|${x.o}`) % GOL.length], `${v.o}!`, x.tur === 'gol' && o2 ? `${c} Pası veren ${v.o2}.` : c, skorSozu(m, sk)] : [c];
 }
 /** Türkçe seslerden en uygunu. null: cihazda Türkçe yok; undefined: liste henüz gelmedi, cihaz kendi seçsin. */
 function sesSec(l) {
   if (!l.length) return undefined; const puan = (s) => (/ahmet|tolga|cem|male|erkek/i.test(s.name) && !/female/i.test(s.name) ? 2 : 0) + (/natural|enhanced|premium/i.test(s.name) ? 1 : 0) + (s.localService ? 4 : 0);
   return l.filter((s) => /^tr\b|^tr[-_]/i.test(s.lang)).sort((a, b) => puan(b) - puan(a))[0] ?? null;
 }
-const TON = [[1.05, 1], [1.1, 1.05], [1.12, 1.12], [1.12, 1.25]]; // önceliğe göre hız ve perde: ara söz, durum, pozisyon, gol
+const TON = [[1.05, 1], [1.1, 1.05], [1.12, 1.12], [1.15, 1.2]]; // önceliğe göre hız ve perde: ara söz, durum, pozisyon, bitiş
+const COSKU = [[1.25, 1.35], [1.2, 1.55], [0.8, 1.8], [1.1, 1.6]]; // gol: hızlı iki söz, uzayan çığlık, golü atan
 function spikerKur({ motor = globalThis.speechSynthesis, Soz = globalThis.SpeechSynthesisUtterance, simdi = () => performance.now(), depo = globalThis.localStorage } = {}) {
   const oku = (a) => { try { return depo.getItem(a); } catch { return null; } }; const garajSesi = oku('garaj-ses') !== '0'; let acik = garajSesi && oku('garaj-spiker') !== '0';
   let su = null; let sira = null; let bos = 0; let no = 0; let once = {}; let say = 0; let sonAd = ''; const tut = new Set(); // tut: kimi tarayıcı okunan sözü bellekten atıp yarıda keser
@@ -2074,11 +2078,11 @@ function spikerKur({ motor = globalThis.speechSynthesis, Soz = globalThis.Speech
   const kes = () => { no++; su = null; tut.clear(); try { motor?.cancel(); } catch { /* ses yok */ } };
   const sus = () => { sira = null; kes(); };
   const bitti = () => { su = null; bos = simdi(); const b = sira; sira = null; if (b && b.son > simdi()) soyle(b.l, b.onc); };
-  function soyle(l, onc) {
+  function soyle(l, onc, cigl = 0) {
     if (!acik || !varMi()) return false; if (su && simdi() > su.son) bitti();
     if (su && onc <= su.onc) { if (onc >= 2 && onc >= (sira?.onc ?? 0)) sira = { l, onc, son: simdi() + 5000 }; return false; }
     if (su) kes(); const n = ++no; const ses = sesSec(motor.getVoices()); su = { onc, son: simdi() + 2500 + l.join(' ').length * 130, ses: ses?.localService === false ? simdi() + 2500 : Infinity };
-    try { l.forEach((c, i) => { const u = new Soz(c); u.lang = 'tr-TR'; if (ses) u.voice = ses; [u.rate, u.pitch] = TON[i && onc === 3 ? 1 : onc]; tut.add(u); u.onstart = () => { if (n === no) su.ses = Infinity; }; u.onend = u.onerror = () => { tut.delete(u); if (n !== no) return; if (i === l.length - 1) bitti(); else { su.onc = 1; if (sira) { kes(); bitti(); } } }; motor.speak(u); }); } catch { su = null; } return true;
+    try { l.forEach((c, i) => { const u = new Soz(c); u.lang = 'tr-TR'; if (ses) u.voice = ses; [u.rate, u.pitch] = i < cigl ? COSKU[i] : TON[i && onc === 3 ? 1 : onc]; tut.add(u); u.onstart = () => { if (n === no) su.ses = Infinity; }; u.onend = u.onerror = () => { tut.delete(u); if (n !== no) return; if (i === l.length - 1) bitti(); else if (i >= cigl - 1) { su.onc = 1; if (sira) { kes(); bitti(); } } }; motor.speak(u); }); } catch { su = null; } return true;
   }
   const sec = (l) => l[say++ % l.length];
   return {
@@ -2088,7 +2092,7 @@ function spikerKur({ motor = globalThis.speechSynthesis, Soz = globalThis.Speech
     basla(m) { sus(); once = {}; bos = simdi(); say = karma(`${m.h}|${m.e}|${m.d}`) % 60; soyle([koy(sec(SOZ.basla), { e: KULUPLER[m.e].ad, d: KULUPLER[m.d].ad, h: m.hakem })], 1); },
     kare(b, { m, sk, ozet = false }) {
       if (su && simdi() > su.ses) { kes(); bitti(); } // internetten gelen ses gecikti
-      for (const x of b.yeni) soyle(olaySozu(m, x, sk), x.tur === 'gol' || x.tur === 'penalti' ? 3 : 2);
+      for (const x of b.yeni) { const g = x.tur === 'gol' || x.tur === 'penalti'; soyle(olaySozu(m, x, sk), g ? 3 : 2, g ? CIGLIK : 0); }
       const o = once; once = { dk: b.dk, kam: b.kam, tekrar: b.tekrar, ad: b.ad ? `${b.ad.t}|${b.ad.i}` : o.ad }; if (b.acilis || b.yeni.length) return;
       if (b.tekrar && !o.tekrar) { soyle([sec(SOZ.tekrar)], 1); return; } if (b.kam === 'hucum' && o.kam !== 'hucum' && !b.tekrar) { soyle([sec(SOZ.atak)], 1); return; }
       for (const d of [45, 75]) if (o.dk < d && b.dk >= d) { soyle([`${d === 45 ? 'İlk yarı geride kaldı' : 'Son çeyrek'}. ${skorSozu(m, sk)}`], 1); return; }
@@ -2099,7 +2103,7 @@ function spikerKur({ motor = globalThis.speechSynthesis, Soz = globalThis.Speech
   };
 }
 
-return { soyAd, olaySozu, sesSec, spikerKur };
+return { CIGLIK, soyAd, olaySozu, sesSec, spikerKur };
 })();
 M["haber.js"] = (() => {
 // Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz.

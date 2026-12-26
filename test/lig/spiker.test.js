@@ -5,11 +5,11 @@ import { KULUPLER } from '../../src/oyunlar/lig/kadro.js';
 
 const m = { h: 3, e: 0, d: 1, hakem: 'Deneme Hakem', t: [{ tarz: 'pas' }, { tarz: 'kontra' }], son: 93 };
 function kur({ sesler = [{ lang: 'tr-TR', name: 'Yelda' }], depo = {} } = {}) {
-  let an = 0; const soz = []; let iptal = 0; const kuyruk = [];
-  const motor = { getVoices: () => sesler, speak: (u) => { soz.push(u.text); kuyruk.push(u); }, cancel: () => { iptal++; kuyruk.length = 0; } };
+  let an = 0; const soz = []; const perde = []; let iptal = 0; const kuyruk = [];
+  const motor = { getVoices: () => sesler, speak: (u) => { soz.push(u.text); perde.push(u.pitch); kuyruk.push(u); }, cancel: () => { iptal++; kuyruk.length = 0; } };
   class Soz { constructor(t) { this.text = t; } }
   const s = spikerKur({ motor, Soz, simdi: () => an, depo: { getItem: (k) => depo[k] ?? null, setItem: (k, v) => { depo[k] = v; } } });
-  return { s, soz, depo, iptal: () => iptal, ilerle: (ms) => { an += ms; }, ilk: () => kuyruk.shift().onend(), bitir: () => { while (kuyruk.length) kuyruk.shift().onend?.(); } };
+  return { s, soz, perde, depo, iptal: () => iptal, ilerle: (ms) => { an += ms; }, ilk: () => kuyruk.shift().onend(), bitir: () => { while (kuyruk.length) kuyruk.shift().onend?.(); } };
 }
 const kare = (x) => ({ acilis: false, dk: 10, yeni: [], tekrar: false, ad: null, kam: null, ...x });
 
@@ -27,7 +27,7 @@ test('her olayın cümlesi eksiksiz', () => {
 test('gol süren sözü keser, gol adı ve skor okunur', () => {
   const k = kur(); k.s.basla(m); assert.match(k.soz[0], new RegExp(KULUPLER[0].ad)); const n = k.iptal();
   k.s.kare(kare({ yeni: [{ dk: 10, t: 0, tur: 'gol', o: 5 }] }), { m, sk: [1, 0] });
-  assert.equal(k.iptal(), n + 1); assert.match(k.soz[1], /^Go+l!/); assert.ok(k.soz[1].includes(soyAd(KULUPLER[0].oyuncular[5].ad))); assert.ok(k.soz.at(-1).includes(`${KULUPLER[0].ad} 1, ${KULUPLER[1].ad} 0`));
+  assert.equal(k.iptal(), n + 1); assert.match(k.soz[3], /^Go{4,}l!$/); assert.equal(k.soz[4], `${soyAd(KULUPLER[0].oyuncular[5].ad)}!`); assert.ok(k.perde[1] > 1.3 && k.perde[2] > k.perde[1] && k.perde[3] > k.perde[2]); assert.ok(k.perde.at(-1) < 1.2); assert.ok(k.soz.at(-1).includes(`${KULUPLER[0].ad} 1, ${KULUPLER[1].ad} 0`));
 });
 test('gol anlatılırken gelen kart sırasını bekler, bayatlayan söylenmez', () => {
   const olay = (k) => { k.s.kare(kare({ yeni: [{ dk: 10, t: 0, tur: 'gol', o: 5 }] }), { m, sk: [1, 0] }); const n = k.soz.length; k.s.kare(kare({ yeni: [{ dk: 11, t: 1, tur: 'sari', o: 4 }] }), { m, sk: [1, 0] }); assert.equal(k.soz.length, n); return n; };
@@ -45,7 +45,7 @@ test('kapatınca susar ve seçim saklanır; Garaj sesi kapalıysa konuşmaz', ()
 });
 test('bitiş olayı söylenmeyen cihazda kilitlenmez', () => { const k = kur(); k.s.basla(m); k.ilerle(20000); k.s.kare(kare({ ad: { t: 0, i: 3 } }), { m, sk: [0, 0] }); assert.equal(k.soz.length, 2); });
 test('gol çığlığı bitince yeni pozisyon anlatımı kesebilir', () => {
-  const k = kur(); k.s.kare(kare({ yeni: [{ dk: 10, t: 0, tur: 'gol', o: 5 }] }), { m, sk: [1, 0] }); const n = k.soz.length; k.ilerle(2000); k.ilk();
+  const k = kur(); k.s.kare(kare({ yeni: [{ dk: 10, t: 0, tur: 'gol', o: 5 }] }), { m, sk: [1, 0] }); const n = k.soz.length; k.ilerle(2000); for (let i = 0; i < 4; i++) k.ilk();
   k.s.kare(kare({ yeni: [{ dk: 12, t: 1, tur: 'direk', o: 4 }] }), { m, sk: [1, 0] }); assert.equal(k.soz.length, n + 1);
 });
 test('aynı ad arka arkaya söylenmez', () => {
