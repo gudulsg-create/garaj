@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Benzetim } from '../platform/kural-benzetim.js';
 import { canliKur, sezonKaydi, sezonDurumu, aksam } from '../../src/oyunlar/lig/canli.js';
-import { sezonuKur } from '../../src/oyunlar/lig/grup.js';
+import { sezonuKur, coinHareketleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
+import { puanDurumu } from '../../src/oyunlar/lig/sezon.js';
 import { defter, ligCoinleri } from '../../src/platform/coin-mantik.js';
 
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8'));
@@ -42,6 +43,13 @@ test('defter: giriş 500, dönem başına en çok 1.000 ek coin, bakiye eksiye d
   assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
 });
 
+test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kurallardan geçer ve deftere tam yazılır', () => {
+  assert.deepEqual(LIG_ODUL, [25_000, 20_000, 15_000]); const L = { no: 1, tohum: 'o', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'bjk' }, karar: {}, islem: {} }; const gorulen = new Set();
+  for (let i = 0; i < 12 && gorulen.size < 3; i++) { const s = sezonuKur({ ...L, tohum: `o${i}` }, 40, 'a'); const t = puanDurumu(s.sonuc).slice(0, 3).map((x) => x.k); const od = coinHareketleri(s).filter((x) => LIG_ODUL_AD.includes(x.ne)); assert.equal(od.length, Object.values(s.sahip).filter((k) => t.includes(k)).length); for (const x of od) { const y = LIG_ODUL_AD.indexOf(x.ne); gorulen.add(y); assert.equal(x.n, LIG_ODUL[y]); assert.equal(s.sahip[x.u], t[y]); } }
+  assert.equal(gorulen.size, 3);
+  const d = kur(); [10_000, 10_000, 5000].forEach((n, i) => assert.ok(d.yaz('ua', `coin/hediye/lig1-0-${i}`, { u: 'b', n, v: 'a', z: TS }, T0))); assert.equal(defter({ hediye: d.veri.coin.hediye }).uye('b').bakiye, 26_000);
+});
+
 /** Kuralları işleten sahte sunucu: iki üyenin telefonu aynı kayda bağlanır. */
 function sunucu() {
   const d = kur(); const s = { d, z: T0, dinleyen: new Set(), ret: 0 }; const al = (p) => p.split('/').filter(Boolean).reduce((o, k) => o?.[k] ?? null, d.veri);
@@ -61,6 +69,6 @@ test('canlı: sezon açma, liste, transfer, taktik ve maç iki telefonda aynı s
   B.islemYaz({ tur: 'coin', n: 500 }); await bekle(); assert.equal(A.L().islem[0] && Object.values(A.L().islem[0])[0].n, 500);
   B.kararYaz({ t: {}, on: [] }); await new Promise((r) => { setTimeout(r, 760); }); assert.ok(s.d.veri.lig.karar[1].g0.b);
   s.z = BAS + 1000; await ilerle(); assert.equal(A.gun(), 1); assert.equal(A.ekran(), null); assert.ok(A.L().karar[0].b); sa = sezonuKur(A.L(), 1, 'a'); assert.deepEqual(sa.sonuc, sezonuKur(B.L(), 1, 'b').sonuc); assert.equal(s.ret, 0);
-  s.z = BAS + 39 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 40, 'a'); assert.match(A.serit(sa), /ödül/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); assert.ok(Object.keys(s.d.veri.coin.hediye).length); assert.match(A.serit(sa), /Yeni sezon/);
+  s.z = BAS + 39 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 40, 'a'); assert.match(A.serit(sa), /dağıtılmayı bekliyor/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); { const v = Object.values(s.d.veri.coin.hediye); const top = (l) => l.reduce((t, x) => t + x.n, 0); assert.equal(top(v), Math.round(top(coinHareketleri(sa).filter((x) => x.n > 0)))); } assert.match(A.serit(sa), /Yeni sezon/);
   globalThis.document = { getElementById: () => ({ value: '3' }) }; A.eylem('ac', sa); delete globalThis.document; await bekle(); await bekle(); assert.ok(s.d.veri.lig.sezon[2].onceki); assert.ok(B.secimAcik()); assert.equal(B.L().onceki.length, 18); A.kapat(); B.kapat();
 });

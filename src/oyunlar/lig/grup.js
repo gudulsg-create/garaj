@@ -71,8 +71,11 @@ export function sezonuKur(L, gun, ben = null) {
 /** Menajer sıralaması: hedefini en çok aşan üstte. [{u, k, sira, puan}] */
 export function menajerler(s) { const t = puanDurumu(s.sonuc); return Object.entries(s.sahip).map(([u, k]) => { const sira = t.findIndex((x) => x.k === k) + 1; return { u, k, sira, puan: menajerPuani(sira, KULUP_BILGI[k].hedef) }; }).sort((a, b) => b.puan - a.puan || a.sira - b.sira); }
 /** Sezonun coin hareketleri: giriş, kasaya eklenen, bitince ödüller. Girişler şampiyon ve sezonun menajeri arasında bölünür. [{u, n, ne}] */
+/** Ligi ilk üçte bitirenlerin ödülü (Sevap Coin). */
+export const LIG_ODUL = [25_000, 20_000, 15_000];
+export const LIG_ODUL_AD = ['Süper Lig şampiyonu', 'Süper Lig ikincisi', 'Süper Lig üçüncüsü'];
 export function coinHareketleri(s) {
   const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const l = Object.keys(s.sahip).map((u) => ({ u, n: -GIRIS, ne: 'Sezona giriş' })); for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' });
   if (s.gun < GUN_SAYISI) return l; const yari = Object.keys(s.sahip).length * GIRIS / 2; const ver = (k, n, ne) => { if (kim[k]) l.push({ u: kim[k], n, ne }); };
-  ver(puanDurumu(s.sonuc)[0].k, 5000 + yari, 'Süper Lig şampiyonu'); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); return l;
+  puanDurumu(s.sonuc).slice(0, 3).forEach((x, i) => ver(x.k, LIG_ODUL[i], LIG_ODUL_AD[i])); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); return l;
 }

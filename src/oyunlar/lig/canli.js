@@ -5,6 +5,7 @@ import { GIRIS } from './transfer.js';
 import { secimSirasi, coinHareketleri, menajerler, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
 
+const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
 const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
 export const tarihYaz = (z) => new Date(z).toLocaleString('tr-TR', { ...TR, day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' });
 /** Bugünden sonraki n. günün 20.30'u (Türkiye). */
@@ -66,7 +67,7 @@ export function canliKur(G) {
     /** Sezon bitince yöneticinin işleri: ödüller, yeni sezon. */
     serit(s) {
       const h = hata ? `<p class="uyari" role="alert">${hata}</p>` : ''; if (!s || !yonetici() || gun() < GUN_SAYISI) return h; const kalan = odulKayit(s);
-      return `${h}<div class="onay"><p>${kalan.length ? `Sezon bitti. ${kalan.length} ödül dağıtılmayı bekliyor.` : 'Ödüller dağıtıldı. Yeni sezonun ilk maç gününü seç.'}</p>${kalan.length ? '<div><button class="ana" data-is="g-odul">Ödülleri dağıt</button></div>' : acForm()}</div>`;
+      return `${h}<div class="onay"><p>${kalan.length ? `Sezon bitti. Kazananlara ${kalan.reduce((t, [, y]) => t + y.n, 0).toLocaleString('tr-TR')} coin dağıtılmayı bekliyor.` : 'Ödüller dağıtıldı. Yeni sezonun ilk maç gününü seç.'}</p>${kalan.length ? '<div><button class="ana" data-is="g-odul">Ödülleri dağıt</button></div>' : acForm()}</div>`;
     },
     eylem(x, s) {
       if (x === 'odul') { const l = odulKayit(s); yaz(Object.fromEntries(l.map(([id, y]) => [`coin/hediye/${id}`, { ...y, v: ben, z: TS }]))); }
@@ -77,7 +78,7 @@ export function canliKur(G) {
   };
   const sirala0 = () => { const { online, skor } = G.istatistik(); return secimSirasi(Object.keys(G.veri().uyeler ?? {}), online, skor); };
   const acForm = () => `<label for="g-gun">İlk maç günü</label><select id="g-gun">${Array.from({ length: 7 }, (_, i) => i + 2).map((n) => `<option value="${n}">${tarihYaz(aksam(G.simdi(), n))}</option>`).join('')}</select><div><button class="ana" data-is="g-ac">Sezonu aç</button></div>`;
-  const odulKayit = (s) => coinHareketleri(s).filter((x) => x.n > 0).map((x, i) => [`lig${no}-${i}`, { u: x.u, n: Math.round(x.n) }]).filter(([id]) => !G.veri().hediye?.[id]);
+  const odulKayit = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => { const n = Math.round(x.n); return Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => [`lig${no}-${i}-${p}`, { u: x.u, n: Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR) }]); }).filter(([id]) => !G.veri().hediye?.[id]);
   G.dinle('lig/sezon', (v) => { sezonlar = v ?? {}; const son = Math.max(0, ...Object.keys(sezonlar).filter((x) => sezonlar[x]).map(Number)); if (son && son !== no) sezonAc(son); else { S = sezonlar[no] ?? null; } degisti(); }, () => { hata = 'Lig kayıtları okunamadı. Garaj güncellenmiş ama veritabanı kuralları henüz yüklenmemiş olabilir.'; bildir(); }).then((k) => kapat.push(k)).catch(() => { hata = 'Bağlantı kurulamadı.'; bildir(); });
   const saat = setInterval(tik, 2000); return O;
 }

@@ -7,12 +7,12 @@ import { GERCEK } from './gercek.js';
 import { ARMA } from './arma.js';
 import { kupasi, kupaMaci, kupaSampiyonu, KUPA, GECE, kazanan } from './kupa.js';
 import { al, sat, teklif, istenen, deger, coinEkle, donem, GIRIS, COIN_M, kadrosu } from './transfer.js';
-import { sezonuKur, temizKarar, menajerler, GUN_SAYISI } from './grup.js';
+import { sezonuKur, temizKarar, menajerler, GUN_SAYISI, LIG_ODUL } from './grup.js';
 import { provaKur } from './prova.js';
 import { transferEkrani, kupaEkrani, kupaDurumu, para } from './ui-pazar.js';
 import { anlat, buyuk, kisaAd } from './anlatim.js';
 
-const KAYIT = 'garaj-ligi-deneme-1'; const CUZDAN = 'garaj-ligi-deneme-coin'; const ILK_COIN = 2500; const SAMPIYON_COIN = 5000;
+const KAYIT = 'garaj-ligi-deneme-1'; const CUZDAN = 'garaj-ligi-deneme-coin'; const ILK_COIN = 2500;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const acikMi = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
 const yazi = (h) => (acikMi(h) ? '#141210' : '#fff');
@@ -34,7 +34,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const menAd = (k) => (g && s.menajer?.[k] ? g.ad(s.menajer[k].u) : '');
   const kadrom = () => ben().oyuncular.filter((o) => !o.gitti);
   /** Sezon bitince ödüller bir kez yazılır: lig ve kupa şampiyonluğu. */
-  const oduller = () => { const l = []; if (puanDurumu(s.sonuc)[0].k === s.kulup) l.push(['Süper Lig şampiyonluğu', SAMPIYON_COIN]); const c = kupasi(s.kupa, s.kulup); if (c && kupaSampiyonu(s.kupa[c]) === s.kulup) l.push([`${KUPA[c].ad} şampiyonluğu`, KUPA[c].coin]); return l; };
+  const oduller = () => { const l = []; const yer = puanDurumu(s.sonuc).findIndex((x) => x.k === s.kulup); if (yer < 3) l.push([['Süper Lig şampiyonluğu', 'Süper Lig ikinciliği', 'Süper Lig üçüncülüğü'][yer], LIG_ODUL[yer]]); const c = kupasi(s.kupa, s.kulup); if (c && kupaSampiyonu(s.kupa[c]) === s.kulup) l.push([`${KUPA[c].ad} şampiyonluğu`, KUPA[c].coin]); return l; };
   const sezonSonu = () => { if (g || !bitti() || s.odendi) return; s.odendi = 1; coin += oduller().reduce((t, x) => t + x[1], 0); onceki = puanDurumu(s.sonuc).map((x) => x.k); sezonNo = s.no + 1; cuzdanYaz(); };
   const benimMac = (h) => fikstur(s.tohum)[h].find((m) => m.e === s.kulup || m.d === s.kulup);
 
