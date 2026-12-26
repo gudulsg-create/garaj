@@ -14,9 +14,15 @@ const uyeler = { a: { ad: 'A', yonetici: true }, b: { ad: 'B' }, c: { ad: 'C' } 
 const L = { no: 1, tohum: 'o', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'bjk' }, karar: {}, islem: {} };
 
 test('galibiyet 3000, beraberlik 1000, yenilgi 300; penaltıyla kazanan galip sayılır', () => {
-  assert.deepEqual(MAC_ODUL, { g: 3000, b: 1000, m: 300 }); const n = (skor, k, pen) => macOdulu({ e: 1, d: 2, skor, pen }, k).n;
+  assert.deepEqual(MAC_ODUL.lig, { g: 3000, b: 1000, m: 300 }); const n = (skor, k, pen) => macOdulu({ e: 1, d: 2, skor, pen }, k).n;
   assert.deepEqual([n([2, 0], 1), n([2, 0], 2), n([1, 1], 1), n([1, 1], 2), n([0, 3], 2)], [3000, 300, 1000, 1000, 3000]);
   assert.deepEqual([n([1, 1], 1, [4, 2]), n([1, 1], 2, [4, 2]), n([0, 0], 2, [3, 4])], [3000, 1000, 3000]);
+});
+test('Avrupa maçlarının ödülü kupaya göre değişir', () => {
+  const n = (kupa) => [[[2, 0]], [[1, 1]], [[0, 1]], [[1, 1], [4, 2]], [[1, 1], [2, 4]]].map(([skor, pen]) => macOdulu({ e: 1, d: 2, skor, pen, kupa }, 1).n);
+  assert.deepEqual(n('sl'), [5000, 2500, 1000, 5000, 2500]); assert.deepEqual(n('al'), [4500, 2000, 750, 4500, 2000]); assert.deepEqual(n('kl'), [3500, 1500, 600, 3500, 1500]);
+  const s = sezonuKur({ ...L, sira: ['a', 'b', 'c', 'e'], tercih: { ...L.tercih, e: 'ts' } }, GUN_SAYISI); const l = macOdulleri(s); const tutar = { sl: [5000, 2500, 1000], al: [4500, 2000, 750], kl: [3500, 1500, 600], lig: [3000, 1000, 300] };
+  for (const [u, c] of [['a', 'sl'], ['b', 'sl'], ['c', 'al'], ['e', 'kl']]) { const t = new Map(takvim(s, s.sahip[u]).map((m) => [m.gun, m])); const x = l.filter((y) => y.u === u); assert.ok(x.filter((y) => t.get(y.gun).kupa === c).length >= 6); for (const y of x) assert.ok(tutar[t.get(y.gun).kupa ?? 'lig'].includes(y.n)); }
 });
 test('her üyenin oynanan her maçı, lig ve Avrupa, bir kez ödül alır', () => {
   assert.deepEqual(macOdulleri(sezonuKur(L, 0)), []);
