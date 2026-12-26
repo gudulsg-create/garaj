@@ -13,7 +13,7 @@ export const sayi = sayi0;
 export function perde(kok, baslik, metin, dugmeler) { perde0(kok, baslik, metin, dugmeler); if (!baslik) tamEkran(kok, true); }
 /** Oyun alanı ekranı kaplar; sağ üstte çıkış düğmesi durur. */
 export function tamEkran(kok, ac) {
-  const s = kok.querySelector('.at-sayfa'); if (!s || !s.querySelector('.at-gosterge') || s.querySelector('.cb-cam')) return; s.classList.toggle('at-tam', ac); let d = s.querySelector('.at-cik'); if (d || !ac) return;
+  const s = kok.querySelector('.at-sayfa'); if (!s || !s.querySelector('.at-gosterge')) return; s.classList.toggle('at-tam', ac); let d = s.querySelector('.at-cik'); if (d || !ac) return;
   d = document.createElement('button'); d.type = 'button'; d.className = 'at-cik'; d.setAttribute('aria-label', 'Tam ekrandan çık'); d.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; d.addEventListener('click', (e) => { e.stopPropagation(); tamEkran(kok, false); }); s.append(d);
 }
 export const tuval = tuval0;
