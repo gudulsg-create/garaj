@@ -15,3 +15,26 @@
 .pp-dokum li{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}.pp-dokum li small{display:block;color:var(--mut);font-size:14px;line-height:1.35}
 .pp-dokum i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:800 16px/1 Manrope,sans-serif;color:#fff;background:#5a6178}.pp-dokum .dogru i{background:#17834c}.pp-dokum .yanlis i{background:#c82c23}.pp-dokum em{font-style:normal;font-size:14px;font-weight:700;color:var(--mut)}
 @media(max-width:560px){.pasaparolla .oyunust .durum{flex:1 1 100%;margin:0;text-align:left}}
+
+.pp-orta{inset:15% 16%;gap:1cqw}.pp-metin{min-width:0;max-width:100%}.pp-soru{font-size:clamp(14px,4.8cqw,24px);line-height:1.18}
+.pp-sayac{font-size:10cqw}.pp-baslik{margin-bottom:1cqw;color:#ffda89}.pp-levha{padding:1.2cqw 0;border-block:1px solid #edc47c55}
+.pp-oyun .pp-son{padding:3px 10px;line-height:1.15}.pp-oyun .pp-son button{flex:none}
+.pp-oyun .pp-cevabin{white-space:normal;overflow-wrap:anywhere;line-height:1.05;font-size:17px;letter-spacing:0;text-align:center}
+.pp-oyun .pp-skor small{white-space:normal}.pp-oyun .pp-skor li{padding:3px 5px}
+.pp-final.to-tam.to-kucuk{width:100%;min-height:0;height:min(86vw,380px);padding:8px}.pp-final .pp-kap{min-height:0}
+.pp-odul{background:linear-gradient(#58331d,#321909);border:2px solid #f5c277;border-radius:16px;padding:3cqw;color:#ffe39c;max-height:46cqw;overflow:auto}
+.pp-odul .dev{font-size:clamp(19px,7cqw,33px)}
+@media(prefers-reduced-motion:no-preference){
+.pp-levha{animation:pp-donus .42s cubic-bezier(.2,.75,.26,1.18)}
+.pp-geldi .pp-odul{animation:pp-donus .62s .32s cubic-bezier(.18,.72,.25,1.21) backwards}
+}
+@keyframes pp-donus{from{transform:perspective(520px) rotateY(-82deg) translateZ(8px);opacity:.25}to{transform:perspective(520px) rotateY(0);opacity:1}}
+@media(max-height:700px) and (orientation:portrait){
+.pp-oyun .to-govde,.pp-taraf,.pp-alt{gap:4px}.pp-oyun .to-govde{padding-block:4px}
+.pp-oyun .pp-yaz button,.pp-cevabin{height:44px}.pp-oyun .to-klavye{gap:4px}
+}
+@media(max-height:560px) and (orientation:landscape){
+.pp-oyun .to-govde{align-items:safe center}.pp-oyun .pp-skor{width:45vw}.pp-oyun .pp-skor small{font-size:11px}
+.pp-oyun .pp-skor li{padding:0}.pp-oyun .pp-skor{padding:2px}
+.pp-taraf,.pp-alt{gap:5px}.pp-taraf{min-width:0}.pp-soru{font-size:14px}
+}
