@@ -9,7 +9,7 @@ import { kotuMu } from '../oyunlar/sucortagi/oyun.js';
 export const EN_AZ_OYUN = 3;
 /** Tek kişilik oyunlar: sayfa adı, puanın veritabanındaki adı. */
 export const TEKLER = [['cepbalik', 'balik', 'Cep Balığı'], ['kacaklastik', 'kacak', 'Kaçak Lastik'], ['ucankafa', 'ucus', 'Uçan Kafa'], ['sapan', 'sapan', 'Lastik Sapanı'], ['parca', 'parca', 'Parça Birleştir'], ['teker', 'teker', 'Teker Düşür']];
-const ODALAR = [['sucortagi', 'Suç Ortağı'], ['kimfarkli', 'Kim Farklı?'], ['ajansensin', 'Ajan Sensin'], ['kapis', 'Kapış!'], ['kacak', 'Kaçak Lastik Yarışı'], ['kafatopu', 'Kafa Topu']];
+const ODALAR = [['sucortagi', 'Suç Ortağı'], ['kimfarkli', 'Kim Farklı?'], ['ajansensin', 'Ajan Sensin'], ['kapis', 'Kapış!'], ['kacak', 'Kaçak Lastik Yarışı'], ['kafatopu', 'Kafa Topu'], ['dovus', 'Garaj Dövüşü']];
 const UCUSLAR = [['gece', 'gp', 'Gece Postası'], ['irtifa', 'yi', 'Yüksek İrtifa']]; const PARKURLAR = [[800, 'Kısa parkur'], [1500, 'Orta parkur'], [2500, 'Uzun parkur']];
 
 /** [[üye, değer]] → [{u, v, sira}]. Eşit değer aynı sırayı paylaşır, sonraki sıra atlanır. artan: küçük olan önde (süre). */
@@ -54,7 +54,7 @@ export function siralamaBolumleri(d) {
   // Oda oyunları
   for (const [id, ad] of ODALAR) {
     const l = oda.filter((x) => x.oyun === id); if (!l.length) continue; const ek = []; const kayit = Object.values(d.sonuc).filter((x) => x.o === id);
-    if (id === 'kapis') { const en = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) enIyi(en, u, k.p); ek.push(olc('puan', 'En güçlü takım', 'puan', en)); } else if (id === 'kacak') for (const [m, y] of PARKURLAR) { const en = {}; for (const x of kayit) if (x.m === m) for (const [u, k] of Object.entries(x.k)) enIyi(en, u, k.p, true); ek.push(olc(`sure${m}`, `${y} süresi`, 'sure', en, { artan: true })); } else if (id === 'kafatopu') { const gol = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) topla(gol, u, k.p ?? 0); ek.push(olc('gol', 'Attığı gol', 'gol', arti(Object.entries(gol)))); } else { const kotu = {}; const iyi = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) if (k.g) topla(k.r ? kotu : iyi, u, 1); ek.push(olc('kotu', id === 'sucortagi' ? 'Suçluyken galibiyet' : id === 'ajansensin' ? 'Ajanken galibiyet' : 'Imposterken galibiyet', 'sayi', kotu), olc('masum', 'Masumken galibiyet', 'sayi', iyi)); }
+    if (id === 'kapis') { const en = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) enIyi(en, u, k.p); ek.push(olc('puan', 'En güçlü takım', 'puan', en)); } else if (id === 'kacak') for (const [m, y] of PARKURLAR) { const en = {}; for (const x of kayit) if (x.m === m) for (const [u, k] of Object.entries(x.k)) enIyi(en, u, k.p, true); ek.push(olc(`sure${m}`, `${y} süresi`, 'sure', en, { artan: true })); } else if (id === 'kafatopu') { const gol = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) topla(gol, u, k.p ?? 0); ek.push(olc('gol', 'Attığı gol', 'gol', arti(Object.entries(gol)))); } else if (id === 'dovus') { const raund = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) topla(raund, u, k.p ?? 0); ek.push(olc('raund', 'Aldığı raund', 'raund', arti(Object.entries(raund)))); } else { const kotu = {}; const iyi = {}; for (const x of kayit) for (const [u, k] of Object.entries(x.k)) if (k.g) topla(k.r ? kotu : iyi, u, 1); ek.push(olc('kotu', id === 'sucortagi' ? 'Suçluyken galibiyet' : id === 'ajansensin' ? 'Ajanken galibiyet' : 'Imposterken galibiyet', 'sayi', kotu), olc('masum', 'Masumken galibiyet', 'sayi', iyi)); }
     ekle(id, ad, 'oda', [...macOlcut(l), ...ek]);
   }
   // Salon
@@ -86,5 +86,7 @@ export const kelimeKaydi = (a, o, yazan) => rolluKayit(a, o, yazan, (x) => x.imp
 export const kapisKaydi = (K, yazan) => ({ o: 'kapis', y: yazan, k: Object.fromEntries(K.sonuc.map((x) => [x.id, { g: K.kazananlar.includes(x.id) ? 1 : 0, p: Math.max(0, Math.round(x.toplam)) }])) });
 /** Kafa Topu: kim [sol, sağ], galip üye kimliği ya da 'berabere', skor [sol, sağ]. p: attığı gol. */
 export const kafaTopuKaydi = (kim, galip, skor, yazan) => ({ o: 'kafatopu', y: yazan, k: Object.fromEntries(kim.map((u, i) => [u, { g: u === galip ? 1 : 0, p: skor[i] }])) });
+/** Garaj Dövüşü: kim [sol, sağ], galip üye kimliği, raund [sol, sağ]. p: aldığı raund. Dövüşün berabere bitişi yoktur; 'berabere' oynanamadı demektir, kayda girmez (null). */
+export const dovusKaydi = (kim, galip, raund, yazan) => (kim.includes(galip) ? { o: 'dovus', y: yazan, k: Object.fromEntries(kim.map((u, i) => [u, { g: u === galip ? 1 : 0, p: raund[i] }])) } : null);
 /** l: siralama() çıktısı. Kimse varamadıysa kazanan yoktur. */
 export const yarisKaydi = (yaris, l, yazan) => ({ o: 'kacak', y: yazan, m: yaris.metre, k: Object.fromEntries(l.map((x, i) => [x.id, { g: !i && x.durum === 'bitti' ? 1 : 0, ...(x.durum === 'bitti' ? { p: Math.round(x.b) } : {}) }])) });
