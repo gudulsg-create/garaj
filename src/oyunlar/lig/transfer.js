@@ -29,7 +29,7 @@ export function pazar(s) {
   const taban = (k) => { const T = KULUPLER[k].oyuncular.filter((o) => o.i < KULUPLER[k].taban); return T; }; // liste gün içinde değişmesin diye asıl kadrodan çekilir, sonra gidenler elenir
   const lig = [...Array(LIG_N).keys()].filter((k) => !insan.includes(k)); const avr = KULUPLER.map((_, k) => k).slice(LIG_N, SERBEST);
   const sirali = (k) => [...taban(k)].sort((a, b) => b.guc - a.guc || a.i - b.i);
-  cek(3, lig.flatMap((k) => sirali(k).slice(12, 22).map((o) => [k, o]))); cek(4, lig.flatMap((k) => sirali(k).slice(4, 13).map((o) => [k, o]))); cek(12 - l.length, avr.flatMap((k) => sirali(k).slice(6).map((o) => [k, o])));
+  cek(3, lig.flatMap((k) => sirali(k).slice(12, 22).map((o) => [k, o]))); cek(4, lig.flatMap((k) => sirali(k).slice(4, 13).map((o) => [k, o]))); cek(12 - l.length, avr.flatMap((k) => sirali(k).slice(6).filter((o) => o.mv !== 'K').map((o) => [k, o])));
   return l.filter(({ k, i }) => !KULUPLER[k].oyuncular[i].gitti && verebilir(k, KULUPLER[k].oyuncular[i]));
 }
 /** Oyuncunun bugünkü fiyatı: listedeyse liste fiyatı, değilse kulübünün istediği (as oyuncu daha pahalı). */

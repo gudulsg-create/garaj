@@ -1,5 +1,7 @@
 // Garaj Ligi — kulüplerin gerçek statları ve antrenman tesisleri. Stat adı ve kapasite: TFF maç kayıtları, ESPN ve 2026-27 Süper Lig kulüp tablosu (Aralık 2026).
 // Tesis adları kulüplerin 2026 antrenman haberlerinden. adsiz: basında özel adı geçmeyen tesis, kulüp adıyla anılır.
+import { STAT } from './gercek-fikstur.js';
+
 export const TESIS = {
   gs: { stat: 'RAMS Park', uzun: 'Ali Sami Yen Spor Kompleksi', kap: 53387, sehir: 'İstanbul', tesis: 'Kemerburgaz Metin Oktay Tesisleri' },
   fb: { stat: 'Chobani Stadyumu', uzun: 'Fenerbahçe Şükrü Saracoğlu Spor Kompleksi', kap: 47911, sehir: 'İstanbul', tesis: 'Can Bartu Tesisleri' },
@@ -20,8 +22,8 @@ export const TESIS = {
   gaziantep: { stat: 'Gaziantep Stadyumu', kap: 30320, sehir: 'Gaziantep', tesis: 'Gaziantep FK Tesisleri', adsiz: true },
   eyup: { stat: 'Esenyurt Necmi Kadıoğlu Stadyumu', kap: 4274, sehir: 'İstanbul', tesis: 'Eyüpspor Antrenman Tesisleri', adsiz: true },
 };
-/** Avrupa kulüpleri için genel ad. */
-export const tesisi = (k) => TESIS[k.id] ?? { stat: `${k.ad} iç sahası`, kap: 45000, sehir: '', tesis: `${k.ad} antrenman sahası` };
+/** Avrupa kulüplerinin stat adı gerçek, tesis adı geneldir. */
+export const tesisi = (k) => TESIS[k.id] ?? { stat: STAT[k.id] ?? `${k.ad} iç sahası`, kap: 45000, sehir: '', tesis: `${k.ad} antrenman sahası` };
 const YER = { İstanbul: [41.05, 28.95], Trabzon: [41, 39.72], Diyarbakır: [37.92, 40.21], Kocaeli: [40.77, 29.93], Rize: [41.02, 40.52], İzmir: [38.42, 27.14], Ankara: [39.93, 32.86], Konya: [37.87, 32.48], Çorum: [40.55, 34.95], Erzurum: [39.9, 41.27], Alanya: [36.54, 32], Samsun: [41.29, 36.33], Gaziantep: [37.07, 37.38] };
 /** İki kulübün şehirleri arası kuş uçuşu uzaklık (km); Avrupa deplasmanı 1.800 sayılır. */
 export function uzaklik(a, b) { const [p, q] = [a, b].map((k) => YER[tesisi(k).sehir]); if (!p || !q) return 1800; const R = Math.PI / 180; return Math.round(Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 111.2 * Math.cos((p[0] + q[0]) / 2 * R))); }

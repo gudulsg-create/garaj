@@ -156,7 +156,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
 }
 
-export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [20, 24]]; // transfer dönemlerinin günleri
+export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
 /** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 1.000. */
 export function ligCoinleri(lig) {
   const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {

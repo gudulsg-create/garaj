@@ -5,10 +5,10 @@ import { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } from './motor.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA } from './sezon.js';
 import { al, sat, coinEkle, tasi, donem, satEngel, kadrosu, bagli, bosKasa, GIRIS, KADRO_SINIR } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif } from './firsat.js';
-import { KUPA, kupaSampiyonu } from './kupa.js';
+import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 
 const GUN_MS = 86400_000;
-export const GUN_SAYISI = HAFTA + 6;
+export const GUN_SAYISI = HAFTA + GECE_SAYISI;
 /** Bu kadar gün hiç girmeyenin ilk 11'ini yardımcı antrenör kurar. */
 export const YOK_GUN = 3;
 export const kilit = (bas, gun) => bas + gun * GUN_MS;

@@ -13,16 +13,22 @@ export const aksam = (simdi, n) => { const t = new Date(simdi + 3 * 3600_000); r
 /** Sezon kaydı: kulüp listeleri ilk maçtan bir gün önce kapanır (gun.0.a), her günün işlemleri k anında kilitlenir. */
 export const sezonKaydi = ({ bas, sira, puan, onceki, tohum, v }) => ({ z: TS, v, tohum, sira: sira.join(','), puan: puan.join(','), ...(onceki ? { onceki: onceki.join(',') } : {}), gun: Object.fromEntries(Array.from({ length: GUN_SAYISI }, (_, g) => [`g${g}`, { a: bas + (g - 1) * GUN, k: bas + g * GUN }])) });
 
+/** g. günün açılış ve kilit saati. 40 günlük açılmış kayıtta sonraki günler aynı düzenle sürer. */
+export const gunu = (s, g) => s.gun[`g${g}`] ?? { a: s.gun.g0.k + (g - 1) * GUN, k: s.gun.g0.k + g * GUN };
+/** Veritabanı kuralı kulüp numarasını 99'da sınırlar; sonrakiler oyuncu numarasına 100 eklenerek yazılır. */
+export const kulupYaz = (x) => (x.k > 99 ? { ...x, k: x.k - 100, i: x.i + 100 } : x);
+export const kulupOku = (x) => (x?.k !== undefined && x.i > 99 ? { ...x, k: x.k + 100, i: x.i - 100 } : x);
+
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
   let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null;
   const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
-  bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && S.gun[`g${g}`].k <= G.simdi()) g++; return g; };
+  bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
   /** Oyunun okuduğu kayıt: coin eklemeleri de işlem olarak karışır. Katılım damgası olmayan liste sayılmaz. */
   function L() {
     if (kesit) return kesit; const islem = {}; const koy = (g, id, x) => { (islem[g] ??= {})[id] = x; };
-    for (const [g, l] of Object.entries(K.islem ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(g.slice(1)), id, x);
+    for (const [g, l] of Object.entries(K.islem ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(g.slice(1)), id, kulupOku(x));
     for (const [u, l] of Object.entries(K.coin ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(x.g.slice(1)), id, { u, z: x.z, tur: 'coin', n: x.n });
     for (const [id, { g, x }] of bekleyen) if (!islem[g]?.[id]) koy(g, id, x);
     const tercih = Object.fromEntries(Object.entries(K.tercih ?? {}).filter(([u]) => K.katilim?.[u]));
@@ -33,10 +39,12 @@ export function canliKur(G) {
   /** Saati gelen gizli kayıtları alır: önce kulüp listeleri, sonra kilitlenen günlerin taktikleri. */
   function tik() {
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
-    for (let g = 0; g < n; g++) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
-    if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && !secimAcik()) bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; }); degisti(); }
+    for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
+    if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; }); degisti(); }
   }
-  const hazirMi = () => !!S && gelen.size === 3 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every((g) => tamam.has(g));
+  /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */
+  const gunHazir = (g) => !S.gun[g] || tamam.has(g);
+  const hazirMi = () => !!S && gelen.size === 3 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every(gunHazir);
   const gelen = new Set(); let gelenBenim = false;
   function sezonAc(yeni) {
     sezonKapat.forEach((f) => f()); sezonKapat = []; gelen.clear(); gelenBenim = false; no = yeni; S = sezonlar[no]; bos(); const n = no;
@@ -49,15 +57,15 @@ export function canliKur(G) {
 
   let aciliyor = false;
   const O = {
-    prova: false, ben, ad, L, gun, secimAcik, simdi: G.simdi, kilit: () => S.gun[`g${Math.min(gun(), GUN_SAYISI - 1)}`].k, geri: G.geri,
+    prova: false, ben, ad, L, gun, secimAcik, simdi: G.simdi, kilit: () => gunu(S, Math.min(gun(), GUN_SAYISI - 1)).k, geri: G.geri,
     sirali: () => { const l = S.sira.split(','); const p = S.puan.split(','); return l.map((u, i) => ({ u, puan: Number(p[i]) || 0 })); },
     katilan: () => Object.keys(K.katilim ?? {}), listem: () => (K.benim ? K.benim.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)).filter((i) => i >= 0) : []),
-    secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
+    gunSaati: (n) => gunu(S, n).k, secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
     coin: () => G.kullanilabilir(ben), giris: GIRIS,
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < GIRIS) { hata = `Giriş ${GIRIS} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
-      bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...x, u: ben, z: TS } }, () => bekleyen.delete(id)); },
+      bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...kulupYaz(x), u: ben, z: TS } }, () => bekleyen.delete(id)); },
     kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
     /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */
     ekran() {
@@ -87,4 +95,4 @@ export function canliKur(G) {
   const saat = setInterval(tik, 2000); return O;
 }
 /** Sınama ve ana sayfa kartı için: sezon kaydından o anki durum. */
-export const sezonDurumu = (s, simdi) => (!s ? 'yok' : simdi < s.gun.g0.a ? 'secim' : simdi < s.gun[`g${GUN_SAYISI - 1}`].k ? 'suruyor' : 'bitti');
+export const sezonDurumu = (s, simdi) => (!s ? 'yok' : simdi < s.gun.g0.a ? 'secim' : simdi < gunu(s, GUN_SAYISI - 1).k ? 'suruyor' : 'bitti');

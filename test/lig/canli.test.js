@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { KULUPLER, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { Benzetim } from '../platform/kural-benzetim.js';
-import { canliKur, sezonKaydi, sezonDurumu, aksam } from '../../src/oyunlar/lig/canli.js';
+import { canliKur, sezonKaydi, sezonDurumu, aksam, gunu, kulupYaz, kulupOku } from '../../src/oyunlar/lig/canli.js';
 import { sezonuKur, coinHareketleri, LIG_ODUL, LIG_ODUL_AD } from '../../src/oyunlar/lig/grup.js';
 import { puanDurumu } from '../../src/oyunlar/lig/sezon.js';
+import { donem } from '../../src/oyunlar/lig/transfer.js';
 import { defter, ligCoinleri } from '../../src/platform/coin-mantik.js';
 
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8'));
@@ -21,7 +22,7 @@ test('sezonu yalnız yönetici açar, açılan sezon değiştirilemez', () => {
   const d = kur(); const k = (v) => sezonKaydi({ bas: BAS, sira: ['a'], puan: [25], tohum: 't', v });
   assert.equal(d.yaz('ub', 'lig/sezon/1', k('b'), T0), false); assert.ok(ac(d)); assert.equal(ac(d), false); assert.equal(d.yaz('ua', 'lig/sezon/1', null, T0), false);
   assert.equal(new Date(BAS).getUTCHours() * 60 + new Date(BAS).getUTCMinutes(), 17 * 60 + 30);
-  assert.deepEqual([sezonDurumu(null, T0), ...[T0, BAS, BAS + 39 * GUN].map((z) => sezonDurumu(d.veri.lig.sezon[1], z))], ['yok', 'secim', 'suruyor', 'bitti']);
+  assert.deepEqual([sezonDurumu(null, T0), ...[T0, BAS, BAS + 46 * GUN].map((z) => sezonDurumu(d.veri.lig.sezon[1], z))], ['yok', 'secim', 'suruyor', 'bitti']);
 });
 test('kulüp listesi seçim kapanana kadar gizli, sonra değişmez', () => {
   const d = kur(); ac(d); assert.ok(d.yaz('ub', 'lig/tercih/1/b', 'gs,fb', T0)); assert.ok(d.yaz('ub', 'lig/katilim/1/b', TS, T0));
@@ -35,23 +36,31 @@ test('taktik 20.30’a kadar gizli ve değişebilir, sonra kilitli', () => {
 });
 test('işlem ve coin: yalnız kendi adına, yalnız o günün saatinde', () => {
   const d = kur(); ac(d); d.yaz('ub', 'lig/katilim/1/b', TS, T0); const x = { u: 'b', z: TS, tur: 'al', k: 3, i: 4 }; const z = BAS - 9;
-  assert.ok(d.yaz('ub', 'lig/islem/1/g0/f1', { u: 'b', z: TS, tur: 'teklif', k: SERBEST, i: KULUPLER[SERBEST].oyuncular.length - 1, p: 2.4 }, z)); // açık artırma teklifi aynı kurallardan geçer
+  assert.ok(d.yaz('ub', 'lig/islem/1/g0/f1', kulupYaz({ u: 'b', z: TS, tur: 'teklif', k: SERBEST, i: KULUPLER[SERBEST].oyuncular.length - 1, p: 2.4 }), z)); // açık artırma teklifi aynı kurallardan geçer
   assert.ok(d.yaz('ub', 'lig/islem/1/g0/x1', x, z)); assert.equal(d.yaz('ub', 'lig/islem/1/g0/x1', x, z), false);
   for (const [u, p, v, t] of [['uc', 'lig/islem/1/g0/x2', x, z], ['ub', 'lig/islem/1/g1/x2', x, z], ['ub', 'lig/islem/1/g0/x2', x, BAS + 1], ['ub', 'lig/islem/1/g0/x2', { ...x, tur: 'hile' }, z], ['ub', 'lig/islem/1/g0/x2', { ...x, z: 5 }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g0', n: 5000, z: TS }, z], ['uc', 'lig/coin/1/b/c2', { g: 'g0', n: 500, z: TS }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g3', n: 500, z: TS }, z]]) assert.equal(d.yaz(u, p, v, t), false, JSON.stringify([p, v]));
   assert.ok(d.yaz('ub', 'lig/coin/1/b/c1', { g: 'g0', n: 500, z: TS }, z));
 });
 test('defter: giriş 500, dönem başına en çok 1.000 ek coin, bakiye eksiye düşmez', () => {
-  const lig = { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g21', n: 250, z: 50 } } } } };
+  const lig = { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g25', n: 250, z: 50 } } } } };
   assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
 });
 
 test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kurallardan geçer ve deftere tam yazılır', () => {
   assert.deepEqual(LIG_ODUL, [25_000, 20_000, 15_000]); const L = { no: 1, tohum: 'o', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'bjk' }, karar: {}, islem: {} }; const gorulen = new Set();
-  for (let i = 0; i < 12 && gorulen.size < 3; i++) { const s = sezonuKur({ ...L, tohum: `o${i}` }, 40, 'a'); const t = puanDurumu(s.sonuc).slice(0, 3).map((x) => x.k); const od = coinHareketleri(s).filter((x) => LIG_ODUL_AD.includes(x.ne)); assert.equal(od.length, Object.values(s.sahip).filter((k) => t.includes(k)).length); for (const x of od) { const y = LIG_ODUL_AD.indexOf(x.ne); gorulen.add(y); assert.equal(x.n, LIG_ODUL[y]); assert.equal(s.sahip[x.u], t[y]); } }
+  for (let i = 0; i < 12 && gorulen.size < 3; i++) { const s = sezonuKur({ ...L, tohum: `o${i}` }, 47, 'a'); const t = puanDurumu(s.sonuc).slice(0, 3).map((x) => x.k); const od = coinHareketleri(s).filter((x) => LIG_ODUL_AD.includes(x.ne)); assert.equal(od.length, Object.values(s.sahip).filter((k) => t.includes(k)).length); for (const x of od) { const y = LIG_ODUL_AD.indexOf(x.ne); gorulen.add(y); assert.equal(x.n, LIG_ODUL[y]); assert.equal(s.sahip[x.u], t[y]); } }
   assert.equal(gorulen.size, 3);
   const d = kur(); [10_000, 10_000, 5000].forEach((n, i) => assert.ok(d.yaz('ua', `coin/hediye/lig1-0-${i}`, { u: 'b', n, v: 'a', z: TS }, T0))); assert.equal(defter({ hediye: d.veri.coin.hediye }).uye('b').bakiye, 26_000);
 });
 
+test('coin defteri transfer döneminin günlerini lig takvimiyle aynı bilir', () => {
+  const L = { no: 1, tohum: 'dn', onceki: null, sira: ['a'], tercih: { a: 'gs' }, karar: {}, islem: {} };
+  for (const g of [0, 3, 4, 5, 21, 22, 23, 24, 26, 28, 29, 30, 46]) assert.equal(ligCoinleri({ katilim: { 1: { b: 1 } }, coin: { 1: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 2, donem(sezonuKur(L, g)) >= 0, `gün ${g}`);
+});
+test('kulüp ve gün kaydı: 99’dan büyük numara kurala sığar, 40 günlük açılmış sezon 47 güne uzar', () => {
+  for (const [k, i] of [[3, 4], [99, 17], [100, 0], [121, 17], [SERBEST, KULUPLER[SERBEST].oyuncular.length - 1]]) { const y = kulupYaz({ tur: 'teklif', k, i }); assert.ok(y.k <= 99 && y.i <= 199); assert.deepEqual(kulupOku(y), { tur: 'teklif', k, i }); } assert.deepEqual(kulupOku({ tur: 'sat', i: 4 }), { tur: 'sat', i: 4 });
+  const s = sezonKaydi({ bas: BAS, sira: ['a'], puan: [1], tohum: 't', v: 'a' }); const eski = { ...s, gun: Object.fromEntries(Object.entries(s.gun).slice(0, 40)) }; assert.equal(Object.keys(s.gun).length, 47); for (const g of [0, 39, 40, 46]) assert.deepEqual(gunu(eski, g), s.gun[`g${g}`]); assert.equal(sezonDurumu(eski, BAS + 45 * GUN), 'suruyor');
+});
 /** Kuralları işleten sahte sunucu: iki üyenin telefonu aynı kayda bağlanır. */
 function sunucu() {
   const d = kur(); const s = { d, z: T0, dinleyen: new Set(), ret: 0, sira: [{ u: 'c', puan: 43 }, { u: 'a', puan: 18 }, { u: 'b', puan: 0 }] }; const al = (p) => p.split('/').filter(Boolean).reduce((o, k) => o?.[k] ?? null, d.veri);
@@ -72,6 +81,14 @@ test('canlı: sezon açma, liste, transfer, taktik ve maç iki telefonda aynı s
   B.islemYaz({ tur: 'coin', n: 500 }); await bekle(); assert.equal(A.L().islem[0] && Object.values(A.L().islem[0])[0].n, 500);
   B.kararYaz({ t: {}, on: [] }); await new Promise((r) => { setTimeout(r, 760); }); assert.ok(s.d.veri.lig.karar[1].g0.b);
   s.z = BAS + 1000; await ilerle(); assert.equal(A.gun(), 1); assert.equal(A.ekran(), null); assert.ok(A.L().karar[0].b); sa = sezonuKur(A.L(), 1, 'a'); assert.deepEqual(sa.sonuc, sezonuKur(B.L(), 1, 'b').sonuc); assert.equal(s.ret, 0);
-  s.z = BAS + 39 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 40, 'a'); assert.match(A.serit(sa), /dağıtılmayı bekliyor/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); { const v = Object.values(s.d.veri.coin.hediye); const top = (l) => l.reduce((t, x) => t + x.n, 0); assert.equal(top(v), Math.round(top(coinHareketleri(sa).filter((x) => x.n > 0)))); } assert.match(A.serit(sa), /Yeni sezon/);
+  s.z = BAS + 46 * GUN + 1000; await ilerle(); await ilerle(); assert.equal(A.ekran(), null); sa = sezonuKur(A.L(), 47, 'a'); assert.match(A.serit(sa), /dağıtılmayı bekliyor/); assert.equal(B.serit(sa), ''); A.eylem('odul', sa); await bekle(); assert.equal(s.ret, 0); { const v = Object.values(s.d.veri.coin.hediye); const top = (l) => l.reduce((t, x) => t + x.n, 0); assert.equal(top(v), Math.round(top(coinHareketleri(sa).filter((x) => x.n > 0)))); } assert.match(A.serit(sa), /Yeni sezon/);
   globalThis.document = { getElementById: () => ({ value: '3' }) }; A.eylem('ac', sa); delete globalThis.document; await bekle(); await bekle(); assert.ok(s.d.veri.lig.sezon[2].onceki); assert.equal(s.d.veri.lig.sezon[2].sira, 'b,c,a', 'sonraki sezonda da sıra Sıralama’dan gelir'); assert.equal(s.d.veri.lig.sezon[2].puan, '90,43,18'); assert.ok(B.secimAcik()); assert.equal(B.L().onceki.length, 18); A.kapat(); B.kapat();
+});
+
+test('canlı: 40 günlük kayıtla açılmış sezon 47. güne kadar oynanır, son günlerin tarihi doğru', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] }); const s = sunucu(); const tam = sezonKaydi({ bas: BAS, sira: ['a', 'b', 'c'], puan: [40, 18, 0], tohum: 't1', v: 'a' }); assert.ok(s.d.yaz('ua', 'lig/sezon/1', { ...tam, gun: Object.fromEntries(Object.entries(tam.gun).slice(0, 40)) }, T0));
+  const B = canliKur(s.G('ub', 'b')); await bekle(); B.tercihYaz([0]); await bekle(); const git = async (z) => { s.z = z; t.mock.timers.tick(2000); await bekle(); await bekle(); };
+  await git(BAS + 38 * GUN + 1000); assert.equal(B.gun(), 39); B.kararYaz({ t: {}, on: [] }); await new Promise((r) => { setTimeout(r, 760); }); assert.ok(s.d.veri.lig.karar[1].g39.b);
+  await git(BAS + 43 * GUN + 1000); assert.equal(B.gun(), 44); assert.equal(B.ekran(), null); assert.equal(B.gunSaati(46), BAS + 46 * GUN); assert.equal(B.gunSaati(0), BAS); const x = sezonuKur(B.L(), 44, 'b'); assert.equal(x.hafta + x.kg, 44); assert.doesNotMatch(B.serit(x), /undefined|NaN|Invalid/);
+  await git(BAS + 46 * GUN + 1000); assert.equal(B.gun(), 47); assert.equal(B.ekran(), null); B.kapat();
 });

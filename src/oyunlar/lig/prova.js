@@ -7,7 +7,7 @@ import { sezonuKur, coinHareketleri, GUN_SAYISI } from './grup.js';
 import { firsatBul, enAz, firsatEngel } from './firsat.js';
 import { zar, sec, karistir } from './ortak.js';
 
-const KAYIT = 'garaj-ligi-prova-1'; const BEN = 'sen'; const ILK_COIN = 2500;
+const KAYIT = 'garaj-ligi-prova-2'; const BEN = 'sen'; const ILK_COIN = 2500;
 export function provaKur() {
   const uyeler = { [BEN]: 'Sen', ...Object.fromEntries(Array.from({ length: 16 }, (_, i) => [`a${i + 1}`, `${i + 1}. arkadaş`])) }; let v = null;
   try { v = JSON.parse(localStorage.getItem(KAYIT)); if (v?.s !== 1) v = null; } catch { v = null; }

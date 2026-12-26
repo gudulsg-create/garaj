@@ -108,7 +108,8 @@ nav button{padding-inline:2px}
 .onay{background:var(--gece);color:#fff;border-radius:18px;padding:16px;margin:16px 0}.onay p{margin:0 0 12px;font-weight:700;font-size:17px;color:#fff}.onay>div{display:flex;gap:10px}.onay button{flex:1;min-height:48px;margin:0}.onay button:not(.ana){background:#fff;color:var(--koyu)}
 .secici{display:block;font-weight:700;margin:8px 0 6px}#tr-kulup{width:100%;min-height:48px;font-size:16px;margin-bottom:10px}
 .haberler{list-style:none;margin:0;padding:0}.haberler li{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--cizgi)}.haberler small{display:block;color:var(--mut);font-size:14px}.haberler li.ben small{color:inherit}.haberler strong{white-space:nowrap}
-.gruplar{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:20px}.gruplar tr.cikar td:first-child{box-shadow:inset 4px 0 0 var(--yes)}
+.kupa-iki{display:grid;gap:24px;margin-top:8px}@media(min-width:900px){.kupa-iki{grid-template-columns:1fr 1fr;align-items:start}}.asama tr.cikar td:first-child{box-shadow:inset 4px 0 0 var(--yes)}.asama tr.baraj td:first-child{box-shadow:inset 4px 0 0 #ffbc00}.nokta{display:inline-block;width:10px;height:10px;border-radius:3px;background:#ffbc00;margin-right:5px}.nokta.cikar{background:var(--yes)}
+.gece{background:var(--pan);border-radius:12px;box-shadow:var(--golge);margin-bottom:10px;overflow:hidden}.gece summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:52px;padding:0 14px;cursor:pointer;font:700 18px Barlow,system-ui,sans-serif;list-style:none}.gece summary::-webkit-details-marker{display:none}.gece summary small{font:400 14px Roboto,sans-serif;color:var(--mut)}.gece .skorlar{box-shadow:none;border-radius:0;border-top:1px solid var(--cizgi)}
 .skorlar.kp li span{display:flex;align-items:center;gap:8px}.skorlar.kp li span:first-child{justify-content:flex-end}.skorlar.kp b small{display:block;font-size:12px;font-weight:700}
 .transfer .ozet{margin:14px 0}.transfer .sec{margin:0 0 6px}.oyuncu.tr em{background:none;padding:0;font-size:14px;font-weight:700;display:block;line-height:1.3}.haberler li.ben{border-radius:12px;padding-inline:10px;border-bottom:0;margin-block:6px}
 .lig h2+.sec{margin:10px 0 12px}.once .ana.dev{margin-top:14px}.secim .bilgi{margin-top:12px}.sec.ust3 button{padding-inline:12px}
@@ -161,3 +162,10 @@ tr.ben td{background:light-dark(#ffe9f0,#3a1f45);color:var(--ink)}tr.ben td:firs
 .tanitim{margin:18px auto 0;width:min(100%,calc(78vh*9/16))}.tanitim video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;background:var(--gece);object-fit:cover}
 
 .lig-logo{width:76px;height:76px;flex:none;margin:-8px 0}
+
+/* Fikstür */
+#fx-kulup{width:100%;min-height:48px;font-size:17px;margin-bottom:6px}.fx-sira h3{margin:14px 0 0}
+.fikstur{list-style:none;margin:16px 0 12px;padding:0;background:var(--pan);border-radius:12px;box-shadow:var(--golge);overflow:hidden}.fikstur li{display:grid;grid-template-columns:82px 52px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:66px;padding:8px 12px;border-bottom:1px solid var(--cizgi)}.fikstur li:last-child{border-bottom:0}
+.fikstur time b,.fikstur time span{display:block;line-height:1.2}.fikstur time b{font-size:14px;white-space:nowrap}.fikstur time span{font:400 14px/1.2 Roboto,sans-serif;color:var(--mut)}.fikstur div b{display:block;font:700 18px/1.2 Barlow,system-ui,sans-serif}.fikstur div small{display:block;font-size:14px;line-height:1.3;color:var(--mut)}
+.fikstur strong{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px;font:700 19px Barlow,system-ui,sans-serif;font-variant-numeric:tabular-nums}.fikstur strong small{flex-basis:100%;text-align:right;font-size:13px;font-weight:500;color:var(--mut)}.fikstur em{font:700 14px Barlow,system-ui,sans-serif;color:var(--ink)}
+.fikstur .kupali{background:light-dark(#eceaf8,#262044)}.fikstur .sira{box-shadow:inset 5px 0 0 var(--pembe)}.fikstur .belirsiz b{font-weight:500}

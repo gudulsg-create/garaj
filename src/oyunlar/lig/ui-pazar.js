@@ -2,7 +2,7 @@
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
 import { donem, DONEM, pazar, istenen, engel, teklif, satEngel, kadrosu, ekKalan, bagli, deger, COIN_M, EK_SINIR, KADRO_SINIR } from './transfer.js';
 import { enAz } from './firsat.js';
-import { KUPA, GECE, grupTablo, geceMaclari, kupasi, kupaSampiyonu, kazanan } from './kupa.js';
+import { KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, ligTablo, geceMaclari, kupaKulupleri, kupaMaci, kupaYeri, kupasi, kupaSampiyonu } from './kupa.js';
 
 export const para = (x) => `${x.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} Mn €`;
 const MEVKI = { K: 'Kaleci', D: 'Defans', DO: 'Defans / orta saha', DF: 'Bek / kanat', O: 'Orta saha', OF: 'Kanat / forvet', F: 'Forvet' };
@@ -39,16 +39,18 @@ export function transferEkrani(s, { esc, arma, coin, tr1: istek, kulupSec, soru,
 
 const satir = (m, ben, arma) => { const [e, d, x, y, p, q] = m; return `<li class="${e === ben || d === ben ? 'ben' : ''}"><span>${KULUPLER[e].ad}${arma(e, 'mini')}</span><b>${x === undefined ? '–' : `${x} - ${y}`}${p === undefined ? '' : `<small>pen. ${p}-${q}</small>`}</b><span>${arma(d, 'mini')}${KULUPLER[d].ad}</span></li>`; };
 export function kupaEkrani(s, c, arma) {
-  if (!s.kupa) return '<p class="aciklama">Bu sezon kupalar yok, çünkü sezonuna eski sürümde başladın. Yeni sezonda kupalar gelir.</p>';
-  const K = s.kupa[c]; const w = kupaSampiyonu(K); const bizim = K.g.flat().filter((k) => k < LIG_N); const gece = K.m.length;
-  const el = [5, 4, 3].filter((g) => g <= gece && gece >= 3).map((g) => `<h3>${GECE[g]}</h3><ul class="skorlar kp">${(K.m[g] ?? geceMaclari(K, g).map(({ e, d }) => [e, d])).map((m) => satir(m, s.kulup, arma)).join('')}</ul>`).join('');
+  const K = s.kupa[c]; const w = kupaSampiyonu(K); const bizim = kupaKulupleri(K).filter((k) => k < LIG_N); const gece = K.m.length; const liste = (g) => `<ul class="skorlar kp">${(K.m[g] ?? geceMaclari(K, g).map(({ e, d }) => [e, d])).slice().sort((a, b) => (b[0] < LIG_N || b[1] < LIG_N) - (a[0] < LIG_N || a[1] < LIG_N)).map((m) => satir(m, s.kulup, arma)).join('')}</ul>`;
+  const el = Array.from({ length: GECE_SAYISI - LIG_GECE }, (_, i) => GECE_SAYISI - 1 - i).filter((g) => g <= gece).map((g) => `<h3>${geceAdi(c, g)}</h3>${liste(g)}`).join('');
+  const dolu = Array.from({ length: LIG_GECE }, (_, g) => g).filter((g) => geceMaclari(K, g).length); const acik = dolu.find((g) => g >= gece) ?? -1; const sonraki = gece < LIG_GECE ? acik : gece < GECE_SAYISI ? gece : -1;
   return `<div class="sec">${Object.entries(KUPA).map(([v, x]) => `<button data-kp="${v}" id="kp-${v}" aria-pressed="${c === v}">${x.ad}</button>`).join('')}</div>
-    ${w !== null ? `<div class="yildiz">${arma(w, 'iri')}<div><small>${KUPA[c].ad} şampiyonu</small><b>${KULUPLER[w].ad}</b></div></div>` : `<p>Süper Lig’den ${bizim.map((k) => KULUPLER[k].ad).join(', ')}. ${gece < 6 ? `Sırada ${GECE[gece].toLocaleLowerCase('tr')}, ${(gece + 1) * 5}. haftadan sonra.` : ''}</p>`}${el}
-    <div class="gruplar">${K.g.map((_, gi) => `<div><h3>${'ABCD'[gi]} grubu</h3><table><thead><tr><th></th><th class="sol">Kulüp</th><th>O</th><th>Av</th><th>P</th></tr></thead><tbody>${grupTablo(K, gi).map((x, i) => `<tr class="${x.k === s.kulup ? 'ben' : i < 2 ? 'cikar' : ''}"><td>${i + 1}</td><td class="sol"><span>${arma(x.k, 'mini')}${KULUPLER[x.k].ad}</span></td><td>${x.o}</td><td>${x.av > 0 ? '+' : ''}${x.av}</td><td><b>${x.p}</b></td></tr>`).join('')}</tbody></table></div>`).join('')}</div>`;
+    ${w !== null ? `<div class="yildiz">${arma(w, 'iri')}<div><small>${KUPA[c].ad} şampiyonu</small><b>${KULUPLER[w].ad}</b></div></div>` : `<p>Süper Lig’den ${bizim.map((k) => KULUPLER[k].ad).join(' ve ')}. ${sonraki >= 0 ? `Sırada ${geceAdi(c, sonraki).toLocaleLowerCase('tr')}, ligde ${KUPA_HAFTA[sonraki]}. haftadan sonra.` : ''}</p>`}${el}
+    <div class="kupa-iki"><div><h3>Lig aşaması</h3><table class="asama"><thead><tr><th></th><th class="sol">Kulüp</th><th>O</th><th>Av</th><th>P</th></tr></thead><tbody>${ligTablo(K).map((x, i) => `<tr class="${x.k === s.kulup ? 'ben' : i < 8 ? 'cikar' : i < 24 ? 'baraj' : ''}"><td>${i + 1}</td><td class="sol"><span>${arma(x.k, 'mini')}${x.k < LIG_N ? `<b>${KULUPLER[x.k].ad}</b>` : KULUPLER[x.k].ad}</span></td><td>${x.o}</td><td>${x.av > 0 ? '+' : ''}${x.av}</td><td><b>${x.p}</b></td></tr>`).join('')}</tbody></table><p class="aciklama"><i class="nokta cikar"></i>İlk 8 son 16’ya kalır. <i class="nokta baraj"></i>9-24 arası play-off oynar. Kalanlar elenir.</p></div>
+    <div><h3>Lig aşaması maçları</h3>${dolu.map((g) => `<details class="gece" ${g === acik || (acik < 0 && el === '' && g === dolu.at(-1)) ? 'open' : ''}><summary>${geceAdi(c, g)}<small>${g < gece ? 'Oynandı' : `Ligde ${KUPA_HAFTA[g]}. haftadan sonra`}</small></summary>${liste(g)}</details>`).join('')}</div></div>`;
 }
 /** Kulübün kupadaki durumu, tek cümle. */
 export function kupaDurumu(s, k) {
-  const c = kupasi(s.kupa, k); if (!c) return null; const K = s.kupa[c]; const n = K.m.length; const ad = KUPA[c].ad; if (kupaSampiyonu(K) === k) return `${ad} şampiyonusun!`; if (!n) return `${ad}’ndesin. İlk maç 5. haftadan sonra.`;
-  for (let g = n - 1; g >= 3; g--) { const m = K.m[g].find(([e, d]) => e === k || d === k); if (m) return kazanan(m) === k ? `${ad}: ${GECE[g + 1].toLocaleLowerCase('tr')} seni bekliyor.` : `${ad} yolculuğun ${['çeyrek finalde', 'yarı finalde', 'finalde'][g - 3]} bitti.`; }
-  const gi = K.g.findIndex((g) => g.includes(k)); const sr = grupTablo(K, gi).findIndex((x) => x.k === k) + 1; return n < 3 ? `${ad}: grubunda ${sr}. sıradasın.` : sr <= 2 ? `${ad}: çeyrek final seni bekliyor.` : `${ad}: gruptan çıkamadın.`;
+  const c = kupasi(s.kupa, k); if (!c) return null; const K = s.kupa[c]; const n = K.m.length; const ad = KUPA[c].ad; if (kupaSampiyonu(K) === k) return `${ad} şampiyonusun!`; const y = kupaYeri(K, k);
+  if (!ligTablo(K).find((x) => x.k === k).o) { const g = Array.from({ length: LIG_GECE }, (_, i) => i).find((i) => kupaMaci(s.kupa, k, i)); return `${ad}’ndesin. İlk maçın ligde ${KUPA_HAFTA[g]}. haftadan sonra.`; }
+  if (!y.bitti) return `${ad}: 36 takım içinde ${y.sira}. sıradasın.`; if (y.kayip >= 0) return `${ad} yolculuğun ${['play-off turunda', 'son 16 turunda', 'çeyrek finalde', 'yarı finalde', 'finalde'][y.kayip]} bitti.`;
+  if (y.elendi) return `${ad}: lig aşamasını ${y.sira}. bitirdin, elendin.`; return `${ad}: ${geceAdi(c, Math.max(n, y.sira <= 8 ? LIG_GECE + 1 : LIG_GECE)).toLocaleLowerCase('tr')} seni bekliyor.`;
 }
