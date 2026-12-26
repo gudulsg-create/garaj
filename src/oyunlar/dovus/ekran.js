@@ -24,8 +24,13 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   kok.innerHTML = html(ben >= 0); const kutu = kok.querySelector('.gd'); const E = {}; kutu.querySelectorAll('[data-g]').forEach((e) => { E[e.dataset.g] = e; }); const birak = []; const dinle = (e, ad, f, a) => { e.addEventListener(ad, f, a); birak.push(() => e.removeEventListener(ad, f, a)); };
   kutu.dataset.arena = arena; document.documentElement.classList.add('gd-acik'); let kapandi = false;
   const gor = kisi.map((k, i) => ({ ten: TENLER[i], sac: k.yuz?.sac ?? 0x17120f, forma: k.renk, pantolon: i ? 0x25303f : 0x2e2b28, eldiven: 0xffffff, yuz: null })); if (kisi[0].renk === kisi[1].renk) gor[1].forma = RENKLER[(RENKLER.indexOf(kisi[1].renk) + 1) % RENKLER.length];
-  const sahne = sahneKur(kutu.querySelector('canvas'), gor); sahne?.arena(arena);
-  kisi.forEach((k, i) => { E[`ad${i}`].textContent = k.ad; const f = E[`foto${i}`]; if (k.foto) f.style.backgroundImage = `url("${k.foto}")`; else f.textContent = (k.ad || 'G')[0].toLocaleUpperCase('tr'); yuzYap(k.foto, k.yuz).then((y) => { if (!y || kapandi) return; gor[i].yuz = y.tuval; gor[i].ten = y.ten; sahne?.yuzle(i); }); });
+  let sahne;
+  try { sahne = sahneKur(kutu.querySelector('canvas'), gor); sahne?.arena(arena); } catch { sahne?.kapat(); sahne = null; }
+  const goster = (ad, ...veri) => {
+    if (kapandi || !sahne) return;
+    try { sahne[ad](...veri); } catch { E.haber.hidden = false; E.haber.textContent = '3B görüntü yenilenemedi.'; }
+  };
+  kisi.forEach((k, i) => { E[`ad${i}`].textContent = k.ad; const f = E[`foto${i}`]; if (k.foto) f.style.backgroundImage = `url("${k.foto}")`; else f.textContent = (k.ad || 'G')[0].toLocaleUpperCase('tr'); yuzYap(k.foto, k.yuz).then((y) => { if (!y || kapandi) return; gor[i].yuz = y.tuval; gor[i].ten = y.ten; goster('yuzle', i); }); });
 
   // Tuşlar
   const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; const birakHepsi = () => { tuslar.clear(); kol = 0; bekleyen = 0; topuz(0, 0); };
@@ -42,9 +47,11 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   // Göstergeler
   let duyuruNo = 0; const duyur = (metin, tur = '', sure = 1100) => { const d = E.duyuru; d.textContent = metin; d.className = 'gd-duyuru'; void d.offsetWidth; d.className = `gd-duyuru acik ${tur}`; clearTimeout(duyuruNo); duyuruNo = setTimeout(() => { d.className = 'gd-duyuru'; }, sure); };
   const iz = [CAN, CAN]; const sonCan = [-1, -1]; const sonGuc = [-1, -1]; const seriNo = [0, 0]; let sonSaat = ''; let sonPanel = null; let sonHaber = null; let sonDers = '';
+  let sonKare = 0;
   const canlar = (s, hemen) => {
+    const dt = Math.max(0, s.k - sonKare); sonKare = s.k;
     s.o.forEach((f, i) => {
-      if (hemen || iz[i] < f.can) iz[i] = f.can; else if (iz[i] > f.can && f.d !== 'sersem' && f.d !== 'dus') iz[i] = Math.max(f.can, iz[i] - 14);
+      if (hemen || iz[i] < f.can) iz[i] = f.can; else if (iz[i] > f.can && f.d !== 'sersem' && f.d !== 'dus') iz[i] = Math.max(f.can, iz[i] - 14 * dt);
       const an = f.can * 10000 + iz[i]; if (an !== sonCan[i]) { sonCan[i] = an; E[`can${i}`].style.transform = `scaleX(${f.can / CAN})`; E[`iz${i}`].style.transform = `scaleX(${iz[i] / CAN})`; E[`can${i}`].classList.toggle('az', f.can < 250); }
       if (f.guc !== sonGuc[i]) { const d = f.guc >= GUC; if (d && sonGuc[i] < GUC && !hemen && i === ben) cal('dolu'); sonGuc[i] = f.guc; E[`guc${i}`].style.transform = `scaleX(${f.guc / GUC})`; E[`guc${i}`].classList.toggle('dolu', d); if (i === ben) { E.ozel.style.setProperty('--d', `${(f.guc / GUC) * 360}deg`); E.ozel.classList.toggle('hazir', d); } }
       const g = E[`galip${i}`]; if (g.dataset.n !== String(f.galip)) { g.dataset.n = f.galip; g.innerHTML = Array.from({ length: GEREKEN }, (_, k) => `<i${k < f.galip ? ' class="dolu"' : ''}></i>`).join(''); g.setAttribute('aria-label', `${f.galip} raund`); }
@@ -53,7 +60,7 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   };
   const olaylar = (l, s) => {
     for (const o of l) {
-      sahne?.olay(o, s); const guc = SERTLIK[o.h] ?? 1;
+      goster('olay', o, s); const guc = SERTLIK[o.h] ?? 1;
       if (o.ad === 'vurdu') { cal('vurdu', o.son ? 1.6 : guc); const r = E[`foto${1 - o.i}`]; r.classList.remove('vuruldu'); void r.offsetWidth; r.classList.add('vuruldu'); if (o.seri > 1 || o.karsi) { const q = E[`seri${o.i}`]; q.textContent = o.seri > 1 ? `${o.seri} vuruş` : 'Karşılık!'; q.classList.add('acik'); clearTimeout(seriNo[o.i]); seriNo[o.i] = setTimeout(() => q.classList.remove('acik'), 900); } }
       else if (o.ad === 'ozel') { cal('ozel'); duyur(`${OZEL_AD[o.h]}!`, 'ozel', 850); } else if (['firlatti', 'carpisti', 'savundu', 'savurdu', 'indi', 'yereDustu'].includes(o.ad)) cal(o.ad, guc); else if (o.ad === 'basla') { duyur('Dövüş!', 'dovus', 700); cal('basla'); }
       else if (o.ad === 'raundbitti') { cal(o.neden === 'nakavt' ? 'nakavt' : 'basla'); duyur(o.kazanan < 0 ? 'Berabere' : o.neden === 'nakavt' ? 'Nakavt!' : 'Süre bitti', 'nakavt', 2000); }
@@ -67,9 +74,9 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
     haber(m) { if (m === sonHaber) return; sonHaber = m; E.haber.hidden = !m; E.haber.textContent = m || ''; },
     ders(h, tamam) { const x = `${h}${tamam}`; if (x === sonDers) return; sonDers = x; E.ders.hidden = !h; E.ders.innerHTML = h || ''; E.ders.classList.toggle('tamam', !!tamam); },
     /** Kurallar karesinden sonra: kamera, duruş, çubuklar, raund yazısı. */
-    ilerle(s, son = false, ders = false) { if (s.raund !== sonRaund && s.faz === 'giris') { sonRaund = s.raund; if (!ders) duyur(`Raund ${s.raund}`, 'giris'); } sahne?.ilerle(s, son && s.kazanan >= 0 ? s.kazanan : s.flas > 4 ? s.ozelci : s.faz === 'nakavt' && s.ft > 75 ? s.kazanan : -1, ders); canlar(s); },
-    ciz(n = performance.now()) { sahne?.ciz(n); },
-    sifirla(s) { sonRaund = 0; sahne?.sifirla(); canlar(s, true); },
+    ilerle(s, son = false, ders = false) { if (s.raund !== sonRaund && s.faz === 'giris') { sonRaund = s.raund; if (!ders) duyur(`Raund ${s.raund}`, 'giris'); } goster('ilerle', s, son && s.kazanan >= 0 ? s.kazanan : s.flas > 4 ? s.ozelci : s.faz === 'nakavt' && s.ft > 75 ? s.kazanan : -1, ders); canlar(s); },
+    ciz(n = performance.now()) { goster('ciz', n); },
+    sifirla(s) { sonRaund = 0; goster('sifirla'); canlar(s, true); },
     kapat() { kapandi = true; clearTimeout(duyuruNo); seriNo.forEach(clearTimeout); birak.forEach((f) => f()); document.documentElement.classList.remove('gd-acik'); sahne?.kapat(); },
   };
 }

@@ -1010,3 +1010,28 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 /* Garaj Ligi duyurusu */
 .lk-sayfa{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;background:#210a50;color:#fff}.lk-ust{display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px}.lk-ust .geri{min-height:44px;display:inline-flex;align-items:center;background:#fff;color:#210a50;margin:0}.lk-sayfa iframe{flex:1;width:100%;border:0;background:#fff}.lk-durum{padding:24px 20px}body.lk-acik{overflow:hidden}
 .ana-bolum .online-kart.lk-kart{background:radial-gradient(circle at 88% 20%,#b14cff66,transparent 46%),linear-gradient(120deg,#210a50,#5a2bc2);border:0}.ana-bolum .online-kart.lk-kart b{color:#fff;font-size:21px}.ana-bolum .online-kart.lk-kart span{color:#e9defc}
+.to-ust{background:linear-gradient(110deg,#251713fa,#41251de6);box-shadow:inset 0 -1px #fbb9634d}
+.to-ad b{color:#ffedcd}.to-kisi{background:#231611b8}.to-kisi .ben{background:linear-gradient(115deg,#ffe599,#ffb849)}
+.to-tam .to-yazi{background:#21150fef;box-shadow:inset 0 0 0 1px #e8ae6238}.to-tam .to-yazi.iyi{background:#14543e}
+.to-tam .to-klavye button{letter-spacing:0}.to-tam .to-dugmeler button,.to-tam .to-son button{padding-inline:3px}
+.ki-son .ki-rakam{display:inline-grid;vertical-align:middle}.ki-son .ki-harf{transform-origin:center;backface-visibility:hidden}.ki-son p:has(>.ki-harf){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px}
+.ki-tam .to-kart{flex:none}.ki-tam .ki-adim{flex:none}.to-kisi li>div{max-width:100%}
+@media(prefers-reduced-motion:no-preference){
+.to-sag .to-saat.az{animation:to-nabiz .8s ease-in-out infinite}
+.ki-son.ki-ac .ki-harf{animation:ki-cevir .46s calc(var(--gec) - var(--yas,0ms)) cubic-bezier(.2,.66,.2,1.25) backwards}
+}
+@keyframes to-nabiz{50%{transform:scale(1.08);text-shadow:0 0 10px #ff683e}}
+@keyframes ki-cevir{from{transform:perspective(300px) rotateX(86deg) translateY(-8px)}to{transform:perspective(300px) rotateX(0)}}
+@media(max-width:400px){
+.to-kisi:has(li:nth-child(4)) li{flex-direction:column;text-align:center;padding-inline:2px;gap:2px}
+.to-kisi:has(li:nth-child(5)) small{display:block}.to-kisi:has(li:nth-child(5)) .avatar{display:none}
+.to-tam .ki-ornek span{width:38px}.to-ad b{font-size:15px}.to-sag .to-saat{font-size:21px}
+}
+@media(max-height:560px) and (orientation:landscape){
+.to-ust{gap:6px}.to-kisi{width:41vw;padding-block:3px}.to-kisi:has(li:nth-child(4)) .avatar{display:none}.to-kisi:has(li:nth-child(4)) li{justify-content:center;text-align:center;padding:2px}.to-ad{max-width:21vw}.to-ad b{font-size:14px}.to-kisi.cok li{padding:1px}.to-kisi.cok .avatar{display:none}.to-kisi.cok small{font-size:11px}
+.ki-tam .to-govde{align-content:safe center;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ki-tam .to-kart{grid-column:auto;padding:10px;gap:6px}.ki-tam .ki-basla:only-child{grid-column:1/-1}
+.ki-tam .to-govde:has(.ki-istaka) .to-son{gap:3px}.ki-tam .ki-joker{grid-row:2/4;grid-column:1}.ki-tam .ki-joker button{height:35px}
+.ki-tam .ki-hedef{height:52px;font-size:38px}.ki-tam .ki-islem button{height:42px}.ki-tam .ki-adim{font-size:14px}
+.ki-tam .ki-havuz{max-width:332px;gap:7px}.ki-tam .to-son button{height:42px}
+}
