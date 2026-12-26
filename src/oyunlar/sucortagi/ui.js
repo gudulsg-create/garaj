@@ -1,5 +1,6 @@
 import { sesAcik } from '../../platform/kasa-sesi.js';
 import { efekt } from '../../platform/efekt.js';
+import { onlineSecim } from '../../platform/online-secim.js';
 import { gorsel } from '../../platform/efekt-gorsel.js';
 // Suç Ortağı — arayüz. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
 import { SURELER, ROL_ADI, kotuMu, ayarHatasi, yeniOyun, ortaklar, turBaslat, kalanSure, esitlik, idam, geriAl, cezaEkibi } from './oyun.js';
@@ -27,7 +28,7 @@ import { sucDurumu } from '../../parti/durum.js';
 export function baslat(kok, ortam) {
   const KAYIT = 'sucortagi-v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  kok.innerHTML = `<div class="sucortagi"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Suç Ortağı</h2><p class="durum"></p></div><div class="so-icerik"></div></div>`;
+  kok.innerHTML = `<div class="sucortagi"><div class="oyunust"><button class="kucuk" data-garaj>← Oyunlar</button><h2>Suç Ortağı</h2><p class="durum"></p></div><div class="so-icerik"></div></div>`;
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.so-icerik');
   const $durum = kok.querySelector('.durum');
@@ -75,7 +76,7 @@ export function baslat(kok, ortam) {
     const t = S.taslak;
     const adlar = t.adlar.map((x) => x.trim());
     const kotu = t.hirsiz + t.azmettirici;
-    return `<div class="kurulum">
+    return `${onlineSecim('sucortagi')}<div class="kurulum">
       <section class="kart">
         <h3>Oyuncular (${t.adlar.length})</h3><div class="ara"></div>
         <div>${t.adlar.map((a, i) => `<div class="oyuncu"><input id="so-ad-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(a)}" maxlength="20" autocomplete="off">${t.adlar.length > 5 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>

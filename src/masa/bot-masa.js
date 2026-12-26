@@ -15,6 +15,8 @@ export const botMu = (u) => /^bot\d$/.test(u);
 export const botAdi = (u) => `${BOTLAR[Number(u.slice(3)) - 1]} Bot`;
 /** Masaya kaç bot oturabilir: seçenekler. */
 export const botSayilari = (oyun) => { const k = KMASA[oyun]; if (!k) return [1]; return (k.sayilar ?? Array.from({ length: k.en - k.az + 1 }, (_, i) => k.az + i)).map((n) => n - 1).filter((n) => n <= 3 || n === 5 || n === 9); };
+/** Bot sayısı sorulmayan yerde masayı dolduracak en küçük sayı: 101 ve batakta üç, ötekilerde bir. */
+export const varsayilanBot = (oyun) => botSayilari(oyun)[0];
 
 /** Yeni botlu masanın ağacı. ben: {id, ad} */
 export function botAgaci(id, { oyun, bahis, ek, bot, sure }, ben, t) {

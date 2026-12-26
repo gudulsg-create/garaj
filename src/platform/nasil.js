@@ -1,3 +1,4 @@
+import { geriHedefi } from './gezinti.js';
 // Garaj — "Nasıl oynanır": oyunların kısa ve sade kuralları (#nasil, #nasil/<oyun>).
 import { KMASA } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
@@ -23,7 +24,7 @@ const YAZI = {
 const BASKA = [
   ['Sevap Coin nereden gelir?', 'Herkes 1.000 coinle başlar. Her gün girince coin gelir: ilk beş gün 100, sonra beş günde bir ikiye katlanır, 30. gün 6.400 olur. Bir gün kaçırırsan başa dönersin. Üst üste her 4 girişte şans çarkı çevirirsin. Masalardan ve turnuvadan kazandıkların da eklenir. Sevap Coin gerçek para değildir, paraya çevrilmez.'],
   ['Günlük turnuva', 'Her akşam 21.00–22.00 arasında tek oyunun turnuvası olur. Giriş 250 coin; şampiyon 2500 coin ile bütün girişleri alır. Kayıt 20.00’de kapanır; rakibin ve maç saatin o an belli olur. Saatinde “Maça gir”e bas, davet gerekmez. 5 dakika içinde girmeyen elenir. En az 4 kişi gerekir. Berabere biten maç yeniden oynanır, uzayan maç kesilmez.'],
-  ['Botlarla oynamak', 'Kimse yokken salonda “Botlarla”yı seç. Sınır yok. Botlara karşı coin kazanılmaz, kaybedilmez.'],
+  ['Botlarla oynamak', 'Oyunu seç, “Botlarla”ya dokun. Sınır yok. Botlara karşı coin kazanılmaz, kaybedilmez.'],
   ['Davet', 'Masa açınca Davet et düğmesiyle üyeleri çağırabilirsin. Çağrılan kişi uygulamadayken kutuyu hemen, değilse açınca görür.'],
   ['Misafir', 'Üye olmayan biri yalnız adını yazarak tavla, satranç, dama, sudoku ve Kapak Maçı oynayabilir. Coin kullanılmaz.'],
 ];
@@ -34,12 +35,12 @@ export const kuralVar = (k) => !!YAZI[k];
 export function nasilSayfasi(kok, oyun) {
   const y = YAZI[oyun];
   if (!y) {
-    kok.innerHTML = `<div class="on-sayfa na-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Nasıl oynanır?</h2></div>${GRUP.map(([g, l]) => `<h3 class="bolum">${g}</h3><div class="na-liste ${l.length % 4 ? '' : 'dort'}">${l.map((k) => `<a href="#nasil/${k}">${SIM[k] ?? ''}<b>${adi(k)}</b></a>`).join('')}</div>`).join('')}<h3 class="bolum">Garaj’ın düzeni</h3><section class="kart na-baska">${BASKA.map(([b, m]) => `<details><summary>${b}</summary><p>${m}</p></details>`).join('')}</section></div>`; return () => {};
+    kok.innerHTML = `<div class="on-sayfa na-sayfa"><div class="oyunust"><a class="kucuk geri" href="#grup">← Grup</a><h2>Nasıl oynanır?</h2></div>${GRUP.map(([g, l]) => `<h3 class="bolum">${g}</h3><div class="na-liste ${l.length % 4 ? '' : 'dort'}">${l.map((k) => `<a href="#nasil/${k}">${SIM[k] ?? ''}<b>${adi(k)}</b></a>`).join('')}</div>`).join('')}<h3 class="bolum">Garaj’ın düzeni</h3><section class="kart na-baska">${BASKA.map(([b, m]) => `<details><summary>${b}</summary><p>${m}</p></details>`).join('')}</section></div>`; return () => {};
   }
   const [kim, amac, adim, puan, ipucu] = y;
-  kok.innerHTML = `<div class="on-sayfa na-sayfa"><div class="oyunust"><a class="kucuk geri" href="#nasil">← Oyunlar</a><h2>${adi(oyun)}</h2></div>
+  kok.innerHTML = `<div class="on-sayfa na-sayfa"><div class="oyunust"><a class="kucuk geri" href="${geriHedefi('#nasil')}">← Geri</a><h2>${adi(oyun)}</h2></div>
     <section class="na-amac"><span class="sl-simge">${SIM[oyun] ?? ''}</span><div><small>${kim}</small><p>${amac}</p></div></section>
     <section class="kart na-adim"><ul>${adim.map((x) => `<li>${x}</li>`).join('')}</ul></section>
     ${puan ? `<section class="kart"><table class="na-tablo"><tbody>${puan.map(([a, b]) => `<tr><th scope="row">${a}</th><td>${b}</td></tr>`).join('')}</tbody></table></section>` : ''}
-    ${ipucu ? `<p class="na-ipucu"><b>İpucu:</b> ${ipucu}</p>` : ''}<a class="dugme ana" href="#salon/${oyun}">${adi(oyun)} oyna</a></div>`; return () => {};
+    ${ipucu ? `<p class="na-ipucu"><b>İpucu:</b> ${ipucu}</p>` : ''}</div>`; return () => {};
 }

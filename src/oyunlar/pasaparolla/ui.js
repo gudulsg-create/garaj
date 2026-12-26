@@ -13,7 +13,7 @@ const DURUM = { dogru: 'Doğru', yanlis: 'Yanlış', pas: 'Pas', acik: 'Açık' 
 export function baslat(kok, ortam) {
   const KAYIT = 'pasaparolla-v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  kok.innerHTML = '<div class="pasaparolla"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Pasaparolla</h2><p class="durum"></p></div><div class="pp-icerik"></div></div>';
+  kok.innerHTML = '<div class="pasaparolla"><div class="oyunust"><button class="kucuk" data-garaj>← Oyunlar</button><h2>Pasaparolla</h2><p class="durum"></p></div><div class="pp-icerik"></div></div>';
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.pp-icerik'); const $durum = kok.querySelector('.durum');
   const $ = (s) => $app.querySelector(s);
@@ -61,7 +61,7 @@ export function baslat(kok, ortam) {
   }
 
   // ---------- Oyun ekranı: tam ekran 3B masa. İskelet bir kez kurulur, sonra parçalar güncellenir ----------
-  const iskelet = () => `<div class="to-tam pp-oyun">${tasUst({ geri: 'data-cik', geriAd: 'Garaja dön', ad: 'Pasaparolla', sag: '<button id="pp-bitir" class="to-metin">Oyunu bitir</button>' })}<ol class="to-kisi pp-skor"></ol>
+  const iskelet = () => `<div class="to-tam pp-oyun">${tasUst({ geri: 'data-cik', geriAd: 'Oyunlara dön', ad: 'Pasaparolla', sag: '<button id="pp-bitir" class="to-metin">Oyunu bitir</button>' })}<ol class="to-kisi pp-skor"></ol>
     <div class="to-govde"><div class="pp-kap"><div class="pp-sahne" data-t3="yazitahta" data-yuv data-yazisiz data-k="tahta" data-sabit data-z="-14">${HARFLER.map((h, i) => { const a = (i / HARFLER.length) * 2 * Math.PI; return `<span class="pp-harf" data-yuv data-aci="${a}" data-k="h${i}" data-g="0" style="left:${(50 + 44 * Math.sin(a)).toFixed(2)}%;top:${(50 - 44 * Math.cos(a)).toFixed(2)}%">${h}</span>`; }).join('')}
       <div class="pp-orta"><div class="pp-sayac" role="timer"></div><div class="pp-metin" aria-live="polite"></div></div></div></div>
     <div class="pp-taraf"><div class="pp-son to-yazi" role="status"></div><div class="pp-alt"></div></div></div></div>`;

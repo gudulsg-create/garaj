@@ -1,18 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TV_DUVAR, EKRAN, ekranYerleri, isinAgi } from '../../src/platform/tv-duvar-uc.js';
+import { televizyon, EKRAN, ekranYerleri, isinAgi } from '../../src/platform/tv-duvar-uc.js';
+import { yerlestir } from '../../src/uc/matris.js';
 import { seritYazilari } from '../../src/platform/tv-mantik.js';
 
 const kur = (oran = 1.1) => { const a = new Map(); return { t: 3, dt: 0.016, oran, az: false, ag(ad, f) { if (!a.has(ad)) a.set(ad, f()); return a.get(ad); }, y: (ad, h) => h, gecen: () => 0.2, onceki: () => null, yazi: () => ({}), foto: () => null, aglar: a }; };
 const kisi = (n, g) => Array.from({ length: n }, (_, i) => ({ id: `u${i}`, i, ad: `Ad${i}`, galip: i < g }));
 const kart = (tur, n, g) => ({ tur, oyun: 'tavla', esit: !g, levha: { ust: 'Tavla', buyuk: '5 – 2' }, kisi: kisi(n, g), baslik: 'Ad kazandı', rozet: 'YENİ' });
 
-test('her kart türü, boş yayın ve ekrana giriş sahnesi geçerli çizilir', () => {
+test('her kart türü ve boş yayın geçerli çizilir', () => {
   for (const k of [kart('mac', 2, 1), kart('mac', 5, 4), kart('mac', 2, 0), kart('rekor', 1, 1), kart('kupa', 1, 1), kart('lig', 0, 0), kart('liggun', 6, 3), null]) for (const oran of [1.1, 2.4]) {
-    const q = TV_DUVAR.kare(kur(oran), { no: 'x', sira: 2, adet: 5, yeni: 1, serit: ['Tavla: Ada kazandı'], kart: k, gir: oran > 2 }); assert.ok(q.l.length > 20 && q.l.length < 260, `${k?.tur} ${q.l.length}`); for (const x of q.l) assert.ok(x.a && [...x.m].every(Number.isFinite), k?.tur); assert.equal(q.dokun[0].id, 'tv');
+    const l = []; televizyon(kur(oran), l, yerlestir(1, 0, -1, 0, -0.6), { no: 'x', sira: 2, adet: 5, yeni: 1, serit: ['Tavla: Ada kazandı'], kart: k }); assert.ok(l.length > 20 && l.length < 260, `${k?.tur} ${l.length}`); for (const x of l) assert.ok(x.a && [...x.m].every(Number.isFinite), k?.tur);
   }
 });
-test('ekrana girince kamera yaklaşır', () => { const d = { no: 'x', sira: 0, adet: 1, yeni: 0, serit: [], kart: null }; const a = TV_DUVAR.kare(kur(), d); const b = TV_DUVAR.kare(kur(), { ...d, gir: true }); assert.ok(b.goz[2] < a.goz[2] * 0.6); });
 test('yayındaki herkes ekranın içinde kalır, kazanan önce gelir', () => {
   for (const [n, g] of [[1, 1], [2, 1], [2, 0], [3, 1], [6, 4]]) { const y = ekranYerleri(kisi(n, g), n === 1); assert.ok(y.length && y.length <= 4); for (const p of y) assert.ok(Math.abs(p.x) + 0.42 * p.o < EKRAN.en / 2, `${n}/${g} ${p.x}`); if (g) assert.ok(y.some((p) => p.galip)); }
 });

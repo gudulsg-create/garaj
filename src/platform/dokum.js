@@ -1,4 +1,5 @@
 // Garaj — coin dökümü: coin nereden geldi, masa sonuçları hamlelerle uyuşuyor mu? Üye kendininkini, yönetici herkesinkini açar.
+import { geriHedefi } from './gezinti.js';
 import { onlineMumkun, oku } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml } from './online.js';
 import { coinDinle, coinVerisi, simdi, baglantiHatasi } from './coin.js';
@@ -19,7 +20,7 @@ async function masayiDenetle({ id, m, iki }, olmasi) {
 
 export function dokumSayfasi(kok, param) {
   let kapandi = false; let hepsi = false; const masa = {}; const olmasi = {}; let suruyor = false; let bitti = false;
-  const cerceve = (ic) => `<div class="on-sayfa dk-sayfa"><div class="oyunust"><a class="kucuk geri" href="#salon/sira">← Salon</a><h2>Sevap Coin dökümü</h2></div>${ic}</div>`;
+  const cerceve = (ic) => `<div class="on-sayfa dk-sayfa"><div class="oyunust"><a class="kucuk geri" href="${geriHedefi('#gunluk')}">← Geri</a><h2>Sevap Coin dökümü</h2></div>${ic}</div>`;
   const kimin = () => { const u = aktifUye(); const d = coinVerisi(); return param && param !== u?.id && d.uyeler[u?.id]?.yonetici && d.uyeler[param] ? param : u?.id; };
   async function denetle(l) {
     if (suruyor || bitti) return; suruyor = true; for (const x of l.slice(0, EN_COK_MASA)) { if (kapandi) return; if (masa[x.id]) continue; try { masa[x.id] = await masayiDenetle(x, olmasi); } catch { masa[x.id] = 'eksik'; } } suruyor = false; bitti = true; ciz();

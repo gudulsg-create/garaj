@@ -1,7 +1,7 @@
 // Garaj — ana sayfadaki bölüm logoları. Hazır çizimler; yönetici Profil sayfasından kendi resmini koyabilir (logolar/{ad}).
 import { onlineMumkun, dinle } from './bulut.js';
 
-export const LOGO_ADI = { salon: 'Oyun Salonu', mac: 'Maç Merkezi', onbir: 'Haftanın 11’i' };
+export const LOGO_ADI = { mac: 'Maç Merkezi', onbir: 'Haftanın 11’i' };
 export const LOGO_SINIR = 90000;
 const HAZIR = {
   salon: '<g transform="rotate(-19 35 48)"><rect x="9" y="15" width="48" height="66" rx="8" fill="#202020"/><path d="M22 23l6 9-6 9-6-9z" fill="#ffd23f"/></g><g transform="rotate(14 59 48)"><rect x="34" y="14" width="50" height="70" rx="9" fill="#fffdf7"/><path d="M59 66C26 44 52 32 59 43 66 32 92 44 59 66" fill="#e5352b"/></g>',

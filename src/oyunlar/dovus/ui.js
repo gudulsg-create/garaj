@@ -22,7 +22,7 @@ export function baslat(kok) {
   const duzelt = () => { const var2 = (id) => uyeler.some((u) => u.id === id); if (!var2(ayar.ben)) { ayar.ben = var2(aktifUye()?.id) ? aktifUye().id : uyeler[0].id; } if (!var2(ayar.rakip) || ayar.rakip === ayar.ben) ayar.rakip = uyeler.find((u) => u.id !== ayar.ben).id; };
   const kartlar = (tur) => uyeler.map(({ id }) => `<button type="button" class="kt-uye" data-${tur}="${esc(id)}" aria-pressed="${ayar[tur] === id}"${tur === 'rakip' && id === ayar.ben ? ' disabled' : ''}>${avatarHtml(id, adi(id))}<b>${esc(kisa(id))}</b>${tur === 'rakip' ? `<small>${OZEL_AD[varsayilan(id).tip]}</small>` : ''}</button>`).join('');
   const secim = () => {
-    mac?.kapat(); mac = null; if (pencere) return; onHazirla(ayar.arena); const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj Dövüşü</h2></div>';
+    mac?.kapat(); mac = null; if (pencere) return; onHazirla(ayar.arena); const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#oyunlar">← Oyunlar</a><h2>Garaj Dövüşü</h2></div>';
     if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const yuzDugme = (id, ad) => (fotoAl(id) ? `<button type="button" class="kucuk" data-yuz="${esc(id)}">${ad}</button>` : '');
     kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}
       ${onlineMumkun() ? '<button type="button" class="kl-birlikte ana" data-online-kur="dovus">Arkadaşınla karşılıklı dövüş</button>' : ''}
@@ -45,7 +45,7 @@ export function baslat(kok) {
       if (ad === 'dur') { if (bitti) return; durdu = !durdu; V.panel(durdu ? MOLA : ''); } else if (ad === 'devam') { durdu = false; V.panel(''); } else if (ad === 'kadro') secim(); else if (ad === 'rovans' || ad === 'dersgec') kur(false);
       else if (ad === 'sonraki') { const l = uyeler.filter((u) => u.id !== ayar.ben); ayar.rakip = l[(l.findIndex((u) => u.id === ayar.rakip) + 1) % l.length].id; oyna(false); }
     } });
-    if (!V.var) { V.kapat(); mac = null; kok.innerHTML = '<div class="at-sayfa kt-sayfa"><p>Bu telefon 3B çizimi açamadı.</p><a class="dugme" href="#">← Garaj</a></div>'; return; }
+    if (!V.var) { V.kapat(); mac = null; kok.innerHTML = '<div class="at-sayfa kt-sayfa"><p>Bu telefon 3B çizimi açamadı.</p><a class="dugme" href="#oyunlar">← Oyunlar</a></div>'; return; }
     kur(dersli);
     const dur = dongu(1 / 60, () => {
       if (durdu) return; if (bitti) { s.k++; s.o.forEach((f) => { f.t++; }); V.ilerle(s, true); return; }

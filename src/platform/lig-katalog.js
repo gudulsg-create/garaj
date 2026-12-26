@@ -1,7 +1,7 @@
 // Garaj — Garaj Ligi duyurusu (#ligkatalog). Katalog ayrı bir sayfadır (katalog/garaj-ligi/); açılınca iner, kendi çerçevesinde durur, stilleri Garaj'a karışmaz.
 const YER = 'katalog/garaj-ligi/';
 export function ligKatalogSayfasi(kok) {
-  let kapandi = false; kok.innerHTML = '<div class="lk-sayfa"><div class="lk-ust"><a class="kucuk geri" href="#">← Garaj</a><b>Garaj Ligi</b></div><p class="lk-durum" role="status">Katalog açılıyor…</p></div>'; const sayfa = kok.firstElementChild;
+  let kapandi = false; kok.innerHTML = '<div class="lk-sayfa"><div class="lk-ust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><b>Garaj Ligi</b></div><p class="lk-durum" role="status">Katalog açılıyor…</p></div>'; const sayfa = kok.firstElementChild;
   document.body.classList.add('lk-acik');
   async function ac() {
     const durum = sayfa.querySelector('.lk-durum');

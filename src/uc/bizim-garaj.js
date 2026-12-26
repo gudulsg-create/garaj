@@ -58,10 +58,37 @@ const koliler = () => {
   const koli = (w, h, d) => sekil().kutu(0, 0, 0, w, h, d, 0.015, K).kutu(-w / 2 + 0.05, 0, 0, 0.11, h + 0.006, d + 0.006, 0.01, MAVI).kutu(w / 2 - 0.05, 0, 0, 0.11, h + 0.006, d + 0.006, 0.01, MAVI).kutu(0, h * 0.24, d / 2 + 0.003, w * 0.3, h * 0.16, 0.004, 0, 0xf4efe4).kutu(0, -h * 0.12, d / 2 + 0.003, w * 0.44, h * 0.05, 0.004, 0, 0x7d5a38).kutu(0, -h * 0.24, d / 2 + 0.003, w * 0.3, h * 0.05, 0.004, 0, 0x7d5a38).bitir();
   return s.kutu(0, 0.45, 0.02, 1.3, 0.9, 0.44, 0.015, 0xa87d50).ekle(koli(1.3, 0.74, 0.44), yerlestir(0, 1.27, 0.02)).ekle(koli(1.14, 0.62, 0.36), yerlestir(-0.12, 1.98, 0.02, 0, 0, -0.52)).bitir();
 };
-/** Kış için mavi poşete sarılmış iki ayaklı vantilatör. */
-const vantilatorler = () => {
-  const s = sekil(); for (const [x, h, r, c] of [[-0.28, 2.05, 0.36, KOYU], [0.3, 1.66, 0.3, 0xf1eee4]]) { s.cubuk([x, 0.05, 0], [x, h - r, 0], 0.034, c, 8); for (const a of [0.6, 2.2]) s.cubuk([x - Math.cos(a) * 0.3, 0.035, -Math.sin(a) * 0.22], [x + Math.cos(a) * 0.3, 0.035, Math.sin(a) * 0.22], 0.034, c, 6); s.yuzey(14, 22, (u, w) => { const f = u * PI; const t = w * 2 * PI; const k = 1 + 0.045 * Math.sin(t * 7) * Math.sin(f); return [x + r * k * Math.sin(f) * Math.cos(t), h + r * 1.12 * Math.cos(f), r * 0.6 * k * Math.sin(f) * Math.sin(t)]; }, MAVI).torna([[0.05, 0], [0.1, -0.1], [0, -0.1]], 0x3f7391, 12, x, h - r * 1.1, 0); } return s.bitir();
+/** Ayaklı pervane: yuvarlak taban, direk, motor, tel kafes ve dört kanat. h: kafanın ortasının yüksekliği, r: kafesin yarıçapı; önü +z'ye bakar. */
+export function pervane(h = 1.6, r = 0.36, govde = 0x24262b, kanat = 0x5f7f95) {
+  const s = sekil().torna([[0, 0], [r * 0.72, 0], [r * 0.7, 0.035], [0.07, 0.07], [0.05, 0.12]], govde, 28).cubuk([0, 0.1, 0], [0, h * 0.62, 0], 0.03, govde, 10).cubuk([0, h * 0.6, 0], [0, h - 0.06, 0], 0.02, 0xc3c9cf, 10).kutu(0, h * 0.62, 0.02, 0.1, 0.12, 0.09, 0.03, govde);
+  s.ekle(sekil().torna([[0, -0.2], [0.07, -0.19], [0.1, -0.13], [0.1, 0], [0.06, 0.02]], govde, 18).bitir(), yerlestir(0, h, 0, PI / 2)); // motor
+  for (let i = 0; i < 4; i++) { const a = (i / 4) * 2 * PI + 0.35; s.ekle(sekil().yuzey(6, 4, (u, w) => { const q = 0.05 + u * (r * 0.84 - 0.05); const b = (w - 0.5) * (0.35 + 1.0 * Math.sin(Math.min(1, u * 1.15) * PI * 0.62)); return [Math.cos(b) * q, Math.sin(b) * q, 0.05 + (w - 0.5) * 0.09]; }, kanat).bitir(), yerlestir(0, h, 0, 0, 0, a)); }
+  s.ekle(sekil().torna([[0.055, 0], [0.05, 0.045], [0, 0.06]], 0xe8ecef, 16).bitir(), yerlestir(0, h, 0.07, PI / 2)); // göbek
+  const tel = 0xdfe5ea; const on = (q) => 0.13 * (1 - (q / r) ** 2) + 0.01; for (const [y, k] of [[1, 1], [-1, 0.8]]) { for (const q of [0.4, 0.7, 1]) s.simit(0, h, y * on(q * r) * k + 0.02, q * r, q === 1 ? 0.013 : 0.006, tel); for (let i = 0; i < 20; i++) { const a = (i / 20) * 2 * PI; const c = Math.cos(a); const d = Math.sin(a); const n = (q) => [c * q, h + d * q, y * on(q) * k + 0.02]; s.cubuk(n(0.06), n(r * 0.6), 0.005, tel, 4).cubuk(n(r * 0.6), n(r), 0.005, tel, 4); } }
+  return s.bitir();
+}
+const kiris = (a) => 1 - Math.abs(Math.sin(a));
+/** Poşetin yüzeyi: u tepeden eteğe, w çevrede 0–1. → [x, y, z] */
+const posetNokta = (h, r) => (u, w) => {
+  const t = w * 2 * PI; const kafa = Math.min(1, u / 0.66); const f = kafa * 0.86 * PI; const etek = Math.max(0, (u - 0.66) / 0.34); let R; let y; let z;
+  if (!etek) { R = Math.sin(f) * r * 1.16; y = h + r * 1.2 * Math.cos(f); z = 0.72; } else { const e = Math.sin(0.86 * PI) * r * 1.16; const boyun = etek < 0.3 ? 1 - etek * 1.9 : 0.43 + (etek - 0.3) * 0.95; R = e * boyun; y = h + r * 1.2 * Math.cos(0.86 * PI) - etek * r * 0.85; z = 0.72 + etek * 0.28; }
+  const b = 0.085 * kiris(t * 4 + Math.sin(u * 9) * 1.4) + 0.06 * kiris(t * 7.5 - u * 13) + 0.05 * kiris(u * 21 + Math.sin(t * 3) * 2) + etek * 0.16 * kiris(t * 6 + u * 5); const k = 0.96 + b * Math.min(1, Math.sin(f) * 1.6 + etek); const x = Math.cos(t); const d = Math.sin(t);
+  return [R * k * x, y + r * 0.05 * kiris(t * 5 + u * 8) * (etek ? 1 : Math.sin(f)), R * k * d * z];
 };
+/** Pervanenin kafasına geçen buruşuk, ince poşet: tepesi kabarık, direkte toplanır, altında eteği açılır. Ölçüler pervane() ile aynı. Saydam çizilir. */
+export function poset(h = 1.6, r = 0.36) { return sekil().yuzey(46, 72, posetNokta(h, r), 0xffffff).torna([[r * 0.2, 0], [r * 0.23, 0.015], [r * 0.2, 0.03]], 0xf4fbff, 14, 0, h - r * 1.3, 0).bitir(); } // sonda boğazındaki bağ
+/** Poşetin üstünde ışığı yakalayan ince kırışıklar; saydam poşet bununla okunur. */
+export function posetKirisik(h = 1.6, r = 0.36) {
+  const s = sekil(); const n = posetNokta(h, r); const iz = (u, w) => { const [x, y, z] = n(u, w); return [x * 1.012, y, z * 1.012]; };
+  for (let i = 0; i < 26; i++) { const w0 = (i * 0.618) % 1; const u0 = 0.05 + ((i * 0.377) % 1) * 0.6; const boy = 0.1 + ((i * 0.53) % 1) * 0.2; const yan = (((i * 0.71) % 1) - 0.5) * 0.24; let o = iz(u0, w0); for (let k = 1; k <= 5; k++) { const q = k / 5; const y = iz(Math.min(0.98, u0 + boy * q), w0 + yan * q + Math.sin(q * 7 + i) * 0.012); s.cubuk(o, y, 0.0035 + 0.0045 * Math.sin(q * PI), 0xffffff, 4); o = y; } }
+  for (let i = 0; i < 40; i++) s.cubuk(iz(0.995, i / 40), iz(0.995, (i + 1) / 40), 0.006, 0xffffff, 4); return s.bitir(); // eteğin kenarı
+}
+const IKI = [[-0.3, 1.68, 0.38, KOYU, 0x4d6f86], [0.36, 1.3, 0.32, 0xf1eee4, 0x7fa8c0]];
+/** Yan yana iki ayaklı pervane; poşetleri ayrı çizilir (pervaneler). */
+const vantilatorler = () => { const s = sekil(); for (const [x, h, r, g, k] of IKI) s.ekle(pervane(h, r, g, k), yerlestir(x, 0, 0)); return s.bitir(); };
+const ikisine = (f) => () => { const s = sekil(); for (const [x, h, r] of IKI) s.ekle(f(h, r), yerlestir(x, 0, 0.01)); return s.bitir(); };
+/** İki pervaneyi ince mavimsi, şeffaf, buruşuk poşetleriyle sahneye koyar. */
+export function pervaneler(K, l, M) { l.push({ a: K.ag('pervane', vantilatorler), m: M, p: 0.55 }, { a: K.ag('poset', ikisine(poset)), m: M, r: 0x7fbdf0, s: 0.4, p: 1, g: false }, { a: K.ag('kirisik', ikisine(posetKirisik)), m: M, r: 0xf2faff, s: 0.62, i: 0.35, p: 1, g: false }); }
 export const ESYALAR = { masa, isitici, motor, koliler, vantilatorler, gazoz };
 /** Koyu parke taşı zemin; üstü y = 0, en x boy, ortası (0, 0, 0). */
 export function parkeZemin(en, boy) {

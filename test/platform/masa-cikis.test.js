@@ -16,4 +16,4 @@ test('süren oyunda kapatmak çekilmektir: coin sonucu açıkça yazar, oyunda d
   assert.equal(cikisSorusu({ m: m(), u: 'ali', durum: 'oyun', oyunda: false }), null); assert.equal(cikisSorusu({ m: m(), u: 'can', durum: 'oyun', oyunda: true }), null);
 });
 test('bot masası: yarım oyun kapatılabilir', () => { const s = cikisSorusu({ m: m(), u: 'ali', durum: 'oyun', bot: true, oyunda: true }); assert.equal(s.tip, 'bot'); assert.ok(s.sonradan); assert.equal(cikisSorusu({ m: m(), u: 'ali', durum: 'bitti', bot: true }), null); });
-test('başka bir oyuna geçerken araya girmez', () => { for (const h of ['', '#', '#salon', '#profil', '#salon/tavla', '#misafir']) assert.ok(sonraSorulur(h), h); for (const h of ['#oyun/a', '#masa/a', '#oda/ABCD', '#bot/x', '#misafir/x', '#gece', '#giris']) assert.ok(!sonraSorulur(h), h); });
+test('başka bir oyuna geçerken araya girmez', () => { for (const h of ['', '#', '#salon', '#profil', '#salon/tavla', '#misafir', '#oyunlar', '#turnuvalar', '#grup', '#bildirim', '#sohbet']) assert.ok(sonraSorulur(h), h); for (const h of ['#oyun/a', '#masa/a', '#oda/ABCD', '#bot/x', '#misafir/x', '#gece', '#giris']) assert.ok(!sonraSorulur(h), h); });

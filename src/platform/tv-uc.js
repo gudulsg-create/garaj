@@ -2,7 +2,7 @@
 import { sekil } from '../uc/sekil.js';
 import { yerlestir, uygula } from '../uc/matris.js';
 import { gazozKapagi, DOSEME_MODEL } from '../uc/garaj-esya.js';
-import { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } from '../uc/bizim-garaj.js';
+import { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR, pervaneler } from '../uc/bizim-garaj.js';
 import { SATRANC } from '../uc/taslar.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { sigdir } from '../parti/figur.js';
@@ -29,7 +29,7 @@ const esya = (K, l, ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`tv:
 /** Bir kat: grubun gerçek garajı. orta: masa ve ısıtıcının yeri, yoksa null. */
 function oda(K, l, orta = null) {
   l.push({ a: K.ag('tvduvar', duvarAgi), m: yerlestir(0, 0, 0), p: 0.05, g: false }, { a: K.ag('tvparke', () => parkeZemin(7.8, 5.6)), m: yerlestir(0, 0, 0.1), p: 0.25 }, { a: K.ag('tvkanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, -1.5), p: 0.12 });
-  esya(K, l, 'koliler', [0.35, 0, -2.3]); esya(K, l, 'vantilatorler', [-1.35, 0, -2.25], 0, 1, 0.6); esya(K, l, 'motor', [-2.7, 0, 1.2], PI / 2 + 0.25, 1.1, 0.6); const yesil = K.ag('tvyesil', () => plastikKoltuk(YESIL)); const mor = K.ag('tvmor', () => plastikKoltuk(MOR));
+  esya(K, l, 'koliler', [0.35, 0, -2.3]); pervaneler(K, l, yerlestir(-1.35, 0, -2.2)); esya(K, l, 'motor', [-2.7, 0, 1.2], PI / 2 + 0.25, 1.1, 0.6); const yesil = K.ag('tvyesil', () => plastikKoltuk(YESIL)); const mor = K.ag('tvmor', () => plastikKoltuk(MOR));
   l.push({ a: yesil, m: yerlestir(-2.15, 0, -0.75, 0, 0.75), p: 0.35 }, { a: mor, m: yerlestir(2.2, 0, -1, 0, -0.7), p: 0.35 }, { a: yesil, m: yerlestir(2.55, 0, 0.35, 0, -1.1), p: 0.35 });
   if (orta) { esya(K, l, 'masa', orta.masa, 0.3, 1.05); esya(K, l, 'isitici', orta.isitici, orta.don ?? 0, 0.95); l.push({ a: birim.kure(K), m: yerlestir(orta.isitici[0], 0.02, orta.isitici[2] + 0.42, 0, 0, 0, [0.5, 0.01, 0.34]), r: 0xff8a3c, s: 0.22, i: 1, g: false }); }
   for (let i = 0; i < 15; i++) { const u = i / 14; l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 7.4, 5.5 - Math.sin(((u * 4) % 1) * PI) * 0.4, -2.2, 0, 0, 0, 0.085), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + (K.az ? 0 : 0.25 * Math.sin(K.t * 2 + i)), g: false }); }

@@ -14,7 +14,7 @@ import { ipuclari } from './ipuclari.js';
 export function baslat(kok, ortam) {
   const KAYIT = 'ajansensin-v1';
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  kok.innerHTML = `<div class="kimfarkli"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Ajan Sensin</h2><p class="durum"></p></div><div class="kf-icerik"></div></div>`;
+  kok.innerHTML = `<div class="kimfarkli"><div class="oyunust"><button class="kucuk" data-garaj>← Oyunlar</button><h2>Ajan Sensin</h2><p class="durum"></p></div><div class="kf-icerik"></div></div>`;
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.kf-icerik');
   const $durum = kok.querySelector('.durum');

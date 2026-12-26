@@ -22,13 +22,15 @@ function icerik(yer, id) {
 export const davetAlani = (yer, id) => `<div class="dv-alan" data-davet-yer="${yer}" data-davet-id="${id}">${icerik(yer, id)}</div>`;
 
 function kutu() {
-  let k = document.getElementById('davet'); const d = coinVerisi(); const u = aktifUye(); const x = u && d.hazir ? gelenDavetler(davet, u.id, d.masalar, d.kmasalar, simdi()).find((y) => !gizli.has(`${y.id}/${y.z}`) && location.hash !== y.yol) : null;
+  let k = document.getElementById('davet'); const d = coinVerisi(); const u = aktifUye(); const x = u && d.hazir ? gelenDavetler(davet, u.id, d.masalar, d.kmasalar, simdi()).find((y) => !gizli.has(`${y.id}/${y.z}`) && location.hash !== y.yol && location.hash !== '#bildirim') : null;
   if (!x) { k?.remove(); return; } if (!k) { k = document.createElement('div'); k.id = 'davet'; k.setAttribute('role', 'alert'); document.body.append(k); }
   const ad = d.uyeler[x.kim]?.ad ?? x.kim; const html = `${avatarHtml(x.kim, ad)}<p><b>${esc(ad.split(' ')[0])} seni çağırıyor</b><span>${oyunAdi(x.m.oyun)}, ${x.m.bahis ? `${x.m.bahis.toLocaleString('tr-TR')} coin` : 'coinsiz'}</span></p><div><a class="dugme ana" href="${x.yol}">Masaya git</a><button data-davet-red="${x.id}" data-z="${x.z}">Gelemem</button></div>`;
   if (k.dataset.html !== html) { k.dataset.html = html; k.innerHTML = html; }
 }
 function ciz() { document.querySelectorAll('[data-davet-yer]').forEach((e) => { const odak = e.contains(document.activeElement) ? document.activeElement.dataset : null; e.innerHTML = icerik(e.dataset.davetYer, e.dataset.davetId); if (odak?.kime) e.querySelector(`[data-kime="${odak.kime}"]`)?.focus({ preventScroll: true }); }); kutu(); }
 
+/** Bildirimler sayfası için bana gelen, hâlâ geçerli davetler. */
+export const davetlerim = () => { const d = coinVerisi(); const u = aktifUye(); return u && d.hazir ? gelenDavetler(davet, u.id, d.masalar, d.kmasalar, simdi()).map((x) => ({ ad: (d.uyeler[x.kim]?.ad ?? x.kim).split(' ')[0], oyun: x.m.oyun, oyunAdi: oyunAdi(x.m.oyun), coin: x.m.bahis, yol: x.yol })) : []; };
 async function tikla(e) {
   const t = e.target.closest?.('[data-davet-ac],[data-davet],[data-davet-red]'); if (!t || t.disabled) return; const u = aktifUye(); if (!u) return; const x = t.dataset;
   if (x.davetAc) { if (!acik.delete(x.davetAc)) acik.add(x.davetAc); hata = ''; ciz(); document.querySelector('[data-davet-ac]')?.focus({ preventScroll: true }); return; }

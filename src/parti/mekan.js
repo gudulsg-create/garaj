@@ -1,7 +1,7 @@
 // Garaj 3B parti — mekânlar: garaj, ajan üssü, köy meydanı (gündüz/gece). Her biri ışığını ve arka planını verir.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
-import { ESYALAR, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } from '../uc/bizim-garaj.js';
+import { ESYALAR, pervaneler, bizimKanepe, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } from '../uc/bizim-garaj.js';
 import { karis, birim } from './sahne.js';
 
 const PI = Math.PI; const D = PI / 2;
@@ -20,7 +20,7 @@ const plastik = (K, l, renk, p, ry) => l.push({ a: K.ag(`plastik${renk}`, () => 
 // Grubun gerçek garajı: krem duvar, kahverengi kanepe, arkasında koliler ve poşetli vantilatörler, iki yanda plastik koltuklar, motor ve ısıtıcı
 function garaj(K, l, R, Rx) {
   const z = -(R + 2.3); const yan = Math.max(2.6, Rx + 0.7); parke(K, l); l.push({ a: K.ag('duvar', () => sekil().kutu(0, 4.4, 0, 40, 9, 0.2, 0, DUVAR).kutu(0, 0.07, 0.11, 40, 0.14, 0.04, 0, 0xbdb49d).bitir()), m: yerlestir(0, 0, z), p: 0.05 });
-  l.push({ a: K.ag('kanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, z + 1.05), p: 0.12 }); esya(K, l, 'koliler', [0.4, 0, z + 0.36]); esya(K, l, 'vantilatorler', [-1.5, 0, z + 0.4], 0, 1, 0.6); plastik(K, l, YESIL, [-yan, 0, z + 1.25], 0.55); plastik(K, l, MOR, [yan - 0.35, 0, z + 0.85], -0.4); plastik(K, l, YESIL, [yan + 0.45, 0, z + 1.9], -0.9);
+  l.push({ a: K.ag('kanepe', () => bizimKanepe(3)), m: yerlestir(0, 0, z + 1.05), p: 0.12 }); esya(K, l, 'koliler', [0.4, 0, z + 0.36]); pervaneler(K, l, yerlestir(-1.5, 0, z + 0.45)); plastik(K, l, YESIL, [-yan, 0, z + 1.25], 0.55); plastik(K, l, MOR, [yan - 0.35, 0, z + 0.85], -0.4); plastik(K, l, YESIL, [yan + 0.45, 0, z + 1.9], -0.9);
   esya(K, l, 'isitici', [-yan + 0.85, 0, z + 1.75], 0.4, 0.9); esya(K, l, 'motor', [yan + 2, 0, z + 1.1], -0.5, 1.1, 0.6); esya(K, l, 'masa', [-yan - 1.25, 0, z + 1.1], 0.4); ampuller(K, l, z + 0.5, 4.3, 11);
   return { gun: [-0.55, 1, 0.55], gunR: [1.5, 1.36, 1.14], ust: [0.5, 0.52, 0.58], alt: [0.36, 0.28, 0.22], zemin: 0x3c3936, cuha: 0x1c7a52, tabelaR: 0x7a431f };
 }

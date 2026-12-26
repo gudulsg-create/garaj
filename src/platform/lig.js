@@ -10,12 +10,12 @@ const surum = () => document.querySelector('footer.alt')?.textContent.match(/Gar
 export const ligBetigi = () => `<${B} src="lig.js?s=${surum()}"></${B}>`;
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 export const ligKoprusu = (u) => ({
-  ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; },
+  ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */
   sira: async () => { const [sonuc, tekil, ...l] = await Promise.all(['oyunsonu', 'tekil', ...TEKLER.map(([, o]) => `skor/${o}`)].map((y) => oku(y))); const d = coinVerisi(); if (d.hata || d.salonHata || d.kasaHata) throw new Error('kayıtlar eksik'); return ligSirasi(siralamaBolumleri({ ...d, skor: Object.fromEntries(TEKLER.map(([, o], i) => [o, l[i] ?? {}])), tekil: tekil ?? {}, sonuc: sonuc ?? {}, simdi: simdi() }), Object.keys(d.uyeler ?? {})); },
 });
 export function ligSayfasi(kok) {
-  const cerceve = (ic) => `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Garaj Ligi</h2></div><section class="kart">${ic}</section></div>`;
+  const cerceve = (ic) => `<div class="on-sayfa"><div class="oyunust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Garaj Ligi</h2></div><section class="kart">${ic}</section></div>`;
   let kapandi = false; let acik = null; let kapatU = null; let kapatC = null;
   function ac(u) {
     acik = u.id;

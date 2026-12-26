@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { sade, ara, SALON_OYUNLARI, ES_AD } from '../../src/platform/oyun-ara-mantik.js';
+import { sade, ara, SALON_OYUNLARI, ES_AD, TURLER, oyunTuru } from '../../src/platform/oyun-ara-mantik.js';
+import { OYUNLAR, TEK_OYUNLAR } from '../../src/platform/oyunlar.js';
 import { kapaliMasa } from '../../src/platform/kapali-masa.js';
 import { KMASA } from '../../src/masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../../src/masa/masa-mantik.js';
@@ -12,3 +13,4 @@ test('adı yazılanla başlayan önde gelir', () => { assert.deepEqual(b('kafa')
 test('başka adıyla da bulunur', () => { assert.ok(b('okey').includes('yuzbir')); assert.ok(b('street fighter').includes('dovus')); assert.ok(b('imposter').includes('kimfarkli')); assert.ok(b('wordle').includes('lingo')); });
 test('boş aramada hepsi, bulunmayanda boş döner', () => { assert.equal(b('').length, L.length); assert.equal(b('  ').length, L.length); assert.deepEqual(b('zzz'), []); });
 test('salonda açık olan her oyun listede, kapalı olan yok', () => { const acik = [...Object.keys(MASA_OYUNLARI), ...Object.keys(KMASA)].filter((k) => !kapaliMasa(k)).sort(); assert.deepEqual([...SALON_OYUNLARI].sort(), acik); assert.ok(Object.values(ES_AD).every((x) => x === sade(x))); });
+test('her oyun tek türdedir; süzgeçler birbirine karışmaz', () => { const t = new Set(TURLER.map(([k]) => k)); for (const id of [...SALON_OYUNLARI, ...[...OYUNLAR, ...TEK_OYUNLAR].map((o) => o.id)]) assert.ok(t.has(oyunTuru(id)), id); assert.equal(oyunTuru('tavla'), 'masa'); assert.equal(oyunTuru('kapis'), 'parti'); assert.equal(oyunTuru('dovus'), 'aksiyon'); });

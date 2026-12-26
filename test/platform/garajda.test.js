@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { yerKodu, yerYazi, onlineOlanlar } from '../../src/platform/garajda-mantik.js';
-import { koltukYerleri } from '../../src/parti/garajda-uc.js';
+import { koltukYerleri } from '../../src/platform/oda-uc.js';
 
 const veri = { masalar: { m1: { oyun: 'tavla' } }, kmasalar: { k1: { oyun: 'yuzbir' } } };
 const adlar = { tavla: 'Tavla', yuzbir: '101 Okey', kafatopu: 'Kafa Topu', kapis: 'Kapış!' };
@@ -10,7 +10,7 @@ test('adresten kimin nerede olduğu çıkar', () => {
   assert.equal(yerKodu('', veri, adlar), null);
   assert.equal(yerKodu('#masa/m1', veri, adlar), 'tavla'); assert.equal(yerKodu('#oyun/k1', veri, adlar), 'yuzbir');
   assert.equal(yerKodu('#masa/yok', veri, adlar), 'salon'); assert.equal(yerKodu('#kafatopu', veri, adlar), 'kafatopu');
-  assert.equal(yerKodu('#bot/x', veri, adlar), 'bot'); assert.equal(yerKodu('#salon/tavla', veri, adlar), 'salon'); assert.equal(yerKodu('#profil', veri, adlar), null);
+  assert.equal(yerKodu('#bot/x', veri, adlar), 'bot'); assert.equal(yerKodu('#salon/tavla', veri, adlar), 'salon'); assert.equal(yerKodu('#profil', veri, adlar), null); assert.equal(yerKodu('#oyunlar', veri, adlar), 'salon'); assert.equal(yerKodu('#turnuvalar', veri, adlar), 'turnuva');
 });
 test('yer yazısı: oyun, bölüm ya da garaj; bilinmeyen kod bozmaz', () => {
   assert.deepEqual(yerYazi({ yer: 'tavla' }, adlar), { kisa: 'Tavla', uzun: 'Tavla oynuyor' });

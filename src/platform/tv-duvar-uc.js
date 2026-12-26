@@ -1,13 +1,12 @@
 // Garaj TV 3B — ana sayfadaki ayaklı eski televizyon: ekranın içi derin bir yayın sahnesidir, kanal değişince karıncalanır, dokununca kamera içine girer.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
-import { ESYALAR, plastikKoltuk, parkeZemin, DUVAR, YESIL, MOR } from '../uc/bizim-garaj.js';
+import { ESYALAR } from '../uc/bizim-garaj.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
-import { sigdir } from '../parti/figur.js';
 import { figur, konfeti, sigan, kutucuk, karis, css, birim } from '../parti/sahne.js';
 import { modelKoy } from './tv-uc.js';
 
-const PI = Math.PI; const ACI = 0.5; const YAZI = 'Manrope, system-ui, sans-serif'; const ALTIN = 0xffc531; const AHSAP = 0x8a4f26; const KOYU = 0x1d2026;
+const PI = Math.PI; const YAZI = 'Manrope, system-ui, sans-serif'; const ALTIN = 0xffc531; const AHSAP = 0x8a4f26; const KOYU = 0x1d2026;
 /** Ekran boşluğu: kasanın ortasına göre x kayması, eni, boyu; dünya birimi. */
 export const EKRAN = { x: -0.44, en: 3.46, boy: 2.42 };
 const KASA = { en: 4.72, boy: 2.98, y: 2.12, z: -0.35 }; const BANT = 0.6; const SERIT = 0.27; const SAHNE = -EKRAN.boy / 2 + SERIT + BANT; // sahnenin zemini alt yazının üstünde başlar
@@ -72,24 +71,19 @@ function cam(K, l, M, t) {
   if (!K.az && t < 0.55) { const no = Math.floor(K.t * 18) % 3; const d = K.yazi(`tvkar${no}`, 'v1', 128, 88, (g, w, h) => { const q = g.createImageData(w, h); for (let i = 0; i < q.data.length; i += 4) { const v = 40 + Math.random() * 215; q.data[i] = q.data[i + 1] = v; q.data[i + 2] = v * 1.06; q.data[i + 3] = 255; } g.putImageData(q, 0, 0); }); l.push({ a, m, d, s: t < 0.2 ? 0.96 : 0.96 * (1 - (t - 0.2) / 0.35), i: 0.9, g: false, p: 0 }); }
   const y = K.yazi('tvyansima', 'v2', 512, 360, (g, w, h) => { for (let i = 0; i < h; i += 4) { g.fillStyle = '#00000012'; g.fillRect(0, i, w, 2); } const r = g.createRadialGradient(w / 2, h / 2, h * 0.45, w / 2, h / 2, w * 0.62); r.addColorStop(0, '#0000'); r.addColorStop(1, '#0009'); g.fillStyle = r; g.fillRect(0, 0, w, h); g.fillStyle = '#ffffff14'; g.beginPath(); g.moveTo(w * 0.62, 0); g.lineTo(w * 0.84, 0); g.lineTo(w * 0.5, h); g.lineTo(w * 0.28, h); g.fill(); g.beginPath(); g.moveTo(w * 0.88, 0); g.lineTo(w * 0.93, 0); g.lineTo(w * 0.59, h); g.lineTo(w * 0.54, h); g.fill(); }); l.push({ a, m, d: y, dm: 2, i: 0.6, g: false, p: 0 });
 }
-/** durum: {no, sira, adet, yeni, serit: [yazı], gir: ekrana giriliyor, kart: {tur, oyun, esit, levha, kisi, baslik, rozet} | null} */
-export const TV_DUVAR = {
-  kare(K, d) {
-    const l = []; const t = K.gecen('no', d.no, true); const genis = K.oran > 1.7; const M = yerlestir(0, KASA.y, KASA.z); const [a, b] = RENK[!d.kart ? 'bos' : d.kart.tur === 'mac' && d.kart.esit ? 'esit' : d.kart.tur] ?? RENK.mac;
-    l.push({ a: K.ag('twduvar', () => sekil().kutu(0, 5, -2.1, 40, 12, 0.2, 0, DUVAR).kutu(0, 0.09, -1.98, 40, 0.18, 0.05, 0, 0xbdb49d).bitir()), m: yerlestir(0, 0, 0), p: 0.05 }, { a: K.ag('twparke', () => parkeZemin(15, 6.4)), m: yerlestir(0, 0, 1.1), p: 0.3 });
-    const esya = (ad, p, ry = 0, o = 1, parlak = 0.3) => l.push({ a: K.ag(`tw:${ad}`, ESYALAR[ad]), m: yerlestir(...p, 0, ry, 0, o), p: parlak }); esya('koliler', [2.75, 0, -1.55], 0, 1.05); esya('vantilatorler', [-2.75, 0, -1.55], 0, 1.05, 0.6); if (genis) { esya('motor', [-4.7, 0, -0.1], 0.5, 1.15, 0.6); esya('masa', [4.55, 0, -0.1], -0.3, 1.1); esya('isitici', [3.3, 0, 0.7], -0.4, 1); }
-    // önde televizyonu izleyen iki plastik koltuk, arkadan
-    for (const [x, r, y] of [[-1, YESIL, 0.42], [1, MOR, -0.42]]) l.push({ a: K.ag(`tw${r}`, () => plastikKoltuk(r)), m: yerlestir(x * (genis ? 3.1 : 2.28), 0, 1.75, 0, PI + y, 0, 1.02), p: 0.4 });
-    l.push({ a: birim.kure(K), m: yerlestir(0, 0.004, -0.3, 0, 0, 0, [2.5, 0.003, 1]), r: 0x000000, s: 0.34, g: false, p: 0 }, { a: birim.kure(K), m: yerlestir(EKRAN.x, 0.008, 1.05, 0, 0, 0, [1.9, 0.003, 0.95]), r: karis(b, 0xffffff, 0.25), s: 0.2 + (K.az ? 0 : 0.05 * Math.sin(K.t * 5) + 0.25 * Math.max(0, 1 - t / 0.6)), i: 1, g: false, p: 0 });
-    l.push({ a: K.ag('twayak', ayakAgi), m: yerlestir(0, 0, 0), p: 0.5 }, { a: K.ag('twkasa', kasaAgi), m: M, p: 0.62, g: false }); const kanal = K.y('kanal', d.sira ?? 0, 9, d.sira ?? 0); const dugme = K.ag('twdugme', dugmeAgi); l.push({ a: dugme, m: carp4(M, yerlestir(1.82, 0.58, 0.67, 0, 0, -kanal * 0.9)), p: 0.7 }, { a: dugme, m: carp4(M, yerlestir(1.82, 0.06, 0.67, 0, 0, 0.7, 0.86)), p: 0.7 });
-    const ad = K.yazi('twad', 'v1', 256, 88, (g, w, h) => { g.fillStyle = '#d9b25a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a1a0c'; sigan(g, 'GARAJ TV', w / 2, h / 2, w - 16, h, 50); }); l.push({ a: birim.levha(K), m: carp4(M, yerlestir(1.82, 1.02, 0.704, 0, 0, 0, [0.29, 0.1, 1])), d: ad, p: 0.4, i: 0.2, g: false });
-    const n = Math.min(5, d.adet ?? 0); for (let i = 0; i < n; i++) { const yan = i === d.sira; l.push({ a: birim.kure(K), m: carp4(M, yerlestir(1.82 + (i - (n - 1) / 2) * 0.125, 0.325, 0.69, 0, 0, 0, yan ? 0.042 : 0.032)), r: yan ? 0xff5a3c : 0x5a4a44, i: yan ? 1 : 0.1, g: false, p: 0.4 }); }
-    yayin(K, l, M, d, t); cam(K, l, M, t);
-    const ust = KASA.y + KASA.boy / 2; const D = dantel(K); l.push({ a: birim.levha(K), m: yerlestir(-0.1, ust - 0.135, KASA.z + 0.706, 0.06, 0, 0, [0.92, 0.155, 1]), d: D, dm: 2, i: 0.35, g: false, p: 0 }, { a: birim.kutu(K), m: yerlestir(-0.1, ust + 0.012, KASA.z + 0.2, 0, 0, 0, [1.84, 0.024, 1]), r: 0xfffdf6, p: 0.1 });
-    const titre = K.az ? 0 : Math.sin(K.t * 26) * 0.07 * Math.max(0, 1 - t / 0.9) + Math.sin(K.t * 1.1) * 0.012; l.push({ a: K.ag('twtaban', () => sekil().torna([[0, 0], [0.24, 0], [0.22, 0.08], [0.1, 0.16], [0, 0.17]], 0x2b2f38, 24).bitir()), m: yerlestir(0.35, ust + 0.02, KASA.z + 0.1), p: 0.6 }); for (const x of [-1, 1]) l.push({ a: K.ag('twanten', antenAgi), m: yerlestir(0.35 + x * 0.05, ust + 0.14, KASA.z + 0.1, 0, 0, -x * (0.72 + titre)), p: 0.8, k: 0.5 });
-    l.push({ a: K.ag('tw:gazoz', ESYALAR.gazoz), m: yerlestir(-0.72, ust + 0.02, KASA.z + 0.2, 0, 0, 0, 1.15), p: 0.7 });
-    for (let i = 0; i < 17; i++) { const u = i / 16; l.push({ a: birim.kure(K), m: yerlestir((u - 0.5) * 11, 4.75 - Math.sin(((u * 4) % 1) * PI) * 0.38, -1.7, 0, 0, 0, 0.085), r: [0xffd98a, 0xff9d7a, 0xa9e0c0][i % 3], i: 0.75 + (K.az ? 0 : 0.25 * Math.sin(K.t * 2 + i)), g: false }); }
-    const uz = sigdir(genis ? 4.3 : 2.5, 2.2, ACI, K.oran) + 0.35; const kam = d.gir ? { goz: [EKRAN.x, KASA.y, 3.4], hedef: [EKRAN.x, KASA.y, 0] } : { goz: [0, 2.75, uz], hedef: [0, 2.14, 0] };
-    return { ...kam, aci: ACI, sal: d.gir ? 0 : 0.055, gun: [-0.45, 1, 0.8], gunR: [1.42, 1.28, 1.08], ust: [0.48, 0.49, 0.54], alt: [0.35, 0.27, 0.22], zemin: 0x24201e, golge: { m: [0, 1.6, 0], r: 4.4 }, l, dokun: [{ id: 'tv', p: [0, 1.9, 0], w: 9, h: 9 }], a };
-  },
-};
+/**
+ * Televizyonu T duruşuna kurar; önü T'nin +z yönüne bakar. d: {no, sira, adet, yeni, serit: [yazı], kart: {tur, oyun, esit, levha, kisi, baslik, rozet} | null}
+ */
+export function televizyon(K, l, T, d) {
+  const t = K.gecen('no', d.no, true); const yer = (...p) => carp4(T, yerlestir(...p)); const M = yer(0, KASA.y, KASA.z); const [, b] = RENK[!d.kart ? 'bos' : d.kart.tur === 'mac' && d.kart.esit ? 'esit' : d.kart.tur] ?? RENK.mac;
+  l.push({ a: birim.kure(K), m: yer(0, 0.004, -0.3, 0, 0, 0, [2.5, 0.003, 1]), r: 0x000000, s: 0.34, g: false, p: 0 }, { a: birim.kure(K), m: yer(EKRAN.x, 0.008, 1.05, 0, 0, 0, [1.9, 0.003, 0.95]), r: karis(b, 0xffffff, 0.25), s: 0.2 + (K.az ? 0 : 0.05 * Math.sin(K.t * 5) + 0.25 * Math.max(0, 1 - t / 0.6)), i: 1, g: false, p: 0 });
+  l.push({ a: K.ag('twayak', ayakAgi), m: T, p: 0.5 }, { a: K.ag('twkasa', kasaAgi), m: M, p: 0.62, g: false }); const kanal = K.y('kanal', d.sira ?? 0, 9, d.sira ?? 0); const dugme = K.ag('twdugme', dugmeAgi); l.push({ a: dugme, m: carp4(M, yerlestir(1.82, 0.58, 0.67, 0, 0, -kanal * 0.9)), p: 0.7 }, { a: dugme, m: carp4(M, yerlestir(1.82, 0.06, 0.67, 0, 0, 0.7, 0.86)), p: 0.7 });
+  const ad = K.yazi('twad', 'v1', 256, 88, (g, w, h) => { g.fillStyle = '#d9b25a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a1a0c'; sigan(g, 'GARAJ TV', w / 2, h / 2, w - 16, h, 50); }); l.push({ a: birim.levha(K), m: carp4(M, yerlestir(1.82, 1.02, 0.704, 0, 0, 0, [0.29, 0.1, 1])), d: ad, p: 0.4, i: 0.2, g: false });
+  const n = Math.min(5, d.adet ?? 0); for (let i = 0; i < n; i++) { const yan = i === d.sira; l.push({ a: birim.kure(K), m: carp4(M, yerlestir(1.82 + (i - (n - 1) / 2) * 0.125, 0.325, 0.69, 0, 0, 0, yan ? 0.042 : 0.032)), r: yan ? 0xff5a3c : 0x5a4a44, i: yan ? 1 : 0.1, g: false, p: 0.4 }); }
+  yayin(K, l, M, d, t); cam(K, l, M, t);
+  const ust = KASA.y + KASA.boy / 2; l.push({ a: birim.levha(K), m: yer(-0.1, ust - 0.135, KASA.z + 0.706, 0.06, 0, 0, [0.92, 0.155, 1]), d: dantel(K), dm: 2, i: 0.35, g: false, p: 0 }, { a: birim.kutu(K), m: yer(-0.1, ust + 0.012, KASA.z + 0.2, 0, 0, 0, [1.84, 0.024, 1]), r: 0xfffdf6, p: 0.1 });
+  const titre = K.az ? 0 : Math.sin(K.t * 26) * 0.07 * Math.max(0, 1 - t / 0.9) + Math.sin(K.t * 1.1) * 0.012; l.push({ a: K.ag('twtaban', () => sekil().torna([[0, 0], [0.24, 0], [0.22, 0.08], [0.1, 0.16], [0, 0.17]], 0x2b2f38, 24).bitir()), m: yer(0.35, ust + 0.02, KASA.z + 0.1), p: 0.6 }); for (const x of [-1, 1]) l.push({ a: K.ag('twanten', antenAgi), m: yer(0.35 + x * 0.05, ust + 0.14, KASA.z + 0.1, 0, 0, -x * (0.72 + titre)), p: 0.8, k: 0.5 });
+  l.push({ a: K.ag('tw:gazoz', ESYALAR.gazoz), m: yer(-0.72, ust + 0.02, KASA.z + 0.2, 0, 0, 0, 1.15), p: 0.7 });
+}
+/** Ekranın ortası, televizyonun kendi ölçüsünde. */
+export const EKRAN_ORTA = [EKRAN.x, KASA.y, KASA.z + 0.55];

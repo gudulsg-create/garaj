@@ -57,7 +57,7 @@ export function macSayfasi(kok) {
   let kapandi = false; let veri = null; let hata = ''; let tahminler = {}; let uyeler = {};
   let kapatTahmin = null; let kapatUye = null; const hava = {}; let bilgi = '';
 
-  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Maç Merkezi</h2><p class="durum">GS · FB · BJK</p></div>${ic}</div>`;
+  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Maç Merkezi</h2><p class="durum">GS · FB · BJK</p></div>${ic}</div>`;
 
   const secenekler = (m) => [['1', `${kisaAd(m.ev)} kazanır`], ['X', 'Berabere'], ['2', `${kisaAd(m.dep)} kazanır`]];
   const etiket = (m, d) => (secenekler(m).find(([x]) => x === d) ?? [d, d])[1];

@@ -49,7 +49,7 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
       if (ben < 0) { iz = izleyiciKur(tip); dinle(`${izYol}/${kim[0]}`, (v) => { for (;;) { const r = v?.[`k${kayitNo}`]; if (!r) break; iz.ekle(r); kayitNo++; } }, () => {}).then((k) => (bitti ? k() : keser.push(k))).catch(() => {}); V.sifirla(iz.s); return; }
       A = agKur(tip, ben); if (hazir[1 - ben].v !== SURUM) surum = true; V.sifirla(A.s);
     };
-    const is = (ad) => { if (ad === 'dur') menu = !menu; else if (ad === 'devam') menu = false; else if (ad === 'cik') location.hash = '#online'; else if (ad === 'sonraki' || ad === 'lobi') tikla(ad); };
+    const is = (ad) => { if (ad === 'dur') menu = !menu; else if (ad === 'devam') menu = false; else if (ad === 'cik') location.hash = '#oyunlar'; else if (ad === 'sonraki' || ad === 'lobi') tikla(ad); };
     const paket = () => { if (!A) return { k: 0 }; const p = A.paket(); if (iste) p.iste = 1; if (son) { p.d = son; son = null; } return p; };
     const al = (p) => {
       if (!A) return; if (p.iste && !(iste && ben === 0)) { if (!iste) son = A.durum(); } else if (p.iste && iste) iste = false; // ikisi de yenilediyse baştan başlanır

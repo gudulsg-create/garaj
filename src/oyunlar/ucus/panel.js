@@ -22,7 +22,7 @@ const kartHtml = (y) => `<div class="uc-kart" data-yuva="${y}"${y > 1 ? ' hidden
 
 /** gorsel(alan, ses) → { kare(durum), yolcu(binenler), alindi(giriş, ben), kapat() } */
 export function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
-  kok.innerHTML = `<section class="uc uc-${o}"><div class="oyunust"><button type="button" class="kucuk geri">← Garaj</button><h2>${ad}</h2></div>
+  kok.innerHTML = `<section class="uc uc-${o}"><div class="oyunust"><button type="button" class="kucuk geri">← Oyunlar</button><h2>${ad}</h2></div>
     <div class="uc-govde"><div class="uc-sahne"><div class="uc-gorsel"></div><strong class="uc-kat">1,00×</strong><div class="uc-gecmis" aria-label="Son uçuşlar"></div><div class="uc-sayac" hidden><b></b><span>saniye sonra kalkış</span></div><button type="button" class="uc-ses" aria-label="Ses"></button></div>
     <div class="uc-yan"><p class="uc-durum" role="status">Bağlanıyor…</p><a class="dugme ana uc-gir" href="#giris" hidden>Giriş yap</a><div class="uc-kartlar">${YUVALAR.map(kartHtml).join('')}</div><button type="button" class="uc-ikinci" aria-expanded="false">+ 2. girişi ekle</button>
     <section class="uc-liste"><h3><span>Uçaktakiler</span><small></small></h3><div></div></section></div></div>

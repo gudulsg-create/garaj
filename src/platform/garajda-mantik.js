@@ -1,10 +1,11 @@
 // Garaj — "Kim online": kim, nerede (saf mantık).
 
-const BOLUM = { salon: ['Salonda', 'Oyun Salonunda'], bot: ['Botlarla', 'Botlarla oynuyor'], turnuva: ['Turnuvada', 'Turnuva sayfasında'], mac: ['Maçlarda', 'Maç Merkezinde'], onbir: ["11'i seçiyor", "Haftanın 11'ini seçiyor"] };
+const BOLUM = { salon: ['Oyun seçiyor', 'Oyun seçiyor'], bot: ['Botlarla', 'Botlarla oynuyor'], turnuva: ['Turnuvada', 'Turnuva sayfasında'], mac: ['Maçlarda', 'Maç Merkezinde'], onbir: ["11'i seçiyor", "Haftanın 11'ini seçiyor"] };
 
 /** Adresten (#...) yer kodu: oyunun kimliği, bölüm ya da null (garajda). Masa numarası yazılmaz, yalnız oyunun adı. */
 export function yerKodu(adres, veri, adlar) {
   const [id, p] = String(adres ?? '').replace(/^#/, '').split('/');
+  if (id === 'oyunlar') return 'salon'; if (id === 'turnuvalar') return 'turnuva';
   if (id === 'masa' || id === 'oyun') return (id === 'masa' ? veri?.masalar : veri?.kmasalar)?.[p]?.oyun ?? 'salon';
   return adlar[id] || BOLUM[id] ? id : null;
 }

@@ -6,7 +6,7 @@ const rekorAdi = (id) => `garaj-rekor-${id}-${aktifUye()?.id ?? 'misafir'}`;
 export const rekorAl = (id) => { try { return Number(localStorage.getItem(rekorAdi(id))) || 0; } catch { return 0; } };
 /** Rekorsa kaydeder; yeni rekorsa true. */
 export function rekorYaz(id, puan) { if (puan <= rekorAl(id)) return false; try { localStorage.setItem(rekorAdi(id), String(puan)); } catch { /* yok say */ } return true; }
-export const cerceve = (ad, gosterge, ic, not) => `<div class="at-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>${ad}</h2></div><div class="at-gosterge">${gosterge}</div>${ic}<p class="not at-not">${not}</p><section class="kart at-sira"></section></div>`;
+export const cerceve = (ad, gosterge, ic, not) => `<div class="at-sayfa"><div class="oyunust"><a class="kucuk geri" href="#oyunlar">← Oyunlar</a><h2>${ad}</h2></div><div class="at-gosterge">${gosterge}</div>${ic}<p class="not at-not">${not}</p><section class="kart at-sira"></section></div>`;
 export const kutu = (ad, veri) => `<span>${ad}<b data-${veri}>0</b></span>`;
 export const sayi = sayi0;
 /** Başlangıç ve bitiş kartı. Kart kapanınca (oyun başlayınca) oyun tam ekrana geçer. */

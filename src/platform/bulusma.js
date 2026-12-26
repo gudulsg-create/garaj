@@ -15,7 +15,7 @@ export function bulusmaDurumu() {
 }
 export function bulusmaSayfasi(kok) {
   let kapandi = false; let hata = ''; let mesgul = false; let yeni = false; let tur = 'gun'; let gunler = []; let not = ''; let soru = ''; let siklar = ['', '', '']; let coklu = true; let kopya = ''; let secilen = ''; const acik = new Set();
-  const cerceve = (ic) => `<div class="on-sayfa bu-sayfa"><div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Buluşma</h2></div>${ic}</div>`;
+  const cerceve = (ic) => `<div class="on-sayfa bu-sayfa"><div class="oyunust"><a class="kucuk geri" href="#grup">← Grup</a><h2>Buluşma</h2></div>${ic}</div>`;
   const ad = (u) => esc((coinVerisi().uyeler[u]?.ad ?? u).split(' ')[0]); const adlar = (l) => l.map(ad).join(', '); const hazirMi = () => (tur === 'gun' ? gunler.length >= 2 : soru.trim() && sikTemizle(siklar).length >= 2);
   const dugmeYazi = () => (hazirMi() ? 'Anketi gruba aç' : tur === 'gun' ? 'En az 2 gün seç' : 'Soruyu ve en az 2 şıkkı yaz');
   const gunAlani = (t) => `<div class="bu-takvim">${secilebilir(t).map((g) => `<button data-gun="${g}" aria-pressed="${gunler.includes(g)}" class="${gunler.includes(g) ? 'secili' : ''}" aria-label="${gunAdi(g)}"><small>${gunAdi(g, { weekday: 'short', day: undefined, month: undefined })}</small><b>${Number(g.slice(8))}</b><small>${gunAdi(g, { weekday: undefined, day: undefined, month: 'short' })}</small></button>`).join('')}</div>

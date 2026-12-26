@@ -48,7 +48,7 @@ self.addEventListener('push', (e) => {
   if (type === 'test') {
     e.waitUntil(self.registration.showNotification('Garaj • Bildirimler açık', {
       body: 'Oyun davetleri ve sohbet bildirimleri bu cihaza gelecek.',
-      icon: './ikon/ikon-192.png', tag: 'test', data: '#profil',
+      icon: './ikon/ikon-192.png', tag: 'test', data: '#bildirim',
     }));
     return;
   }
@@ -63,7 +63,7 @@ self.addEventListener('push', (e) => {
   const salon = room === 'salon';
   e.waitUntil(self.registration.showNotification(davet ? 'Garaj • Oyun daveti' : 'Garaj • Yeni mesaj', {
     body: davet ? 'Bir oyuncu seni masaya çağırıyor.' : salon ? 'Salon sohbetinde yeni mesaj var.' : 'Masa sohbetinde yeni mesaj var.',
-    icon: './ikon/ikon-192.png', tag: type + room, data: salon ? '#salon/sohbet' : '#salon',
+    icon: './ikon/ikon-192.png', tag: type + room, data: salon ? '#sohbet' : davet ? '#bildirim' : '#oyunlar',
   }));
 });
 self.addEventListener('notificationclick', (e) => {

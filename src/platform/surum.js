@@ -1,5 +1,5 @@
 // Garaj — açık sayfa eski kalmasın: sunucudaki sürüm numarası sorulur, yenisi varsa sayfa kendini yeniler.
-const GUVENLI = ['', 'salon', 'turnuva', 'profil']; // oyunu bölmeden yenilenebilen sayfalar
+const GUVENLI = ['', 'oyunlar', 'turnuvalar', 'grup', 'bildirim', 'gunluk', 'turnuva', 'profil']; // oyunu bölmeden yenilenebilen sayfalar
 
 /** '7.6.10' > '7.6.9' */
 export const yeniMi = (a, b) => { const [x, y] = [a, b].map((s) => String(s).split('.').map(Number)); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };

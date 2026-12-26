@@ -11,6 +11,10 @@ const isaretle = (oda) => { const z = mesajlar[oda]?.at(-1)?.z; try { if (z) loc
 /** Son bakıştan beri başkalarının yazdığı mesaj sayısı. */
 export const okunmayan = (oda) => { const z = oku(oda); const u = aktifUye()?.id; return (mesajlar[oda] ?? []).filter((m) => m.z > z && m.u !== u).length; };
 
+const topla = (oda, v) => { mesajlar[oda] = Object.entries(v ?? {}).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.z - b.z); }; let izleyen = null;
+/** Grup sohbetini sayfa açık değilken de izler; bildirim sayısı buradan çıkar. Bir kez bağlanır, üye çıkınca sohbetBirak ile kapanır. */
+export function sohbetIzle(f) { if (izleyen) return; const s = dinleSon('sohbet/salon', SON, (v) => { topla('salon', v); f(); }, () => {}); izleyen = s; s.catch(() => { if (izleyen === s) izleyen = null; }); }
+export function sohbetBirak() { izleyen?.then((k) => k()).catch(() => {}); izleyen = null; }
 const saat = (z) => { const d = new Date(z); const s = d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date(simdi()).toDateString() ? s : `${d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' })} ${s}`; };
 
 export function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, yeni = () => {} }) {
@@ -37,7 +41,7 @@ export function sohbetKur(yer, oda, { baslik, hazir = [], gorunur = () => true, 
   yer.querySelector('form').addEventListener('submit', async (e) => { e.preventDefault(); const m = $i.value; if (!m.trim()) return; $i.value = ''; if (!(await gonder(m)) && !$i.value) $i.value = m; }, olay);
   yer.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b?.dataset.hazir) gonder(b.dataset.hazir); if (b?.dataset.sil && confirm('Bu mesaj silinsin mi?')) sil(`sohbet/${oda}/${b.dataset.sil}`).catch(() => hata('Mesaj silinemedi.')); }, olay);
   yer.addEventListener('goster', () => { ciz(); alta(); }, olay);
-  dinleSon(`sohbet/${oda}`, SON, (v) => { mesajlar[oda] = Object.entries(v ?? {}).map(([id, m]) => ({ id, ...m })).sort((a, b) => a.z - b.z); ciz(); yeni(); }, () => { $l.innerHTML = '<li class="not">Sohbet açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.</li>'; })
+  dinleSon(`sohbet/${oda}`, SON, (v) => { topla(oda, v); ciz(); yeni(); }, () => { $l.innerHTML = '<li class="not">Sohbet açılamadı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.</li>'; })
     .then((k) => { if (kapandi) k(); else kapat = k; }).catch(() => hata('Sohbete bağlanılamadı.'));
   return () => { kapandi = true; temizlik.abort(); kapat?.(); };
 }

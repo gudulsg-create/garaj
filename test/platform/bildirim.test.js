@@ -4,11 +4,11 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
 for (const [type,room,metin,hash] of [
-  ['test','','Oyun davetleri','#profil'],
+  ['test','','Oyun davetleri','#bildirim'],
   ['cuma','','hayırlı cumalar',''],
-  ['davet','','çağırıyor','#salon'],
-  ['sohbet','salon','Salon sohbetinde','#salon/sohbet'],
-  ['sohbet','masa1','Masa sohbetinde','#salon'],
+  ['davet','','çağırıyor','#bildirim'],
+  ['sohbet','salon','Salon sohbetinde','#sohbet'],
+  ['sohbet','masa1','Masa sohbetinde','#oyunlar'],
 ]) test('Bildirim ve hedef: '+type+' '+room,async()=>{
   const handlers={};
   let notification, url, pending;

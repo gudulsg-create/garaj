@@ -28,7 +28,7 @@ export function baslat(kok) {
   };
   const vitrinKapat = () => { if (vitrin) { vitrin.dur(); vitrin.sahne.kapat(); } vitrin = null; };
   const secim = () => {
-    mac?.kapat(); mac = null; const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#">← Garaj</a><h2>Kafa Topu</h2></div>';
+    mac?.kapat(); mac = null; const kaydi = [...kok.querySelectorAll('.kt-serit')].map((e) => e.scrollLeft); const ust = '<div class="oyunust"><a class="kucuk geri" href="#oyunlar">← Oyunlar</a><h2>Kafa Topu</h2></div>';
     if (!uyeler) { kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}<p class="not">Üyeler geliyor…</p></div>`; return; } duzelt(); const ozel = (id) => { const g = GUCLER[gucBul(id)]; const y = YETENEKLER[yetenekBul(id)]; return `<p class="not kt-ozel"><span><b>Gücü, ${g.ad}:</b> ${g.ne}</span><span><b>Yeteneği, ${y.ad}:</b> ${y.ne}</span></p>`; }; const liste = (l) => `<ul>${Object.values(l).map((x) => `<li><b>${x.ad}:</b> ${x.ne}</li>`).join('')}</ul>`;
     kok.innerHTML = `<div class="at-sayfa kt-sayfa">${ust}
       <div class="kt-vitrin"><span class="t0">${esc(kisa(ayar.ben))}</span><b>VS</b><span class="t1">${esc(kisa(ayar.rakip))}</span></div><section class="kart kt-secim"><h3>Oyuncun</h3><div class="kt-serit" role="group" aria-label="Oyuncun">${kartlar('ben')}</div>${ozel(ayar.ben)}

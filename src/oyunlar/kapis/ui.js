@@ -1,4 +1,5 @@
 import { efekt } from '../../platform/efekt.js';
+import { onlineSecim } from '../../platform/online-secim.js';
 import { gorsel } from '../../platform/efekt-gorsel.js';
 import { yeniOyun, gerekenSecenek, turBaslat, teklifTavani, teklifVer, pas, pasGec, turBittiMi, puanEkle, serialize, deserialize } from './oyun.js';
 import { hakemIstemi, hakemCevabiniCoz, secenekIstemi, ekSecenekIstemi, secenekCevabiniCoz } from './hakem.js';
@@ -10,7 +11,7 @@ import { kapisDurumu } from '../../parti/gosteri.js';
 
 export function baslat(kok, ortam) {
   const KAYIT = 'kapis-v1';
-  kok.innerHTML = `<div class="kapis"><div class="oyunust"><button class="kucuk" data-garaj>← Garaj</button><h2>Kapış!</h2><p class="durum"></p></div><div class="kapis-icerik"></div></div>`;
+  kok.innerHTML = `<div class="kapis"><div class="oyunust"><button class="kucuk" data-garaj>← Oyunlar</button><h2>Kapış!</h2><p class="durum"></p></div><div class="kapis-icerik"></div></div>`;
   kok.querySelector('[data-garaj]').addEventListener('click', () => ortam.anaSayfa());
   const $app = kok.querySelector('.kapis-icerik');
   const $durum = kok.querySelector('.durum');
@@ -39,7 +40,7 @@ export function baslat(kok, ortam) {
   function kurulumEkrani() {
     const t = S.taslak;
     const sec = (id, deger, ops) => `<select id="${id}">${ops.map((o) => `<option value="${o}"${o === deger ? ' selected' : ''}>${o}</option>`).join('')}</select>`;
-    return `<div class="kurulum">
+    return `${onlineSecim('kapis')}<div class="kurulum">
       <section class="kart">
         <h2>Oyuncular</h2><div class="ara"></div>
         <div id="oyuncuListe">${t.oyuncular.map((ad, i) => `<div class="oyuncu"><input id="oy-${i}" data-i="${i}" placeholder="${i + 1}. oyuncunun adı" value="${esc(ad)}" maxlength="20" autocomplete="off">${t.oyuncular.length > 2 ? `<button class="kucuk" data-sil="${i}" aria-label="Oyuncuyu çıkar">Çıkar</button>` : ''}</div>`).join('')}</div>
