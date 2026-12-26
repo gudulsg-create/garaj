@@ -163,8 +163,8 @@ export function ligGunu(sezonlar, an) {
   const no = Math.max(0, ...Object.keys(sezonlar ?? {}).filter((x) => sezonlar[x]).map(Number)); if (!no) return { no, n: 0 }; const { gun } = sezonlar[no];
   let n = 0; while (n < LIG_GUN && (gun[`g${n}`]?.k ?? gun.g0.k + n * 86400_000) <= an) n++; return { no, n };
 }
-export const LIG_GIRIS = 500; const LIG_EK = 1000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
-/** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 1.000. */
+export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
+/** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 5.000. */
 export function ligCoinleri(lig) {
   const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {
     if (Number(no) !== 1) l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); /* ilk sezon ücretsiz */ const top = [0, 0];

@@ -5,7 +5,8 @@ import { zar, karistir, kis } from './ortak.js';
 export const GIRIS = 500;
 /** Grup sezonuna giriş: ilk sezon ücretsiz. src/platform/coin-mantik.js aynı kuralı uygular. */
 export const girisUcreti = (no) => (no === 1 ? 0 : GIRIS);
-export const EK_SINIR = 1000;
+/** Dönem başına kasaya eklenebilen coin. src/platform/coin-mantik.js'teki LIG_EK aynı olmalı. */
+export const EK_SINIR = 5000;
 export const KADRO_SINIR = 32;
 export const COIN_M = 100; // 100 coin = 1 milyon €
 const yuvar = (x) => Math.round(x * 10) / 10;

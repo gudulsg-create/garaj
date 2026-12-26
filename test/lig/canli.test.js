@@ -41,9 +41,9 @@ test('işlem ve coin: yalnız kendi adına, yalnız o günün saatinde', () => {
   for (const [u, p, v, t] of [['uc', 'lig/islem/1/g0/x2', x, z], ['ub', 'lig/islem/1/g1/x2', x, z], ['ub', 'lig/islem/1/g0/x2', x, BAS + 1], ['ub', 'lig/islem/1/g0/x2', { ...x, tur: 'hile' }, z], ['ub', 'lig/islem/1/g0/x2', { ...x, z: 5 }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g0', n: 5000, z: TS }, z], ['uc', 'lig/coin/1/b/c2', { g: 'g0', n: 500, z: TS }, z], ['ub', 'lig/coin/1/b/c2', { g: 'g3', n: 500, z: TS }, z]]) assert.equal(d.yaz(u, p, v, t), false, JSON.stringify([p, v]));
   assert.ok(d.yaz('ub', 'lig/coin/1/b/c1', { g: 'g0', n: 500, z: TS }, z));
 });
-test('defter: giriş 500, dönem başına en çok 1.000 ek coin, bakiye eksiye düşmez', () => {
-  const lig = { katilim: { 2: { b: 10 } }, coin: { 2: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g25', n: 250, z: 50 } } } } };
-  assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
+test('defter: giriş 500, dönem başına en çok 5.000 ek coin, bakiye eksiye düşmez', () => {
+  const lig = { katilim: { 2: { b: 10 } }, coin: { 2: { b: { x: { g: 'g0', n: 1000, z: 20 }, y: { g: 'g1', n: 4500, z: 30 }, w: { g: 'g10', n: 500, z: 40 }, v: { g: 'g25', n: 250, z: 50 } } } } };
+  assert.deepEqual(ligCoinleri(lig).map((x) => x.n), [500, 1000, 4000, 250]); assert.equal(defter({ lig }).uye('b').bakiye, 0); assert.equal(defter({ lig: { katilim: [null, null, { b: 10 }] } }).uye('b').bakiye, 500); assert.equal(defter({}).uye('b').bakiye, 1000);
 });
 
 test('ilk sezona giriş ücretsiz, sonrakiler 500; ödüller aynı kalır', () => {
