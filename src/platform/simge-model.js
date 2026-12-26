@@ -8,6 +8,7 @@ import { ucakModeli, pervaneModeli } from '../oyunlar/gece/model.js';
 import { jet } from '../oyunlar/irtifa/irtifa-uc.js';
 import { topModeli } from './penalti-uc.js';
 import { NESNE } from '../parti/nesne.js';
+import { ligLogosu } from './lig-logo.js';
 
 const TEN = 0xf2bd8e; const KOYU = 0x22252a; const ALTIN = 0xf4bd2f; const KIRMIZI = 0xd8402f; const AHSAP = 0x9a5a2a; const KREM = 0xfff6e0; const D = Math.PI / 2;
 const goz = (s, y = 1.02, z = 0.66, r = 0.13) => { for (const x of [-0.27, 0.27]) s.kure(x, y, z, r, r * 1.15, 0.08, 0xffffff, 8, 12).kure(x + 0.03, y - 0.01, z + 0.07, r * 0.5, r * 0.6, 0.04, KOYU, 6, 10); return s; };
@@ -64,4 +65,5 @@ export const SIMGELER = {
   sohbet: { ry: 0.25, parca: () => ({ a: balon(0x35a86b, 0xffffff), b: balon(KREM, KOYU) }), diz: () => ({ a: yerlestir(-0.26, 0.95, -0.2), b: yerlestir(0.3, 0.1, 0.25, 0, 0, 0, [-0.82, 0.82, 0.82]) }) },
   nasil: tek(() => { const s = sekil(); for (const y of [-1, 1]) { s.ekle(sekil().kutu(0.52, 0, 0, 1.08, 1.5, 0.1, 0.04, KIRMIZI).kutu(0.5, 0, 0.09, 0.98, 1.38, 0.12, 0.04, 0xfffaf0).kutu(0.5, 0.38, 0.155, 0.66, 0.09, 0.03, 0.01, KOYU).kutu(0.5, 0.12, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).kutu(0.5, -0.1, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).bitir(), yerlestir(0, 0.4, 0, 0, y > 0 ? -0.42 : -Math.PI + 0.42, 0, y > 0 ? 1 : [1, 1, -1])); } return s.ekle(sekil().levha(cember(5, 0.01), 0, 0.01, KOYU).bitir(), yerlestir(0, 0.4, 0)).bitir(); }, 0.2, 0.35),
   garaj: tek(garajMaketi, 0.4, 0.2),
+  lig: tek(ligLogosu, -0.16, 0.04),
 };

@@ -35,6 +35,7 @@ import { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
 import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
 import { garajdaBaslat, garajdaKur } from './garajda.js';
+import { kutuKur } from './kutu.js';
 
 
 const $app = document.getElementById('app');
@@ -125,7 +126,7 @@ function anaSayfa() {
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
-      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}"><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></a>` : ''}
+      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}">${simge3('lig')}<div><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></div></a>` : ''}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
@@ -136,8 +137,9 @@ function anaSayfa() {
       <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
-      <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
-  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; temizle = () => { kapatSoz?.(); kapatSimge(); kapatGaraj?.(); };
+      <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>
+    ${site && u ? '<section class="ana-bolum dilek" aria-label="Duygu, dilek ve şikâyet kutusu"></section>' : ''}`;
+  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
   if (site && u) bildirimKur($app, u.id);
 }
 

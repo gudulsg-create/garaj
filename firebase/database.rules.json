@@ -706,6 +706,27 @@
     }
    }
   },
+  "kutu": {
+   "$id": {
+    ".write": "auth != null && !data.exists() && newData.exists() && newData.child('u').val() === root.child('uidler').child(auth.uid).val()",
+    ".validate": "newData.hasChildren(['u', 't', 'm', 'z']) && $id.length <= 24",
+    "u": {
+     ".validate": "newData.isString() && newData.val() === root.child('uidler').child(auth.uid).val()"
+    },
+    "t": {
+     ".validate": "newData.isString() && newData.val().matches(/^(duygu|dilek|sikayet)$/)"
+    },
+    "m": {
+     ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 500"
+    },
+    "z": {
+     ".validate": "newData.val() === now"
+    },
+    "$diger": {
+     ".validate": false
+    }
+   }
+  },
   "sohbet": {
    "$oda": {
     ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",

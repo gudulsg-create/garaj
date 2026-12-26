@@ -159,3 +159,5 @@ tr.ben td{background:light-dark(#ffe9f0,#3a1f45);color:var(--ink)}tr.ben td:firs
 .transfer .dortlu{display:grid;grid-template-columns:repeat(3,1fr) 1.45fr}.transfer .dortlu button{padding-inline:4px;white-space:nowrap}.fen em{font-style:normal}
 /* Tanıtım filmi: dikey, telefonda ekrana sığar */
 .tanitim{margin:18px auto 0;width:min(100%,calc(78vh*9/16))}.tanitim video{display:block;width:100%;height:auto;aspect-ratio:9/16;border-radius:18px;background:var(--gece);object-fit:cover}
+
+.lig-logo{width:76px;height:76px;flex:none;margin:-8px 0}

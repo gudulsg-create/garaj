@@ -1035,3 +1035,11 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .ki-tam .ki-hedef{height:52px;font-size:38px}.ki-tam .ki-islem button{height:42px}.ki-tam .ki-adim{font-size:14px}
 .ki-tam .ki-havuz{max-width:332px;gap:7px}.ki-tam .to-son button{height:42px}
 }
+
+/* Duygu, dilek, şikâyet kutusu */
+.dilek .p3{margin:0;height:clamp(270px,40dvh,360px)}.kt-form{display:grid;gap:12px;align-content:center}.kt-tur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kt-tur label{cursor:pointer}.kt-tur input{position:absolute;opacity:0;width:1px;height:1px}.kt-tur span{display:grid;place-items:center;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 14%,var(--panel));transition:translate .14s,box-shadow .14s}
+.kt-tur input:checked+span{color:#17130f;border-color:#17130f;translate:0 3px;box-shadow:0 1px 0 #17130f}.kt-duygu input:checked+span{background:#f08bac}.kt-dilek input:checked+span{background:#f4b52a}.kt-sikayet input:checked+span{background:#76b4f0}.kt-tur input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.kt-form textarea{width:100%;box-sizing:border-box;min-height:112px;resize:vertical;font:500 17px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kt-form textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}.kt-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}.kt-alt small{color:var(--mut);font-size:14px;line-height:1.35}.kt-alt button{flex:none;min-height:48px}.kt-form .not{margin:0;min-height:1.4em}
+@media(min-width:760px){.dilek{grid-template-columns:1fr 1fr;column-gap:22px}.dilek>h3{grid-column:1/-1}.dilek:not(:has(.p3)) .kt-form{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.kt-tur span{transition:none}}
+.ana-bolum .online-kart.lig-kart{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px 12px 10px}.lig-kart>.s3{width:112px;height:112px}.lig-kart>div{display:grid;gap:4px}

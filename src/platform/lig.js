@@ -2,6 +2,7 @@
 import { onlineMumkun, dinle, oku, guncelle } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
+import { simgeResmi } from './simge-uc.js';
 import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
@@ -12,7 +13,7 @@ export function ligSayfasi(kok) {
   function ac(u) {
     acik = u.id;
     window.garajLig = {
-      ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; },
+      ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; }, logo: simgeResmi('lig'),
       /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */
       sira: async () => { const [sonuc, tekil, ...l] = await Promise.all(['oyunsonu', 'tekil', ...TEKLER.map(([, o]) => `skor/${o}`)].map((y) => oku(y))); const d = coinVerisi(); if (d.hata || d.salonHata || d.kasaHata) throw new Error('kayıtlar eksik'); return ligSirasi(siralamaBolumleri({ ...d, skor: Object.fromEntries(TEKLER.map(([, o], i) => [o, l[i] ?? {}])), tekil: tekil ?? {}, sonuc: sonuc ?? {}, simdi: simdi() }), Object.keys(d.uyeler ?? {})); },
     };

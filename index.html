@@ -1054,6 +1054,14 @@ button.pk-boy{justify-self:center}.on-sayfa .pk-tam button.pk-boy{position:absol
 .ki-tam .ki-havuz{max-width:332px;gap:7px}.ki-tam .to-son button{height:42px}
 }
 
+/* Duygu, dilek, şikâyet kutusu */
+.dilek .p3{margin:0;height:clamp(270px,40dvh,360px)}.kt-form{display:grid;gap:12px;align-content:center}.kt-tur{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.kt-tur label{cursor:pointer}.kt-tur input{position:absolute;opacity:0;width:1px;height:1px}.kt-tur span{display:grid;place-items:center;min-height:48px;border-radius:14px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font-weight:800;box-shadow:0 4px 0 color-mix(in srgb,var(--ink) 14%,var(--panel));transition:translate .14s,box-shadow .14s}
+.kt-tur input:checked+span{color:#17130f;border-color:#17130f;translate:0 3px;box-shadow:0 1px 0 #17130f}.kt-duygu input:checked+span{background:#f08bac}.kt-dilek input:checked+span{background:#f4b52a}.kt-sikayet input:checked+span{background:#76b4f0}.kt-tur input:focus-visible+span{outline:3px solid var(--acc);outline-offset:2px}
+.kt-form textarea{width:100%;box-sizing:border-box;min-height:112px;resize:vertical;font:500 17px/1.45 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px}.kt-form textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}.kt-alt{display:flex;align-items:center;justify-content:space-between;gap:12px}.kt-alt small{color:var(--mut);font-size:14px;line-height:1.35}.kt-alt button{flex:none;min-height:48px}.kt-form .not{margin:0;min-height:1.4em}
+@media(min-width:760px){.dilek{grid-template-columns:1fr 1fr;column-gap:22px}.dilek>h3{grid-column:1/-1}.dilek:not(:has(.p3)) .kt-form{grid-column:1/-1}}
+@media(prefers-reduced-motion:reduce){.kt-tur span{transition:none}}
+.ana-bolum .online-kart.lig-kart{display:grid;grid-template-columns:112px minmax(0,1fr);align-items:center;gap:14px;padding:12px 16px 12px 10px}.lig-kart>.s3{width:112px;height:112px}.lig-kart>div{display:grid;gap:4px}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -1438,7 +1446,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.1 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.2 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -20984,6 +20992,46 @@ function istatistikSayfasi(kok, secilen) {
 
 return { istatistikSayfasi };
 })();
+M["lig-logo.js"] = (() => {
+// Garaj Ligi logosu — kendi çizimimiz: üstü gümüş, altı mor kabartma levha, tek çizgi harflerle GARAJ LİGİ ve altta top.
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { topModeli } = M["penalti-uc.js"];
+
+const PI = Math.PI; const KOSE = 0.44; const PAH = 0.09;
+const rgb = (h) => [h >> 16 & 255, h >> 8 & 255, h & 255].map((x) => x / 255);
+const gecis = (duraklar, u) => { const i = Math.min(duraklar.length - 2, Math.floor(u * (duraklar.length - 1))); const o = u * (duraklar.length - 1) - i; const [a, b] = [rgb(duraklar[i]), rgb(duraklar[i + 1])]; return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * o).concat(0); };
+/** Levhanın yükseklikle değişen rengi: üst yarı gümüş, alt yarı mor. */
+const fon = (y) => (y >= 0 ? gecis([0xc3c5cc, 0xe9eaee, 0xffffff], Math.min(1, y)) : gecis([0x241a55, 0x4a2688, 0x7c4bb4], Math.max(0, 1 + y)));
+const yarim = (y) => { const d = Math.abs(y) - (1 - KOSE); return d <= 0 ? 1 : 1 - KOSE + Math.sqrt(Math.max(0, KOSE * KOSE - d * d)); };
+const CEVRE = (() => { const l = []; const ic = 1 - KOSE; [[ic, ic, 0], [-ic, ic, 1], [-ic, -ic, 2], [ic, -ic, 3]].forEach(([x, y, q]) => { for (let i = 0; i <= 10; i++) { const a = (q + i / 10) * PI / 2; l.push([x + KOSE * Math.cos(a), y + KOSE * Math.sin(a), Math.cos(a), Math.sin(a)]); } if (q === 1 || q === 3) l.push([q === 1 ? -1 : 1, 0, q === 1 ? -1 : 1, 0]); }); return l; })();
+
+const yay = (x, y, rx, ry, a, b, n = 14) => Array.from({ length: n + 1 }, (_, i) => { const t = (a + (b - a) * (i / n)) * PI / 180; return [x + rx * Math.cos(t), y + ry * Math.sin(t)]; });
+// Harfler 1 birim boyunda; [en, çizgiler]
+const HARF = {
+  G: [0.9, [[...yay(0.45, 0.5, 0.45, 0.5, 48, 360, 26), [0.52, 0.5]]]],
+  A: [0.8, [[[0, 0], ...yay(0.4, 0.6, 0.4, 0.4, 180, 0), [0.8, 0]], [[0, 0.34], [0.8, 0.34]]]],
+  R: [0.74, [[[0, 0], [0, 1], ...yay(0.42, 0.72, 0.3, 0.28, 90, -90), [0, 0.44]], [[0.38, 0.44], [0.74, 0]]]],
+  J: [0.5, [[[0.5, 1], ...yay(0.25, 0.3, 0.25, 0.3, 0, -170)]]],
+  L: [0.52, [[[0, 1], [0, 0], [0.52, 0]]]],
+  İ: [0, [[[0, 0], [0, 0.68]], [[0, 1], [0, 1.001]]]],
+};
+function yazi(s, metin, orta, boy, ara, kalin, z, boya) {
+  const l = [...metin].map((h) => HARF[h]); let x = -(l.reduce((t, [en]) => t + en, 0) + ara * (l.length - 1)) * boy / 2;
+  for (const [en, cizgi] of l) { for (const c of cizgi) c.forEach(([a, b], i) => { const p = [x + a * boy, orta + (b - 0.5) * boy, z]; const r = boya(b); s.kure(...p, kalin, kalin, kalin, r, 7, 10); if (i) s.cubuk([x + c[i - 1][0] * boy, orta + (c[i - 1][1] - 0.5) * boy, z], p, kalin, r, 10); }); x += (en + ara) * boy; }
+}
+function ligLogosu() {
+  const s = sekil(); const on = 0.17;
+  for (const [a, b] of [[0, 1], [-1, 0]]) s.yuzey(1, 22, (u, w) => { const y = a + (b - a) * w; return [(u * 2 - 1) * yarim(y), y, on]; }, (u, w) => fon(a === 0 ? w : w - 1.0001)).yuzey(1, 22, (u, w) => { const y = a + (b - a) * w; return [(1 - u * 2) * yarim(y), y, -on]; }, (u, w) => fon(a === 0 ? w : w - 1.0001));
+  const n = CEVRE.length; const nokta = (u) => { const k = u * n; const i = Math.floor(k) % n; const o = k - Math.floor(k); const [p, q] = [CEVRE[i], CEVRE[(i + 1) % n]]; return p.map((v, j) => v + (q[j] - v) * o); };
+  s.yuzey(n, 8, (u, w) => { const [x, y, a, b] = nokta(u); const t = PI * (1 - w); return [x + a * PAH * Math.sin(t), y + b * PAH * Math.sin(t), on * Math.cos(t)]; }, (u) => fon(nokta(u)[1]));
+  yazi(s, 'GARAJ', 0.45, 0.36, 0.24, 0.043, on + 0.03, (b) => gecis([0x2a1a63, 0x5a2ea0, 0x7a3fc0], Math.min(1, Math.max(0, b))));
+  yazi(s, 'LİGİ', -0.27, 0.32, 0.34, 0.038, on + 0.03, (b) => gecis([0xd4d6de, 0xffffff], Math.min(1, Math.max(0, b))));
+  return s.ekle(topModeli(), yerlestir(0, -0.72, on + 0.06, 0.3, 0.4, 0, 0.17)).bitir();
+}
+
+return { ligLogosu };
+})();
 M["simge-model.js"] = (() => {
 // Garaj 3B — ana ekrandaki simgelerin modelleri. parca(): ağlar, diz(t): t anındaki duruşlar, ry: durağan bakış açısı. Boy ve orta nokta kendiliğinden ayarlanır.
 const { sekil, cember } = M["../uc/sekil.js"];
@@ -20995,6 +21043,7 @@ const { ucakModeli, pervaneModeli } = M["../oyunlar/gece/model.js"];
 const { jet } = M["../oyunlar/irtifa/irtifa-uc.js"];
 const { topModeli } = M["penalti-uc.js"];
 const { NESNE } = M["../parti/nesne.js"];
+const { ligLogosu } = M["lig-logo.js"];
 
 const TEN = 0xf2bd8e; const KOYU = 0x22252a; const ALTIN = 0xf4bd2f; const KIRMIZI = 0xd8402f; const AHSAP = 0x9a5a2a; const KREM = 0xfff6e0; const D = Math.PI / 2;
 const goz = (s, y = 1.02, z = 0.66, r = 0.13) => { for (const x of [-0.27, 0.27]) s.kure(x, y, z, r, r * 1.15, 0.08, 0xffffff, 8, 12).kure(x + 0.03, y - 0.01, z + 0.07, r * 0.5, r * 0.6, 0.04, KOYU, 6, 10); return s; };
@@ -21051,6 +21100,7 @@ const SIMGELER = {
   sohbet: { ry: 0.25, parca: () => ({ a: balon(0x35a86b, 0xffffff), b: balon(KREM, KOYU) }), diz: () => ({ a: yerlestir(-0.26, 0.95, -0.2), b: yerlestir(0.3, 0.1, 0.25, 0, 0, 0, [-0.82, 0.82, 0.82]) }) },
   nasil: tek(() => { const s = sekil(); for (const y of [-1, 1]) { s.ekle(sekil().kutu(0.52, 0, 0, 1.08, 1.5, 0.1, 0.04, KIRMIZI).kutu(0.5, 0, 0.09, 0.98, 1.38, 0.12, 0.04, 0xfffaf0).kutu(0.5, 0.38, 0.155, 0.66, 0.09, 0.03, 0.01, KOYU).kutu(0.5, 0.12, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).kutu(0.5, -0.1, 0.155, 0.66, 0.07, 0.03, 0.01, 0x9aa5ad).bitir(), yerlestir(0, 0.4, 0, 0, y > 0 ? -0.42 : -Math.PI + 0.42, 0, y > 0 ? 1 : [1, 1, -1])); } return s.ekle(sekil().levha(cember(5, 0.01), 0, 0.01, KOYU).bitir(), yerlestir(0, 0.4, 0)).bitir(); }, 0.2, 0.35),
   garaj: tek(garajMaketi, 0.4, 0.2),
+  lig: tek(ligLogosu, -0.16, 0.04),
 };
 
 return { SIMGELER };
@@ -21962,6 +22012,7 @@ M["lig.js"] = (() => {
 const { onlineMumkun, dinle, oku, guncelle } = M["bulut.js"];
 const { aktifUye, uyeDinle } = M["online.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi } = M["coin.js"];
+const { simgeResmi } = M["simge-uc.js"];
 const { siralamaBolumleri, ligSirasi, TEKLER } = M["siralama-mantik.js"];
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
@@ -21972,7 +22023,7 @@ function ligSayfasi(kok) {
   function ac(u) {
     acik = u.id;
     window.garajLig = {
-      ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; },
+      ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = ''; }, logo: simgeResmi('lig'),
       /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */
       sira: async () => { const [sonuc, tekil, ...l] = await Promise.all(['oyunsonu', 'tekil', ...TEKLER.map(([, o]) => `skor/${o}`)].map((y) => oku(y))); const d = coinVerisi(); if (d.hata || d.salonHata || d.kasaHata) throw new Error('kayıtlar eksik'); return ligSirasi(siralamaBolumleri({ ...d, skor: Object.fromEntries(TEKLER.map(([, o], i) => [o, l[i] ?? {}])), tekil: tekil ?? {}, sonuc: sonuc ?? {}, simdi: simdi() }), Object.keys(d.uyeler ?? {})); },
     };
@@ -22730,6 +22781,96 @@ function garajdaKur(kok) {
 
 return { garajdaBaslat, garajdaKur };
 })();
+M["kutu-mantik.js"] = (() => {
+// Garaj — duygu, dilek ve şikâyet kutusu: not türleri ve kaydın biçimi (firebase/database.rules.json ile aynı sınırlar).
+const NOT_SINIR = 500;
+const TURLER = {
+  duygu: { ad: 'Duygu', renk: 0xe56b93, ornek: 'Garaj sana ne hissettiriyor?' },
+  dilek: { ad: 'Dilek', renk: 0xf4b52a, ornek: 'Ne eklensin, ne değişsin?' },
+  sikayet: { ad: 'Şikâyet', renk: 0x3f8fe0, ornek: 'Ne bozuk, ne canını sıkıyor?' },
+};
+const notTemizle = (m) => String(m ?? '').replace(/\r/g, '').replace(/[^\S\n]+/g, ' ').replace(/ ?\n ?/g, '\n').replace(/\n{3,}/g, '\n\n').trim().slice(0, NOT_SINIR).trim();
+/** Kutuya atılacak kayıt; gönderilemeyecek notta null. */
+function notKaydi(uye, tur, metin, zaman) { const m = notTemizle(metin); return uye && Object.hasOwn(TURLER, tur) && m ? { u: uye, t: tur, m, z: zaman } : null; }
+/** Zamana göre sıralanan kısa kimlik. */
+const notKimligi = (an) => `${an.toString(36).padStart(9, '0')}-${Math.random().toString(36).slice(2, 8).padEnd(6, '0')}`;
+
+return { NOT_SINIR, TURLER, notTemizle, notKaydi, notKimligi };
+})();
+M["../parti/kutu-uc.js"] = (() => {
+// Garaj 3B — sehpanın üstündeki dilek kutusu: yazdıkça kâğıtta görünür, gönderince kâğıt katlanıp yarıktan içeri düşer.
+const { sekil } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { mekan, masa } = M["../parti/mekan.js"];
+const { birim, css, konfeti, kutucuk, sigan, tabela } = M["../parti/sahne.js"];
+
+const MASA = 0.56; const EN = 1.7; const BOY = 1.12; const DERIN = 1.1;
+/** Kutu kapağının yüksekliği. */
+const KUTU_UST = MASA + BOY + 0.1;
+const KAGIT = 1.2; const HAVADA = KUTU_UST + 0.82; const YENI = 1.7;
+const yum = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+/** t: gönderildikten sonra geçen saniye. → {y: kâğıdın ortası, boy, icerde} */
+function kagitYolu(t) {
+  const boy = KAGIT * (1 - 0.5 * yum(t / 0.4)); const dus = Math.min(1, Math.max(0, (t - 0.5) / 0.5)); const son = MASA + 0.42;
+  return { y: HAVADA + 0.12 * yum(t / 0.4) * (1 - dus) - (HAVADA - son) * dus * dus, boy, icerde: t >= 1 };
+}
+const kutuAgi = () => {
+  const s = sekil().kutu(0, BOY / 2, 0, EN, BOY, DERIN, 0.06, 0xa9682f); for (const y of [0.2, BOY - 0.16]) s.kutu(0, y, 0, EN + 0.05, 0.1, DERIN + 0.05, 0.03, 0x6d3d18);
+  for (const x of [-1, 1]) for (const z of [-1, 1]) s.kutu(x * (EN / 2 - 0.04), BOY / 2, z * (DERIN / 2 - 0.04), 0.16, BOY, 0.16, 0.04, 0x7f4a1f);
+  s.kutu(0, BOY + 0.04, 0, EN + 0.18, 0.12, DERIN + 0.18, 0.05, 0xc07f40).kutu(0, BOY + 0.1, 0, 1.24, 0.035, 0.26, 0.015, 0xe9c46a).kutu(0, BOY + 0.112, 0, 1.08, 0.025, 0.12, 0, 0x120b06);
+  return s.kure(0, 0.2, DERIN / 2 + 0.05, 0.09, 0.09, 0.06, 0xe9c46a, 10, 16).bitir();
+};
+/** durum: {tur: {ad, renk}, metin, no: atılan not sayısı, atilan: {tur, metin}} */
+const KUTU = {
+  kare(K, d) {
+    const l = []; const isik = mekan(K, l, 'garaj', 1.5, 0, 2.2); masa(K, l, 1.35, 0xf0dfc0); const t = d.no ? K.gecen('at', d.no, true) : Infinity; const c = css(d.tur.renk);
+    const vur = K.az || t < 0.95 || t > 1.6 ? 0 : Math.sin((t - 0.95) * 26) * Math.exp(-(t - 0.95) * 7); const M = yerlestir(0, MASA, 0, 0, 0, vur * 0.03, [1 + vur * 0.03, 1 - vur * 0.05, 1 + vur * 0.03]);
+    l.push({ a: K.ag('dkutu', kutuAgi), m: M, p: 0.4 });
+    tabela(K, l, 'dk', d.tur.ad, yerlestir(0, MASA + 0.6, DERIN / 2 + 0.04), 1.3, 0.42, { px: 260, cerceve: 0x6d3d18, kalin: 0.08, isi: 0.4 }, (g, w, h) => { kutucuk(g, 0, 0, w, h, 0, c); g.fillStyle = '#17130f'; sigan(g, d.tur.ad.toLocaleUpperCase('tr'), w / 2, h / 2, w - 30, h - 16, 74); });
+    const yeni = t > YENI; const gosteri = yeni || !d.atilan ? d : d.atilan; const gir = yeni && Number.isFinite(t) && !K.az ? 1 - yum((t - YENI) / 0.6) : 0; const y = yeni || K.az ? { y: HAVADA + gir * 1.6, boy: KAGIT, icerde: false } : kagitYolu(t);
+    if (!y.icerde) {
+      const r = css(gosteri.tur.renk); const sal = yeni && !K.az ? Math.sin(K.t * 1.6) : 0; const Y = y.y + sal * 0.04;
+      const D = K.yazi('kagit', `${gosteri.tur.ad}|${gosteri.metin}`, 400, 480, (g, w, h) => { kutucuk(g, 0, 0, w, h, 0, '#fffaf0'); kutucuk(g, 0, 0, w, 62, 0, r); g.fillStyle = '#17130f'; sigan(g, gosteri.tur.ad, w / 2, 32, w - 30, 56, 40); g.fillStyle = gosteri.metin ? '#26211b' : '#7b7266'; const m = gosteri.metin || 'Yaz, kutuya at'; sigan(g, m.length > 150 ? `${m.slice(0, 150).trim()}…` : m, w / 2, 270, w - 44, h - 110, 58, { kalin: 700, enAz: 26 }); });
+      l.push({ a: birim.kutu(K), m: yerlestir(0, Y, 0, 0, sal * 0.06, sal * 0.02, [1, y.boy, 0.03]), r: 0xfffaf0, p: 0.1 }, { a: birim.levha(K), m: yerlestir(sal * 0.0012, Y, 0.022, 0, sal * 0.06, sal * 0.02, [0.5, y.boy / 2, 1]), d: D, i: 0.45, g: false, p: 0 });
+    }
+    if (t > 1 && t < 4) konfeti(K, l, t - 1, [0, KUTU_UST, 0.4], 1.8, 34);
+    return { ...isik, goz: [0.5, 2.75, 5.9], hedef: [0, 1.62, 0], aci: Math.min(0.95, Math.max(0.56, 0.62 / Math.min(1, K.oran * 1.05))), sal: 0.05, golge: { m: [0, 1.2, 0], r: 3.4 }, l, dokun: [{ id: 'yaz', p: [0, 1.7, 0.4], w: 0.95, h: 1.3 }] };
+  },
+};
+
+return { KUTU_UST, kagitYolu, KUTU };
+})();
+M["kutu.js"] = (() => {
+// Garaj — ana sayfanın en altındaki duygu, dilek ve şikâyet kutusu. Notları uygulamada kimse okuyamaz; yönetici veri tabanından okur.
+const { yaz } = M["bulut.js"];
+const { TURLER, NOT_SINIR, notKaydi, notKimligi } = M["kutu-mantik.js"];
+const { sahneBagla } = M["../parti/bagla.js"];
+const { KUTU } = M["../parti/kutu-uc.js"];
+const { efekt } = M["efekt.js"];
+
+const taslak = { tur: 'dilek', metin: '' }; // ana sayfa yeniden çizilince yazılan kaybolmasın
+/** Bölümü kurar; dönen işlev kapatır. */
+function kutuKur(kok, uyeId) {
+  kok.innerHTML = `<h3>Duygu, dilek, şikâyet kutusu</h3><form class="kt-form">
+    <div class="kt-tur" role="radiogroup" aria-label="Notun türü">${Object.entries(TURLER).map(([k, t]) => `<label class="kt-${k}"><input type="radio" name="kt-tur" value="${k}"${k === taslak.tur ? ' checked' : ''}><span>${t.ad}</span></label>`).join('')}</div>
+    <textarea maxlength="${NOT_SINIR}" rows="4" aria-label="Notun"></textarea>
+    <div class="kt-alt"><small>Adınla yöneticiye gider, grupta görünmez.</small><button type="submit" class="dugme">Kutuya at</button></div><p class="not" role="status"></p></form>`;
+  const form = kok.querySelector('form'); const alan = kok.querySelector('textarea'); const tus = kok.querySelector('[type=submit]'); const bilgi = kok.querySelector('[role=status]'); let no = 0; let atilan = null; let gidiyor = false; let kapandi = false;
+  const uc = sahneBagla(kok, form, KUTU, () => alan.focus());
+  const goster = () => { alan.placeholder = TURLER[taslak.tur].ornek; tus.disabled = gidiyor || !alan.value.trim(); uc?.goster({ tur: TURLER[taslak.tur], metin: taslak.metin.trim(), no, atilan }); };
+  alan.value = taslak.metin; alan.addEventListener('input', () => { taslak.metin = alan.value; bilgi.textContent = ''; goster(); });
+  form.addEventListener('change', (e) => { if (e.target.name === 'kt-tur') { taslak.tur = e.target.value; efekt('tik'); goster(); } });
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault(); const kayit = notKaydi(uyeId, taslak.tur, alan.value, { '.sv': 'timestamp' }); if (!kayit || gidiyor) return;
+    gidiyor = true; alan.readOnly = true; bilgi.textContent = 'Gönderiliyor…'; goster(); const saat = setTimeout(() => { if (!kapandi) bilgi.textContent = 'Bağlantı yavaş. Sayfayı kapatma, internet gelince gidecek.'; }, 8000);
+    try { await yaz(`kutu/${notKimligi(Date.now())}`, kayit); taslak.metin = ''; atilan = { tur: TURLER[kayit.t], metin: kayit.m }; no++; if (!kapandi) { alan.value = ''; bilgi.textContent = 'Notun kutuda. Teşekkürler.'; efekt('sayfa'); setTimeout(() => { if (!kapandi) efekt('tak'); }, 950); } } catch { if (!kapandi) bilgi.textContent = 'Gönderilemedi. Yazdığın duruyor, birazdan yeniden dene.'; }
+    clearTimeout(saat); gidiyor = false; if (!kapandi) { alan.readOnly = false; goster(); }
+  });
+  goster(); return () => { kapandi = true; uc?.kapat(); };
+}
+
+return { kutuKur };
+})();
 M["ana.js"] = (() => {
 const { efekt } = M["efekt.js"];
 const { gorsel } = M["efekt-gorsel.js"];
@@ -22768,6 +22909,7 @@ const { coinBaslat, coinDinle, coinVerisi, simdi, COIN_SVG } = M["coin.js"];
 const { lobiVarlik } = M["bulut.js"];
 const { cagriKatmani } = M["lobi.js"];
 const { garajdaBaslat, garajdaKur } = M["garajda.js"];
+const { kutuKur } = M["kutu.js"];
 
 
 const $app = document.getElementById('app');
@@ -22858,7 +23000,7 @@ function anaSayfa() {
     <div id="bekleyen">${bekleyenler()}</div>
     <section class="ana-bolum vitrin"><h3>Herkes kendi evinde</h3>
       ${bolumKart('salon', '12 masa oyunu ve her akşam turnuva. Kimse yoksa botlarla oyna.')}
-      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}"><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></a>` : ''}
+      ${site ? `<a class="online-kart lig-kart" href="${u ? '#lig' : '#giris'}">${simge3('lig')}<div><b>Garaj Ligi</b><span>Süper Lig’den bir kulüp seç, kadronu kur. Her akşam 20.30’da maçın var.</span></div></a>` : ''}
       ${site ? `<a class="misafir-kart" href="#misafir"><b>${u ? 'Üye olmayan biriyle oyna' : 'Üye değil misin?'}</b><span>${u ? 'Linki gönder, adını yazıp otursun.' : 'Adını yaz; tavla, satranç, dama, sudoku ya da Kapak Maçı oyna. Şifre yok.'}</span></a>` : ''}</section>
     <section class="ana-bolum"><h3>Yan yanayız</h3>
       <div class="parti">${OYUNLAR.map((o) => `<a class="parti-kart" href="#${o.id}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.oyuncu.replace(' · tek telefon', '').replace('2 takım · ', ''))}</small></a>`).join('')}</div>
@@ -22869,8 +23011,9 @@ function anaSayfa() {
       <div class="bolumler">${bolumKart('mac', 'GS, FB ve BJK maçları, hakemler ve skor tahmini.')}${bolumKart('onbir', u ? onbirDurumu() : '4-4-2 haftanın en iyilerini seç.')}</div>
       </section>
     <section class="ana-bolum"><h3>Grup</h3>
-      <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>`;
-  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; temizle = () => { kapatSoz?.(); kapatSimge(); kapatGaraj?.(); };
+      <div class="grup">${[['bulusma', '#bulusma', 'Buluşma', u ? bulusmaDurumu().yazi : 'Gün ve yer anketi.'], ['siralama', '#siralama', 'Sıralama', 'Her oyunun ilk üçü.'], ['istatistik', '#istatistik', 'İstatistik', 'Kim kimi yeniyor?'], ['sohbet', '#salon/sohbet', 'Sohbet', 'Grupla yazış.'], ['nasil', '#nasil', 'Nasıl oynanır?', 'Bütün oyunların kuralı.']].map(grupKart).join('')}</div></section>
+    ${site && u ? '<section class="ana-bolum dilek" aria-label="Duygu, dilek ve şikâyet kutusu"></section>' : ''}`;
+  const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); const kapatSimge = simgeCanlandir($app); const gr = $app.querySelector('.garajda'); const kapatGaraj = gr ? garajdaKur(gr) : null; const dk = $app.querySelector('.dilek'); const kapatKutu = dk ? kutuKur(dk, u.id) : null; temizle = () => { kapatSoz?.(); kapatSimge(); kapatGaraj?.(); kapatKutu?.(); };
   if (site && u) bildirimKur($app, u.id);
 }
 
