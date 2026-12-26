@@ -16,7 +16,7 @@ import { sonucKaydet } from './sonuc-kayit.js';
 import { dovusKaydi } from './siralama-mantik.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000;
+const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000; const HAZIR_BEKLE = 6000;
 const baslatMac = async (kod, oda) => { const mac = yeniMac(oda, 90, ZAMAN); if (!mac) throw new Error('En az 2 kişi gerekli.'); mac.yer = YERLER.includes(oda.ayar?.yer) ? oda.ayar.yer : 'bulusma'; await sil(`oylar/${kod}`).catch(() => {}); await guncelle(`odalar/${kod}`, { durum: 'oyun', mac }); };
 /** Karşıdan gelen dövüşçü bilgisi; bozuksa güvenli değerler. */
 const dovuscu = (h) => ({ tip: OZELLER.includes(h?.tip) ? h.tip : 'penalti', renk: RENKLER.includes(h?.renk) ? h.renk : RENKLER[1], yuz: yuzAyari(h?.yuz), v: h?.v });
@@ -41,7 +41,7 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
   /** Tek maç: oynayan ya da izleyen. */
   const kur = () => {
     O?.kapat(); M = oda.mac; menu = false; const no = M.no; const kim = [M.ikili.a, M.ikili.b]; const ben = kim.indexOf(uye.id); const karsi = kim[1 - ben]; const yol = `oylar/${kod}/m${no}`; const izYol = `oylar/${kod}/i${no}`; const hazir = [null, null]; const oturum = Math.random().toString(36).slice(2, 10);
-    let V = null; let A = null; let hat = null; let iz = null; let dur = null; let bitti = false; let son = null; let bekle = Date.now(); let iste = false; let yazildi = false; let sesli = false; let kesik = false; let kayitNo = 0; let kayitBitti = false; let artik = 0; let onar = 0; let surum = false; let galipZ = 0; let sirada = false; const keser = [];
+    let V = null; let A = null; let hat = null; let iz = null; let dur = null; let bitti = false; let son = null; let bekle = Date.now(); let iste = false; let yazildi = false; let sesli = false; let kesik = false; let kayitNo = 0; let kayitBitti = false; let artik = 0; let onar = 0; let surum = false; let galipZ = 0; let sirada = false; let hazirZ = 0; let kurulan = true; const keser = [];
     kok.innerHTML = `<p class="not">${ben < 0 ? `${esc(kisa(kim[0]))} ile ${esc(kisa(kim[1]))} dövüşüyor, bağlanılıyor…` : 'Rakibin bekleniyor…'}</p>`;
     const galipYaz = (k) => { if (yazildi || !bagli) return; yazildi = true; yaz(`odalar/${kod}/galip/g${no}`, k).catch(() => { yazildi = false; }); };
     const sahneAc = () => {
@@ -68,6 +68,7 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
     dur = dongu(1 / 60, () => {
       if (ben < 0) { if (iz) { if (iz.kalan) V.olaylar(iz.ilerle(), iz.s); V.ilerle(iz.s, iz.s.faz === 'mac'); } return; }
       if (!A || !basladi() || surum) return; kesik = false;
+      if (kurulan) { hazirZ ||= Date.now(); if (!V.hazir() && Date.now() - hazirZ < HAZIR_BEKLE) { hat.gonder(paket); return; } kurulan = false; } // modeller dövüşün ortasında yüklenip dondurmasın; paket gider, rakip bekler
       if (!iste && !A.beklesinMi()) { const t = menu || galip() ? 0 : V.tus(); if (A.ilerlet(t)) { V.olaylar(A.olaylar().filter((o) => o.ad !== 'macbitti'), A.s); V.ilerle(A.s, A.s.faz === 'mac'); } else kesik = true; }
       if (!galip() || artik++ < 300) hat.gonder(paket); // sonuçtan sonra 5 saniye daha: karşı taraf da son kareyi görsün
       for (const o of A.kesinler()) if (o.ad === 'macbitti' && ben === 0) galipYaz(kim[o.kazanan]); if (ben === 0 && !kayitBitti) { kayitBitti = A.onayli.s.faz === 'mac'; const k = A.kayitAl(kayitBitti ? 1 : 60); if (k) { yaz(`${izYol}/${uye.id}/k${kayitNo}`, k).catch(() => {}); kayitNo++; } }
@@ -89,7 +90,7 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
       const suren = ben < 0 ? iz?.s : A?.s; const oynuyor = suren && suren.faz !== 'mac' && (ben >= 0 ? false : iz.kalan > 0);
       if (g && !oynuyor) { if (!sesli) { sesli = true; if (ben >= 0) { efekt(g === uye.id ? 'kazan' : g === 'berabere' ? 'beraber' : 'kaybet'); V.cal(g === uye.id ? 'galip' : 'maglup'); } } V.haber(''); V.panel(sonucHtml(g), 'sonuc'); return; }
       V.panel(menu ? `<h2>Menü</h2><p>Dövüş durmuyor, rakibin bekliyor.</p><button type="button" class="ana" data-gd="devam">Dövüşe dön</button><button type="button" data-gd="cik">Dövüşten çık</button>` : '');
-      const sus = ben >= 0 && basladi() ? Date.now() - Math.max(hat?.haber ?? 0, bekle) : 0; V.haber(ben < 0 ? (iz.gelen ? (iz.kalan ? 'İzliyorsun' : '') : 'Dövüş başlıyor') : !bagli ? 'İnternetin koptu, yeniden bağlanıyor' : iste ? 'Dövüşe geri dönüyorsun' : kesik && sus > 700 ? 'Rakibin bağlantısı bekleniyor' : '');
+      const sus = ben >= 0 && basladi() ? Date.now() - Math.max(hat?.haber ?? 0, bekle) : 0; V.haber(ben < 0 ? (iz.gelen ? (iz.kalan ? 'İzliyorsun' : '') : 'Dövüş başlıyor') : !bagli ? 'İnternetin koptu, yeniden bağlanıyor' : iste ? 'Dövüşe geri dönüyorsun' : kurulan && hazirZ ? 'Dövüş yeri hazırlanıyor' : kesik && sus > 700 ? 'Rakibin bağlantısı bekleniyor' : '');
     };
     const sonucHtml = (g) => {
       const s = ben < 0 ? iz?.s : A?.onayli.s; const oynandi = s?.faz === 'mac'; const ikili = sonrakiIkili(oda); const yon = yonetenKim(oda) === uye.id; const l = Object.entries(oda.oyuncular).map(([id, x]) => ({ id, ad: x.ad, g: galibiyet(oda.galip, id) })).sort((a, b) => b.g - a.g);

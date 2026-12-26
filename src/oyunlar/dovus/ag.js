@@ -5,7 +5,7 @@ import { macKur, adim } from './dovus.js';
 /** Kural değişince artır: iki telefonda farklı sürüm varsa maç başlamaz. */
 export const SURUM = 1;
 export const GECIKME = 3;
-export const EN_COK = 18;
+export const EN_COK = 30; // rakibin tuşu en çok bu kadar kare tahminle beklenir, sonra oyun durur
 const OZET_ARA = 120;
 export const kopya = (s) => ({ ...s, olay: [], mermi: s.mermi.map((q) => ({ ...q })), o: s.o.map((f) => ({ ...f })) });
 /** Durumun kısa özeti: iki telefonun ayrışıp ayrışmadığını gösterir. */

@@ -1460,7 +1460,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 8.1.11 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
+<footer class="alt">Garaj 8.1.12 · Kapış! paketleri 12 Aralık 2026'da doğrulandı</footer>
 <script>
 {
 const M = {};
@@ -11908,7 +11908,7 @@ const { macKur, adim } = M["../oyunlar/dovus/dovus.js"];
 /** Kural değişince artır: iki telefonda farklı sürüm varsa maç başlamaz. */
 const SURUM = 1;
 const GECIKME = 3;
-const EN_COK = 18;
+const EN_COK = 30; // rakibin tuşu en çok bu kadar kare tahminle beklenir, sonra oyun durur
 const OZET_ARA = 120;
 const kopya = (s) => ({ ...s, olay: [], mermi: s.mermi.map((q) => ({ ...q })), o: s.o.map((f) => ({ ...f })) });
 /** Durumun kısa özeti: iki telefonun ayrışıp ayrışmadığını gösterir. */
@@ -12772,6 +12772,22 @@ function cal(ad, guc = 1) { if (!c || !sesAcik() || c.state !== 'running') retur
 
 return { sesAc, cal };
 })();
+M["../oyunlar/dovus/parmak.js"] = (() => {
+// Garaj Dövüşü — hangi parmak neyi tutuyor? Durum her olayda ekrandaki parmakların tam listesinden baştan hesaplanır; kaçan bir "parmak kalktı" haberi kolu ya da tuşu kilitleyemez.
+function parmakKur() {
+  let kolda = null; let bilinen = new Set();
+  return {
+    /** canli: ekrandaki bütün parmaklar [{ id, yer: 'kol' ya da tuş biti, x, y }]. → { kol: kolu tutan parmak ya da null, tus: basılı tuşlar, basildi: yeni basılanlar } */
+    esle(canli) {
+      const kol = canli.find((p) => p.yer === 'kol' && p.id === kolda) ?? canli.find((p) => p.yer === 'kol') ?? null; kolda = kol?.id ?? null; let tus = 0; let basildi = 0;
+      for (const p of canli) if (p.yer !== 'kol') { tus |= p.yer; if (!bilinen.has(p.id)) basildi |= p.yer; }
+      bilinen = new Set(canli.map((p) => p.id)); return { kol, tus, basildi };
+    },
+  };
+}
+
+return { parmakKur };
+})();
 M["../oyunlar/dovus/ekran.js"] = (() => {
 // Garaj Dövüşü — dövüş ekranı: 3B sahne, can çubukları, tuşlar, duyurular. Tek kişilik ve online maç bunu kullanır.
 const { TUS, CAN, GEREKEN, GUC, OZELLER } = M["../oyunlar/dovus/dovus.js"];
@@ -12779,6 +12795,7 @@ const { sahneKur } = M["../oyunlar/dovus/sahne.js"];
 const { YERLER } = M["../oyunlar/dovus/yerler.js"];
 const { yuzYap } = M["../oyunlar/dovus/yuz.js"];
 const { sesAc, cal } = M["../oyunlar/dovus/ses.js"];
+const { parmakKur } = M["../oyunlar/dovus/parmak.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const OZEL_AD = { penalti: 'Penaltı', koz: 'Koz', kapis: 'Kapış', duses: 'Düşeş' };
@@ -12809,15 +12826,19 @@ function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   kisi.forEach((k, i) => { E[`ad${i}`].textContent = k.ad; const f = E[`foto${i}`]; if (k.foto) f.style.backgroundImage = `url("${k.foto}")`; else f.textContent = (k.ad || 'G')[0].toLocaleUpperCase('tr'); yuzYap(k.foto, k.yuz).then((y) => { if (!y || kapandi) return; gor[i].yuz = y.tuval; gor[i].ten = y.ten; goster('yuzle', i); }); });
 
   // Tuşlar
-  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; let no = null; const birakHepsi = () => { tuslar.clear(); kol = 0; no = null; bekleyen = 0; topuz(0, 0); kutu.querySelectorAll('.basili').forEach((b) => b.classList.remove('basili')); };
-  const tut = (b, e) => { try { b.setPointerCapture(e.pointerId); } catch { /* parmak çoktan kalktı */ } }; // kalktığı duyulmayan parmak tuşu kilitlemesin diye her yeni dokunuş eskisinin yerine geçer
+  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; let basili = 0; const birakHepsi = () => { tuslar.clear(); kol = 0; basili = 0; bekleyen = 0; topuz(0, 0); kutu.querySelectorAll('.basili').forEach((b) => b.classList.remove('basili')); }; // parmak hâlâ ekrandaysa ilk kıpırtıda yeniden okunur
   if (ben >= 0) {
     dinle(window, 'keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { is('dur'); return; } const t = KLAVYE[e.code]; if (t && kutu.dataset.ekran === 'dovus') { e.preventDefault(); if (!e.repeat) { tuslar.add(`${t}:${e.code}`); bekleyen |= t; sesAc(); } } }); dinle(window, 'keyup', (e) => { const t = KLAVYE[e.code]; if (t) tuslar.delete(`${t}:${e.code}`); }); dinle(window, 'blur', birakHepsi);
-    for (const b of kutu.querySelectorAll('[data-tus]')) { const t = Number(b.dataset.tus); const bitti = (e) => { tuslar.delete(`${t}:p${e.pointerId}`); if (![...tuslar].some((x) => x.startsWith(`${t}:p`))) b.classList.remove('basili'); }; dinle(b, 'pointerdown', (e) => { e.preventDefault(); for (const x of tuslar) if (x.startsWith(`${t}:p`)) tuslar.delete(x); tut(b, e); tuslar.add(`${t}:p${e.pointerId}`); bekleyen |= t; b.classList.add('basili'); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(b, a, bitti); }
     let m = null; const R = 46; const yonler = [TUS.SAG, TUS.SAG | TUS.ASAGI, TUS.ASAGI, TUS.SOL | TUS.ASAGI, TUS.SOL, TUS.SOL | TUS.YUKARI, TUS.YUKARI, TUS.SAG | TUS.YUKARI];
-    const oku = (e) => { let x = e.clientX - m[0]; let y = e.clientY - m[1]; const u = Math.hypot(x, y); if (u > R) { m = [m[0] + x * (1 - R / u), m[1] + y * (1 - R / u)]; x *= R / u; y *= R / u; } topuz(x, y); if (u < 13) { kol = 0; return; } const yeni = yonler[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8]; if (yeni & TUS.YUKARI && !(kol & TUS.YUKARI)) bekleyen |= yeni; kol = yeni; };
-    dinle(E.kol, 'pointerdown', (e) => { e.preventDefault(); tut(E.kol, e); no = e.pointerId; const r = E.yuva.getBoundingClientRect(); const o = [r.left + r.width / 2, r.top + r.height / 2]; m = Math.hypot(e.clientX - o[0], e.clientY - o[1]) < r.width * 0.75 ? o : [e.clientX, e.clientY]; oku(e); }); dinle(E.kol, 'pointermove', (e) => { if (e.pointerId === no) oku(e); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kol, a, (e) => { if (e.pointerId === no) { no = null; kol = 0; topuz(0, 0); } });
-    dinle(E.kumanda, 'touchstart', (e) => e.preventDefault(), { passive: false });
+    const oku = (e) => { let x = e.x - m.x; let y = e.y - m.y; const u = Math.hypot(x, y); if (u > R) { m.x += x * (1 - R / u); m.y += y * (1 - R / u); x *= R / u; y *= R / u; } topuz(x, y); if (u < 13) { kol = 0; return; } const yeni = yonler[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8]; if (yeni & TUS.YUKARI && !(kol & TUS.YUKARI)) bekleyen |= yeni; kol = yeni; };
+    const merkez = (e) => { const r = E.yuva.getBoundingClientRect(); const o = { id: e.id, x: r.left + r.width / 2, y: r.top + r.height / 2 }; return Math.hypot(e.x - o.x, e.y - o.y) < r.width * 0.75 ? o : { ...e }; };
+    const P = parmakKur(); const isaretci = new Map(); let dokunan = []; const dugmeler = [...kutu.querySelectorAll('[data-tus]')];
+    const isle = () => { if (kutu.dataset.ekran !== 'dovus') return; const s = P.esle([...dokunan, ...isaretci.values()]); basili = s.tus; bekleyen |= s.basildi; for (const b of dugmeler) b.classList.toggle('basili', !!(s.tus & Number(b.dataset.tus))); if (s.kol) { if (m?.id !== s.kol.id) m = merkez(s.kol); oku(s.kol); } else { m = null; kol = 0; topuz(0, 0); } };
+    const yeri = (h) => { const b = h.closest?.('[data-tus]'); return b ? Number(b.dataset.tus) : E.kol.contains(h) ? 'kol' : null; };
+    for (const a of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) dinle(E.kumanda, a, (e) => { if (e.cancelable) e.preventDefault(); dokunan = [...e.touches].map((d) => ({ id: `d${d.identifier}`, yer: yeri(d.target), x: d.clientX, y: d.clientY })).filter((d) => d.yer !== null); isle(); }, { passive: false });
+    const dokunmatik = 'ontouchstart' in window; const benim = (e) => !dokunmatik || e.pointerType === 'mouse'; // dokunuşlar yukarıda; burası fare ve dokunma olayı vermeyen tarayıcılar için
+    dinle(E.kumanda, 'pointerdown', (e) => { const yer = yeri(e.target); if (!benim(e) || yer === null) return; e.preventDefault(); try { e.target.setPointerCapture(e.pointerId); } catch { /* çoktan kalktı */ } isaretci.set(e.pointerId, { id: `i${e.pointerId}`, yer, x: e.clientX, y: e.clientY }); isle(); });
+    dinle(E.kumanda, 'pointermove', (e) => { const q = isaretci.get(e.pointerId); if (!q) return; if (!e.buttons) isaretci.delete(e.pointerId); else { q.x = e.clientX; q.y = e.clientY; } isle(); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kumanda, a, (e) => { if (isaretci.delete(e.pointerId)) isle(); });
   }
   dinle(kutu, 'pointerdown', sesAc); dinle(kutu, 'contextmenu', (e) => e.preventDefault()); dinle(kutu, 'click', (e) => { const b = e.target.closest('[data-gd]'); if (b && !b.disabled) is(b.dataset.gd); });
 
@@ -12847,7 +12868,7 @@ function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   let sonRaund = 0;
   return {
     var: !!sahne, sahne, hazir: () => !sahne || sahne.hazir(), duyur, canlar, olaylar, panel, cal,
-    tus() { let g = kol | bekleyen; bekleyen = 0; for (const t of tuslar) g |= Number(t.split(':')[0]); return (g & 3) === 3 ? g & ~3 : g; },
+    tus() { let g = kol | basili | bekleyen; bekleyen = 0; for (const t of tuslar) g |= Number(t.split(':')[0]); return (g & 3) === 3 ? g & ~3 : g; },
     haber(m) { if (m === sonHaber) return; sonHaber = m; E.haber.hidden = !m; E.haber.textContent = m || ''; },
     ders(h, tamam) { const x = `${h}${tamam}`; if (x === sonDers) return; sonDers = x; E.ders.hidden = !h; E.ders.innerHTML = h || ''; E.ders.classList.toggle('tamam', !!tamam); },
     /** Kurallar karesinden sonra: kamera, duruş, çubuklar, raund yazısı. */
@@ -12934,7 +12955,7 @@ const { sonucKaydet } = M["sonuc-kayit.js"];
 const { dovusKaydi } = M["siralama-mantik.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000;
+const ZAMAN = { '.sv': 'timestamp' }; const KOPUK = 9000; const RAUND_BEKLE = 6000; const HAZIR_BEKLE = 6000;
 const baslatMac = async (kod, oda) => { const mac = yeniMac(oda, 90, ZAMAN); if (!mac) throw new Error('En az 2 kişi gerekli.'); mac.yer = YERLER.includes(oda.ayar?.yer) ? oda.ayar.yer : 'bulusma'; await sil(`oylar/${kod}`).catch(() => {}); await guncelle(`odalar/${kod}`, { durum: 'oyun', mac }); };
 /** Karşıdan gelen dövüşçü bilgisi; bozuksa güvenli değerler. */
 const dovuscu = (h) => ({ tip: OZELLER.includes(h?.tip) ? h.tip : 'penalti', renk: RENKLER.includes(h?.renk) ? h.renk : RENKLER[1], yuz: yuzAyari(h?.yuz), v: h?.v });
@@ -12959,7 +12980,7 @@ function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
   /** Tek maç: oynayan ya da izleyen. */
   const kur = () => {
     O?.kapat(); M = oda.mac; menu = false; const no = M.no; const kim = [M.ikili.a, M.ikili.b]; const ben = kim.indexOf(uye.id); const karsi = kim[1 - ben]; const yol = `oylar/${kod}/m${no}`; const izYol = `oylar/${kod}/i${no}`; const hazir = [null, null]; const oturum = Math.random().toString(36).slice(2, 10);
-    let V = null; let A = null; let hat = null; let iz = null; let dur = null; let bitti = false; let son = null; let bekle = Date.now(); let iste = false; let yazildi = false; let sesli = false; let kesik = false; let kayitNo = 0; let kayitBitti = false; let artik = 0; let onar = 0; let surum = false; let galipZ = 0; let sirada = false; const keser = [];
+    let V = null; let A = null; let hat = null; let iz = null; let dur = null; let bitti = false; let son = null; let bekle = Date.now(); let iste = false; let yazildi = false; let sesli = false; let kesik = false; let kayitNo = 0; let kayitBitti = false; let artik = 0; let onar = 0; let surum = false; let galipZ = 0; let sirada = false; let hazirZ = 0; let kurulan = true; const keser = [];
     kok.innerHTML = `<p class="not">${ben < 0 ? `${esc(kisa(kim[0]))} ile ${esc(kisa(kim[1]))} dövüşüyor, bağlanılıyor…` : 'Rakibin bekleniyor…'}</p>`;
     const galipYaz = (k) => { if (yazildi || !bagli) return; yazildi = true; yaz(`odalar/${kod}/galip/g${no}`, k).catch(() => { yazildi = false; }); };
     const sahneAc = () => {
@@ -12986,6 +13007,7 @@ function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
     dur = dongu(1 / 60, () => {
       if (ben < 0) { if (iz) { if (iz.kalan) V.olaylar(iz.ilerle(), iz.s); V.ilerle(iz.s, iz.s.faz === 'mac'); } return; }
       if (!A || !basladi() || surum) return; kesik = false;
+      if (kurulan) { hazirZ ||= Date.now(); if (!V.hazir() && Date.now() - hazirZ < HAZIR_BEKLE) { hat.gonder(paket); return; } kurulan = false; } // modeller dövüşün ortasında yüklenip dondurmasın; paket gider, rakip bekler
       if (!iste && !A.beklesinMi()) { const t = menu || galip() ? 0 : V.tus(); if (A.ilerlet(t)) { V.olaylar(A.olaylar().filter((o) => o.ad !== 'macbitti'), A.s); V.ilerle(A.s, A.s.faz === 'mac'); } else kesik = true; }
       if (!galip() || artik++ < 300) hat.gonder(paket); // sonuçtan sonra 5 saniye daha: karşı taraf da son kareyi görsün
       for (const o of A.kesinler()) if (o.ad === 'macbitti' && ben === 0) galipYaz(kim[o.kazanan]); if (ben === 0 && !kayitBitti) { kayitBitti = A.onayli.s.faz === 'mac'; const k = A.kayitAl(kayitBitti ? 1 : 60); if (k) { yaz(`${izYol}/${uye.id}/k${kayitNo}`, k).catch(() => {}); kayitNo++; } }
@@ -13007,7 +13029,7 @@ function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
       const suren = ben < 0 ? iz?.s : A?.s; const oynuyor = suren && suren.faz !== 'mac' && (ben >= 0 ? false : iz.kalan > 0);
       if (g && !oynuyor) { if (!sesli) { sesli = true; if (ben >= 0) { efekt(g === uye.id ? 'kazan' : g === 'berabere' ? 'beraber' : 'kaybet'); V.cal(g === uye.id ? 'galip' : 'maglup'); } } V.haber(''); V.panel(sonucHtml(g), 'sonuc'); return; }
       V.panel(menu ? `<h2>Menü</h2><p>Dövüş durmuyor, rakibin bekliyor.</p><button type="button" class="ana" data-gd="devam">Dövüşe dön</button><button type="button" data-gd="cik">Dövüşten çık</button>` : '');
-      const sus = ben >= 0 && basladi() ? Date.now() - Math.max(hat?.haber ?? 0, bekle) : 0; V.haber(ben < 0 ? (iz.gelen ? (iz.kalan ? 'İzliyorsun' : '') : 'Dövüş başlıyor') : !bagli ? 'İnternetin koptu, yeniden bağlanıyor' : iste ? 'Dövüşe geri dönüyorsun' : kesik && sus > 700 ? 'Rakibin bağlantısı bekleniyor' : '');
+      const sus = ben >= 0 && basladi() ? Date.now() - Math.max(hat?.haber ?? 0, bekle) : 0; V.haber(ben < 0 ? (iz.gelen ? (iz.kalan ? 'İzliyorsun' : '') : 'Dövüş başlıyor') : !bagli ? 'İnternetin koptu, yeniden bağlanıyor' : iste ? 'Dövüşe geri dönüyorsun' : kurulan && hazirZ ? 'Dövüş yeri hazırlanıyor' : kesik && sus > 700 ? 'Rakibin bağlantısı bekleniyor' : '');
     };
     const sonucHtml = (g) => {
       const s = ben < 0 ? iz?.s : A?.onayli.s; const oynandi = s?.faz === 'mac'; const ikili = sonrakiIkili(oda); const yon = yonetenKim(oda) === uye.id; const l = Object.entries(oda.oyuncular).map(([id, x]) => ({ id, ad: x.ad, g: galibiyet(oda.galip, id) })).sort((a, b) => b.g - a.g);

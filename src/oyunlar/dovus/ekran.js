@@ -4,6 +4,7 @@ import { sahneKur } from './sahne.js';
 import { YERLER } from './yerler.js';
 import { yuzYap } from './yuz.js';
 import { sesAc, cal } from './ses.js';
+import { parmakKur } from './parmak.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const OZEL_AD = { penalti: 'Penaltı', koz: 'Koz', kapis: 'Kapış', duses: 'Düşeş' };
@@ -34,15 +35,19 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   kisi.forEach((k, i) => { E[`ad${i}`].textContent = k.ad; const f = E[`foto${i}`]; if (k.foto) f.style.backgroundImage = `url("${k.foto}")`; else f.textContent = (k.ad || 'G')[0].toLocaleUpperCase('tr'); yuzYap(k.foto, k.yuz).then((y) => { if (!y || kapandi) return; gor[i].yuz = y.tuval; gor[i].ten = y.ten; goster('yuzle', i); }); });
 
   // Tuşlar
-  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; let no = null; const birakHepsi = () => { tuslar.clear(); kol = 0; no = null; bekleyen = 0; topuz(0, 0); kutu.querySelectorAll('.basili').forEach((b) => b.classList.remove('basili')); };
-  const tut = (b, e) => { try { b.setPointerCapture(e.pointerId); } catch { /* parmak çoktan kalktı */ } }; // kalktığı duyulmayan parmak tuşu kilitlemesin diye her yeni dokunuş eskisinin yerine geçer
+  const tuslar = new Set(); let kol = 0; let bekleyen = 0; const topuz = (x, y) => { if (E.topuz) E.topuz.style.transform = `translate(${x}px,${y}px)`; }; let basili = 0; const birakHepsi = () => { tuslar.clear(); kol = 0; basili = 0; bekleyen = 0; topuz(0, 0); kutu.querySelectorAll('.basili').forEach((b) => b.classList.remove('basili')); }; // parmak hâlâ ekrandaysa ilk kıpırtıda yeniden okunur
   if (ben >= 0) {
     dinle(window, 'keydown', (e) => { if (e.code === 'Escape' || e.code === 'KeyP') { is('dur'); return; } const t = KLAVYE[e.code]; if (t && kutu.dataset.ekran === 'dovus') { e.preventDefault(); if (!e.repeat) { tuslar.add(`${t}:${e.code}`); bekleyen |= t; sesAc(); } } }); dinle(window, 'keyup', (e) => { const t = KLAVYE[e.code]; if (t) tuslar.delete(`${t}:${e.code}`); }); dinle(window, 'blur', birakHepsi);
-    for (const b of kutu.querySelectorAll('[data-tus]')) { const t = Number(b.dataset.tus); const bitti = (e) => { tuslar.delete(`${t}:p${e.pointerId}`); if (![...tuslar].some((x) => x.startsWith(`${t}:p`))) b.classList.remove('basili'); }; dinle(b, 'pointerdown', (e) => { e.preventDefault(); for (const x of tuslar) if (x.startsWith(`${t}:p`)) tuslar.delete(x); tut(b, e); tuslar.add(`${t}:p${e.pointerId}`); bekleyen |= t; b.classList.add('basili'); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(b, a, bitti); }
     let m = null; const R = 46; const yonler = [TUS.SAG, TUS.SAG | TUS.ASAGI, TUS.ASAGI, TUS.SOL | TUS.ASAGI, TUS.SOL, TUS.SOL | TUS.YUKARI, TUS.YUKARI, TUS.SAG | TUS.YUKARI];
-    const oku = (e) => { let x = e.clientX - m[0]; let y = e.clientY - m[1]; const u = Math.hypot(x, y); if (u > R) { m = [m[0] + x * (1 - R / u), m[1] + y * (1 - R / u)]; x *= R / u; y *= R / u; } topuz(x, y); if (u < 13) { kol = 0; return; } const yeni = yonler[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8]; if (yeni & TUS.YUKARI && !(kol & TUS.YUKARI)) bekleyen |= yeni; kol = yeni; };
-    dinle(E.kol, 'pointerdown', (e) => { e.preventDefault(); tut(E.kol, e); no = e.pointerId; const r = E.yuva.getBoundingClientRect(); const o = [r.left + r.width / 2, r.top + r.height / 2]; m = Math.hypot(e.clientX - o[0], e.clientY - o[1]) < r.width * 0.75 ? o : [e.clientX, e.clientY]; oku(e); }); dinle(E.kol, 'pointermove', (e) => { if (e.pointerId === no) oku(e); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kol, a, (e) => { if (e.pointerId === no) { no = null; kol = 0; topuz(0, 0); } });
-    dinle(E.kumanda, 'touchstart', (e) => e.preventDefault(), { passive: false });
+    const oku = (e) => { let x = e.x - m.x; let y = e.y - m.y; const u = Math.hypot(x, y); if (u > R) { m.x += x * (1 - R / u); m.y += y * (1 - R / u); x *= R / u; y *= R / u; } topuz(x, y); if (u < 13) { kol = 0; return; } const yeni = yonler[(Math.round(Math.atan2(y, x) / (Math.PI / 4)) + 8) % 8]; if (yeni & TUS.YUKARI && !(kol & TUS.YUKARI)) bekleyen |= yeni; kol = yeni; };
+    const merkez = (e) => { const r = E.yuva.getBoundingClientRect(); const o = { id: e.id, x: r.left + r.width / 2, y: r.top + r.height / 2 }; return Math.hypot(e.x - o.x, e.y - o.y) < r.width * 0.75 ? o : { ...e }; };
+    const P = parmakKur(); const isaretci = new Map(); let dokunan = []; const dugmeler = [...kutu.querySelectorAll('[data-tus]')];
+    const isle = () => { if (kutu.dataset.ekran !== 'dovus') return; const s = P.esle([...dokunan, ...isaretci.values()]); basili = s.tus; bekleyen |= s.basildi; for (const b of dugmeler) b.classList.toggle('basili', !!(s.tus & Number(b.dataset.tus))); if (s.kol) { if (m?.id !== s.kol.id) m = merkez(s.kol); oku(s.kol); } else { m = null; kol = 0; topuz(0, 0); } };
+    const yeri = (h) => { const b = h.closest?.('[data-tus]'); return b ? Number(b.dataset.tus) : E.kol.contains(h) ? 'kol' : null; };
+    for (const a of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) dinle(E.kumanda, a, (e) => { if (e.cancelable) e.preventDefault(); dokunan = [...e.touches].map((d) => ({ id: `d${d.identifier}`, yer: yeri(d.target), x: d.clientX, y: d.clientY })).filter((d) => d.yer !== null); isle(); }, { passive: false });
+    const dokunmatik = 'ontouchstart' in window; const benim = (e) => !dokunmatik || e.pointerType === 'mouse'; // dokunuşlar yukarıda; burası fare ve dokunma olayı vermeyen tarayıcılar için
+    dinle(E.kumanda, 'pointerdown', (e) => { const yer = yeri(e.target); if (!benim(e) || yer === null) return; e.preventDefault(); try { e.target.setPointerCapture(e.pointerId); } catch { /* çoktan kalktı */ } isaretci.set(e.pointerId, { id: `i${e.pointerId}`, yer, x: e.clientX, y: e.clientY }); isle(); });
+    dinle(E.kumanda, 'pointermove', (e) => { const q = isaretci.get(e.pointerId); if (!q) return; if (!e.buttons) isaretci.delete(e.pointerId); else { q.x = e.clientX; q.y = e.clientY; } isle(); }); for (const a of ['pointerup', 'pointercancel', 'lostpointercapture']) dinle(E.kumanda, a, (e) => { if (isaretci.delete(e.pointerId)) isle(); });
   }
   dinle(kutu, 'pointerdown', sesAc); dinle(kutu, 'contextmenu', (e) => e.preventDefault()); dinle(kutu, 'click', (e) => { const b = e.target.closest('[data-gd]'); if (b && !b.disabled) is(b.dataset.gd); });
 
@@ -72,7 +77,7 @@ export function ekranKur(kok, { kisi, arena = 'bulusma', ben = 0, is }) {
   let sonRaund = 0;
   return {
     var: !!sahne, sahne, hazir: () => !sahne || sahne.hazir(), duyur, canlar, olaylar, panel, cal,
-    tus() { let g = kol | bekleyen; bekleyen = 0; for (const t of tuslar) g |= Number(t.split(':')[0]); return (g & 3) === 3 ? g & ~3 : g; },
+    tus() { let g = kol | basili | bekleyen; bekleyen = 0; for (const t of tuslar) g |= Number(t.split(':')[0]); return (g & 3) === 3 ? g & ~3 : g; },
     haber(m) { if (m === sonHaber) return; sonHaber = m; E.haber.hidden = !m; E.haber.textContent = m || ''; },
     ders(h, tamam) { const x = `${h}${tamam}`; if (x === sonDers) return; sonDers = x; E.ders.hidden = !h; E.ders.innerHTML = h || ''; E.ders.classList.toggle('tamam', !!tamam); },
     /** Kurallar karesinden sonra: kamera, duruş, çubuklar, raund yazısı. */
