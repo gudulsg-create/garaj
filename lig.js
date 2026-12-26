@@ -173,7 +173,7 @@ const HAM = [
 17|Umut Bozok|F|30|10|1|2
 77|Ivan Brnić|OF|25|13|0|6
 91|Bertuğ Yıldırım|F|24|14|4|0` },
-{ id: 'amed', ad: 'Amedspor', kisa: 'AMED', renk: ['#0c8a43', '#d5202b'], duzey: 75, k: `
+{ id: 'amed', ad: 'Diyarbakırspor', kisa: 'DİY', renk: ['#0c8a43', '#d5202b'], duzey: 75, k: `
 40|Alban Lafont|K|27|16|0|0|79
 27|Mustafa Burak Bozan|K|26|0|0|0
 92|Yakup Girişen|K|0|0|0|0
