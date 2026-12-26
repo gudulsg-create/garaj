@@ -1,10 +1,10 @@
-// Garaj 3B parti — Söyleme! tiyatro sahnesi: iplerle inen dev kelime kartı, saat, iki takımın kürsüsü.
+// Garaj 3B parti — Söyleme! garajımızda: iplerle inen dev kelime kartı, saat, iki takımın kürsüsü.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir, arasi } from '../uc/matris.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { sigdir, GOVDE } from './figur.js';
 import { figur, tabela, huzme, konfeti, sigan, kutucuk, birim, css } from './sahne.js';
-import { perde, sahneZemini, SALON_ISIK } from './mekan.js';
+import { garajDuvari, garajZemini, SALON_ISIK } from './mekan.js';
 import { nesne } from './nesne.js';
 
 const PI = Math.PI; const ACI = 0.6;
@@ -17,8 +17,7 @@ const kartCiz = (k) => (g, w, h) => {
 /** durum: {ekran: 'kurulum' | 'sira' | 'el' | 'bitti', takimlar: [{ad, puan}], sira, kart: {no, kelime, yasak}, say: {dogru, yasak, pas}, kalan, tabela, konfeti} */
 export const SOYLEME = {
   kare(K, d) {
-    const l = []; const el = d.ekran === 'el'; const hy = 2.42; const uz = sigdir(el ? 2.72 : 2.55, 2.78, ACI, K.oran); const hedef = [0, hy, 0]; const goz = [0, hy + 0.35, uz]; perde(K, l, -2.4, 0x8a1f3a, 18, 10); sahneZemini(K, l, 1.75, 0xa86f3e);
-    for (const x of [-1, 1]) l.push({ a: K.ag('yanperde', () => sekil().yuzey(40, 12, (u, w) => { const k = 0.55 + 0.45 * Math.abs(w - 0.42) ** 0.8; return [(u - 0.5) * 2.6 * k, w * 8, 0.16 * Math.sin(u * 34)]; }, 0xffffff).bitir()), m: yerlestir(x * Math.max(3.05, uz * K.oran * 0.29), 0, -0.9), r: 0xc2314a, p: 0.4 });
+    const l = []; const el = d.ekran === 'el'; const hy = 2.42; const uz = sigdir(el ? 2.72 : 2.55, 2.78, ACI, K.oran); const hedef = [0, hy, 0]; const goz = [0, hy + 0.35, uz]; garajDuvari(K, l, -2.6, 2.5); garajZemini(K, l, 3.2, 2.2);
     const e = K.gecen('kart', el ? d.kart.no : -1, true); if (el && K.kartNo !== d.kart.no) { const q = K.say; K.eski = K.kart ? { ...K.kart, yon: !q ? '' : d.say.dogru > q.dogru ? 'dogru' : d.say.yasak > q.yasak ? 'yasak' : d.say.pas > q.pas ? 'pas' : '' } : null; K.kartNo = d.kart.no; K.yuva = 1 - (K.yuva ?? 1); K.kart = { ...d.kart, yuva: K.yuva }; K.say = { ...d.say }; }
     if (!el) { K.kartNo = null; K.kart = null; K.eski = null; K.say = null; }
     const cizKart = (k, M) => tabela(K, l, `kart${k.yuva}`, `${k.no}|${k.kelime}`, M, 2.95, 3.35, { px: 210, cerceve: k.yon === 'dogru' ? 0x2f9e64 : k.yon === 'yasak' ? 0xd8402f : 0xf0b92e, kalin: 0.14, isi: 0.5 }, kartCiz(k)); const ky = 3.28;
@@ -36,6 +35,6 @@ export const SOYLEME = {
       tabela(K, l, `kursu${i}`, `${t.ad}|${t.puan}|${d.sira === i}`, yerlestir(x, 0.36, z + 0.05, -0.1, 0, 0, 1 + sec * 0.04), 1.72, 0.66, { px: 200, cerceve: GOVDE[TAKIM[i]], isi: 0.5 }, (g, w, h) => { g.fillStyle = d.sira === i ? '#ffd23f' : '#fffaf0'; g.fillRect(0, 0, w, h); g.fillStyle = '#14161b'; if (t.puan == null) { sigan(g, t.ad, w / 2, h / 2, w - 24, h - 10, 60, { enAz: 24 }); return; } sigan(g, t.ad, w * 0.34, h / 2, w * 0.58, h - 14, 50, { enAz: 22 }); kutucuk(g, w * 0.66, 8, w * 0.32, h - 16, 18, css(GOVDE[TAKIM[i]])); g.fillStyle = '#fff'; sigan(g, `${t.puan}`, w * 0.82, h / 2, w * 0.28, h, 84); });
     });
     if (d.konfeti) konfeti(K, l, K.gecen('konfeti', 1, true), [0, 3, 0.8], 2.4);
-    const y = K.eski && e < 0.45 ? K.eski.yon : ''; return { ...SALON_ISIK, ...(y === 'yasak' ? { gunR: [2.2, 0.8, 0.7] } : y === 'dogru' ? { gunR: [1, 2.1, 1.1] } : {}), zemin: 0x3b0f20, goz, hedef, aci: ACI, sal: 0.025, golge: { m: [0, 2.2, 0], r: 4.6 }, l, dokun: [{ id: 't0', p: [-1.52, 0.7, 0.8], w: 0.8, h: 0.9 }, { id: 't1', p: [1.52, 0.7, 0.8], w: 0.8, h: 0.9 }] };
+    const y = K.eski && e < 0.45 ? K.eski.yon : ''; return { ...SALON_ISIK, ...(y === 'yasak' ? { gunR: [2.2, 0.8, 0.7] } : y === 'dogru' ? { gunR: [1, 2.1, 1.1] } : {}), zemin: 0x5a3527, goz, hedef, aci: ACI, sal: 0.025, golge: { m: [0, 2.2, 0], r: 4.6 }, l, dokun: [{ id: 't0', p: [-1.52, 0.7, 0.8], w: 0.8, h: 0.9 }, { id: 't1', p: [1.52, 0.7, 0.8], w: 0.8, h: 0.9 }] };
   },
 };

@@ -1,4 +1,4 @@
-// Garaj — Kaçak Lastik yarışı: saf mantık. Herkes aynı tohumla aynı yolu görür; yarış sunucu saatine göre başlar.
+// Garaj — Kaçak Puf yarışı: saf mantık. Herkes aynı tohumla aynı yolu görür; yarış sunucu saatine göre başlar.
 export const PARKUR = { 800: 'Kısa', 1500: 'Orta', 2500: 'Uzun' };
 export const EN_COK = 8;
 export const GERI_SAY = 5000;

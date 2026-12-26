@@ -1,4 +1,4 @@
-// Garaj — Kaçak Lastik'in kaydırma ve klavye kumandası.
+// Garaj — Kaçak Puf'un kaydırma ve klavye kumandası.
 const ESIK = 22;
 export const TUS = { ArrowLeft: 'sol', a: 'sol', ArrowRight: 'sag', d: 'sag', ArrowUp: 'zipla', w: 'zipla', ' ': 'zipla', ArrowDown: 'yat', s: 'yat' };
 /** Kaydırma parmak kalkmadan sayılır; aynı dokunuşta art arda hareket yapılabilir. Dokunup bırakmak zıplatır. */

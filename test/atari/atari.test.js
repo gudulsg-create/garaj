@@ -3,7 +3,6 @@ import assert from 'node:assert/strict';
 import * as U from '../../src/oyunlar/atari/ucus.js';
 import * as P from '../../src/oyunlar/atari/parca.js';
 import * as T from '../../src/oyunlar/atari/teker.js';
-import * as S from '../../src/oyunlar/atari/sapan.js';
 
 const rastgele = (t) => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
 
@@ -36,16 +35,76 @@ test('teker düşür: eşler birleşir, farklılar birleşmez, çizgiyi aşan y�
   const d = T.tekerKur(rastgele(9)); for (let n = 0; n < 200 && !d.bitti; n++) { d.eldeki = n % 2 ? 4 : 3; T.birak(d, 180); for (let i = 0; i < 70; i++) T.tekerAdim(d, 1 / 120); } assert.ok(d.bitti);
 });
 
-test('sapan: yapılar kendiliğinden yıkılmaz', () => {
-  S.BOLUMLER.forEach((_, b) => { const s = S.sapanKur(b); const ilk = s.cisim.map((c) => [c.x, c.y]); for (let i = 0; i < 480; i++) S.sapanAdim(s, 1 / 120); assert.equal(s.cisim.length, ilk.length, `bölüm ${b + 1}`); s.cisim.forEach((c, i) => assert.ok(Math.hypot(c.x - ilk[i][0], c.y - ilk[i][1]) < 4, `bölüm ${b + 1} cisim ${i}`)); });
+const esya = (id, k, x, y) => ({ id, k, x, y, vx: 0, vy: 0, va: 0, aci: 0, yas: 2, ez: 0 });
+test('koli: değişim, zincir, sallama hakkı ve sınırlar', () => {
+  const s = T.tekerKur(rastgele(8)); const k = s.siradaki;
+  assert.ok(T.degistir(s)); assert.equal(s.eldeki, k); assert.equal(T.degistir(s), false);
+  s.teker.push(esya(1, 0, 20, 480), esya(2, 0, 46, 480), esya(3, 1, 33, 449));
+  for (let i = 0; i < 12; i++) T.tekerAdim(s, 1 / 120);
+  assert.equal(s.zincir, 2); assert.equal(s.puan, 7); assert.equal(s.pat[1].kat, 2);
+  assert.ok(T.birak(s, 40)); assert.ok(!s.degisti);
+  s.teker.push(esya(8, 6, 140, 430), esya(9, 6, 258, 430)); T.tekerAdim(s, 1 / 120);
+  assert.equal(s.sallama, 3); assert.ok(T.salla(s, -1)); assert.equal(s.sallama, 2);
+  for (let i = 0; i < 360; i++) {
+    T.tekerAdim(s, 1 / 120);
+    for (const t of s.teker) assert.ok(t.x >= t.r && t.x <= T.W - t.r && t.y <= T.H - t.r);
+  }
+  assert.ok(s.sarsinti < 0.01 && !s.pat.length);
 });
 
-test('sapan: her bölüm verilen atışla geçilebilir', () => {
-  const at = (s, g) => { S.firlat(s, g[0], g[1]); for (let i = 0; i < 1400 && s.top; i++) S.sapanAdim(s, 1 / 120); return s; };
-  const kalan = (s) => s.cisim.filter((c) => c.tur === 'teneke').length;
-  S.BOLUMLER.forEach((_, b) => {
-    let s = S.sapanKur(b);
-    while (s.atis > 0 && kalan(s)) { let iyi = null; for (let a = -5; a <= 75; a += 5) for (const guc of [0.7, 0.85, 1]) { const r = (a * Math.PI) / 180; const y = at(structuredClone(s), [Math.cos(r) * guc * S.CEKME, -Math.sin(r) * guc * S.CEKME]); if (!iyi || kalan(y) < kalan(iyi)) iyi = y; } s = iyi; }
-    assert.equal(kalan(s), 0, `bölüm ${b + 1}`); assert.equal(s.durum, 'kazandi');
-  });
+test('koli: 120 cisim ve iki adım boyu', () => {
+  const kos = (hz) => {
+    const s = T.tekerKur(rastgele(3));
+    for (let i = 0; i < 120; i++) s.teker.push(esya(i + 1, (i + Math.floor(i / 10)) % 2, 18 + (i % 10) * 35, 480 - Math.floor(i / 10) * 33));
+    const bas = performance.now();
+    for (let i = 0; i < hz * 2; i++) T.tekerAdim(s, 1 / hz);
+    console.log('120 cisim', hz, 'Hz, fizik adımı başına ms', ((performance.now() - bas) / 240).toFixed(3));
+    assert.equal(s.teker.length, 120); assert.equal(s.bitti, false);
+    assert.ok(s.teker.every((c) => Number.isFinite(c.aci + c.x + c.y) && Math.abs(c.vy) < 900)); return s;
+  };
+  const a = kos(60); const b = kos(120); assert.equal(a.puan, b.puan); assert.deepEqual(a.teker, b.teker);
+});
+
+test('koli: aynı tohumlarda rastgele, eş hedefli ve değişimli bırakışlar', () => {
+  const puanlar = [];
+  for (const ad of ['acemi', 'orta', 'iyi']) {
+    let puan = 0;
+    for (const tohum of [5, 31, 93]) {
+      const s = T.tekerKur(rastgele(tohum)); const sec = rastgele(tohum + 1);
+      const hedef = (k) => s.teker.filter((c) => c.k === k && !s.teker.some((b) =>
+        b.y < c.y && Math.abs(b.x - c.x) < b.r + c.r)).sort((a, b) => a.y - b.y)[0];
+      for (let i = 0; i < 40 && !s.bitti; i++) {
+        if (ad === 'iyi' && !hedef(s.eldeki) && hedef(s.siradaki)) T.degistir(s);
+        const x = sec() * T.W;
+        assert.ok(T.birak(s, ad === 'acemi' ? x : hedef(s.eldeki)?.x ?? x));
+        for (let j = 0; j < 102; j++) T.tekerAdim(s, 1 / 120);
+      }
+      puan += s.puan;
+    }
+    puanlar.push(puan); console.log(ad, 'kolide ortalama puan', Math.round(puan / 3));
+  }
+  assert.ok(puanlar[2] > puanlar[1] && puanlar[1] > puanlar[0]);
+});
+
+
+test('koli: aynı büyüklük ikinci kez hak vermez, zincir söner', () => {
+  const s = T.tekerKur(rastgele(77)); s.sallama = 1;
+  for (const y of [400, 150]) {
+    s.teker.push(esya(1, 6, 100, y), esya(2, 6, 218, y));
+    T.tekerAdim(s, 1 / 120); assert.equal(s.sallama, 2);
+  }
+  assert.equal(s.zincir, 2); assert.ok(s.zincirSure > 0);
+  for (let i = 0; i < 360; i++) T.tekerAdim(s, 1 / 120);
+  assert.equal(s.zincir, 0); assert.equal(s.zincirSure, 0);
+  const { rast, ...durum } = s; const kopya = structuredClone(durum);
+  T.tekerAdim(kopya, 1 / 120); T.tekerAdim(s, 1 / 120);
+  assert.deepEqual(kopya.teker, s.teker);
+});
+
+test('koli: birleşme komşuya aynı adımda yer açar, hız sıçramaz', () => {
+  const s = T.tekerKur(rastgele(2));
+  s.teker.push(esya(1, 0, 100, 250), esya(2, 0, 126, 250), esya(3, 2, 113, 213));
+  T.tekerAdim(s, 1 / 120); const [a, b] = s.teker;
+  assert.ok(a.y < 213 && b.y - a.y > 42.9);
+  assert.ok(Math.max(Math.abs(a.vy), Math.abs(b.vy)) < 20);
 });

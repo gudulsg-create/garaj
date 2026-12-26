@@ -36,10 +36,7 @@ export function kafaKur(adAl, foto) {
   const anahtar = () => { yukle(); return hazir() ? `f${son.length}${son.slice(-24)}` : bas(); };
   return { foto, ciz, anahtar };
 }
-/** Önden görünen lastik; kol: jant kolu sayısı. */
-export function lastik(g, x, y, r, aci, renk, kol = 5) {
-  const isin = (n, ic, dis) => { for (let i = 0; i < n; i++) { const a = (i / n) * Math.PI * 2; g.beginPath(); g.moveTo(Math.cos(a) * ic, Math.sin(a) * ic); g.lineTo(Math.cos(a) * dis, Math.sin(a) * dis); g.stroke(); } };
-  g.save(); g.translate(x, y); g.rotate(aci); daire(g, 0, 0, r, '#22262b');
-  g.strokeStyle = '#3d444c'; g.lineWidth = Math.max(1.5, r * 0.07); isin(Math.max(10, Math.round(r / 2.4)), r * 0.86, r * 0.97);
-  daire(g, 0, 0, r * 0.66, renk); daire(g, 0, 0, r * 0.52, 'rgba(0,0,0,.28)'); g.strokeStyle = renk; g.lineWidth = r * 0.16; isin(kol, 0, r * 0.58); daire(g, 0, 0, r * 0.19, '#f4f1e8'); g.restore();
+/** Önden görünen dilimli puf; renk: kuşağı. */
+export function pufCiz(g, x, y, r, aci, renk) {
+  g.save(); g.translate(x, y); g.rotate(aci); daire(g, 0, 0, r, renk); for (let i = 0; i < 12; i++) { g.beginPath(); g.moveTo(0, 0); g.arc(0, 0, r * 0.9, (i / 12) * Math.PI * 2, ((i + 1) / 12) * Math.PI * 2); g.fillStyle = i % 2 ? '#d9643f' : '#f4b52a'; g.fill(); } daire(g, 0, 0, r * 0.14, '#fff3d6'); g.restore();
 }

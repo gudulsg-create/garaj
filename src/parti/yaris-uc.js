@@ -1,10 +1,11 @@
-// Garaj 3B parti — Bilgi Yarışı stüdyosu: soru ekranı, dokunulan dört şık bloğu, takım masaları, büyük düğme.
+// Garaj 3B parti — Bilgi Yarışı garajımızda: soru ekranı, dokunulan dört şık bloğu, takım masaları, büyük düğme.
 import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { sigdir, GOVDE } from './figur.js';
 import { figur, tabela, huzme, konfeti, sigan, kutucuk, birim, css } from './sahne.js';
 import { TAKIM } from './soyleme-uc.js';
+import { garajDuvari, garajZemini } from './mekan.js';
 import { nesne } from './nesne.js';
 
 const PI = Math.PI; const ACI = 0.6; const EN = 4.9; const HARF = ['A', 'B', 'C', 'D'];
@@ -13,7 +14,7 @@ const sikCiz = (h, y, renk) => (g, w, b) => { g.fillStyle = renk; g.fillRect(0, 
 export const YARIS = {
   kare(K, d) {
     const l = []; const dokun = []; const soru = d.ekran === 'soru'; const kur = d.ekran === 'kurulum'; const ust = kur ? 4.3 : 7.35; const hy = K.y('hy', ust / 2 - 0.1, 5); const uz = K.y('uz', sigdir(EN / 2 + 0.14, ust / 2 + 0.06, ACI, K.oran), 5); const hedef = [0, hy, 0]; const goz = [0, hy + 0.3, uz]; const yan = Math.max(3.3, uz * K.oran * 0.33);
-    l.push({ a: K.ag('szemin', () => sekil().yuzey(1, 1, (u, w) => [(u - 0.5) * 40, 0, (0.5 - w) * 14], 0xffffff).bitir()), m: yerlestir(0, 0, -3), r: 0x1a2f6b, p: 0.8 }, { a: K.ag('sduvar', () => { const s = sekil().kutu(0, 5, -0.2, 40, 12, 0.3, 0, 0x172a63); for (let i = -9; i <= 9; i++) s.kutu(i * 1.3, 5, 0, 0.5, 12, 0.14, 0.04, i % 2 ? 0x213a85 : 0x1c3274); return s.bitir(); }), m: yerlestir(0, 0, -2.6), p: 0.4 });
+    garajDuvari(K, l, -2.6, 2.6); garajZemini(K, l, 3.4, 2.2);
     for (let i = 0; i < 9; i++) for (const x of [-1, 1]) { const u = 0.35 + 0.65 * Math.max(0, Math.sin(K.t * 2.2 - i * 0.7)); l.push({ a: birim.kutu(K), m: yerlestir(x * yan, 0.6 + i * 0.85, -2, 0, 0, 0, [0.16, 0.6, 0.1]), r: d.son === 'iyi' ? 0x4be08a : d.son === 'kotu' ? 0xff6a55 : 0xffc94a, i: u, g: false }); }
     // soru ekranı
     const b = soru ? { ust: d.soru.ust, buyuk: d.soru.metin } : d.tabela; const eY = kur ? 3.3 : 6.1; if (b) tabela(K, l, 'ekran', JSON.stringify(b), yerlestir(0, eY, -0.1), EN - 0.16, kur ? 1.1 : 1.95, { px: 200, cerceve: 0xf0b92e, isi: 0.55 }, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); q.addColorStop(0, '#10224f'); q.addColorStop(1, '#0a1533'); g.fillStyle = q; g.fillRect(0, 0, w, h); if (b.ust) { g.fillStyle = '#ffd23f'; sigan(g, b.ust, w / 2 - (soru ? 40 : 0), h * 0.12, w - 190, h * 0.18, 38, { kalin: 700, enAz: 20 }); } g.fillStyle = '#fff'; sigan(g, b.buyuk, w / 2, h * (b.ust ? 0.57 : 0.5), w - 50, h * (b.ust ? 0.7 : 0.8), soru ? 68 : 100, { enAz: 26 }); });
@@ -32,6 +33,6 @@ export const YARIS = {
       dokun.push({ id: `t${i}`, p: [x, 0.7, z], w: ara / 2, h: 0.8 });
     });
     if (d.konfeti) konfeti(K, l, K.gecen('konfeti', 1, true), [0, 3.6, 0.8], 2.4); else if (d.son === 'iyi') konfeti(K, l, K.gecen('iyi', d.soru?.no, true) * 2, [0, 3.2, 1], 2.2, 26);
-    return { gun: [-0.3, 0.7, 1], gunR: [1.35, 1.35, 1.45], ust: [0.46, 0.5, 0.64], alt: [0.24, 0.26, 0.4], zemin: 0x101f4d, goz, hedef, aci: ACI, sal: 0.02, golge: { m: [0, 3, 0], r: 5.4 }, l, dokun };
+    return { gun: [-0.3, 0.7, 1], gunR: [1.5, 1.38, 1.2], ust: [0.48, 0.47, 0.5], alt: [0.32, 0.25, 0.22], zemin: 0x5a3527, goz, hedef, aci: ACI, sal: 0.02, golge: { m: [0, 3, 0], r: 5.4 }, l, dokun };
   },
 };

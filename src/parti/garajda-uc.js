@@ -3,7 +3,8 @@ import { sekil } from '../uc/sekil.js';
 import { yerlestir } from '../uc/matris.js';
 import { sigdir } from './figur.js';
 import { figur, huzme } from './sahne.js';
-import { mekan, koltukAgi } from './mekan.js';
+import { mekan } from './mekan.js';
+import { koltukAgi } from '../uc/garaj-esya.js';
 
 const ACI = 0.5; const ARA = 1.16; const DERIN = 1.3; const YUKSEK = 1.36; const OTUR = 0.56;
 const RENK = [[0x2f7f86, 0x3b969c], [0xb5482f, 0xd9643f], [0xd98a2b, 0xe9a044], [0x4a5b8a, 0x6076ad]];
