@@ -4,7 +4,7 @@ import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } from './motor.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA } from './sezon.js';
 import { al, sat, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } from './transfer.js';
-import { firsatAc, firsatBul, firsatTeklif } from './firsat.js';
+import { firsatAc, firsatBul, firsatTeklif, firsatCek } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
@@ -48,6 +48,7 @@ export function islemUygula(s, x) {
   if (x.tur === 'coin') return Number.isInteger(x.n) && x.n > 0 && coinEkle(s, k, x.n) ? null : 'Bu dönem ekleyebileceğin coin doldu.';
   if (x.tur === 'teklif' && firsatBul(s, x.k, x.i)) return firsatTeklif(s, k, x.k, x.i, x.p);
   if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
+  if (x.tur === 'ret' && x.r === undefined) return firsatCek(s, k, x.k, x.i); // kendi artırma teklifini geri çeker
   if (x.tur === 'kabul' || x.tur === 'ret') { const t = s.teklif.find((y) => y.id === x.r && y.k === k); if (!t) return 'Teklif artık geçerli değil.'; const kalan = s.teklif.filter((y) => y !== t); if (x.tur === 'ret') { s.teklif = kalan; return null; }
     if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (KULUPLER[k].oyuncular[t.i].gitti) return 'Bu oyuncu artık kadronda değil.'; const e = satEngel(k, t.i); if (e) return e; if (bosKasa(s, t.alici) < t.p) return 'Teklifi verenin parası kalmamış.'; if (kadrosu(t.alici).length + bagli(s, t.alici).n >= KADRO_SINIR) return 'Teklifi verenin kadrosu dolu.'; s.teklif = kalan.filter((y) => !(y.k === k && y.i === t.i)); tasi(s, k, t.i, t.alici, t.p); return null; }
   return 'Bilinmeyen işlem.';

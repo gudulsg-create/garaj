@@ -2,10 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KULUPLER, LIG_N, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, HAFTA } from '../../src/oyunlar/lig/sezon.js';
-import { firsatTeklif, firsatEngel, enAz } from '../../src/oyunlar/lig/firsat.js';
+import { firsatTeklif, firsatCek, firsatEngel, enAz } from '../../src/oyunlar/lig/firsat.js';
 import { bagli, bosKasa, engel, pazar, teklif, kadrosu, KADRO_SINIR } from '../../src/oyunlar/lig/transfer.js';
 import { kupaKulupleri } from '../../src/oyunlar/lig/kupa.js';
-import { sezonuKur } from '../../src/oyunlar/lig/grup.js';
+import { sezonuKur, islemUygula } from '../../src/oyunlar/lig/grup.js';
 
 test('boştaki oyuncular orta güçte, adları başka kulüpte yok; pazarda ve kupada görünmezler', () => {
   yeniSezon(0, 'f0'); const adlar = new Set(KULUPLER.slice(0, SERBEST).flatMap((k) => k.oyuncular.map((o) => o.ad)));
@@ -32,4 +32,23 @@ test('grupta en yüksek teklif kazanır; kim bakarsa baksın aynı sonuç çıka
   L.islem[0] = { p1: t('a', 1, 20), p2: t('b', 2, 20.5), p3: t('b', 3, 22), p4: t('c', 4, 22.1), p5: t('a', 5, 24) };
   const g = ['a', 'b', 'c', null].map((u) => { const s = sezonuKur(L, 0, u); return JSON.stringify(s.firsat); }); assert.equal(new Set(g).size, 1); const f = JSON.parse(g[0]).l[0]; assert.deepEqual(f.teklif.slice(-3).map((y) => y[1]), [20, 22, 24]);
   const son = ['a', 'b', 'c', null].map((u) => { const s = sezonuKur(L, 9, u); return JSON.stringify([s.tr, s.kasa, s.sonuc, s.firsat]); }); assert.equal(new Set(son).size, 1); const s = sezonuKur(L, 1, 'a'); assert.ok(s.tr.some(([k, i, b, , , p]) => k === x.k && i === x.i && b === s.kulup && p === 24));
+});
+const temiz = (s) => { for (const x of s.firsat.l) { x.alici = null; x.p = null; x.teklif = []; } s.insan = [...Array(LIG_N).keys()]; return s.firsat.l[0]; };
+test('teklif geri çekilince oyuncu bir önceki teklifi verene döner, para serbest kalır', () => {
+  const s = yeniSezon(0, 'g1'); const x = temiz(s); const p = enAz(x); assert.equal(firsatTeklif(s, 1, x.k, x.i, p), null); const q = enAz(x); assert.equal(firsatTeklif(s, 0, x.k, x.i, q), null); const kasa = s.kasa[0]; assert.ok(bosKasa(s, 0) < kasa);
+  assert.equal(firsatCek(s, 0, x.k, x.i), null); assert.equal(x.alici, 1); assert.equal(x.p, p); assert.deepEqual(x.teklif, [[1, p]]); assert.equal(bosKasa(s, 0), kasa); assert.equal(firsatTeklif(s, 0, x.k, x.i, enAz(x)), null, 'yeniden teklif verebilir');
+});
+test('tek teklif geri çekilince artırma teklifsiz kalır; teklifi olmayan ve kapanan artırma çekemez', () => {
+  const s = yeniSezon(0, 'g2'); const x = temiz(s); assert.ok(firsatCek(s, 0, x.k, x.i)); firsatTeklif(s, 0, x.k, x.i, enAz(x)); assert.equal(firsatCek(s, 0, x.k, x.i), null); assert.equal(x.alici, null); assert.equal(x.p, null); assert.deepEqual(x.teklif, []); assert.ok(enAz(x) > 0); assert.ok(firsatCek(s, 0, 0, 0));
+});
+test('geçilen de teklifini çeker; öndeki sonra çekilirse artık ona dönmez', () => {
+  const s = yeniSezon(0, 'g3'); const x = temiz(s); firsatTeklif(s, 1, x.k, x.i, enAz(x)); const p = x.p; firsatTeklif(s, 0, x.k, x.i, enAz(x)); firsatTeklif(s, 2, x.k, x.i, enAz(x)); assert.equal(firsatCek(s, 0, x.k, x.i), null); assert.equal(x.alici, 2); firsatCek(s, 2, x.k, x.i); assert.deepEqual([x.alici, x.p], [1, p]);
+});
+test('parasını başka yere bağlamış eski teklif sahibine dönmez', () => {
+  const s = yeniSezon(0, 'g4'); const x = temiz(s); const y = s.firsat.l[1]; firsatTeklif(s, 1, x.k, x.i, enAz(x)); firsatTeklif(s, 0, x.k, x.i, enAz(x)); assert.equal(firsatTeklif(s, 1, y.k, y.i, s.kasa[1]), null); firsatCek(s, 0, x.k, x.i); assert.equal(x.alici, null); assert.ok(bosKasa(s, 1) >= 0);
+});
+test('grupta geri çekme herkeste aynı işler; çekilen oyuncu geçmez, arkadaşa verilen teklifin reddi etkilenmez', () => {
+  const L = { no: 1, tohum: 'gg', onceki: null, sira: ['a', 'b'], tercih: { a: 'gs', b: 'fb' }, karar: {}, islem: {} }; const [x] = sezonuKur(L, 0, 'a').firsat.l; L.islem[0] = { p1: { u: 'a', z: 1, tur: 'teklif', k: x.k, i: x.i, p: 25 }, p2: { u: 'a', z: 2, tur: 'ret', k: x.k, i: x.i } };
+  const g = ['a', 'b', null].map((u) => { const s = sezonuKur(L, 1, u); return JSON.stringify([s.tr, s.kasa, s.sonuc]); }); assert.equal(new Set(g).size, 1); const s = sezonuKur(L, 1, 'a'); assert.ok(!s.tr.some(([k, i, b]) => k === x.k && i === x.i && b === s.kulup));
+  assert.equal(islemUygula(sezonuKur(L, 0, 'a'), { u: 'a', tur: 'ret', r: 'yok' }), 'Teklif artık geçerli değil.');
 });

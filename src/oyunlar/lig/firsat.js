@@ -39,6 +39,11 @@ export function firsatEngel(s, alici, k, i, p) {
   if (bosKasa(s, alici) < p) return 'Kasandaki para yetmiyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; return null;
 }
 export function firsatTeklif(s, alici, k, i, ucret) { const p = yuvar(ucret); const e = firsatEngel(s, alici, k, i, p); if (e) return e; const x = firsatBul(s, k, i); yaz(x, alici, p); botYanit(s, x); return null; }
+/** Kulübün bu oyuncuya verdiği bütün teklifleri siler. Öndeyse sıra, parası ve kadrosu hâlâ yeten bir önceki teklife döner. Olmazsa nedenini döner. */
+export function firsatCek(s, k0, k, i) {
+  const x = firsatBul(s, k, i); if (!x) return 'Bu oyuncu artık artırmada değil.'; if (!x.teklif.some(([b]) => b === k0)) return 'Bu oyuncuya teklifin yok.'; x.teklif = x.teklif.filter(([b]) => b !== k0); if (x.alici !== k0) return null;
+  x.alici = null; x.p = null; while (x.teklif.length) { const [b, p] = x.teklif.at(-1); if (bosKasa(s, b) >= p && kadrosu(b).length + bagli(s, b).n < KADRO_SINIR) { x.alici = b; x.p = p; break; } x.teklif.pop(); } return null;
+}
 /** Maçtan hemen önce: oyuncular en yüksek teklifi verene geçer. Teklif almayan boşta kalır, başka gün yine çıkabilir. */
 export function firsatKapat(s) {
   firsatAc(s); const { l } = s.firsat; s.firsat = { an: s.firsat.an, l: [] }; for (const x of l) if (x.alici !== null) tasi(s, x.k, x.i, x.alici, x.p);
