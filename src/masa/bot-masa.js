@@ -2,7 +2,7 @@
 // Ağaç: {masa: {id: …}, hamle, kart, acik, kacek, tuz}; yollar veritabanındakilerle aynı biçimdedir, bu yüzden masa ekranları aynen kullanılır.
 import { KMASA, TOPLU, masaSuresi, kmasaOynat, kmasaDurumu, karistir } from './kmasa-mantik.js';
 import { MASA_OYUNLARI, masaOynat, masaDurumu } from './masa-mantik.js';
-import { botHamle, acilanlar, istifSec, penaltiSec, penaltiVur, penaltiAtla, satrancDurumu, damaDurumu } from './bot-zeka.js';
+import { botHamle, botHesabi, parcaliHesap, DUSUNME, acilanlar, istifSec, penaltiSec, penaltiVur, penaltiAtla, satrancDurumu, damaDurumu } from './bot-zeka.js';
 import { muhur } from './penalti.js';
 import { hareket } from './kapak.js';
 import { istifKoy } from './istif.js';
@@ -40,6 +40,7 @@ const sans = (metin, n) => Math.floor(karma(metin) / 4096) % n;
 
 /**
  * Botların sıradaki işi: {ms: ne kadar sonra, yap()} ya da null. yaz(yol, değer, zaman?) ağaca yazar.
+ * parcali(dilim): varsa yap() yerine kullanılabilir; dönen iş bitene kadar false verir, her çağrı en çok dilim ms sürer.
  * hizli: oyuncu masadan kalktıysa kalan oyun beklemeden biter.
  */
 export function botIsi(a, id, yaz, simdi) {
@@ -47,7 +48,9 @@ export function botIsi(a, id, yaz, simdi) {
   if (!KMASA[m.oyun]) {
     if (masaDurumu(m) !== 'oyun' || s.bitti) return null; const b = botMu(o.kim[s.sira]) ? s.sira : 1 - s.sira; const teklif = m.teklif?.[o.kim[1 - b]] === o.n && m.teklifGoruldu !== o.n;
     if (teklif) return { ms: 1200, yap: () => { if ((m.oyun === 'dama' ? damaDurumu : satrancDurumu)(s, b) < -120) yaz(`masa/${id}/sonuc`, { kazanan: 'berabere', neden: 'anlasma', yazan: o.kim[b], zaman: simdi() }); else yaz(`masa/${id}/teklifGoruldu`, o.n); } };
-    return s.sira === b ? { ms: GECIKME[m.oyun], yap: () => hamle(o.kim[b], botHamle(m.oyun, s, b)) } : null;
+    if (s.sira !== b) return null; const is = { ms: GECIKME[m.oyun], yap: () => hamle(o.kim[b], botHamle(m.oyun, s, b)) };
+    if (DUSUNME[m.oyun]) is.parcali = (dilim) => { const h = parcaliHesap(botHesabi(m.oyun, s), DUSUNME[m.oyun], dilim); return () => { const k = h(); if (k !== undefined) hamle(o.kim[b], k); return k !== undefined; }; };
+    return is;
   }
   if (s.bitti || kmasaDurumu(m) !== 'oyun' || !o.kim.some((x) => botMu(x.u))) return null; const ben = o.kim.findIndex((x) => !botMu(x.u)); const hizli = ben >= 0 && !s.aktif[ben]; const ms = (x) => (hizli ? 10 : x);
   if (TOPLU[m.oyun]) return topluIs(a, id, m, o, yaz, simdi, hizli);

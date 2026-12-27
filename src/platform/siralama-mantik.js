@@ -94,7 +94,7 @@ export const kelimeKaydi = (a, o, yazan) => rolluKayit(a, o, yazan, (x) => x.imp
 export const kapisKaydi = (K, yazan) => ({ o: 'kapis', y: yazan, k: Object.fromEntries(K.sonuc.map((x) => [x.id, { g: K.kazananlar.includes(x.id) ? 1 : 0, p: Math.max(0, Math.round(x.toplam)) }])) });
 /** Kafa Topu: kim [sol, sağ], galip üye kimliği ya da 'berabere', skor [sol, sağ]. p: attığı gol. */
 export const kafaTopuKaydi = (kim, galip, skor, yazan) => ({ o: 'kafatopu', y: yazan, k: Object.fromEntries(kim.map((u, i) => [u, { g: u === galip ? 1 : 0, p: skor[i] }])) });
-/** Garaj Dövüşü: kim [sol, sağ], galip üye kimliği, raund [sol, sağ]. p: aldığı raund. Dövüşün berabere bitişi yoktur; 'berabere' oynanamadı demektir, kayda girmez (null). */
+/** Garaj Dövüşü: kim [sol, sağ], galip üye kimliği, raund [sol, sağ]. p: aldığı raund. Berabere biten ya da oynanamayan dövüş kayda girmez (null), kimseye galibiyet yazılmaz. */
 export const dovusKaydi = (kim, galip, raund, yazan) => (kim.includes(galip) ? { o: 'dovus', y: yazan, k: Object.fromEntries(kim.map((u, i) => [u, { g: u === galip ? 1 : 0, p: raund[i] }])) } : null);
 /** l: siralama() çıktısı. Kimse varamadıysa kazanan yoktur. */
 export const yarisKaydi = (yaris, l, yazan) => ({ o: 'kacak', y: yazan, m: yaris.metre, k: Object.fromEntries(l.map((x, i) => [x.id, { g: !i && x.durum === 'bitti' ? 1 : 0, ...(x.durum === 'bitti' ? { p: Math.round(x.b) } : {}) }])) });

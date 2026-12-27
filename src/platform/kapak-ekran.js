@@ -4,6 +4,7 @@ import { gorsel } from './efekt-gorsel.js';
 // Garaj — Kapak Maçı ekranı: sehpadaki çuha sahada gazoz kapakları. Kapağını geri çek, bırakınca fırlar. Maç sürerken tam ekran.
 import { EN, BOY, MISKET, EN_COK, yaricap, hareket, santrada } from '../masa/kapak.js';
 import { kafaKur } from '../oyunlar/atari/cizim.js';
+import { tekParmak } from '../oyunlar/atari/parmak.js';
 import { kapakSahne } from './kapak-uc.js';
 import { kapakCiz, sahaDokusu } from './kapak-doku.js';
 import { PAY } from './kapak-kamera.js';
@@ -39,9 +40,10 @@ function saha(at) {
   n.surdur = () => { if (!kosuyor && !kapandi) { kosuyor = true; onceki = performance.now(); requestAnimationFrame(dongu); } };
   /** Yeni fiske geldiyse hareketini baştan oynatır; sayfa ilk açıldığında son konum gösterilir. */
   n.guncelle = (s, b, oynar) => { n.b = b; n.oynar = oynar; if (n.gorulen === null) n.gorulen = s.atis; else if (s.son && s.atis > n.gorulen) { efekt('firlat'); n.gorulen = s.atis; nisan = null; if (!matchMedia('(prefers-reduced-motion: reduce)').matches) n.oynatma = { son: s.son, h: hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy, s.kaleIci) }; } n.s = s; if (!oynar) nisan = null; };
-  tuval.addEventListener('pointerdown', (e) => { if (!n.oynar || n.oynatma) return; const [x, y] = nokta(e); let en = 34 * 34; let i = -1; for (let k = 0; k < 4; k++) { const [a, d] = n.s.yer[n.b * 4 + k]; const q = (a - x) ** 2 + (d - y) ** 2; if (q < en) { en = q; i = k; } } if (i < 0) return; e.preventDefault(); nisan = { i, x, y, dx: 0, dy: 0 }; try { tuval.setPointerCapture(e.pointerId); } catch { /* yok say */ } });
-  tuval.addEventListener('pointermove', (e) => { if (!nisan) return; const [x, y] = nokta(e); let dx = ((nisan.x - x) / ENUZAK) * 100; let dy = ((nisan.y - y) / ENUZAK) * 100; const g = Math.sqrt(dx * dx + dy * dy); if (g > 100) { dx *= 100 / g; dy *= 100 / g; } nisan.dx = Math.trunc(dx); nisan.dy = Math.trunc(dy); });
-  tuval.addEventListener('pointerup', () => { const q = nisan; nisan = null; if (q && n.oynar && q.dx ** 2 + q.dy ** 2 >= 64) at(`f|${q.i}|${q.dx}|${q.dy}`); }); tuval.addEventListener('pointercancel', () => { nisan = null; });
+  // nişanı ilk basan parmak yönetir; ikinci parmak ne hedefi kaydırır ne fiskeyi attırır
+  tekParmak(tuval, { bas(e) { if (!n.oynar || n.oynatma) return false; const [x, y] = nokta(e); let en = 34 * 34; let i = -1; for (let k = 0; k < 4; k++) { const [a, d] = n.s.yer[n.b * 4 + k]; const q = (a - x) ** 2 + (d - y) ** 2; if (q < en) { en = q; i = k; } } if (i < 0) return false; e.preventDefault(); nisan = { i, x, y, dx: 0, dy: 0 }; },
+  kay(e) { if (!nisan) return; const [x, y] = nokta(e); let dx = ((nisan.x - x) / ENUZAK) * 100; let dy = ((nisan.y - y) / ENUZAK) * 100; const g = Math.sqrt(dx * dx + dy * dy); if (g > 100) { dx *= 100 / g; dy *= 100 / g; } nisan.dx = Math.trunc(dx); nisan.dy = Math.trunc(dy); },
+  kalk() { const q = nisan; nisan = null; if (q && n.oynar && q.dx ** 2 + q.dy ** 2 >= 64) at(`f|${q.i}|${q.dx}|${q.dy}`); }, iptal() { nisan = null; } });
   n.kapat = () => { kapandi = true; window.removeEventListener('resize', n.olc); uc?.kapat(); }; return n;
 }
 const SONUC = { santra: 'Santradan gol, faul. Sayılmadı, sıra geçti.', gol: 'Gol!', faul: 'Misketten önce rakibe değdi, sıra geçti.', devam: 'Misketi buldu, bir fiske daha.', hak: 'Fiske hakkı bitti, sıra geçti.', iska: 'Misketi bulamadı, sıra geçti.', buldu: 'Misketi buldu.' };

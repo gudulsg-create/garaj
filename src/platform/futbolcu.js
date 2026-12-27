@@ -1,5 +1,6 @@
 // Garaj — hazır insan gövdesini (futbolcu-veri.js) çözer, forma renklerini ayırır ve eklem açılarına göre kemikleri döndürür.
 import { yerlestir, uygula } from '../uc/matris.js';
+import { sakli } from '../uc/sekil.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { FUTBOLCU } from './futbolcu-veri.js';
 
@@ -19,7 +20,7 @@ export function kemikler(p, on) {
   return { ke: o, sirt: ust };
 }
 /** Köşe verisi: [x y z · normal · renk ışıma] × n, kemik no ve ağırlık, üçgen sırası. Boyanacak parçalar beyazdır. */
-export function futbolcuAgi() {
+export const futbolcuAgi = sakli(() => {
   const yer = new Int16Array(cozB(FUTBOLCU.yer).buffer); const sira = new Uint16Array(cozB(FUTBOLCU.sira).buffer); const b = cozB(FUTBOLCU.kemik); const w = cozB(FUTBOLCU.agirlik); const n = yer.length / 3; const veri = new Float32Array(n * 10); const kemik = new Uint8Array(n * 8); const N = new Float32Array(n * 3); const p = (i, e) => yer[i * 3 + e] / 10000;
   for (let t = 0; t < sira.length; t += 3) { const [i, j, k] = [sira[t], sira[t + 1], sira[t + 2]]; const u = [0, 1, 2].map((e) => p(j, e) - p(i, e)); const v = [0, 1, 2].map((e) => p(k, e) - p(i, e)); const c = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; for (const q of [i, j, k]) for (let e = 0; e < 3; e++) N[q * 3 + e] += c[e]; }
   const parca = new Uint8Array(n); FUTBOLCU.parca.forEach(([bas, adet], no) => { for (let t = bas; t < bas + adet; t++) parca[sira[t]] = no; }); const GZ = [1, -1].map((s) => { const t = [0, 0, 0, 0]; for (let i = 0; i < n; i++) if (parca[i] === 6 && p(i, 0) * s > 0) { for (let e = 0; e < 3; e++) t[e] += p(i, e); t[3]++; } return t.slice(0, 3).map((x) => x / t[3]); });
@@ -29,7 +30,7 @@ export function futbolcuAgi() {
     veri.set([x, y, z, N[i * 3] / h, N[i * 3 + 1] / h, N[i * 3 + 2] / h, ...r, 0], i * 10); kemik.set([b[i * 4], b[i * 4 + 1], b[i * 4 + 2], b[i * 4 + 3], w[i * 4], w[i * 4 + 1], w[i * 4 + 2], w[i * 4 + 3]], i * 8);
   }
   let arka = 0; for (let i = 0; i < n; i++) if (parca[i] === 1 && Math.abs(p(i, 0)) < 0.09 && p(i, 1) > 1.22 && p(i, 1) < 1.42) arka = Math.min(arka, p(i, 2)); return { veri, kemik, sira, parca: FUTBOLCU.parca, no: [0, 1.32 - BEL[1], arka - 0.006 - BEL[2]] };
-}
+});
 /** Sırt numarasının dünya matrisi. */
 export const sirtNo = (sirt, no) => carp4(sirt, yerlestir(...no, 0.05, 0, 0, [-0.12, 0.125, 0.12]));
 /** Deneme için: bir köşenin duruştaki yeri. */

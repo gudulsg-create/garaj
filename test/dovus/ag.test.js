@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { agKur, izleyiciKur, ozetle, ac, sikistir, GECIKME, EN_COK } from '../../src/oyunlar/dovus/ag.js';
+import { agKur, izleyiciKur, ozetle, ac, sikistir, galipKimi, GECIKME, EN_COK } from '../../src/oyunlar/dovus/ag.js';
 import { botKur, botTus } from '../../src/oyunlar/dovus/bot.js';
 import { macKur, adim } from '../../src/oyunlar/dovus/dovus.js';
 
@@ -28,3 +28,11 @@ test('dövüş ağı: sayfasını yenileyen kaldığı yerden sürer', () => {
 test('dövüş ağı: farklı kural ayrışma olarak görülür', () => { const { A } = { A: [agKur(TIP, 0), agKur(['koz', 'koz'], 1)] }; for (let t = 0; t < 700; t++) { A.forEach((a) => a.ilerlet(64)); if (t === 300) A[1].onayli.s.o[0].can -= 5; A[0].al(A[1].paket()); A[1].al(A[0].paket()); } assert.ok(A[0].ayristi || A[1].ayristi); });
 test('dövüş ağı: seyirci aynı dövüşü izler', () => { const { A, iz } = hat({ gecikme: 4 }); iz.ekle(A[0].kayitAl(1)); while (iz.kalan) iz.ilerle(); const s = macKur(TIP); assert.equal(iz.gelen, A[0].onayli.k); assert.equal(ozetle(iz.s), ozetle(A[0].onayli.s)); assert.notEqual(ozetle(iz.s), ozetle(adim(s, 0, 0))); });
 test('dövüş ağı: tuş sıkıştırma', () => { const l = [[0, 0], [0, 0], [16, 1], [16, 1], [0, 2]]; assert.deepEqual(ac(sikistir(l)), l); assert.deepEqual(ac('x;1,2;3,4,-1'), []); });
+test('dövüş ağı: berabere biten maçı iki telefon ve seyirci aynı görür, odaya "berabere" yazılır', () => {
+  const A = [agKur(TIP, 0), agKur(TIP, 1)]; const iz = izleyiciKur(TIP); const kesin = [[], []];
+  for (let t = 0; t < 40000 && A.some((a) => a.onayli.s.faz !== 'mac'); t++) { A.forEach((a, i) => { a.ilerlet(0); kesin[i].push(...a.kesinler()); }); A[0].al(A[1].paket()); A[1].al(A[0].paket()); iz.ekle(A[0].kayitAl()); }
+  iz.ekle(A[0].kayitAl(1)); while (iz.kalan) iz.ilerle(); esit(A);
+  for (const s of [A[0].onayli.s, A[1].onayli.s, iz.s]) { assert.equal(s.faz, 'mac'); assert.equal(s.raund, 3); assert.equal(s.kazanan, -1); }
+  for (const l of kesin) assert.deepEqual(l.filter((o) => o.ad === 'macbitti').map((o) => galipKimi(['u1', 'u2'], o.kazanan)), ['berabere']);
+  assert.deepEqual([0, 1].map((i) => galipKimi(['u1', 'u2'], i)), ['u1', 'u2']);
+});

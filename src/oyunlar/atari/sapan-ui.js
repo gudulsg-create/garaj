@@ -4,6 +4,7 @@ import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 import { W, H, YER, SAPAN, CEKME, TOP_R, BOLUMLER, sapanKur, sapanAdim, firlat, yetenek, yolIzle, YILDIZ } from './sapan.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, daire, kutuCiz, rekorAl, rekorYaz, sayi, ucanYazi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { tekParmak } from './parmak.js';
 import { sapanSahne, DIK } from './sapan-uc.js';
 
 const toplam = () => BOLUMLER.reduce((t, _, b) => t + rekorAl(`sapan-p${b}`), 0); // bölümlerin en iyi puanları toplanır
@@ -57,9 +58,9 @@ export function baslat(kok) {
     s.cisim.forEach(cisim); if (s.top) mermi(s.top.cins, s.top.x, s.top.y, s.top.aci, s.top.r);
     for (const p of s.pat) { g.globalAlpha = Math.max(0, 1 - p.t * 2); g.fillStyle = p.tur === 'teneke' ? '#2a9d9a' : '#c9955c'; for (let i = 0; i < 7; i++) { const a = i * 0.9 + p.x; const u = p.t * 130; g.fillRect(p.x + Math.cos(a) * u - 4, p.y + Math.sin(a) * u + p.t * p.t * 200 - 4, 8, 8); } g.globalAlpha = 1; }
   });
-  c.addEventListener('pointerdown', (e) => { if (s.durum === 'ucus') { e.preventDefault(); yetenek(s); return; } if (s.durum !== 'nisan') return; e.preventDefault(); kaynak = parmak(e); cek = { x: 0, y: 0 }; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', (e) => { if (!cek) return; const n = parmak(e); const x = kaynak.x - n.x; const y = kaynak.y - n.y; const o = Math.min(1, CEKME / (Math.hypot(x, y) || 1)); if (Math.hypot(cek.x,cek.y) <= 14 && Math.hypot(x,y) > 14) efekt('ger'); cek = { x: x * o, y: y * o }; });
-  c.addEventListener('pointerup', () => { if (cek && Math.hypot(cek.x, cek.y) > 14 && firlat(s, cek.x, cek.y)) efekt('firlat'); cek = null; }); c.addEventListener('pointercancel', () => { cek = null; });
+  tekParmak(c, { bas(e) { if (s.durum === 'ucus') { e.preventDefault(); yetenek(s); return false; } if (s.durum !== 'nisan') return false; e.preventDefault(); kaynak = parmak(e); cek = { x: 0, y: 0 }; return true; },
+    kay(e) { if (!cek) return; const n = parmak(e); const x = kaynak.x - n.x; const y = kaynak.y - n.y; const o = Math.min(1, CEKME / (Math.hypot(x, y) || 1)); if (Math.hypot(cek.x,cek.y) <= 14 && Math.hypot(x,y) > 14) efekt('ger'); cek = { x: x * o, y: y * o }; },
+    kalk() { if (cek && Math.hypot(cek.x, cek.y) > 14 && firlat(s, cek.x, cek.y)) efekt('firlat'); cek = null; }, iptal() { cek = null; } });
   kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.bolum) ac(Number(b.dataset.bolum)); else if (b.dataset.is) ac(b.dataset.is === 'sonraki' ? s.bolum + 1 : s.bolum); });
   const tus = (e) => { if (e.code !== 'Space' || s.durum !== 'ucus' || e.target.closest?.('a,button')) return; e.preventDefault(); yetenek(s); }; document.addEventListener('keydown', tus);
   return () => { dikMi.removeEventListener('change', yon); dur(); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };

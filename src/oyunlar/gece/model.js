@@ -16,7 +16,9 @@ export function ag() {
     /** f(u, w) yüzeyini nu×nw ızgarayla kurar, normaller yumuşaktır. boya: renk ya da (u, w, nokta) → renk */
     yuzey(nu, nw, f, boya) {
       const e = 1e-3; const nor = (u, w) => bir(carp(cikar(f(Math.min(1, u + e), w), f(Math.max(0, u - e), w)), cikar(f(u, w + e), f(u, w - e)))); const b = typeof boya === 'function' ? boya : () => boya;
-      for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) { const k = [[i, j], [i + 1, j], [i + 1, j + 1], [i, j + 1]].map(([a, c]) => [a / nu, c / nw]); const p = k.map(([a, c]) => f(a, c)); const n = k.map(([a, c]) => nor(Math.min(0.999, Math.max(0.001, a)), c)); const r = b((i + 0.5) / nu, (j + 0.5) / nw, p[0]); for (const x of [0, 1, 2, 0, 2, 3]) kose(p[x], n[x], r); }
+      // komşu kareler köşelerini paylaşır: her köşe ve normali bir kez hesaplanır, yoksa sahneler açılırken ekran donar
+      const N = nw + 1; const P = []; const D = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nw; j++) { P.push(f(i / nu, j / nw)); D.push(nor(Math.min(0.999, Math.max(0.001, i / nu)), j / nw)); }
+      for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) { const a = i * N + j; const k = [a, a + N, a + N + 1, a + 1]; const r = b((i + 0.5) / nu, (j + 0.5) / nw, P[a]); for (const x of [0, 1, 2, 0, 2, 3]) kose(P[k[x]], D[k[x]], r); }
       return m;
     },
     kure(x, y, z, rx, ry, rz, boya, nu = 10, nw = 14) { return m.yuzey(nu, nw, (u, w) => { const a = u * Math.PI; const b = w * IKIPI; return [x - rx * Math.cos(a), y + ry * Math.sin(a) * Math.cos(b), z + rz * Math.sin(a) * Math.sin(b)]; }, boya); },

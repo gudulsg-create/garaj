@@ -36,8 +36,7 @@ export function baslat(kok) {
   const oyna = (h) => { if (basladi && !s.bitti && kacakHareket(s, h)) { if (h === 'zipla') efekt('zipla'); else efekt('kumas'); } };
   // Tam ekranda oyun alanının üstündeki ve altındaki boşluk da kumandadır
   const sayfa = kok.querySelector('.at-sayfa');
-  kaydirma(sayfa, oyna, (e) => e.target === c || (sayfa.classList.contains('at-tam') && !e.target.closest('button,a,.at-perde')));
-  for (const o of ['pointerup', 'pointercancel']) sayfa.addEventListener(o, () => birak(s)); // erken bırakılan zıplayış alçak olur
+  kaydirma(sayfa, oyna, (e) => e.target === c || (sayfa.classList.contains('at-tam') && !e.target.closest('button,a,.at-perde')), () => birak(s)); // erken bırakılan zıplayış alçak olur
   const basla = () => { clearTimeout(bekleyen); s = kacakKur(); basladi = true; perde(kok); };
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });
   const tus = (e) => { const h = TUS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!h || e.target.closest?.('a,button,input')) return; e.preventDefault(); if (!e.repeat) oyna(h); }; document.addEventListener('keydown', tus);

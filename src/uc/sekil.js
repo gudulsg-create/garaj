@@ -1,10 +1,13 @@
 // Garaj 3B — kodla kurulan şekiller. Köşe düzeni Gece Postası'yla aynı: konum 3, normal 3, renk 3, ışıma 1.
 import { ag, renk } from '../oyunlar/gece/model.js';
-import { uygula, normal3, yerlestir } from './matris.js';
+import { normal3, yerlestir } from './matris.js';
 
 const IKIPI = Math.PI * 2; const TAN = Math.tan(Math.PI / 8);
 const bir = (a) => { const u = Math.hypot(...a) || 1; return [a[0] / u, a[1] / u, a[2] / u]; };
 const rk = (r) => (typeof r === 'number' ? renk(r) : r);
+
+/** Değişmeyen eşyayı ölçü ve rengine göre bir kez kurar, sonra aynı köşeleri verir; oyun her açılışta donmasın. Dönen köşeler değiştirilmez. */
+export const sakli = (kur) => { const h = new Map(); return (...a) => { const k = a.join(); if (!h.has(k)) h.set(k, kur(...a)); return h.get(k); }; };
 
 /** Şekil kurucu: ag() üzerine yuvarlak köşeli kutu, torna, çokgen kalınlaştırma ve parça ekleme. Renk 0xRRGGBB ya da [r, g, b, ışıma]. */
 export function sekil() {
@@ -16,7 +19,7 @@ export function sekil() {
       const c = rk(r); const yari = [w / 2, h / 2, d / 2]; const q = Math.min(k, ...yari); const ic = yari.map((a) => a - q); const L = [[-1, -1], [-1, -TAN], [-1, 0], [1, 0], [1, TAN], [1, 1]];
       for (let e = 0; e < 3; e++) for (const yon of [1, -1]) {
         const a = (e + 1) % 3; const b = (e + 2) % 3; const nk = ([sa, ta], [sb, tb]) => { const n = [0, 0, 0]; n[e] = yon; n[a] = ta; n[b] = tb; const u = bir(n); const p = [x, y, z]; p[e] += yon * ic[e] + u[e] * q; p[a] += sa * ic[a] + u[a] * q; p[b] += sb * ic[b] + u[b] * q; return [p, u]; };
-        for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { if (q <= 0 && (i !== 2 || j !== 2)) continue; const g = [nk(L[i], L[j]), nk(L[i + 1], L[j]), nk(L[i + 1], L[j + 1]), nk(L[i], L[j + 1])]; for (const t of yon > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) kose(g[t][0], g[t][1], c); }
+        const K = []; const al = (i, j) => (K[i * 6 + j] ??= nk(L[i], L[j])); for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) { if (q <= 0 && (i !== 2 || j !== 2)) continue; const g = [al(i, j), al(i + 1, j), al(i + 1, j + 1), al(i, j + 1)]; for (const t of yon > 0 ? [0, 1, 2, 0, 2, 3] : [0, 2, 1, 0, 3, 2]) kose(g[t][0], g[t][1], c); }
       }
       return s;
     },
@@ -42,7 +45,15 @@ export function sekil() {
       return s;
     },
     /** Hazır bir şekli matrisle taşıyıp ekler; r verilirse boyar. */
-    ekle(veri, M, r) { const N = normal3(M); const c = r === undefined ? null : rk(r); for (let i = 0; i < veri.length; i += 10) { const [a, b, d] = [veri[i + 3], veri[i + 4], veri[i + 5]]; kose(uygula(M, [veri[i], veri[i + 1], veri[i + 2]]), bir([N[0] * a + N[3] * b + N[6] * d, N[1] * a + N[4] * b + N[7] * d, N[2] * a + N[5] * b + N[8] * d]), c ?? veri.slice(i + 6, i + 10)); } return s; },
+    ekle(veri, M, r) {
+      const N = normal3(M); const c = r === undefined ? null : rk(r);
+      for (let i = 0; i < veri.length; i += 10) { // sıcak döngü: köşe başına dizi yaratılmaz
+        const x = veri[i]; const y = veri[i + 1]; const z = veri[i + 2]; const a = veri[i + 3]; const b = veri[i + 4]; const d = veri[i + 5]; const w = M[3] * x + M[7] * y + M[11] * z + M[15];
+        const p = N[0] * a + N[3] * b + N[6] * d; const q = N[1] * a + N[4] * b + N[7] * d; const k = N[2] * a + N[5] * b + N[8] * d; const u = Math.hypot(p, q, k) || 1;
+        v.push((M[0] * x + M[4] * y + M[8] * z + M[12]) / w, (M[1] * x + M[5] * y + M[9] * z + M[13]) / w, (M[2] * x + M[6] * y + M[10] * z + M[14]) / w, p / u, q / u, k / u, c ? c[0] : veri[i + 6], c ? c[1] : veri[i + 7], c ? c[2] : veri[i + 8], c ? c[3] ?? 0 : veri[i + 9]);
+      }
+      return s;
+    },
     bitir: () => new Float32Array(v),
   };
   return s;

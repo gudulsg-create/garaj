@@ -61,3 +61,20 @@ test('merkez dışı çarpışma kutuyu döndürür ve doğrusal momentumu korur
   assert.ok(Math.abs(b.va) > 0.1);
   assert.ok(Math.abs(a.m * a.vx + b.m * b.vx - 200 * a.m) < 1e-6);
 });
+
+test('ağır dairelerin arasında kalan küçük daire ezilip kalmaz', async () => {
+  const S = await import('../../src/oyunlar/atari/teker.js'); const { rastKur } = await import('../../src/oyunlar/atari/kacak-yaris.js');
+  let enUzun = 0;
+  for (let no = 1; no <= 12; no++) {
+    const r = rastKur(no * 7919); const s = S.tekerKur(r); let once = new Map();
+    for (let i = 0; i < 9000 && !s.bitti; i++) {
+      if (i % 66 === 0) S.birak(s, r() * S.W); S.tekerAdim(s, 1 / 120); if (i % 4) continue; const simdi = new Map();
+      for (const a of s.teker) for (const b of s.teker) {
+        if (a.id >= b.id || a.r + b.r - Math.hypot(a.x - b.x, a.y - b.y) < 0.2 * Math.min(a.r, b.r)) continue;
+        const k = `${a.id}/${b.id}`; simdi.set(k, (once.get(k) ?? 0) + 1); enUzun = Math.max(enUzun, simdi.get(k) / 30);
+      }
+      once = simdi;
+    }
+  }
+  assert.ok(enUzun < 1, `beşte birinden çok iç içe kalma: ${enUzun.toFixed(2)} sn`);
+});

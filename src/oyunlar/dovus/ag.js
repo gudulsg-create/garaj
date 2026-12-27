@@ -3,10 +3,12 @@
 import { macKur, adim } from './dovus.js';
 
 /** Kural değişince artır: iki telefonda farklı sürüm varsa maç başlamaz. */
-export const SURUM = 1;
+export const SURUM = 2;
 export const GECIKME = 3;
 export const EN_COK = 30; // rakibin tuşu en çok bu kadar kare tahminle beklenir, sonra oyun durur
 const OZET_ARA = 120;
+/** Maç bitişini odaya yazılacak değere çevirir: kazanan üyenin kimliği ya da 'berabere'. */
+export const galipKimi = (kim, kazanan) => kim[kazanan] ?? 'berabere';
 export const kopya = (s) => ({ ...s, olay: [], mermi: s.mermi.map((q) => ({ ...q })), o: s.o.map((f) => ({ ...f })) });
 /** Durumun kısa özeti: iki telefonun ayrışıp ayrışmadığını gösterir. */
 export function ozetle(s) { let h = 7; const kat = (v) => { h = (Math.imul(h, 31) + (v | 0)) | 0; }; [s.k, s.sure, s.ft, s.dur, s.raund, s.mermi.length].forEach(kat); for (const f of s.o) [f.x, f.y, f.vx, f.vy, f.can, f.guc, f.t, f.galip].forEach(kat); return h; }

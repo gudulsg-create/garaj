@@ -10,6 +10,14 @@ import { DURAK, MEKAN, secenekler, isler, ucret, devirFiyati, hasilat, binaFiyat
 import { hareket, santrada, KALE, EN as KAPAK_EN, BOY, MISKET } from './kapak.js';
 import { EN, yuk, kutular, genislik, yerlestir, kodla } from './istif.js';
 
+// ---------- Bölünebilir hesap ----------
+/** g: her 16 düğümde duran üreteç; durakta true alırsa süresi dolmuştur, o ana kadarki en iyi hamleyi verir.
+ *  Dönen iş her çağrıda en çok dilim ms çalışır; hamle belli olana kadar undefined verir. butce yalnız çalışılan süreyi sayar. */
+export function parcaliHesap(g, butce, dilim, saat = () => performance.now()) {
+  let harcanan = 0; return () => { const bas = saat(); let gecen = 0; let x; do { x = g.next(harcanan + gecen > butce); gecen = saat() - bas; } while (!x.done && gecen < dilim); harcanan += gecen; return x.done ? x.value : undefined; };
+}
+const DURAK_ARA = 16;
+
 // ---------- Satranç: süre sınırlı alfa-beta ----------
 const DEGER = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
 const merkez = (k) => 3 - Math.max(Math.abs((k % 8) - 3.5), Math.abs((k >> 3) - 3.5));
@@ -19,25 +27,25 @@ function satrancPuan(t, sira) {
 }
 export const satrancDurumu = (s, i) => satrancPuan(s.t, i);
 const vurus = (t, h) => (t[h[1]] === '.' ? 0 : DEGER[t[h[1]].toLowerCase()] * 10 - DEGER[t[h[0]].toLowerCase()]) + (h[2] === 'q' ? 8000 : 0);
-function satrancHamle(s, r, ms = 450) {
-  const bas = performance.now(); let dugum = 0; const bitti = {}; const sonra = (x, h) => { const y = yap(x, h); return { t: y.t, rok: y.rok, gecis: y.gecis, sira: 1 - x.sira }; };
-  const ara = (x, d, a, b) => {
-    if (++dugum % 64 === 0 && performance.now() - bas > ms) throw bitti; const dur = satrancPuan(x.t, x.sira); if (d <= 0) { if (dur >= b || d < -2) return dur; a = Math.max(a, dur); }
+function* satrancHesabi(s, r) {
+  let dugum = 0; const bitti = {}; const sonra = (x, h) => { const y = yap(x, h); return { t: y.t, rok: y.rok, gecis: y.gecis, sira: 1 - x.sira }; };
+  const ara = function* (x, d, a, b) {
+    if (++dugum % DURAK_ARA === 0 && (yield)) throw bitti; const dur = satrancPuan(x.t, x.sira); if (d <= 0) { if (dur >= b || d < -2) return dur; a = Math.max(a, dur); }
     const l = satrancHamleleri(x); if (!l.length) return sahta(x) ? -90000 - d : 0; const k = d <= 0 ? l.filter((h) => x.t[h[1]] !== '.') : l; k.sort((p, q) => vurus(x.t, q) - vurus(x.t, p)); let iyi = d <= 0 ? a : -1e9;
-    for (const h of k) { const v = -ara(sonra(x, h), d - 1, -b, -a); if (v > iyi) iyi = v; if (v > a) a = v; if (a >= b) break; } return iyi;
+    for (const h of k) { const v = -(yield* ara(sonra(x, h), d - 1, -b, -a)); if (v > iyi) iyi = v; if (v > a) a = v; if (a >= b) break; } return iyi;
   };
   let l = satrancHamleleri(s).map((h) => ({ h, v: vurus(s.t, h) + r() * 12 })); l.sort((a, b) => b.v - a.v); let sec = l[0].h;
-  try { for (let d = 1; d <= 4; d++) { const y = []; let a = -1e9; for (const x of l) { const z = sonra(s, x.h); const tekrar = s.gorulen?.[`${z.t.join('')}${z.sira}${z.rok}${z.gecis}`] ? 60 : 0; const v = -ara(z, d - 1, -1e9, -a + 30) - tekrar + r() * 14; y.push({ h: x.h, v }); if (v > a) a = v; } l = y.sort((p, q) => q.v - p.v); sec = l[0].h; } } catch (e) { if (e !== bitti) throw e; }
+  try { for (let d = 1; d <= 4; d++) { const y = []; let a = -1e9; for (const x of l) { const z = sonra(s, x.h); const tekrar = s.gorulen?.[`${z.t.join('')}${z.sira}${z.rok}${z.gecis}`] ? 60 : 0; const v = -(yield* ara(z, d - 1, -1e9, -a + 30)) - tekrar + r() * 14; y.push({ h: x.h, v }); if (v > a) a = v; } l = y.sort((p, q) => q.v - p.v); sec = l[0].h; } } catch (e) { if (e !== bitti) throw e; }
   return satrancKare(sec[0]) + satrancKare(sec[1]) + (sec[2] ?? '');
 }
 
 // ---------- Dama ----------
 const damaPuan = (t, sira) => { let p = 0; for (let k = 0; k < 64; k++) { const x = t[k]; if (x === '.') continue; const ben = x.toLowerCase() === 'o'; p += (ben ? 1 : -1) * (x === x.toUpperCase() ? 420 : 100 + (ben ? 6 - (k >> 3) : (k >> 3) - 1) * 4); } return sira === 0 ? p : -p; };
 export const damaDurumu = (s, i) => damaPuan(s.t, i);
-function damaHamle(s, r, ms = 350) {
-  const bas = performance.now(); const bitti = {}; let dugum = 0; const sonra = (x, h) => { const t = damaAdimla(x.t, h.a, h.yol, h.alma); const k = h.yol.at(-1); if (k >> 3 === (x.sira === 0 ? 0 : 7)) t[k] = t[k].toUpperCase(); return { t, sira: 1 - x.sira }; };
-  const ara = (x, d, a, b) => { if (++dugum % 64 === 0 && performance.now() - bas > ms) throw bitti; const l = damaHamleleri(x); if (!l.length) return -9000 - d; if (d <= 0 && (!l[0].alma || d < -4)) return damaPuan(x.t, x.sira); let iyi = -1e9; for (const h of l) { const v = -ara(sonra(x, h), d - 1, -b, -a); if (v > iyi) iyi = v; if (v > a) a = v; if (a >= b) break; } return iyi; };
-  let l = damaHamleleri(s).map((h) => ({ h, v: r() })); let sec = l[0].h; if (l.length > 1) try { for (let d = 1; d <= 6; d++) { const y = []; let a = -1e9; for (const x of l) { const v = -ara(sonra(s, x.h), d - 1, -1e9, -a + 15) + r() * 8; y.push({ h: x.h, v }); if (v > a) a = v; } l = y.sort((p, q) => q.v - p.v); sec = l[0].h; } } catch (e) { if (e !== bitti) throw e; }
+function* damaHesabi(s, r) {
+  const bitti = {}; let dugum = 0; const sonra = (x, h) => { const t = damaAdimla(x.t, h.a, h.yol, h.alma); const k = h.yol.at(-1); if (k >> 3 === (x.sira === 0 ? 0 : 7)) t[k] = t[k].toUpperCase(); return { t, sira: 1 - x.sira }; };
+  const ara = function* (x, d, a, b) { if (++dugum % DURAK_ARA === 0 && (yield)) throw bitti; const l = damaHamleleri(x); if (!l.length) return -9000 - d; if (d <= 0 && (!l[0].alma || d < -4)) return damaPuan(x.t, x.sira); let iyi = -1e9; for (const h of l) { const v = -(yield* ara(sonra(x, h), d - 1, -b, -a)); if (v > iyi) iyi = v; if (v > a) a = v; if (a >= b) break; } return iyi; };
+  let l = damaHamleleri(s).map((h) => ({ h, v: r() })); let sec = l[0].h; if (l.length > 1) try { for (let d = 1; d <= 6; d++) { const y = []; let a = -1e9; for (const x of l) { const v = -(yield* ara(sonra(s, x.h), d - 1, -1e9, -a + 15)) + r() * 8; y.push({ h: x.h, v }); if (v > a) a = v; } l = y.sort((p, q) => q.v - p.v); sec = l[0].h; } } catch (e) { if (e !== bitti) throw e; }
   return damaKodu(sec);
 }
 
@@ -46,9 +54,11 @@ function tavlaPuan(ben, rakip) {
   let p = ben[0] * 30 + rakip[25] * 22 - ben[25] * 26; let dolu = 0; let son = 25; while (son && !rakip[son]) son--; const enGeri = 25 - son; // rakibin en gerideki taşı, benim hanemle
   for (let h = 1; h <= 24; h++) { if (!ben[h]) { dolu = 0; continue; } p -= ben[h] * h * 0.9; if (ben[h] > 1) { dolu++; p += (h <= 6 ? 9 : h <= 12 ? 5 : 2) + dolu * 2; if (ben[h] > 4) p -= (ben[h] - 4) * 2; } else { dolu = 0; let tehdit = rakip[25] ? 1 : 0; for (let k = Math.max(1, h - 12); k < h; k++) if (rakip[25 - k]) tehdit += h - k <= 6 ? 1 : 0.3; p -= tehdit ? Math.min(3, tehdit) * (4 + (25 - h) * 0.45) : 0; } } if (enGeri > 18) p += 4; return p;
 }
-function tavlaHamle(s, r) {
-  let iyi = null; let enP = -1e9; const gor = new Set(); const git = (yol) => { const a = tavlaAra(s, yol); if (a.tamam) { const v = tavlaPuan(a.ben, a.rakip) + r() * 2; if (v > enP) { enP = v; iyi = yol; } return; } const k = `${a.ben.join()}/${a.kalan.join()}`; if (gor.has(k)) return; gor.add(k); for (const x of a.adim) git([...yol, x.kod]); };
-  if (!tavlaAra(s, []).hedef) return '-'; git([]); return iyi.join(',');
+/** ara(yol): yolun ara durumu. Aynı turun bütün yolları tek bellekten hesaplanır. */
+const bellekliAra = (s) => { const bellek = new Map(); return (yol) => tavlaAra(s, yol, bellek); };
+export function tavlaHamle(s, r, ara = bellekliAra(s)) {
+  let iyi = null; let enP = -1e9; const gor = new Set(); const git = (yol) => { const a = ara(yol); if (a.tamam) { const v = tavlaPuan(a.ben, a.rakip) + r() * 2; if (v > enP) { enP = v; iyi = yol; } return; } const k = `${a.ben.join()}/${a.kalan.join()}`; if (gor.has(k)) return; gor.add(k); for (const x of a.adim) git([...yol, x.kod]); };
+  if (!ara([]).hedef) return '-'; git([]); return iyi.join(',');
 }
 
 // ---------- Pişti ----------
@@ -113,8 +123,13 @@ export function istifSec(o, tohum, r) {
 }
 export const penaltiSec = (r) => `${Math.floor(r() * 6)}${r() < 0.4 ? 's' : 'p'}${Math.floor(r() * 6)}`;
 
+/** Botun düşünme süresi, ms. */
+export const DUSUNME = { satranc: 450, dama: 350 };
+/** Uzun süren botun parçalara bölünebilen hesabı (parcaliHesap ile yürütülür); öteki oyunlarda null. */
+export function botHesabi(oyun, s, r = Math.random) { return { satranc: satrancHesabi, dama: damaHesabi }[oyun]?.(s, r) ?? null; }
 export function botHamle(oyun, s, i, t, r = Math.random) {
-  return { satranc: () => satrancHamle(s, r), dama: () => damaHamle(s, r), tavla: () => tavlaHamle(s, r), pisti: () => pistiHamle(s, i, t, r), batak: () => batakHamle(s, i, t, r), poker: () => pokerHamle(s, i, t, r), yuzbir: () => yuzbirHamle(s, i, t), antep: () => antepHamle(s, i, r), kapak: () => kapakHamle(s, i, r), zar: () => 'z' }[oyun]();
+  const tek = () => parcaliHesap(botHesabi(oyun, s, r), DUSUNME[oyun], Infinity)();
+  return { satranc: tek, dama: tek, tavla: () => tavlaHamle(s, r), pisti: () => pistiHamle(s, i, t, r), batak: () => batakHamle(s, i, t, r), poker: () => pokerHamle(s, i, t, r), yuzbir: () => yuzbirHamle(s, i, t), antep: () => antepHamle(s, i, r), kapak: () => kapakHamle(s, i, r), zar: () => 'z' }[oyun]();
 }
 /** Hamlede açılması gereken kartlar. */
 export const acilanlar = (oyun, kod) => { const [k, v] = kod.split('|'); if (['pisti', 'batak'].includes(oyun)) return k === 'o' ? [v] : []; if (oyun !== 'yuzbir') return []; return k === 't' ? [v] : k === 'a' ? v.split(/[;,]/) : k === 'i' ? [v.split('>')[0]] : []; };
