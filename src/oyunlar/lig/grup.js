@@ -8,6 +8,7 @@ import { firsatAc, firsatBul, firsatTeklif, firsatCek } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
+import { HARCA, harcaUygula } from './tribun.js';
 import { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoCevap } from './oto.js';
 
 const GUN_MS = 86400_000;
@@ -46,6 +47,7 @@ export function islemUygula(s, x) {
   if (x.tur === 'al') return oyuncu(x.k, x.i) ? al(s, k, x.k, x.i) : 'Oyuncu yok.';
   if (x.tur === 'sat') return oyuncu(k, x.i) && !oyuncu(k, x.i).gitti ? sat(s, k, x.i) : 'Oyuncu yok.';
   if (x.tur === 'coin') return Number.isInteger(x.n) && x.n > 0 && coinEkle(s, k, x.n) ? null : 'Bu dönem ekleyebileceğin coin doldu.';
+  if (x.tur === 'harca') return harcaUygula(s, k, x);
   if (x.tur === 'teklif' && firsatBul(s, x.k, x.i)) return firsatTeklif(s, k, x.k, x.i, x.p);
   if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
   if (x.tur === 'ret' && x.r === undefined) return firsatCek(s, k, x.k, x.i); // kendi artırma teklifini geri çeker
@@ -93,7 +95,7 @@ export const macOdulleri = (s) => Object.entries(s.sahip).flatMap(([u, k]) => ta
 export const LIG_ODUL = [25_000, 20_000, 15_000];
 export const LIG_ODUL_AD = ['Süper Lig şampiyonu', 'Süper Lig ikincisi', 'Süper Lig üçüncüsü'];
 export function coinHareketleri(s) {
-  const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const giris = girisUcreti(s.no); const l = giris ? Object.keys(s.sahip).map((u) => ({ u, n: -giris, ne: 'Sezona giriş' })) : []; for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' });
+  const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const giris = girisUcreti(s.no); const l = giris ? Object.keys(s.sahip).map((u) => ({ u, n: -giris, ne: 'Sezona giriş' })) : []; for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' }); for (const [k, t, n] of s.harcanan ?? []) l.push({ u: kim[k], n: -n, ne: HARCA[t].ad });
   if (s.gun < GUN_SAYISI) return l; /* ücretsiz ilk sezonda da ödül aynıdır */ const yari = Object.keys(s.sahip).length * GIRIS / 2; const ver = (k, n, ne) => { if (kim[k]) l.push({ u: kim[k], n, ne }); };
   puanDurumu(s.sonuc).slice(0, 3).forEach((x, i) => ver(x.k, LIG_ODUL[i], LIG_ODUL_AD[i])); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); return l;
 }
