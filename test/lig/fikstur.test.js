@@ -4,7 +4,7 @@ import { KULUPLER, LIG_N, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, HAFTA, FIKSTUR } from '../../src/oyunlar/lig/sezon.js';
 import { KUPA, GECE_SAYISI, LIG_GECE, KUPA_HAFTA, geceAdi, geceMaclari, ligTablo, kupaKulupleri, kupaSampiyonu, kupaMaci, kazanan } from '../../src/oyunlar/lig/kupa.js';
 import { GUN_SAYISI } from '../../src/oyunlar/lig/grup.js';
-import { takvim, bekleyen } from '../../src/oyunlar/lig/takvim.js';
+import { takvim, bekleyen, haftaMaclari } from '../../src/oyunlar/lig/takvim.js';
 
 const no = (id) => KULUPLER.findIndex((k) => k.id === id); const adi = (ad) => KULUPLER.findIndex((k) => k.ad === ad);
 const oyna = (s) => { while (s.hafta < HAFTA) { if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); } return s; };
@@ -47,4 +47,15 @@ test('takvim: takımın 34 lig ve bütün Avrupa maçları gün sırasıyla, oyn
 test('bekleyen eleme geceleri: kupadaki kulüp için görünür, elenince ve kupada olmayan için kalkar; durum cümlesi hep dolu', async () => {
   const { kupaDurumu } = await import('../../src/oyunlar/lig/ui-pazar.js'); const { kupaYeri } = await import('../../src/oyunlar/lig/kupa.js'); const s = yeniSezon(no('gs'), 'bek'); assert.equal(bekleyen(s, no('rize')).length, 0); assert.equal(bekleyen(s, no('gs')).length, 5); assert.match(kupaDurumu(s, no('ts')), /7\. haftadan/); assert.match(kupaDurumu(s, no('gs')), /4\. haftadan/);
   while (s.hafta < HAFTA) { if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); for (const id of ['gs', 'fb', 'bjk', 'ts']) { const c = kupaDurumu(s, no(id)); assert.ok(c && !/undefined|null|NaN/.test(c), c); const K = Object.values(s.kupa).find((x) => kupaKulupleri(x).includes(no(id))); if (kupaYeri(K, no(id)).elendi) { assert.match(c, /bitti|elendin/); assert.equal(bekleyen(s, no(id)).length, 0); } } }
+});
+test('haftanın bütün maçları: dokuz maç, oynanan hafta skorlarıyla, gelecek hafta skorsuz', () => {
+  const s = yeniSezon(0, 'hf'); for (let i = 0; i < 6; i++) if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s);
+  for (let h = 0; h < HAFTA; h++) { const { gun, l } = haftaMaclari(s, h); assert.equal(l.length, 9); assert.equal(new Set(l.flatMap((m) => [m.e, m.d])).size, 18); assert.ok(l.every((m) => (h < s.hafta ? m.skor.length === 2 : m.skor === null))); assert.equal(gun, takvim(s, 0).find((x) => x.hafta === h).gun); }
+  assert.deepEqual(haftaMaclari(s, 1).l.map((m) => [m.e, m.d, ...m.skor]).sort(), s.sonuc[1].map((m) => m.slice(0, 4)).sort());
+});
+test('haftanın maçları ekranı: varsayılan son oynanan hafta, bütün skorlar, haftalar arası geçiş', async () => {
+  const { haftaEkrani } = await import('../../src/oyunlar/lig/ui-fikstur.js'); const s = yeniSezon(0, 'he'); const y = { arma: (k) => `[${k}]`, esc: (x) => x, tarih: (g) => `gün ${g}`, menAd: (k) => (k === 0 ? 'Deneme' : '') };
+  const bas = haftaEkrani(s, null, y); assert.match(bas, /1\. hafta/); assert.doesNotMatch(bas, /class="skor-k"/); assert.match(bas, /data-fxh="-1"[^>]*disabled/);
+  haftaOyna(s); haftaOyna(s); const h = haftaEkrani(s, null, y); assert.match(h, /2\. hafta/); assert.equal(h.match(/class="skor-k"/g).length, 9); for (const [e, d, a, b] of s.sonuc[1]) { assert.ok(h.includes(KULUPLER[e].ad) && h.includes(KULUPLER[d].ad)); assert.ok(h.includes(`${a} - ${b}`)); }
+  assert.match(h, /data-fxh="0"/); assert.match(h, /data-fxh="2"/); assert.match(h, /Deneme/); assert.match(h, /class="ben"/); assert.match(haftaEkrani(s, 33, y), /data-fxh="34"[^>]*disabled/);
 });

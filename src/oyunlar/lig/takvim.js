@@ -14,3 +14,5 @@ export function takvim(s, k) {
 }
 /** Kulübün hâlâ çıkabileceği, eşleşmesi belli olmayan eleme geceleri: [{gun, gece, kupa}]. */
 export function bekleyen(s, k) { const c = kupasi(s.kupa, k); if (!c) return []; const K = s.kupa[c]; const y = kupaYeri(K, k); if (y.elendi) return []; return GUNLER.filter((x) => x.gece >= LIG_GECE && x.gece > K.m.length && !(x.gece === LIG_GECE && y.bitti && y.sira <= 8)).map((x) => ({ ...x, kupa: c })); }
+/** Bir haftanın bütün Süper Lig maçları: {gun, l: [{e, d, skor}]}; oynanmayanın skoru null. */
+export function haftaMaclari(s, h) { return { gun: GUNLER.find((x) => x.hafta === h).gun, l: FIKSTUR[h].map((m) => { const o = s.sonuc[h]?.find(([e]) => e === m.e); return { ...m, skor: o ? [o[2], o[3]] : null }; }) }; }

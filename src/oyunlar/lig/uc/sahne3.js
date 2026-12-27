@@ -8,6 +8,7 @@ import { statKur, ISIK, GUNDUZ } from './stat3.js';
 import { kurgula, yerlesim } from './kurgu.js';
 import { formalar, kulupFormasi, kaleciFormasi, oyuncuAgi, noYeri, kosu, vurus, kafa, ucus, HAZIR, sevinc, yerde, poz, kartKaldir, karistirDurus, iskelet } from './oyuncu3.js';
 import { sirtNo } from './futbolcu.js';
+import { yerNoktasi } from '../dizi.js';
 import { kis } from '../ortak.js';
 
 const PI = Math.PI; const ss = (u) => { const x = kis(u, 0, 1); return x * x * (3 - 2 * x); };
@@ -20,7 +21,7 @@ export function sahneKur() {
   const el = document.createElement('canvas'); el.className = 'uc3'; el.setAttribute('aria-hidden', 'true'); let m; try { m = motorKur(el); } catch { m = null; } if (!m) return null;
   const S = statKur(m, () => uyan()); const no = noDoku(m); const I = yerlestir(0, 0, 0); const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const A = { top: m.ag(topModeli()), kupa: m.ag(kupaModeli()), no: m.ag(sekil().yuzey(1, 6, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), taban: m.ag(sekil().torna([[0, 0], [1.25, 0], [1.3, 0.05], [1.25, 0.2], [1.15, 0.24], [0, 0.24]], 0x2a244f, 48).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.05, 0xffffff).bitir()), koni: m.ag(sekil().torna([[0, 0], [1.1, 0], [1.1, 0.14], [0.72, 0.16], [0.12, 1.9], [0, 1.95]], 0xff7a1a, 20).bitir()), kart: m.ag(sekil().kutu(0, 0, 0, 0.16, 0.24, 0.015, 0, 0xffffff).bitir()) };
-  let kip = null; let raf = 0; let son = 0; let kapali = false; let pv = I;
+  let kip = null; let raf = 0; let son = 0; let kapali = false; let pv = I; const sonYer = new Map(); // oyuncunun kadro sahasında son durduğu yer: değişiklikte oradan koşar
 
   const kisi = (l, ag, M, durus, n) => { const { ke, sirt } = iskelet(durus); for (const a of ag) l.push({ a, m: M, ke, p: 0.18 }); if (n !== null && n !== undefined) l.push({ a: A.no, m: carp4(M, sirtNo(sirt, noYeri())), d: no, dk: [(n % 10) / 10 + 0.004, Math.floor((n % 100) / 10) / 10, 0.092, 0.1], dm: 2, p: 0.1, g: false }); };
   const bas = (l, goz, hedef, aci, r = 24, golge = hedef, isik = ISIK, tr = null) => { const o = (el.clientWidth || 1) / (el.clientHeight || 1); const a = o < 1 ? 2 * Math.atan(Math.tan(aci / 2) / Math.sqrt(o)) : aci; pv = carp4(perspektif(a, o, 0.4, 300), bakis(goz, hedef)); m.ciz({ ...isik, pv, goz, golge: { m: golge, r }, l, tr: { renk: S.renk(), z: tr?.z ?? 0, cos: tr?.cos ?? 0.15 } }); };
@@ -70,16 +71,28 @@ export function sahneKur() {
   }
 
   // ---------- Kadro sahası ----------
-  /** l: [{k: kulüp, o: oyuncu, yer}] 11 kişi; null boş yer. → her oyuncunun yüzde yeri `koy(i, [x, y], boy)` ile bildirilir. */
+  /** l: [{k: kulüp, o: oyuncu, yer}] 11 kişi; null boş yer. → her oyuncunun yüzde yeri `koy(i, [x, y], boy)` ile bildirilir. Dönen kumanda parmakla sürüklemeyi yürütür. */
   function kadro({ dizilis, l: K, secili = null, koy, kutla = false, ev, animasyon = true }) {
-    const Y = yerlesim(dizilis); const yer = Y.map(([x, y], s) => (s ? [y * (x < -10 ? 0.6 : 0.7), 12 - ((x + 25) / 37) * 41] : [0, 23])); const DX = -23.5; const dn = (px, h, pz) => [DX - pz, h, px]; const ilk = performance.now() / 1000; const ag = K.map((x, s) => (x ? oyuncuAgi(m, s ? kulupFormasi(x.k) : kaleciFormasi) : null)); let sonKoy = '';
+    const Y = yerlesim(dizilis); const dort = dizilis.length > 5; /* dört hat: aralar açılır ki adlar üst üste binmesin */ const yer = Y.map(([x, y], s) => (s ? [y * (x < -10 ? 0.6 : 0.7), (dort ? 13.5 : 12) - ((x + 25) / 37) * (dort ? 46 : 41)] : [0, dort ? 24 : 23])); const DX = -23.5; const dn = (px, h, pz) => [DX - pz, h, px]; const ilk = performance.now() / 1000; const ag = K.map((x, s) => (x ? oyuncuAgi(m, s ? kulupFormasi(x.k) : kaleciFormasi) : null)); let sonKoy = '';
+    const simdi = yer.map((p, i) => [...((!animasyon && K[i] && sonYer.get(K[i].o)) || p)]); sonYer.clear(); K.forEach((x, i) => { if (x) sonYer.set(x.o, simdi[i]); }); let tutulan = -1; let hedefS = -1;
     // Kulübün antrenman tesisi: kale kameraya yakın kenarda, tesis binası ve tabela karşıda; oyuncular iri çizilir
-    kip = (n) => {
-      const z = sakin || !animasyon ? 9 : n - ilk; const l = []; const goz = dn(0, 56, 68); const hedef = dn(0, 0, -5.5); S.tesis(l, ev);
-      K.forEach((x, s) => { const [px, pz] = yer[s]; if (secili === s) l.push({ a: A.halka, m: yerlestir(...dn(px, 0.15, pz), PI / 2, 0, 0, 3.4), r: 0xffbc00, i: 1, g: false }); if (!x) return; const u = ss((z - s * 0.045) / 0.5); const P = kutla || secili === s ? sevinc(sakin ? 0.4 : n, s) : poz(n + s); kisi(l, ag[s], yerlestir(...dn(px, (1 - u) * 22, pz), 0, PI / 2 + Math.sin(s * 2.1) * 0.12, 0, 4.2), P, x.o.no); });
-      bas(l, goz, hedef, 0.53, 52, dn(0, 0, -6), GUNDUZ); const im = `${el.clientWidth}|${el.clientHeight}|${secili}`; if (im !== sonKoy) { sonKoy = im; yer.forEach(([px, pz], s) => koy(s, nokta(dn(px, 0, pz)), nokta(dn(px, 7.5, pz)))); } return !sakin && (z < 1.4 || kutla || secili !== null);
+    kip = (n, dt) => {
+      const z = sakin || !animasyon ? 9 : n - ilk; const l = []; const goz = dn(0, 56, 68); const hedef = dn(0, 0, -5.5); S.tesis(l, ev); let gezen = false; if (hedefS >= 0) l.push({ a: A.halka, m: yerlestir(...dn(yer[hedefS][0], 0.15, yer[hedefS][1]), PI / 2, 0, 0, 4), r: 0xffffff, i: 1, g: false });
+      K.forEach((x, s) => {
+        const q = simdi[s]; const dx = yer[s][0] - q[0]; const dz = yer[s][1] - q[1]; const kos = s !== tutulan && Math.hypot(dx, dz) > 0.12; if (kos && !sakin) { const w = 1 - Math.exp(-dt * 9); q[0] += dx * w; q[1] += dz * w; gezen = true; } else if (s !== tutulan) { q[0] += dx; q[1] += dz; } const [px, pz] = q;
+        if (secili === s || s === tutulan) l.push({ a: A.halka, m: yerlestir(...dn(px, 0.15, pz), PI / 2, 0, 0, 3.4), r: 0xffbc00, i: 1, g: false }); if (!x) return; const u = ss((z - s * 0.045) / 0.5); const hizli = kos && Math.hypot(dx, dz) > 1.2 && !sakin;
+        const P = s === tutulan ? karistirDurus(poz(n * 2), HAZIR, 0.6) : hizli ? kosu(5, n * 11 + s) : kutla || secili === s ? sevinc(sakin ? 0.4 : n, s) : poz(n + s); kisi(l, ag[s], yerlestir(...dn(px, (1 - u) * 22 + (s === tutulan ? 1.5 : 0), pz), 0, hizli ? Math.atan2(-dz, dx) : PI / 2 + Math.sin(s * 2.1) * 0.12, 0, 4.2), P, x.o.no);
+      });
+      bas(l, goz, hedef, 0.53, 52, dn(0, 0, -6), GUNDUZ); const im = `${el.clientWidth}|${el.clientHeight}|${secili}|${gezen || tutulan >= 0 ? n : ''}`; if (im !== sonKoy) { sonKoy = im; simdi.forEach(([px, pz], s) => koy(s, nokta(dn(px, 0, pz)), nokta(dn(px, 7.5, pz)))); } return !sakin && (z < 1.4 || kutla || secili !== null || gezen || tutulan >= 0);
     };
     uyan();
+    return {
+      /** Yerlerin ayak noktaları, yüzde [x, y]. */
+      noktalar: () => yer.map(([px, pz]) => nokta(dn(px, 0, pz))),
+      /** Oyuncuyu ayağı bu yüzde noktaya gelecek biçimde tutar; -1 bırakır. */
+      tut: (s, xy) => { tutulan = s; if (s >= 0) { const [X, Z] = yerNoktasi(pv, ...xy); simdi[s][0] = kis(Z, -25, 25); simdi[s][1] = kis(DX - X, -33, 27); } uyan(); },
+      hedef: (s) => { if (s !== hedefS) { hedefS = s; uyan(); } },
+    };
   }
 
   // ---------- Antrenman ----------

@@ -1,8 +1,9 @@
-// Garaj Ligi — Fikstür sayfası: seçilen kulübün bütün sezonu, lig ve Avrupa maçları oynanacakları sırayla.
+// Garaj Ligi — Fikstür sayfası: haftanın bütün maçları ve seçilen kulübün bütün sezonu, lig ve Avrupa maçları oynanacakları sırayla.
 import { KULUPLER, LIG_N } from './kadro.js';
 import { KUPA, geceAdi } from './kupa.js';
-import { takvim, bekleyen } from './takvim.js';
+import { takvim, bekleyen, haftaMaclari } from './takvim.js';
 import { tesisi } from './tesis.js';
+import { FIKSTUR } from './sezon.js';
 
 const HARF = { 1: 'G', 0: 'B', '-1': 'M' };
 export function fiksturEkrani(s, k, { arma, esc, stat3, statSatir, tarih }) {
@@ -15,4 +16,11 @@ export function fiksturEkrani(s, k, { arma, esc, stat3, statSatir, tarih }) {
   return `<h2>Fikstür</h2><label class="secici" for="fx-kulup">Kulüp</label><select id="fx-kulup">${KULUPLER.slice(0, LIG_N).map((x, i) => ({ x, i })).sort((x, y) => x.x.ad.localeCompare(y.x.ad, 'tr')).map(({ x, i }) => `<option value="${i}" ${i === k ? 'selected' : ''}>${x.ad}${i === s.kulup ? ' (senin)' : ''}</option>`).join('')}</select>
     ${sirada ? `<div class="fx-sira"><h3>Sıradaki maç: ${esc(KULUPLER[sirada.e].ad)} - ${esc(KULUPLER[sirada.d].ad)}</h3>${stat3(sirada)}${statSatir(sirada.e)}</div>` : ''}
     <ol class="fikstur">${son.map((x) => x.h).join('')}</ol><p class="aciklama">Lig ve Avrupa lig aşaması eşleşmeleri gerçek 2026-27 fikstüründendir (TFF ve UEFA programı). Sonuçlar bu oyunundur. Avrupa’da eleme eşleşmeleri oyundaki tabloya göre belirlenir.</p>`;
+}
+/** Haftanın bütün Süper Lig maçları. h: hafta, 0'dan; boşsa son oynanan hafta. */
+export function haftaEkrani(s, h0, { arma, esc, tarih, menAd }) {
+  const son = FIKSTUR.length - 1; const h = Math.max(0, Math.min(son, h0 ?? s.hafta - 1)); const { gun, l } = haftaMaclari(s, h); const t = tarih(gun); const yon = (n, ad, d) => `<button data-fxh="${n}" id="fxh-${d}" aria-label="${ad}" ${n < 0 || n > son ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'geri' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+  const takim = (k) => `<span>${arma(k, 'orta')}<b>${esc(KULUPLER[k].ad)}</b>${menAd(k) ? `<small>${esc(menAd(k))}</small>` : ''}</span>`; const oynandi = l.every((m) => m.skor);
+  return `<div class="hf-bas">${yon(h - 1, 'Önceki hafta', 'geri')}<div aria-live="polite"><h2>${h + 1}. hafta</h2><p>${[t, oynandi ? 'Bütün sonuçlar' : h === s.hafta ? 'Sıradaki hafta' : 'Oynanmadı'].filter(Boolean).join(', ')}</p></div>${yon(h + 1, 'Sonraki hafta', 'ileri')}</div>
+    <ol class="hf-mac">${l.map((m) => `<li${m.e === s.kulup || m.d === s.kulup ? ' class="ben"' : ''}>${takim(m.e)}${m.skor ? `<strong class="skor-k">${m.skor[0]} - ${m.skor[1]}</strong>` : '<strong>20.30</strong>'}${takim(m.d)}</li>`).join('')}</ol><p class="aciklama">Eşleşmeler gerçek 2026-27 fikstüründendir, sonuçlar bu oyunundur.</p>`;
 }
