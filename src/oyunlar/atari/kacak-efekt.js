@@ -13,6 +13,9 @@ export function kacakEfekti(s, yol) {
         if (s.vy > 0) efekt('zipla');
         else efekt('adim');
       } else if (p.tur === 'kil') efekt('gecis');
+      else if (p.tur === 'bin') efekt('top');
+      else if (p.tur === 'tokez') { efekt('kumas'); efekt('adim'); gorsel('sars'); }
+      else if (p.tur === 'yaka') { efekt('kazan'); gorsel('konfeti'); }
       else { efekt('zil'); gorsel('yildiz'); }
     }
     if (!s.bitti && !s.dustu && s.engel.some(e => {

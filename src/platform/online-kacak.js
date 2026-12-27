@@ -8,7 +8,10 @@ import { yarisKaydi } from './siralama-mantik.js';
 import { kacakKur, kacakAdim, kacakHareket, DEPO, TURBO, GUC, SERIT } from '../oyunlar/atari/kacak.js';
 import { PARKUR, EN_COK, GERI_SAY, RENK, renkYazi, rastKur, katilanlar, yarisKur, yonetenKim, siralama, yarisBitti, tahmin, sureYazi, galibiyet } from '../oyunlar/atari/kacak-yaris.js';
 import { tuval, dongu, kafaKur } from '../oyunlar/atari/cizim.js';
-import { kacakSahne, gokyuzu, ufukOrani } from '../oyunlar/atari/kacak-uc.js';
+import { gokyuzu, ufukOrani } from '../oyunlar/atari/kacak-uc.js';
+import { kosuKur } from '../oyunlar/kosu/giris.js';
+import { kosuHazirla } from '../oyunlar/kosu/sahne.js';
+import { ayarAl } from '../oyunlar/dovus/ekran.js';
 import { duzCiz } from '../oyunlar/atari/kacak-duz.js';
 import { TUS, kaydirma } from '../oyunlar/atari/kacak-kumanda.js';
 
@@ -24,15 +27,16 @@ export function kacakLobiAyarlari(oda, kurucu) {
     <p class="not">Bitişe ilk varan kazanır. Çarpan elenmez, kalkıp devam eder. ${DEPO} kapak turbo verir. En çok ${EN_COK} kişi yarışır.</p><button id="kl-basla" class="ana"${uygun ? '' : ' disabled'}>${uygun ? 'Yarışı başlat' : 'En az 2 kişi gerekli'}</button></section>`;
 }
 export function kacakLobiOlaylari(kok, kod, oda, uye, hataGoster) {
+  kosuHazirla();
   kok.querySelectorAll('[data-metre]').forEach((b) => b.addEventListener('click', () => yaz(`odalar/${kod}/ayar`, { metre: Number(b.dataset.metre) }).catch((e) => hataGoster(e.message))));
   kok.querySelector('#kl-basla')?.addEventListener('click', async (e) => { e.currentTarget.disabled = true; try { await baslatYarisi(kod, oda, oda.ayar?.metre ?? 1500); } catch (err) { hataGoster(err.message); } });
 }
 
 export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
-  kok.innerHTML = `<div class="at-sayfa kl-oda"><div class="at-alan dik kacak"><canvas aria-label="Kaçak Puf yarış alanı"></canvas><div class="kl-ust"><div class="kl-yol" aria-hidden="true"></div><div class="kl-bilgi"><b class="kl-sira"></b><div class="kl-depo" aria-label="Turbo"><span>Turbo</span><i><u></u></i></div></div></div><div class="kl-guc" hidden><span></span><i><u></u></i></div><div class="kl-say" aria-live="assertive"></div><div class="at-perde alt" hidden></div></div><section class="kart kl-tablo" hidden></section><p class="not at-not">Sağa sola kaydır: şerit değiştir. Yukarı: zıpla. Aşağı: yan yat.</p></div>`;
+  kok.innerHTML = `<div class="at-sayfa kl-oda"><div class="at-alan dik kacak"><canvas aria-label="Kaçak Puf yarış alanı"></canvas><div class="kl-ust"><div class="kl-yol" aria-hidden="true"></div><div class="kl-bilgi"><b class="kl-sira"></b><div class="kl-depo" aria-label="Turbo"><span>Turbo</span><i><u></u></i></div></div></div><div class="kl-guc" hidden><span></span><i><u></u></i></div><div class="kl-say" aria-live="assertive"></div><div class="at-perde alt" hidden></div></div><section class="kart kl-tablo" hidden></section><p class="not at-not">Sağa sola kaydır: şerit değiştir. Yukarı: zıpla. Aşağı: kay.</p></div>`;
   const $ = (q) => kok.querySelector(q); const alan = $('.at-alan'); const c = alan.querySelector('canvas'); const yuzler = new Map(); let oda = null; const adi = (id) => oda?.yaris?.katilan?.[id]?.ad ?? oda?.oyuncular?.[id]?.ad ?? '?';
   const yuz = (id) => { if (!yuzler.has(id)) yuzler.set(id, kafaKur(() => adi(id), () => foto(id))); return yuzler.get(id); };
-  const sahne = kacakSahne(c, yuz(uye.id)); const { g } = tuval(alan, W, H, !sahne); if (sahne) alan.style.backgroundImage = `url(${gokyuzu(720, 1120, ufukOrani(W / H)).toDataURL('image/jpeg', 0.85)})`;
+  let g = null; const sahne = kosuKur(alan, c, { yuz: yuz(uye.id), ayar: ayarAl(uye.id).yuz[uye.id] }, { sure: 8000 }); sahne.hazir.then(() => { if (kapandi || alan.classList.contains('ks-yeni')) return; if (sahne.duz()) g = tuval(alan, W, H).g; else alan.style.backgroundImage = `url(${gokyuzu(720, 1120, ufukOrani(W / H)).toDataURL('image/jpeg', 0.85)})`; });
   let fark = 0; let kapandi = false; let Y = null; let s = null; let kayit = {}; let kesDinle = null; let sonYaz = 0; let yolda = 0; let varis = null; let basladi = false; let mesgul = false; let galipYazildi = 0; let sonTablo = ''; let sonYol = ''; let bitti = false; let canliVaris = false; const birak = []; const yer = new Map();
   dinle('.info/serverTimeOffset', (v) => { fark = v ?? 0; }, () => {}).then((k) => (kapandi ? k() : birak.push(k))).catch(() => {});
   const simdi = () => Date.now() + fark; const benim = () => !!Y?.katilan?.[uye.id]; const gecen = () => simdi() - Y.z - GERI_SAY; const odada = (id) => !!oda?.oyuncular?.[id];
@@ -71,7 +75,7 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
     const say = $('.kl-say'); const y = t < 0 ? (t > -3000 ? String(Math.ceil(-t / 1000)) : 'Hazır ol') : t < 700 ? 'Kaç!' : ''; if (say.textContent !== y) { say.textContent = y; say.classList.toggle('kisa', y.length > 1); } const sr = $('.kl-sira'); const yz = `${l.findIndex((x) => x.id === uye.id) + 1}.<small> / ${l.length}</small>`; if (sr.dataset.son !== yz) { sr.dataset.son = yz; sr.innerHTML = yz; }
     const u = $('.kl-depo u'); u.style.width = `${s.turbo > 0 ? (s.turbo / TURBO) * 100 : (s.depo / DEPO) * 100}%`; $('.kl-depo').classList.toggle('acik', s.turbo > 0); const gc = $('.kl-guc'); const gy = s.miknatis > 0 ? 'Mıknatıs' : s.kalkan ? 'Kalkan' : ''; if (gc.hidden === !!gy) gc.hidden = !gy; if (gy) { gc.firstChild.textContent = gy; gc.querySelector('u').style.width = `${s.miknatis > 0 ? (s.miknatis / GUC.miknatis) * 100 : 100}%`; }
     const rakipler = l.filter((x) => x.id !== uye.id && x.durum !== 'koptu').map((x) => { const k = kayit[x.id] ?? { d: 0, x: ((x.s % 3) - 1) * SERIT, t: n }; const h = tahmin(k, n); let o = yer.get(x.id); if (!o || Math.abs(o.d - h.d) > 14) { o = { d: h.d, y: h.y }; yer.set(x.id, o); } o.d += (h.d - o.d) * 0.2; o.y += (h.y - o.y) * 0.45; return { id: x.id, ad: x.ad, yuz: yuz(x.id), renk: RENK[x.s % RENK.length], renkYazi: renkYazi(x.s), h: k.h ?? 0, ...h, d: o.d, y: o.y }; });
-    const i = Y.katilan[uye.id].s; if (sahne) sahne.ciz(s, t < -3000, { rakipler, renk: RENK[i % RENK.length] }); else duzCiz(g, s, yuz(uye.id), rakipler, renkYazi(i));
+    const i = Y.katilan[uye.id].s; if (g) duzCiz(g, s, yuz(uye.id), rakipler, renkYazi(i)); else sahne.ciz(s, t < -3000, { rakipler, renk: RENK[i % RENK.length] });
   });
   const oyna = (h) => { if (Y && benim() && !varis && gecen() >= 0 && kacakHareket(s, h)) { gonder(Date.now() - sonYaz > 60); if (h === 'zipla') efekt('zipla'); else efekt('kumas'); } }; kaydirma(c, oyna);
   const tus = (e) => { const h = TUS[e.key.length === 1 ? e.key.toLowerCase() : e.key]; if (!h || e.target.closest?.('a,button,input')) return; e.preventDefault(); if (!e.repeat) oyna(h); }; document.addEventListener('keydown', tus);
@@ -79,6 +83,6 @@ export function kacakOyunu(kok, kod, uye, avatar, foto = () => null) {
   return {
     guncelle(o) { oda = o; if (o.yaris?.katilan && typeof o.yaris.z === 'number') { if (o.yaris.no !== Y?.no) kur(); else Y = o.yaris; } },
     cikar: async () => {},
-    kapat() { kapandi = true; durdur(); sahne?.kapat(); kesDinle?.(); birak.forEach((k) => k()); document.removeEventListener('keydown', tus); },
+    kapat() { kapandi = true; durdur(); sahne.kapat(); kesDinle?.(); birak.forEach((k) => k()); document.removeEventListener('keydown', tus); },
   };
 }

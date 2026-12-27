@@ -1,0 +1,33 @@
+Kaçak Puf — sokak dokuları, eşyalar ve koşu hareketleri
+
+*-r.webp, *-n.webp ve esya.bin: Poly Haven (https://polyhaven.com) dokularından ve modellerinden
+dönüştürülmüştür. Lisans: CC0 1.0 (kamu malı). Kullanılanlar: white_sandstone_blocks_02,
+sandstone_blocks_05, cobblestone_floor_08, weathered_brown_planks, painted_metal_shutter,
+brass_pot_01, brass_pot_02, brass_vase_03, brass_vase_04, brass_pan_01, covered_car, wooden_crate_02,
+Ottoman_01, painted_wooden_stool, plastic_monobloc_chair_01, planter_pot_clay.
+Değişiklikler: küçültüldü, birleştirildi, üçgen sayısı azaltıldı, sandıktaki yazı silindi.
+
+hareket.json: Microsoft Rocketbox Avatar Library koşu kayıtlarından dönüştürülmüştür.
+Kaynak: https://github.com/microsoft/Microsoft-Rocketbox
+
+MIT License
+
+Copyright (c) 2020 Microsoft
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
