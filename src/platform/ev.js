@@ -2,6 +2,7 @@
 import { onlineMumkun } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { sohbetKur } from './sohbet.js';
+import { duyuruKur } from './duyuru.js';
 import { odaYeri, odaSahnesi } from './oda.js';
 import { duraklar, durakSec, komsuDurak, bolmeAlir, sinirla } from './bolme.js';
 
@@ -23,12 +24,13 @@ function sohbetBolumu(yer, gorunur) {
 
 /** Ana sayfayı kurar. sohbetAcik: sohbet büyük açılsın. Dönen işlev kapatır. */
 export function evKur(kok, sohbetAcik = false) {
-  kok.innerHTML = `<div class="ev">${odaYeri()}<section class="ev-sohbet" aria-label="Grup sohbeti"><button type="button" class="ev-tutamak"><i></i><b>Sohbet</b></button><div class="ev-ic"></div></section></div>`;
+  kok.innerHTML = `<div class="ev">${odaYeri()}<section class="ev-sohbet" aria-label="Grup sohbeti"><button type="button" class="ev-tutamak"><i></i><b>Sohbet</b></button><div class="ev-duyuru-yer" hidden></div><div class="ev-ic"></div></section></div>`;
   const ev = kok.firstElementChild; const oda = ev.querySelector('.oda'); const panel = ev.querySelector('.ev-sohbet'); const tutamak = ev.querySelector('.ev-tutamak'); const ic = ev.querySelector('.ev-ic');
   let durum = sohbetAcik ? 'sohbet' : 'orta'; let boy = 0; let kapandi = false; const son = new AbortController(); const olay = { signal: son.signal }; const yan = matchMedia(YAN);
   const ustPay = () => Math.round(Math.max(document.querySelector('header.ust')?.getBoundingClientRect().bottom ?? 0, document.getElementById('turnuva-bant')?.getBoundingClientRect().bottom ?? 0));
   const kapatOda = odaSahnesi(oda, () => (yan.matches ? { ust: ustPay(), alt: 60 } : { ust: ustPay(), alt: 24 + 52 * Math.max(0, Math.min(1, (boy - 215) / 60)) }));
   const kapatSohbet = sohbetBolumu(ic, () => document.visibilityState === 'visible' && (yan.matches || durum !== 'oda'));
+  const kapatDuyuru = duyuruKur(ev.querySelector('.ev-duyuru-yer'));
   const olcu = () => duraklar(ev.clientHeight || 600, ustPay(), Number(oda.style.getPropertyValue('--sira')) || 1);
   const boyVer = (h, kay) => { boy = h; ev.classList.toggle('kayar', kay); ev.style.setProperty('--oda', `${Math.round(h)}px`); };
   const yerles = (kay = true) => { ev.style.setProperty('--ust', `${ustPay()}px`); boyVer(olcu()[durum], kay); };
@@ -62,5 +64,5 @@ export function evKur(kok, sohbetAcik = false) {
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') ic.dispatchEvent(new Event('oku')); }, olay);
   const go = new ResizeObserver(() => { if (!kapandi && !s) yerles(false); }); go.observe(ev); const bant = document.getElementById('turnuva-bant'); if (bant) go.observe(bant); const mo = new MutationObserver(() => { if (!s) yerles(); }); mo.observe(oda, { attributes: true, attributeFilter: ['style'] });
   gec(durum); yerles(false);
-  return () => { kapandi = true; son.abort(); go.disconnect(); mo.disconnect(); kapatOda(); kapatSohbet(); };
+  return () => { kapandi = true; son.abort(); go.disconnect(); mo.disconnect(); kapatOda(); kapatSohbet(); kapatDuyuru(); };
 }

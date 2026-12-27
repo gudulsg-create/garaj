@@ -1,8 +1,9 @@
-// Garaj — bildirimler tek yerde (#bildirim): davetler, turnuva maçın, anket, çark, yeni mesajlar ve telefon bildirimi izni. Başlıktaki zil sayıyı gösterir.
+// Garaj — bildirimler tek yerde (#bildirim): sabit duyuru, davetler, turnuva maçın, anket, çark, yeni mesajlar ve telefon bildirimi izni. Başlıktaki zil sayıyı gösterir.
 import { oyunSimge } from './oyun-resim.js';
 import { onlineMumkun } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
-import { coinDinle, coinVerisi, COIN_SVG } from './coin.js';
+import { coinDinle, coinVerisi, simdi, COIN_SVG } from './coin.js';
+import { sabitDuyuru } from './duyuru-mantik.js';
 import { bildirimKur } from './bildirim.js';
 import { bildirimListesi } from './bildirimler-mantik.js';
 import { davetlerim } from './davet.js';
@@ -16,7 +17,7 @@ import { simge3, simgeCanlandir } from './simge-uc.js';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ZIL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14l-1.600-2.600V10a5.400 5.400 0 0 0-10.800 0v4.400zM10 20.300a2.200 2.200 0 0 0 4 0M12 4.600V3"/></svg>';
-const simdikiler = () => { const u = aktifUye(); if (!u || !onlineMumkun() || !coinVerisi().hazir) return []; return bildirimListesi({ mac: macBildirimi(), davet: davetlerim(), anket: bulusmaDurumu().bekler, cark: carkVarMi(), sohbet: okunmayan('salon') }); };
+const simdikiler = () => { const u = aktifUye(); if (!u || !onlineMumkun() || !coinVerisi().hazir) return []; return bildirimListesi({ duyuru: sabitDuyuru(simdi()), mac: macBildirimi(), davet: davetlerim(), anket: bulusmaDurumu().bekler, cark: carkVarMi(), sohbet: okunmayan('salon') }); };
 
 export function bildirimlerSayfasi(kok) {
   let son = ''; let simge = null; kok.innerHTML = `<div class="on-sayfa bl-sayfa"><div class="oyunust"><a class="kucuk geri" href="${geriHedefi('#')}">← Geri</a><h2>Bildirimler</h2></div><div class="bl-liste"></div><section class="kart" data-bildirim hidden><h3>Telefon bildirimi</h3><p class="not" role="status"></p><button class="kucuk" type="button">Bildirimleri aç</button></section></div>`;
