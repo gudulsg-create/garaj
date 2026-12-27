@@ -43,6 +43,7 @@ import { coinBaslat, coinDinle, simdi, COIN_SVG } from './coin.js';
 import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
 import { banSakasiBaslat } from './ban-saka.js';
+import { sesKur } from './ses.js';
 
 
 const $app = document.getElementById('app');
@@ -107,7 +108,7 @@ coinDinle((d) => {
 let kuyrukBakildi = false; sonucKur(() => aktifUye()?.id ?? null, simdi); coinDinle((d) => { if (d.hazir && !kuyrukBakildi) { kuyrukBakildi = true; sonuclariGonder(); } });
 
 // ---------- Ana sayfa: üstte koltuk ve televizyonun durduğu oda, altında grup sohbeti ----------
-const menu = altMenuKur();
+const menu = altMenuKur(); const ses = sesKur();
 zilKur(document.getElementById('zil'), menu.say);
 function anaSayfa(sohbet = false) { temizle?.(); temizle = null; document.body.dataset.sayfa = 'ana'; temizle = evKur($app, sohbet); }
 
@@ -137,7 +138,7 @@ const SAYFALAR = {
 
 function yonlendir() {
   const yeni = eskiYol(location.hash); if (yeni) history.replaceState(null, '', yeni); // kaldırılan sayfanın linki yeni yerini açar
-  yolDegisti(location.hash); menu.goster(location.hash);
+  yolDegisti(location.hash); menu.goster(location.hash); ses.goster(location.hash);
   if (temizle) { try { temizle(); } catch { /* yok say */ } temizle = null; }
   const [id, param] = location.hash.replace(/^#/, '').split('/');
   const oyun = [...OYUNLAR, ...TEK_OYUNLAR].find((o) => o.id === id);
