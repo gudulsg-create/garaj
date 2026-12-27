@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ODA, odaKadraj, AD_EN, oturma, TV_EN, KANEPE_EN } from '../../src/platform/oda-uc.js';
+import { ortme } from './oda-ortme.js';
+import { ODA, kisMi, odaKadraj, AD_EN, oturma, TV_EN, KANEPE_EN } from '../../src/platform/oda-uc.js';
 
 const kur = (oran = 0.85) => { const a = new Map(); return { t: 3, dt: 0.016, oran, az: false, ag(ad, f) { if (!a.has(ad)) a.set(ad, f()); return a.get(ad); }, y: (ad, h) => h, gecen: () => 9, onceki: () => null, yazi: () => ({}), foto: () => null }; };
 const kisi = (n) => Array.from({ length: n }, (_, i) => ({ id: `u${i}`, i, ad: `Ad${i}`, kisa: 'Garajda' }));
@@ -21,6 +22,13 @@ test('sandalyede oturan da görünür ve dokunulur; kimse kimsenin üstünde dur
 test('koltuk solda, televizyon sağdadır; ikisi birbirine döner', () => {
   const q = ODA.kare(kur(), { ben: 'u0', kisi: kisi(3), tv }); const t = hedef(q, 'tv').p; for (const k of kisi(3)) assert.ok(hedef(q, k.id).p[0] < t[0] - 0.8, k.id);
   const g = ODA.kare(kur(), { ben: 'u0', kisi: kisi(3), tv, gir: true }); assert.ok(g.goz[0] < g.hedef[0] - 0.5, 'ekranın karşısı koltuk tarafıdır');
+});
+test('televizyonun önü açıktır: kanepe kasaya, oturanlar ve sandalyeler ekrana değmez', () => {
+  for (const [en, boy, alt] of [[375, 397, 76], [375, 600, 76], [880, 730, 76]]) for (const n of [3, 7, 12]) { const o = { n, en, boy, ust: 61, alt }; assert.equal(ortme(o).toplam, 0, `${en}x${boy}, ${n} kişi: ekran örtülüyor`); assert.deepEqual(Object.keys(ortme({ ...o, kasa: true })).filter((k) => /^(oknp|oset|oda0x|f:)/.test(k)), [], `${en}x${boy}, ${n} kişi: kasa örtülüyor`); }
+});
+test('garajda beyaz motor durur; ısıtıcı yalnız kışın yanar', () => {
+  assert.ok(kisMi(Date.parse('2026-12-27T12:00:00+03:00'))); assert.ok(kisMi(Date.parse('2027-02-28T23:30:00+03:00'))); assert.ok(!kisMi(Date.parse('2027-03-01T00:30:00+03:00'))); assert.ok(!kisMi(Date.parse('2027-07-01T12:00:00+03:00')));
+  for (const oran of [0.85, 1.9]) for (const kis of [true, false]) { const gor = new Set(); const K = kur(oran); const ag = K.ag; K.ag = (ad, f) => { gor.add(ad); return ag(ad, f); }; ODA.kare(K, { ben: 'u0', kisi: kisi(2), tv, kis }); assert.ok(gor.has('oda:motor')); assert.equal(gor.has('oda:isitici'), kis); }
 });
 test('televizyona girince kamera ekranın önüne yaklaşır', () => {
   const d = { ben: 'u0', kisi: kisi(2), tv }; const uz = (q) => Math.hypot(...q.goz.map((v, i) => v - hedef(q, 'tv').p[i])); assert.ok(uz(ODA.kare(kur(), { ...d, gir: true })) < uz(ODA.kare(kur(), d)) * 0.45);

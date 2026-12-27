@@ -90,6 +90,10 @@ const vantilatorler = () => { const s = sekil(); for (const [x, h, r, g, k] of I
 const ikisine = (f) => () => { const s = sekil(); for (const [x, h, r] of IKI) s.ekle(f(h, r), yerlestir(x, 0, 0.01)); return s.bitir(); };
 /** İki pervaneyi ince mavimsi, şeffaf, buruşuk poşetleriyle sahneye koyar. */
 export function pervaneler(K, l, M) { l.push({ a: K.ag('pervane', vantilatorler), m: M, p: 0.55 }, { a: K.ag('poset', ikisine(poset)), m: M, r: 0x7fbdf0, s: 0.4, p: 1, g: false }, { a: K.ag('kirisik', ikisine(posetKirisik)), m: M, r: 0xf2faff, s: 0.62, i: 0.35, p: 1, g: false }); }
+/** Isıtıcının ızgarasının arkasında dönen küçük kanatlar; merkezi başlangıçta, önü +z. */
+export const isiticiKanat = () => { const s = sekil().kure(0, 0, 0, 0.045, 0.045, 0.02, 0x4a3b30, 6, 12); for (let i = 0; i < 5; i++) s.ekle(sekil().kutu(0.1, 0, 0, 0.17, 0.085, 0.012, 0.005, [1, 0.62, 0.3, 0.55]).bitir(), yerlestir(0, 0, 0, 0.35, 0, (i / 5) * 2 * PI)); return s.bitir(); };
+/** Yanan üflemeli ısıtıcıyı sahneye koyar: kanatları döner, önündeki zemin kor rengi ısınır. M: yeri. */
+export function yananIsitici(K, l, M, m) { const n = K.az ? 0.7 : 0.62 + 0.14 * Math.sin(K.t * 2.3) + 0.06 * Math.sin(K.t * 7.1); l.push({ a: K.ag('oda:isitici', isitici), m: M, p: 0.35 }, { a: K.ag('isiticikanat', isiticiKanat), m: m(M, yerlestir(0, 0.42, 0.158, 0, 0, K.az ? 0 : -K.t * 9)), i: 0.5, g: false, p: 0.2 }); for (const [o, s] of [[1, 0.16], [0.62, 0.22]]) l.push({ a: K.ag('isikor', () => sekil().torna([[1, 0], [0, 0.001]], 0xffffff, 40).bitir()), m: m(M, yerlestir(0, 0.026 + s * 0.02, 0.62 * o + 0.16, 0, 0, 0, [0.62 * o, 1, 0.6 * o])), r: 0xff7a2e, s: s * n * 1.5, i: 0.9, g: false, p: 0 }); }
 export const ESYALAR = { masa, isitici, motor, koliler, vantilatorler, gazoz };
 /** Koyu parke taşı zemin; üstü y = 0, en x boy, ortası (0, 0, 0). */
 export function parkeZemin(en, boy) {
