@@ -27,7 +27,7 @@ const ODUL_BEKLE = 60_000;
 
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
-  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null;
+  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
   const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
   bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
@@ -44,6 +44,7 @@ export function canliKur(G) {
   const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };
   /** Saati gelen gizli kayıtları alır: önce kulüp listeleri, sonra kilitlenen günlerin taktikleri. */
   function tik() {
+    if (!gecikti && G.simdi() - acilis > 12_000 && !hazirMi()) { gecikti = true; bildir(); } if (kayit === 'hata') gonderKarar();
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
     if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; }); degisti(); }
@@ -57,9 +58,11 @@ export function canliKur(G) {
     for (const x of ['katilim', 'islem', 'coin']) G.dinle(`lig/${x}/${no}`, (v) => { if (n !== no) return; K[x] = v ?? {}; gelen.add(x); if (x !== 'katilim') for (const id of bekleyen.keys()) if (Object.values(K[x]).some((l) => l && id in l)) bekleyen.delete(id); degisti(); }, () => { hata = 'Lig kayıtları okunamadı.'; bildir(); }).then((k) => (n === no ? sezonKapat.push(k) : k()));
     G.oku(`lig/tercih/${no}/${ben}`).then((v) => { if (n === no) { K.benim = typeof v === 'string' ? v : null; gelenBenim = true; degisti(); } }).catch(() => { gelenBenim = true; degisti(); }); tik();
   }
+  const bekleYazi = () => (gecikti ? 'Kayıtlar hâlâ gelmedi. İnternetini denetle; bağlantı gelince lig kendiliğinden açılır.' : 'Kayıtlar geliyor…');
   const kimlik = () => `${Math.floor(G.simdi()).toString(36)}${Math.random().toString(36).slice(2, 8)}`;
   const yaz = async (v, geri) => { try { await G.guncelle(v); hata = ''; } catch { hata = 'Kaydedilemedi. Bağlantını denetleyip yeniden dene; saat 20.30’u geçtiyse o günün işlemleri kapanmıştır.'; geri?.(); degisti(); } };
-  const gonderKarar = () => { clearTimeout(kararSaati); kararSaati = null; const x = gonderKarar.x; if (!x) return; gonderKarar.x = null; yaz({ [`lig/karar/${x.no}/g${x.g}/${ben}`]: x.v }); };
+  const gonderKarar = () => { clearTimeout(kararSaati); kararSaati = null; const x = gonderKarar.x; if (!x) { if (kayit === 'hata') kayitOl('bos'); return; } if (x.no !== no || x.g < gun()) { gonderKarar.x = null; kayitOl('bos'); return; } if (gonderKarar.yolda === x) return; gonderKarar.yolda = x;
+    G.guncelle({ [`lig/karar/${x.no}/g${x.g}/${ben}`]: x.v }).then(() => { if (gonderKarar.x === x) { gonderKarar.x = null; kayitOl('tamam'); } }, () => { if (gonderKarar.x === x) kayitOl('hata'); }).finally(() => { if (gonderKarar.yolda === x) gonderKarar.yolda = null; }); };
 
   let aciliyor = false;
   const O = {
@@ -72,12 +75,14 @@ export function canliKur(G) {
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
       bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...kulupYaz(x), u: ben, z: TS } }, () => bekleyen.delete(id)); },
-    kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
+    kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; kayitOl('gidiyor'); clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
+    /** Taktiğin kaydı: 'bos' | 'gidiyor' | 'tamam' | 'hata'. kaydet: bekleyen kaydı hemen gönderir. */
+    kayit: () => kayit, kayitDinle(f) { kayitBildir = f; }, kaydet: () => gonderKarar(),
     /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */
     ekran() {
-      if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata, ek: sezonlar !== null && yonetici() ? acForm() : '' }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
+      if (hata && !S) return { baslik: 'Bağlanamadım', yazi: hata, ek: sezonlar !== null && yonetici() ? acForm() : '' }; if (sezonlar === null) return { baslik: 'Lig açılıyor', yazi: bekleYazi() };
       if (!S) return { baslik: 'İlk sezon yakında', yazi: yonetici() ? 'İlk maç gününü seç. Kulüp listeleri bir gün önce 20.30’da kapanır; seçim sırası Garaj’daki Sıralama’nın şu anki oyun puanından alınır ve sonra değişmez.' : 'Yönetici sezonu açınca kulüp listeni buradan göndereceksin.', ek: yonetici() ? acForm() : '' };
-      return hazirMi() ? null : { baslik: 'Lig açılıyor', yazi: 'Kayıtlar geliyor…' };
+      return hazirMi() ? null : { baslik: 'Lig açılıyor', yazi: bekleYazi() };
     },
     /** Sezon bitince yöneticinin işleri: ödüller, yeni sezon. */
     serit(s) {

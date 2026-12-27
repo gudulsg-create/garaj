@@ -19,7 +19,7 @@ const GOREVLI = [[-44, -39.9, 0.1], [-27, -39.9, -0.1], [27, -39.9, 0.2], [44, -
 export function sahneKur() {
   const el = document.createElement('canvas'); el.className = 'uc3'; el.setAttribute('aria-hidden', 'true'); let m; try { m = motorKur(el); } catch { m = null; } if (!m) return null;
   const S = statKur(m, () => uyan()); const no = noDoku(m); const I = yerlestir(0, 0, 0); const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = { top: m.ag(topModeli()), kupa: m.ag(kupaModeli()), no: m.ag(sekil().yuzey(1, 6, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), taban: m.ag(sekil().torna([[0, 0], [1.25, 0], [1.3, 0.05], [1.25, 0.2], [1.15, 0.24], [0, 0.24]], 0x2a244f, 48).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.05, 0xffffff).bitir()), kart: m.ag(sekil().kutu(0, 0, 0, 0.16, 0.24, 0.015, 0, 0xffffff).bitir()) };
+  const A = { top: m.ag(topModeli()), kupa: m.ag(kupaModeli()), no: m.ag(sekil().yuzey(1, 6, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), taban: m.ag(sekil().torna([[0, 0], [1.25, 0], [1.3, 0.05], [1.25, 0.2], [1.15, 0.24], [0, 0.24]], 0x2a244f, 48).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.05, 0xffffff).bitir()), koni: m.ag(sekil().torna([[0, 0], [1.1, 0], [1.1, 0.14], [0.72, 0.16], [0.12, 1.9], [0, 1.95]], 0xff7a1a, 20).bitir()), kart: m.ag(sekil().kutu(0, 0, 0, 0.16, 0.24, 0.015, 0, 0xffffff).bitir()) };
   let kip = null; let raf = 0; let son = 0; let kapali = false; let pv = I;
 
   const kisi = (l, ag, M, durus, n) => { const { ke, sirt } = iskelet(durus); for (const a of ag) l.push({ a, m: M, ke, p: 0.18 }); if (n !== null && n !== undefined) l.push({ a: A.no, m: carp4(M, sirtNo(sirt, noYeri())), d: no, dk: [(n % 10) / 10 + 0.004, Math.floor((n % 100) / 10) / 10, 0.092, 0.1], dm: 2, p: 0.1, g: false }); };
@@ -82,6 +82,28 @@ export function sahneKur() {
     uyan();
   }
 
+  // ---------- Antrenman ----------
+  /** Kulübün tesisinde günün çalışması. l: ilk 11'in oyuncuları, ilki kaleci. */
+  function antrenman({ ev, l: K, calisma }) {
+    const B = 4.2; const dn = (px, h, pz) => [-23.5 - pz, h, px]; const yon = (dx, dz) => Math.atan2(-dz, dx); const saha = oyuncuAgi(m, kulupFormasi(ev)); const kal = oyuncuAgi(m, kaleciFormasi); const O = K.slice(1, 9); const kale = [0, 21]; const mod = (a, b) => ((a % b) + b) % b;
+    const kis_ = (l, s, [px, pz], a, P, h = 0) => { const o = O[s % O.length]; if (o) kisi(l, saha, yerlestir(...dn(px, h, pz), 0, a, 0, B), P, o.no); }; const top = (l, [px, pz], h = 0) => l.push({ a: A.top, m: yerlestir(...dn(px, 0.62 + h, pz), pz, px, 0, 0.62), p: 0.5, i: 0.12 }); const koni = (l, px, pz) => l.push({ a: A.koni, m: yerlestir(...dn(px, 0, pz)), p: 0.3 });
+    /** Pas zinciri: yerler arasında top gezer; vuran ayağını savurur, ötekiler topa bakar. */
+    const paslas = (l, n, yer, sira, sure, bas0 = 0) => { const q = n / sure; const i = Math.floor(q); const u = q - i; const a = yer[sira(i)]; const b = yer[sira(i + 1)]; const w = ss(kis(u * 1.35, 0, 1)); const t = [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w]; top(l, t, Math.sin(w * PI) * 0.5); yer.forEach((p, s) => { const vur = s === sira(i) ? u * 3 : s === sira(i + 1) ? (u - 1) * 3 : 9; const hd = s === sira(i) ? b : t; kis_(l, s + bas0, p, yon(hd[0] - p[0], hd[1] - p[1]), Math.abs(vur) < 1 ? karistirDurus(poz(n + s), vurus(vur), 1 - Math.abs(vur) * 0.6) : poz(n * 1.4 + s)); }); };
+    const halka = (n, r, d = 0) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * PI * 2 + d) * r, Math.cos(i / n * PI * 2 + d) * r * 0.8 + 2]);
+    const CIZ = {
+      denge: (l, n) => { const y = halka(7, 11.5); paslas(l, n, y, (i) => mod(i * 3, 7), 1.15); const a = n * 1.2; kis_(l, 7, [Math.sin(a) * 3, 2 + Math.cos(a) * 2.4], a, kosu(3, n * 5)); },
+      dinlen: (l, n) => { for (let s = 0; s < 8; s++) { const a = s / 8 * PI * 2 + n * 0.16; const p = [Math.sin(a) * 11.5, 2 + Math.cos(a) * 9]; kis_(l, s, p, yon(Math.cos(a), -Math.sin(a) * 0.78), kosu(1.5, n * 2.6 + s * 1.7)); } },
+      hucum: (l, n) => {
+        const q = n / 2.8; const i = Math.floor(q); const u = q - i; const x = mod(i, 2) ? 6 : -6; const vur = 0.52; const kos_ = ss(kis(u / vur, 0, 1)); const p = [x * (1 - kos_ * 0.45), -9 + kos_ * 15]; const he = [mod(i, 3) - 1, 0].map((v) => v * 4.6); const z = kis((u - vur) / 0.2, 0, 1); const t = u < vur ? [p[0], p[1] + 1.6] : [p[0] + (he[0] - p[0]) * z, p[1] + 1.6 + (kale[1] - p[1] - 1.6) * z]; top(l, t, u < vur ? 0 : Math.sin(z * PI * 0.6) * 4);
+        const v = (u - vur) * 5; kis_(l, i % 2, p, yon(u < vur ? -x * 0.1 : he[0] - p[0], 6), Math.abs(v) < 1 ? karistirDurus(kosu(4, n * 9), vurus(v), 1 - Math.abs(v) * 0.5) : u > 0.85 ? sevinc(n) : kosu(u < vur ? 5 : 0.5, n * 9)); for (let s = 0; s < 6; s++) { const yan = s % 2 ? 1 : -1; const k = [yan * (12 + (s >> 1) * 0.6), -10 + (s >> 1) * 5.2]; kis_(l, s + 2, k, yon(p[0] - k[0], p[1] - k[1]), poz(n + s)); }
+        const w = kis((u - vur + 0.04) / 0.2, 0, 1); const yn = Math.sign(he[0]); if (K[0]) kisi(l, kal, yerlestir(...dn(he[0] * 0.55 * w, 0, kale[1] - 1), 0, yon(0, -1), 0, B), u < 0.92 && w > 0 ? ucus(yn, 1, w) : HAZIR, K[0].no);
+      },
+      savunma: (l, n) => { const kay = Math.sin(n * 1.1) * 4.5; const at = halka(3, 1).map((_, i) => [(i - 1) * 9, -9]); paslas(l, n, at, (i) => [0, 1, 2, 1][mod(i, 4)], 1.25, 4); for (let s = 0; s < 4; s++) kis_(l, s, [(s - 1.5) * 7 + kay, 6 + Math.abs(s - 1.5) * -1.2], yon(-kay * 0.25, -1), karistirDurus(HAZIR, kosu(3, n * 7 + s), 0.45)); for (const x of [-14, 14]) koni(l, x, 9); },
+      pas: (l, n) => { for (const [k, d] of [[-1, 0], [1, 0.6]]) paslas(l, n + d, [[k * 3.4, -10], [k * 12, -3], [k * 3.4, 4], [k * 12, 11]], (i) => [0, 1, 2, 3, 2, 1][mod(i, 6)], 0.95, k < 0 ? 0 : 4); },
+    };
+    kip = (n) => { const t = sakin ? 1.75 : n; const l = []; S.tesis(l, ev); (CIZ[calisma] ?? CIZ.denge)(l, t); if (calisma !== 'savunma') for (const [x, z] of [[-16, -12], [16, -12], [-16, 14], [16, 14]]) koni(l, x, z); bas(l, dn(Math.sin(t * 0.12) * 5, 21, 44), dn(0, 2.5, -2), 0.62, 34, dn(0, 0, 0), GUNDUZ); return !sakin; }; uyan();
+  }
+
   // ---------- Vitrin ve tören ----------
   function vitrin({ k, no: n0 = 10, kutla = false }) { S.takimlar(k, k); const ag = oyuncuAgi(m, kulupFormasi(k), true); const ilk = performance.now() / 1000; kip = (n) => { const z = sakin ? 0 : n - ilk; const l = []; const goz = [9.4, 1.75, 5.1]; S.ciz(l, { z: n, goz: [0, 2, 20], pankart: 1, pe: [9, 11], cos: 0.3 }); l.push({ a: A.taban, m: yerlestir(9, 0, 0, 0, 0, 0, 0.75), p: 0.7 }); kisi(l, ag, yerlestir(9, 0.18, 0, 0, sakin ? 0.4 : 0.35 + (z < 0.9 ? (1 - ss(z / 0.9)) * -5 : 0) + Math.max(0, z - 1.6) * 0.5, 0), kutla ? sevinc(n) : poz(n), n0); bas(l, goz, [9, 0.95, 0], 0.5, 5, [9, 1, 0], ISIK, { z, cos: 0.2 }); return !sakin; }; uyan(); }
   /** Maç öncesi: oynanacak statın içinden ağır bir tur. */
@@ -91,5 +113,5 @@ export function sahneKur() {
     kip = (n) => { const l = []; const t = sakin ? 1 : n; const goz = [Math.sin(t * 0.3) * 0.5, 2.1, 9]; S.ciz(l, { z: t, goz: [0, 2, 20], pankart: 1, pe: [0, 13], cos: kupaVar ? 1 : 0.2 }); if (kupaVar) l.push({ a: A.taban, m: yerlestir(0, 0, 0, 0, 0, 0, 0.8), p: 0.7 }, { a: A.kupa, m: yerlestir(0, 0.2, 0, 0, t * 0.8, 0, 0.95), p: 0.95, k: 0.85, r: 0xffffff }); Y.forEach((x, i) => kisi(l, ag, yerlestir(x, 0, -0.4 - Math.abs(3 - i) * 0.12, 0, -x * 0.09, 0), kupaVar ? sevinc(t, i) : poz(t + i), null));
       if (kupaVar) for (const [x, y, z, i] of kon) { const h = 6.6 - ((t * 1.3 + y) % 7); if (h > 0) l.push({ a: S.A.pano, m: yerlestir(x + Math.sin(t + i) * 0.3, h, z, t * 3 + i, t * 2 + i, 0, [0.06, 0.1, 1]), r: R[i % 3], i: 0.4, g: false }); } bas(l, goz, [0, 1.35, 0], 0.6, 7, [0, 1, 0], ISIK, { z: t, cos: kupaVar ? 1 : 0.1 }); return !sakin; }; uyan();
   }
-  return { el, mac, kadro, vitrin, stat, toren, uyan, dur: () => { kip = null; }, kare: (n, dt) => kip?.(n, dt) };
+  return { el, mac, kadro, antrenman, vitrin, stat, toren, uyan, dur: () => { kip = null; }, kare: (n, dt) => kip?.(n, dt) };
 }

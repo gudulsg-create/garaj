@@ -101,3 +101,11 @@ test('canlı: 40 günlük kayıtla açılmış sezon 47. güne kadar oynanır, s
   await git(BAS + 43 * GUN + 1000); assert.equal(B.gun(), 44); assert.equal(B.ekran(), null); assert.equal(B.gunSaati(46), BAS + 46 * GUN); assert.equal(B.gunSaati(0), BAS); const x = sezonuKur(B.L(), 44, 'b'); assert.equal(x.hafta + x.kg, 44); assert.doesNotMatch(B.serit(x), /undefined|NaN|Invalid/);
   await git(BAS + 46 * GUN + 1000); assert.equal(B.gun(), 47); assert.equal(B.ekran(), null); B.kapat();
 });
+test('canlı: taktiğin kaydı izlenir; bağlantı kesilirse söylenir ve kendiliğinden yeniden gönderilir', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] }); const s = sunucu(); const tam = sezonKaydi({ bas: BAS, sira: ['a', 'b', 'c'], puan: [40, 18, 0], tohum: 't1', v: 'a' }); assert.ok(s.d.yaz('ua', 'lig/sezon/1', tam, T0)); const G = s.G('ub', 'b'); const asil = G.guncelle; const B = canliKur(G); await bekle(); B.tercihYaz([0]); await bekle();
+  const tur = async (z) => { s.z = z; t.mock.timers.tick(2000); await bekle(); await bekle(); }; await tur(BAS - GUN + 1000); const gorulen = []; B.kayitDinle((x) => gorulen.push(x)); G.guncelle = async () => { throw new Error('bağlantı yok'); };
+  B.kararYaz({ t: {}, on: [] }); assert.equal(B.kayit(), 'gidiyor'); B.kaydet(); await bekle(); await bekle(); assert.equal(B.kayit(), 'hata'); assert.equal(s.d.veri.lig.karar?.[1]?.g0?.b, undefined); G.guncelle = asil; await tur(BAS - GUN + 9000); await bekle(); assert.equal(B.kayit(), 'tamam'); assert.ok(s.d.veri.lig.karar[1].g0.b); assert.deepEqual([...new Set(gorulen)], ['gidiyor', 'hata', 'tamam']); B.kapat();
+});
+test('canlı: kayıtlar uzun süre gelmezse nedeni yazılır', async (t) => {
+  t.mock.timers.enable({ apis: ['setInterval'] }); const s = sunucu(); const G = s.G('ub', 'b'); G.dinle = () => new Promise(() => {}); const B = canliKur(G); await bekle(); assert.match(B.ekran().yazi, /geliyor/); s.z = T0 + 13000; let n = 0; B.dinle(() => { n++; }); t.mock.timers.tick(2000); assert.match(B.ekran().yazi, /nternetini denetle/); assert.ok(n > 0); B.kapat();
+});
