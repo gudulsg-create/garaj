@@ -1,6 +1,7 @@
 // Garaj — ana ekranın odası: solda kim online (kanepede), sağda Garaj TV. Televizyona dokununca kamera ekrana girer, akış açılır.
 import { aktifUye, avatarHtml, fotoAl } from './online.js';
-import { coinVerisi } from './coin.js';
+import { coinVerisi, simdi } from './coin.js';
+import { odaSusu } from './onemli-gun.js';
 import { garajdakilerim, garajdaDinle } from './garajda.js';
 import { tvYayini } from './tv.js';
 import { sahneBagla } from '../parti/bagla.js';
@@ -18,7 +19,7 @@ export function odaSahnesi(kok) {
   let kartKapat = null; const kartAc = (id) => { kartKapat?.(); kartKapat = kisiKarti(() => kisiler, aktifUye()?.id, id); };
   const tvyeGir = () => { if (giris) return; if (!uc || !durum || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) { location.hash = '#tv'; return; } yayin.giris(); efekt('tik'); uc.goster({ ...durum, gir: true }); giris = setTimeout(() => { location.hash = '#tv'; }, 520); };
   const uc = sahneBagla(kok, alt, ODA, (id) => (id === 'tv' ? tvyeGir() : kartAc(id)), { foto: fotoAl });
-  const goster = () => { if (giris || !tv) return; const u = aktifUye(); if (u && !kisiler.length) return; const sira = Object.keys(coinVerisi().uyeler ?? {}).sort(); const kisa = kisaAdlar(kisiler.map((x) => x.ad)); durum = { boy: 'oda', ben: u?.id, tv, kisi: kisiler.map((x, i) => ({ id: x.id, i: Math.max(0, sira.indexOf(x.id)), ad: kisa[i], kisa: x.kisa })) }; kok.style.setProperty('--sira', koltukYerleri(kisiler.length).sira.length); uc?.goster(durum); };
+  const goster = () => { if (giris || !tv) return; const u = aktifUye(); if (u && !kisiler.length) return; const sira = Object.keys(coinVerisi().uyeler ?? {}).sort(); const kisa = kisaAdlar(kisiler.map((x) => x.ad)); durum = { boy: 'oda', ben: u?.id, tv, sus: odaSusu(simdi(), coinVerisi().uyeler), kisi: kisiler.map((x, i) => ({ id: x.id, i: Math.max(0, sira.indexOf(x.id)), ad: kisa[i], kisa: x.kisa })) }; kok.style.setProperty('--sira', koltukYerleri(kisiler.length).sira.length); uc?.goster(durum); };
   const kimler = () => {
     const { kisi, geldi } = garajdakilerim(); alt.hidden = !kisi.length; if (!kisi.length) { kisiler = []; son = ''; goster(); return; } const k = JSON.stringify([kisi, geldi]); if (k === son) return; son = k; kisiler = kisi; say.textContent = !geldi ? 'Kim online?' : kisi.length === 1 ? 'Şu an yalnız sensin' : `${kisi.length} kişi online`;
     liste.innerHTML = kisi.map((x) => `<li><button type="button" data-kisi="${esc(x.id)}">${avatarHtml(x.id, x.ad)}<b>${esc(x.ad)}</b><small>${esc(x.uzun)}</small></button></li>`).join(''); goster();

@@ -7,6 +7,7 @@ import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
+import { katEki, coinKati } from './onemli-gun.js';
 
 const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 export const BASLANGIC = 1000;
@@ -36,6 +37,9 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
   for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) { tur = ligOdulu(id) ? 'lig' : 'hediye'; sirala(h.z, 0, id, () => ekle(h.u, h.n)); }
+  // Önemli günde oynanan lig maçının ödülü de katlanır; maçın günü sayılır, ödülün yazıldığı an değil
+  tur = 'bayram';
+  for (const [id, h] of Object.entries(hediye ?? {})) { const z = ligMacAni(id, lig?.sezon); if (z && Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK && coinKati(z) > 1) sirala(h.z, 0, id + 'k', () => ekle(h.u, h.n * (coinKati(z) - 1))); }
 
   // Bir geceye özel tamamlama: o andaki bakiyesi sınırın altında olan sınıra tamamlanır, olmayana ek coin verilir
   tur = 'gece';
@@ -84,6 +88,8 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
 
   tur = 'masa';
+  // Önemli günlerde masadan kazanılanın üstüne aynısı eklenir (onemli-gun.js); dökümde ayrı satırdır
+  const bayram = (id, bas, son, yap) => { if (!katEki(1, bas, son)) return; tur = 'bayram'; kimlik = id; sirala(Math.max(son, bas + 1), 0, id + 'k', () => { if (masa[id]) yap(); }); tur = 'masa'; kimlik = null; };
   for (const [id, m] of Object.entries(masalar ?? {})) {
     if (!m.katilim || m.tur) continue;
     const ikisi = [m.kurucu, m.katilim.uye];
@@ -92,16 +98,18 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
       for (const u of ikisi) { ekle(u, -m.bahis); if (!m.sonuc) kilit(u, m.bahis); }
     });
     if (m.sonuc) sirala(Math.max(m.sonuc.zaman, m.katilim.zaman + 1), 0, id, () => { if (!masa[id]) return; if (m.sonuc.kazanan === 'berabere') for (const u of ikisi) ekle(u, m.bahis); else if (ikisi.includes(m.sonuc.kazanan)) ekle(m.sonuc.kazanan, 2 * m.bahis); });
+    if (m.sonuc && ikisi.includes(m.sonuc.kazanan)) bayram(id, m.katilim.zaman, m.sonuc.zaman, () => ekle(m.sonuc.kazanan, katEki(m.bahis, m.katilim.zaman, m.sonuc.zaman)));
   }
 
   for (const [id, m] of Object.entries(kmasalar ?? {})) {
-    if (!m.basla || m.tur || (!m.sonuc && iadeMasa(m.oyun, m.basla.z))) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis;
+    if (!m.basla || m.tur || (!m.sonuc && iadeMasa(m.oyun, m.basla.z))) continue; const kim = oturanlar(m).map((x) => x.u); const top = kim.length * m.bahis; const kar = {};
     sirala(m.basla.z, 1, id, () => {
       masa[id] = kim.length > 1 && Number.isInteger(m.bahis) && m.bahis >= 0 && kim.every((u) => al(u) >= m.bahis); if (!masa[id]) return;
       for (const u of kim) { ekle(u, -m.bahis); if (!m.sonuc) kilit(u, m.bahis); }
     });
     // Dağıtılan coin ortadakine eşit değilse kayıt geçersizdir, herkes kendi coinini geri alır
-    if (m.sonuc) sirala(Math.max(m.sonuc.z, m.basla.z + 1), 0, id, () => { if (!masa[id]) return; const p = m.sonuc.pay ?? {}; const d = kim.every((u) => Number.isInteger(p[u] ?? 0) && (p[u] ?? 0) >= 0) && kim.reduce((t, u) => t + (p[u] ?? 0), 0) === top; for (const u of kim) ekle(u, d ? p[u] ?? 0 : m.bahis); });
+    if (m.sonuc) sirala(Math.max(m.sonuc.z, m.basla.z + 1), 0, id, () => { if (!masa[id]) return; const p = m.sonuc.pay ?? {}; const d = kim.every((u) => Number.isInteger(p[u] ?? 0) && (p[u] ?? 0) >= 0) && kim.reduce((t, u) => t + (p[u] ?? 0), 0) === top; for (const u of kim) { ekle(u, d ? p[u] ?? 0 : m.bahis); if (d) kar[u] = (p[u] ?? 0) - m.bahis; } });
+    if (m.sonuc) bayram(id, m.basla.z, m.sonuc.z, () => { for (const [u, n] of Object.entries(kar)) ekle(u, katEki(n, m.basla.z, m.sonuc.z)); });
   }
 
   // Botlu oyunlar: coin başlarken düşer, sonuç yazılınca kazanılan eklenir; sonucu yazılmayan oyunun coini gider
@@ -158,6 +166,8 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
 /** Hediye kaydı Garaj Ligi ödülü mü? 'mac': maç ödülü, 'lig': sezon sonu ödülü, değilse null. */
 export const ligOdulu = (id) => /^(mac|lig)\d+-/.exec(id)?.[1] ?? null;
 const LIG_GUN = 47;
+/** Lig maç ödülü kaydının ait olduğu maçın saati; maç ödülü değilse ya da sezon bilinmiyorsa null. */
+function ligMacAni(id, sezon) { const m = /^mac(\d+)-(\d+)-/.exec(id); const gun = m && sezon?.[m[1]]?.gun; return gun?.g0 ? gun[`g${m[2]}`]?.k ?? gun.g0.k + m[2] * 86400_000 : null; }
 /** Son sezon ve o âna kadar oynanan gün sayısı. */
 export function ligGunu(sezonlar, an) {
   const no = Math.max(0, ...Object.keys(sezonlar ?? {}).filter((x) => sezonlar[x]).map(Number)); if (!no) return { no, n: 0 }; const { gun } = sezonlar[no];

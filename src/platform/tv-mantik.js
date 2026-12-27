@@ -6,6 +6,7 @@ import { ligSayaci } from './lig-sayac-mantik.js';
 import { kapaliMasa } from './kapali-masa.js';
 import { KMASA } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
+import { gunYazisi } from './onemli-gun.js';
 
 const EN_COK = 60; const ARA = 2 * 3600_000; const LIG_GALIP = 3000; // ligde ve kupalarda galibiyetin en küçük ödülü
 const ODA = { sucortagi: 'Suç Ortağı', kimfarkli: 'Kim Farklı?', ajansensin: 'Ajan Sensin', kapis: 'Kapış!', kacak: 'Kaçak Puf Yarışı', kafatopu: 'Kafa Topu', dovus: 'Garaj Dövüşü' };
@@ -42,31 +43,35 @@ function ligGunleri(d) {
   const g = {}; for (const [id, h] of Object.entries(d.hediye ?? {})) { const m = /^mac(\d+)-(\d+)-/.exec(id); if (m && d.uyeler?.[h?.u] && Number.isFinite(h.z)) (g[`${m[1]}-${m[2]}`] ??= []).push(h); }
   return Object.entries(g).map(([k, l]) => { const [no, gun] = k.split('-').map(Number); l.sort((a, b) => b.n - a.n || (a.u < b.u ? -1 : 1)); return { id: `l-${k}`, tur: 'liggun', oyun: 'lig', no, gun, z: Math.max(...l.map((h) => h.z)), kim: l.map((h) => h.u), kazanan: l.filter((h) => h.n >= LIG_GALIP).map((h) => h.u) }; });
 }
+const gunKarti = (g) => ({ id: `g-${g.id}`, tur: 'gun', oyun: 'gun', z: 0, kim: g.uye ? [g.uye] : [], kazanan: [], gun: g.id, hedef: g.hedef, geldi: g.geldi, sus: g.sus, kat: g.kat });
 function ligKarti(d) {
   if (!d.lig) return null; const x = ligSayaci(d.lig, d.simdi ?? 0, d.ligKatilim, d.ben); if (!x.sayac.length) return null; const { ad, hedef } = x.sayac[0];
   return { id: `s-${x.no}-${x.durum}`, tur: 'lig', oyun: 'lig', z: 0, kim: [], kazanan: [], ad, hedef, yazi: x.yazi, dugme: x.dugme };
 }
 /**
- * d: coinVerisi() alanları + sonuc (oyunsonu), skor {yol: {üye: {p, z}}}, lig (lig/sezon), ben, simdi.
- * → [{id, tur: 'mac' | 'rekor' | 'eniyi' | 'kupa' | 'liggun' | 'lig', oyun, z, kim, kazanan, …}], yeniden eskiye. Lig sayacı ikinci sırada durur.
+ * d: coinVerisi() alanları + sonuc (oyunsonu), skor {yol: {üye: {p, z}}}, lig (lig/sezon), gunler (onemliGunler), ben, simdi.
+ * → [{id, tur: 'mac' | 'rekor' | 'eniyi' | 'kupa' | 'liggun' | 'lig' | 'gun', oyun, z, kim, kazanan, …}], yeniden eskiye. En yakın önemli gün başta, öteki sayaçlar maç kartlarının arasında durur.
  */
 export function tvKartlari(d) {
   const kupa = oduller(d.turnuva, d.masalar, d.kmasalar, d.simdi ?? 0).filter((o) => d.uyeler?.[o.u]).map((o) => ({ id: `k-${o.no}-${o.oyun}`, tur: 'kupa', oyun: o.oyun, z: o.z, kim: [o.u], kazanan: [o.u], coin: o.n }));
-  const lig = ligKarti(d); const l = [...macKartlari(d).map(({ gal, ...k }) => k), ...rekorKartlari(d), ...ligGunleri(d), ...kupa].sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : 1)).slice(0, lig ? EN_COK - 1 : EN_COK);
-  if (lig) l.splice(1, 0, lig); return l;
+  const sayac = [...(d.gunler ?? []).map(gunKarti), ligKarti(d)].filter(Boolean); const ilk = d.gunler?.length ? 0 : 1; const l = [...macKartlari(d).map(({ gal, ...k }) => k), ...rekorKartlari(d), ...ligGunleri(d), ...kupa].sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : 1)).slice(0, EN_COK - sayac.length);
+  sayac.forEach((k, i) => l.splice(ilk + i * 2, 0, k)); return l;
 }
+/** Bitmiş bir şeyi değil, geri sayımı gösteren kartlar. */
+export const SAYAC = ['lig', 'gun'];
 export const yeniSayisi = (kartlar, goruldu) => kartlar.filter((k) => k.z > goruldu).length;
 
 const say = (n) => n.toLocaleString('tr-TR'); const birlestir = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`);
 /** Kartın yazıları. ad(u): üyenin kısa adı. → {etiket, baslik, alt} */
 export function kartYazisi(k, ad) { const y = yazilar(k, ad); return { ...y, alt: y.alt.replace(/\.\.(?=\s|$)/g, '.') }; } // kısa ad "Ali K." ile biten cümle
 /** Televizyonun altından akan haberler: en yeni altı kart. */
-export function seritYazilari(l, ad) { return l.filter((k) => k.tur !== 'lig').slice(0, 6).map((k) => { const y = kartYazisi(k, ad); return `${y.etiket}: ${y.baslik}`; }); }
+export function seritYazilari(l, ad) { return l.filter((k) => !SAYAC.includes(k.tur)).slice(0, 6).map((k) => { const y = kartYazisi(k, ad); return `${y.etiket}: ${y.baslik}`; }); }
 function yazilar(k, ad) {
   const oyun = oyunAdi(k.oyun); const galip = birlestir(k.kazanan.map(ad));
   if (k.tur === 'rekor') return { etiket: oyun, baslik: `Rekor: ${say(k.puan)}`, alt: k.ikinci ? `${ad(k.kim[0])} zirvede. Arkasında ${ad(k.ikinci.u)} var, ${say(k.ikinci.p)} puan.` : `${ad(k.kim[0])} zirvede. Henüz rakibi yok.` };
   if (k.tur === 'eniyi') return { etiket: oyun, baslik: `${ad(k.kim[0])}: ${say(k.puan)} puan`, alt: `Kendi en iyisi. Grupta ${k.sira}. sırada.` };
   if (k.tur === 'kupa') return { etiket: `${oyun} turnuvası`, baslik: `Şampiyon ${ad(k.kim[0])}`, alt: `Kupayı aldı, ${say(k.coin)} coin kazandı.` };
+  if (k.tur === 'gun') return gunYazisi({ ...k, id: k.gun }, k.kim[0] ? ad(k.kim[0]) : '');
   if (k.tur === 'lig') return { etiket: 'Garaj Ligi', baslik: `${k.ad} kalan süre`, alt: k.yazi };
   if (k.tur === 'liggun') { const diger = k.kim.filter((u) => !k.kazanan.includes(u)); return { etiket: `Garaj Ligi, ${k.gun}. maç günü`, baslik: galip ? `${galip} kazandı` : 'Bugün kazanan çıkmadı', alt: diger.length ? `Kazanamayanlar: ${birlestir(diger.map(ad))}.` : 'Herkes sahadan galip ayrıldı.' }; }
   const etiket = k.turnuva ? `${oyun}, turnuva maçı` : oyun; const [a, b] = k.kim;
@@ -78,6 +83,7 @@ function yazilar(k, ad) {
 /** Kartın büyük düğmesi. salon: masa kurulur, kime listesi çağrılır; oda: oda kurulur; git: sayfa açılır. */
 export function kartEylemi(k, ben) {
   if (k.tur === 'rekor' || k.tur === 'eniyi') return { tur: 'git', href: `#${k.oyun}`, yazi: k.kim[0] === ben ? 'Yeniden oyna' : k.sira === 1 ? 'Rekoru kır' : 'Sen de oyna' };
+  if (k.tur === 'gun') return k.kat > 1 ? { tur: 'git', href: '#oyunlar', yazi: k.sus ? 'İki kat coine oyna' : 'Oyunlara git' } : { tur: 'git', href: '#sohbet', yazi: k.geldi ? 'Tebrik et' : 'Sohbete yaz' };
   if (k.tur === 'kupa') return { tur: 'git', href: '#turnuva', yazi: 'Turnuvaya git' }; if (k.tur === 'lig' || k.tur === 'liggun') return { tur: 'git', href: '#lig', yazi: k.dugme ?? 'Ligi aç' };
   const oynadim = k.kim.includes(ben); const kime = oynadim ? k.kim.filter((u) => u !== ben) : k.kazanan.length ? k.kazanan : k.kim;
   return { tur: k.oda ? 'oda' : 'salon', oyun: k.oyun, kime, yazi: k.oda ? (oynadim ? 'Rövanş için oda kur' : 'Oda kur') : oynadim ? 'Rövanş iste' : 'Meydan oku' };

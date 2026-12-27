@@ -9,6 +9,7 @@ import { sigdir } from '../parti/figur.js';
 import { figur, huzme, konfeti, tabela, sigan, birim } from '../parti/sahne.js';
 import { SIMGELER } from './simge-model.js';
 import { simgeSigdir, parcalari } from './simge-uc.js';
+import { gunKati } from './gun-uc.js';
 
 const PI = Math.PI; const ACI = 0.5; const KAT = 8.6; const ASAGI = 0.37; // katın zemini ekranın altından bu oranda yukarıda durur
 const ALTIN = 0xffc531; const KREM = '#fffaf0'; const KOYU = '#14161b';
@@ -43,7 +44,8 @@ export function tvYerleri(kisi, tur) {
   if (!D.length) return sira(G, 0.6, 0.55, 1, 1.25); if (!G.length) return sira(D, 0.3, 0.5, 0.95, 1.15); return [...sira(D, 0.75, -0.55, 0.78, 1.05), ...sira(G, 0.4, 0.95, 0.98, 1.25)];
 }
 function kat(K, l, k, i, aktif, t) {
-  const no = i % 3; const tekli = k.tur === 'rekor' || k.tur === 'eniyi' || k.tur === 'kupa'; const don = K.az ? 0 : Math.sin(K.t * 0.9 + i) * 0.5; oda(K, l, k.tur === 'lig' ? null : tekli ? { masa: [0.85, 0, -0.45], isitici: [-1.32, 0, 1.5], don: 0.35 } : k.kisi.length === 2 ? { masa: [0, 0, -0.5], isitici: [0, 0, 1.75] } : null);
+  const no = i % 3; const tekli = k.tur === 'rekor' || k.tur === 'eniyi' || k.tur === 'kupa'; const don = K.az ? 0 : Math.sin(K.t * 0.9 + i) * 0.5; oda(K, l, k.tur === 'lig' || k.tur === 'gun' ? null : tekli ? { masa: [0.85, 0, -0.45], isitici: [-1.32, 0, 1.5], don: 0.35 } : k.kisi.length === 2 ? { masa: [0, 0, -0.5], isitici: [0, 0, 1.75] } : null);
+  if (k.tur === 'gun') { gunKati(K, l, k, no, aktif, t); return; }
   if (k.tur === 'lig') { modelKoy(K, l, 'lig', [0, 1.75, 0.4], 1.42, don * 0.7); levha(K, l, `tvl${no}`, k.levha, 3.98, 3.3); if (aktif) huzme(K, l, [0, 0.05, 0.4], 0.6, 0xffe08a, 1.3); return; }
   levha(K, l, `tvl${no}`, k.levha, 3.72); modelKoy(K, l, k.tur === 'kupa' ? 'kupa' : k.oyun, tekli ? [1.16, 1.0, 0.95] : [0, 4.82, -1.7], tekli ? 0.56 : 0.44, don);
   const gel = aktif && !K.az ? Math.min(1, t / 0.5) : 1; const zipla = aktif && t < 9;

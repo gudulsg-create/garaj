@@ -18,6 +18,7 @@ import { anlat, buyuk, kisaAd } from './anlatim.js';
 import { spikerKur } from './spiker.js';
 import { tesisi } from './tesis.js';
 import { haberler } from './haber.js';
+import { coinKati } from '../../platform/onemli-gun.js';
 
 const KAYIT = 'garaj-ligi-deneme-1'; const CUZDAN = 'garaj-ligi-deneme-coin'; const ILK_COIN = 2500;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -140,7 +141,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   /** Kendi ekseninde dönen 3B coin: üst üste dizilmiş diskler kalınlığını verir. */
   const COIN3 = `<span class="coin3" aria-hidden="true">${[-3, -2, -1, 0, 1, 2, 3].map((z) => `<i style="transform:translateZ(${z}px)"></i>`).join('')}</span>`;
   /** Son maçın ödülü; canlı sezonda coinin hesaba geçip geçmediğini de söyler. */
-  const macOdulHtml = (m) => { const o = macOdulu(m, s.kulup); const canliLig = g && !g.prova; const gun = canliLig ? takvim(s, s.kulup).filter((x) => x.skor).at(-1)?.gun : null; return `<div class="mac-odul ${o.tur}">${COIN3}<div><b>+${coinYaz(o.n)} Sevap Coin</b><span>${m.kupa ? `${KUPA[m.kupa].ad}, ${MAC_ODUL_AD[o.tur].toLocaleLowerCase('tr')}` : MAC_ODUL_AD[o.tur]} ödülü.${canliLig ? (g.macOdendi(gun) ? ' Hesabına geçti.' : ' Yönetici Garaj’a girince hesabına geçer.') : ''}</span></div></div>`; };
+  const macOdulHtml = (m) => { const o = macOdulu(m, s.kulup); const canliLig = g && !g.prova; const gun = canliLig ? takvim(s, s.kulup).filter((x) => x.skor).at(-1)?.gun : null; const kat = canliLig && gun != null ? coinKati(g.gunSaati(gun)) : 1; return `<div class="mac-odul ${o.tur}">${COIN3}<div><b>+${coinYaz(o.n * kat)} Sevap Coin</b><span>${m.kupa ? `${KUPA[m.kupa].ad}, ${MAC_ODUL_AD[o.tur].toLocaleLowerCase('tr')}` : MAC_ODUL_AD[o.tur]} ödülü${kat > 1 ? ', özel günde iki kat' : ''}.${canliLig ? (g.macOdendi(gun) ? ' Hesabına geçti.' : ' Yönetici Garaj’a girince hesabına geçer.') : ''}</span></div></div>`; };
   const odulNot = (c) => `<div class="mac-odul not">${COIN3}<div><b>${c ? `${KUPA[c].ad} ödülü` : 'Maç ödülü'}</b><span>${((o) => `Galibiyet ${coinYaz(o.g)}, beraberlik ${coinYaz(o.b)}, yenilgi ${coinYaz(o.m)} coin.`)(MAC_ODUL[c ?? 'lig'])}</span></div></div>`;
   const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup))).reduce((t, x) => t + x.n, 0);
 

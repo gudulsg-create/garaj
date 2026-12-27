@@ -3,6 +3,7 @@
 // 1 numaralı turnuva eski haftalık düzendendir (27 Aralık 2026'da biter), günlük turnuvalar 101'den başlar. 2–100 hiç oynanmadı; o kayıtların girişi geri verilir.
 import { karma } from '../masa/ortak.js';
 import { oturanlar } from '../masa/kmasa-mantik.js';
+import { coinKati } from './onemli-gun.js';
 
 const SAAT = 3600_000; const GUN = 24 * SAAT; const HAFTA = 7 * GUN;
 const BAZ = Date.parse('2026-12-23T21:00:00+03:00'); // 1. turnuvanın başlangıcı
@@ -10,8 +11,8 @@ export const SAMPIYON = 2500;
 const ZAM = Date.parse('2026-12-25T17:00:00+03:00');
 /** z anında kaydolanın katılım coini; hepsi şampiyonun ödülüne eklenir. Zamdan önce kaydolan eski ücreti öder; ücretsiz özel turnuvada 0. */
 export const ucret = (z, no) => (OZEL[no]?.ucretsiz ? 0 : z >= ZAM ? 250 : 50);
-/** Şampiyonun taban ödülü, girişler hariç. */
-export const tabanOdul = (no) => OZEL[no]?.odul ?? (gunluk(no) ? SAMPIYON : 500);
+/** Şampiyonun taban ödülü, girişler hariç. Önemli günlerde oynanan turnuvada katlanır. */
+export const tabanOdul = (no) => (OZEL[no]?.odul ?? (gunluk(no) ? SAMPIYON : 500)) * coinKati(baslama(no));
 /** Şampiyonun alacağı coin: taban ödül + ödenen girişler. Son haftalık turnuva eski ödülüyle biter. */
 export const odul = (no, oyun, kayit) => tabanOdul(no) + katilanlar(no, oyun, kayit).reduce((n, u) => n + ucret(kayit[no]?.[oyun]?.[u]?.z, no), 0);
 export const EN_AZ_KISI = 4;

@@ -5,6 +5,7 @@ import { ESYALAR } from '../uc/bizim-garaj.js';
 import { carp4 } from '../oyunlar/gece/motor.js';
 import { figur, konfeti, sigan, kutucuk, karis, css, birim } from '../parti/sahne.js';
 import { modelKoy } from './tv-uc.js';
+import { gunYayini, GUN_RENK } from './gun-uc.js';
 
 const PI = Math.PI; const YAZI = 'Manrope, system-ui, sans-serif'; const ALTIN = 0xffc531; const AHSAP = 0x8a4f26; const KOYU = 0x1d2026;
 /** Ekran boşluğu: kasanın ortasına göre x kayması, eni, boyu; dünya birimi. */
@@ -12,6 +13,8 @@ export const EKRAN = { x: -0.44, en: 3.46, boy: 2.42 };
 const KASA = { en: 4.72, boy: 2.98, y: 2.12, z: -0.35 }; const BANT = 0.6; const SERIT = 0.27; const SAHNE = -EKRAN.boy / 2 + SERIT + BANT; // sahnenin zemini alt yazının üstünde başlar
 const RENK = { rekor: [0x5b2f8f, 0x8b4fc4], eniyi: [0x23688c, 0x3a94bf], kupa: [0x173a86, 0x2c62c9], lig: [0x43188a, 0x6d33c2], liggun: [0x43188a, 0x6d33c2], esit: [0x4c5566, 0x6d7890], mac: [0xc4472a, 0xee7a3c], bos: [0x1f6d70, 0x34a09b] };
 
+/** Karta göre [zemin, ışın] rengi. */
+const renkler = (k) => (k?.tur === 'gun' ? GUN_RENK[k.gun] : RENK[!k ? 'bos' : k.tur === 'mac' && k.esit ? 'esit' : k.tur]) ?? RENK.mac;
 /** Köşesi yuvarlak dikdörtgenin çevresi, saat yönünün tersine. */
 const cevre = (en, boy, r, x = 0, y = 0, n = 7) => { const l = []; for (const [k, sx, sy] of [[0, 1, 1], [1, -1, 1], [2, -1, -1], [3, 1, -1]]) for (let i = 0; i < n; i++) { const a = (k + i / (n - 1)) * PI / 2; l.push([x + sx * (en / 2 - r) + Math.cos(a) * r, y + sy * (boy / 2 - r) + Math.sin(a) * r]); } return l; };
 /** Ekranın arkasından yayılan ışınlar, ekran boşluğuna göre kesilmiş. faz: 0–2, sırayla parlarlar. */
@@ -51,10 +54,10 @@ function serit(K, l, M, yazilar) {
   const u = K.az ? 0 : ((K.t * 95) % (K.tvtur ?? 1000)) / EN; l.push({ a: birim.levha(K), m: carp4(M, yerlestir(EKRAN.x, -EKRAN.boy / 2 + SERIT / 2, 0.545, 0, 0, 0, [EKRAN.en / 2, SERIT / 2, 1])), d, dk: [u, 0, pen / EN, 1], i: 0.8, g: false, p: 0.1 });
 }
 function yayin(K, l, M, d, t) {
-  const k = d.kart; const [a, b] = RENK[!k ? 'bos' : k.tur === 'mac' && k.esit ? 'esit' : k.tur] ?? RENK.mac; const koy = (x, y, z, o = 1, rx = 0) => carp4(M, yerlestir(EKRAN.x + x, y, z, rx, 0, 0, o)); const acik = K.az ? 1 : Math.min(1, t / 0.4); const E = 1 - (1 - acik) ** 3;
+  const k = d.kart; const [a, b] = renkler(k); const koy = (x, y, z, o = 1, rx = 0) => carp4(M, yerlestir(EKRAN.x + x, y, z, rx, 0, 0, o)); const acik = K.az ? 1 : Math.min(1, t / 0.4); const E = 1 - (1 - acik) ** 3;
   l.push({ a: birim.levha(K), m: koy(0, 0, -0.5, [EKRAN.en / 2 + 0.14, EKRAN.boy / 2 + 0.14, 1]), r: a, i: 0.8, g: false, p: 0 }); for (const f of [0, 1, 2]) { const g = K.az ? 0.5 : 0.5 + 0.5 * Math.sin(K.t * 1.6 - f * 2.1); l.push({ a: K.ag(`tvisin${f}`, () => isinAgi(f)), m: koy(0, 0, -0.47), r: karis(a, b, 0.35 + 0.65 * g), i: 0.85, g: false, p: 0 }); }
   l.push({ a: K.ag('tvsahne', () => sekil().torna([[0, -0.2], [1.62, -0.2], [1.62, -0.02], [1.56, 0], [0, 0]], [0xffffff, 0xffffff, 0xffffff, 0xf2ead8], 44).bitir()), m: koy(0, SAHNE - 0.05, -0.05, [1, 1, 0.26]), r: karis(b, 0xffffff, 0.45), p: 0.6, i: 0.2, g: false });
-  if (k) {
+  if (k?.tur === 'gun') { const icine = []; gunYayini(K, icine, k, { taban: SAHNE, en: EKRAN.en, ust: EKRAN.boy / 2, E, t }); const S = yerlestir(EKRAN.x, 0, 0); for (const x of icine) l.push({ ...x, m: carp4(M, carp4(S, x.m)), g: false, i: Math.max(x.i ?? 0, 0.2) }); } else if (k) {
     const tekli = k.kisi.length === 1; const ikili = k.kisi.length === 2; const don = K.az ? 0.2 : Math.sin(K.t * 0.9) * 0.55; const buyuk = k.tur === 'lig'; const icine = []; const zipla = t < 5;
     for (const [i, p] of ekranYerleri(k.kisi, tekli).entries()) { const kazandi = p.galip && !k.esit; figur(K, icine, { i: p.i, no: `tvd${i}`, p: [EKRAN.x + p.x, p.y - (1 - E) * 0.9, p.z], o: p.o, foto: p.id, sapka: kazandi ? 'tac' : null, saskin: ikili && !p.galip && !k.esit, gri: ikili && !p.galip && !k.esit ? 0.35 : 0, kol: kazandi && zipla ? 1 : 0, ikiKol: true, zip: kazandi && zipla ? 0.35 : 0 }); }
     if (buyuk) modelKoy(K, icine, 'lig', [EKRAN.x, 0.36, 0], 0.74 * (0.6 + 0.4 * E), don * 0.6); else modelKoy(K, icine, k.tur === 'kupa' ? 'kupa' : k.oyun, [EKRAN.x + (tekli ? 0.82 : 0), tekli ? 0.2 : ikili ? 0.86 : 0.86, tekli ? 0 : -0.2], (tekli ? 0.56 : 0.26) * (0.5 + 0.5 * E), don);
@@ -75,11 +78,11 @@ function cam(K, l, M, t) {
  * Televizyonu T duruşuna kurar; önü T'nin +z yönüne bakar. d: {no, sira, adet, yeni, serit: [yazı], kart: {tur, oyun, esit, levha, kisi, baslik, rozet} | null}
  */
 export function televizyon(K, l, T, d) {
-  const t = K.gecen('no', d.no, true); const yer = (...p) => carp4(T, yerlestir(...p)); const M = yer(0, KASA.y, KASA.z); const [, b] = RENK[!d.kart ? 'bos' : d.kart.tur === 'mac' && d.kart.esit ? 'esit' : d.kart.tur] ?? RENK.mac;
+  const t = K.gecen('no', d.no, true); const yer = (...p) => carp4(T, yerlestir(...p)); const M = yer(0, KASA.y, KASA.z); const [, b] = renkler(d.kart);
   l.push({ a: birim.kure(K), m: yer(0, 0.004, -0.3, 0, 0, 0, [2.5, 0.003, 1]), r: 0x000000, s: 0.34, g: false, p: 0 }, { a: birim.kure(K), m: yer(EKRAN.x, 0.008, 1.05, 0, 0, 0, [1.9, 0.003, 0.95]), r: karis(b, 0xffffff, 0.25), s: 0.2 + (K.az ? 0 : 0.05 * Math.sin(K.t * 5) + 0.25 * Math.max(0, 1 - t / 0.6)), i: 1, g: false, p: 0 });
   l.push({ a: K.ag('twayak', ayakAgi), m: T, p: 0.5 }, { a: K.ag('twkasa', kasaAgi), m: M, p: 0.62, g: false }); const kanal = K.y('kanal', d.sira ?? 0, 9, d.sira ?? 0); const dugme = K.ag('twdugme', dugmeAgi); l.push({ a: dugme, m: carp4(M, yerlestir(1.82, 0.58, 0.67, 0, 0, -kanal * 0.9)), p: 0.7 }, { a: dugme, m: carp4(M, yerlestir(1.82, 0.06, 0.67, 0, 0, 0.7, 0.86)), p: 0.7 });
   const ad = K.yazi('twad', 'v1', 256, 88, (g, w, h) => { g.fillStyle = '#d9b25a'; g.fillRect(0, 0, w, h); g.fillStyle = '#2a1a0c'; sigan(g, 'GARAJ TV', w / 2, h / 2, w - 16, h, 50); }); l.push({ a: birim.levha(K), m: carp4(M, yerlestir(1.82, 1.02, 0.704, 0, 0, 0, [0.29, 0.1, 1])), d: ad, p: 0.4, i: 0.2, g: false });
-  const n = Math.min(5, d.adet ?? 0); for (let i = 0; i < n; i++) { const yan = i === d.sira; l.push({ a: birim.kure(K), m: carp4(M, yerlestir(1.82 + (i - (n - 1) / 2) * 0.125, 0.325, 0.69, 0, 0, 0, yan ? 0.042 : 0.032)), r: yan ? 0xff5a3c : 0x5a4a44, i: yan ? 1 : 0.1, g: false, p: 0.4 }); }
+  const n = Math.min(7, d.adet ?? 0); for (let i = 0; i < n; i++) { const yan = i === d.sira; l.push({ a: birim.kure(K), m: carp4(M, yerlestir(1.82 + (i - (n - 1) / 2) * Math.min(0.125, 0.6 / n), 0.325, 0.69, 0, 0, 0, yan ? 0.042 : 0.032)), r: yan ? 0xff5a3c : 0x5a4a44, i: yan ? 1 : 0.1, g: false, p: 0.4 }); }
   yayin(K, l, M, d, t); cam(K, l, M, t);
   const ust = KASA.y + KASA.boy / 2; l.push({ a: birim.levha(K), m: yer(-0.1, ust - 0.135, KASA.z + 0.706, 0.06, 0, 0, [0.92, 0.155, 1]), d: dantel(K), dm: 2, i: 0.35, g: false, p: 0 }, { a: birim.kutu(K), m: yer(-0.1, ust + 0.012, KASA.z + 0.2, 0, 0, 0, [1.84, 0.024, 1]), r: 0xfffdf6, p: 0.1 });
   const titre = K.az ? 0 : Math.sin(K.t * 26) * 0.07 * Math.max(0, 1 - t / 0.9) + Math.sin(K.t * 1.1) * 0.012; l.push({ a: K.ag('twtaban', () => sekil().torna([[0, 0], [0.24, 0], [0.22, 0.08], [0.1, 0.16], [0, 0.17]], 0x2b2f38, 24).bitir()), m: yer(0.35, ust + 0.02, KASA.z + 0.1), p: 0.6 }); for (const x of [-1, 1]) l.push({ a: K.ag('twanten', antenAgi), m: yer(0.35 + x * 0.05, ust + 0.14, KASA.z + 0.1, 0, 0, -x * (0.72 + titre)), p: 0.8, k: 0.5 });

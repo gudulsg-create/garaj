@@ -1122,3 +1122,6 @@ body:not([data-sayfa=profil]) footer.alt{display:none}
 .sl-masa .id-durum.sira{display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:12px;box-sizing:border-box}
 .on-sayfa button.ana.id-yatir{background:var(--brand)!important;color:#181918!important}.on-sayfa button.ana:disabled{opacity:1;background:color-mix(in srgb,var(--brand) 42%,var(--panel))!important;color:light-dark(#4a4a45,#d8d4c4)!important}
 :is(.oy-masa,.oy-tur)[hidden]{display:none}
+/* Önemli günler: iki kat coin haberi ve televizyon akışındaki geri sayım */
+.gun-kat{margin:10px 0 0;padding:10px 14px;border-radius:14px;background:#123a6b;color:#fff;font-size:15px;line-height:1.4}.gun-kat b{color:#ffe07a;font-weight:800}.gun-kat.buyuk{display:grid;grid-template-columns:68px minmax(0,1fr);align-items:center;gap:12px;margin:0;padding:10px 16px 10px 10px;font-size:16px}.gun-kat.buyuk p{margin:0}.gun-kat.buyuk b{display:block;font-size:22px;line-height:1.2}.gun-kat .s3{width:68px;height:68px}
+.tv-alt .ls-rakam{width:min(100%,340px);margin:2px 0 4px}.tv-alt .ls-birim em{color:#fffaf0}.tv-alt .ls-kup{--y:50px}.tv-alt .ls-kup i{font-size:32px}

@@ -10,6 +10,7 @@ import { topModeli } from './penalti-uc.js';
 import { NESNE } from '../parti/nesne.js';
 import { ligLogosu } from './lig-logo.js';
 import { OYUN_MODEL } from './oyun-simge.js';
+import { agac, yildiz, AGAC_BOY } from './gun-model.js';
 
 const TEN = 0xf2bd8e; const KOYU = 0x22252a; const ALTIN = 0xf4bd2f; const KIRMIZI = 0xd8402f; const AHSAP = 0x9a5a2a; const KREM = 0xfff6e0; const D = Math.PI / 2;
 const goz = (s, y = 1.02, z = 0.66, r = 0.13) => { for (const x of [-0.27, 0.27]) s.kure(x, y, z, r, r * 1.15, 0.08, 0xffffff, 8, 12).kure(x + 0.03, y - 0.01, z + 0.07, r * 0.5, r * 0.6, 0.04, KOYU, 6, 10); return s; };
@@ -68,5 +69,6 @@ export const SIMGELER = {
   garaj: tek(garajMaketi, 0.4, 0.2),
   masakapat: { ry: 0.5, rx: 0.3, parca: () => ({ masa: sekil().torna([[0, 0], [0.5, 0], [0.46, 0.08], [0.13, 0.14], [0.11, 0.72], [0.4, 0.8]], 0x5b3517, 30).torna([[0, 0.8], [0.96, 0.8], [1, 0.85], [1, 0.93], [0.95, 0.97], [0, 0.97]], AHSAP, 44).torna([[0.82, 0.972], [0.82, 0.985], [0, 0.985]], 0x1c7a52, 44).bitir(), puf: pufTeker(0.5), pano: sekil().torna([[0, -0.07], [0.5, -0.07], [0.54, 0], [0.5, 0.07], [0, 0.07]], KIRMIZI, 40).bitir(), cizgi: sekil().kutu(0, 0, 0, 0.66, 0.17, 0.2, 0.06, 0xffffff).bitir() }), diz: (t) => { const M = yerlestir(0, 1.62, 0, 0, Math.sin(t * 2) * 0.35, Math.sin(t * 2.6) * 0.08); return { masa: yerlestir(0, -0.3, 0), puf: [-1.28, 1.28].map((x) => ({ m: yerlestir(x, -0.06, 0.25, D, 0, 0, 0.46) })), pano: carp4(M, yerlestir(0, 0, 0, D)), cizgi: M }; } },
   lig: tek(ligLogosu, -0.16, 0.04),
+  yilbasi: { ry: 0.3, rx: 0.1, parca: () => ({ agac: agac(), yildiz: yildiz() }), diz: (t) => ({ agac: yerlestir(0, 0, 0), yildiz: yerlestir(0, AGAC_BOY, 0, 0, t * 0.9) }) },
   ...OYUN_MODEL,
 };

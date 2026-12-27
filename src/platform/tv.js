@@ -3,7 +3,9 @@ import { onlineMumkun, dinle, dinleSon, yaz, sil } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml, fotoAl } from './online.js';
 import { coinDinle, coinVerisi, simdi, baglantiHatasi } from './coin.js';
 import { TEKLER } from './siralama-mantik.js';
-import { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR, seritYazilari } from './tv-mantik.js';
+import { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR, seritYazilari, SAYAC } from './tv-mantik.js';
+import { onemliGunler } from './onemli-gun.js';
+import { rakamHtml, rakamTazele } from './lig-sayac.js';
 import { TV_AKIS } from './tv-uc.js';
 import { sahneBagla } from '../parti/bagla.js';
 import { kisaAdlar } from '../parti/sahne.js';
@@ -23,7 +25,8 @@ function kaynak() {
 }
 function tvDinle(f) { kaynak(); dinleyenler.add(f); const k1 = coinDinle(haber); const k2 = uyeDinle(() => { kaynak(); haber(); }); return () => { dinleyenler.delete(f); k1(); k2(); }; }
 const hazirMi = () => coinVerisi().hazir && gelen.size >= YOLLAR.length;
-const kartlar = () => tvKartlari({ ...coinVerisi(), ...ek, ben: aktifUye()?.id, simdi: simdi() });
+const gunler = () => onemliGunler(simdi(), coinVerisi().uyeler); const kartlar = () => tvKartlari({ ...coinVerisi(), ...ek, gunler: gunler(), ben: aktifUye()?.id, simdi: simdi() });
+const sayacBaslik = (k, y) => (k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : k.tur === 'gun' ? (k.geldi ? y.kisa : `${y.kisa} ${kalan(k.hedef - simdi()).replace(/ gün .*/, ' gün')}`) : y.baslik);
 const GORULDU = () => `garaj-tv-${aktifUye()?.id}`; const goruldu = () => { try { return Number(localStorage.getItem(GORULDU())) || 0; } catch { return 0; } };
 const isaretle = (l) => { const z = Math.max(0, ...l.map((k) => k.z)); try { if (z > goruldu()) localStorage.setItem(GORULDU(), z); } catch { /* yer yok: yeni sayısı kalır */ } };
 
@@ -33,8 +36,8 @@ export function neZaman(z, an) { const f = Math.max(0, an - z); return f < 60_00
 const kalan = (ms) => { const dk = Math.max(0, Math.ceil(ms / 60_000)); const g = Math.floor(dk / 1440); const s = Math.floor(dk / 60) % 24; return g ? `${g} gün ${s} saat` : s ? `${s} saat ${dk % 60} dk` : `${dk} dakika`; };
 /** Kartın 3B sahnedeki karşılığı. */
 function sahneKarti(k, ad, i, ben) {
-  const y = kartYazisi(k, ad); const [a, b] = k.kim; const buyuk = k.tur === 'lig' ? kalan(k.hedef - simdi()) : k.puan ? k.puan.toLocaleString('tr-TR') : k.skor ? `${k.skor[a]} – ${k.skor[b]}` : k.tur === 'kupa' ? 'ŞAMPİYON' : k.tur === 'liggun' ? `${k.kazanan.length} galibiyet` : !k.kazanan.length ? 'BERABERE' : k.seri ? `${k.seri} KEZ ÜST ÜSTE` : 'KAZANDI';
-  return { tur: k.tur, oyun: k.oyun, esit: !k.kazanan.length, levha: { ust: k.tur === 'lig' ? k.ad : y.etiket, buyuk }, kisi: k.kim.map((u) => ({ id: u, i: i(u), ad: ad(u), galip: k.kazanan.includes(u), ben: u === ben })) };
+  const y = kartYazisi(k, ad); const [a, b] = k.kim; const buyuk = SAYAC.includes(k.tur) ? kalan(k.hedef - simdi()) : k.puan ? k.puan.toLocaleString('tr-TR') : k.skor ? `${k.skor[a]} – ${k.skor[b]}` : k.tur === 'kupa' ? 'ŞAMPİYON' : k.tur === 'liggun' ? `${k.kazanan.length} galibiyet` : !k.kazanan.length ? 'BERABERE' : k.seri ? `${k.seri} KEZ ÜST ÜSTE` : 'KAZANDI';
+  return { tur: k.tur, oyun: k.oyun, esit: !k.kazanan.length, levha: { ust: k.tur === 'lig' ? k.ad : y.etiket, buyuk }, kisi: k.kim.map((u) => ({ id: u, i: i(u), ad: ad(u), galip: k.kazanan.includes(u), ben: u === ben })), ...(k.tur === 'gun' ? { gun: k.gun, geldi: k.geldi, hedef: k.hedef - coinVerisi().fark } : {}) };
 }
 
 /** Ana ekrandaki televizyonun yayını: ciz(durum, {baslik, yeni}) her değişimde çağrılır. → {giris: ekrana girerken yayını durdurur, kapat} */
@@ -42,10 +45,10 @@ export function tvYayini(ciz) {
   let l = []; let i = 0; let son = ''; let yeni = 0; let serit = []; let dur = false;
   const goster = () => {
     if (dur) return; const k = l[i % Math.max(1, l.length)]; const ad = kisaAd(); const y = k && kartYazisi(k, ad); const z = goruldu(); const sk = k && sahneKarti(k, ad, renk(), aktifUye()?.id);
-    ciz({ no: k?.id ?? '', sira: l.length ? i % l.length : 0, adet: l.length, yeni, serit, kart: k ? { ...sk, levha: { ...sk.levha, ust: y.etiket }, baslik: k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : y.baslik, rozet: k.tur === 'lig' ? 'YAKINDA' : z && k.z > z ? 'YENİ' : neZaman(k.z, simdi()) } : null }, { baslik: l[0] ? kartYazisi(l[0], ad).baslik : hazirMi() ? 'Oynadıkça kartlar burada çıkar.' : 'Yayın açılıyor…', yeni });
+    ciz({ no: k?.id ?? '', sira: l.length ? i % l.length : 0, adet: l.length, yeni, serit, kart: k ? { ...sk, levha: { ...sk.levha, ust: y.etiket }, baslik: sayacBaslik(k, y), rozet: k.tur === 'gun' ? (k.geldi ? '' : k.kat > 1 && k.sus ? '2 KAT COIN' : 'GERİ SAYIM') : k.tur === 'lig' ? 'YAKINDA' : z && k.z > z ? 'YENİ' : neZaman(k.z, simdi()) } : null }, { baslik: l[0] ? sayacBaslik(l[0], kartYazisi(l[0], ad)) : hazirMi() ? 'Oynadıkça kartlar burada çıkar.' : 'Yayın açılıyor…', yeni });
   };
-  const bak = () => { if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 5); yeni = yeniSayisi(hepsi, goruldu()); serit = seritYazilari(hepsi, kisaAd()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0; goster(); };
-  const birak = tvDinle(bak); goster(); bak(); const saat = setInterval(() => { if (document.hidden || l.length < 2) return; i = (i + 1) % l.length; goster(); }, 4500);
+  const bak = () => { if (!coinVerisi().hazir) return; const hepsi = hazirMi() ? kartlar() : []; l = hepsi.slice(0, 7); yeni = yeniSayisi(hepsi, goruldu()); serit = seritYazilari(hepsi, kisaAd()); const imza = JSON.stringify([l, yeni, hazirMi()]); if (imza === son) return; son = imza; if (i >= l.length) i = 0; goster(); };
+  const birak = tvDinle(bak); goster(); bak(); let gunSon = JSON.stringify(gunler()); const saat = setInterval(() => { if (document.hidden) return; const g = JSON.stringify(gunler()); if (g !== gunSon) { gunSon = g; bak(); } if (l.length < 2) return; i = (i + 1) % l.length; goster(); }, 4500);
   return { giris() { dur = true; }, kapat() { dur = true; clearInterval(saat); birak(); } };
 }
 
@@ -62,7 +65,7 @@ export function tvSayfasi(kok) {
   function icerik(k, x, ben) {
     const y = kartYazisi(k, kisaAd()); const e = kartEylemi(k, ben); const t = x?.kimin[ben];
     return `<div class="tv-yan">${Object.entries(TEPKILER).map(([a, [em, ad]]) => `<button type="button" data-tepki="${a}" aria-pressed="${t === a}" aria-label="${ad}, ${x?.say[a] ?? 0} kişi"><i>${em}</i><b>${x?.say[a] ?? ''}</b></button>`).join('')}<button type="button" data-yorum aria-label="Yorumlar, ${x?.yorum.length ?? 0}">${YORUM}<b>${x?.yorum.length || ''}</b></button></div>
-      <div class="tv-alt"><p class="tv-etiket">${esc(y.etiket)}${onceki && k.z > onceki ? '<em>Yeni</em>' : ''}</p><h3>${esc(y.baslik)}</h3><p>${esc(y.alt)}</p>${k.z ? `<time>${neZaman(k.z, simdi())}</time>` : ''}${e.tur === 'git' ? `<a class="dugme ana" href="${e.href}">${esc(e.yazi)}</a>` : `<button type="button" class="ana" data-eylem${e.tur === 'oda' ? ` data-online-kur="${e.oyun}"` : ''}>${esc(e.yazi)}</button>`}</div>`;
+      <div class="tv-alt"><p class="tv-etiket">${esc(y.etiket)}${onceki && k.z > onceki ? '<em>Yeni</em>' : ''}</p><h3>${esc(y.baslik)}</h3>${k.tur === 'gun' && !k.geldi ? rakamHtml(k.hedef, k.hedef) : ''}<p>${esc(y.alt)}</p>${k.z ? `<time>${neZaman(k.z, simdi())}</time>` : ''}${e.tur === 'git' ? `<a class="dugme ana" href="${e.href}">${esc(e.yazi)}</a>` : `<button type="button" class="ana" data-eylem${e.tur === 'oda' ? ` data-online-kur="${e.oyun}"` : ''}>${esc(e.yazi)}</button>`}</div>`;
   }
   function yorumlar() {
     const kutu = tv.querySelector('.tv-yorum'); if (!yorumda || !kutu) return; const u = aktifUye(); const y = akisOku(kayit, coinVerisi().uyeler)[yorumda]?.yorum ?? []; const ol = kutu.querySelector('ol'); const alt = ol.scrollHeight - ol.scrollTop - ol.clientHeight < 60; const ad = (id) => coinVerisi().uyeler[id]?.ad ?? id;
@@ -83,7 +86,7 @@ export function tvSayfasi(kok) {
       l = taze; akis.innerHTML = l.map((k, i) => `<article class="tv-kart" data-kart="${esc(k.id)}" aria-posinset="${i + 1}" aria-setsize="${l.length}"></article>`).join(''); akis.scrollTop = 0; p = 0; imza.clear(); if (!uc) uc = sahneBagla(tv, akis, TV_AKIS, () => {}, { foto: fotoAl }); isaretle(taze); akis.focus({ preventScroll: true });
     } else { const h = new Map(taze.map((k) => [k.id, k])); l = l.map((k) => h.get(k.id) ?? k); const var_ = new Set(l.map((k) => k.id)); const son = Math.max(...l.map((k) => k.z)); yeniTus.hidden = !taze.some((k) => !var_.has(k.id) && k.z >= son); }
     for (const [i, k] of l.entries()) { const x = tepki[k.id]; const h = icerik(k, x, u.id); if (imza.get(k.id) === h) continue; imza.set(k.id, h); const e = akis.children[i]; const f = e.contains(document.activeElement) ? document.activeElement.dataset : null; e.innerHTML = h; if (f?.tepki) e.querySelector(`[data-tepki="${f.tepki}"]`)?.focus({ preventScroll: true }); else if (f && 'yorum' in f) e.querySelector('[data-yorum]')?.focus({ preventScroll: true }); }
-    sahneKur(); yorumlar();
+    rakamTazele(akis, simdi()); sahneKur(); yorumlar();
   }
   const gonder = async (m) => { const u = aktifUye(); if (!u || !m) return false; const id = `${Math.floor(simdi()).toString(36).padStart(9, '0')}${Math.random().toString(36).slice(2, 6)}`; try { await yaz(`sohbet/tv/${id}`, { u: u.id, m, z: { '.sv': 'timestamp' } }); return true; } catch { bildir('Gönderilemedi, bağlantını kontrol et.'); return false; } };
   const yol = new Set();
@@ -104,6 +107,7 @@ export function tvSayfasi(kok) {
   const tus = (e) => { if (e.key === 'Escape') { if (yorumda) yorumKapat(); else location.hash = ''; return; } if (yorumda || e.target.closest?.('input')) return; const y = { ArrowDown: 1, PageDown: 1, ArrowUp: -1, PageUp: -1 }[e.key]; if (y) { e.preventDefault(); git(y); } }; document.addEventListener('keydown', tus);
   // iPhone klavyesi sayfayı küçültmez, üstüne biner: yorum kutusu klavyenin üstünde kalsın
   const v = window.visualViewport; const klavye = () => tv.style.setProperty('--klavye', `${Math.max(0, Math.round(innerHeight - v.height - v.offsetTop))}px`); v?.addEventListener('resize', klavye); v?.addEventListener('scroll', klavye);
+  const saniye = setInterval(() => { if (document.hidden || !l) return; rakamTazele(akis, simdi()); if (l.some((k) => k.tur === 'gun' && !k.geldi && simdi() >= k.hedef)) ciz(); }, 1000);
   const saat = setInterval(() => { if (!document.hidden) ciz(); }, 30_000); birakilan.push(tvDinle(ciz)); ciz();
-  return () => { kapandi = true; clearInterval(saat); clearTimeout(bildir.no); document.removeEventListener('keydown', tus); v?.removeEventListener('resize', klavye); v?.removeEventListener('scroll', klavye); birakilan.forEach((f) => f()); uc?.kapat(); };
+  return () => { kapandi = true; clearInterval(saat); clearInterval(saniye); clearTimeout(bildir.no); document.removeEventListener('keydown', tus); v?.removeEventListener('resize', klavye); v?.removeEventListener('scroll', klavye); birakilan.forEach((f) => f()); uc?.kapat(); };
 }

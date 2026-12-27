@@ -1,7 +1,8 @@
 // Garaj — Oyunlar sekmesi (#oyunlar): bütün oyunlar tek listede, üstünde arama; süren oyunların, açık masalar ve odalar.
 import { onlineMumkun, dinle, lobiTemizle } from './bulut.js';
 import { aktifUye, uyeDinle, ONLINE_OYUNLAR } from './online.js';
-import { coinDinle, coinVerisi } from './coin.js';
+import { coinDinle, coinVerisi, simdi } from './coin.js';
+import { katHaberi } from './onemli-gun.js';
 import { acikOdalar } from './lobi-mantik.js';
 import { kodGecerli } from './hesap.js';
 import { OYUNLAR, TEK_OYUNLAR } from './oyunlar.js';
@@ -23,7 +24,7 @@ let tur = 'hepsi'; // seçili süzgeç, oyundan dönünce kalsın
 
 export function oyunlarSayfasi(kok) {
   let kapandi = false; let odalar = null; let cevrimici = null; let misafirler = []; let sonMasa = ''; let bakan = null; let hepsiAcik = false; let hepsiSuren = false; const hamle = {}; const izlenen = new Map(); let kapatlar = []; const l = liste();
-  kok.innerHTML = `<div class="on-sayfa oy-sayfa"><h2 class="sayfa-bas">Oyunlar</h2><div class="cagri-yer"></div><div class="oy-masa"></div>
+  kok.innerHTML = `<div class="on-sayfa oy-sayfa"><h2 class="sayfa-bas">Oyunlar</h2>${katHaberi(simdi()) ? `<div class="gun-kat buyuk">${simge3('yilbasi')}<p><b>2 kat coin</b> ${katHaberi(simdi())}</p></div>` : ''}<div class="cagri-yer"></div><div class="oy-masa"></div>
     <label class="ara-kutu">${BUYUTEC}<input type="search" aria-label="Oyun ara" placeholder="Oyun ara" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
     <div class="oy-tur" role="group" aria-label="Oyun türü">${TURLER.map(([k, a]) => `<button type="button" data-tur="${k}">${a}</button>`).join('')}</div>
     <p class="ara-yok" role="status"></p><div class="ara-liste">${l.map((o) => `<a class="parti-kart" data-id="${o.id}" href="${o.href}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.alt)}</small></a>`).join('')}</div>
@@ -46,7 +47,7 @@ export function oyunlarSayfasi(kok) {
   g.addEventListener('input', suz); g.addEventListener('keydown', (e) => { if (e.key !== 'Enter' || !g.value.trim() || !sonuc.length) return; e.preventDefault(); kart.get(sonuc[0]).click(); });
   kok.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if ('vazgec' in b.dataset) { meydanKur(null); cagriCiz(); suz(); } if (b.dataset.tur) { tur = b.dataset.tur; g.value = ''; suz(); } if ('suren' in b.dataset) { hepsiSuren = !hepsiSuren; ciz(); } if ('hepsi' in b.dataset) { hepsiAcik = true; ciz(); } });
   kok.querySelector('.oy-kod')?.addEventListener('submit', (e) => { e.preventDefault(); const kod = kodGecerli(kok.querySelector('#oy-kod').value); const h = kok.querySelector('.oy-kod .hata'); h.hidden = !!kod; h.textContent = 'Oda kodu 4 harf olmalı.'; if (kod) location.hash = `#oda/${kod}`; });
-  cagriCiz(); suz(); ciz(); const simge = simgeCanlandir(kok.querySelector('.ara-liste')); let basladi = false; const tut = (s) => s.then((k) => { if (kapandi) k(); else kapatlar.push(k); }).catch(() => {});
+  cagriCiz(); suz(); ciz(); const simge = simgeCanlandir(kok.firstElementChild); let basladi = false; const tut = (s) => s.then((k) => { if (kapandi) k(); else kapatlar.push(k); }).catch(() => {});
   const uyeyle = (u) => { ciz(); if (!u || basladi || !onlineMumkun()) return; basladi = true; let temiz = false; tut(dinle('odalar', (v) => { odalar = v; if (v && !temiz) { temiz = true; lobiTemizle(v); } ciz(); }, () => {})); tut(dinle('cevrimici', (v) => { cevrimici = v; ciz(); }, () => {})); kapatlar.push(misafirMasalariDinle((x) => { misafirler = x; ciz(); })); };
   kapatlar.push(coinDinle(ciz), uyeDinle(uyeyle));
   return () => { kapandi = true; if (!location.hash.startsWith('#salon/')) meydanKur(null); simge(); bakan?.(); izle([]); kapatlar.forEach((k) => k()); kapatlar = []; };

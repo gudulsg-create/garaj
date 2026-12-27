@@ -84,7 +84,7 @@ export function figur(K, l, f) {
     l.push({ a: P(K, 'kafa'), m: ek(0, by, 0, ...bas), r: r(tenRengi(n)), p: 0.28 });
     if (F) { const c = carp4(ek(0, by + 0.02, 0, bas[0] - 0.12, bas[1], 0), yerlestir(0, 0, 0.3)); l.push({ a: birim.disk(K), m: carp4(c, yerlestir(0, 0, -0.02, 0, 0, 0, 0.45)), r: gri ? 0x777c86 : 0xffffff, p: 0.3 }, { a: birim.disk(K), m: carp4(c, yerlestir(0, 0, 0.012, 0, 0, 0, 0.41)), r: r(0xffffff), d: F, p: 0.2, i: 0.2, g: false }); } else {
       const kirp = K.az || uyku ? 1 : (K.t + faz) % 3.7 < 0.13 ? 0.1 : 1; const acik = Math.max(0.12, (1 - uyku) * kirp); if (f.sapka !== 'maske' && f.sapka !== 'fotr') l.push({ a: P(K, 'goz'), m: carp4(ek(0, by, 0, ...bas), yerlestir(0, 0.01, 0, 0, 0, 0, [1, acik, 1])) }); l.push({ a: P(K, f.saskin ? 'saskin' : 'gulus'), m: ek(0, by, 0, ...bas) });
-      if (f.sapka !== 'maske' && f.sapka !== 'fotr') { const s = sacTuru(n); l.push({ a: P(K, s), m: ek(0, by, 0, ...bas), r: r(s === 'sapka' || s === 'bere' ? karis(GOVDE[(n + 5) % GOVDE.length], 0x101010, 0.12) : sacRengi(n)), p: 0.3 }); }
+      if (!['maske', 'fotr', 'noel', 'silindir'].includes(f.sapka)) { const s = sacTuru(n); l.push({ a: P(K, s), m: ek(0, by, 0, ...bas), r: r(s === 'sapka' || s === 'bere' ? karis(GOVDE[(n + 5) % GOVDE.length], 0x101010, 0.12) : sacRengi(n)), p: 0.3 }); }
     }
     if (f.sapka) l.push({ a: P(K, f.sapka), m: ek(0, by + (F && f.sapka !== 'maske' ? 0.1 : 0), F ? 0.06 : 0, ...bas), k: f.sapka === 'tac' ? 0.8 : 0, p: f.sapka === 'tac' ? 0.8 : 0.35 });
   }
