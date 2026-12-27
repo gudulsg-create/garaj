@@ -37,6 +37,8 @@ export async function botBaslat(secim, ad) {
   if (!sakla(id, a)) throw new Error('Telefonunda yer yok ya da gizli sekmedesin, oyun kaydedilemedi.'); location.hash = `#bot/${id}`;
 }
 
+/** Bu telefondaki botlu masanın oyunu. */
+export const botMasaOyunu = (id) => getir(id)?.masa?.[id]?.oyun ?? null;
 export function botSayfasi(dis, id) {
   const a = getir(id); let kapandi = false; let silindi = false; let saat = null; let tur = false; const ekran = new Set(); const izleyen = new Set();
   if (!a?.masa?.[id] || kapaliMasa(a.masa[id].oyun)) { dis.innerHTML = `<div class="on-sayfa ms-sayfa"><div class="oyunust"><a class="kucuk geri" href="#oyunlar">← Oyunlar</a><h2>Bot masası</h2></div><section class="kart"><p>Bu oyun bu telefonda yok. Botlu oyunlar başladıkları telefonda durur.</p><a class="dugme ana" href="#oyunlar">Oyunlara dön</a></section></div>`; return () => {}; }

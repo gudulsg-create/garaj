@@ -5,8 +5,8 @@ import { SEKMELER, sekmeDurumu, eskiYol, geriYolu, yolEkle } from '../../src/pla
 
 test('dört sekme vardır; her gezinti sayfası tek sekmeye bağlıdır', () => {
   assert.deepEqual(SEKMELER.map(([id]) => id), ['garaj', 'oyunlar', 'turnuvalar', 'grup']); const s = (h) => sekmeDurumu(h).sekme;
-  assert.equal(s(''), 'garaj'); assert.equal(s('#'), 'garaj'); for (const h of ['#oyunlar', '#salon/tavla']) assert.equal(s(h), 'oyunlar', h);
-  for (const h of ['#turnuvalar', '#turnuva', '#mac', '#onbir']) assert.equal(s(h), 'turnuvalar', h); for (const h of ['#grup', '#sohbet', '#bulusma', '#siralama', '#siralama/coin', '#nasil/tavla']) assert.equal(s(h), 'grup', h);
+  assert.equal(s(''), 'garaj'); assert.equal(s('#'), 'garaj'); assert.equal(s('#sohbet'), 'garaj', 'sohbet ana sayfadadır'); for (const h of ['#oyunlar', '#salon/tavla']) assert.equal(s(h), 'oyunlar', h);
+  for (const h of ['#turnuvalar', '#turnuva', '#mac', '#onbir']) assert.equal(s(h), 'turnuvalar', h); for (const h of ['#grup', '#bulusma', '#siralama', '#siralama/coin', '#nasil/tavla']) assert.equal(s(h), 'grup', h);
   for (const h of ['#bildirim', '#gunluk', '#profil', '#dokum']) assert.deepEqual(sekmeDurumu(h), { goster: true, sekme: null }, h);
 });
 test('oyunda, masada, odada, TV’de ve ligde alt menü yoktur', () => { for (const h of ['#kapis', '#dovus', '#masa/a', '#oyun/a', '#oda/ABCD', '#bot/x', '#misafir/x', '#tv', '#lig', '#giris']) assert.equal(sekmeDurumu(h).goster, false, h); });

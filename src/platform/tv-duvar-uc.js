@@ -88,5 +88,6 @@ export function televizyon(K, l, T, d) {
   const titre = K.az ? 0 : Math.sin(K.t * 26) * 0.07 * Math.max(0, 1 - t / 0.9) + Math.sin(K.t * 1.1) * 0.012; l.push({ a: K.ag('twtaban', () => sekil().torna([[0, 0], [0.24, 0], [0.22, 0.08], [0.1, 0.16], [0, 0.17]], 0x2b2f38, 24).bitir()), m: yer(0.35, ust + 0.02, KASA.z + 0.1), p: 0.6 }); for (const x of [-1, 1]) l.push({ a: K.ag('twanten', antenAgi), m: yer(0.35 + x * 0.05, ust + 0.14, KASA.z + 0.1, 0, 0, -x * (0.72 + titre)), p: 0.8, k: 0.5 });
   l.push({ a: K.ag('tw:gazoz', ESYALAR.gazoz), m: yer(-0.72, ust + 0.02, KASA.z + 0.2, 0, 0, 0, 1.15), p: 0.7 });
 }
-/** Ekranın ortası, televizyonun kendi ölçüsünde. */
+/** Kasanın eni ve ekranın ortası, televizyonun kendi ölçüsünde. */
+export const KASA_EN = KASA.en;
 export const EKRAN_ORTA = [EKRAN.x, KASA.y, KASA.z + 0.55];

@@ -237,6 +237,8 @@ export function lobiYer(yer) {
   if (yer === sonYer) return; sonYer = yer; if (lobi) { lobi.yer = yer; lobi.yaz(); }
 }
 
+/** İçinde olunan odada oynanan oyun; oda yoksa null. */
+export const lobiOyunu = () => lobi?.oyun ?? null;
 /** Lobide "… oynuyor" bilgisi. */
 export async function lobiDurum({ oda = null, oyun = null } = {}) {
   if (!lobi) return;

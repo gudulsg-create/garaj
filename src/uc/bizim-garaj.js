@@ -7,6 +7,7 @@ const PI = Math.PI; const KREM = 0xe9dfc6; const KOYU = 0x24262b; const MAVI = 0
 export const DUVAR = 0xd8d0ba;
 export const YESIL = 0x7ddc6a;
 export const MOR = 0x6b4a94;
+export const BEYAZ = 0xf4f2ec;
 
 /** Kahverengi, yer yer koyulaşan kadife kanepe; kolları siyah, bir ucunda aynı kumaştan yastık. */
 export function bizimKanepe(en = 3) {

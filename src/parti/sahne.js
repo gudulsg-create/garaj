@@ -43,7 +43,7 @@ export function partiSahnesi(yer, sahne, dokun = () => {}, { foto = () => null }
   document.fonts?.ready?.then(() => { for (const y of yazilar.values()) if (y.ciz) try { basYazi(y); } catch { /* sahne kapanmış */ } });
   const eksen = (ad, v, hiz) => v.map((x, i) => K.y(`${ad}${i}`, x, hiz));
   u = uyanik(el, (n) => {
-    if (!d) return; K.dt = Math.min(0.1, Math.max(0, (n - son) / 1000)); son = n; K.t += K.dt; K.oran = (el.clientWidth || 340) / (el.clientHeight || 340);
+    if (!d) return; K.dt = Math.min(0.1, Math.max(0, (n - son) / 1000)); son = n; K.t += K.dt; K.en = el.clientWidth || 340; K.boy = el.clientHeight || 340; K.oran = K.en / K.boy;
     const q = sahne.kare(K, d); const goz = eksen('goz', q.goz, 5); const hedef = eksen('hdf', q.hedef, 5); const sal = az ? 0 : Math.sin(K.t * 0.42) * (q.sal ?? 0.035); const dx = goz[0] - hedef[0]; const dz = goz[2] - hedef[2]; const g = [hedef[0] + dx * Math.cos(sal) + dz * Math.sin(sal), goz[1], hedef[2] - dx * Math.sin(sal) + dz * Math.cos(sal)];
     pv = carp4(perspektif(q.aci, K.oran, 0.4, 70), bakis(g, hedef)); hedefler = q.dokun ?? []; m.ciz({ ...q, pv, goz: g });
   });

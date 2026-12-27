@@ -1,18 +1,18 @@
 import { efekt } from './efekt.js';
 import { gorsel } from './efekt-gorsel.js';
-import { sozKartiniKur } from './gunun-sozu.js';
 // Garaj — açılış, ana sayfa ve yönlendirme (#kapis, #giris, #online, #oda/KOD ...).
 import { sesiHazirla, sesAcik, sesDegistir, sesDinle } from './kasa-sesi.js';
 import { OYUNLAR, TEK_OYUNLAR } from './oyunlar.js';
 import { yolDegisti, eskiYol } from './gezinti.js';
 import { altMenuKur } from './alt-menu.js';
-import { odaYeri, odaSahnesi } from './oda.js';
+import { evKur } from './ev.js';
 import { oyunlarSayfasi } from './oyunlar-sayfasi.js';
 import { turnuvalarSayfasi } from './turnuvalar.js';
-import { grupSayfasi, sohbetSayfasi } from './grup.js';
+import { grupSayfasi } from './grup.js';
 import { bildirimlerSayfasi, zilKur } from './bildirimler.js';
 import { coinSirasi } from './coin-sira.js';
 import { garajdaBaslat } from './garajda.js';
+import { vakitBaslat } from './vakit.js';
 import { tvSayfasi } from './tv.js';
 import { onbirSayfasi } from './onbir.js';
 import { gunlukSayfasi } from './gunluk-odul.js';
@@ -90,7 +90,7 @@ sesGoster();
 coinBaslat();
 davetBaslat();
 ligOdulBaslat();
-if (onlineMumkun()) garajdaBaslat();
+if (onlineMumkun()) { garajdaBaslat(); vakitBaslat(); }
 let sonBakiye;
 coinDinle((d) => {
   const u = aktifUye();
@@ -106,20 +106,10 @@ coinDinle((d) => {
 
 let kuyrukBakildi = false; sonucKur(() => aktifUye()?.id ?? null, simdi); coinDinle((d) => { if (d.hazir && !kuyrukBakildi) { kuyrukBakildi = true; sonuclariGonder(); } });
 
-// ---------- Ana sayfa: koltuk ve televizyonun aynı odada durduğu garaj, altında günün sözü ----------
+// ---------- Ana sayfa: üstte koltuk ve televizyonun durduğu oda, altında grup sohbeti ----------
 const menu = altMenuKur();
 zilKur(document.getElementById('zil'), menu.say);
-function anaSayfa() {
-  temizle?.(); const giris = onlineMumkun() && !aktifUye();
-  $app.innerHTML = `${odaYeri()}${giris ? '<p class="oda-giris"><a class="dugme ana" href="#giris">Giriş yap</a><span>Üye değilsen Oyunlar’dan adını yazıp oynayabilirsin.</span></p>' : ''}
-    <aside class="gun-soz" aria-label="Günün Sözü">
-      <span class="gun-isaret" aria-hidden="true">“</span>
-      <div><div class="gun-ust"><b>Günün Sözü</b><time></time></div>
-        <blockquote></blockquote><cite></cite><small role="status"></small></div>
-      <button type="button" aria-label="Günün sözünü kopyala" title="Kopyala"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg></button>
-    </aside>`;
-  const kapatOda = odaSahnesi($app.querySelector('.oda')); const kapatSoz = sozKartiniKur($app.querySelector('.gun-soz')); temizle = () => { kapatOda(); kapatSoz?.(); };
-}
+function anaSayfa(sohbet = false) { temizle?.(); temizle = null; document.body.dataset.sayfa = 'ana'; temizle = evKur($app, sohbet); }
 
 // ---------- Yönlendirme ----------
 const SAYFALAR = {
@@ -128,7 +118,6 @@ const SAYFALAR = {
   oyunlar: (kok) => oyunlarSayfasi(kok),
   turnuvalar: (kok) => turnuvalarSayfasi(kok),
   grup: (kok) => grupSayfasi(kok),
-  sohbet: (kok) => sohbetSayfasi(kok),
   bildirim: (kok) => bildirimlerSayfasi(kok),
   mac: (kok) => macSayfasi(kok),
   salon: (kok, p) => salonSayfasi(kok, p),
@@ -155,7 +144,7 @@ function yonlendir() {
   const sayfa = SAYFALAR[id] || (id === 'oda' && param ? (kok) => odaSayfasi(kok, param.toUpperCase()) : id === 'masa' && param ? (kok) => masaSayfasi(kok, param) : id === 'oyun' && param ? (kok) => kmasaSayfasi(kok, param) : null);
   document.title = oyun ? `${oyun.ad} · Garaj` : 'Garaj';
   document.body.dataset.sayfa = oyun ? 'oyun' : (id || 'ana');
-  if (!oyun && !sayfa) { anaSayfa(); window.scrollTo(0, 0); return; }
+  if (!oyun && !sayfa) { anaSayfa(id === 'sohbet'); window.scrollTo(0, 0); return; }
   $app.innerHTML = '';
   const kok = document.createElement('div');
   $app.appendChild(kok);

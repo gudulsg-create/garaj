@@ -9,6 +9,7 @@ import { KMASA } from '../masa/kmasa-mantik.js';
 
 let adTablo = null;
 const adlar = () => { adTablo ??= Object.fromEntries([...OYUNLAR, ...TEK_OYUNLAR].map((o) => [o.id, o.ad]).concat(Object.entries({ ...MASA_OYUNLARI, ...KMASA }).map(([k, o]) => [k, o.ad]))); return adTablo; };
+export const oyunAdlari = () => adlar();
 let kayit = null; let geldi = false; let kapat = null; let sahip = null; let ekran = null;
 
 /** Adres ya da masa bilgisi değiştikçe "neredeyim" kaydını tazeler. */
