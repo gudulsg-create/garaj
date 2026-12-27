@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-27T16:54:08.151Z",
+ "okuma": "2026-12-27T21:21:32.902Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1521,7 +1521,10 @@
     "kisa": "Nottingham"
    },
    "tarih": "2026-12-27T16:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 2.31,
     "MSX": 3.47,
@@ -1550,7 +1553,10 @@
     "kisa": "Arsenal"
    },
    "tarih": "2026-12-27T19:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 1
+   },
    "oran": {
     "MS1": 4.34,
     "MSX": 4.26,
@@ -1855,6 +1861,35 @@
    }
   },
   {
+   "lig": "pl",
+   "macId": "pl-560724",
+   "faz": "lig",
+   "ev": {
+    "id": "341",
+    "ad": "Leeds United FC",
+    "kisa": "Leeds United"
+   },
+   "dep": {
+    "id": "62",
+    "ad": "Everton FC",
+    "kisa": "Everton"
+   },
+   "tarih": "2027-01-01T20:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.58,
+    "MSX": 3.28,
+    "MS2": 4.67,
+    "ALT": 1.4,
+    "UST": 2.29,
+    "VAR": 2.17,
+    "YOK": 1.45,
+    "CS1X": 1.06,
+    "CS12": 1.18,
+    "CSX2": 1.92
+   }
+  },
+  {
    "lig": "sa",
    "macId": "sa-558473",
    "faz": "lig",
@@ -1881,6 +1916,35 @@
     "CS1X": 1.25,
     "CS12": 1.25,
     "CSX2": 1.4
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560730",
+   "faz": "lig",
+   "ev": {
+    "id": "397",
+    "ad": "Brighton & Hove Albion FC",
+    "kisa": "Brighton Hove"
+   },
+   "dep": {
+    "id": "66",
+    "ad": "Manchester United FC",
+    "kisa": "Man. United"
+   },
+   "tarih": "2027-01-02T12:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.12,
+    "MSX": 6.25,
+    "MS2": 10.36,
+    "ALT": 2.71,
+    "UST": 1.28,
+    "VAR": 1.7,
+    "YOK": 1.78,
+    "CS1X": null,
+    "CS12": null,
+    "CSX2": 3.89
    }
   },
   {
@@ -1968,6 +2032,151 @@
     "CS1X": 2.7,
     "CS12": 1.04,
     "CSX2": null
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560723",
+   "faz": "lig",
+   "ev": {
+    "id": "402",
+    "ad": "Brentford FC",
+    "kisa": "Brentford"
+   },
+   "dep": {
+    "id": "354",
+    "ad": "Crystal Palace FC",
+    "kisa": "Crystal Palace"
+   },
+   "tarih": "2027-01-02T15:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.22,
+    "MSX": 5.36,
+    "MS2": 6.89,
+    "ALT": 2.86,
+    "UST": 1.25,
+    "VAR": 1.48,
+    "YOK": 2.11,
+    "CS1X": null,
+    "CS12": 1.03,
+    "CSX2": 3.01
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560725",
+   "faz": "lig",
+   "ev": {
+    "id": "57",
+    "ad": "Arsenal FC",
+    "kisa": "Arsenal"
+   },
+   "dep": {
+    "id": "349",
+    "ad": "Ipswich Town FC",
+    "kisa": "Ipswich Town"
+   },
+   "tarih": "2027-01-02T15:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.21,
+    "MSX": 5.13,
+    "MS2": 7.98,
+    "ALT": 2.23,
+    "UST": 1.43,
+    "VAR": 1.75,
+    "YOK": 1.73,
+    "CS1X": null,
+    "CS12": 1.05,
+    "CSX2": 3.12
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560726",
+   "faz": "lig",
+   "ev": {
+    "id": "71",
+    "ad": "Sunderland AFC",
+    "kisa": "Sunderland"
+   },
+   "dep": {
+    "id": "322",
+    "ad": "Hull City AFC",
+    "kisa": "Hull City"
+   },
+   "tarih": "2027-01-02T15:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.95,
+    "MSX": 3.02,
+    "MS2": 2.08,
+    "ALT": 1.4,
+    "UST": 2.29,
+    "VAR": 1.97,
+    "YOK": 1.56,
+    "CS1X": 1.49,
+    "CS12": 1.21,
+    "CSX2": 1.23
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560727",
+   "faz": "lig",
+   "ev": {
+    "id": "64",
+    "ad": "Liverpool FC",
+    "kisa": "Liverpool"
+   },
+   "dep": {
+    "id": "1076",
+    "ad": "Coventry City FC",
+    "kisa": "Coventry City"
+   },
+   "tarih": "2027-01-02T15:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.29,
+    "MSX": 4.55,
+    "MS2": 6.42,
+    "ALT": 2.06,
+    "UST": 1.5,
+    "VAR": 1.72,
+    "YOK": 1.76,
+    "CS1X": null,
+    "CS12": 1.07,
+    "CSX2": 2.66
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560729",
+   "faz": "lig",
+   "ev": {
+    "id": "351",
+    "ad": "Nottingham Forest FC",
+    "kisa": "Nottingham"
+   },
+   "dep": {
+    "id": "63",
+    "ad": "Fulham FC",
+    "kisa": "Fulham"
+   },
+   "tarih": "2027-01-02T15:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.83,
+    "MSX": 3.15,
+    "MS2": 3.48,
+    "ALT": 1.44,
+    "UST": 2.2,
+    "VAR": 1.96,
+    "YOK": 1.56,
+    "CS1X": 1.15,
+    "CS12": 1.19,
+    "CSX2": 1.65
    }
   },
   {
@@ -2084,6 +2293,35 @@
     "CS1X": 1.15,
     "CS12": 1.1,
     "CSX2": 1.89
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560722",
+   "faz": "lig",
+   "ev": {
+    "id": "1044",
+    "ad": "AFC Bournemouth",
+    "kisa": "Bournemouth"
+   },
+   "dep": {
+    "id": "58",
+    "ad": "Aston Villa FC",
+    "kisa": "Aston Villa"
+   },
+   "tarih": "2027-01-02T17:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.31,
+    "MSX": 3.54,
+    "MS2": 2.3,
+    "ALT": 2,
+    "UST": 1.54,
+    "VAR": 1.46,
+    "YOK": 2.14,
+    "CS1X": 1.39,
+    "CS12": 1.15,
+    "CSX2": 1.39
    }
   },
   {
