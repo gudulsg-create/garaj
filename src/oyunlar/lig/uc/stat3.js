@@ -2,7 +2,7 @@
 import { sekil } from './sekil.js';
 import { yerlestir } from './matris.js';
 import { dogruRenk } from './motor.js';
-import { ARMA } from '../arma.js';
+import { ARMA, gercekArma } from '../arma.js';
 import { tesisi } from '../tesis.js';
 
 const PI = Math.PI; const YT = 'Barlow,sans-serif';
@@ -90,7 +90,8 @@ export function statKur(m, hazir = () => {}) {
   const I = yerlestir(0, 0, 0); const pano = m.ag(sekil().yuzey(1, 1, (u, w) => [w * 2 - 1, u * 2 - 1, 0], 0xffffff).bitir());
   const A = { cim: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 240 - 120, 0, 110 - u * 220], 0xffffff).bitir()), kale: m.ag(kaleler()), pano, gece: m.ag(gok(0x05050f, 0x151233, 0x3b2a63)), gunduz: m.ag(gok(0x2f7fd0, 0x7db9ea, 0xdcecf7)) };
   const isik = m.doku(parilti()); const D = {}; const B = new Map(); const al = (k, f) => { if (!B.has(k)) B.set(k, f()); return B.get(k); }; let anahtar = ''; let kat = 2; let renk = new Float32Array(12); let kenar = null; let tk = ''; let tes = null;
-  const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id]) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
+  // TFF'nin resmi 3B dokuya konamaz (site izin vermiyor); Süper Lig kulüplerinde pano ve pankartta yalnız ad yazar
+  const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id] || gercekArma(k)) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
   let yazilar = () => {}; let tabelaYaz = () => {}; document.fonts?.load?.(`800 40px Barlow`).then(() => { try { yazilar(); tabelaYaz(); hazir(); } catch { /* kapandı */ } }, () => {});
   const EG = -(PI / 2 - Math.atan2(7.9, 15)); // birinci kat eğimi, pankart için
   return {

@@ -14,7 +14,7 @@
 <meta name="claude:search" content="Garaj, arkadaş grubunun tek ekranda birlikte oynadığı parti oyunları platformu. Ana sayfadan oyun seçilir: Kapış! açık artırmayla takım kurma oyunu ve Söyleme! yasak kelimeleri kullanmadan kelime anlatma oyunu ve Suç Ortağı gizli rol (hırsız, azmettirici, hakim, cellat) oylama oyunu ve Kim Farklı? yakın kelimeyle imposter bulma oyunu, Güncel Bilgi Yarışı 2026 takımlı bilgi yarışması, Pasaparolla A'dan Z'ye harf çemberi kelime oyunu. Sarı-siyah, oyun şovu havasında, büyük butonlu bir arayüz. Parti oyunları, kelime anlatma, açık arttırma.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Barlow:wght@500;600;700;800&family=Archivo+Black&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
   --bg:light-dark(#f6f6f4,#101110);--ink:light-dark(#191a19,#f6f6f4);
@@ -1164,6 +1164,26 @@ body:not([data-sayfa=profil]) footer.alt{display:none}
 .vk-hepsi{min-height:48px;border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);box-shadow:none;font-size:15px}
 @media(prefers-reduced-motion:reduce){.vk,.vk-tac,.vk-ad i::before{animation:none}.vk-pen,.vk-ic,.vk-ic li,.vk svg,.vk-ic i::before{transition:none!important;transition-delay:0s!important}}
 
+/* Maç Merkezi: spor yayını görünümü. Koyu mor zemin, pembe vurgu, sarı seçim; sayfa temadan bağımsız hep koyu. */
+body:has(.mac-sayfa){color-scheme:dark;--bg:#120726;--ink:#fff;--panel:#1f1140;--line:#3d2a6b;--mut:#c3b6e2;--acc:#ff7db0;--ok:#4fd18b;background:linear-gradient(#2a0f4f,#120726 420px) no-repeat,#120726}
+.mac-sayfa{font-family:Barlow,Manrope,system-ui,sans-serif;font-size:17px}.mac-sayfa :is(h2,h3,b,strong,button,summary,th,td,dt,.mac-skor){font-family:Barlow,Manrope,system-ui,sans-serif}.mac-sayfa h2{letter-spacing:-.01em;font-weight:800}.mac-sayfa .geri{background:#ffffff14;border-color:transparent;box-shadow:none;color:#fff}
+.mac-sayfa .id-sekmeler{margin:0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.mac-sayfa .id-sekmeler button{min-height:50px;border:0;color:var(--mut);font-size:17px;font-weight:700}.mac-sayfa .id-sekmeler button.secili{background:none;color:#fff;box-shadow:inset 0 -4px 0 #ff2f86!important}
+.mac-sayfa h3.bolum{margin:14px 0 0;font-size:23px;font-weight:800;border:0}
+.mm-kart{display:grid;align-content:start;border-radius:16px;overflow:hidden;background:linear-gradient(170deg,#341a6a,#1f1140 58%);box-shadow:0 14px 30px -14px #000c}.mm-durum{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0;font-weight:600;color:#e2d8f7}.mm-durum b{padding:4px 11px;border-radius:5px;background:#d3186f;color:#fff;font-size:15px;font-weight:700}.mm-durum b.canli{animation:mm-canli 1.4s ease-in-out infinite}@keyframes mm-canli{50%{background:#ff2f86}}
+.mm-kart:not(.mm-buyuk)>.mm-durum{padding:14px 14px 0}.mm-kart .mac-takimlar{padding:18px 12px 10px}.mm-kart .mac-takimlar{gap:4px}.mm-kart .mac-takimlar b{font-size:16.5px;font-weight:700;overflow-wrap:normal}.mm-kart .mac-skor{background:#0c0418;color:#fff;border-radius:8px;font-size:22px;min-width:52px;padding:5px 8px}
+.mm-govde{display:grid;gap:12px;padding:0 14px 14px}.mm-govde>p{margin:0}.mm-tarih{text-align:center;font-weight:600;font-size:17px;color:#fff}.mm-govde .not{font-size:15px;color:var(--mut)}
+.mac-sayfa .tahmin-sec button{border:0;border-radius:8px;min-height:54px;background:#ffffff1c;color:#fff;box-shadow:none;font-size:16px;font-weight:700}.mm-serit .tahmin-sec{gap:6px}.mm-serit .tahmin-sec button{padding:4px 2px;font-size:14px;overflow-wrap:normal}.mac-sayfa .tahmin-sec button:hover{background:#ffffff30}.mac-sayfa .tahmin-sec button.secili{background:#ffbc00!important;color:#160a2e!important;border:0!important}.mac-sayfa .dugme.ana{background:#ffbc00;color:#160a2e;border:0;border-radius:8px;box-shadow:none}
+.mm-sahne{position:relative;aspect-ratio:1/.86;max-height:470px;width:100%;overflow:hidden;background:radial-gradient(circle at 50% 40%,#6a1f8f,#120726 70%);--sol:24%;--sag:76%;--ust:74%}.mm-uc{position:absolute;inset:0;width:100%;height:100%;display:block}.mm-sahne .mm-durum{position:absolute;inset:14px 14px auto;z-index:1}.mm-sahne .mm-durum span{padding:4px 11px;border-radius:5px;background:#120726d9;color:#fff;font-size:15px}
+.mm-sahne .mac-takimlar{display:block;padding:0;perspective:none}.mm-sahne .mac-takim{position:absolute;top:var(--ust);left:var(--sag);width:46%;transform:translate(-50%,-100%);gap:0}.mm-sahne .mac-takim:first-child{left:var(--sol)}.mm-sahne .mac-takim .arma{width:clamp(92px,27vw,132px);height:clamp(92px,27vw,132px);margin-bottom:6px}.mm-sahne .mac-takim>b{position:absolute;top:calc(100% + 38px);left:0;right:0;font-size:clamp(20px,5.8vw,30px);font-weight:800;text-align:center;text-shadow:0 2px 8px #000}
+.mm-sahne .mac-skor{position:absolute;left:50%;top:calc(var(--ust) + 6px);transform:translate(-50%,-50%);background:none;font-weight:800;font-size:26px;min-width:0;padding:0;text-shadow:0 2px 8px #000}.mm-buyuk .mm-govde{padding-top:14px;background:#1f1140;position:relative;border-top:4px solid #ff2f86}.mm-buyuk .mm-tarih{font-size:20px;font-weight:700}
+.mm-buyuk .ls-rakam{width:min(100%,400px);margin:0 auto}.mm-buyuk .ls-kup{--y:52px}.mm-buyuk .ls-kup i{font:800 34px/1 Barlow,sans-serif;border-radius:6px;color:#fff;background:linear-gradient(#5a35a8 0 49%,#472791 51%,#50309c);box-shadow:inset 0 -3px 0 #2c1562,0 6px 10px -4px #000a}.mm-buyuk .ls-birim em{font-family:Barlow,sans-serif;font-size:15px;color:#d9cdf5}
+.mm-serit{display:grid;grid-auto-flow:column;grid-auto-columns:min(90%,330px);gap:12px;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:calc(max(4vw,16px)*-1);padding:2px max(4vw,16px) 14px;scroll-padding-inline:max(4vw,16px);scrollbar-width:none}.mm-serit::-webkit-scrollbar{display:none}.mm-serit>*{scroll-snap-align:start}.mm-serit:focus-visible{outline:3px solid #ffbc00;outline-offset:-3px}
+.mac-sayfa .kart{border:0;border-radius:14px;background:#1f1140;box-shadow:0 10px 24px -14px #000}.mac-sayfa .form-izgara{margin:0}.mac-sayfa .tablo td{border-color:var(--line)}.mac-sayfa :is(.form-seri span,.form-liste span[class^=f-]){border:0;border-radius:6px}.mac-sayfa .f-G{background:#12804c}.mac-sayfa .f-B{background:#5d5080}.mac-sayfa .f-M{background:#c8255c}
+.mac-sayfa .lig{border-spacing:0;font-size:16px}.mac-sayfa .lig :is(th,td){padding-block:7px;border-bottom:1px solid #ffffff14}.mac-sayfa .lig tbody tr.bizim>*{background:#ffffff1f;color:#fff;box-shadow:none}.mac-sayfa .lig tbody tr.bizim>:first-child{box-shadow:inset 4px 0 0 #ff2f86}.mac-sayfa .lig strong{color:#ffbc00}
+@media(min-width:760px){.mm-buyuk{grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr)}.mm-sahne{aspect-ratio:auto;height:460px}.mm-buyuk .mm-govde{border-top:0;border-left:4px solid #ff2f86;align-content:center;padding:24px}.mm-serit{grid-auto-columns:330px;margin-inline:0;padding-inline:0}.mm-sahne .mac-takim .arma{width:140px;height:140px}.mm-sahne .mac-takim>b{top:calc(100% + 92px)}.mm-buyuk .tahmin-sec{grid-template-columns:1fr}}
+.mac-sayfa .iyi{margin:0;background:#12804c;color:#fff;border:0;border-radius:8px}.tahmin-liste li .avatar{flex:none}.mac-sayfa .tahmin-liste em.p1{background:#12804c}.mac-sayfa .tahmin-liste em.p0{background:#c8255c}
+@media(prefers-reduced-motion:reduce){.mm-durum b.canli{animation:none}}
+
 /* Kapış! özel stilleri platform/stil.css içinde (.lot, .oy, .takim ...). */
 .oy.sirada{outline:4px dashed var(--ink);outline-offset:3px}
 .oy.cikti{opacity:.5}
@@ -1552,7 +1572,7 @@ html.gd-acik{overflow:hidden}
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.0.6</footer>
+<footer class="alt">Garaj 9.0.7</footer>
 <script>
 {
 const M = {};
@@ -23431,8 +23451,62 @@ const macAyrintisi = (m, h) => [m.stadyum && ['Stadyum', m.stadyum], m.hakem && 
 function macAyir(veri, simdi) {
   const gelecek = veri.maclar.filter((m) => !m.skor && !veri.sonuclar?.[m.macId] && (!m.tarih || Date.parse(m.tarih) > simdi - 3 * 3600_000)); return { gelecek, gecmis: veri.maclar.filter((m) => !gelecek.includes(m)).slice(-6).reverse() };
 }
+const gunNo = (t) => Math.floor((t + 3 * 3600_000) / 86400_000); // Türkiye saatiyle gün
+/** Kartın üstündeki kısa yazı. */
+function macDurumu(m, skor, simdi) {
+  if (skor) return 'Maç sonucu'; if (!m.tarih) return 'Tarih bekleniyor'; const t = Date.parse(m.tarih); if (simdi >= t) return 'Maç başladı'; const g = gunNo(t) - gunNo(simdi); return ['Bugün', 'Yarın'][g] ?? `${g} gün sonra`;
+}
 
-return { macAyrintisi, macAyir };
+return { macAyrintisi, macAyir, macDurumu };
+})();
+M["mac-uc.js"] = (() => {
+// Garaj — Maç Merkezi'nin 3B yayın stüdyosu: ışık duvarı, parlak zemin, logoların durduğu iki kürsü ve ortada dönen top.
+const { motorKur } = M["../uc/motor.js"];
+const { sekil, levhaModeli } = M["../uc/sekil.js"];
+const { yerlestir } = M["../uc/matris.js"];
+const { carp4, perspektif, bakis } = M["../oyunlar/gece/motor.js"];
+const { uyanik } = M["../uc/sahne.js"];
+const { topModeli } = M["penalti-uc.js"];
+
+const PI = Math.PI; const ACI = 0.62; const GOZ = [0, 2.35, 8.6]; const HEDEF = [0, 1.32, 0]; const SUTUN = 23;
+const renk = (a, b, t) => [16, 8, 0].reduce((s, k) => s | Math.round(((a >> k) & 255) * (1 - t) + ((b >> k) & 255) * t) << k, 0);
+/** Kürsünün x'i: ekran genişledikçe açılır, çok geniş ekranda ortada toplu kalır. */
+const kursuX = (oran) => Math.min(2.7, Math.tan(ACI / 2) * Math.hypot(GOZ[2], GOZ[1] - HEDEF[1]) * oran * 0.54);
+
+const kursu = () => sekil().torna([[0, 0], [0.98, 0], [0.98, 0.1], [0.86, 0.16], [0.86, 0.44], [0.78, 0.5], [0, 0.5]], [0x140b2b, 0x2b1a55, 0x2b1a55, 0x38236d, 0x4a2f8c, 0x241549], 40).bitir();
+const halka = (r, k) => sekil().torna([[r - k, 0], [r, 0], [r, 0.05], [r - k, 0.05]], 0xffffff, 48).bitir();
+function parilti() { const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'); const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); for (const [t, a] of [[0, 0.8], [0.25, 0.34], [0.6, 0.09], [1, 0]]) r.addColorStop(t, `rgba(255,255,255,${a})`); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return c; }
+
+/** Sahne; 3B yoksa null. Yalnız ekranda görünürken döner; az hareket isteyene durağan kare çizer. */
+function macStudyosu() {
+  const el = document.createElement('canvas'); el.className = 'mm-uc'; el.setAttribute('aria-hidden', 'true'); const m = motorKur(el); if (!m) return null;
+  const A = { kutu: m.ag(sekil().kutu(0, 0, 0, 1, 1, 1, 0, 0xffffff).bitir()), sutun: m.ag(sekil().kutu(0, 0, 0, 0.5, 1, 0.16, 0.05, 0xffffff).bitir()), zemin: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 40 - 20, 0, 12 - u * 24], 0xffffff).bitir()), kursu: m.ag(kursu()), halka: m.ag(halka(1.06, 0.07)), genis: m.ag(halka(3.9, 0.06)), top: m.ag(topModeli()), levha: m.ag(levhaModeli()) };
+  const isik = m.doku(parilti()); const az = matchMedia('(prefers-reduced-motion: reduce)').matches; let gorunur = false; let son = 0;
+  const ayna = (M) => carp4(new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]), M);
+  const u = uyanik(el, (n) => {
+    if (gorunur && !az) u.uyan(120); if (n - son < 30) return; son = n; const en = el.clientWidth; const boy = el.clientHeight; if (!en || !boy) return; const t = az ? 1.4 : n / 1000; const oran = en / boy; const X = kursuX(oran); const l = [];
+    const goz = [Math.sin(t * 0.22) * 0.5, GOZ[1], GOZ[2]]; const pv = carp4(perspektif(ACI, oran, 0.5, 60), bakis(goz, HEDEF));
+    // ışık duvarı ve zemindeki yansıması
+    for (let i = 0; i < SUTUN; i++) {
+      const k = i - (SUTUN - 1) / 2; const a = k * 0.115; const x = Math.sin(a) * 8.6; const z = 3.4 - Math.cos(a) * 8.6; const d = 0.5 + 0.5 * Math.sin(t * 1.3 - Math.abs(k) * 0.55); const h = 3.1 + Math.abs(k) * 0.13 + d * 0.5; const c = renk(0xff2f86, 0x5a2be0, Math.min(1, Math.abs(k) / 8)); const M = yerlestir(x, h / 2 + 0.1, z, 0, -a, 0, [1, h, 1]);
+      l.push({ a: A.sutun, m: M, r: c, i: 0.3 + d * 0.55, p: 0.2, g: false }, { a: A.sutun, m: ayna(M), r: c, i: 0.22 + d * 0.4, p: 0, g: false });
+    }
+    for (const s of [-1, 1]) { const M = yerlestir(s * X, 0, 0.3, 0, 0, 0, 0.92); l.push({ a: A.kursu, m: M, p: 0.7, k: 0.3 }, { a: A.kursu, m: ayna(M), p: 0, i: 0.05, g: false }, { a: A.halka, m: yerlestir(s * X, 0.02, 0.3), r: s < 0 ? 0xff3d8f : 0xffbc00, i: 0.95, g: false }, { a: A.halka, m: yerlestir(s * X, 0.44, 0.3, 0, 0, 0, [0.78, 0.7, 0.78]), r: s < 0 ? 0xff3d8f : 0xffbc00, i: 0.95, g: false }); }
+    const ty = 1.5 + (az ? 0 : Math.sin(t * 1.5) * 0.09); const T = carp4(yerlestir(0, ty, -0.5), yerlestir(0, 0, 0, 0.35, t * 0.8, 0.2, 0.46)); l.push({ a: A.top, m: T, p: 0.75 }, { a: A.top, m: ayna(T), p: 0, i: 0.08, g: false }, { a: A.halka, m: yerlestir(0, 0.02, -0.5, 0, 0, 0, [0.62, 1, 0.62]), r: 0xffffff, i: 0.9, g: false }, { a: A.genis, m: yerlestir(0, 0.01, -0.2), r: 0x8b5cff, i: 0.8, g: false });
+    // parlak zemin, ışık havuzları ve tepeden inen huzmeler
+    l.push({ a: A.zemin, m: yerlestir(0, 0, 0), r: 0x160b30, s: 0.72, p: 0.8, g: false });
+    for (const [x, z, c, o] of [[-X, 0.3, 0xff3d8f, 1.9], [X, 0.3, 0xffbc00, 1.9], [0, -0.5, 0xb79bff, 1.5]]) l.push({ a: A.levha, m: yerlestir(x, 0.03, z, -PI / 2, 0, 0, [o, o, 1]), r: c, d: isik, dm: 2, i: 1, s: 0.55, g: false });
+    for (let i = 0; i < 4; i++) { const s = i < 2 ? -1 : 1; const e = s * (0.3 + (i % 2) * 0.28) + (az ? 0 : Math.sin(t * 0.7 + i * 1.7) * 0.13); l.push({ a: A.levha, m: yerlestir(s * (1.5 + (i % 2) * 2.2), 3.6, -3.4, 0, 0, e, [0.75, 4.4, 1]), r: i % 2 ? 0xb79bff : 0xff8fc0, d: isik, dm: 2, i: 1, s: 0.34, g: false }); }
+    m.ciz({ gun: [-0.3, 1, 0.7], gunR: [2.2, 2, 2.3], ust: [0.46, 0.38, 0.72], alt: [0.3, 0.14, 0.34], sis: [0x120726, 0.5, 9, 20], pv, goz, golge: { m: [0, 0.6, 0], r: 4.6 }, zemin: 0x120726, l });
+    // logolar kürsülerin üstünde durur
+    const w = pv[3] * X + pv[7] * 0.46 + pv[11] * 0.3 + pv[15]; const px = (pv[0] * X + pv[4] * 0.46 + pv[8] * 0.3 + pv[12]) / w; const wq = -pv[3] * X + pv[7] * 0.46 + pv[11] * 0.3 + pv[15]; const qx = (-pv[0] * X + pv[4] * 0.46 + pv[8] * 0.3 + pv[12]) / wq; const py = (pv[1] * X + pv[5] * 0.46 + pv[9] * 0.3 + pv[13]) / w;
+    const k = el.parentNode; if (k) { k.style.setProperty('--sag', `${(px + 1) * 50}%`); k.style.setProperty('--sol', `${(qx + 1) * 50}%`); k.style.setProperty('--ust', `${(1 - py) * 50}%`); }
+  });
+  const io = new IntersectionObserver(([e]) => { gorunur = e.isIntersecting; if (gorunur) u.uyan(200); }); io.observe(el);
+  return { el, kapat: () => { io.disconnect(); u.kapat(); m.kapat(); el.remove(); } };
+}
+
+return { kursuX, macStudyosu };
 })();
 M["tahmin.js"] = (() => {
 // Garaj — maç tahmini: 1 (ev sahibi kazanır), X (berabere), 2 (deplasman kazanır). Doğru tahmin 1 puan.
@@ -23471,11 +23545,13 @@ const tahminGecerli = (t) => SECENEKLER.includes(t?.sonuc);
 return { SECENEKLER, macSonucu, tahminPuani, puanTablosu, kilitliMi, tahminGecerli };
 })();
 M["mac.js"] = (() => {
-// Garaj — Maç Merkezi: GS, FB, BJK maçları (TFF verisi), hava durumu (Open-Meteo), skor tahmini ve puan tablosu.
+// Garaj — Maç Merkezi, spor yayını görünümünde: sıradaki maç 3B stüdyoda, ötekiler yana kayan şeritte. GS, FB, BJK maçları (TFF verisi), hava durumu (Open-Meteo), skor tahmini ve puan tablosu.
 const { onlineMumkun, dinle, yaz } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
 const { armaHtml } = M["arma.js"];
-const { macAyrintisi, macAyir } = M["mac-mantik.js"];
+const { macAyrintisi, macAyir, macDurumu } = M["mac-mantik.js"];
+const { macStudyosu } = M["mac-uc.js"];
+const { rakamHtml, rakamTazele } = M["lig-sayac.js"];
 const { tahminPuani, puanTablosu, kilitliMi, tahminGecerli } = M["tahmin.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -23529,14 +23605,15 @@ const tarihYaz = (iso) => {
 
 function macSayfasi(kok) {
   let kapandi = false; let veri = null; let hata = ''; let tahminler = {}; let uyeler = {};
-  let kapatTahmin = null; let kapatUye = null; const hava = {}; let bilgi = ''; let bolum = 'tahmin'; let hepsi = false; let gecmisHepsi = false; const acik = new Set();
+  let kapatTahmin = null; let kapatUye = null; const hava = {}; let bilgi = ''; let bolum = 'tahmin'; const acik = new Set(); const studyo = macStudyosu();
 
-  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Maç Merkezi</h2></div>${ic}</div>`;
+  const cerceve = (ic) => `<div class="on-sayfa mac-sayfa"><div class="oyunust mm-ust"><a class="kucuk geri" href="#turnuvalar">← Turnuvalar</a><h2>Maç Merkezi</h2></div>${ic}</div>`;
 
   const secenekler = (m) => [['1', `${kisaAd(m.ev)} kazanır`], ['X', 'Berabere'], ['2', `${kisaAd(m.dep)} kazanır`]];
   const etiket = (m, d) => (secenekler(m).find(([x]) => x === d) ?? [d, d])[1];
 
-  function macKarti(m) {
+  /** buyuk: sayfanın başındaki stüdyolu maç; ötekiler şeritteki küçük kartlar. */
+  function macKarti(m, buyuk = false) {
     const uye = aktifUye();
     const kilit = kilitliMi(m, Date.now());
     const benim = uye ? tahminler[m.macId]?.[uye.id] : null;
@@ -23548,35 +23625,41 @@ function macSayfasi(kok) {
     else if (!kilit) {
       tahminHtml = `<div class="tahmin-sec" role="group" aria-label="Tahminin">
         ${secenekler(m).map(([d, l]) => `<button data-tahmin="${d}" data-mac="${m.macId}" class="${benim?.sonuc === d ? 'secili' : ''}" aria-pressed="${benim?.sonuc === d}">${esc(l)}</button>`).join('')}</div>
-        <p class="not">${benim ? `Tahminin: <b>${esc(etiket(m, benim.sonuc))}</b> · maç başlayana kadar değiştirebilirsin.` : 'Bir seçeneğe dokun, kaydedilir.'} Başkalarının tahminleri maç başlayınca açılır.</p>`;
+        ${benim || buyuk ? `<p class="not">${benim ? `Tahminin: <b>${esc(etiket(m, benim.sonuc))}</b>${buyuk ? ' · maç başlayana kadar değiştirebilirsin.' : ''}` : 'Bir seçeneğe dokun, kaydedilir.'}${buyuk ? ' Başkalarının tahminleri maç başlayınca açılır.' : ''}</p>` : ''}`;
     } else {
       const liste = Object.entries(tahminler[m.macId] ?? {});
       tahminHtml = `<p class="not">${skor ? 'Maç bitti.' : 'Maç başladı, tahminler kilitlendi.'}</p>
         ${liste.length ? `<ul class="tahmin-liste">${liste.map(([id, t]) => { const p = tahminPuani(t, skor); return `<li>${avatarHtml(id, uyeler[id]?.ad ?? '?')}<span>${esc(uyeler[id]?.ad ?? id)}</span><b>${esc(etiket(m, t.sonuc))}</b>${p != null ? `<em class="p${p}">${p ? '✓' : '✗'}</em>` : ''}</li>`; }).join('')}</ul>` : '<p class="not">Bu maça tahmin yapılmadı.</p>'}`;
     }
-    return `<section class="kart mac-kart">
-      <div class="mac-ust"><span class="not">${m.hafta}. hafta · ${esc(tarihYaz(m.tarih))}</span></div>
-      <div class="mac-takimlar"><span class="mac-takim">${armaHtml(m.ev, kisaAd(m.ev))}<b>${esc(kisaAd(m.ev))}</b></span><span class="mac-skor">${skor ? `${skor.ev} - ${skor.dep}` : 'vs'}</span><span class="mac-takim">${armaHtml(m.dep, kisaAd(m.dep))}<b>${esc(kisaAd(m.dep))}</b></span></div>
+    const durum = macDurumu(m, skor, Date.now()); const sayac = buyuk && m.tarih && !skor && !kilit; const takim = (t) => `<span class="mac-takim">${armaHtml(t, kisaAd(t))}<b>${esc(kisaAd(t))}</b></span>`;
+    const ust = `<p class="mm-durum"><b class="${durum === 'Maç başladı' ? 'canli' : ''}">${durum}</b><span>${m.hafta}. hafta</span></p>`; const orta = `<div class="mac-takimlar">${takim(m.ev)}<span class="mac-skor">${skor ? `${skor.ev} - ${skor.dep}` : 'vs'}</span>${takim(m.dep)}</div>`;
+    return `<section class="mm-kart ${buyuk ? 'mm-buyuk' : ''}" aria-label="${esc(`${kisaAd(m.ev)} - ${kisaAd(m.dep)}`)}">
+      ${buyuk ? `<div class="mm-sahne">${ust}${orta}</div>` : `${ust}${orta}`}
+      <div class="mm-govde"><p class="mm-tarih">${esc(tarihYaz(m.tarih))}</p>${sayac ? rakamHtml(Date.parse(m.tarih), Date.now()) : ''}
       ${tahminHtml}
-      ${ayrinti.length ? `<details class="mac-ayrinti" data-ayrinti="${m.macId}" ${acik.has(m.macId) ? 'open' : ''}><summary>Ayrıntı</summary><dl class="mac-bilgi">${ayrinti.map(([a, y]) => `<div><dt>${a}</dt><dd>${esc(y)}</dd></div>`).join('')}</dl></details>` : ''}
+      ${ayrinti.length ? `<details class="mac-ayrinti" data-ayrinti="${m.macId}" ${acik.has(m.macId) ? 'open' : ''}><summary>Ayrıntı</summary><dl class="mac-bilgi">${ayrinti.map(([x, y]) => `<div><dt>${x}</dt><dd>${esc(y)}</dd></div>`).join('')}</dl></details>` : ''}</div>
     </section>`;
   }
 
+  const serit = (ad, l) => (l.length ? `<h3 class="bolum">${ad}</h3><div class="mm-serit" data-serit="${ad}" tabindex="0" role="group" aria-label="${ad}">${l.map((m) => macKarti(m)).join('')}</div>` : '');
   function ciz() {
-    if (kapandi) return;
+    if (kapandi) return; const yerler = new Map([...kok.querySelectorAll('.mm-serit')].map((e) => [e.dataset.serit, e.scrollLeft])); yaz3();
+    if (studyo) kok.querySelector('.mm-sahne')?.prepend(studyo.el); for (const e of kok.querySelectorAll('.mm-serit')) e.scrollLeft = yerler.get(e.dataset.serit) ?? 0;
+  }
+  function yaz3() {
     if (hata) { kok.innerHTML = cerceve(`<p class="hata">${esc(hata)}</p>`); return; }
     if (!veri) { kok.innerHTML = cerceve('<section class="kart on-bekle"><span class="donen"></span><p>Maçlar yükleniyor…</p></section>'); return; }
     const { gelecek, gecmis } = macAyir(veri, Date.now());
     const tablo = puanTablosu(tahminler, veri.sonuclar);
     const tahminBolumu = () => `${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
-      <div class="mac-izgara">${gelecek.length ? gelecek.slice(0, hepsi ? gelecek.length : 3).map(macKarti).join('') : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}</div>
-      ${gelecek.length > 3 && !hepsi ? `<button type="button" class="mac-hepsi" data-hepsi>${gelecek.length - 3} maç daha göster</button>` : ''}
+      ${gelecek.length ? macKarti(gelecek[0], true) : '<p class="not">Yaklaşan maç bilgisi yok.</p>'}
+      ${serit('Sonraki maçlar', gelecek.slice(1))}
       <h3 class="bolum">Kim kaç maç bildi?</h3>
       <section class="kart">${tablo.length ? `<table class="tablo"><tr><td><b>Üye</b></td><td><b>Puan</b></td></tr>${tablo.map((x, i) => `<tr><td>${i + 1}. ${esc(uyeler[x.uyeId]?.ad ?? x.uyeId)} <small class="not">(${x.dogru} doğru / ${x.tahmin} tahmin)</small></td><td>${x.puan}</td></tr>`).join('')}</table>` : '<p class="not">Puanlar ilk maç bitince oluşur. Her doğru tahmin 1 puan.</p>'}</section>`;
     const sonucBolumu = () => `<h3 class="bolum">Son 5 maç</h3>
       <div class="form-izgara">${Object.entries(veri.form ?? {}).map(([k, liste]) => `<details class="kart form-kart" data-ayrinti="form-${k}" ${acik.has(`form-${k}`) ? 'open' : ''}><summary><span class="form-ad">${armaHtml({ id: '', ad: KISA[k] }, KISA[k], 'orta')}<b>${KISA[k]}</b></span><span class="form-seri">${liste.map((m) => `<span class="f-${m.sonuc}" title="${esc(m.rakip)}">${m.sonuc}</span>`).join('')}</span></summary>
         <ul class="form-liste">${liste.map((m) => `<li><span class="f-${m.sonuc}">${m.sonuc}</span>${armaHtml({ id: '', ad: m.rakip }, kisaAd({ id: '', ad: m.rakip }), 'ufak')}<span class="form-rakip">${esc(kisaAd({ id: '', ad: m.rakip }))} <small>${m.evMi ? 'evde' : 'deplasman'}</small></span><b>${esc(m.skor)}</b></li>`).join('')}</ul></details>`).join('')}</div>
-      ${gecmis.length ? `<h3 class="bolum">Tahmin yapılan maçlar</h3><div class="mac-izgara">${gecmis.slice(0, gecmisHepsi ? gecmis.length : 3).map(macKarti).join('')}</div>${gecmis.length > 3 && !gecmisHepsi ? `<button type="button" class="mac-hepsi" data-gecmis>${gecmis.length - 3} maç daha göster</button>` : ''}` : ''}`;
+      ${serit('Tahmin yapılan maçlar', gecmis)}`;
     kok.innerHTML = cerceve(`<div class="id-sekmeler" role="group" aria-label="Bölüm">${[['tahmin', 'Tahmin'], ['puan', 'Puan durumu'], ['sonuc', 'Sonuçlar']].map(([k, y]) => `<button type="button" data-bolum="${k}" aria-pressed="${bolum === k}" class="${bolum === k ? 'secili' : ''}">${y}</button>`).join('')}</div>
       ${bolum === 'tahmin' ? tahminBolumu() : bolum === 'puan' ? ligTablosu(veri.puan) || '<p class="not">Puan durumu şu an alınamıyor.</p>' : sonucBolumu()}
       <p class="not">Maçlar TFF’den, hava Open-Meteo’dan. Güncelleme: ${esc(new Date(veri.guncelleme).toLocaleString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }))}</p>`);
@@ -23584,7 +23667,7 @@ function macSayfasi(kok) {
 
   kok.addEventListener('click', async (e) => {
     const b = e.target.closest('button'); if (!b) return;
-    if (b.dataset.bolum) { bolum = b.dataset.bolum; bilgi = ''; ciz(); kok.querySelector(`[data-bolum="${bolum}"]`)?.focus({ preventScroll: true }); return; } if ('gecmis' in b.dataset) { gecmisHepsi = true; ciz(); return; } if ('hepsi' in b.dataset) { hepsi = true; ciz(); return; } if (!b.dataset.tahmin) return;
+    if (b.dataset.bolum) { bolum = b.dataset.bolum; bilgi = ''; ciz(); kok.querySelector(`[data-bolum="${bolum}"]`)?.focus({ preventScroll: true }); return; } if (!b.dataset.tahmin) return;
     const uye = aktifUye(); const m = veri.maclar.find((x) => x.macId === b.dataset.mac);
     if (!uye || !m) return;
     if (kilitliMi(m, Date.now())) { ciz(); return; }
@@ -23611,8 +23694,9 @@ function macSayfasi(kok) {
       } catch { /* girişsiz: tahminler okunamaz */ }
     }
   })();
+  const saat = setInterval(() => { const r = kok.querySelector('.mm-buyuk .ls-rakam'); if (!r || document.hidden) return; if (Date.now() >= Number(r.dataset.hedef)) ciz(); else rakamTazele(kok, Date.now()); }, 1000);
   const kapatOturum = uyeDinle(() => ciz());
-  return () => { kapandi = true; kapatTahmin?.(); kapatUye?.(); kapatOturum(); };
+  return () => { kapandi = true; clearInterval(saat); studyo?.kapat(); kapatTahmin?.(); kapatUye?.(); kapatOturum(); };
 }
 
 return { ligTablosu, kisaAd, macSayfasi };

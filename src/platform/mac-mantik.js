@@ -5,3 +5,8 @@ export const macAyrintisi = (m, h) => [m.stadyum && ['Stadyum', m.stadyum], m.ha
 export function macAyir(veri, simdi) {
   const gelecek = veri.maclar.filter((m) => !m.skor && !veri.sonuclar?.[m.macId] && (!m.tarih || Date.parse(m.tarih) > simdi - 3 * 3600_000)); return { gelecek, gecmis: veri.maclar.filter((m) => !gelecek.includes(m)).slice(-6).reverse() };
 }
+const gunNo = (t) => Math.floor((t + 3 * 3600_000) / 86400_000); // Türkiye saatiyle gün
+/** Kartın üstündeki kısa yazı. */
+export function macDurumu(m, skor, simdi) {
+  if (skor) return 'Maç sonucu'; if (!m.tarih) return 'Tarih bekleniyor'; const t = Date.parse(m.tarih); if (simdi >= t) return 'Maç başladı'; const g = gunNo(t) - gunNo(simdi); return ['Bugün', 'Yarın'][g] ?? `${g} gün sonra`;
+}

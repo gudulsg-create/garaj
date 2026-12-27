@@ -1568,11 +1568,31 @@ const cember = (n, r, bas = 0, f = () => 1) => Array.from({ length: n }, (_, i) 
 
 return { sekil, lastikModeli, silindirModeli, diskModeli, levhaModeli, cember };
 })();
+M["../../platform/arma.js"] = (() => {
+// Garaj — kulüp armaları. Resim TFF'nin kendi sitesinden gösterilir, projede saklanmaz; açılmazsa kulübün baş harfleri kalır.
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KOK = 'https://fys.tff.org/TFFUploadFolder/KulupLogolari/';
+/** TFF kulüp numarası → [logo dosyası, adında geçen ayırt edici kelime] */
+const KULUP = {
+  3604: ['000162', 'galatasaray'], 3592: ['000150', 'fenerbahce'], 3590: ['000148', 'besiktas'], 3596: ['000154', 'trabzonspor'], 3672: ['000251', 'gaziantep'], 39: ['000038', 'kasimpasa'],
+  51: ['000050', 'alanyaspor'], 3631: ['000189', 'rizespor'], 3678: ['000258', 'amed'], 3688: ['000269', 'goztepe'], 3600: ['000158', 'konyaspor'], 3610: ['000168', 'eyupspor'],
+  3665: ['000240', 'basaksehir'], 4123: ['010491', 'erzurumspor'], 3606: ['000164', 'genclerbirligi'], 3199: ['015282', 'corum'], 3597: ['000155', 'samsunspor'], 132: ['000134', 'kocaelispor'],
+};
+const sade = (s) => String(s ?? '').toLocaleLowerCase('tr').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+/** Takımın logo adresi; id yoksa (form listesi) adından bulunur, bilinmeyen kulüpte null. */
+function armaAdresi({ id, ad }) { const a = sade(ad); const k = KULUP[id] ?? Object.values(KULUP).find(([, x]) => a.includes(x)); return k ? `${KOK}${k[0]}_120x120.png` : null; }
+const basHarf = (ad) => String(ad ?? '?').split(/\s+/).filter(Boolean).slice(0, 2).map((x) => x[0].toLocaleUpperCase('tr')).join('') || '?';
+/** Kalın kenarlı 3B madalyon içinde arma. ad: ekranda görünen kısa ad. */
+function armaHtml(takim, ad, ek = '') { const u = armaAdresi(takim); return `<span class="arma ${ek}" aria-hidden="true"><b>${esc(basHarf(ad))}</b>${u ? `<img src="${u}" alt="" decoding="async" referrerpolicy="no-referrer" onload="this.parentNode.classList.add('dolu')" onerror="this.remove()">` : ''}</span>`; }
+
+return { armaAdresi, basHarf, armaHtml };
+})();
 M["arma.js"] = (() => {
-// Garaj Ligi — bütün kulüplerin arması. Çizimler Garaj'ın kendi tasarımıdır: garaj çatılı kalkan, kulübün renkleri ve kısaltması.
-// Kulüplerin gerçek logoları telifli olduğu için kullanılmaz.
+// Garaj Ligi — kulüp armaları. Süper Lig kulüplerinin logosu TFF'nin kendi sitesinden gösterilir, projede saklanmaz.
+// Avrupa kulüplerinde ve logo açılmadığında Garaj'ın kendi çizimi görünür: garaj çatılı kalkan, kulübün renkleri ve kısaltması.
 const { karma } = M["ortak.js"];
 const { KULUPLER } = M["kadro.js"];
+const { armaAdresi } = M["../../platform/arma.js"];
 
 const DIS = 'M60 5L112 32V74Q112 101 60 116 8 101 8 74V32Z';
 const acikMi = (r) => { const n = parseInt(r.slice(1), 16); return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11 > 150; };
@@ -1590,15 +1610,21 @@ function armaSvg({ id, kisa, renk: [a, b] }) {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="240" height="240"><defs><clipPath id="k"><path d="${DIS}"/></clipPath><linearGradient id="i" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".28"/></linearGradient></defs><g clip-path="url(#k)"><path d="M0 0h120v120H0z" fill="${a}"/>${DESEN[karma(id) % DESEN.length](b)}<path d="M0 51h120v34H0z" fill="${serit}"/><path d="M0 51h120M0 85h120" stroke="${yazi}" stroke-width="2.5"/><path d="M0 0h120v120H0z" fill="url(#i)"/></g><path d="${DIS}" fill="none" stroke="#18152a" stroke-width="5" stroke-linejoin="round"/><text x="60" y="77.5" text-anchor="middle" font-family="Barlow,Arial,sans-serif" font-size="${kisa.length > 3 ? 25 : 30}" font-weight="800" fill="${yazi}">${kisa}</text></svg>`;
 }
 const ARMA = Object.fromEntries(KULUPLER.filter((k) => k.id !== 'serbest').map((k) => [k.id, `data:image/svg+xml,${encodeURIComponent(armaSvg(k))}`]));
+const SUPER = new Set(KULUPLER.slice(0, 18).map((k) => k.id)); const yok = new Set();
+/** Süper Lig kulübünün TFF'deki logo adresi; Avrupa kulübünde null. */
+const gercekArma = ({ id, ad }) => (SUPER.has(id) ? armaAdresi({ ad: id === 'amed' ? id : ad }) : null);
+/** Kulübün <img> etiketi. Açılmayan logo armaYedek ile bizim çizime döner. */
+const armaResmi = (k) => { const u = yok.has(k.id) ? null : gercekArma(k); return `<img src="${u ?? ARMA[k.id]}"${u ? ` data-arma="${k.id}" referrerpolicy="no-referrer"` : ''} alt="">`; };
+function armaYedek({ target: r }) { const id = r?.dataset?.arma; if (!id || yok.has(id) && r.src === ARMA[id]) return; yok.add(id); r.src = ARMA[id]; }
 
-return { armaSvg, ARMA };
+return { armaSvg, ARMA, gercekArma, armaResmi, armaYedek };
 })();
 M["uc/stat3.js"] = (() => {
 // Garaj Ligi 3B — stat ve antrenman tesisi. Uzunluk x (105 m), en z (68 m). Stat büyüklüğü kulübün gerçek kapasitesine göre bir, iki ya da üç katlıdır.
 const { sekil } = M["uc/sekil.js"];
 const { yerlestir } = M["uc/matris.js"];
 const { dogruRenk } = M["uc/motor.js"];
-const { ARMA } = M["arma.js"];
+const { ARMA, gercekArma } = M["arma.js"];
 const { tesisi } = M["tesis.js"];
 
 const PI = Math.PI; const YT = 'Barlow,sans-serif';
@@ -1686,7 +1712,8 @@ function statKur(m, hazir = () => {}) {
   const I = yerlestir(0, 0, 0); const pano = m.ag(sekil().yuzey(1, 1, (u, w) => [w * 2 - 1, u * 2 - 1, 0], 0xffffff).bitir());
   const A = { cim: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 240 - 120, 0, 110 - u * 220], 0xffffff).bitir()), kale: m.ag(kaleler()), pano, gece: m.ag(gok(0x05050f, 0x151233, 0x3b2a63)), gunduz: m.ag(gok(0x2f7fd0, 0x7db9ea, 0xdcecf7)) };
   const isik = m.doku(parilti()); const D = {}; const B = new Map(); const al = (k, f) => { if (!B.has(k)) B.set(k, f()); return B.get(k); }; let anahtar = ''; let kat = 2; let renk = new Float32Array(12); let kenar = null; let tk = ''; let tes = null;
-  const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id]) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
+  // TFF'nin resmi 3B dokuya konamaz (site izin vermiyor); Süper Lig kulüplerinde pano ve pankartta yalnız ad yazar
+  const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id] || gercekArma(k)) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
   let yazilar = () => {}; let tabelaYaz = () => {}; document.fonts?.load?.(`800 40px Barlow`).then(() => { try { yazilar(); tabelaYaz(); hazir(); } catch { /* kapandı */ } }, () => {});
   const EG = -(PI / 2 - Math.atan2(7.9, 15)); // birinci kat eğimi, pankart için
   return {
@@ -2633,7 +2660,7 @@ const { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK }
 const { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi } = M["sezon.js"];
 const { sahneKur } = M["uc/sahne3.js"];
 const { GERCEK } = M["gercek.js"];
-const { ARMA } = M["arma.js"];
+const { ARMA, armaResmi, armaYedek } = M["arma.js"];
 const { tanitimHtml, filmOynuyor } = M["tanitim.js"];
 const { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan } = M["kupa.js"];
 const { al, sat, teklif, istenen, deger, coinEkle, donem, enAzBedel, GIRIS, COIN_M, kadrosu } = M["transfer.js"];
@@ -2657,7 +2684,7 @@ const acikMi = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0
 const yazi = (h) => (acikMi(h) ? '#141210' : '#fff');
 /** Ligin 3B logosu ana sayfada çizilir, köprüden resim olarak gelir. */
 const ligLogo = () => { const r = window.parent?.garajLig?.logo; return r ? `<img class="lig-logo" src="${r}" alt="">` : `<svg class="arma orta" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fff"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#2a244f" stroke="#2a244f" stroke-width="2" stroke-linejoin="round"/></svg>`; };
-const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if (ARMA[id]) return `<picture class="arma logo ${s}" aria-hidden="true"><img src="${ARMA[id]}" alt=""></picture>`; return `<svg class="arma ${s}" viewBox="0 0 48 54" aria-hidden="true"><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="${a}"/><path d="M24 1.6Q35 1.6 45 5V29Q45 45 24 53Z" fill="${b}"/><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="none" stroke="#141210" stroke-width="2"/><rect x="0" y="17" width="48" height="17" rx="4" fill="#141210"/><text x="24" y="30" text-anchor="middle" font-size="${kisa.length > 3 ? 12.5 : 14}" font-weight="800" fill="#fff">${kisa}</text></svg>`; };
+const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if (ARMA[id]) return `<picture class="arma logo ${s}" aria-hidden="true">${armaResmi(KULUPLER[k])}</picture>`; return `<svg class="arma ${s}" viewBox="0 0 48 54" aria-hidden="true"><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="${a}"/><path d="M24 1.6Q35 1.6 45 5V29Q45 45 24 53Z" fill="${b}"/><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="none" stroke="#141210" stroke-width="2"/><rect x="0" y="17" width="48" height="17" rx="4" fill="#141210"/><text x="24" y="30" text-anchor="middle" font-size="${kisa.length > 3 ? 12.5 : 14}" font-weight="800" fill="#fff">${kisa}</text></svg>`; };
 const MEVKI = { K: 'Kaleci', D: 'Defans', DO: 'Defans / orta saha', DF: 'Bek / kanat', O: 'Orta saha', OF: 'Kanat / forvet', F: 'Forvet' };
 const YER = { K: 'Kaleci', D: 'Defans', O: 'Orta saha', F: 'Forvet' };
 
@@ -2881,6 +2908,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   const onayaKay = () => kok.querySelector('.onay')?.scrollIntoView({ block: 'center' });
   const onuYaz = () => { s.on = duzelt(ben(), D(), s.taktik.dizilis, s.on); };
 
+  kok.addEventListener('error', armaYedek, true);
   kok.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (gunGecti()) return yeniGun();
     if (d.kulup) { secKulup = Number(d.kulup); return ciz(); }

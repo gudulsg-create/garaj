@@ -4,7 +4,7 @@ import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK 
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi } from './sezon.js';
 import { sahneKur } from './uc/sahne3.js';
 import { GERCEK } from './gercek.js';
-import { ARMA } from './arma.js';
+import { ARMA, armaResmi, armaYedek } from './arma.js';
 import { tanitimHtml, filmOynuyor } from './tanitim.js';
 import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan } from './kupa.js';
 import { al, sat, teklif, istenen, deger, coinEkle, donem, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
@@ -28,7 +28,7 @@ const acikMi = (h) => { const n = parseInt(h.slice(1), 16); return (n >> 16) * 0
 const yazi = (h) => (acikMi(h) ? '#141210' : '#fff');
 /** Ligin 3B logosu ana sayfada çizilir, köprüden resim olarak gelir. */
 const ligLogo = () => { const r = window.parent?.garajLig?.logo; return r ? `<img class="lig-logo" src="${r}" alt="">` : `<svg class="arma orta" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="#fff"/><path d="M8 29V16L20 9l12 7v13h-5V19H13v10zM16 23h8m-8 5h8" fill="#2a244f" stroke="#2a244f" stroke-width="2" stroke-linejoin="round"/></svg>`; };
-const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if (ARMA[id]) return `<picture class="arma logo ${s}" aria-hidden="true"><img src="${ARMA[id]}" alt=""></picture>`; return `<svg class="arma ${s}" viewBox="0 0 48 54" aria-hidden="true"><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="${a}"/><path d="M24 1.6Q35 1.6 45 5V29Q45 45 24 53Z" fill="${b}"/><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="none" stroke="#141210" stroke-width="2"/><rect x="0" y="17" width="48" height="17" rx="4" fill="#141210"/><text x="24" y="30" text-anchor="middle" font-size="${kisa.length > 3 ? 12.5 : 14}" font-weight="800" fill="#fff">${kisa}</text></svg>`; };
+const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if (ARMA[id]) return `<picture class="arma logo ${s}" aria-hidden="true">${armaResmi(KULUPLER[k])}</picture>`; return `<svg class="arma ${s}" viewBox="0 0 48 54" aria-hidden="true"><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="${a}"/><path d="M24 1.6Q35 1.6 45 5V29Q45 45 24 53Z" fill="${b}"/><path d="M3 5Q24-2 45 5V29Q45 45 24 53 3 45 3 29Z" fill="none" stroke="#141210" stroke-width="2"/><rect x="0" y="17" width="48" height="17" rx="4" fill="#141210"/><text x="24" y="30" text-anchor="middle" font-size="${kisa.length > 3 ? 12.5 : 14}" font-weight="800" fill="#fff">${kisa}</text></svg>`; };
 const MEVKI = { K: 'Kaleci', D: 'Defans', DO: 'Defans / orta saha', DF: 'Bek / kanat', O: 'Orta saha', OF: 'Kanat / forvet', F: 'Forvet' };
 const YER = { K: 'Kaleci', D: 'Defans', O: 'Orta saha', F: 'Forvet' };
 
@@ -252,6 +252,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const onayaKay = () => kok.querySelector('.onay')?.scrollIntoView({ block: 'center' });
   const onuYaz = () => { s.on = duzelt(ben(), D(), s.taktik.dizilis, s.on); };
 
+  kok.addEventListener('error', armaYedek, true);
   kok.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset; if (gunGecti()) return yeniGun();
     if (d.kulup) { secKulup = Number(d.kulup); return ciz(); }
