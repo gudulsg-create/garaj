@@ -49,7 +49,7 @@ function ligDerle(burasi) {
 function derle() {
   const burasi = dirname(fileURLToPath(import.meta.url));
   const p = (...x) => join(burasi, 'src', ...x);
-  const css = [p('platform', 'stil.css'), p('oyunlar', 'kapis', 'stil.css'), p('oyunlar', 'atari', 'stil.css'), p('oyunlar', 'kafatopu', 'stil.css'), p('oyunlar', 'dovus', 'stil.css'), p('oyunlar', 'soyleme', 'stil.css'), p('oyunlar', 'sucortagi', 'stil.css'), p('oyunlar', 'kimfarkli', 'stil.css'), p('oyunlar', 'yarisma', 'stil.css'), p('oyunlar', 'pasaparolla', 'stil.css'), p('oyunlar', 'ucus', 'stil.css'), p('oyunlar', 'gece', 'stil.css')]
+  const css = [p('platform', 'stil.css'), p('oyunlar', 'kapis', 'stil.css'), p('oyunlar', 'atari', 'stil.css'), p('oyunlar', 'kafatopu', 'stil.css'), p('oyunlar', 'dovus', 'stil.css'), p('oyunlar', 'hain', 'stil.css'), p('oyunlar', 'soyleme', 'stil.css'), p('oyunlar', 'sucortagi', 'stil.css'), p('oyunlar', 'kimfarkli', 'stil.css'), p('oyunlar', 'yarisma', 'stil.css'), p('oyunlar', 'pasaparolla', 'stil.css'), p('oyunlar', 'ucus', 'stil.css'), p('oyunlar', 'gece', 'stil.css')]
     .map((f) => { try { return readFileSync(f, 'utf8'); } catch { return ''; } }).join('\n');
   const js = paketle(p('platform', 'ana.js'));
   let html = readFileSync(p('platform', 'index.html'), 'utf8');

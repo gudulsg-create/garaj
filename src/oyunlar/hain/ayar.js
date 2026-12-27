@@ -1,0 +1,11 @@
+// Sitede Hain Var — ayar düğmeleri ve oynanış anlatımı: giriş ekranı ile online lobi ortak kullanır.
+import { MODLAR, SECENEK, ayarDuzelt, enCokHain } from './hain.js';
+
+/** Ayar düğmeleri: giriş ekranı ve online lobi aynısını kullanır. n: kişi sayısı. */
+export function hainAyarHtml(a, n, bot = null) {
+  const S = (ad, veri, v, l, yaz = (x) => x) => `<div class="hn-ayar"><span id="hn-${veri}">${ad}</span><div role="group" aria-labelledby="hn-${veri}">${l.map((x) => `<button type="button" data-hayar="${veri}" data-v="${x}" aria-pressed="${x === v}">${yaz(x)}</button>`).join('')}</div></div>`; const hain = a.mod === 'hain';
+  return `<div class="hn-mod" role="group" aria-label="Oyun türü">${Object.entries(MODLAR).map(([id, m]) => `<button type="button" data-hayar="mod" data-v="${id}" aria-pressed="${a.mod === id}"><b>${m.ad}</b><small>${m.ne}</small></button>`).join('')}</div>${bot ? S(bot.ad, 'bot', a.bot, bot.l) : ''}${hain ? S('Hain sayısı', 'hain', Math.min(a.hain, enCokHain(n)), SECENEK.hain.filter((x) => x <= enCokHain(n))) + S('Kişi başı görev', 'gorev', a.gorev, SECENEK.gorev) + S('Bayıltma arası', 'bekleme', a.bekleme, SECENEK.bekleme, (x) => `${x} sn`) + S('Toplantı süresi', 'sure', a.sure, SECENEK.sure, (x) => `${x} sn`) + S('Muhtar ve kapıcı', 'roller', a.roller, [true, false], (x) => (x ? 'Var' : 'Yok')) : ''}`;
+}
+/** Dokunulan ayarı uygular; ayar düğmesi değilse null. */
+export function hainAyarSec(a, b) { const k = b?.dataset.hayar; if (!k) return null; const v = b.dataset.v; return ayarDuzelt({ ...a, [k]: k === 'mod' ? v : k === 'roller' ? v === 'true' : Number(v) }); }
+export const NASIL = `<details class="kart hn-nasil"><summary>Nasıl oynanır?</summary><ul><li><b>Yürü:</b> ekranın boş bir yerine bas, parmağını gitmek istediğin yöne sürükle. Bilgisayarda ok tuşları ya da WASD.</li><li><b>Komşuysan:</b> sarı işaretli görevleri bitir. Bayılan birini görünce Bildir'e bas, toplantıda haini bulun.</li><li><b>Hainsen:</b> yalnız yakaladığını bayılt. Yeşil bodrum kapaklarından bloklar arası geç, elektriği kes ya da su borusunu patlat.</li><li><b>Muhtar:</b> oyu iki sayılır. <b>Kapıcı:</b> bodrumları o da kullanır.</li><li><b>Kazanma:</b> komşular bütün görevleri bitirince ya da hainleri gönderince, hainler sayıca eşitlenince kazanır.</li></ul></details>`;

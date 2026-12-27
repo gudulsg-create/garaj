@@ -9,7 +9,7 @@ import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
 import { gunYazisi } from './onemli-gun.js';
 
 const EN_COK = 60; const ARA = 2 * 3600_000; const LIG_GALIP = 3000; // ligde ve kupalarda galibiyetin en küçük ödülü
-const ODA = { sucortagi: 'Suç Ortağı', kimfarkli: 'Kim Farklı?', ajansensin: 'Ajan Sensin', kapis: 'Kapış!', kacak: 'Kaçak Puf Yarışı', kafatopu: 'Kafa Topu', dovus: 'Garaj Dövüşü' };
+const ODA = { hain: 'Sitede Hain Var', sucortagi: 'Suç Ortağı', kimfarkli: 'Kim Farklı?', ajansensin: 'Ajan Sensin', kapis: 'Kapış!', kacak: 'Kaçak Puf Yarışı', kafatopu: 'Kafa Topu', dovus: 'Garaj Dövüşü' };
 const TEK = Object.fromEntries(TEKLER.map(([id, , ad]) => [id, ad])); const SKORLU = ['kafatopu', 'dovus'];
 export const oyunAdi = (id) => ODA[id] ?? TEK[id] ?? (KMASA[id] ?? MASA_OYUNLARI[id])?.ad ?? 'Garaj Ligi';
 

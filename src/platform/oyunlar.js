@@ -15,6 +15,7 @@ import { baslat as balikBaslat } from '../oyunlar/atari/balik-ui.js';
 import { baslat as kacakBaslat } from '../oyunlar/atari/kacak-ui.js';
 import { baslat as dovusBaslat } from '../oyunlar/dovus/ui.js';
 import { baslat as kafaBaslat } from '../oyunlar/kafatopu/ui.js';
+import { baslat as hainBaslat } from '../oyunlar/hain/ui.js';
 import { baslat as geceBaslat } from '../oyunlar/gece/ui.js';
 
 const TOKMAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10l8-8 6 6-8 8zM14 12l8 8M2 21h11"/></svg>';
@@ -103,6 +104,7 @@ export const OYUNLAR = [
 const cizgi = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
 /** Tek kişilik oyunlar: herkes kendi telefonunda kendi rekorunu kırar. */
 export const TEK_OYUNLAR = [
+  { id: 'hain', ad: 'Sitede Hain Var', oyuncu: 'Ensar Sitesi\'nde haini bul', resim: cizgi('M3 21V9l5-4 5 4v12M13 21V12l4-3 4 3v9M2 21h20M7 12h2m-2 4h2m8-1v.1'), baslat: hainBaslat },
   { id: 'dovus', ad: 'Garaj Dövüşü', oyuncu: 'Bota karşı ya da online', resim: cizgi('M7 11V6a2 2 0 0 1 4 0v4m0-5a2 2 0 0 1 4 0v5m0-3a2 2 0 0 1 4 0v6a7 7 0 0 1-7 7h-1a6 6 0 0 1-6-6v-2a2 2 0 0 1 4 0v2'), baslat: dovusBaslat },
   { id: 'kafatopu', ad: 'Kafa Topu', oyuncu: 'Garaj üyeleriyle maç', resim: cizgi('M15 9A6 6 0 1 1 3 9a6 6 0 1 1 12 0zM7 8v.1m4-.1v.1M7 11.5q2 1.500 4 0M5 18h7l3 3H5zM22 16a2.500 2.500 0 1 1-5 0 2.500 2.500 0 1 1 5 0z'), baslat: kafaBaslat },
   { id: 'cepbalik', ad: 'Cep Balığı', oyuncu: 'Eski telefon oyunu', resim: cizgi('M3 12c4-6 11-6 15 0-4 6-11 6-15 0zM18 12l4-4v8zM8 11h.01'), baslat: balikBaslat },
