@@ -7,7 +7,7 @@ export const GUNLER = (() => { const l = []; FIKSTUR.forEach((_, h) => { KUPA_HA
 /** Kulübün maçları: [{gun, e, d, skor, pen?, hafta | gece+kupa}]. Eleme maçı, eşleşmesi belli olunca görünür. */
 export function takvim(s, k) {
   const c = kupasi(s.kupa, k); return GUNLER.flatMap((x) => {
-    if (x.hafta !== undefined) { const m = FIKSTUR[x.hafta].find((y) => y.e === k || y.d === k); const o = s.sonuc[x.hafta]?.find(([e]) => e === m.e); return [{ ...x, ...m, skor: o ? [o[2], o[3]] : null }]; }
+    if (x.hafta !== undefined) { const m = FIKSTUR[x.hafta].find((y) => y.e === k || y.d === k); if (!m) return []; const o = s.sonuc[x.hafta]?.find(([e]) => e === m.e); return [{ ...x, ...m, skor: o ? [o[2], o[3]] : null }]; }
     if (!c) return []; const K = s.kupa[c]; if (x.gece >= LIG_GECE && x.gece > K.m.length) return []; const m = geceMaclari(K, x.gece).find((y) => y.e === k || y.d === k); if (!m) return []; const o = K.m[x.gece]?.find(([e]) => e === m.e);
     return [{ ...x, ...m, kupa: c, skor: o ? [o[2], o[3]] : null, ...(o?.length > 4 ? { pen: [o[4], o[5]] } : {}) }];
   });
