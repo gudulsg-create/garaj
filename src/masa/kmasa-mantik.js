@@ -61,15 +61,17 @@ export function karistir(n) { const a = Array.from({ length: n }, (_, i) => i); 
 /**
  * Hamleleri baştan oynatır. acik: {el: {e: {koltuk: {j: kart}}, p: {j: kart}}} herkese açılmış kartlar, deste: {el: dağıtım zamanı}
  * Süresi dolanı (x) herkes düşürebilir; kural dışı hamle gönderen düşer.
+ * Her hamleden önce yedek almak uzun oyunda okumanın neredeyse bütün süresiydi: yedek yalnız kural dışı hamle görülünce, baştan oynatılırken alınır (yedekli).
+ * enCok: yalnız ilk bu kadar hamle oynatılır.
  */
-export function kmasaOynat(id, m, hamleler, acik, deste) {
+export function kmasaOynat(id, m, hamleler, acik, deste, { yedekli = false, enCok = Infinity } = {}) {
   const o = KMASA[m.oyun]; const kim = oturanlar(m); const n = kim.length; const no = Object.fromEntries(kim.map((x, i) => [x.u, i]));
   const s = o.kur({ n, bahis: m.bahis, ek: m.ek, ilk: karma(`${id}|${m.basla.z}`) % n, tohum: `${id}|${m.basla.z}`, z: m.basla.z });
   const deger = (el, ref) => { const [a, j] = ref.split('-'); const x = acik?.[el]; return (a === 'p' ? x?.p?.[j] : x?.e?.[kim[a].k]?.[j]) ?? null; }; const ortam = { deste: (el) => !!deste?.[el], deger };
   let son = m.basla.z; let i = 0; let eksik = false; const uyari = []; let el = 0;
   const ilerle = () => { o.ilerle(s, ortam); if (s.el !== el && deste?.[s.el] && s.faz !== 'dagit') { el = s.el; son = Math.max(son, deste[s.el]); } };
   ilerle();
-  for (; hamleler?.[i] && !s.bitti; i++) {
+  for (; i < enCok && hamleler?.[i] && !s.bitti; i++) {
     const h = hamleler[i]; const k = no[h.u]; if (k === undefined) continue;
     if (h.h === 'q') { o.dus(s, k); son = h.z; ilerle(); continue; }
     if (h.h[0] === 'o' && h.h[1] === '|' && GEC[m.oyun]) { // süre doldu: sıra kendiliğinden geçer
@@ -86,8 +88,10 @@ export function kmasaOynat(id, m, hamleler, acik, deste) {
       if (TOPLU[m.oyun]) SURE_BITTI[m.oyun](s); else if (o.bekleyen(s, deger).includes(d)) { o.dus(s, d); uyari.push({ i: d, k: 'sure' }); son = h.z; ilerle(); } continue;
     }
     if (!s.aktif[k]) continue;
-    const yedek = structuredClone(s);
-    try { o.uygula(s, k, h.h, deger, h.z); } catch (e) { Object.assign(s, yedek); if (e.message === 'EKSIK') { eksik = true; break; } o.dus(s, k); uyari.push({ i: k, k: 'kural', neden: e.message }); }
+    const yedek = yedekli && structuredClone(s);
+    try { o.uygula(s, k, h.h, deger, h.z); } catch (e) {
+      if (!yedekli) return e.message === 'EKSIK' ? { ...kmasaOynat(id, m, hamleler, acik, deste, { enCok: i }), eksik: true } : kmasaOynat(id, m, hamleler, acik, deste, { yedekli: true, enCok });
+      Object.assign(s, yedek); if (e.message === 'EKSIK') { eksik = true; break; } o.dus(s, k); uyari.push({ i: k, k: 'kural', neden: e.message }); }
     if (!TOPLU[m.oyun]) son = h.z; ilerle();
   }
   return { s, n: i, son, kim, no, eksik, uyari, deger, bitis: son + m.sure * 1000, dusur: son + m.sure * 1000 + donusPayi(m), bekleyen: s.bitti ? [] : o.bekleyen(s, deger), acilacak: s.bitti ? [] : o.acilacak(s).filter((j) => deger(s.el, `p-${j}`) === null) };

@@ -5,6 +5,7 @@ export const TUS = { SOL: 1, SAG: 2, YUKARI: 4, ASAGI: 8, YUMRUK: 16, TEKME: 32,
 export const CAN = 1000;
 export const RAUND_SURE = 60 * 60;
 export const GEREKEN = 2;
+export const EN_COK_RAUND = 3;
 export const DUVAR = 3000;
 export const EN_UZAK = 2900; const YAKIN = 540;
 export const GUC = 1000;
@@ -105,6 +106,7 @@ function mermiler(s, g, acik) {
   for (const q of s.mermi) { q.x += TOP_HIZ * q.yon; q.t++; const b = s.o[1 - q.i]; if (Math.abs(q.x) > 4200) q.son = 1; else if (acik && Math.abs(q.x - b.x) < 420 && b.y < 620 && !b.dok && !['dus', 'yat', 'kalk', 'yenik'].includes(b.d)) { q.son = 1; carp(s, q.i, g[1 - q.i], 'penalti', q.yon); } }
   const [a, b] = s.mermi; if (a && b && a.i !== b.i && Math.abs(a.x - b.x) < 700) { a.son = b.son = 1; s.olay.push({ ad: 'carpisti', x: (a.x + b.x) / 2 }); } s.mermi = s.mermi.filter((q) => !q.son);
 }
+/** Beraberlik ikisine de yıldız verir ama maçı aldırmaz. Son raund da berabereyse maç berabere kapanır (kazanan -1). */
 function raundBitti(s, kazanan, neden) { s.faz = 'nakavt'; s.ft = 0; s.kazanan = kazanan; if (kazanan >= 0) s.o[kazanan].galip++; else s.o.forEach((f) => { f.galip = Math.min(GEREKEN - 1, f.galip + 1); }); s.olay.push({ ad: 'raundbitti', kazanan, neden }); }
 
 /** Bir kare ilerletir. g0, g1: iki dövüşçünün basılı tuşları. */
@@ -118,7 +120,7 @@ export function adim(s, g0, g1) {
     s.sure--; const [a, b] = s.o; if (!a.can || !b.can) raundBitti(s, a.can ? 0 : b.can ? 1 : -1, 'nakavt'); else if (s.sure <= 0) raundBitti(s, a.can === b.can ? -1 : a.can > b.can ? 0 : 1, 'sure');
   } else mermiler(s, g, false);
   if (acik) return s; if (s.faz === 'giris' && s.ft >= GIRIS) { s.faz = 'dovus'; s.ft = 0; s.olay.push({ ad: 'basla' }); } else if (s.faz === 'nakavt') {
-    if (s.kazanan >= 0 && s.ft > 60 && s.o[s.kazanan].d === 'dur') gec(s.o[s.kazanan], 'sevin'); if (s.ft >= NAKAVT) { if (s.o.some((f) => f.galip >= GEREKEN)) { s.faz = 'mac'; s.ft = 0; s.olay.push({ ad: 'macbitti', kazanan: s.o[0].galip >= GEREKEN ? 0 : 1 }); } else raundKur(s); }
+    if (s.kazanan >= 0 && s.ft > 60 && s.o[s.kazanan].d === 'dur') gec(s.o[s.kazanan], 'sevin'); if (s.ft >= NAKAVT) { if (s.raund >= EN_COK_RAUND || s.o.some((f) => f.galip >= GEREKEN)) { s.faz = 'mac'; s.ft = 0; s.olay.push({ ad: 'macbitti', kazanan: s.kazanan }); } else raundKur(s); }
   }
   return s;
 }

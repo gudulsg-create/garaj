@@ -4,6 +4,7 @@ import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 import { PARCALAR, HEDEF, parcaKur, hamle, geriAl, parcaBitti } from './parca.js';
 import { cerceve, kutu, perde, rekorAl, rekorYaz, sayi, ucanYazi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { tekParmak } from './parmak.js';
 import { parcaSahne } from './parca-uc.js';
 
 // 3B açılmayan telefondaki düz simgeler: şeker, çay, çekirdek, deste, tavla, hoparlör, abajur, puf, berjer, kanepe, garaj
@@ -49,9 +50,8 @@ export function baslat(kok) {
   };
   const geri = () => { if (!geriAl(s)) return; sayildi = false; el.forEach((e) => e.remove()); el.clear(); efekt('sayfa'); ciz(); };
   ciz(); perde(kok, 'Garajı döşe', 'Parmağını kaydır, aynı iki eşyayı birleştir. Şekerden başla, kanepeye ulaş, garajı hazırla.', [['devam', 'Başla']]); const sira = siraKur(kok, 'parca', () => rekorAl('parca'), (p) => { rekorYaz('parca', p); yaz('rekor', sayi(rekorAl('parca'))); });
-  alan.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; e.preventDefault(); ilk = { x: e.clientX, y: e.clientY }; alan.setPointerCapture(e.pointerId); });
-  alan.addEventListener('pointermove', (e) => { if (!ilk) return; const x = e.clientX - ilk.x; const y = e.clientY - ilk.y; if (Math.max(Math.abs(x), Math.abs(y)) < 24) return; ilk = null; oyna(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'asagi' : 'yukari'); });
-  for (const o of ['pointerup', 'pointercancel']) alan.addEventListener(o, () => { ilk = null; });
+  tekParmak(alan, { sonBasan: true, bas(e) { if (e.target.closest('button')) return false; e.preventDefault(); ilk = { x: e.clientX, y: e.clientY }; return true; },
+    kay(e) { if (!ilk) return; const x = e.clientX - ilk.x; const y = e.clientY - ilk.y; if (Math.max(Math.abs(x), Math.abs(y)) < 24) return; ilk = null; oyna(Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'asagi' : 'yukari'); } });
   kok.addEventListener('click', (e) => {
     if (e.target.closest('[data-geri]')) { if (kok.querySelector('.at-perde').hidden) geri(); return; } const b = e.target.closest('[data-is]'); if (!b) return; perde(kok); if (b.dataset.is === 'geri') geri();
     if (b.dataset.is === 'basla') { if (sayildi || !s.puan) sira.gonder(); else sira.bitti(s.puan); sayildi = false; s = parcaKur(); hedefte = false; rekorDuyuldu = false; ciz(); }

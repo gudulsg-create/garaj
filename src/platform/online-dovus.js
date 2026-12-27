@@ -2,7 +2,7 @@
 // Soldaki, izleyenler için kesinleşen tuşları oylar/{kod}/i{no}/{üye} altına yazar.
 import { dinle, oku, yaz, guncelle, sil } from './bulut.js';
 import { OZELLER } from '../oyunlar/dovus/dovus.js';
-import { agKur, izleyiciKur, SURUM, GECIKME } from '../oyunlar/dovus/ag.js';
+import { agKur, izleyiciKur, galipKimi, SURUM, GECIKME } from '../oyunlar/dovus/ag.js';
 import { ekranKur, secimHtml, ayarAl, ayarYaz, RENKLER } from '../oyunlar/dovus/ekran.js';
 import { yuzAyari } from '../oyunlar/dovus/yuz.js';
 import { YERLER, YER_AD } from '../oyunlar/dovus/yerler.js';
@@ -71,7 +71,7 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
       if (kurulan) { hazirZ ||= Date.now(); if (!V.hazir() && Date.now() - hazirZ < HAZIR_BEKLE) { hat.gonder(paket); return; } kurulan = false; } // modeller dövüşün ortasında yüklenip dondurmasın; paket gider, rakip bekler
       if (!iste && !A.beklesinMi()) { const t = menu || galip() ? 0 : V.tus(); if (A.ilerlet(t)) { V.olaylar(A.olaylar().filter((o) => o.ad !== 'macbitti'), A.s); V.ilerle(A.s, A.s.faz === 'mac'); } else kesik = true; }
       if (!galip() || artik++ < 300) hat.gonder(paket); // sonuçtan sonra 5 saniye daha: karşı taraf da son kareyi görsün
-      for (const o of A.kesinler()) if (o.ad === 'macbitti' && ben === 0) galipYaz(kim[o.kazanan]); if (ben === 0 && !kayitBitti) { kayitBitti = A.onayli.s.faz === 'mac'; const k = A.kayitAl(kayitBitti ? 1 : 60); if (k) { yaz(`${izYol}/${uye.id}/k${kayitNo}`, k).catch(() => {}); kayitNo++; } }
+      for (const o of A.kesinler()) if (o.ad === 'macbitti' && ben === 0) galipYaz(galipKimi(kim, o.kazanan)); if (ben === 0 && !kayitBitti) { kayitBitti = A.onayli.s.faz === 'mac'; const k = A.kayitAl(kayitBitti ? 1 : 60); if (k) { yaz(`${izYol}/${uye.id}/k${kayitNo}`, k).catch(() => {}); kayitNo++; } }
     }, () => { V?.ciz(); denetle(); sonucCiz(); });
 
     /** Sonuç Sıralama'ya: iki dövüşçü de yazar, sunucuda ilki kalır. Son raund kesinleşene kadar kısa süre beklenir; ekrandan çıkarken (hemen) beklenmez. */
@@ -81,14 +81,14 @@ export function dovusOyunu(kok, kod, uye, avatar, foto = () => null) {
     };
     const denetle = () => {
       if (galip()) { kaydet(); return; } const d = Date.now(); if (ben >= 0) {
-        if (surum) { if (ben === 0) galipYaz('berabere'); return; } const s = A?.onayli.s; if (s?.faz === 'mac' && s.ft > 180) { galipYaz(kim[s.kazanan]); return; } // soldaki yazamadıysa
+        if (surum) { if (ben === 0) galipYaz('berabere'); return; } const s = A?.onayli.s; if (s?.faz === 'mac' && s.ft > 180) { galipYaz(galipKimi(kim, s.kazanan)); return; } // soldaki yazamadıysa
         const sustu = d - Math.max(hat?.haber ?? 0, bekle); if (basladi() && (sustu > KOPUK || (sustu > 1500 && !oda.oyuncular?.[karsi]))) galipYaz(uye.id);
       } else if (yonetenKim(oda) === uye.id && basladi() && d - bekle > KOPUK * 2 && kim.every((id) => !oda.oyuncular?.[id]?.cevrimici)) galipYaz('berabere');
     };
     const sonucCiz = () => {
       const g = galip(); if (!V) { if (g) { const h = sonucHtml(g); if (kok.dataset.gd !== h) { kok.dataset.gd = h; kok.innerHTML = `<section class="kart kt-secim">${h}</section>`; } } return; }
       const suren = ben < 0 ? iz?.s : A?.s; const oynuyor = suren && suren.faz !== 'mac' && (ben >= 0 ? false : iz.kalan > 0);
-      if (g && !oynuyor) { if (!sesli) { sesli = true; if (ben >= 0) { efekt(g === uye.id ? 'kazan' : g === 'berabere' ? 'beraber' : 'kaybet'); V.cal(g === uye.id ? 'galip' : 'maglup'); } } V.haber(''); V.panel(sonucHtml(g), 'sonuc'); return; }
+      if (g && !oynuyor) { if (!sesli) { sesli = true; if (ben >= 0) { efekt(g === uye.id ? 'kazan' : g === 'berabere' ? 'beraber' : 'kaybet'); if (g !== 'berabere') V.cal(g === uye.id ? 'galip' : 'maglup'); } } V.haber(''); V.panel(sonucHtml(g), 'sonuc'); return; }
       V.panel(menu ? `<h2>Menü</h2><p>Dövüş durmuyor, rakibin bekliyor.</p><button type="button" class="ana" data-gd="devam">Dövüşe dön</button><button type="button" data-gd="cik">Dövüşten çık</button>` : '');
       const sus = ben >= 0 && basladi() ? Date.now() - Math.max(hat?.haber ?? 0, bekle) : 0; V.haber(ben < 0 ? (iz.gelen ? (iz.kalan ? 'İzliyorsun' : '') : 'Dövüş başlıyor') : !bagli ? 'İnternetin koptu, yeniden bağlanıyor' : iste ? 'Dövüşe geri dönüyorsun' : kurulan && hazirZ ? 'Dövüş yeri hazırlanıyor' : kesik && sus > 700 ? 'Rakibin bağlantısı bekleniyor' : '');
     };

@@ -1,9 +1,10 @@
 import { efekt } from '../../platform/efekt.js';
 import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 // Garaj — Koliye Düşür ekranı.
-import { W, H, CIZGI, BIRAKMA_Y, TEKER, tekerKur, tekerAdim, birak, sigdir, salla, degistir } from './teker.js';
+import { W, H, CIZGI, BIRAKMA_Y, TEKER, tekerKur, tekerAdim, birakIste, sigdir, salla, degistir } from './teker.js';
 import { cerceve, kutu, perde, tuval, dongu, daire, rekorAl, rekorYaz, sayi, ucanYazi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { tekParmak } from './parmak.js';
 import { tekerSahne } from './teker-uc.js';
 import { modelResimleri } from '../../uc/resim.js';
 import { YUVARLAK_MODEL } from '../../uc/garaj-esya.js';
@@ -14,17 +15,17 @@ const RENK = ['#7fd0dc', '#ffc531', '#d99a50', '#fff6ec', '#b87038', '#d9643f', 
 const esya = (g, k, x, y, a = 0) => { const { r } = TEKER[k]; daire(g, x, y, r, '#2a2320'); daire(g, x, y, r - 1.5, k === 5 ? '#23242b' : RENK[k]); daire(g, x + Math.cos(a) * r * 0.45, y + Math.sin(a) * r * 0.45, r * 0.2, k === 5 ? RENK[5] : 'rgba(255,255,255,.75)'); daire(g, x, y, r * 0.16, 'rgba(0,0,0,.35)'); };
 
 export function baslat(kok) {
-  let s = tekerKur(); let x = W / 2; let basti = false; let basladi = false; let sonSira = -1; let yon = 1; let sonVurus = 0; const gorulen = new WeakSet();
+  let s = tekerKur(); let x = W / 2; let basti = false; let basladi = false; let sonSira = -1; let yon = 1; let sonVurus = 0; let sonDusen = 0; const gorulen = new WeakSet();
   kok.innerHTML = cerceve('Koliye Düşür', kutu('Puan', 'puan') + '<button type="button" class="kd-sirada" data-degis aria-label="Eldekini sıradakiyle değiştir"><i>Sıradaki</i><img alt="" hidden><b data-ad></b></button>' + kutu('Rekor', 'rekor'), '<div class="at-alan dik teker"><canvas aria-label="Koliye Düşür oyun alanı"></canvas><div class="kd-zincir" hidden><b></b><i><u></u></i></div><div class="at-perde"></div></div><div class="at-dugmeler"><button type="button" data-degis>Değiştir</button><button type="button" data-salla>Koliyi salla <b data-hak>2</b></button></div>', `Küçükten büyüğe: ${TEKER.map((t) => t.ad).join(', ')}. Art arda birleşmeler zincir olur, puanı katlar.`);
   const resim = modelResimleri(YUVARLAK_MODEL.map((f, i) => ({ f, m: yerlestir(0, 0, 0, i === 9 || i === 3 ? -0.25 : 0, i === 0 || i === 6 ? 0.4 : -0.2, 0, 0.45) })));
   const alan = kok.querySelector('.at-alan'); const sahne = tekerSahne(alan.querySelector('canvas')); const { c, g, nokta } = tuval(alan, W, H, !sahne); const yaz = (k, v) => { kok.querySelector(`b[data-${k}]`).textContent = sayi(v); }; yaz('rekor', rekorAl('teker'));
   const zin = kok.querySelector('.kd-zincir'); const sirada = kok.querySelector('.kd-sirada'); const [salDug] = kok.querySelectorAll('[data-salla]'); const degDug = kok.querySelector('.at-dugmeler [data-degis]');
   perde(kok, 'Koliyi doldur', 'Parmağını kaydırıp bırak. Aynı iki eşya değince bir büyüğü olur. Yığın çizgiyi aşmasın.', [['basla', 'Başla']]);
   const sira = siraKur(kok, 'teker', () => rekorAl('teker'), (p) => { rekorYaz('teker', p); yaz('rekor', rekorAl('teker')); });
-  const oynuyor = () => basladi && !s.bitti; const at = () => { if (birak(s, x)) efekt('firlat'); };
+  const oynuyor = () => basladi && !s.bitti; const at = () => { birakIste(s, x); };
   const degis = () => { if (oynuyor() && degistir(s)) efekt('kart'); }; const sars = () => { if (!oynuyor() || !salla(s, yon)) return; yon = -yon; efekt('davul'); efekt('tas'); };
   const dur = dongu(1 / 120, (dt) => {
-    if (!basladi) return; const once = s.bitti; tekerAdim(s, dt);
+    if (!basladi) return; const once = s.bitti; tekerAdim(s, dt); if (s.dusen !== sonDusen) { sonDusen = s.dusen; if (sonDusen) efekt('firlat'); }
     for (const p of s.pat) { if (gorulen.has(p)) continue; gorulen.add(p); efekt('birles', { perde: 1.35 * 0.89 ** p.k * (1 + Math.min(4, (p.kat ?? 1) - 1) * 0.12) }); yerinde('yildiz', c, p.x / W, p.y / H); ucanYazi(alan, `+${sayi(p.puan)}`, p.x / W, p.y / H, p.kat > 1 ? 'guclu' : ''); if (p.k >= 7) gorsel('sars'); }
     const v = Math.max(0, ...(s.vurus ?? []).map((q) => q.guc)); const n = performance.now(); if (v > 0 && n - sonVurus > 90) { sonVurus = n; efekt('kumas', { ses: Math.min(1, 0.35 + v / 400) }); }
     if (once || !s.bitti) return;
@@ -39,9 +40,8 @@ export function baslat(kok) {
     for (const t of s.teker) esya(g, t.k, t.x, t.y, t.aci);
     for (const p of s.pat) { g.strokeStyle = `rgba(255,210,63,${Math.max(0, 1 - p.t / 0.6)})`; g.lineWidth = 5; g.beginPath(); g.arc(p.x, p.y, p.r + p.t * 70, 0, Math.PI * 2); g.stroke(); }
   });
-  c.addEventListener('pointerdown', (e) => { if (!oynuyor()) return; e.preventDefault(); basti = true; x = nokta(e).x; c.setPointerCapture(e.pointerId); });
-  c.addEventListener('pointermove', (e) => { if (basti || e.pointerType === 'mouse') x = nokta(e).x; });
-  c.addEventListener('pointerup', (e) => { if (!basti) return; basti = false; x = nokta(e).x; at(); }); c.addEventListener('pointercancel', () => { basti = false; });
+  tekParmak(c, { bas(e) { if (!oynuyor()) return false; e.preventDefault(); basti = true; x = nokta(e).x; return true; }, kay(e) { x = nokta(e).x; }, kalk(e) { if (!basti) return; basti = false; x = nokta(e).x; at(); }, iptal() { basti = false; } });
+  c.addEventListener('pointermove', (e) => { if (!basti && e.pointerType === 'mouse') x = nokta(e).x; });
   kok.addEventListener('click', (e) => { if (e.target.closest('[data-degis]')) degis(); else if (e.target.closest('[data-salla]')) sars(); else if (e.target.closest('[data-is]')) { s = tekerKur(); basladi = true; perde(kok); } });
   const tus = (e) => { if (!oynuyor() || e.target.closest?.('a,button')) return; if (e.key === 'ArrowLeft') x = Math.max(0, x - 14); else if (e.key === 'ArrowRight') x = Math.min(W, x + 14); else if (e.code === 'Space' || e.key === 'ArrowDown') at(); else if (e.key === 'ArrowUp' || e.key === 'd') degis(); else if (e.key === 's') sars(); else return; e.preventDefault(); };
   document.addEventListener('keydown', tus); return () => { dur(); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };

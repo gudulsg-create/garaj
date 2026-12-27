@@ -11,6 +11,7 @@ import { kmasaSayfasi } from './kmasa.js';
 import { masaSayfasi } from './masa.js';
 
 const ON = 'garaj-bot-'; const ZAMAN = { '.sv': 'timestamp' };
+const DILIM = 8; // bot düşünürken ekranın en çok bekleyeceği süre, ms
 const yazilan = new Set(); // sonucu deftere geçmiş oyunlar
 const getir = (id) => { try { return JSON.parse(localStorage.getItem(ON + id)); } catch { return null; } };
 const sakla = (id, a) => { if (yazilan.has(id)) a.yazildi = true; try { localStorage.setItem(ON + id, JSON.stringify(a)); return true; } catch { return false; } };
@@ -47,8 +48,9 @@ export function botSayfasi(dis, id) {
   const haber = (yol) => { for (const z of [...izleyen]) if (ilgili(z.yol, yol)) queueMicrotask(() => izleyen.has(z) && z.al(agacOku(a, z.yol))); if (yol.startsWith('masa/')) queueMicrotask(() => !kapandi && ekran.forEach((f) => f())); };
   const koy = (yol, v, t) => { agacYaz(a, yol, v, t ?? simdi()); haber(yol); };
   const bitir = () => { if (masa().sonuc && !a.kapandi) { a.kapandi = true; sakla(id, a); botOdemeleri(); } };
-  /** Botların sıradaki işini kurar; her değişiklikten sonra çağrılır. */
-  const kur = () => { clearTimeout(saat); if (kapandi || silindi) return; const is = botIsi(a, id, koy, simdi); if (is) saat = setTimeout(() => { if (kapandi) return; if (is.yap) { is.yap(); sakla(id, a); } kur(); }, is.ms); };
+  /** Botların sıradaki işini kurar; her değişiklikten sonra çağrılır. Uzun düşünen bot parça parça hesaplar, saat silinince yarıda kalan hesap da biter. */
+  const kur = () => { clearTimeout(saat); if (kapandi || silindi) return; const is = botIsi(a, id, koy, simdi); if (!is) return; const bitti = () => { sakla(id, a); kur(); };
+    saat = setTimeout(() => { if (kapandi) return; if (is.parcali) { const h = is.parcali(DILIM); const dusun = () => { if (h()) bitti(); else saat = setTimeout(dusun); }; dusun(); return; } if (is.yap) { is.yap(); bitti(); } else kur(); }, is.ms); };
   const sonra = () => { if (tur) return; tur = true; queueMicrotask(() => { tur = false; if (silindi) return; sakla(id, a); bitir(); kur(); }); };
   const depo = { yaz: async (yol, v) => { koy(yol, v); sonra(); }, sil: async (yol) => { koy(yol, null); sonra(); }, oku: async (yol) => agacOku(a, yol), dinle: async (yol, al) => { const z = { yol, al }; izleyen.add(z); queueMicrotask(() => izleyen.has(z) && al(agacOku(a, yol))); return () => izleyen.delete(z); } };
   const veri = () => ({ hazir: true, hata: false, kasaHata: false, salonHata: false, uyeler, masalar: { [id]: masa() }, kmasalar: { [id]: masa() }, defter: { uye: () => ({ bakiye: Infinity, oyunda: 0 }), masa: { [id]: true } } });

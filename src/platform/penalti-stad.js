@@ -26,10 +26,28 @@ function saha() {
   return s.bitir();
 }
 function cimen() { return sekil().yuzey(1, 1, (u, w) => [w * 60 - 30, 0, 16.5 - u * 21.5], 0xffffff).bitir(); }
-function tribun() {
+// Seyirci kalıpları: kamera sabit olduğundan arkada kalan yüzler atılır. Tribün enine 7 bölgeye ayrılır, her bölgenin gördüğü yüzler başkadır.
+const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+const BOLGE = 7; const BOLGE_EN = 36 / BOLGE; const bolgesi = (x) => Math.min(BOLGE - 1, Math.max(0, Math.floor((x + 18) / BOLGE_EN)));
+function gorunen(v, bolge) {
+  const sol = bolge * BOLGE_EN - 18; const X = [GOZ[0] - sol - BOLGE_EN - 0.3, GOZ[0] - sol + 0.3]; const l = []; // seyirciden kameraya bakış aralığı: x X, y -4.6..1.6, z 19.8..28
+  for (let i = 0; i < v.length; i += 30) {
+    const [a, b, c] = [0, 10, 20].map((k) => [v[i + k], v[i + k + 1], v[i + k + 2]]); const p = b.map((q, e) => q - a[e]); const q = c.map((w, e) => w - a[e]); let n = [p[1] * q[2] - p[2] * q[1], p[2] * q[0] - p[0] * q[2], p[0] * q[1] - p[1] * q[0]]; if (n[0] * v[i + 3] + n[1] * v[i + 4] + n[2] * v[i + 5] < 0) n = n.map((w) => -w);
+    if (X.some((x) => [-4.6, 1.6].some((y) => [19.8, 28].some((z) => n[0] * x + n[1] * y + n[2] * z > 0)))) for (let k = 0; k < 30; k++) l.push(v[i + k]);
+  }
+  return new Float32Array(l);
+}
+/** Seyircileri tek seferde ayrılan diziye yazar. l: [kalıp, x, y, z, uz, renk]; uz: üst yarının yukarı, alt yarının aşağı kayması. */
+function yerlestirHepsi(taban, l) {
+  const v = new Float32Array(taban.length + l.reduce((t, x) => t + x[0].length, 0)); v.set(taban); let o = taban.length;
+  for (const [k, x, y, z, uz, c] of l) { v.set(k, o); for (let i = 0; i < k.length; i += 10, o += 10) { v[o] += x; v[o + 1] += y + (k[i + 1] > 0 ? uz : -uz); v[o + 2] += z; v[o + 6] = c[0]; v[o + 7] = c[1]; v[o + 8] = c[2]; } }
+  return v;
+}
+export function tribun() {
+  const kalip = (v) => Array.from({ length: BOLGE }, (_, b) => gorunen(v, b)); const GOVDE = kalip(sekil().kutu(0, 0, 0, 0.38, 0.42, 0.24, 0.07, 0xffffff).v); const KAFA = kalip(sekil().kure(0, 0, 0, 0.1, 0.13, 0.11, 0xffffff, 5, 7).v); const kisi = [];
   const s = sekil(); let t = 7; const r = () => { t = (t * 16807) % 2147483647; return t / 2147483647; }; const F = [0x8e3a36, 0x34507c, 0xa88a45, 0xa9adb3, 0x3c5a48, 0x5b606b, 0x232a38, 0x2c2f38, 0x6d3f43]; const K = [0xf0c79c, 0xc98d5f, 0x8a5a3a];
-  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -30; i <= 30; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; s.kutu(x, y + h / 2, z, 0.38, h, 0.24, 0.07, F[Math.floor(r() * F.length)]).kure(x, y + h + 0.1, z, 0.1, 0.13, 0.11, K[Math.floor(r() * 3)], 5, 7); } }
-  s.kutu(0, 6.6, -15.2, 36, 1.2, 0.5, 0, 0x101a30); for (const x of [-5.2, 5.2]) { s.cubuk([x, 5, -14.6], [x, 9.1, -14.6], 0.14, 0x4a5876, 8); s.kutu(x, 9.5, -14.5, 3, 1.5, 0.25, 0.08, 0x27344f); } return s.bitir();
+  for (let k = 0; k < 10; k++) { const y = 1.15 + k * 0.5; const z = -6.4 - k * 0.8; s.kutu(0, y - 0.35, z, 34, 0.7, 0.8, 0, k % 2 ? 0x1b2946 : 0x22345a); for (let i = -30; i <= 30; i++) { if (r() < 0.12) continue; const x = i * 0.56 + (k % 2) * 0.28 + (r() - 0.5) * 0.12; const h = 0.42 + r() * 0.12; const b = bolgesi(x); kisi.push([GOVDE[b], x, y + h / 2, z, (h - 0.42) / 2, onalti(F[Math.floor(r() * F.length)])], [KAFA[b], x, y + h + 0.1, z, 0, onalti(K[Math.floor(r() * 3)])]); } }
+  s.kutu(0, 6.6, -15.2, 36, 1.2, 0.5, 0, 0x101a30); for (const x of [-5.2, 5.2]) { s.cubuk([x, 5, -14.6], [x, 9.1, -14.6], 0.14, 0x4a5876, 8); s.kutu(x, 9.5, -14.5, 3, 1.5, 0.25, 0.08, 0x27344f); } return yerlestirHepsi(s.bitir(), kisi);
 }
 function lambalar() { const s = sekil(); for (const x of [-5.2, 5.2]) for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) s.kure(x - 1.12 + i * 0.56, 9.18 + j * 0.62, -14.3, 0.22, 0.22, 0.1, 0xfff6d8, 6, 10); return s.bitir(); }
 

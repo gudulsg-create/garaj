@@ -41,6 +41,7 @@ function dekor() {
   return s.bitir();
 }
 
+let figur = null; // arkadaşın parçaları bir kez kurulur
 export function tasOdasi(K, l, tepki, ms) {
   const isik = mekan(K, l, 'garaj', 1, false, 1.4);
   for (const x of l) {
@@ -56,7 +57,7 @@ export function tasOdasi(K, l, tepki, ms) {
   const t = Math.min(1, Math.max(0, ms / 950)); const dalga = Math.sin(t * Math.PI) ** 2;
   const sevinc = tepki === 'dogru' ? dalga : 0; const kalk = tepki === 'sure' ? Math.min(1, t * t * 5) : 0;
   const eg = tepki === 'yanlis' ? dalga : 0; const y = .58 + .25 * kalk + .11 * sevinc; const z = -2.35 + .5 * kalk;
-  K.fig ??= figurParcalari();
+  K.fig ??= figur ??= figurParcalari();
   l.push({ a: K.ag('arkadas', () => sekil().ekle(K.fig.govde, yerlestir(0, 0, 0), 0xcf4435).ekle(K.fig.dugme, yerlestir(0, 0, 0)).bitir()), m: yerlestir(0, y, z, .16 * eg) });
   l.push({ a: K.ag('bas', () => sekil().ekle(K.fig.kafa, yerlestir(0, 0, 0), tenRengi(1)).ekle(K.fig.kisa, yerlestir(0, 0, 0), sacRengi(1)).ekle(K.fig.goz, yerlestir(0, 0, 0)).ekle(K.fig.gulus, yerlestir(0, 0, 0)).bitir()), m: yerlestir(0, y + 1 - .11 * eg, z + .16 * eg, .65 * eg - .23 * sevinc, .14 * Math.sin(K.t)) });
   for (const a of [-1, 1]) {

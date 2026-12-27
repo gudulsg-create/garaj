@@ -47,3 +47,18 @@ test('puf kumandası: istenmeyen yerde başlayan dokunuş (düğme gibi) hareket
   assert.deepEqual(ciz([[100, 100], [150, 100]], { olur: () => false }), []);
   assert.deepEqual(ciz([[100, 100], [150, 100]], { olur: () => true }), ['sag']);
 });
+
+/** Aynı alanda birden çok parmak: [olay, parmak, x, y] sırası oynatılır. */
+function parmaklar(olaylar, birakti) {
+  const d = {}; const cikan = []; kaydirma({ addEventListener: (ad, f) => { (d[ad] ??= []).push(f); }, setPointerCapture() {} }, (h) => cikan.push(h), undefined, birakti);
+  for (const [ad, pointerId, x, y] of olaylar) d[ad]?.forEach((f) => f({ clientX: x, clientY: y, pointerId, preventDefault() {} })); return cikan;
+}
+test('puf kumandası: iki parmak birbirine karışmaz, son basan parmak yönetir', () => {
+  assert.deepEqual(parmaklar([['pointerdown', 1, 60, 300], ['pointerdown', 2, 300, 300], ['pointermove', 1, 61, 300], ['pointermove', 1, 60, 301]]), [], 'duran parmağın titremesi yön sayılmaz');
+  assert.deepEqual(parmaklar([['pointerdown', 1, 60, 300], ['pointerdown', 2, 300, 300], ['pointermove', 2, 285, 300], ['pointerup', 1, 60, 300], ['pointerup', 2, 285, 300]]), ['sol'], 'öteki parmak kalkınca zıplamaz');
+  assert.deepEqual(parmaklar([['pointerdown', 1, 60, 300], ['pointercancel', 1, 60, 300], ['pointermove', 1, 90, 300], ['pointerup', 1, 90, 300]]), [], 'iptal edilen dokunuş hareket yapmaz');
+  assert.deepEqual(parmaklar([['pointerdown', 1, 60, 300], ['lostpointercapture', 1, 60, 300], ['pointermove', 1, 90, 300]]), [], 'yakalanması kopan parmak bırakılmış sayılır');
+});
+test('puf kumandası: zıplayışı yalnız zıplatan parmağın kalkması kısaltır', () => {
+  let n = 0; const say = () => { n++; }; parmaklar([['pointerdown', 1, 60, 300], ['pointerdown', 2, 300, 300], ['pointermove', 2, 300, 285], ['pointerup', 1, 60, 300]], say); assert.equal(n, 0); parmaklar([['pointerdown', 2, 300, 300], ['pointermove', 2, 300, 285], ['pointerup', 2, 300, 285]], say); assert.equal(n, 1);
+});

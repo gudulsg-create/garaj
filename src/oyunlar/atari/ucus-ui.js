@@ -4,6 +4,7 @@ import { gorsel, yerinde } from '../../platform/efekt-gorsel.js';
 import { W, H, ZEMIN, KAFA_X, KAFA_R, ENGEL_W, ucusKur, ucusAdim, zipla, tut } from './ucus.js';
 import { cerceve, kutu, perde, tuval, dongu, kafa, daire, kutuCiz, rekorAl, rekorYaz, sayi, ucanYazi } from './sahne.js';
 import { siraKur } from './sira.js';
+import { tumParmaklar } from './parmak.js';
 import { ucusSahne } from './ucus-uc.js';
 
 export function baslat(kok) {
@@ -42,9 +43,9 @@ export function baslat(kok) {
     g.fillStyle = '#d0523c'; g.beginPath(); g.moveTo(-10, 2); g.lineTo(-42, s.vy < 0 ? -16 : 4); g.lineTo(-32, 14); g.closePath(); g.fill(); daire(g, 0, 0, KAFA_R + 3, '#f4f1e8'); yuz.ciz(g, KAFA_R); g.restore();
   });
   const dokun = () => { if (s.basladi && !s.bitti) { zipla(s); tut(s, true); basili = true; efekt('zipla'); } }; const birak = () => { basili = false; tut(s, false); };
-  c.addEventListener('pointerdown', (e) => { e.preventDefault(); c.setPointerCapture(e.pointerId); dokun(); }); for (const o of ['pointerup', 'pointercancel']) c.addEventListener(o, birak);
-  kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]')) basla(); });
-  const tus = (e) => { if ((e.code !== 'Space' && e.code !== 'ArrowUp') || e.target.closest?.('a,button')) return; e.preventDefault(); if (e.repeat) return; if (!s.basladi || (s.bitti && performance.now() - kapandi > 500)) basla(); else dokun(); };
+  tumParmaklar(c, (e) => { e.preventDefault(); dokun(); }, birak); const basabilir = () => !s.bitti || performance.now() - kapandi > 500; // çarparken süren dokunuşlar yeni uçuşu başlatmasın
+  kok.addEventListener('click', (e) => { if (e.target.closest('[data-is]') && basabilir()) basla(); });
+  const tus = (e) => { if ((e.code !== 'Space' && e.code !== 'ArrowUp') || e.target.closest?.('a,button')) return; e.preventDefault(); if (e.repeat) return; if (!s.basladi || (s.bitti && basabilir())) basla(); else dokun(); };
   const kalk = (e) => { if (e.code === 'Space' || e.code === 'ArrowUp') birak(); };
   document.addEventListener('keydown', tus); document.addEventListener('keyup', kalk); return () => { document.removeEventListener('keyup', kalk); dur(); sahne?.kapat(); sira.kapat(); document.removeEventListener('keydown', tus); };
 }

@@ -18,3 +18,17 @@ test('çubuk dolmadan özel güç çıkmaz', () => { const s = basla(700); asser
 test('topun üstünden atlanır', () => { const s = macKur(['penalti', 'koz']); while (s.faz !== 'dovus') adim(s, 0, 0); s.o[0].x = -1300; s.o[1].x = 1300; s.o[0].guc = 1000; let v = 0; for (let i = 0; i < 140; i++) { const m = s.mermi[0]; adim(s, i < 3 ? TUS.OZEL : 0, m && s.o[1].x - m.x < 1300 ? TUS.YUKARI : 0); v += s.olay.some((o) => o.ad === 'vurdu'); } assert.equal(v, 0); });
 test('fırlatma savunmayı açar, havadakini tutamaz', () => { let s = basla(700); assert.equal(bas(s, 48, TUS.SAG, 30).find((o) => o.ad === 'vurdu')?.h, 'tut'); s = basla(700); s.o[1].d = 'hava'; s.o[1].y = 400; s.o[1].vy = 60; assert.ok(!bas(s, 48, 0, 12).some((o) => o.ad === 'vurdu')); s = basla(700); const l = []; for (let i = 0; i < 30; i++) { adim(s, i < 3 ? 16 : i < 7 ? 48 : 0, TUS.SAG); l.push(...s.olay); } assert.equal(l.find((o) => o.ad === 'vurdu')?.h, 'tut'); });
 test('duruşlar her durumda sayı kalır', async () => { const { hedefDurus } = await import('../../src/oyunlar/dovus/durus.js'); for (const a of OZELLER) for (let t = 1; t < 4; t++) { const s = macKur([a, OZELLER[t]]); const A = botKur('zor', t); const B = botKur('zor', t * 7); while (s.faz !== 'mac') { adim(s, botTus(A, s, 0), botTus(B, s, 1)); s.o.forEach((f, i) => { const [p] = hedefDurus(f, s, i); assert.ok(p.length === 20 && p.every(Number.isFinite), `${f.d} ${f.h} ${f.t}`); }); } } });
+
+/** Maçı kurar, raundların bitişini dışarıdan belirler. son(s, raund): dövüş başlayınca canları ya da süreyi ayarlar. */
+const raundlu = (son) => { const s = macKur(); const l = []; let r = 0; while (s.faz !== 'mac' && s.k < 40000) { adim(s, 0, 0); l.push(...s.olay); if (s.faz === 'dovus' && r !== s.raund) { r = s.raund; son?.(s, r); } } return { s, l, bitis: l.filter((o) => o.ad === 'macbitti').map((o) => o.kazanan) }; };
+const kazanir = (s, i) => { s.sure = 1; s.o[1 - i].can = CAN - 100; };
+test('iki taraf hiç oynamazsa maç üçüncü raundun sonunda berabere biter', () => {
+  const { s, l, bitis } = raundlu(); assert.equal(s.faz, 'mac'); assert.equal(s.raund, 3); assert.deepEqual(bitis, [-1]); assert.deepEqual(s.o.map((f) => f.galip), [1, 1]); assert.equal(l.filter((o) => o.ad === 'raundbitti').length, 3);
+});
+test('raundlar 1-1 iken üçüncü raund berabereyse maç berabere, kazananı varsa onundur', () => {
+  const b = raundlu((s, r) => { if (r < 3) kazanir(s, r - 1); else s.sure = 1; }); assert.equal(b.s.raund, 3); assert.deepEqual(b.bitis, [-1]);
+  const cift = raundlu((s, r) => { if (r < 3) kazanir(s, r - 1); else s.o.forEach((f) => { f.can = 0; }); }); assert.deepEqual(cift.bitis, [-1], 'ikisi aynı anda nakavt'); assert.equal(cift.s.raund, 3);
+  for (const i of [0, 1]) { const g = raundlu((s, r) => { if (r < 3) kazanir(s, r - 1); else kazanir(s, i); }); assert.deepEqual(g.bitis, [i]); assert.equal(g.s.o[i].galip, 2); }
+  for (const i of [0, 1]) { const g = raundlu((s, r) => { if (r < 3) s.sure = 1; else kazanir(s, i); }); assert.deepEqual(g.bitis, [i], 'iki berabere raunddan sonra üçüncüyü alan'); }
+});
+test('ilk raundun beraberliği eskisi gibi iki tarafa da yıldız verir, maç sürer', () => { const { s, bitis } = raundlu((q, r) => { if (r === 1) q.sure = 1; else kazanir(q, 1); }); assert.equal(s.raund, 2); assert.deepEqual(bitis, [1]); assert.deepEqual(s.o.map((f) => f.galip), [1, 2]); });

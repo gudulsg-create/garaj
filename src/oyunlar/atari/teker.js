@@ -25,8 +25,10 @@ function ekle(s, o) {
 export function birak(s, x) {
   if (s.bitti || s.bekle > 0) return false;
   s.teker.push(ekle(s, { k: s.eldeki, x: sigdir(s, x + (s.rast() - 0.5) * 0.4), y: BIRAKMA_Y }));
-  s.eldeki = s.siradaki; s.siradaki = Math.floor(s.rast() * 5); s.bekle = BEKLE; s.degisti = false; return true;
+  s.eldeki = s.siradaki; s.siradaki = Math.floor(s.rast() * 5); s.bekle = BEKLE; s.degisti = false; s.istek = null; s.dusen = (s.dusen ?? 0) + 1; return true;
 }
+/** Bekleme dolmadan bırakılan eşya kaybolmaz: son istenen yer tutulur, süre dolunca düşer. Hemen düştüyse true. */
+export function birakIste(s, x) { if (birak(s, x)) return true; if (!s.bitti) s.istek = x; return false; }
 export function degistir(s) {
   if (s.bitti || s.degisti) return false;
   [s.eldeki, s.siradaki] = [s.siradaki, s.eldeki]; s.degisti = true; return true;
@@ -81,7 +83,7 @@ function adim(s, dt) {
   s.sarsinti = Math.max(0, s.sarsinti - 2.5 * dt);
   s.zincirSure = Math.max(0, s.zincirSure - dt); if (s.zincirSure < 1e-9) s.zincir = s.zincirSure = 0;
   if (s.bitti) return;
-  s.bekle = Math.max(0, s.bekle - dt);
+  s.bekle = Math.max(0, s.bekle - dt); if (s.istek != null && s.bekle <= 0) birak(s, s.istek);
   for (let i = 0; i < s.teker.length; i++) {
     const c = hazirla(s, i);
     c.yas += dt; c.ez = Math.max(0, c.ez - dt * 3.6);

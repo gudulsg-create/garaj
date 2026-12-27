@@ -1,7 +1,7 @@
 // Garaj — Kapak Maçı'nın 3B sahnesi: ahşap sehpada çuha saha, cilalı çerçeve, filelı kaleler, gazoz kapakları, cam misket; çevrede çay, çekirdek, gazoz şişesi.
 import { EN, BOY, KALE, MISKET, yaricap } from '../masa/kapak.js';
 import { motorKur } from '../uc/motor.js';
-import { sekil, levhaModeli, diskModeli, silindirModeli } from '../uc/sekil.js';
+import { sekil, sakli, levhaModeli, diskModeli, silindirModeli } from '../uc/sekil.js';
 import { yerlestir, arasi } from '../uc/matris.js';
 import { cayBardagi, DOSEME_MODEL } from '../uc/garaj-esya.js';
 import { PAY, TAHTA, YUK, kapakKamera } from './kapak-kamera.js';
@@ -9,11 +9,11 @@ import { ahsapDokusu, sahaDokusu, yuzCiz } from './kapak-doku.js';
 
 const DIS = 21; const TAKIM = [0xd8281d, 0x1c5fc0]; const DIK = Math.PI / 2; const PIRINC = 0xe0ae4a; const ALT = -10; // sehpanın üstü
 /** Birim gazoz kapağı: üstü hafif bombeli, eteği tırtıklı, +z'ye bakar. */
-export function kapakModeli() {
+export const kapakModeli = sakli(() => {
   return sekil().yuzey(9, DIS * 6, (u, w) => { const a = w * Math.PI * 2; const e = Math.max(0, (u - 0.5) / 0.5); const r = u < 0.5 ? u * 1.62 : 0.81 + Math.sin(e * Math.PI / 2) * 0.13 + e ** 2 * 0.045 * Math.cos(a * DIS); return [r * Math.cos(a), r * Math.sin(a), u < 0.5 ? 0.44 - u * u * 0.08 : 0.42 - 0.42 * e ** 1.6]; }, 0xffffff).bitir();
-}
+});
 /** Çerçeve ve kaleler. İç yüzleri tam oyun sınırındadır. */
-export function kenarlar() {
+export const kenarlar = sakli(() => {
   const s = sekil(); const Z = (YUK + ALT) / 2; const D = YUK - ALT; const AH = 0x6b3416; const tahta = (x0, x1, y0, y1) => s.kutu((x0 + x1) / 2, (y0 + y1) / 2, Z, x1 - x0, y1 - y0, D, 3.2, AH);
   const T = TAHTA; tahta(-T, 0, -BOY - T, T); tahta(EN, EN + T, -BOY - T, T); for (const x of [-T / 2, EN + T / 2]) s.kutu(x, -BOY / 2, YUK, 2.2, BOY + T * 0.9, 1, 0.4, PIRINC);
   for (const [y, yon] of [[0, 1], [-BOY, -1]]) {
@@ -25,7 +25,7 @@ export function kenarlar() {
     for (let k = 0; k <= 6; k++) { const [q, z] = ark(k / 6); s.cubuk([KALE[0], q, z], [KALE[1], q, z], 0.42, F, 4); } for (const x of KALE) for (let k = 1; k < 5; k++) { const z = (U * k) / 5; s.cubuk([x, y, z], [x, y + yon * PAY * 0.9, z * 0.72 + 3], 0.42, F, 4); }
   }
   return s.bitir();
-}
+});
 /** Gazoz şişesi: taban y = 0, boyu 1, içi kehribar, etiketli. */
 function siseModeli() {
   const G = 0x2f8f5b; return sekil().torna([[0, 0], [0.13, 0], [0.15, 0.02], [0.15, 0.2], [0.152, 0.2], [0.152, 0.46], [0.15, 0.46], [0.145, 0.52], [0.1, 0.66], [0.058, 0.78], [0.052, 0.93], [0.064, 0.935], [0.064, 0.965], [0.05, 0.97], [0.05, 1], [0, 1]], [G, G, G, 0xfff3d6, 0xe8482f, 0xfff3d6, 0x2a8354, 0x2f8f5b, 0x39a068, 0x39a068, 0x2f8f5b, 0x2f8f5b, 0x2f8f5b, 0x2f8f5b, 0x14321f], 32).bitir();
@@ -35,7 +35,7 @@ function acacakModeli() {
   const s = sekil().kutu(0.5, 0.025, 0, 0.72, 0.05, 0.13, 0.024, 0x8a4f24).kutu(0.12, 0.025, 0, 0.12, 0.042, 0.1, 0.018, PIRINC); for (let i = 0; i < 22; i++) { const a = (i / 22) * Math.PI * 2; const b = ((i + 1) / 22) * Math.PI * 2; s.cubuk([-0.06 + 0.15 * Math.cos(a), 0.03, 0.13 * Math.sin(a)], [-0.06 + 0.15 * Math.cos(b), 0.03, 0.13 * Math.sin(b)], 0.032, PIRINC, 8); }
   for (const x of [0.28, 0.72]) s.silindir(x, 0.045, 0, 0.022, 0.012, PIRINC, 12); return s.bitir();
 }
-export const sahneEsyasi = () => ({ bardak: cayBardagi(), cekirdek: DOSEME_MODEL[2](), deste: DOSEME_MODEL[3](), sise: siseModeli(), acacak: acacakModeli() });
+export const sahneEsyasi = sakli(() => ({ bardak: cayBardagi(), cekirdek: DOSEME_MODEL[2](), deste: DOSEME_MODEL[3](), sise: siseModeli(), acacak: acacakModeli() }));
 /** Eşyaların yeri: [model, x, y, dönüş, büyüklük, parlaklık, metallik] */
 const ESYA = [['bardak', 48, 92, 0.6, 118, 0.85, 0], ['cekirdek', 246, 104, 0.3, 112, 0.35, 0], ['sise', -118, 60, 0, 230, 0.95, 0.05], ['bardak', 62, -BOY - 96, 2.3, 112, 0.85, 0], ['acacak', 176, -BOY - 98, -0.35, 96, 0.8, 0.45], ['deste', 440, -120, 0.5, 130, 0.3, 0], ['cekirdek', -130, -330, 1.4, 120, 0.35, 0], ['sise', 452, 30, 1, 230, 0.95, 0.05], ['bardak', 430, -390, 1.1, 118, 0.85, 0]];
 const BOS_KAPAK = [[262, -BOY - 62, 0.4, 0xf2b632], [286, -BOY - 98, 2.2, 0x2f9f68], [156, 88, 1.2, 0xf2b632]];

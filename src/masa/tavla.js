@@ -39,9 +39,9 @@ function enCok(ben, rakip, zarlar, bellek) { // bu zarlarla en çok kaç adım o
   bellek.set(k, iyi); return iyi;
 }
 
-/** Yolu (["24:6", …]) oynayıp ara durumu verir; kural dışı adımda hata. Bütün oynanabilir zarlar kullanılmak zorundadır. */
-export function tavlaAra(s, yol) {
-  let [ben, rakip] = [s.p[s.sira], s.p[1 - s.sira]]; let kalan = zarListesi(s.zar); const bellek = new Map();
+/** Yolu (["24:6", …]) oynayıp ara durumu verir; kural dışı adımda hata. Bütün oynanabilir zarlar kullanılmak zorundadır. bellek: aynı turun birçok yoluna bakan bot ara hesapları paylaşır. */
+export function tavlaAra(s, yol, bellek = new Map()) {
+  let [ben, rakip] = [s.p[s.sira], s.p[1 - s.sira]]; let kalan = zarListesi(s.zar);
   const hedef = enCok(ben, rakip, kalan, bellek);
   // Tek zar oynanabiliyorsa ve ikisi de olabiliyorsa büyük zar oynanır
   const buyuk = Math.max(...kalan);

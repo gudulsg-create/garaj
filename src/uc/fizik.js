@@ -174,9 +174,14 @@ function adim(d, dt) {
       if (ny * d.g > 0) a.destek = true;
       if (ny * d.g < 0) b.destek = true;
     }
-    const j = Math.max(0, p.derin - 0.015) * p.mn * 0.65;
-    a.x -= nx * j * a.im; a.y -= ny * j * a.im; a.aci -= j * p.an * a.ia;
-    b.x += nx * j * b.im; b.y += ny * j * b.im; b.aci += j * p.bn * b.ia;
+    if (a.sekil === 'daire' && b.sekil === 'daire') { // ağırların arasında kalan küçük, ezilmeden onları aralasın
+      const u = Math.sqrt(a.im); const v = Math.sqrt(b.im); const j = Math.max(0, p.derin - 0.015) * 0.65 / (u + v);
+      a.x -= nx * j * u; a.y -= ny * j * u; b.x += nx * j * v; b.y += ny * j * v;
+    } else {
+      const j = Math.max(0, p.derin - 0.015) * p.mn * 0.65;
+      a.x -= nx * j * a.im; a.y -= ny * j * a.im; a.aci -= j * p.an * a.ia;
+      b.x += nx * j * b.im; b.y += ny * j * b.im; b.aci += j * p.bn * b.ia;
+    }
     d.temas.push(p);
   }
   for (const c of l) if (c.im && !c.uyku) {

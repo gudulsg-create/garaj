@@ -47,7 +47,7 @@ test('Kafa Topu: galibiyet ve gol sıralanır, beraberlik kimseye yazılmaz, kur
 });
 test('Garaj Dövüşü: galibiyet ve aldığı raund sıralanır; oynanmamış dövüş kayda girmez, kural kabul eder', () => {
   const z = Date.now(); const l = [dovusKaydi(['a', 'b'], 'a', [2, 1], 'a'), dovusKaydi(['a', 'c'], 'c', [0, 2], 'c'), dovusKaydi(['a', 'b'], 'a', [1, 0], 'a')]; assert.deepEqual(l[0], { o: 'dovus', y: 'a', k: { a: { g: 1, p: 2 }, b: { g: 0, p: 1 } } });
-  assert.equal(dovusKaydi(['a', 'b'], 'berabere', [0, 0], 'a'), null, 'sürüm uyuşmazlığı ya da iki tarafın kopması'); assert.equal(dovusKaydi(['a', 'b'], undefined, [0, 0], 'a'), null);
+  assert.equal(dovusKaydi(['a', 'b'], 'berabere', [0, 0], 'a'), null, 'sürüm uyuşmazlığı ya da iki tarafın kopması'); assert.equal(dovusKaydi(['a', 'b'], 'berabere', [1, 1], 'a'), null, 'üç raundun sonunda berabere'); assert.equal(dovusKaydi(['a', 'b'], undefined, [0, 0], 'a'), null);
   const b = bul(siralamaBolumleri({ ...bos, sonuc: Object.fromEntries(l.map((x, i) => [i, { ...x, z: z + i }])) }), 'dovus'); assert.equal(b.ad, 'Garaj Dövüşü'); assert.deepEqual(olcut(b, 'galibiyet'), [['a', 2, 1], ['c', 1, 2]]); assert.deepEqual(olcut(b, 'raund'), [['a', 3, 1], ['c', 2, 2], ['b', 1, 3]]);
   const d = kur(); assert.ok(d.yaz('ua', 'oyunsonu/ABCD-1', { ...l[0], z })); assert.equal(d.yaz('ub', 'oyunsonu/ABCD-1', { ...l[0], y: 'b', z }), false, 'iki telefon da yazar, ilki kalır');
 });

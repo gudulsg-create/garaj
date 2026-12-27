@@ -9,6 +9,7 @@ import { YER_AD } from './yerler.js';
 import { onHazirla } from './varlik.js';
 import { sesAc, cal } from './ses.js';
 import { dongu } from '../atari/cizim.js';
+import { efekt } from '../../platform/efekt.js';
 import { onlineMumkun, uyeleriGetir } from '../../platform/bulut.js';
 import { aktifUye, uyeDinle, fotoAl, avatarHtml, lakaplariAl } from '../../platform/online.js';
 
@@ -33,7 +34,7 @@ export function baslat(kok) {
       <h3>Dövüş yeri</h3><div class="kl-parkur gd-iki" role="group" aria-label="Dövüş yeri">${YER.map(([id, ad]) => `<button type="button" data-yer="${id}" aria-pressed="${ayar.arena === id}"><i style="background-image:url(dovus/yer-${id}.webp)"></i><b>${ad}</b></button>`).join('')}</div>
       <h3>Botun gücü</h3><div class="kl-parkur" role="group" aria-label="Botun gücü">${ZOR.map(([id, ad]) => `<button type="button" data-zor="${id}" aria-pressed="${ayar.zor === id}"><b>${ad}</b></button>`).join('')}</div>
       <button type="button" class="ana kt-basla" data-basla>Bota karşı dövüş</button><button type="button" data-ders>Nasıl oynanır? Alıştırma</button></section>
-      <p class="not at-not">Yüzler profil fotoğraflarından gelir. İki raundu alan kazanır. Karakter modelleri: <a href="dovus/LISANS.txt" target="_blank" rel="noopener">Microsoft Rocketbox (MIT)</a>.</p>${YUZ_PENCERE}</div>`;
+      <p class="not at-not">Yüzler profil fotoğraflarından gelir. İki raundu alan kazanır; üçüncü raund da berabereyse maç berabere biter. Karakter modelleri: <a href="dovus/LISANS.txt" target="_blank" rel="noopener">Microsoft Rocketbox (MIT)</a>.</p>${YUZ_PENCERE}</div>`;
     kok.querySelectorAll('.kt-serit').forEach((e, i) => { if (kaydi[i] !== undefined) e.scrollLeft = kaydi[i]; else { const s = e.querySelector('[aria-pressed=true]'); if (s) e.scrollLeft = s.offsetLeft - e.offsetLeft - 60; } });
   };
   const oyna = (dersli) => {
@@ -53,7 +54,7 @@ export function baslat(kok) {
       if (!ders && agirMi(s) && (yarim = !yarim)) { V.ilerle(yarimKare(s)); return; } // nakavt ağır çekim
       adim(s, V.tus(), ders ? dersRakip(ders, s) : botTus(bot, s, 1)); V.olaylar(s.olay, s); for (const o of s.olay) if (o.ad === 'vurdu') ozet[o.i]++;
       if (ders && s.faz === 'dovus') { const d = dersAdim(ders, s); if (d === 'tamam') { cal('dolu'); dersYaz(true); } else if (d === 'gecti') dersYaz(); else if (d === 'bitti') { ders = null; durdu = true; V.ders(''); V.panel('<h2>Hazırsın!</h2><p>Temel hareketlerin hepsini yaptın.</p><button type="button" class="ana" data-gd="rovans">Dövüşe çık</button><button type="button" data-gd="kadro">Seçime dön</button>'); return; } }
-      const m = s.olay.find((o) => o.ad === 'macbitti'); if (m) { bitti = true; cal(m.kazanan ? 'maglup' : 'galip'); V.panel(`<h2>${m.kazanan ? `${esc(kisi[1].ad)} kazandı` : 'Kazandın!'}</h2><p>Raund ${s.o[0].galip}–${s.o[1].galip}, vuruş ${ozet[0]}–${ozet[1]}</p>${m.kazanan ? '<button type="button" class="ana" data-gd="rovans">Rövanş</button>' : '<button type="button" class="ana" data-gd="sonraki">Sıradaki rakip</button><button type="button" data-gd="rovans">Rövanş</button>'}<button type="button" data-gd="kadro">Seçime dön</button>`, 'sonuc'); }
+      const m = s.olay.find((o) => o.ad === 'macbitti'); if (m) { bitti = true; if (m.kazanan < 0) efekt('beraber'); else cal(m.kazanan ? 'maglup' : 'galip'); V.panel(`<h2>${m.kazanan < 0 ? 'Berabere' : m.kazanan ? `${esc(kisi[1].ad)} kazandı` : 'Kazandın!'}</h2><p>Raund ${s.o[0].galip}–${s.o[1].galip}, vuruş ${ozet[0]}–${ozet[1]}</p>${m.kazanan ? '<button type="button" class="ana" data-gd="rovans">Rövanş</button>' : '<button type="button" class="ana" data-gd="sonraki">Sıradaki rakip</button><button type="button" data-gd="rovans">Rövanş</button>'}<button type="button" data-gd="kadro">Seçime dön</button>`, 'sonuc'); }
       V.ilerle(s, bitti, !!ders);
     }, () => V.ciz());
     const gizli = () => { if (document.hidden && !bitti && !durdu) { durdu = true; V.panel(MOLA); } }; document.addEventListener('visibilitychange', gizli);
