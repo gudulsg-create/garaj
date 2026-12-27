@@ -187,3 +187,5 @@ tr.ben td{background:light-dark(#ffe9f0,#3a1f45);color:var(--ink)}tr.ben td:firs
 .calisma{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:12px}.calisma button{display:grid;justify-items:center;gap:4px;padding:9px 2px;font-size:13px;min-height:64px}.calisma svg{width:26px;height:26px}.calisma button[aria-pressed=true]{background:var(--koyu);color:var(--lila);box-shadow:0 0 0 2px var(--vur)}
 .etki{background:var(--pan);border-radius:16px;padding:14px}.etki b{font-size:18px;font-weight:800}.etki p{margin:2px 0 8px}.etki div{display:flex;flex-wrap:wrap;gap:6px}.etki span{border-radius:8px;padding:2px 9px;font-weight:700;font-size:14px;color:#fff}.arti{background:#127a4a}.eksi{background:#b3261e}
 #kayit{font-size:13px;min-height:18px;color:#c9f7d6}
+
+.rakip-plan{display:flex;align-items:center;gap:12px;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:var(--pan)}.rakip-plan p{margin:0}.rakip-plan b,.rakip-plan span{display:block}.rakip-plan span{margin-top:2px;font-size:.93rem;line-height:1.4}

@@ -24,20 +24,25 @@ function yerlestir(k, yer, secili) {
 const SUR = [35, 50, 65];
 /** Taktiğin bu rakibe karşı değeri: kendi pozisyonları eksi verdikleri. Denenmemiş rakibe dengeli bakılır. */
 const deger2 = (a, b, fark) => { const e = Math.log(eslesme(a, b)); const y = Math.log(eslesme(b, a)); return e - y + kisa(fark) * (e + y) * 0.5; };
+/** Rakipten beklenen plan. Arkadaşların takımında son maçtaki planı; ötekilerde alışkanlığı ve güç farkı: zayıf olan geride bekler, güçlü olan önde basar. */
+export function beklenen(s, r, fark) {
+  const son = (r !== null && s.sonT?.[r]) || { dizilis: '4-4-2', tarz: 'yok', baski: 50, tempo: 50, cizgi: 'orta', markaj: 'alan', sertlik: 'normal' }; if (r === null || s.menajer?.[r]) return son;
+  const sur = (n) => Math.max(10, Math.min(90, 50 - fark * n)); return { ...son, dizilis: fark > 4 ? '5-3-2' : son.dizilis, tarz: fark > 5 ? 'kontra' : son.tarz, cizgi: fark > 4 ? 'geri' : fark < -4 ? 'on' : 'orta', baski: sur(2.5), tempo: sur(2), markaj: 'alan', sertlik: 'normal' };
+}
 const kisa = (x) => Math.max(-0.6, Math.min(0.6, x / 10));
 /**
  * Menajerin otodaki kararlarını verir; m: {taktik, on, calisma, oto} yerinde değişir, nedenler m.neden'e yazılır.
  * elle: bugün elle yapılan kararların harfleri, onlara dokunulmaz.
  */
 export function otoUygula(s, k, m, elle = '') {
-  const oto = (h) => m.oto.includes(h) && !elle.includes(h); const D = s.durum[k]; m.neden = {}; m.taktik = { ...m.taktik }; const r = rakibi(s, k); const fark = r === null ? 0 : (KULUP_BILGI[k]?.guc ?? 75) - (KULUP_BILGI[r]?.guc ?? KULUPLER[r].duzey ?? 75); const b = (r !== null && s.sonT?.[r]) || { dizilis: '4-4-2', tarz: 'yok', baski: 50, tempo: 50, cizgi: 'orta', markaj: 'alan', sertlik: 'normal' }; const biliyor = r !== null && !!s.sonT?.[r];
+  const oto = (h) => m.oto.includes(h) && !elle.includes(h); const D = s.durum[k]; m.neden = {}; m.taktik = { ...m.taktik }; const r = rakibi(s, k); const fark = r === null ? 0 : (KULUP_BILGI[k]?.guc ?? 75) - (KULUP_BILGI[r]?.guc ?? KULUPLER[r].duzey ?? 75); const biliyor = r !== null && !!s.sonT?.[r]; const b = beklenen(s, r, fark);
   if (oto('d')) {
     const secili = oto('k') ? null : m.on; const l = Object.keys(DIZILIS).map((d) => ({ d, ...dizilisGucu(k, D, d, secili) })); const en = l.reduce((x, y) => (y.guc > x.guc + 1e-9 ? y : x)); m.taktik.dizilis = en.d; m.on = en.on;
   }
   if (oto('k')) { if (!oto('d')) m.on = enIyiOn(KULUPLER[k], D, m.taktik.dizilis); }
   m.on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); const dene = (l, yaz) => { let en = null; for (const x of l) { const a = { ...m.taktik, ...yaz(x) }; const n = deger2(a, b, fark); if (!en || n > en.n + 1e-9) en = { x: yaz(x), n }; } Object.assign(m.taktik, en.x); };
-  if (oto('t')) { dene(Object.keys(TARZ), (tarz) => ({ tarz })); m.neden.t = biliyor ? 'Rakibin son maçtaki düzenine karşı seçildi.' : 'Rakibin henüz maçı yok, kadrona göre seçildi.'; }
-  if (oto('s')) { dene(Object.keys(CIZGI).flatMap((cizgi) => Object.keys(MARKAJ).map((markaj) => ({ cizgi, markaj }))), (x) => x); m.taktik.sertlik = 'normal'; m.neden.s = biliyor ? 'Rakibin son maçtaki oyununa göre kuruldu.' : 'Dengeli savunma.'; }
+  if (oto('t')) { dene(Object.keys(TARZ), (tarz) => ({ tarz })); m.neden.t = biliyor ? 'Rakibin son maçına ve gücüne göre seçildi.' : 'Rakibin henüz maçı yok, kadrona göre seçildi.'; }
+  if (oto('s')) { dene(Object.keys(CIZGI).flatMap((cizgi) => Object.keys(MARKAJ).map((markaj) => ({ cizgi, markaj }))), (x) => x); m.taktik.sertlik = 'normal'; m.neden.s = biliyor ? 'Rakibin son maçına ve gücüne göre kuruldu.' : 'Dengeli savunma.'; }
   if (oto('b')) { dene(SUR.flatMap((baski) => SUR.map((tempo) => ({ baski, tempo }))), (x) => x); m.neden.b = fark > 3 ? 'Favorisin, oyunu hızlandırır.' : fark < -3 ? 'Rakip güçlü, oyunu yavaşlatır.' : 'Güçler yakın, dengeli oynar.'; }
   if (oto('a')) { const [c, n] = otoCalisma(s, k); m.calisma = c; m.neden.a = n; } return m;
 }

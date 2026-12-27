@@ -99,7 +99,7 @@ function etkile(s, k, i, x, t, lig, aday) {
   const yeniCeza = new Set(x.olay.filter((o) => o.t === i && ['sari', 'ikinci', 'kirmizi', 'sakat'].includes(o.tur)).map((o) => o.o));
   D.forEach((o, j) => {
     if (o.gitti) return; const dk = x.sure[i][j] ?? 0; const oy = KULUPLER[k].oyuncular[j]; const yas = oy.yas ?? 22; if (aday && dk >= 30) aday.push({ k, i: j, mv: oy.mv, p: macPuani(x, i, j, dk, oy.mv, zar(`${s.tohum}|puan|${s.hafta}|${k}|${j}`)()) });
-    if (dk) { if (lig) o.mac++; o.kond -= dk / 90 * (oy.mv === 'K' ? 3 : 14 + (t.baski - 50) * 0.09 + (t.tempo - 50) * 0.06 + Math.max(0, yas - 30) * 0.6); o.moral += puan * 5 + 1; } else o.moral += puan * 2 - (o.sakat ? 0 : 1);
+    if (dk) { if (lig) o.mac++; o.kond -= dk / 90 * (oy.mv === 'K' ? 3 : 14 + (t.baski - 50) * 0.06 + (t.tempo - 50) * 0.04 + Math.max(0, yas - 30) * 0.6); o.moral += puan * 5 + 1; } else o.moral += puan * 2 - (o.sakat ? 0 : 1);
     if (cezali.has(j) && o.ceza) o.ceza--; if (o.sakat && !yeniCeza.has(j)) o.sakat--;
     o.kond = toparla(o.kond); o.moral = Math.round(kis(o.moral + (55 - o.moral) * 0.06, 5, 100));
   });

@@ -57,9 +57,9 @@ export function eslesme(a, b) {
   if (b.cizgi === 'on') c *= a.tarz === 'kontra' || a.tarz === 'uzun' ? 1.03 : 0.95; if (a.cizgi === 'on') c *= 1.01;
   if (b.markaj === 'adam') c *= a.tarz === 'pas' ? 0.94 : a.tarz === 'kanat' ? 1.05 : 1.01;
   c *= { yumusak: 1.04, normal: 1, sert: 0.95 }[b.sertlik];
-  c *= 1 + 0.07 * (a.baski - 50) / 50;                       // baskı yapan topu önde kazanır
-  c *= 1 + 0.07 * (b.baski - 50) / 50;                       // ama arkası da açılır
-  c *= 1 + 0.13 * (a.tempo - 50) / 50 + 0.12 * (b.tempo - 50) / 50; // tempo iki tarafa da pozisyon verir
+  c *= 1 + 0.12 * (a.baski - 50) / 50;                       // baskı yapan topu önde kazanır
+  c *= 1 + 0.04 * (b.baski - 50) / 50;                       // ama arkası da açılır
+  c *= 1 + 0.15 * (a.tempo - 50) / 50 + 0.10 * (b.tempo - 50) / 50; // tempo iki tarafa da pozisyon verir
   return c;
 }
 
@@ -98,7 +98,7 @@ export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tara
     for (const i of r() < 0.5 ? [0, 1] : [1, 0]) {
       const x = xg[i] / 97 * yorgun; const ne = r();
       if (ne < x) {
-        const pen = r() < 0.09; const saha = T[i].on.filter((y) => y.yer !== 'K'); const vur = pen ? saha.reduce((a, b) => (yerGucu(b.o, 'F') > yerGucu(a.o, 'F') ? b : a)) : sec(saha, (y) => ({ D: 0.32, O: 1, F: 2.6 }[y.yer]) * Math.exp((y.o.guc - 75) / 24) * (y.o.mv.includes('F') ? 1.35 : 1), r);
+        const pen = r() < 0.09; const saha = T[i].on.filter((y) => y.yer !== 'K'); const vur = pen ? saha.reduce((a, b) => (yerGucu(b.o, 'F') > yerGucu(a.o, 'F') ? b : a)) : sec(saha, (y) => ({ D: 0.32, O: 1, F: 1.7 }[y.yer]) * Math.exp((y.o.guc - 75) / 24) * (y.o.mv.includes('F') ? 1.2 : 1), r);
         const asist = !pen && r() < 0.74 ? sec(saha.filter((y) => y !== vur), (y) => ({ D: 0.55, O: 1.5, F: 1.1 }[y.yer]) * Math.exp((y.o.guc - 75) / 14), r) : null;
         skor[i]++; sut[i]++; isabet[i]++; yaz(dk, i, pen ? 'penalti' : 'gol', vur.o, asist?.o);
       } else if (ne < x * 8.2 && T[i].on.length > 1) {

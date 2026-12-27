@@ -53,8 +53,10 @@ export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = e
 /** Oyuncuna bugün gelen teklif: {k, ucret} ya da null (bugün ilgilenen yok). */
 export function teklif(s, k, i) {
   if (donem(s) < 0) return null; const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
-  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || s.kasa[j] >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
+  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length + bagli(s, j).n < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || bosKasa(s, j) >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
 }
+/** Üyeler arası en düşük bedel: değerin %60'ı. Yıldızlar bedavaya el değiştirmesin. */
+export const enAzBedel = (o) => Math.max(0.1, Math.ceil(deger(o) * 6) / 10);
 export function satEngel(k, i) { const l = kadrosu(k); const o = KULUPLER[k].oyuncular[i]; if (l.length <= 18) return 'En az 18 oyuncun kalmalı.'; if (o.mv === 'K' && l.filter((x) => x.mv === 'K').length <= 2) return 'En az 2 kalecin kalmalı.'; return null; }
 export function sat(s, k, i) { const t = teklif(s, k, i); const e = !t ? 'Bugün teklif yok.' : satEngel(k, i); if (e) return e; tasi(s, k, i, t.k, t.ucret); return null; }
 /** Coini kulüp kasasına çevirir; dönem başına sınır var. Eklenen coini döner. */
