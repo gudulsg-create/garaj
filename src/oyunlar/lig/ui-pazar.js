@@ -8,7 +8,7 @@ import { mevkiYaz } from './mevki.js';
 import { takimAc } from './ui-takim.js';
 import { KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, ligTablo, geceMaclari, kupaKulupleri, kupaMaci, kupaYeri, kupasi, kupaSampiyonu } from './kupa.js';
 
-export const para = (x) => `${x.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} Mn €`;
+export const para = (x) => `${x.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} Mn €`;
 
 /** Günün iki fırsatı: oyuncu, en yüksek teklif, son teklifler. */
 function firsatlar(s, { esc, arma, grup }) {

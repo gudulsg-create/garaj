@@ -21,7 +21,9 @@ export const kulupOku = (x) => (x?.k !== undefined && x.i > 99 ? { ...x, k: x.k 
 
 /** Maç ödüllerinin hediye kayıtları: [[kimlik, {u, n}]]. Kimlik sezon, gün ve üyeden oluşur; kayıt değiştirilemediği için aynı maç iki kez ödenmez. */
 const macKimlik = (no, gun, u) => `mac${no}-${gun}-${u}`;
-const macKayit = (no, s) => macOdulleri(s).map((x) => [macKimlik(no, x.gun, x.u), { u: x.u, n: x.n }]);
+/** Bir hediye kaydına sığmayan ödülün parçaları: ilki ek almaz, sonrakiler -2, -3… */
+const parcala = (n) => Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR));
+const macKayit = (no, s) => macOdulleri(s).flatMap((x) => parcala(x.n).map((n, p) => [`${macKimlik(no, x.gun, x.u)}${p ? `-${p + 1}` : ''}`, { u: x.u, n }]));
 /** Son saniyede gönderilen taktik ve transferler ulaşsın diye ödeme maçtan bu kadar sonra yapılır. */
 const ODUL_BEKLE = 60_000;
 
@@ -111,7 +113,7 @@ export function canliKur(G) {
   };
   const acForm = () => `<label for="g-gun">İlk maç günü</label><select id="g-gun">${Array.from({ length: 7 }, (_, i) => i + 2).map((n) => `<option value="${n}">${tarihYaz(aksam(G.simdi(), n))}</option>`).join('')}</select><div><button class="ana" data-is="g-ac">Sezonu aç</button></div>`;
   const odulKayit = (s) => [...sezonOdulu(s), ...macKayit(no, s)].filter(([id]) => !G.veri().hediye?.[id]);
-  const sezonOdulu = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => { const n = Math.round(x.n); return Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => [`lig${no}-${i}-${p}`, { u: x.u, n: Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR) }]); });
+  const sezonOdulu = (s) => coinHareketleri(s).filter((x) => x.n > 0).flatMap((x, i) => parcala(Math.round(x.n)).map((n, p) => [`lig${no}-${i}-${p}`, { u: x.u, n }]));
   G.dinle('lig/sezon', (v) => { sezonlar = v ?? {}; const son = Math.max(0, ...Object.keys(sezonlar).filter((x) => sezonlar[x]).map(Number)); if (son && son !== no) sezonAc(son); else { S = sezonlar[no] ?? null; } degisti(); }, () => { hata = 'Lig kayıtları okunamadı. Garaj güncellenmiş ama veritabanı kuralları henüz yüklenmemiş olabilir.'; bildir(); }).then((k) => kapat.push(k)).catch(() => { hata = 'Bağlantı kurulamadı.'; bildir(); });
   const saat = setInterval(tik, 2000); return O;
 }

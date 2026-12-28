@@ -4,9 +4,9 @@ import { DIZILIS } from './motor.js';
 /** Hattaki kişi sayısına göre soldan sağa yer adları [ad, kısa]. OO: 4-2-3-1'in öndeki orta hattı. */
 const YERAD = {
   D: { 3: [['Sol stoper', 'STP'], ['Orta stoper', 'STP'], ['Sağ stoper', 'STP']], 4: [['Sol bek', 'SLB'], ['Sol stoper', 'STP'], ['Sağ stoper', 'STP'], ['Sağ bek', 'SĞB']], 5: [['Sol bek', 'SLB'], ['Sol stoper', 'STP'], ['Orta stoper', 'STP'], ['Sağ stoper', 'STP'], ['Sağ bek', 'SĞB']] },
-  O: { 2: [['Sol orta saha', 'SLO'], ['Sağ orta saha', 'SĞO']], 3: [['Sol orta saha', 'SLO'], ['Merkez orta saha', 'MO'], ['Sağ orta saha', 'SĞO']], 4: [['Sol kanat', 'SLK'], ['Sol orta saha', 'SLO'], ['Sağ orta saha', 'SĞO'], ['Sağ kanat', 'SĞK']], 5: [['Sol kanat', 'SLK'], ['Sol orta saha', 'SLO'], ['Merkez orta saha', 'MO'], ['Sağ orta saha', 'SĞO'], ['Sağ kanat', 'SĞK']] },
-  OO: { 3: [['Sol kanat', 'SLK'], ['Oyun kurucu', 'OK'], ['Sağ kanat', 'SĞK']] },
-  F: { 1: [['Santrfor', 'SNT']], 2: [['Sol forvet', 'SLF'], ['Sağ forvet', 'SĞF']], 3: [['Sol açık', 'SLA'], ['Santrfor', 'SNT'], ['Sağ açık', 'SĞA']] },
+  O: { 2: [['Sol orta saha', 'SLO'], ['Sağ orta saha', 'SĞO']], 3: [['Sol orta saha', 'SLO'], ['Merkez orta saha', 'MOF'], ['Sağ orta saha', 'SĞO']], 4: [['Sol kanat', 'SLK'], ['Sol orta saha', 'SLO'], ['Sağ orta saha', 'SĞO'], ['Sağ kanat', 'SĞK']], 5: [['Sol kanat', 'SLK'], ['Sol orta saha', 'SLO'], ['Merkez orta saha', 'MOF'], ['Sağ orta saha', 'SĞO'], ['Sağ kanat', 'SĞK']] },
+  OO: { 3: [['Sol kanat', 'SLK'], ['Oyun kurucu', 'OOF'], ['Sağ kanat', 'SĞK']] },
+  F: { 1: [['Santrfor', 'SF']], 2: [['Sol forvet', 'SLF'], ['Sağ forvet', 'SĞF']], 3: [['Sol açık', 'SO'], ['Santrfor', 'SF'], ['Sağ açık', 'SA']] },
 };
 const yerleri = (d) => [['Kaleci', 'KL'], ...DIZILIS[d].flatMap(([m, n], i) => YERAD[m === 'O' && DIZILIS[d][i - 1][0] === 'O' ? 'OO' : m][n])];
 export const yerAdi = (d, ix) => yerleri(d)[ix][0];

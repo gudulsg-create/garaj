@@ -10,7 +10,7 @@ test('her kulübün sayfasında bütün kadrosu, statı ve tesisi durur; giden o
     KULUPLER[k].oyuncular[3].gitti = true; const h = takimEkrani(s, k, Y()); KULUPLER[k].oyuncular[3].gitti = false; assert.doesNotMatch(h, /undefined|NaN|null/, KULUPLER[k].ad); assert.ok(h.includes(esc(KULUPLER[k].ad)));
     for (const o of KULUPLER[k].oyuncular) assert.equal(h.includes(`data-toy="${o.i}"`), o.i !== 3, `${KULUPLER[k].ad} ${o.ad}`);
   }
-  const h = takimEkrani(s, 0, Y()); for (const x of ['RAMS Park', '53.387', 'Kemerburgaz Metin Oktay Tesisleri', '<h4>Sağ bek</h4>', '<h4>Sol kanat</h4>', '<h4>Defansif orta saha</h4>']) assert.ok(h.includes(x), x);
+  const h = takimEkrani(s, 0, Y()); for (const x of ['RAMS Park', '53.387', 'Kemerburgaz Metin Oktay Tesisleri', '<h4>Kaleci</h4>', '<h4>Defans</h4>', '<h4>Orta saha</h4>', '<h4>Hücum</h4>', '<small>SĞB']) assert.ok(h.includes(x), x);
 });
 test('sıra, puan, oynanan ve sıradaki maç oyundaki sonuçlardan gelir', () => {
   const s = yeniSezon(5, 'takim2', 1); assert.match(takimEkrani(s, 1, Y()), /Henüz maç oynamadı/); for (let i = 0; i < 4; i++) haftaOyna(s); const t = puanDurumu(s.sonuc); const i = t.findIndex((x) => x.k === 1); const h = takimEkrani(s, 1, Y());

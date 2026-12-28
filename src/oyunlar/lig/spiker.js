@@ -6,6 +6,7 @@ import { kisaAd } from './anlatim.js';
 const SOZ = {
   basla: ['{e}, {d} karşısında. {h} düdüğü çalıyor!', 'Koltuklar dolu, çaylar hazır. {e}, {d}. Başlıyoruz!', 'İyi akşamlar. {e} ile {d} sahada. {h} düdüğü çalıyor!'],
   gol: { pas: ['Ne güzel paslaştılar!', 'Sabırla geldiler, sonunu getirdiler!'], kontra: ['Üç pasta kaleye indiler!', 'Savunma yakalandı!'], kanat: ['Kanattan geldi, içeride bitti!', 'Orta tam yerineydi!'], uzun: ['Uzun top savunmayı aştı!', 'Seken topta en hızlı oydu!'], sut: ['Uzaktan ne vurdu öyle!', 'Kaleci uzandı, yetişemedi!'] },
+  frikik: ['Frikikten, barajın üstünden!', 'Bu frikiğe kaleci ne yapsın!'], korner: ['Korner geldi, kafa vuruldu!', 'Köşe vuruşu tam yerineydi!'],
   penalti: ['Penaltıda şaşırmadı!', 'Beyaz noktadan köşeye!'], kurtaris: ['{o} vurdu, kaleci {o2} çıkardı!', 'Kurtarış! {o2} geçit vermedi!', '{o} denedi, {o2} son anda uzandı!'],
   direk: ['Direk! {o} çok yaklaştı!', '{o} vurdu, direkten döndü!'], kacti: ['{o} vurdu, dışarı!', '{o}! Olmadı, top auta gitti.', 'Kaçtı! {o} inanamıyor.'],
   sari: ['Sarı kart, {o}.', 'Hakem sarı kartını çıkardı: {o}.'], ikinci: ['İkinci sarıdan kırmızı! {o} oyun dışında!'], kirmizi: ['Kırmızı kart! {o} oyun dışında!'],
@@ -24,7 +25,7 @@ const koy = (s, v) => s.replace(/\{(\w+)\}/g, (_, a) => v[a]);
 /** Olayın okunacak cümleleri. sk: olaydan sonraki skor. */
 export function olaySozu(m, x, sk) {
   const k = [m.e, m.d]; const o = KULUPLER[k[x.t]].oyuncular; const o2 = (x.tur === 'kurtaris' ? KULUPLER[k[1 - x.t]].oyuncular : o)[x.o2]; const v = { o: soyAd(o[x.o].ad), o2: o2 ? soyAd(o2.ad) : '', k: KULUPLER[k[x.t]].ad };
-  let l = x.tur === 'gol' ? SOZ.gol[m.t[x.t].tarz] : SOZ[x.tur]; if (!o2) { const z = l.filter((c) => !c.includes('{o2}')); l = z.length ? z : ['{o} vurdu, kaleci çıkardı!']; } const c = koy(l[karma(`${m.h}|s|${x.dk}|${x.o}`) % l.length], v);
+  let l = x.n ? SOZ[x.n] : x.tur === 'gol' ? SOZ.gol[m.t[x.t].tarz] : SOZ[x.tur]; if (!o2) { const z = l.filter((c) => !c.includes('{o2}')); l = z.length ? z : ['{o} vurdu, kaleci çıkardı!']; } const c = koy(l[karma(`${m.h}|s|${x.dk}|${x.o}`) % l.length], v);
   return x.tur === 'gol' || x.tur === 'penalti' ? [...GOL[karma(`${m.h}|g|${x.dk}|${x.o}`) % GOL.length], `${v.o}!`, x.tur === 'gol' && o2 ? `${c} Pası veren ${v.o2}.` : c, skorSozu(m, sk)] : [c];
 }
 /** Türkçe seslerden en uygunu. null: cihazda Türkçe yok; undefined: liste henüz gelmedi, cihaz kendi seçsin. */

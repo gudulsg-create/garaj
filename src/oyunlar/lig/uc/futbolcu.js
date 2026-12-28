@@ -30,6 +30,9 @@ export function futbolcuAgi() {
   }
   let arka = 0; for (let i = 0; i < n; i++) if (parca[i] === 1 && Math.abs(p(i, 0)) < 0.09 && p(i, 1) > 1.22 && p(i, 1) < 1.42) arka = Math.min(arka, p(i, 2)); return { veri, kemik, sira, parca: FUTBOLCU.parca, no: [0, 1.32 - BEL[1], arka - 0.006 - BEL[2]] };
 }
+/** Kaptan bandının (y ekseninde birim bilezik) sol üst koldaki yeri; kol kemiğiyle birlikte döner. */
+const BANT = (() => { const [a, b] = [J.omuzL, J.dirsekL]; const R = sarkit(a, b); const T = new Float32Array(16); for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) T[i * 4 + j] = R[j * 4 + i]; T[15] = 1; return carp4(tasi(a.map((x, i) => x + (b[i] - x) * 0.43 - [0.007, 0.006, 0.009][i])), T); })();
+export const bantYeri = (ke) => carp4(ke.subarray(48, 64), BANT);
 /** Sırt numarasının dünya matrisi. */
 export const sirtNo = (sirt, no) => carp4(sirt, yerlestir(...no, 0.05, 0, 0, [-0.12, 0.125, 0.12]));
 /** Deneme için: bir köşenin duruştaki yeri. */

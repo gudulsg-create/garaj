@@ -5,11 +5,12 @@ const GENEL = { K: ['Kaleci', 'KL'], D: ['Defans', 'DEF'], DO: ['Defans / orta s
 const kodlar = (o) => (o.yer ? o.yer.split(' ') : []);
 /** "Sağ bek, stoper": önce asıl mevkisi, sonra oynadığı öteki yerler. */
 export const mevkiYaz = (o) => kodlar(o).map((k, i) => (i ? MEVKI_AD[k].toLocaleLowerCase('tr') : MEVKI_AD[k])).join(', ') || GENEL[o.mv][0];
-/** Mevki başlığı altındaki satır için: "stoper de oynar". Tek mevkisi olanda boştur. */
-export const mevkiEk = (o) => { const l = kodlar(o).slice(1).map((k) => MEVKI_AD[k].toLocaleLowerCase('tr')); return l.length ? `${l.join(' ve ')} ${/[aıou][^aeıioöuü]*$/.test(l.at(-1)) ? 'da' : 'de'} oynar` : ''; };
-export const mevkiKisa = (o) => kodlar(o)[0] ?? GENEL[o.mv][1];
-/** Kadroyu asıl mevkiye göre ayırır, kaleden forvete: [{ad, l}]. Grup içinde güçlü oyuncu önde. */
-export function mevkiGruplari(l) {
-  const sira = [...Object.values(MEVKI_AD), ...Object.values(GENEL).map((x) => x[0])]; const G = new Map(); for (const o of l) { const k = kodlar(o)[0]; const ad = k ? MEVKI_AD[k] : GENEL[o.mv][0]; G.set(ad, [...(G.get(ad) ?? []), o]); }
-  return [...G].sort((a, b) => sira.indexOf(a[0]) - sira.indexOf(b[0])).map(([ad, x]) => ({ ad, l: x.sort((a, b) => b.guc - a.guc) }));
-}
+/** Ekranda yazan kısaltmalar. Forvet de oynayan kanat oyuncusu açıktır: SA ya da SO, sonra kanadı. */
+const KISA = { DOS: 'DOF', MO: 'MOF', OK: 'OOF', SNT: 'SF' }; const ACIK = { SĞK: 'SA', SLK: 'SO' };
+const kisalar = (o) => { const l = kodlar(o).flatMap((k) => (ACIK[k] && o.mv.includes('F') ? (o.mv === 'F' ? [ACIK[k]] : [ACIK[k], k]) : [KISA[k] ?? k])); return l.length ? l : [GENEL[o.mv][1]]; };
+/** Oynadığı bütün mevkiler, asıl mevkisi başta: "SĞB/STP". */
+export const mevkiKod = (o) => kisalar(o).join('/');
+export const mevkiKisa = (o) => kisalar(o)[0];
+const HAT = [['Kaleci', ['KL']], ['Defans', ['SĞB', 'SLB', 'STP', 'DEF']], ['Orta saha', ['DOF', 'MOF', 'OOF', 'SĞK', 'SLK', 'ORT']], ['Hücum', ['SA', 'SO', 'KNT', 'SF', 'FRV']]];
+/** Kadroyu kaleden hücuma dört hatta ayırır: [{ad, l}]. Hat içinde mevki sırası, aynı mevkide güçlü oyuncu önde. */
+export const mevkiGruplari = (l) => HAT.map(([ad, sira]) => ({ ad, l: l.filter((o) => sira.includes(mevkiKisa(o))).sort((a, b) => sira.indexOf(mevkiKisa(a)) - sira.indexOf(mevkiKisa(b)) || b.guc - a.guc) })).filter((x) => x.l.length);

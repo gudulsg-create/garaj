@@ -1,6 +1,7 @@
 // Garaj Ligi — para ve transfer (saf): oyuncu değeri, kulüp kasası, dönemler, günün listesi, alım ve satım. Paralar milyon €.
 import { KULUPLER, LIG_N, SERBEST, kadroKur } from './kadro.js';
 import { zar, karistir, kis } from './ortak.js';
+import { yeniKural } from './gorev.js';
 
 export const GIRIS = 500;
 /** Grup sezonuna giriş: ilk sezon ücretsiz. src/platform/coin-mantik.js aynı kuralı uygular. */
@@ -10,6 +11,8 @@ export const EK_SINIR = 5000;
 export const KADRO_SINIR = 32;
 export const COIN_M = 100; // 100 coin = 1 milyon €
 const yuvar = (x) => Math.round(x * 10) / 10;
+/** Kasa yeni kuralda 10 bin €'ya kadar tutulur ki 750 ve 350 binlik primler yuvarlanmasın; önceki günler eskisi gibi. */
+const kasaYuvar = (s, x) => (yeniKural(s) ? Math.round(x * 100) / 100 : yuvar(x));
 export const DONEM = [{ ad: 'Sezon başı transfer dönemi', a: 0, b: 3 }, { ad: 'Ara transfer dönemi', a: 17, b: 20 }];
 /** Açık dönemin sırası; kapalıysa -1. */
 export const donem = (s) => DONEM.findIndex((d) => s.hafta >= d.a && s.hafta <= d.b);
@@ -24,7 +27,7 @@ const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
 export const verebilir = (k, o) => { const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
 /** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */
 export const bagli = (s, k) => (s.firsat?.l ?? []).reduce((t, x) => (x.alici === k ? { n: t.n + 1, p: t.p + x.p } : t), { n: 0, p: 0 });
-export const bosKasa = (s, k) => yuvar(s.kasa[k] - bagli(s, k).p);
+export const bosKasa = (s, k) => kasaYuvar(s, s.kasa[k] - bagli(s, k).p);
 /** Günün transfer listesi: her gün 12 oyuncu, rayiç fiyata yakın. [{k, i, ucret}] */
 export function pazar(s) {
   if (donem(s) < 0) return []; const r = zar(`${gun(s)}|pazar`); const insan = s.insan ?? [s.kulup]; const l = [];
@@ -45,8 +48,8 @@ export function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
 /** Oyuncuyu taşır: kadro, durum, kasa ve geçmiş birlikte ilerler. */
 export function tasi(s, k, i, alici, ucret) {
   const o = KULUPLER[k].oyuncular[i]; const dolu = new Set(kadrosu(alici).map((x) => x.no)); let no = o.no; if (dolu.has(no)) for (no = 2; dolu.has(no); no++);
-  const eski = k < LIG_N ? s.durum[k][i] : null; if (k < LIG_N) { s.durum[k][i] = { ...eski, gol: 0, asist: 0, mac: 0, gitti: 1 }; s.kasa[k] = yuvar(s.kasa[k] + ucret); }
-  if (alici < LIG_N) { s.durum[alici].push(eski ? { ...eski, moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }); s.kasa[alici] = yuvar(s.kasa[alici] - ucret); }
+  const eski = k < LIG_N ? s.durum[k][i] : null; if (k < LIG_N) { s.durum[k][i] = { ...eski, gol: 0, asist: 0, mac: 0, gitti: 1 }; s.kasa[k] = kasaYuvar(s, s.kasa[k] + ucret); }
+  if (alici < LIG_N) { s.durum[alici].push(eski ? { ...eski, moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }); s.kasa[alici] = kasaYuvar(s, s.kasa[alici] - ucret); }
   s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
 }
 export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
@@ -75,9 +78,9 @@ export function teklifRet(s, k, i) { const o = KULUPLER[k].oyuncular[i]; if (!o 
 export const reddedildi = (s, k, i) => s.red?.[`${k}|${i}`] === gun(s);
 export function sat(s, k, i) { const t = teklif(s, k, i); const e = !t ? 'Bugün teklif yok.' : satEngel(k, i); if (e) return e; tasi(s, k, i, t.k, t.ucret); return null; }
 /** Coini kulüp kasasına çevirir; dönem başına sınır var. Eklenen coini döner. */
-export function coinEkle(s, k, coin) { const d = donem(s); if (d < 0) return 0; s.ek ??= {}; const a = `${k}|${d}`; const n = kis(coin, 0, EK_SINIR - (s.ek[a] ?? 0)); if (n > 0) { s.ek[a] = (s.ek[a] ?? 0) + n; s.kasa[k] = yuvar(s.kasa[k] + n / COIN_M); } return n; }
+export function coinEkle(s, k, coin) { const d = donem(s); if (d < 0) return 0; s.ek ??= {}; const a = `${k}|${d}`; const n = kis(coin, 0, EK_SINIR - (s.ek[a] ?? 0)); if (n > 0) { s.ek[a] = (s.ek[a] ?? 0) + n; s.kasa[k] = kasaYuvar(s, s.kasa[k] + n / COIN_M); } return n; }
 export const ekKalan = (s, k) => (donem(s) < 0 ? 0 : EK_SINIR - (s.ek?.[`${k}|${donem(s)}`] ?? 0));
-export function gelir(s, k, m) { s.kasa[k] = yuvar(s.kasa[k] + m); }
+export function gelir(s, k, m) { s.kasa[k] = kasaYuvar(s, s.kasa[k] + m); }
 /** Açık dönemde her maç gününden önce iki bot kulüp günün listesinden oyuncu alır. */
 export function botTransfer(s) {
   if (donem(s) < 0) return; const r = zar(`${gun(s)}|bot`); const insan = s.insan ?? [s.kulup]; const bot = karistir([...Array(LIG_N).keys()].filter((k) => !insan.includes(k)), r).slice(0, 2);

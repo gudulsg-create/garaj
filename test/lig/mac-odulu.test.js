@@ -20,8 +20,8 @@ test('galibiyet 3000, beraberlik 1000, yenilgi 300; penaltıyla kazanan galip sa
 });
 test('Avrupa maçlarının ödülü kupaya göre değişir', () => {
   const n = (kupa) => [[[2, 0]], [[1, 1]], [[0, 1]], [[1, 1], [4, 2]], [[1, 1], [2, 4]]].map(([skor, pen]) => macOdulu({ e: 1, d: 2, skor, pen, kupa }, 1).n);
-  assert.deepEqual(n('sl'), [5000, 2500, 1000, 5000, 2500]); assert.deepEqual(n('al'), [4500, 2000, 750, 4500, 2000]); assert.deepEqual(n('kl'), [3500, 1500, 600, 3500, 1500]);
-  const s = sezonuKur({ ...L, sira: ['a', 'b', 'c', 'e'], tercih: { ...L.tercih, e: 'ts' } }, GUN_SAYISI); const l = macOdulleri(s); const tutar = { sl: [5000, 2500, 1000], al: [4500, 2000, 750], kl: [3500, 1500, 600], lig: [3000, 1000, 300] };
+  assert.deepEqual(n('sl'), [35000, 12000, 3000, 35000, 12000]); assert.deepEqual(n('al'), [9000, 3000, 1000, 9000, 3000]); assert.deepEqual(n('kl'), [7000, 1000, 500, 7000, 1000]);
+  const s = sezonuKur({ ...L, sira: ['a', 'b', 'c', 'e'], tercih: { ...L.tercih, e: 'ts' } }, GUN_SAYISI); const l = macOdulleri(s); const tutar = { sl: [35000, 12000, 3000], al: [9000, 3000, 1000], kl: [7000, 1000, 500], lig: [3000, 1000, 300] };
   for (const [u, c] of [['a', 'sl'], ['b', 'sl'], ['c', 'al'], ['e', 'kl']]) { const t = new Map(takvim(s, s.sahip[u]).map((m) => [m.gun, m])); const x = l.filter((y) => y.u === u); assert.ok(x.filter((y) => t.get(y.gun).kupa === c).length >= 6); for (const y of x) assert.ok(tutar[t.get(y.gun).kupa ?? 'lig'].includes(y.n)); }
 });
 test('her üyenin oynanan her maçı, lig ve Avrupa, bir kez ödül alır', () => {
@@ -48,7 +48,7 @@ test('yöneticinin telefonu ödülleri yazar: kurallardan geçer, yarım kalan t
   s.z = BAS + 2 * DK; assert.equal((await macOdulYatir(G)).gun, 1); assert.equal(s.yazma, 3); assert.ok(Object.keys(s.d.veri.coin.hediye).every((id) => ligOdulu(id)));
   await macOdulYatir(G); assert.equal(s.yazma, 3, 'ikinci kez ödenmez');
   s.kes = true; s.z = BAS + 8 * GUN + 2 * DK; await assert.rejects(macOdulYatir(G)); s.kes = false; assert.equal((await macOdulYatir(G)).gun, 9);
-  const l = macOdulleri(sezonuKur(L, 9)); assert.equal(s.yazma, l.length); const h = s.d.veri.coin.hediye; for (const u of ['a', 'b', 'c']) assert.equal(son(Object.values(h).filter((x) => x.u === u)), son(l.filter((x) => x.u === u)));
+  const l = macOdulleri(sezonuKur(L, 9)); const h = s.d.veri.coin.hediye; assert.ok(l.some((x) => x.n > 10_000), 'Şampiyonlar Ligi ödülü tek kayda sığmaz'); assert.equal(s.yazma, l.reduce((t, x) => t + Math.ceil(x.n / 10_000), 0)); assert.ok(Object.values(h).every((x) => x.n <= 10_000)); await macOdulYatir(G); assert.equal(s.yazma, Object.keys(h).length, 'parçalı ödül de iki kez ödenmez'); for (const u of ['a', 'b', 'c']) assert.equal(son(Object.values(h).filter((x) => x.u === u)), son(l.filter((x) => x.u === u)));
   const once = defter({}).uye('b').bakiye; const D = defter({ hediye: h, dokum: 'b' }); assert.equal(D.uye('b').bakiye - once, son(l.filter((x) => x.u === 'b'))); assert.ok(D.satir.every((x) => x.t === 'lig'), 'dökümde Garaj Ligi olarak görünür');
 });
 test('üye kendine maç ödülü yazamaz', async () => { const s = sunucu(); s.z = BAS + 2 * DK; await assert.rejects(macOdulYatir(s.G('ub', 'b'))); assert.equal(s.yazma, 0); });

@@ -68,10 +68,12 @@ export const HAKEM = [{ ad: 'Oyunu akıtan hakem', k: 0.65 }, { ad: 'Dengeli hak
 /** Tribün baskısı (0–1) → [ev sahibinin, deplasmanın] gol beklentisi çarpanı. */
 export const sahaCarpani = (atm) => [1.08 + 0.14 * atm, 0.94 - 0.12 * atm];
 
+/** Gollerin duran toptan gelen payı. */
+const DURAN = { frikik: 0.07, korner: 0.17 };
 /** Yeni denge: güç farkının böleni (büyükse fark az sayılır), taktiğin üssü, antrenmanın katı. */
 const YENI_DENGE = [30, 1.8, 2.5];
 /**
- * Maçı oynatır. takim: {on: [{o, yer, kond, moral}], yedek: [{o, kond, moral}], t: taktik, ant: antrenmandan gelen {huc, sav, orta, risk}}
+ * Maçı oynatır. takim: {on: [{o, yer, kond, moral}], yedek: [{o, kond, moral}], t: taktik, ant: antrenmandan gelen {huc, sav, orta, risk}, gorevli?: (görev, sahadakiler) → oyuncu sırası}
  * → {skor: [e, d], olay: [{dk, t: 0|1, tur, o, o2}], sut, topa, sure: [Map(oyuncu no → dakika)], kart...}
  */
 export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tarafsiz = false, saha = null, denge = false } = {}) {
@@ -86,7 +88,8 @@ export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tara
     xg = [0, 1].map((i) => { const a = g[i]; const b = g[1 - i];
       return kis(1.3 * (denge ? Math.exp((a.hucum - b.savunma) / bol + (antK * (T[i].ant.huc - T[1 - i].ant.sav)) / 17) : Math.exp((a.hucum + T[i].ant.huc - b.savunma - T[1 - i].ant.sav) / 17)) * a.hacimH ** 0.62 * b.hacimS ** -0.75 * (1 + (i ? -1 : 1) * fark * 0.5) * (i ? depC : evC) * (denge ? eslesme(T[i].t, T[1 - i].t) ** tak : eslesme(T[i].t, T[1 - i].t)) * 0.8 ** T[i].eksik * 1.22 ** T[1 - i].eksik, 0.12, 6); });
   };
-  hesapla(); const yaz = (dk, t, tur, o, o2) => olay.push({ dk, t, tur, o: o?.i, o2: o2?.i });
+  hesapla(); const yaz = (dk, t, tur, o, o2, n) => olay.push({ dk, t, tur, o: o?.i, o2: o2?.i, ...(n ? { n } : {}) });
+  const duran = ev.gorevli || dep.gorevli ? zar(`${tohum}|duran`) : null; const kim = [ev, dep].map((x) => x.gorevli && ((g, l) => { const i = x.gorevli(g, l.map((y) => y.o)); return l.find((y) => y.o.i === i); })); // duran topların ayrı zarı: skor onlarsız da aynı çıkar
   const cikar = (i, x, dk) => { sure[i][x.o.i] = dk - x.gir; T[i].on = T[i].on.filter((y) => y !== x); };
   const degis = (i, x, dk, tur) => {
     const y = T[i].yedek.filter((z) => (x.yer === 'K') === (z.o.mv === 'K')).sort((a, b) => etkin({ ...b, yer: x.yer }) - etkin({ ...a, yer: x.yer }))[0];
@@ -101,9 +104,12 @@ export function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tara
     for (const i of r() < 0.5 ? [0, 1] : [1, 0]) {
       const x = xg[i] / 97 * yorgun; const ne = r();
       if (ne < x) {
-        const pen = r() < 0.09; const saha = T[i].on.filter((y) => y.yer !== 'K'); const vur = pen ? saha.reduce((a, b) => (yerGucu(b.o, 'F') > yerGucu(a.o, 'F') ? b : a)) : sec(saha, (y) => ({ D: 0.32, O: 1, F: 1.7 }[y.yer]) * Math.exp((y.o.guc - 75) / 24) * (y.o.mv.includes('F') ? 1.2 : 1), r);
-        const asist = !pen && r() < 0.74 ? sec(saha.filter((y) => y !== vur), (y) => ({ D: 0.55, O: 1.5, F: 1.1 }[y.yer]) * Math.exp((y.o.guc - 75) / 14), r) : null;
-        skor[i]++; sut[i]++; isabet[i]++; yaz(dk, i, pen ? 'penalti' : 'gol', vur.o, asist?.o);
+        const pen = r() < 0.09; const saha = T[i].on.filter((y) => y.yer !== 'K'); let vur = pen ? saha.reduce((a, b) => (yerGucu(b.o, 'F') > yerGucu(a.o, 'F') ? b : a)) : sec(saha, (y) => ({ D: 0.32, O: 1, F: 1.7 }[y.yer]) * Math.exp((y.o.guc - 75) / 24) * (y.o.mv.includes('F') ? 1.2 : 1), r);
+        let asist = !pen && r() < 0.74 ? sec(saha.filter((y) => y !== vur), (y) => ({ D: 0.55, O: 1.5, F: 1.1 }[y.yer]) * Math.exp((y.o.guc - 75) / 14), r) : null;
+        let n = null; if (kim[i] && saha.length > 1) {
+          const q = pen ? 1 : duran(); if (pen) vur = kim[i]('pen', saha); else if (q < DURAN.frikik) { n = 'frikik'; vur = kim[i]('frikik', saha); asist = null; } else if (q < DURAN.frikik + DURAN.korner) { n = 'korner'; const k = kim[i]('korner', saha); if (vur === k) vur = asist ?? sec(saha.filter((y) => y !== k), (y) => ({ D: 0.9, O: 0.7, F: 1.2 }[y.yer]), duran); asist = k; }
+        }
+        skor[i]++; sut[i]++; isabet[i]++; yaz(dk, i, pen ? 'penalti' : 'gol', vur.o, asist?.o, n);
       } else if (ne < x * 8.2 && T[i].on.length > 1) {
         const vur = sec(T[i].on.filter((y) => y.yer !== 'K'), (y) => ({ D: 0.4, O: 1.1, F: 2.4 }[y.yer]), r); sut[i]++; const q = r(); if (q < 0.33) isabet[i]++;
         if (ayrinti && r() < 0.36) yaz(dk, i, q < 0.33 ? 'kurtaris' : q < 0.42 ? 'direk' : 'kacti', vur.o, q < 0.33 ? T[1 - i].on.find((y) => y.yer === 'K')?.o : null);
