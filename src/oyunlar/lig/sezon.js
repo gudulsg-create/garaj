@@ -8,7 +8,7 @@ import { GERCEK } from './gercek.js';
 import { zar, karma, kis } from './ortak.js';
 import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './motor.js';
 import { tesisi, uzaklik } from './tesis.js';
-import { baskiEki, baskiTopla, primMorali, destekGunu } from './tribun.js';
+import { baskiEki, baskiTopla, primMorali, destekGunu, hocaGucu, sahaliCalisma, sahaBasamagi } from './tribun.js';
 import { antrenmanYap, otoAntrenman } from './antrenman.js';
 
 export const N = LIG_N;
@@ -69,12 +69,12 @@ export function botTaktik(s, ben, rakip, ev) {
     baski: Math.round(kis(50 + fark * 2.5 + (r() - 0.5) * 40, 10, 90)), tempo: Math.round(kis(50 + fark * 2 + (r() - 0.5) * 40, 10, 90)),
     cizgi: fark < -4 ? (r() < 0.7 ? 'geri' : 'orta') : fark > 4 ? (r() < 0.6 ? 'on' : 'orta') : 'orta', markaj: r() < 0.3 ? 'adam' : 'alan', sertlik: ['yumusak', 'normal', 'normal', 'sert'][Math.floor(r() * 4)] };
 }
-const kur = (k, durum, on, yedek, t, prim = 0) => { const yer = yerler(t.dizilis); const al = (i) => ({ o: KULUPLER[k].oyuncular[i], kond: durum[i].kond, moral: durum[i].moral + prim }); return { t, on: on.map((i, s) => (i === null ? null : { ...al(i), yer: yer[s] })).filter(Boolean), yedek: yedek.map(al) }; };
+const kur = (s, k, durum, on, yedek, t) => { const yer = yerler(t.dizilis); const prim = primMorali(s, k); const al = (i) => { const o = KULUPLER[k].oyuncular[i]; const hoca = hocaGucu(s, k, o); return { o, kond: durum[i].kond, moral: durum[i].moral + prim, ...(hoca ? { hoca } : {}) }; }; return { t, on: on.map((i, n) => (i === null ? null : { ...al(i), yer: yer[n] })).filter(Boolean), yedek: yedek.map(al) }; };
 const durumu = (s, k) => (k < N ? s.durum[k] : KULUPLER[k].oyuncular.map((o) => ({ ...bosDurum(), kond: 93, gitti: o.gitti })));
 export function taraf(s, k, rakip, ev) {
   const ant = s.ant?.[k]; const D = durumu(s, k); const m = s.menajer?.[k] ?? (k === s.kulup ? s : null);
-  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); return { ...kur(k, D, on, yedekler(KULUPLER[k], D, on), m.taktik, primMorali(s, k)), ant, on11: on }; }
-  const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(k, D, on, yedek, t, primMorali(s, k)), ant, on11: on };
+  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); return { ...kur(s, k, D, on, yedekler(KULUPLER[k], D, on), m.taktik), ant, on11: on }; }
+  const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(s, k, D, on, yedek, t), ant, on11: on };
 }
 /** Kulübün iç sahadaki tribün baskısı 0–1: stat büyüklüğü ve son 5 maçı; coinle yapılan destek bunu 1'in üstüne de çıkarabilir. */
 export function evBaskisi(s, k) {
@@ -117,7 +117,7 @@ export const rakibi = (s, k) => { if (kupaSirasi(s)) { const m = kupaMaci(s.kupa
 /** Oto seçilince kulübün bugün yapacağı çalışma ve nedeni: [çalışma, neden]. */
 export function otoCalisma(s, k) { const l = as11(s, k); const r = rakibi(s, k); return otoAntrenman(l.reduce((t, o) => t + s.durum[k][o.i].kond, 0) / (l.length || 1), r === null ? null : GUC[k] - GUC[r]); }
 /** Maçtan önce bütün kulüpler antrenman yapar; seçimi olmayan ve botlar oto çalışır. Etkisi s.ant'ta yalnız o gün durur. */
-function antrenmanGunu(s) { s.ant = Array.from({ length: N }, (_, k) => { const x = s.menajer?.[k]?.calisma ?? (k === s.kulup ? s.calisma : null); return antrenmanYap(s.durum[k], x && x !== 'oto' ? x : otoCalisma(s, k)[0]); }); }
+function antrenmanGunu(s) { s.ant = Array.from({ length: N }, (_, k) => { const x = s.menajer?.[k]?.calisma ?? (k === s.kulup ? s.calisma : null); const e = antrenmanYap(s.durum[k], x && x !== 'oto' ? x : otoCalisma(s, k)[0]); const n = sahaBasamagi(s, k); if (n) for (const d of s.durum[k]) if (!d.gitti && !d.sakat) d.kond = Math.min(100, Math.round((d.kond + n) * 10) / 10); return sahaliCalisma(s, k, e); }); }
 /** Bu haftayı oynatır, durumu ilerletir; s.kulup'ün maçını döner. Grupta (s.grup) her telefon aynı maçları hesaplar. */
 export function haftaOyna(s) {
   kadroKur(s.tr); firsatKapat(s); botTransfer(s); antrenmanGunu(s); const hafta = []; const M = []; let benim = null;

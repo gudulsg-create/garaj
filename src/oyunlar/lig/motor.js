@@ -33,7 +33,7 @@ export function yetenek(o) { const m = o.mv; if (m === 'K') return { h: null, s:
 
 const H = { K: 0, D: 0.2, O: 0.55, F: 1 }; const S = { K: 1.5, D: 1, O: 0.45, F: 0.05 };
 /** Oyuncunun o günkü gücü: yeri, kondisyonu ve morali birlikte. */
-export const etkin = (x) => yerGucu(x.o, x.yer) - (100 - x.kond) * 0.16 + (x.moral - 50) * 0.04;
+export const etkin = (x) => yerGucu(x.o, x.yer) - (100 - x.kond) * 0.16 + (x.moral - 50) * 0.04 + (x.hoca ?? 0);
 
 /** Takımın hat güçleri. on: [{o, yer, kond, moral}] */
 export function takimGucu(on) {

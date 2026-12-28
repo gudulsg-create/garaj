@@ -175,10 +175,12 @@ export function ligGunu(sezonlar, an) {
 }
 export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
 /** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
-export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000] };
-/** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, stat basamakları sırayla sayılır. */
+export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000] };
+/** Basamak basamak alınanlar; hocalar tek basamaktır, sezonda bir kez sayılır. */
+const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'hkal', 'hstp', 'hbek', 'hort', 'hfor']);
+/** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, basamaklar sırayla sayılır. */
 function harcananlar(kayit) {
-  let stat = 0; return Object.entries(kayit ?? {}).map(([id, x]) => ({ id, g: /^g(\d+)-([a-z]+)$/.exec(id), ...x })).filter((x) => x.g && Object.hasOwn(LIG_HARCA, x.g[2])).sort((a, b) => a.g[1] - b.g[1] || a.z - b.z).filter((x) => (x.g[2] === 'stat' ? LIG_HARCA.stat[stat] === x.n && ++stat : LIG_HARCA[x.g[2]].includes(x.n)));
+  const say = {}; return Object.entries(kayit ?? {}).map(([id, x]) => ({ id, g: /^g(\d+)-([a-z]+)$/.exec(id), ...x })).filter((x) => x.g && Object.hasOwn(LIG_HARCA, x.g[2])).sort((a, b) => a.g[1] - b.g[1] || a.z - b.z).filter((x) => (LIG_BASAMAK.has(x.g[2]) ? LIG_HARCA[x.g[2]][say[x.g[2]] ?? 0] === x.n && (say[x.g[2]] = (say[x.g[2]] ?? 0) + 1) : LIG_HARCA[x.g[2]].includes(x.n)));
 }
 /** lig: {katilim: {no: {üye: z}}, harca: {no: {üye: {'g3-prim': {n, z}}}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 5.000. */
 export function ligCoinleri(lig) {

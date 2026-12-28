@@ -50,9 +50,21 @@ export function tasi(s, k, i, alici, ucret) {
   s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
 }
 export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
+/** İlk grup sezonu sürerken eklendi: bu günden önceki teklifler eskisi gibi kalır. */
+const KRAL_GUN = 2;
+/** Gol ve asist krallığının ilk beşi, en az iki gol ya da asistle: [{k, i}]. */
+export function krallar(s) {
+  if (s.grup && s.no === 1 && s.gun < KRAL_GUN) return []; const l = []; for (const a of ['gol', 'asist']) l.push(...s.durum.flatMap((D, k) => D.map((d, i) => ({ k, i, n: d[a], mac: d.mac, gitti: d.gitti }))).filter((x) => x.n > 1 && !x.gitti).sort((x, y) => y.n - x.n || x.mac - y.mac || x.k - y.k || x.i - y.i).slice(0, 5));
+  return l.filter((x, n) => l.findIndex((y) => y.k === x.k && y.i === x.i) === n).map(({ k, i }) => ({ k, i }));
+}
+/** Krala her gün teklif gelir: değerinin 1,5–2,2 katı, düzeyi en uygun Avrupa kulüplerinden. */
+function kralTeklifi(s, k, i) {
+  const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|kral|${k}|${i}`); const l = KULUPLER.map((_, j) => j).filter((j) => j >= LIG_N && j !== SERBEST && kadrosu(j).length < KADRO_SINIR).sort((a, b) => Math.abs(KULUPLER[a].duzey - o.guc) - Math.abs(KULUPLER[b].duzey - o.guc) || a - b).slice(0, 8);
+  return l.length ? { k: l[Math.floor(r() * l.length)], ucret: yuvar(deger(o) * (1.5 + r() * 0.7)), kral: 1 } : null;
+}
 /** Oyuncuna bugün gelen teklif: {k, ucret} ya da null (bugün ilgilenen yok). */
 export function teklif(s, k, i) {
-  if (donem(s) < 0 || reddedildi(s, k, i)) return null; const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
+  if (donem(s) < 0 || reddedildi(s, k, i)) return null; if (krallar(s).some((x) => x.k === k && x.i === i)) return kralTeklifi(s, k, i); const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
   const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length + bagli(s, j).n < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || bosKasa(s, j) >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
 }
 /** Üyeler arası en düşük bedel: değerin %60'ı. Yıldızlar bedavaya el değiştirmesin. */
