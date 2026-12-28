@@ -62,7 +62,7 @@ export const primMorali = (s, k) => (s.destek?.[k]?.prim ?? 0) + (s.destek?.[k]?
 export const statBasamagi = (s, k) => s.destek?.[k]?.stad ?? 0;
 export const sahaBasamagi = (s, k) => s.destek?.[k]?.saha ?? 0;
 /** Kulübün hocasının bu oyuncuya eklediği güç. */
-export const hocaGucu = (s, k, o) => (s.destek?.[k]?.hoca?.[hocaGrubu(o)] ? HOCA_GUC : 0);
+export const hocaGucu = (s, k, o, guc = HOCA_GUC) => (s.destek?.[k]?.hoca?.[hocaGrubu(o)] ? guc : 0);
 /** Çalışmanın o maçtaki etkisi, antrenman sahasının basamağıyla büyür. */
 export function sahaliCalisma(s, k, x) { const n = sahaBasamagi(s, k); if (!n) return x; const c = 1 + SAHA_ETKI * n; return { ...x, huc: x.huc * c, sav: x.sav * c, orta: x.orta * c }; }
 /** Maç günü bitti: kullanılan prim ve ateşleme düşer, motivasyon söner, günlük haklar yenilenir. l: [[e, d]], tarafsiz: ev sahibi yok. */

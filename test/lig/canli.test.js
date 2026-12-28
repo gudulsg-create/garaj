@@ -50,7 +50,7 @@ test('ilk sezona giriş ücretsiz, sonrakiler 500; ödüller aynı kalır', () =
   assert.deepEqual([1, 2, 3].map(girisUcreti), [0, 500, 500]); assert.deepEqual(ligCoinleri({ katilim: { 1: { b: 10 }, 2: { b: 20 } } }).map((x) => x.n), [500]);
   assert.equal(defter({ lig: { katilim: { 1: { b: 10 } } } }).uye('b').bakiye, 1000); assert.equal(defter({ lig: { katilim: { 1: { b: 10 } }, coin: { 1: { b: { x: { g: 'g0', n: 400, z: 20 } } } } } }).uye('b').bakiye, 600, 'kasaya eklenen coin yine düşer');
   const L = { tohum: 'gr', onceki: null, sira: ['a', 'b'], tercih: { a: 'gs', b: 'fb' }, karar: {}, islem: {} }; const giris = (no) => coinHareketleri(sezonuKur({ ...L, no }, 0)).filter((x) => x.ne === 'Sezona giriş').map((x) => x.n); assert.deepEqual(giris(1), []); assert.deepEqual(giris(2), [-500, -500]);
-  const odul = (no) => coinHareketleri(sezonuKur({ ...L, no }, 47)).filter((x) => x.n > 0); assert.deepEqual(odul(1), odul(2));
+  const odul = (no) => coinHareketleri(sezonuKur({ ...L, no }, 47)).filter((x) => x.n > 0); assert.deepEqual(odul(2), odul(3)); for (const x of odul(1).filter((y) => LIG_ODUL_AD.includes(y.ne))) assert.equal(x.n, LIG_ODUL[LIG_ODUL_AD.indexOf(x.ne)]); assert.ok(odul(1).length); // 1. sezonun ilk iki günü eski dengeyle oynandı, sonuçları 2. sezonla aynı olmaz
 });
 test('ilk sezon: coini olmayan da listesini gönderebilir', async () => {
   const s = sunucu(); const B = canliKur({ ...s.G('ub', 'b'), kullanilabilir: () => 0 }); ac(s.d); s.dinleyen.forEach((f) => f()); await bekle(); assert.equal(B.giris(), 0); B.tercihYaz([0, 2]); await bekle(); assert.equal(B.hata(), ''); assert.ok(s.d.veri.lig.katilim[1].b); B.kapat();

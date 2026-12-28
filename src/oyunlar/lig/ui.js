@@ -3,7 +3,7 @@ import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } from './motor.js';
 import { HARCA, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
 import { tribunEkrani } from './ui-tribun.js';
-import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi } from './sezon.js';
+import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki } from './sezon.js';
 import { sahneKur } from './uc/sahne3.js';
 import { GERCEK } from './gercek.js';
 import { ARMA, armaResmi, armaYedek } from './arma.js';
@@ -19,6 +19,7 @@ import { ARA_ILK, SAYFA, suzgecVar } from './ara.js';
 import { suzgecYaz } from './ui-ara.js';
 import { fiksturEkrani, haftaEkrani } from './ui-fikstur.js';
 import { dizilisSec, taktikSekme, tarzSec, tempoSec, savunmaSec, yedekSerit } from './ui-taktik.js';
+import { kimyaKarti, yildizi } from './ui-kimya.js';
 import { yerAdi, yerKisa, yerDegis, enYakinYer } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
 import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } from './ui-oto.js';
@@ -106,9 +107,9 @@ export function kurOyun(kok, { ortam = null } = {}) {
   }
   const rozet = (d) => (d.sakat ? `<em class="kirmizi">Sakat, ${d.sakat} maç</em>` : d.ceza ? `<em class="kirmizi">Cezalı, ${d.ceza} maç</em>` : d.sari % 4 === 3 ? '<em>Sarı kart sınırında</em>' : '');
   const satir = (o) => { const d = D()[o.i]; const y = yetenek(o);
-    return `<div class="oyuncu"><span class="no">${o.no}</span><span class="ad"><b>${esc(o.ad)}</b><small>${[o.yas ? `${o.yas} yaş` : '', mevkiEk(o), s.on.includes(o.i) ? 'ilk 11’de' : ''].filter(Boolean).join(', ')}</small>${o.form > 0 ? '<em>Gerçekte formda</em> ' : ''}${rozet(d)}</span><span class="kon"><small>Kondisyon</small>${Math.round(d.kond)}</span><span class="gc" title="${y.h === null ? '' : `Hücum ${y.h}, savunma ${y.s}`}">${o.guc}</span></div>`; };
+    return `<div class="oyuncu"><span class="no">${o.no}</span><span class="ad"><b>${esc(o.ad)}${yildizi(o)}</b><small>${[o.yas ? `${o.yas} yaş` : '', mevkiEk(o), s.on.includes(o.i) ? 'ilk 11’de' : ''].filter(Boolean).join(', ')}</small>${o.form > 0 ? '<em>Gerçekte formda</em> ' : ''}${rozet(d)}</span><span class="kon"><small>Kondisyon</small>${Math.round(d.kond)}</span><span class="gc" title="${y.h === null ? '' : `Hücum ${y.h}, savunma ${y.s}`}">${o.guc}</span></div>`; };
   const eksikNot = () => { const n = s.on.filter((i) => i === null || !oynar(D()[i])).length; return n ? `<p class="uyari" role="status">${n} oyuncun oynayamıyor. Taktik sekmesinden değiştirmezsen maçta yerini yardımcı antrenör doldurur.</p>` : ''; };
-  const bugunGuc = () => { const yer = yerler(s.taktik.dizilis); return Math.round(s.on.reduce((a, i, ix) => a + (i === null ? 40 : etkin({ o: ben().oyuncular[i], yer: yer[ix], ...D()[i] })), 0) / 11); };
+  const bugunGuc = () => { const yer = yerler(s.taktik.dizilis); const ek = gucEki(s, s.kulup, s.on, s.taktik.dizilis, true); return Math.round(s.on.reduce((a, i, ix) => a + (i === null ? 40 : etkin({ o: ben().oyuncular[i], yer: yer[ix], ...D()[i], hoca: ek(ben().oyuncular[i]) })), 0) / 11); };
 
   function kulup() {
     const t = puanDurumu(s.sonuc); const sira = t.findIndex((x) => x.k === s.kulup) + 1;
@@ -132,7 +133,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     const yd = kadrom().filter((o) => !s.on.includes(o.i)).sort((a, b) => oynar(D()[b.i]) - oynar(D()[a.i]) || deger_(b) - deger_(a)).map((o) => { const x = D()[o.i]; const g_ = Math.round(y0 ? yerGucu(o, y0) : o.guc); return { i: o.i, no: o.no, ad: esc(kisaAd(o.ad)), mevki: mevkiYaz(o), guc: g_, kond: Math.round(x.kond), neden: x.sakat ? `Sakat, ${x.sakat} maç` : x.ceza ? `Cezalı, ${x.ceza} maç` : oynar(x) ? '' : 'Oynayamaz', kotu: g_ < o.guc - 4 }; });
     const pano = { kadro: () => `<div class="tp-bas"><h3>${secili === null ? 'Yedekler' : `${yerAdi(d, secili)} için`}</h3>${s.oto.includes('k') && !s.elle.includes('k') ? '' : '<button data-is="yardimci" id="yardimci">En iyi 11’i kur</button>'}${otoDug(s, 'k')}</div>${otoNot(s, 'k')}${yedekSerit(yd, secY)}`, tarz: () => tarzSec(s), tempo: () => tempoSec(s), savunma: () => savunmaSec(s) };
     return `<section class="taktik">${ust}${eksikNot()}<div class="tk-masa"><div class="tk-saha"><div class="tk-ust"><b>${d}</b><span>Takım gücü <strong>${bugunGuc()}</strong></span>${otoDug(s, 'd')}</div>${dizilisSec(d)}${saha()}<p class="tk-durum" role="status">${mesaj && mesaj !== 'menu' ? mesaj : 'Oyuncuyu sürükle ya da iki oyuncuya sırayla dokun.'}</p>${s.elle.includes('d') ? '' : otoNot(s, 'd')}</div>
-      <div class="tk-yan">${taktikSekme(s, tp1)}<div class="tp-pano" role="tabpanel" aria-labelledby="tp-${tp1}">${pano[tp1]()}</div>${rakipPlani()}</div></div></section>`;
+      <div class="tk-yan">${taktikSekme(s, tp1)}<div class="tp-pano" role="tabpanel" aria-labelledby="tp-${tp1}">${pano[tp1]()}</div>${kimyaKarti(s, { esc })}${rakipPlani()}</div></div></section>`;
   }
 
   // ---------- Lig ----------

@@ -1,9 +1,9 @@
 // Garaj Ligi — Taktik sekmesindeki Taraftar bölümü: motivasyon, tribün baskısı ve Sevap Coin'le yapılan destekler.
 import { KULUPLER } from './kadro.js';
 import { tesisi } from './tesis.js';
-import { HARCA, SATILAN, HOCA, HOCA_GUC, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } from './tribun.js';
+import { HARCA, SATILAN, HOCA, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } from './tribun.js';
 import { kadrosu } from './transfer.js';
-import { evBaskisi } from './sezon.js';
+import { evBaskisi, hocaKati } from './sezon.js';
 
 const say = (n) => n.toLocaleString('tr-TR'); const IKON = {
   yemek: '<path d="M4 11h16a8 8 0 0 1-16 0ZM9 20h6M8 7q-1-2 0-4m4 4q-1-2 0-4m4 4q-1-2 0-4"/>', bilet: '<path d="M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3ZM14 7v2m0 2v2m0 2v2"/>',
@@ -31,5 +31,5 @@ export function tribunEkrani(s, { coin, gercek, uc, soru, mesaj }) {
     <div class="tr-olc">${olcer('Taraftar motivasyonu', mot, 100, 'Her maç gününde yavaşça 50’ye döner.')}${olcer('Tribün baskısı', baski, BASKI_TAVAN * 100, 'İç sahada golünü kolaylaştırır, rakibi zorlar.')}</div>
     ${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${onay}<p class="tr-coin">${gercek ? 'Sevap Coin bakiyen' : 'Deneme bakiyen, Sevap Coin’ine dokunmaz'}: <b>${say(coin)}</b></p>
     ${BOLUM.map(([ad, l]) => `<h3 class="tr-bas">${ad}</h3><div class="tr-kartlar">${l.map(kart).join('')}</div>`).join('')}
-    <h3 class="tr-bas">Özel hocalar</h3><p class="aciklama">Her hoca kendi mevkisindeki oyunculara +${HOCA_GUC.toLocaleString('tr-TR')} güç verir ve sezon sonuna kadar kalır.</p><ul class="tr-hoca">${SATILAN.filter((t) => Object.hasOwn(HOCA, t)).map(hoca).join('')}</ul>`;
+    <h3 class="tr-bas">Özel hocalar</h3><p class="aciklama">Her hoca kendi mevkisindeki oyunculara +${hocaKati(s, k).toLocaleString('tr-TR')} güç verir ve sezon sonuna kadar kalır. Kadrosu zayıf takımda hoca daha etkilidir.</p><ul class="tr-hoca">${SATILAN.filter((t) => Object.hasOwn(HOCA, t)).map(hoca).join('')}</ul>`;
 }
