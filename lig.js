@@ -689,8 +689,9 @@ M["altyapi.js"] = (() => {
 // Kimin hangi kulübe, hangi güçle düştüğünü yalnız sezonun tohumu belirler; kulübün gücüne, üyenin sırasına ya da kulübüne bakılmaz. Üye adları kodda durmaz, kimlikten okunur.
 const { zar, karistir } = M["ortak.js"];
 
-/** İlk grup sezonu sürerken eklendi: gençler 29 Aralık'ta açılan günün sabahında gelir, önceki maçlar değişmez. Sonraki sezonlarda ilk günden vardır. */
-const ALTYAPI_GUN = 3;
+/** İlk grup sezonu sürerken eklendi: gençler 28 Aralık gecesi, üçüncü maçın günü açıkken bu saatte gelir. O ana kadarki maçlar ve transferler aynı kalır, sonrakiler gençlerin ardına yazılır. Sezon sürerken ikisi de değiştirilmez. Sonraki sezonlarda gençler ilk günden vardır. */
+const ALTYAPI_GUN = 2;
+const ALTYAPI_AN = Date.parse('2026-12-28T23:45:00+03:00');
 const GENC_N = 3;
 /** İlk 11'inde en az bir altyapı oyuncusu başlatan takımın o maçtan kazandığı para (milyon €). */
 const ALTYAPI_PRIM = 5;
@@ -719,7 +720,7 @@ function altyapiEkle(kulupler, alt) {
 }
 const altyapiGunu = (no) => (no === 1 ? ALTYAPI_GUN : 0);
 
-return { ALTYAPI_GUN, GENC_N, ALTYAPI_PRIM, altyapiListesi, altyapiEkle, altyapiGunu };
+return { ALTYAPI_GUN, ALTYAPI_AN, GENC_N, ALTYAPI_PRIM, altyapiListesi, altyapiEkle, altyapiGunu };
 })();
 M["kadro.js"] = (() => {
 // Garaj Ligi — 18 kulüp ve kadroları. Kaynak: ESPN 2026-27 takım sayfaları (Ekim–Aralık 2026'da okundu); üç büyüklerin mevkileri src/platform/kadro.js ile birleştirildi.
@@ -2629,7 +2630,7 @@ const { takvim } = M["takvim.js"];
 const { ANTRENMAN } = M["antrenman.js"];
 const { HARCA, harcaUygula, fiyatYenile } = M["tribun.js"];
 const { gorevOku, formaKur, yeniKural } = M["gorev.js"];
-const { altyapiGunu, GENC_N } = M["altyapi.js"];
+const { altyapiGunu, ALTYAPI_AN, GENC_N } = M["altyapi.js"];
 const { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoFirsat, otoCevap } = M["oto.js"];
 
 const GUN_MS = 86400_000;
@@ -2696,7 +2697,9 @@ const GEC_KALAN = 120_000;
 function islemler(L, s, g, bitti = false) {
   const ac = L.ac && firsatTurlu(L.no ?? 1, g) ? L.ac(g) : null; const ilerle = (z) => { if (ac !== null) firsatIlerle(s, firsatTur(ac, z), otoFirsat); };
   const gecti = (x) => ac !== null && x.tur === 'teklif' && (x.z - ac) % FIRSAT_ARA < GEC_KALAN && !firsatBul(s, x.k, x.i) && (s.firsatDun ?? []).some((y) => y.k === x.k && y.i === x.i);
-  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  const genc = () => { if (!s.alt && g === altyapiGunu(s.no)) altyapiKur(s, L); };
+  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  if (bitti || !(L.simdi < ALTYAPI_AN)) genc();
   if (ac !== null) firsatIlerle(s, bitti ? SON_TUR : firsatTur(ac, L.simdi), otoFirsat);
 }
 /** Altyapıdan gelen 54 genci kadrolara katar. */
@@ -2712,7 +2715,7 @@ function gunBasi(L, gun, ben) {
     islemler(L, s, g, true); const elle = {};
     for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = enIyi(KULUPLER[k], s.durum[k], m.taktik.dizilis).on; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
-    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt); } else if (s.gun === altyapiGunu(s.no)) altyapiKur(s, L); if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
+    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt); } if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
   return s;
 }
@@ -4631,6 +4634,7 @@ const { girisUcreti } = M["transfer.js"];
 const { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } = M["grup.js"];
 const { puanDurumu } = M["sezon.js"];
 const { firsatTur, firsatTurlu, FIRSAT_ARA } = M["firsat.js"];
+const { ALTYAPI_AN } = M["altyapi.js"];
 
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
 const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
@@ -4656,7 +4660,7 @@ const ODUL_BEKLE = 60_000;
 
 function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
-  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let sonTur = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
+  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let sonTur = -1; let kesit = null; const acilis = G.simdi(); let gencBekle = acilis < ALTYAPI_AN; let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
   const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {}, harca: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
   bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
@@ -4680,6 +4684,7 @@ function canliKur(G) {
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
     if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) benimAl(n); degisti(); }
+    if (gencBekle && G.simdi() >= ALTYAPI_AN) { gencBekle = false; degisti(); } // altyapı oyuncuları geldi
     const t = n < GUN_SAYISI && !secimAcik() ? firsatTur(gunu(S, n).a, G.simdi()) : -1; if (t !== sonTur) { sonTur = t; degisti(); } // artırma yenilendi
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */

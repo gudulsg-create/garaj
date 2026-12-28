@@ -5,6 +5,7 @@ import { girisUcreti } from './transfer.js';
 import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
 import { firsatTur, firsatTurlu, FIRSAT_ARA } from './firsat.js';
+import { ALTYAPI_AN } from './altyapi.js';
 
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
 const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
@@ -30,7 +31,7 @@ const ODUL_BEKLE = 60_000;
 
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
-  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let sonTur = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
+  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let sonTur = -1; let kesit = null; const acilis = G.simdi(); let gencBekle = acilis < ALTYAPI_AN; let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
   const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {}, harca: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
   bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
@@ -54,6 +55,7 @@ export function canliKur(G) {
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
     if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) benimAl(n); degisti(); }
+    if (gencBekle && G.simdi() >= ALTYAPI_AN) { gencBekle = false; degisti(); } // altyapı oyuncuları geldi
     const t = n < GUN_SAYISI && !secimAcik() ? firsatTur(gunu(S, n).a, G.simdi()) : -1; if (t !== sonTur) { sonTur = t; degisti(); } // artırma yenilendi
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */

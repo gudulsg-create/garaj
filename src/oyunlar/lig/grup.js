@@ -11,7 +11,7 @@ import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
 import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
 import { gorevOku, formaKur, yeniKural } from './gorev.js';
-import { altyapiGunu, GENC_N } from './altyapi.js';
+import { altyapiGunu, ALTYAPI_AN, GENC_N } from './altyapi.js';
 import { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoFirsat, otoCevap } from './oto.js';
 
 const GUN_MS = 86400_000;
@@ -78,7 +78,9 @@ const GEC_KALAN = 120_000;
 function islemler(L, s, g, bitti = false) {
   const ac = L.ac && firsatTurlu(L.no ?? 1, g) ? L.ac(g) : null; const ilerle = (z) => { if (ac !== null) firsatIlerle(s, firsatTur(ac, z), otoFirsat); };
   const gecti = (x) => ac !== null && x.tur === 'teklif' && (x.z - ac) % FIRSAT_ARA < GEC_KALAN && !firsatBul(s, x.k, x.i) && (s.firsatDun ?? []).some((y) => y.k === x.k && y.i === x.i);
-  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  const genc = () => { if (!s.alt && g === altyapiGunu(s.no)) altyapiKur(s, L); };
+  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  if (bitti || !(L.simdi < ALTYAPI_AN)) genc();
   if (ac !== null) firsatIlerle(s, bitti ? SON_TUR : firsatTur(ac, L.simdi), otoFirsat);
 }
 /** Altyapıdan gelen 54 genci kadrolara katar. */
@@ -94,7 +96,7 @@ function gunBasi(L, gun, ben) {
     islemler(L, s, g, true); const elle = {};
     for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = enIyi(KULUPLER[k], s.durum[k], m.taktik.dizilis).on; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
-    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt); } else if (s.gun === altyapiGunu(s.no)) altyapiKur(s, L); if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
+    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt); } if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
   return s;
 }

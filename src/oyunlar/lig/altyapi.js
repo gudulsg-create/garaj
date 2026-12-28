@@ -2,8 +2,9 @@
 // Kimin hangi kulübe, hangi güçle düştüğünü yalnız sezonun tohumu belirler; kulübün gücüne, üyenin sırasına ya da kulübüne bakılmaz. Üye adları kodda durmaz, kimlikten okunur.
 import { zar, karistir } from './ortak.js';
 
-/** İlk grup sezonu sürerken eklendi: gençler 29 Aralık'ta açılan günün sabahında gelir, önceki maçlar değişmez. Sonraki sezonlarda ilk günden vardır. */
-export const ALTYAPI_GUN = 3;
+/** İlk grup sezonu sürerken eklendi: gençler 28 Aralık gecesi, üçüncü maçın günü açıkken bu saatte gelir. O ana kadarki maçlar ve transferler aynı kalır, sonrakiler gençlerin ardına yazılır. Sezon sürerken ikisi de değiştirilmez. Sonraki sezonlarda gençler ilk günden vardır. */
+export const ALTYAPI_GUN = 2;
+export const ALTYAPI_AN = Date.parse('2026-12-28T23:45:00+03:00');
 export const GENC_N = 3;
 /** İlk 11'inde en az bir altyapı oyuncusu başlatan takımın o maçtan kazandığı para (milyon €). */
 export const ALTYAPI_PRIM = 5;
