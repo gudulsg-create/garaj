@@ -43,12 +43,14 @@ export function canliKur(G) {
   }
   const degisti = () => { kesit = null; bildir(); };
   const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };
+  /** Üyenin o gün için daha önce kaydettiği kararı okur. */
+  const benimAl = (n) => bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; });
   /** Saati gelen gizli kayıtları alır: önce kulüp listeleri, sonra kilitlenen günlerin taktikleri. */
   function tik() {
     if (!gecikti && G.simdi() - acilis > 12_000 && !hazirMi()) { gecikti = true; bildir(); } if (kayit === 'hata') gonderKarar();
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
-    if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; }); degisti(); }
+    if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) benimAl(n); degisti(); }
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */
   const gunHazir = (g) => !S.gun[g] || tamam.has(g);
@@ -78,6 +80,11 @@ export function canliKur(G) {
       if (x.tur === 'harca') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } const y = `g${g}-${x.t}`; const b = `${ben}-${y}`; bekleyen.set(b, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/harca/${no}/${ben}/${y}`]: { n: x.n, z: TS } }, () => bekleyen.delete(b)); return; }
       bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...kulupYaz(x), u: ben, z: TS } }, () => bekleyen.delete(id)); },
     kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; kayitOl('gidiyor'); clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
+    /** Bugünkü girişi bir kez kaydeder. Saklı kararı okumadan yazmaz, yoksa onu ezerdi. → bugün girildi mi */
+    gir(k) {
+      const g = gun(); if (!S || g >= GUN_SAYISI || secimAcik() || !S.gun[`g${g}`]) return false; if (!tamam.has(`benim${g}`)) { benimAl(g); return false; }
+      const eski = K.karar[`g${g}`]?.[ben]; let v = null; try { v = JSON.parse(eski); } catch { /* bugün kayıt yok */ } if (v?.g) return true; O.kararYaz(v ? { ...v, g: 1 } : { ...k, e: '', g: 2 }); return true;
+    },
     /** Taktiğin kaydı: 'bos' | 'gidiyor' | 'tamam' | 'hata'. kaydet: bekleyen kaydı hemen gönderir. */
     kayit: () => kayit, kayitDinle(f) { kayitBildir = f; }, kaydet: () => gonderKarar(),
     /** Oyun dışı ekran: yükleniyor, sezon yok. Oyun hazırsa null. */

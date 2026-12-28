@@ -10,6 +10,7 @@ import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './mo
 import { tesisi, uzaklik } from './tesis.js';
 import { baskiEki, baskiTopla, primMorali, destekGunu, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
+import { girisEtkisi } from './giris-serisi.js';
 import { antrenmanYap, otoAntrenman } from './antrenman.js';
 
 export const N = LIG_N;
@@ -50,8 +51,8 @@ const SIRALI = KULUPLER.slice(0, N).map((k, i) => ({ i, g: GUC[i] })).sort((a, b
 export const KULUP_BILGI = KULUPLER.slice(0, N).map((_, i) => { const s = SIRALI.findIndex((x) => x.i === i); return { guc: Math.round(SIRALI[s].g), sira: s + 1, hedef: s < 1 ? 1 : s < 3 ? 3 : s < 4 ? 4 : s < 8 ? 8 : s < 13 ? 12 : 15 }; });
 /** Hocanın bu kulüpteki gücü: kadrosu en güçlü takımdan ne kadar gerideyse hoca o kadar çok fark eder. */
 export const hocaKati = (s, k) => (yeniDenge(s) && k < N ? Math.round((HOCA_GUC + 0.2 * (KULUP_BILGI[SIRALI[0].i].guc - KULUP_BILGI[k].guc)) * 10) / 10 : HOCA_GUC);
-/** Oyuncunun gücüne eklenenler: hocası ve ilk 11'in kimya, yaş, yıldız etkisi. */
-export function gucEki(s, k, on, dizilis, ev) { const e = k < N && yeniDenge(s) ? kadroEtkisi(s, k, on, dizilis, ev).toplam : 0; const h = hocaKati(s, k); return (o) => hocaGucu(s, k, o, h) + e; }
+/** Oyuncunun gücüne eklenenler: hocası, ilk 11'in kimya, yaş, yıldız etkisi ve menajerin giriş serisi. */
+export function gucEki(s, k, on, dizilis, ev) { const e = k < N && yeniDenge(s) ? kadroEtkisi(s, k, on, dizilis, ev).toplam : 0; const h = hocaKati(s, k); const seri = girisEtkisi(s, k).guc; return (o) => hocaGucu(s, k, o, h) + e + seri; }
 export const hedefYazi = (h) => (h === 1 ? 'Şampiyon ol' : h === 15 ? 'Ligde kal (ilk 15)' : `İlk ${h}'${{ 3: 'te', 4: 'te', 8: 'de', 12: 'de' }[h]} bitir`);
 
 /** Yeni sezon. onceki: bir önceki sezonun sıralaması (kupa hakkı kulüpte kalır). */
@@ -74,7 +75,7 @@ export function botTaktik(s, ben, rakip, ev) {
     baski: Math.round(kis(50 + fark * 2.5 + (r() - 0.5) * 40, 10, 90)), tempo: Math.round(kis(50 + fark * 2 + (r() - 0.5) * 40, 10, 90)),
     cizgi: fark < -4 ? (r() < 0.7 ? 'geri' : 'orta') : fark > 4 ? (r() < 0.6 ? 'on' : 'orta') : 'orta', markaj: r() < 0.3 ? 'adam' : 'alan', sertlik: ['yumusak', 'normal', 'normal', 'sert'][Math.floor(r() * 4)] };
 }
-const kur = (s, k, durum, on, yedek, t, ev) => { const yer = yerler(t.dizilis); const prim = primMorali(s, k); const ekle = gucEki(s, k, on, t.dizilis, ev); const al = (i) => { const o = KULUPLER[k].oyuncular[i]; const hoca = ekle(o); return { o, kond: durum[i].kond, moral: durum[i].moral + prim, ...(hoca ? { hoca } : {}) }; }; return { t, on: on.map((i, n) => (i === null ? null : { ...al(i), yer: yer[n] })).filter(Boolean), yedek: yedek.map(al) }; };
+const kur = (s, k, durum, on, yedek, t, ev) => { const yer = yerler(t.dizilis); const prim = primMorali(s, k); const dinc = girisEtkisi(s, k).kond; const ekle = gucEki(s, k, on, t.dizilis, ev); const al = (i) => { const o = KULUPLER[k].oyuncular[i]; const hoca = ekle(o); return { o, kond: dinc ? Math.min(100, durum[i].kond + dinc) : durum[i].kond, moral: durum[i].moral + prim, ...(hoca ? { hoca } : {}) }; }; return { t, on: on.map((i, n) => (i === null ? null : { ...al(i), yer: yer[n] })).filter(Boolean), yedek: yedek.map(al) }; };
 const durumu = (s, k) => (k < N ? s.durum[k] : KULUPLER[k].oyuncular.map((o) => ({ ...bosDurum(), kond: 93, gitti: o.gitti })));
 export function taraf(s, k, rakip, ev) {
   const ant = s.ant?.[k]; const D = durumu(s, k); const m = s.menajer?.[k] ?? (k === s.kulup ? s : null);

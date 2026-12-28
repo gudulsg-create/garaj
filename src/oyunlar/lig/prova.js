@@ -31,6 +31,7 @@ export function provaKur() {
     tercihYaz(l) { const r = zar(`${L().tohum}|tercih`); const guclu = KULUP_BILGI.map((_, i) => i).sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira); for (const u of Object.keys(uyeler)) L().tercih[u] = (u === BEN ? l : [...guclu].sort((a, b) => KULUP_BILGI[a].sira + (karistir([0, 3, 6], zar(`${u}${a}`))[0]) - KULUP_BILGI[b].sira - (karistir([0, 3, 6], zar(`${u}${b}`))[0]) + r() * 0.01)).map((k) => KULUPLER[k].id).join(','); v.secim = false; arkadaslar(); yaz(); },
     islemYaz(x) {
       const id = kayit({ ...x, u: BEN }); if (x.tur === 'teklif') { const s = sezonuKur(L(), v.gun, BEN); const y = firsatBul(s, x.k, x.i); if (y) { if (y.alici === s.kulup) yukselt(s, y, zar(`${L().tohum}|${id}`)); return yaz(); } } if (x.tur === 'teklif' && x.k < LIG_N) { const s = sezonuKur(L(), v.gun, BEN); const t = s.teklif.find((y) => y.id === id); const u = s.menajer[x.k]?.u; if (t && u) kayit({ u, tur: x.p >= deger(KULUPLER[x.k].oyuncular[x.i]) * 1.25 ? 'kabul' : 'ret', r: id }); if (sezonuKur(L(), v.gun, BEN).teklif.some((y) => y.id === id)) kayit({ u, tur: 'ret', r: id }); } yaz(); },
+    gir(k) { const x = L().karar[v.gun]?.[BEN]; if (!x || !JSON.parse(x).g) this.kararYaz(x ? { ...JSON.parse(x), g: 1 } : { ...k, e: '', g: 2 }); return v.gun < GUN_SAYISI; },
     kararYaz(k) { (L().karar[v.gun] ??= {})[BEN] = JSON.stringify(k); yaz(); },
     ilerle() { if (v.gun < GUN_SAYISI) { v.gun++; if (v.gun < GUN_SAYISI) arkadaslar(); yaz(); } }, sifirla: bastan, giris: () => girisUcreti(1),
   };

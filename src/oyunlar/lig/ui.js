@@ -19,6 +19,7 @@ import { ARA_ILK, SAYFA, suzgecVar } from './ara.js';
 import { suzgecYaz } from './ui-ara.js';
 import { fiksturEkrani, haftaEkrani } from './ui-fikstur.js';
 import { dizilisSec, taktikSekme, tarzSec, tempoSec, savunmaSec, yedekSerit } from './ui-taktik.js';
+import { seriIlerle, seriKarti } from './giris-serisi.js';
 import { kimyaKarti, yildizi } from './ui-kimya.js';
 import { yerAdi, yerKisa, yerDegis, enYakinYer } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
@@ -47,7 +48,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   try { s = JSON.parse(localStorage.getItem(KAYIT)); s = tamamla(s); } catch { s = null; }
   try { const c = JSON.parse(localStorage.getItem(CUZDAN)); if (Number.isFinite(c?.coin)) { coin = c.coin; onceki = c.onceki ?? null; sezonNo = c.no ?? 1; } } catch { /* ilk açılış */ }
   const cuzdanYaz = () => { try { localStorage.setItem(CUZDAN, JSON.stringify({ coin, onceki, no: sezonNo })); } catch { /* yok say */ } };
-  const sakla = () => { if (g) { if (s && s.kulup >= 0) g.kararYaz({ t: s.taktik, on: s.on, c: s.calisma, o: s.oto, e: s.elle }); return; } try { localStorage.setItem(KAYIT, JSON.stringify(s)); kayitVar = true; } catch { kayitVar = false; } };
+  const sakla = () => { if (g) { if (s && s.kulup >= 0) g.kararYaz({ t: s.taktik, on: s.on, c: s.calisma, o: s.oto, e: s.elle, g: 1 }); return; } try { localStorage.setItem(KAYIT, JSON.stringify(s)); kayitVar = true; } catch { kayitVar = false; } };
   const ben = () => KULUPLER[s.kulup]; const D = () => s.durum[s.kulup];
   /** Otodaki kararları şu anki duruma göre yeniden verir; elle seçilenlere dokunmaz. */
   const hazirla = () => { s.oto ??= ''; s.elle ??= ''; s.calisma ??= 'denge'; otoUygula(s, s.kulup, s, s.elle); };
@@ -55,7 +56,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const elle = (...h) => { h.forEach((x) => elleYap(s, x)); hazirla(); sakla(); };
   const bitti = () => s.hafta >= HAFTA;
   /** Grup sezonunu kayıtlardan yeniden kurar. */
-  const yenile = () => { if (g.ekran?.()) { s = null; return; } if (g.secimAcik()) { s = null; return; } const n = g.gun(); s = sezonuKur(g.L(), n, g.ben); coin = g.coin(s); if (s.kulup < 0) { sekme = 'lig'; return; } const v = temizKarar(g.L().karar?.[n]?.[g.ben], s.kulup); if (v) { s.taktik = v.taktik; s.on = v.on; s.calisma = v.calisma; s.oto = v.oto; s.elle = v.elle; } hazirla(); };
+  const yenile = () => { if (g.ekran?.()) { s = null; return; } if (g.secimAcik()) { s = null; return; } const n = g.gun(); s = sezonuKur(g.L(), n, g.ben); coin = g.coin(s); if (s.kulup < 0) { sekme = 'lig'; return; } const v = temizKarar(g.L().karar?.[n]?.[g.ben], s.kulup); if (v && !v.yalniz) { s.taktik = v.taktik; s.on = v.on; s.calisma = v.calisma; s.oto = v.oto; s.elle = v.elle; } hazirla(); if (g.gir?.({ t: s.taktik, on: s.on, c: s.calisma, o: s.oto })) s.giris[s.kulup] = seriIlerle(s.giris[s.kulup], true); };
   const menAd = (k) => (g && s.menajer?.[k] ? g.ad(s.menajer[k].u) : '');
   const kadrom = () => ben().oyuncular.filter((o) => !o.gitti);
   /** Sezon bitince ödüller bir kez yazılır: lig ve kupa şampiyonluğu. */
@@ -113,7 +114,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
 
   function kulup() {
     const t = puanDurumu(s.sonuc); const sira = t.findIndex((x) => x.k === s.kulup) + 1;
-    return `<section>${sicak()}${yardimciSerit(s)}${teklifNot()}<div class="ozet"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div></div>
+    return `<section>${sicak()}${yardimciSerit(s)}${teklifNot()}<div class="ozet"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div></div>${g && !bitti() ? seriKarti(s, s.kulup) : ''}
       ${eksikNot()}${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${s.firsat.l.filter((x) => x.alici !== s.kulup && x.teklif.some(([b]) => b === s.kulup)).map((x) => `<p class="uyari" role="status">${esc(KULUPLER[x.k].oyuncular[x.i].ad)} için teklifin geçildi, fiyat ${para(x.p)}. Transfer sekmesinden yükseltebilirsin.</p>`).join('')}${donem(s) >= 0 && !s.hafta && !mesaj ? '<p class="bilgi">Transfer dönemi açık. Kasandaki parayla Transfer sekmesinden oyuncu alabilirsin.</p>' : ''}
       <div class="ikili"><div>${uc ? `<div class="vitrin"><div class="uc-yer" data-uc="vitrin" data-k="${s.kulup}"></div><div class="vit-ad">${arma(s.kulup, 'orta')}<b>${ben().ad}</b><span>${esc(tesisi(ben()).stat)}</span></div></div>` : ''}</div><div class="liste"><div class="bas"><h3>Bütün kadro</h3><span>${kadrom().length} oyuncu</span></div>${mevkiGruplari(kadrom()).map((x) => `<h4>${x.ad}</h4>${x.l.map((o) => satir(o)).join('')}`).join('')}</div></div></section>`;
   }
