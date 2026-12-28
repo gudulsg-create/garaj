@@ -63,7 +63,7 @@ export function kapakSahne(tuval, boslukAl = () => ({})) {
     for (let i = 0; i < MISKET; i++) {
       const [x, y] = yer(d.yer[i]); const r = yaricap(i); const tk = i < 4 ? 0 : 1; const o = eski[i]; if (o) { const yol = Math.hypot(x - o[0], y - o[1]); if (yol > 0.02 && yol < 40) aci[i] += (x - o[0] >= 0 ? -1 : 1) * yol * 0.035; else if (yol >= 40) aci[i] = 0; if (i % 4 === 0) aci[i] = 0; } // kalecideki yüz hep dik durur
       eski[i] = [x, y];
-      const benim = d.bende && tk === d.b; const tut = benim && d.nisan?.i === i % 4; const z = tut ? 3 : 0.4; const solgun = d.bende && !benim;
+      const benim = d.bende && tk === d.b; const tut = benim && d.nisan?.i === i % 4; const z = tut ? 3 : 0.4 + (d.yer[i][4] ?? 0); const solgun = d.bende && !benim;
       l.push({ a: A.kapak, m: yerlestir(x, y, z, 0, 0, aci[i], r), r: solgun ? [0xb5453c, 0x3f659c][tk] : TAKIM[tk], p: 0.95, k: 0.45 }, { a: A.disk, m: yerlestir(x, y, z + r * 0.44 + 0.3, 0, 0, aci[i], [r - 3.4, r - 3.4, 20]), d: yuzler[tk * 2 + (i % 4 ? 1 : 0)](d.kafalar?.[tk]), p: 0.8, g: false });
       if (benim && (!d.nisan || tut)) { const n = 0.5 + 0.5 * Math.sin(an / 260); l.push({ a: A.halka, m: yerlestir(x, y, 1.6, 0, 0, 0, [r + 4 + n * 2, r + 4 + n * 2, 14]), r: 0xffd23f, i: 0.7 + n * 0.3, g: false }); }
     }

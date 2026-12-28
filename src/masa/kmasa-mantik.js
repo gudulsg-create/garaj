@@ -4,7 +4,7 @@ import { yuzbirKur, yuzbirDagit, yuzbirIlerle, yuzbirUygula, yuzbirDus, yuzbirGe
 import { batakKur, batakDagit, batakIlerle, batakUygula, batakDus } from './batak.js';
 import { pokerKur, pokerDagit, pokerIlerle, pokerUygula, pokerDus, pokerBekleyen } from './poker.js';
 import { antepKur, antepUygula, antepDus, antepGec } from './antep.js';
-import { KALE_ICI, kapakKur, kapakUygula, kapakDus, kapakGec } from './kapak.js';
+import { YUVA, kapakKur, kapakUygula, kapakDus, kapakGec } from './kapak.js';
 import { istifKur, istifUygula, istifDus, istifBitir, UZUNLUK, ISTIF_SURE } from './istif.js';
 import { tombalaKur, tombalaUygula, tombalaDus, tombalaBitir, TOMBALA_SURE } from './tombala.js';
 import { pistiKur, pistiDagit, pistiIlerle, pistiUygula, pistiDus } from './pisti.js';
@@ -20,7 +20,7 @@ export const KMASA = {
   batak: { ad: 'Batak', az: 4, en: 4, ek: [[1, '1 el'], [3, '3 el'], [5, '5 el']], kur: batakKur, dagit: batakDagit, ilerle: batakIlerle, uygula: batakUygula, dus: batakDus, bekleyen: siradaki, acilacak: () => [] },
   poker: { ad: 'Poker', az: 2, en: 6, ek: [[5, '5 el'], [10, '10 el'], [20, '20 el']], kur: pokerKur, dagit: pokerDagit, ilerle: pokerIlerle, uygula: pokerUygula, dus: pokerDus, bekleyen: pokerBekleyen, acilacak: (s) => (s.faz === 'oyna' || s.faz === 'goster' ? Array.from({ length: s.tahta }, (_, j) => j) : []) },
   antep: { ad: 'Antep Turu', az: 2, en: 6, ek: [[8, '8 tur'], [12, '12 tur'], [18, '18 tur']], kur: antepKur, ilerle: () => {}, uygula: antepUygula, dus: antepDus, bekleyen: siradaki, acilacak: () => [] },
-  kapak: { ad: 'Kapak Maçı', az: 2, en: 2, ek: [[KALE_ICI, '2 gol']], kur: kapakKur, ilerle: () => {}, uygula: kapakUygula, dus: kapakDus, bekleyen: siradaki, acilacak: () => [] },
+  kapak: { ad: 'Kapak Maçı', az: 2, en: 2, ek: [[YUVA, '2 gol']], kur: kapakKur, ilerle: () => {}, uygula: kapakUygula, dus: kapakDus, bekleyen: siradaki, acilacak: () => [] },
   istif: { ad: 'İstif', az: 2, en: 6, ek: Object.entries(UZUNLUK).map(([k, [ad]]) => [Number(k), ad]), kur: istifKur, ilerle: () => {}, uygula: istifUygula, dus: istifDus, bekleyen: () => [], acilacak: () => [] },
   pisti: { ad: 'Pişti', az: 2, en: 4, sayilar: [2, 4], ek: [[1, 'Tek deste'], [5, '51 puan'], [10, '101 puan']], kur: pistiKur, dagit: pistiDagit, ilerle: pistiIlerle, uygula: pistiUygula, dus: pistiDus, bekleyen: siradaki, acilacak: (s) => (s.faz === 'dagit' && s.yeni ? [0, 1, 2, 3] : []) },
   penalti: { ad: 'Penaltı', az: 2, en: 2, kartsiz: true, ek: [[3, '3 atış'], [5, '5 atış'], [10, '10 atış']], kur: penaltiKur, ilerle: () => {}, uygula: penaltiUygula, dus: penaltiDus, hazir: penaltiHazir, bekleyen: penaltiBekleyen, acilacak: () => [] },

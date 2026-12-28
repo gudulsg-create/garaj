@@ -964,6 +964,18 @@ function tasi(s, k, i, alici, ucret) {
   s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
 }
 function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
+/** Menajersiz kulüple pazarlık: kulüp o gün istediğinin %85'i ile tamamı arasında gizli bir alt sınır tutar; bir oyuncu için günde bu kadar düşük teklif dinler. */
+const PAZARLIK_HAK = 3;
+const razi = (s, k, i, ucret) => yuvar(ucret * (0.85 + zar(`${gun(s)}|razi|${k}|${i}`)() * 0.15));
+const pazarlikAdi = (s, alici, k, i) => `${gun(s)}|${alici}|${k}|${i}`;
+const pazarlikHak = (s, alici, k, i) => PAZARLIK_HAK - (s.geri?.[pazarlikAdi(s, alici, k, i)] ?? 0);
+const geriYazi = (k, kalan) => `${KULUPLER[k].ad} teklifini az buldu. ${kalan > 0 ? `Bugün ${kalan} teklif hakkın kaldı.` : 'Bugün başka teklif dinlemez.'}`;
+/** İstenen tutarı teklif eder. Kabulde oyuncu o fiyata gelir (kulüp istediğinden fazlasını almaz) ve null döner; olmazsa nedeni döner. */
+function pazarlik(s, alici, k, i, p) {
+  const t = yuvar(p); if (!(t >= 0.1 && t <= 500)) return 'Teklif geçersiz.'; const ucret = istenen(s, k, i); const son = Math.min(t, ucret); const e = engel(s, alici, k, i, son); if (e) return e; if (son === ucret) { tasi(s, k, i, alici, ucret); return null; }
+  const h = pazarlikHak(s, alici, k, i); if (h < 1) return 'Kulüp bugün başka teklif dinlemiyor. İstediği fiyattan alabilirsin.'; if (son >= razi(s, k, i, ucret)) { tasi(s, k, i, alici, son); return null; }
+  (s.geri ??= {})[pazarlikAdi(s, alici, k, i)] = PAZARLIK_HAK - h + 1; return geriYazi(k, h - 1);
+}
 /** İlk grup sezonu sürerken eklendi: bu günden önceki teklifler eskisi gibi kalır. */
 const KRAL_GUN = 2;
 /** Gol ve asist krallığının ilk beşi, en az iki gol ya da asistle: [{k, i}]. */
@@ -998,7 +1010,7 @@ function botTransfer(s) {
   for (const b of bot) { const g = kulupGucu(b); const l = pazar(s).filter((x) => { const o = KULUPLER[x.k].oyuncular[x.i]; return x.ucret <= s.kasa[b] * 0.7 && o.guc >= g - 2 && o.mv !== 'K' && !engel(s, b, x.k, x.i, x.ucret); }).sort((x, y) => KULUPLER[y.k].oyuncular[y.i].guc - KULUPLER[x.k].oyuncular[x.i].guc || x.k - y.k); if (l[0]) tasi(s, l[0].k, l[0].i, b, l[0].ucret); }
 }
 
-return { GIRIS, girisUcreti, EK_SINIR, KADRO_SINIR, COIN_M, DONEM, donem, deger, kadrosu, kulupGucu, ilkKasa, macGeliri, verebilir, bagli, bosKasa, pazar, istenen, engel, tasi, al, krallar, teklif, enAzBedel, satEngel, teklifRet, reddedildi, sat, coinEkle, ekKalan, gelir, botTransfer };
+return { GIRIS, girisUcreti, EK_SINIR, KADRO_SINIR, COIN_M, DONEM, donem, deger, kadrosu, kulupGucu, ilkKasa, macGeliri, verebilir, bagli, bosKasa, pazar, istenen, engel, tasi, al, PAZARLIK_HAK, pazarlikHak, geriYazi, pazarlik, krallar, teklif, enAzBedel, satEngel, teklifRet, reddedildi, sat, coinEkle, ekKalan, gelir, botTransfer };
 })();
 M["tribun.js"] = (() => {
 // Garaj Ligi — Sevap Coin'le taraftar, prim ve stat (saf). Harcama yalnız yapıldığı günden sonraki maçları etkiler; hiç harcama yoksa sezon birebir eskisi gibidir.
@@ -2543,13 +2555,13 @@ const { seriIlerle } = M["giris-serisi.js"];
 const { KULUPLER, LIG_N, kadroKur } = M["kadro.js"];
 const { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } = M["motor.js"];
 const { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA } = M["sezon.js"];
-const { al, sat, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } = M["transfer.js"];
+const { al, sat, pazarlik, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } = M["transfer.js"];
 const { firsatAc, firsatBul, firsatTeklif, firsatCek } = M["firsat.js"];
 const { KUPA, GECE_SAYISI, kupaSampiyonu } = M["kupa.js"];
 const { takvim } = M["takvim.js"];
 const { ANTRENMAN } = M["antrenman.js"];
 const { HARCA, harcaUygula, fiyatYenile } = M["tribun.js"];
-const { gorevOku, formaKur } = M["gorev.js"];
+const { gorevOku, formaKur, yeniKural } = M["gorev.js"];
 const { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoCevap } = M["oto.js"];
 
 const GUN_MS = 86400_000;
@@ -2590,7 +2602,7 @@ function islemUygula(s, x) {
   if (x.tur === 'coin') return Number.isInteger(x.n) && x.n > 0 && coinEkle(s, k, x.n) ? null : 'Bu dönem ekleyebileceğin coin doldu.';
   if (x.tur === 'harca') return harcaUygula(s, k, x);
   if (x.tur === 'teklif' && firsatBul(s, x.k, x.i)) return firsatTeklif(s, k, x.k, x.i, x.p);
-  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
+  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (yeniKural(s) && o && !o.gitti && x.k !== k && !s.insan.includes(x.k)) return pazarlik(s, k, x.k, x.i, x.p); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (!yeniKural(s) && x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
   if (x.tur === 'ret' && x.r === undefined && x.k === k) return Number.isInteger(x.i) ? teklifRet(s, k, x.i) : 'Oyuncu yok.'; // kulübün teklifini geri çevirir
   if (x.tur === 'ret' && x.r === undefined) return firsatCek(s, k, x.k, x.i); // kendi artırma teklifini geri çeker
   if (x.tur === 'kabul' || x.tur === 'ret') { const t = s.teklif.find((y) => y.id === x.r && y.k === k); if (!t) return 'Teklif artık geçerli değil.'; const kalan = s.teklif.filter((y) => y !== t); if (x.tur === 'ret') { s.teklif = kalan; return null; }
@@ -2934,7 +2946,8 @@ return { takimAc, takimYuzu, takimEkrani };
 M["ui-pazar.js"] = (() => {
 // Garaj Ligi — Transfer ekranı ve Avrupa kupası tabloları (yalnız HTML üretir; düğmeleri ui.js dinler).
 const { KULUPLER, LIG_N, SERBEST } = M["kadro.js"];
-const { donem, DONEM, pazar, istenen, engel, teklif, reddedildi, satEngel, kadrosu, ekKalan, bagli, deger, COIN_M, EK_SINIR, KADRO_SINIR } = M["transfer.js"];
+const { donem, DONEM, pazar, istenen, engel, teklif, reddedildi, satEngel, kadrosu, ekKalan, bagli, deger, pazarlikHak, PAZARLIK_HAK, COIN_M, EK_SINIR, KADRO_SINIR } = M["transfer.js"];
+const { yeniKural } = M["gorev.js"];
 const { enAz } = M["firsat.js"];
 const { araEkrani, araSonuc } = M["ui-ara.js"];
 const { otoDug } = M["ui-oto.js"];
@@ -2959,7 +2972,9 @@ function firsatlar(s, { esc, arma, grup }) {
 function satirlar(s, { esc, arma, grup }) {
   const k = s.kulup;
   const oy = (kk, o, sag, not = '', dg = false) => `<div class="oyuncu tr"><span class="no">${arma(kk, 'mini')}</span><span class="ad"><b>${esc(o.ad)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''} ${kk === k ? '' : ` · ${KULUPLER[kk].ad}`}</small>${dg ? `<small>Piyasa değeri ${para(deger(o))}</small>` : ''}${not}</span><span class="gc">${o.guc}</span>${sag}</div>`;
-  const alDug = (kk, o) => { if (s.insan?.includes(kk)) return [`<button data-teklif="${kk}|${o.i}" id="tk-${kk}-${o.i}">Teklif ver</button>`, s.teklif.some((t) => t.alici === k && t.k === kk && t.i === o.i) ? '<em class="iyi">Teklifin bekliyor</em>' : '']; const u = istenen(s, kk, o.i); const e = engel(s, k, kk, o.i, u); return [`<button data-al="${kk}|${o.i}" id="al-${kk}-${o.i}" ${e ? 'disabled' : ''}>Al · ${para(u)}</button>`, e ? `<em>${e}</em>` : '']; };
+  const alDug = (kk, o) => { if (s.insan?.includes(kk)) return [`<button data-teklif="${kk}|${o.i}" id="tk-${kk}-${o.i}">Teklif ver</button>`, s.teklif.some((t) => t.alici === k && t.k === kk && t.i === o.i) ? '<em class="iyi">Teklifin bekliyor</em>' : '']; const u = istenen(s, kk, o.i); const e = engel(s, k, kk, o.i, u); const hak = pazarlikHak(s, k, kk, o.i); const t = engel(s, k, kk, o.i, 0.1) || hak < 1;
+    if (!yeniKural(s)) return [`<button data-al="${kk}|${o.i}" id="al-${kk}-${o.i}" ${e ? 'disabled' : ''}>Al · ${para(u)}</button>`, e ? `<em>${e}</em>` : ''];
+    return [`<span class="cevap"><button data-al="${kk}|${o.i}" id="al-${kk}-${o.i}" ${e ? 'disabled' : ''}>Al · ${para(u)}</button><button class="ret" data-teklif="${kk}|${o.i}" id="tk-${kk}-${o.i}" ${t ? 'disabled' : ''} aria-label="${esc(o.ad)} için teklif ver">Teklif ver</button></span>`, e ? `<em>${e}</em>` : hak < 1 ? '<em>Bugün başka teklif dinlemiyor</em>' : hak < PAZARLIK_HAK ? `<em>${hak} teklif hakkın kaldı</em>` : '']; };
   const araSatir = (kk, o) => { const [b, n] = donem(s) < 0 ? ['', ''] : alDug(kk, o); return oy(kk, o, b, n, true); };
   return { oy, alDug, araSatir };
 }
@@ -2978,7 +2993,7 @@ function transferEkrani(s, { esc, arma, coin, tr1: istek, ara, soru, mesaj, grup
   else if (tr1 === 'ara') ic = araEkrani(s, ara.f, ara.n, { esc, satir: araSatir });
   else if (tr1 === 'al' && acik) {
     const l = pazar(s); ic = `<h3>Günün listesi</h3>${l.map(({ k: kk, i }) => { const o = KULUPLER[kk].oyuncular[i]; const [b, n] = alDug(kk, o); return oy(kk, o, b, n); }).join('') || '<p class="aciklama">Bugünün listesi boşaldı.</p>'}
-      <p class="aciklama">Listede olmayan oyuncuyu Ara bölümünden iste: daha pahalıdır, as oyuncular en pahalısı.</p>`;
+      <p class="aciklama">Listede olmayan oyuncuyu Ara bölümünden iste: daha pahalıdır, as oyuncular en pahalısı.${yeniKural(s) ? ` Fiyat yüksek gelirse Teklif ver’e dokunup istediğin tutarı yaz; kulüp bir oyuncu için günde ${PAZARLIK_HAK} düşük teklif dinler.` : ''}</p>`;
   } else if (tr1 === 'sat' && acik) ic = `${s.teklif?.some((t) => t.k === k) ? `<h3>Arkadaşlarından gelenler</h3>${s.teklif.filter((t) => t.k === k).map((t) => `<div class="onay"><p>${esc(grup.ad(s.menajer[t.alici].u))} (${KULUPLER[t.alici].ad}), ${esc(KULUPLER[k].oyuncular[t.i].ad)} için ${para(t.p)} veriyor.</p><div><button class="ana" data-kabul="${t.id}">Kabul et</button><button data-ret="${t.id}">Reddet</button></div></div>`).join('')}` : ''}<h3>Oyuncuna gelen teklifler</h3><p class="aciklama">Reddettiğin oyuncu o gün satılmaz. Teklifler her maç gününden sonra yenilenir.</p>${[...kadrosu(k)].sort((a, b) => b.guc - a.guc).map((o) => { const t = teklif(s, k, o.i); const e = t && satEngel(k, o.i); return oy(k, o, t ? `<span class="cevap"><button data-sat="${o.i}" id="sat-${o.i}" ${e ? 'disabled' : ''}>Sat · ${para(t.ucret)}</button><button class="ret" data-tret="${o.i}" id="tret-${o.i}" aria-label="${esc(o.ad)} teklifini reddet">Reddet</button></span>` : `<span class="yok">${reddedildi(s, k, o.i) ? 'Reddettin' : 'Teklif yok'}</span>`, t ? `<em class="${e ? '' : 'iyi'}">${e ?? `${KULUPLER[t.k].ad} istiyor${t.kral ? ', krallık yarışında' : ''}`}</em>` : ''); }).join('')}`;
   else if (acik && tr1 === 'coin') { const kal = ekKalan(s, k); ic = `<h3>Kasana coin ekle</h3><p>${COIN_M} coin, kasana 1 Mn € ekler. Bu dönemde en çok ${EK_SINIR.toLocaleString('tr-TR')} coin (${EK_SINIR / COIN_M} Mn €) ekleyebilirsin; ${kal.toLocaleString('tr-TR')} coin hakkın kaldı.</p><div class="sec">${[100, 250, 500, 1000].map((c) => `<button data-coin="${c}" id="coin-${c}" ${c > kal || c > coin ? 'disabled' : ''}>${c.toLocaleString('tr-TR')}</button>`).join('')}</div>${grup && !grup.prova ? '' : '<p class="aciklama">Bu coin yalnız deneme içindir. Garaj’daki Sevap Coin bakiyene dokunmaz.</p>'}`; }
   const son = [...s.tr].reverse().slice(0, 12); const haber = `<h3>Biten transferler</h3>${son.length ? `<ul class="haberler">${son.map(([a, i, b, , h, u]) => `<li class="${a === k || b === k ? 'ben' : ''}">${arma(b, 'mini')}<span><b>${esc(KULUPLER[a].oyuncular[i].ad)}</b><small>${a === SERBEST ? 'Boştaydı, açık artırmayla' : `${KULUPLER[a].ad} kulübünden`} ${KULUPLER[b].ad} kulübüne, ${h ? `${h}. haftadan sonra` : 'sezon başında'}</small></span><strong>${para(u)}</strong></li>`).join('')}</ul>` : '<p class="aciklama">Henüz transfer yok.</p>'}`;
@@ -4099,7 +4114,7 @@ const { GERCEK } = M["gercek.js"];
 const { ARMA, armaResmi, armaYedek } = M["arma.js"];
 const { tanitimHtml, filmOynuyor } = M["tanitim.js"];
 const { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan } = M["kupa.js"];
-const { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, enAzBedel, GIRIS, COIN_M, kadrosu } = M["transfer.js"];
+const { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, engel, pazarlik, pazarlikHak, geriYazi, enAzBedel, GIRIS, COIN_M, kadrosu } = M["transfer.js"];
 const { firsatBul, firsatEngel, firsatTeklif, firsatCek, enAz } = M["firsat.js"];
 const { sezonuKur, temizKarar, menajerler, GUN_SAYISI, LIG_ODUL, macOdulu, macOdulleri, MAC_ODUL, MAC_ODUL_AD, otoListe, listeEksigi } = M["grup.js"];
 const { takvim } = M["takvim.js"];
@@ -4119,7 +4134,7 @@ const { spikerKur } = M["spiker.js"];
 const { tesisi } = M["tesis.js"];
 const { haberler } = M["haber.js"];
 const { mevkiYaz, mevkiKod, mevkiGruplari } = M["mevki.js"];
-const { gorevKoy, gorevYaz, gorevOku, formaVer, formaKur, noYaz } = M["gorev.js"];
+const { gorevKoy, gorevYaz, gorevOku, formaVer, formaKur, noYaz, yeniKural } = M["gorev.js"];
 const { gorevEkrani, gorevYuzu, kaptani } = M["ui-gorev.js"];
 const { takimEkrani, takimAc } = M["ui-takim.js"];
 const { studyoAc } = M["uc/studyo.js"];
@@ -4357,6 +4372,13 @@ function kurOyun(kok, { ortam = null } = {}) {
     if (g) grupIslem({ tur: 'teklif', k, i, p }); else { firsatTeklif(s, s.kulup, k, i, p); sakla(); } if (g?.hata?.()) { mesaj = ''; return; }
     const x = firsatBul(s, k, i); mesaj = !x ? 'Artırma kapandı.' : x.alici === s.kulup ? `${esc(o.ad)} için en yüksek teklif senin: ${para(x.p)}.` : `${esc(menAd(x.alici) || KULUPLER[x.alici].ad)} fiyatı ${para(x.p)} yaptı. İstersen yükselt.`;
   };
+  /** Menajersiz kulübe teklif: önce kural denetlenir, sonra işlenir ve kulübün cevabı söylenir. */
+  const pazarlikVer = ({ k, i }, ham) => {
+    const p = Math.round(Number(String(ham).replace(',', '.')) * 10) / 10; const o = KULUPLER[k].oyuncular[i]; if (!(p >= 0.1 && p <= 500)) { mesaj = 'Teklif geçersiz; 0,1 ile 500 arasında bir tutar yaz.'; return; }
+    const e = engel(s, s.kulup, k, i, Math.min(p, istenen(s, k, i))); if (e) { mesaj = e; return; } const kac = s.tr.length; const hak = pazarlikHak(s, s.kulup, k, i);
+    if (g) { grupIslem({ tur: 'teklif', k, i, p }); if (g.hata?.()) { mesaj = ''; return; } } else { if (!pazarlik(s, s.kulup, k, i, p)) onuYaz(); sakla(); }
+    const kalan = pazarlikHak(s, s.kulup, k, i); const t = s.tr.length > kac && s.tr.slice(kac).find((x) => x[0] === k && x[1] === i && x[2] === s.kulup); if (t) mesaj = `Teklifin kabul edildi. ${esc(o.ad)} ${para(t[5])} karşılığında senin kadronda.`; else if (kalan < hak) mesaj = geriYazi(k, kalan); else mesaj = 'İşlem olmadı; koşullar değişmiş olabilir.';
+  };
   /** Son gün benim maçım olmadan mı geçti (kupa gecesi)? */
   const kupaDisi = () => s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1] && !(s.sonMac?.kupa && s.sonMac.gece === s.kg - 1);
   const oynat = () => { hazirla(); const m = kupaSirasi(s) ? kupaOyna(s) : haftaOyna(s); s.elle = ''; if (!bitti()) otoPazar(s, [[s.kulup, s]]); hazirla(); if (m) { coin += macOdulu(m, s.kulup).n; cuzdanYaz(); } sezonSonu(); return m; };
@@ -4380,7 +4402,7 @@ function kurOyun(kok, { ortam = null } = {}) {
     if (d.fxm) { fxM = fxM === d.fxm ? null : d.fxm; return ciz(); }
     if (d.kulup) { secKulup = Number(d.kulup); return ciz(); }
     if (d.tercih) { const k = Number(d.tercih); secL = secL.includes(k) ? secL.filter((x) => x !== k) : [...secL, k]; return ciz(); }
-    if (d.teklif) { const [k, i] = d.teklif.split('|').map(Number); const o = KULUPLER[k].oyuncular[i]; soru = { tur: 'teklif', k, i, p: Math.max(0.1, Math.round(deger(o) * 13) / 10), yazi: `${esc(menAd(k))} (${KULUPLER[k].ad}) için ${esc(o.ad)} teklifin. Değeri ${para(deger(o))}, en az ${para(enAzBedel(o))} vermelisin.`, evet: 'Teklifi gönder' }; ciz(); return kok.querySelector('.onay')?.scrollIntoView({ block: 'center' }); }
+    if (d.teklif) { const [k, i] = d.teklif.split('|').map(Number); const o = KULUPLER[k].oyuncular[i]; const u = s.insan?.includes(k) ? null : istenen(s, k, i); mesaj = ''; soru = { tur: 'teklif', k, i, bot: u !== null, p: Math.max(0.1, Math.round((u === null ? deger(o) * 1.3 : u * 0.9) * 10) / 10), yazi: u === null ? `${esc(menAd(k))} (${KULUPLER[k].ad}) için ${esc(o.ad)} teklifin. Piyasa değeri ${para(deger(o))}. ${yeniKural(s) ? 'İstediğin tutarı yaz, kararı o verir.' : `En az ${para(enAzBedel(o))} vermelisin.`}` : `${KULUPLER[k].ad} kulübüne ${esc(o.ad)} teklifin. Kulüp ${para(u)} istiyor, piyasa değeri ${para(deger(o))}. İstediğin tutarı yaz; kabul ederlerse transfer hemen biter. Bugün ${pazarlikHak(s, s.kulup, k, i)} teklif hakkın var.`, evet: 'Teklifi gönder' }; ciz(); return kok.querySelector('.onay')?.scrollIntoView({ block: 'center' }); }
     if (d.firsat) { const [k, i] = d.firsat.split('|').map(Number); const x = firsatBul(s, k, i); if (!x) return ciz(); const o = KULUPLER[k].oyuncular[i]; soru = { tur: 'firsat', k, i, p: enAz(x), yazi: `${esc(o.ad)} için teklifin. Değeri ${para(deger(o))}, en az ${para(enAz(x))} vermelisin.`, evet: 'Teklifi ver' }; mesaj = ''; ciz(); return kok.querySelector('.onay')?.scrollIntoView({ block: 'center' }); }
     if (d.cek) { const [k, i] = d.cek.split('|').map(Number); const o = KULUPLER[k].oyuncular[i]; soru = null; const x0 = firsatBul(s, k, i); if (!x0?.teklif.some(([a]) => a === s.kulup)) { mesaj = 'Bu teklif artık geçerli değil.'; return ciz(true); } if (g) grupIslem({ tur: 'ret', k, i }); else { firsatCek(s, s.kulup, k, i); sakla(); } if (g?.hata?.()) { mesaj = ''; return ciz(true); } mesaj = `${esc(o.ad)} teklifini geri çektin. Kasanda ${para(bosKasa(s, s.kulup))} serbest.`; return ciz(true); }
     if (d.kabul) { const t = s.teklif.find((x) => x.id === d.kabul); if (!t) return ciz(); soru = { tur: 'kabul', r: t.id, yazi: `${esc(ben().oyuncular[t.i].ad)}, ${esc(menAd(t.alici))} (${KULUPLER[t.alici].ad}) takımına ${para(t.p)} karşılığında gitsin mi? Geri alınamaz.`, evet: 'Kabul et' }; ciz(); return onayaKay(); }
@@ -4416,7 +4438,7 @@ function kurOyun(kok, { ortam = null } = {}) {
       case 'takimkapa': { const { y } = takim; takim = null; ciz(); return window.scrollTo(0, y); }
       case 'aradaha': araS.n += SAYFA; return araYaz();
       case 'arasil': araS = { f: ARA_ILK, n: SAYFA }; return ciz();
-      case 'onayla': { const q = soru; if (q?.tur === 'harca') { soru = null; harcaYap(q); return ciz(); } if (q?.tur === 'firsat') { const p = document.getElementById('teklif-p').value; soru = null; firsatVer(q, p); return ciz(true); } if (q?.tur === 'kabul' || q?.tur === 'coin') { soru = null; grupIslem(q.tur === 'coin' ? { tur: 'coin', n: q.n } : { tur: 'kabul', r: q.r }, q.tur === 'coin' ? `${q.n.toLocaleString('tr-TR')} coin kasana eklendi.` : 'Transfer tamamlandı.'); return ciz(true); } if (q && g) { const p = q.tur === 'teklif' ? Math.round(Number(String(document.getElementById('teklif-p').value).replace(',', '.')) * 10) / 10 : undefined; soru = null; const o = (q.tur === 'sat' ? ben() : KULUPLER[q.k]).oyuncular[q.i]; const kac = s.tr.length; grupIslem(q.tur === 'sat' ? { tur: 'sat', i: q.i } : { tur: q.tur, k: q.k, i: q.i, ...(p === undefined ? {} : { p }) }, q.tur === 'al' ? `${esc(o.ad)} artık senin kadronda.` : q.tur === 'sat' ? `${esc(o.ad)} satıldı.` : null); if (q.tur === 'teklif') mesaj = s.tr.length > kac ? `${esc(o.ad)} teklifin kabul edildi, artık senin kadronda.` : s.teklif.some((t) => t.alici === s.kulup && t.k === q.k && t.i === q.i) ? 'Teklifin gitti, cevap bekleniyor.' : g.prova && p >= enAzBedel(o) ? 'Teklifin reddedildi. Daha yüksek bir fiyat dene.' : p < enAzBedel(o) ? `Teklif gitmedi: ${esc(o.ad)} için en az ${para(enAzBedel(o))} vermelisin.` : 'Teklif geçersiz; kasanı ve fiyatı kontrol et.'; return ciz(true); } soru = null; if (!q) return ciz(); const o = q.tur === 'al' ? KULUPLER[q.k].oyuncular[q.i] : ben().oyuncular[q.i]; const h = q.tur === 'al' ? al(s, s.kulup, q.k, q.i) : sat(s, s.kulup, q.i); if (!h) onuYaz(); mesaj = h ?? (q.tur === 'al' ? `${esc(o.ad)} artık senin kadronda.` : `${esc(o.ad)} satıldı.`); sakla(); return ciz(true); }
+      case 'onayla': { const q = soru; if (q?.tur === 'harca') { soru = null; harcaYap(q); return ciz(); } if (q?.tur === 'firsat') { const p = document.getElementById('teklif-p').value; soru = null; firsatVer(q, p); return ciz(true); } if (q?.tur === 'teklif' && q.bot) { const p = document.getElementById('teklif-p').value; soru = null; pazarlikVer(q, p); return ciz(); } if (q?.tur === 'kabul' || q?.tur === 'coin') { soru = null; grupIslem(q.tur === 'coin' ? { tur: 'coin', n: q.n } : { tur: 'kabul', r: q.r }, q.tur === 'coin' ? `${q.n.toLocaleString('tr-TR')} coin kasana eklendi.` : 'Transfer tamamlandı.'); return ciz(true); } if (q && g) { const p = q.tur === 'teklif' ? Math.round(Number(String(document.getElementById('teklif-p').value).replace(',', '.')) * 10) / 10 : undefined; soru = null; if (q.tur === 'teklif' && !(p >= 0.1 && p <= 500)) { mesaj = 'Teklif geçersiz; 0,1 ile 500 arasında bir tutar yaz.'; return ciz(true); } const o = (q.tur === 'sat' ? ben() : KULUPLER[q.k]).oyuncular[q.i]; const kac = s.tr.length; grupIslem(q.tur === 'sat' ? { tur: 'sat', i: q.i } : { tur: q.tur, k: q.k, i: q.i, ...(p === undefined ? {} : { p }) }, q.tur === 'al' ? `${esc(o.ad)} artık senin kadronda.` : q.tur === 'sat' ? `${esc(o.ad)} satıldı.` : null); if (q.tur === 'teklif') mesaj = s.tr.length > kac ? `${esc(o.ad)} teklifin kabul edildi, artık senin kadronda.` : s.teklif.some((t) => t.alici === s.kulup && t.k === q.k && t.i === q.i) ? 'Teklifin gitti, cevap bekleniyor.' : !yeniKural(s) && p < enAzBedel(o) ? `Teklif gitmedi: ${esc(o.ad)} için en az ${para(enAzBedel(o))} vermelisin.` : g.prova && p <= bosKasa(s, s.kulup) ? 'Teklifin reddedildi. Daha yüksek bir fiyat dene.' : 'Teklif gitmedi; kasandaki para yetmiyor olabilir.'; return ciz(true); } soru = null; if (!q) return ciz(); const o = q.tur === 'al' ? KULUPLER[q.k].oyuncular[q.i] : ben().oyuncular[q.i]; const h = q.tur === 'al' ? al(s, s.kulup, q.k, q.i) : sat(s, s.kulup, q.i); if (!h) onuYaz(); mesaj = h ?? (q.tur === 'al' ? `${esc(o.ad)} artık senin kadronda.` : `${esc(o.ad)} satıldı.`); sakla(); return ciz(true); }
       case 'prova': g = provaKur(); s = null; secL = []; secili = null; mesaj = ''; sekme = 'kulup'; izlenen = -1; yenile(); izlenen = s ? s.gun : -1; return ciz(true);
       case 'tek': g = null; mesaj = ''; secili = null; sekme = 'kulup'; try { s = tamamla(JSON.parse(localStorage.getItem(KAYIT))); } catch { s = null; } try { coin = JSON.parse(localStorage.getItem(CUZDAN))?.coin ?? ILK_COIN; } catch { coin = ILK_COIN; } return ciz(true);
       case 'provasifirla': g.sifirla(); secL = []; mesaj = ''; yenile(); return ciz(true);

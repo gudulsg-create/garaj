@@ -4,13 +4,13 @@ import { seriIlerle } from './giris-serisi.js';
 import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } from './motor.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA } from './sezon.js';
-import { al, sat, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } from './transfer.js';
+import { al, sat, pazarlik, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, KADRO_SINIR } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif, firsatCek } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
 import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
-import { gorevOku, formaKur } from './gorev.js';
+import { gorevOku, formaKur, yeniKural } from './gorev.js';
 import { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoCevap } from './oto.js';
 
 const GUN_MS = 86400_000;
@@ -51,7 +51,7 @@ export function islemUygula(s, x) {
   if (x.tur === 'coin') return Number.isInteger(x.n) && x.n > 0 && coinEkle(s, k, x.n) ? null : 'Bu dönem ekleyebileceğin coin doldu.';
   if (x.tur === 'harca') return harcaUygula(s, k, x);
   if (x.tur === 'teklif' && firsatBul(s, x.k, x.i)) return firsatTeklif(s, k, x.k, x.i, x.p);
-  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
+  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (yeniKural(s) && o && !o.gitti && x.k !== k && !s.insan.includes(x.k)) return pazarlik(s, k, x.k, x.i, x.p); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (!yeniKural(s) && x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
   if (x.tur === 'ret' && x.r === undefined && x.k === k) return Number.isInteger(x.i) ? teklifRet(s, k, x.i) : 'Oyuncu yok.'; // kulübün teklifini geri çevirir
   if (x.tur === 'ret' && x.r === undefined) return firsatCek(s, k, x.k, x.i); // kendi artırma teklifini geri çeker
   if (x.tur === 'kabul' || x.tur === 'ret') { const t = s.teklif.find((y) => y.id === x.r && y.k === k); if (!t) return 'Teklif artık geçerli değil.'; const kalan = s.teklif.filter((y) => y !== t); if (x.tur === 'ret') { s.teklif = kalan; return null; }

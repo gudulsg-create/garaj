@@ -53,6 +53,18 @@ export function tasi(s, k, i, alici, ucret) {
   s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
 }
 export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
+/** Menajersiz kulüple pazarlık: kulüp o gün istediğinin %85'i ile tamamı arasında gizli bir alt sınır tutar; bir oyuncu için günde bu kadar düşük teklif dinler. */
+export const PAZARLIK_HAK = 3;
+const razi = (s, k, i, ucret) => yuvar(ucret * (0.85 + zar(`${gun(s)}|razi|${k}|${i}`)() * 0.15));
+const pazarlikAdi = (s, alici, k, i) => `${gun(s)}|${alici}|${k}|${i}`;
+export const pazarlikHak = (s, alici, k, i) => PAZARLIK_HAK - (s.geri?.[pazarlikAdi(s, alici, k, i)] ?? 0);
+export const geriYazi = (k, kalan) => `${KULUPLER[k].ad} teklifini az buldu. ${kalan > 0 ? `Bugün ${kalan} teklif hakkın kaldı.` : 'Bugün başka teklif dinlemez.'}`;
+/** İstenen tutarı teklif eder. Kabulde oyuncu o fiyata gelir (kulüp istediğinden fazlasını almaz) ve null döner; olmazsa nedeni döner. */
+export function pazarlik(s, alici, k, i, p) {
+  const t = yuvar(p); if (!(t >= 0.1 && t <= 500)) return 'Teklif geçersiz.'; const ucret = istenen(s, k, i); const son = Math.min(t, ucret); const e = engel(s, alici, k, i, son); if (e) return e; if (son === ucret) { tasi(s, k, i, alici, ucret); return null; }
+  const h = pazarlikHak(s, alici, k, i); if (h < 1) return 'Kulüp bugün başka teklif dinlemiyor. İstediği fiyattan alabilirsin.'; if (son >= razi(s, k, i, ucret)) { tasi(s, k, i, alici, son); return null; }
+  (s.geri ??= {})[pazarlikAdi(s, alici, k, i)] = PAZARLIK_HAK - h + 1; return geriYazi(k, h - 1);
+}
 /** İlk grup sezonu sürerken eklendi: bu günden önceki teklifler eskisi gibi kalır. */
 const KRAL_GUN = 2;
 /** Gol ve asist krallığının ilk beşi, en az iki gol ya da asistle: [{k, i}]. */

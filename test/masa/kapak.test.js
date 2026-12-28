@@ -63,3 +63,19 @@ test('kapak: yeni kuralda cisimler sahada ya da kalenin içinde kalır, iki yar�
 test('kapak botu: misket kendi çizgisindeyken onu kaleye itmez', () => {
   for (const o of [0, 1]) for (const mx of [130, 150, 170]) { const s = kur(K.KALE_ICI); s.sira = o; s.atis = 1; const y = (v) => (o ? v : K.BOY - v); s.yer[8] = [mx, y(-3)]; s.yer[o * 4] = [mx > 150 ? 125 : 175, y(40)]; K.kapakUygula(s, o, botHamle('kapak', s, o, null, () => 0.5)); assert.notEqual(s.son.gol, 1 - o, `${o}/${mx}`); }
 });
+test('kapak: yarısından fazlası kaleye giren kapak kendi yarı sahasına döner; eski masada kalede kalır', () => {
+  assert.equal(K.hedefi(K.YUVA), 2); assert.ok(kur(K.YUVA).kaleIci); assert.ok(kur(K.YUVA).santra); assert.ok(K.YUVA <= 20, 'canlı kural en çok 20 kabul eder');
+  for (const [o, i, ucu] of [[0, 1, -1], [0, 0, -1], [0, 1, 1], [1, 5, -1], [1, 4, 1]]) { // iki takım, iki kale
+    const y0 = ucu < 0 ? 60 : K.BOY - 60; const l = bos([[7, 260, 160], [i, 150, y0], [8, 40, 180]]); const s = kur(K.YUVA); s.sira = o; s.atis = 1; s.yer = l; const e = kur(K.KALE_ICI); e.sira = o; e.atis = 1; e.yer = l.map((x) => [...x]); const h = `f|${i % 4}|0|${ucu * 100}`;
+    K.kapakUygula(e, o, h); assert.ok(ucu < 0 ? e.yer[i][1] < 0 : e.yer[i][1] > K.BOY); assert.equal(e.son.donus, undefined);
+    K.kapakUygula(s, o, h); assert.deepEqual(s.yer[i], K.dizilis()[i], 'kendi yeri boşsa oraya'); assert.deepEqual(s.son.donus, [[i, ...s.yer[i]]]); assert.ok(o ? s.yer[i][1] < K.BOY / 2 : s.yer[i][1] > K.BOY / 2); assert.equal(s.sira, 1 - o);
+  }
+});
+test('kapak: çizgide yarısından azı içeride olan kapak ve misket yerinde kalır; dolu yere konmaz', () => {
+  const s = kur(K.YUVA); s.atis = 1; s.yer = bos([[1, 150, 3], [8, 40, 180]]); K.kapakUygula(s, 0, 'f|3|0|10'); assert.deepEqual(s.yer[1], [150, 3]); assert.equal(s.son.donus, undefined);
+  const d = kur(K.YUVA); d.atis = 1; d.yer = bos([[1, 150, -20], [2, 75, 325], [8, 40, 180]]); K.kapakUygula(d, 0, 'f|3|0|6'); const [x, y] = d.yer[1]; assert.ok(y > K.BOY / 2 + K.yaricap(1)); d.yer.forEach(([a, b], j) => j !== 1 && assert.ok(Math.hypot(a - x, b - y) >= K.yaricap(j) + K.yaricap(1), `cisim ${j}`));
+});
+test('kapak: yeni masada hiçbir kapak fiskeden sonra kalede kalmaz ve dönen kapak kimseye değmez', () => {
+  let t = 5; const r = (n) => { t = (t * 7919 + 13) % 104729; return t % n; }; let donen = 0; for (let m = 0; m < 30; m++) { const s = K.kapakKur({ ilk: m % 2, bahis: 50, ek: K.YUVA, tohum: `y${m}` }); for (let q = 0; q < 60 && !s.bitti; q++) { const o = s.sira; const i = r(4); const [x, y] = s.yer[o * 4 + i]; const u = 120 + r(60) - x; const v = (r(2) ? K.BOY + 30 : -30) - y; const b = Math.hypot(u, v); K.kapakUygula(s, o, `f|${i}|${Math.trunc((u / b) * 98)}|${Math.trunc((v / b) * 98)}`);
+    s.yer.forEach(([, c], j) => j < 8 && assert.ok(c >= 0 && c <= K.BOY, `${m}/${q} kapak ${j}: ${c}`)); for (const [j, a, c] of s.son.donus ?? []) { donen++; assert.ok(j < 4 ? c > K.BOY / 2 : c < K.BOY / 2); s.yer.forEach(([p, w], n) => n !== j && assert.ok(Math.hypot(p - a, w - c) >= K.yaricap(n) + K.yaricap(j), `${m}/${q} ${j}-${n}`)); } } } assert.ok(donen > 20, `${donen} dönüş`);
+});

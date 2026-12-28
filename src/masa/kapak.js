@@ -13,11 +13,13 @@ export const TEK_TEK = 10;
 export const SANTRA = 14;
 /** Bu sayıyla (8.1.20'den beri) kapaklar kalenin içine girebilir, misketin tamamı çizgiyi geçmeden gol olmaz. */
 export const KALE_ICI = 20;
+/** Bu sayıyla (9.1.6'dan beri) yarısından fazlası kaleye giren kapak, fiske bitince kendi yarı sahasına döner. Canlı kural 20'den büyük sayı kabul etmez; 18 hiç kullanılmadı. */
+export const YUVA = 18;
 /** Kalenin derinliği: en küçük kapak, çizgideki misketin arkasına geçebilir. */
 export const DERIN = 48;
 const DIREK_R = 5;
 /** Masa kaydındaki sayıdan hedef gol. */
-export const hedefi = (ek) => (ek === KALE_ICI ? 2 : ek > 15 ? ek - SANTRA : ek % TEK_TEK);
+export const hedefi = (ek) => (ek === KALE_ICI || ek === YUVA ? 2 : ek > 15 ? ek - SANTRA : ek % TEK_TEK);
 export const EN_COK = 60; // eski masalarda maçın toplam fiske sınırı
 export const yaricap = (i) => (i === MISKET ? 10 : i % 4 ? 17 : 22);
 const kutle = (i) => (i === MISKET ? 0.5 : i % 4 ? 1 : 1.7);
@@ -68,7 +70,15 @@ function atis(yer, yag, i, dx, dy, kaleIci) {
   if (!r) { const h = hareket(yer, yag, i, dx, dy, kaleIci); while (!h.dur) h.adimla(); r = { yer: h.p.map(([x, y]) => [Math.round(x * 100) / 100, Math.round(y * 100) / 100]), ilk: h.ilk, misket: h.misket, gol: h.gol }; if (bellek.size > 3000) bellek.clear(); bellek.set(k, r); } return { ...r, yer: r.yer.map((x) => [...x]) };
 }
 
-export function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: hedefi(ek), tekTek: ek > TEK_TEK, santra: ek > 15, kaleIci: ek === KALE_ICI, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
+export function kapakKur({ ilk, bahis, ek, tohum }) { return { oyun: 'kapak', n: 2, bahis, hedef: hedefi(ek), tekTek: ek > TEK_TEK, santra: ek > 15, kaleIci: ek === KALE_ICI || ek === YUVA, yuva: ek === YUVA, faz: 'oyna', sira: ilk, aktif: [true, true], kacirdi: [0, 0], skor: [0, 0], yer: dizilis(), yag: lekeler(tohum), fiske: 1, atis: 0, son: null, bitti: null }; }
+/** Kapağın döneceği yer: diziliş yeri boşsa orası, değilse kendi yarı sahasında ona en yakın boş nokta. */
+function yuvaYeri(yer, i) {
+  const r = yaricap(i); const [ex, ey] = dizilis()[i]; const bos = (x, y) => yer.every(([a, b], j) => { const t = r + yaricap(j) + 2; return j === i || (a - x) * (a - x) + (b - y) * (b - y) >= t * t; }); if (bos(ex, ey)) return [ex, ey];
+  let en = null; for (let a = r + 6; a <= EN - r - 6; a += 6) for (let b = BOY / 2 + r + 6; b <= BOY - r - 6; b += 6) { const [x, y] = i < 4 ? [a, b] : [EN - a, BOY - b]; const u = (x - ex) * (x - ex) + (y - ey) * (y - ey); if ((!en || u < en[2]) && bos(x, y)) en = [x, y, u]; }
+  return en ? [en[0], en[1]] : [ex, ey];
+}
+/** Merkezi kale çizgisini geçmiş kapakları sahaya döndürür: [[kapak, x, y]]. */
+function yuvayaDon(yer) { const l = []; for (let i = 0; i < MISKET; i++) if (yer[i][1] < 0 || yer[i][1] > BOY) { yer[i] = yuvaYeri(yer, i); l.push([i, ...yer[i]]); } return l; }
 const bitir = (s, kim, neden) => { s.sira = -1; s.bitti = { pay: bol(2 * s.bahis, kim, 2), kazanan: kim, neden }; };
 /** Misket dizilişten beri ortada duruyor: buradan atılan gol santradan sayılır. */
 export const santrada = (s) => s.santra && s.yer[MISKET][0] === EN / 2 && s.yer[MISKET][1] === BOY / 2;
@@ -80,7 +90,8 @@ export function kapakUygula(s, o, h) {
   const santra = santrada(s); const once = { yer: s.yer.map((x) => [...x]), skor: [...s.skor] }; const n = o * 4 + i; const r = atis(s.yer, s.yag, n, dx, dy, s.kaleIci); s.kacirdi[o] = 0; s.atis++; s.yer = r.yer; let sonuc = '';
   const rakip = r.ilk !== null && r.ilk !== MISKET && Math.floor(r.ilk / 4) !== o;
   if (r.gol !== null && santra) { sonuc = 'santra'; s.yer = dizilis(); gecir(s); } else if (r.gol !== null) { s.skor[r.gol]++; sonuc = 'gol'; s.yer = dizilis(); s.sira = 1 - r.gol; s.fiske = 1; if (s.skor[r.gol] >= s.hedef) bitir(s, [r.gol], 'gol'); } else if (s.tekTek) { sonuc = r.misket ? 'buldu' : 'iska'; gecir(s); } else if (rakip) { sonuc = 'faul'; gecir(s); } else if (r.misket && s.fiske < ESKI_FISKE) { sonuc = 'devam'; s.fiske++; } else { sonuc = r.misket ? 'hak' : 'iska'; gecir(s); }
-  s.son = { ...once, o, i: n, dx, dy, n: s.atis, sonuc, gol: r.gol };
+  const donus = s.yuva && r.gol === null ? yuvayaDon(s.yer) : [];
+  s.son = { ...once, o, i: n, dx, dy, n: s.atis, sonuc, gol: r.gol, ...(donus.length ? { donus } : {}) };
   if (!s.bitti && !s.santra && s.atis >= EN_COK) { const [x, y] = s.skor; bitir(s, x === y ? [0, 1] : [x > y ? 0 : 1], 'duduk'); }
 }
 export const KAPAK_KACIRMA = 3;
