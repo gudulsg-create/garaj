@@ -9,7 +9,7 @@ import { GERCEK } from './gercek.js';
 import { ARMA, armaResmi, armaYedek } from './arma.js';
 import { tanitimHtml, filmOynuyor } from './tanitim.js';
 import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan } from './kupa.js';
-import { al, sat, teklif, istenen, deger, bosKasa, coinEkle, donem, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
+import { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
 import { firsatBul, firsatEngel, firsatTeklif, firsatCek, enAz } from './firsat.js';
 import { sezonuKur, temizKarar, menajerler, GUN_SAYISI, LIG_ODUL, macOdulu, macOdulleri, MAC_ODUL, MAC_ODUL_AD, otoListe, listeEksigi } from './grup.js';
 import { takvim } from './takvim.js';
@@ -255,7 +255,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   let saat = null; const dur = () => { clearInterval(saat); saat = null; };
   const bitir = () => { dur(); if (canli?.kon) { const { m } = canli; const url = canli.kon.foto?.(m.e === s.kulup ? 0 : 1); foto = url ? { an: `${s.hafta}|${s.kg}`, url } : null; } gazete = true; sonVitrin = null; uc?.dur(); canli = null; mesaj = ''; ciz(true); };
   const yuru = () => { dur(); saat = setInterval(() => { if (!canli) return dur(); canli.dk++; if (canli.dk > canli.m.son) { spiker.bitis(canli.m, canli.sk); return bitir(); } if (sekme === 'mac') { const yeni = canli.m.olay.filter((x) => x.dk === canli.dk); for (const x of yeni) if (x.tur === 'gol' || x.tur === 'penalti') canli.sk[x.t]++; spiker.kare({ dk: canli.dk, yeni }, canli); ciz(); const x = canli.m.olay.find((y) => y.dk >= canli.dk && y.dk <= canli.dk + 2 && ['gol', 'penalti', 'kurtaris', 'kacti', 'direk'].includes(y.tur)); const e = document.getElementById('top'); if (e) { const p = x ? (x.t ? 6 : 94) : 50 + (canli.m.topa - 50) * 0.5 + Math.sin(canli.dk * 1.9) * 22; e.style.left = `${canli.p ?? 50}%`; e.style.top = `${canli.q ?? 50}%`; void e.offsetWidth; canli.p = p; canli.q = x ? 50 : 50 + Math.cos(canli.dk * 2.7) * 30; e.style.left = `${p}%`; e.style.top = `${canli.q}%`; } if (yeni.some((y) => y.tur === 'gol' || y.tur === 'penalti')) kok.querySelector('.skor')?.classList.add('goool'); } }, canli?.hizli ? 60 : 230); };
-  const grupIslem = (x, tamam) => { const once = JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat]); g.islemYaz(x); yenile(); mesaj = g.hata?.() ? '' : JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat]) === once ? 'İşlem olmadı; koşullar değişmiş olabilir.' : tamam ?? ''; };
+  const grupIslem = (x, tamam) => { const once = JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat, s.red]); g.islemYaz(x); yenile(); mesaj = g.hata?.() ? '' : JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat, s.red]) === once ? 'İşlem olmadı; koşullar değişmiş olabilir.' : tamam ?? ''; };
   /** Açık artırmaya teklif: önce kural denetlenir, sonra işlenir ve kimin önde olduğu söylenir. */
   const firsatVer = ({ k, i }, ham) => {
     const p = Math.round(Number(String(ham).replace(',', '.')) * 10) / 10; const o = KULUPLER[k].oyuncular[i]; const e = firsatEngel(s, s.kulup, k, i, p); if (e) { mesaj = e; return; }
@@ -297,6 +297,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     if (d.kp) { kp1 = d.kp; return ciz(); }
     if (d.tr1) { tr1 = d.tr1; soru = null; mesaj = ''; return ciz(); }
     if (d.al) { const [k, i] = d.al.split('|').map(Number); const o = KULUPLER[k].oyuncular[i]; soru = { tur: 'al', k, i, yazi: `${esc(o.ad)}, ${KULUPLER[k].ad} kulübünden ${para(istenen(s, k, i))} karşılığında alınsın mı?`, evet: 'Transfer et' }; ciz(); return kok.querySelector('.onay')?.scrollIntoView({ block: 'center' }); }
+    if (d.tret) { const i = Number(d.tret); const ad = esc(ben().oyuncular[i].ad); soru = null; const oldu = `${ad} için gelen teklifi reddettin.`; if (g) { grupIslem({ tur: 'ret', k: s.kulup, i }, oldu); if (g.hata?.()) mesaj = ''; } else { mesaj = teklifRet(s, s.kulup, i) ?? oldu; sakla(); } return ciz(); }
     if (d.sat) { const i = Number(d.sat); const t = teklif(s, s.kulup, i); soru = { tur: 'sat', i, yazi: `${esc(ben().oyuncular[i].ad)}, ${KULUPLER[t.k].ad} kulübüne ${para(t.ucret)} karşılığında satılsın mı?`, evet: 'Sat' }; ciz(); return kok.querySelector('.onay')?.scrollIntoView({ block: 'center' }); }
     if (d.coin && g) { const n = Number(d.coin); soru = { tur: 'coin', n, yazi: `${n.toLocaleString('tr-TR')} coin kasana ${para(n / COIN_M)} olarak eklensin mi? Bakiyen ${(coin - n).toLocaleString('tr-TR')} coin kalır, geri alınamaz.`, evet: 'Kasaya ekle' }; ciz(); return onayaKay(); }
     if (d.coin) { const n = coinEkle(s, s.kulup, Math.min(Number(d.coin), coin)); coin -= n; cuzdanYaz(); sakla(); mesaj = `${n.toLocaleString('tr-TR')} coin, kasana ${para(n / COIN_M)} olarak eklendi.`; return ciz(); }

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -13,4 +14,4 @@ test('hain ağı: kurallar yalnız kendi yerine yazdırır, başkasının rolün
   assert.ok(b.yaz('ua', 'gizli/ABCD', { ali: { hain: '{}', tam: '{}' }, can: { hain: '{}' }, m_um: { hain: '{}' } })); assert.ok(b.yaz('ua', 'odalar/ABCD/hain', '{"no":1}')); assert.ok(b.oku('uc', 'gizli/ABCD/can')); assert.ok(b.oku('um', 'gizli/ABCD/m_um')); assert.ok(!b.oku('uc', 'gizli/ABCD/ali')); assert.ok(!b.oku('um', 'gizli/ABCD/ali'));
   for (const [u, id] of [['uc', 'can'], ['um', 'm_um']]) { assert.ok(b.yaz(u, `oylar/ABCD/h1/${id}/k`, '1,2')); assert.ok(b.yaz(u, `oylar/ABCD/h1/${id}/i/5`, '{"t":"zil"}')); assert.ok(b.yaz(u, `oylar/ABCD/h1/${id}/s/5`, { m: 'selam', h: false })); assert.ok(!b.yaz(u, 'oylar/ABCD/h1/ali/k', '0,0')); assert.ok(b.oku(u, 'oylar/ABCD/h1')); }
 });
-test('hain: tek satırda iki export yok (paketleyici yalnız ilkini görür)', () => { const js = paketle(new URL('../../src/oyunlar/hain/ui.js', import.meta.url).pathname); assert.ok(!/;\s*export\s/.test(js)); });
+test('hain: tek satırda iki export yok (paketleyici yalnız ilkini görür)', () => { const js = paketle(fileURLToPath(new URL('../../src/oyunlar/hain/ui.js', import.meta.url))); assert.ok(!/;\s*export\s/.test(js)); });
