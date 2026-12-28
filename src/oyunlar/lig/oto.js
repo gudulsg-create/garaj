@@ -1,9 +1,9 @@
 // Garaj Ligi — oto mod (saf): menajerin yardımcı antrenöre bıraktığı kararlar. Her telefonda aynı kayıtlardan aynı seçim çıkar.
 // Rakibin o akşamki taktiği gizlidir: oto yalnız herkesin gördüğü bilgiyi, rakibin son maçtaki taktiğini ve kadro güçlerini kullanır.
-import { KULUPLER, LIG_N } from './kadro.js';
+import { KULUPLER, LIG_N, gencYeri } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, yerler, yerGucu, eslesme } from './motor.js';
 import { enIyiOn, duzelt, otoCalisma, rakibi, KULUP_BILGI } from './sezon.js';
-import { pazar, engel, teklif, satEngel, kadrosu, deger, bosKasa, donem, al, sat, tasi, bagli, KADRO_SINIR } from './transfer.js';
+import { pazar, engel, teklif, satEngel, kadrosu, deger, bosKasa, donem, al, sat, tasi, bagli, kadroSinir } from './transfer.js';
 import { enAz, firsatEngel, firsatTeklif } from './firsat.js';
 
 /** Kararlar: [kayıttaki harfi, adı]. */
@@ -53,7 +53,7 @@ const kazanc = (k, o) => { const say = { K: 1, D: 4, O: 3, F: 3 }[o.mv[0]]; cons
 export function otoPazar(s, l = Object.entries(s.menajer ?? {}).map(([k, m]) => [Number(k), m])) {
   const sirali = (h) => l.filter(([, m]) => m.oto.includes(h));
   if (donem(s) >= 0) for (const [k] of sirali('p')) {
-    const as = as11(k); if (kadrosu(k).length > 25) { const y = [...kadrosu(k)].filter((o) => !as.has(o.i) && !satEngel(k, o.i)).sort((a, b) => a.guc - b.guc || a.i - b.i).map((o) => ({ o, t: teklif(s, k, o.i) })).find(({ o, t }) => t && t.ucret >= deger(o) * 0.9); if (y) sat(s, k, y.o.i); }
+    const as = as11(k); if (kadrosu(k).length > 25 + gencYeri()) { const y = [...kadrosu(k)].filter((o) => !o.alt && !as.has(o.i) && !satEngel(k, o.i)).sort((a, b) => a.guc - b.guc || a.i - b.i).map((o) => ({ o, t: teklif(s, k, o.i) })).find(({ o, t }) => t && t.ucret >= deger(o) * 0.9); if (y) sat(s, k, y.o.i); }
     const x = pazar(s).map((y) => ({ ...y, n: kazanc(k, KULUPLER[y.k].oyuncular[y.i]) })).filter((y) => y.n >= 1 && y.ucret <= bosKasa(s, k) * 0.6 && !engel(s, k, y.k, y.i, y.ucret)).sort((a, b) => b.n - a.n || a.ucret - b.ucret || a.k - b.k)[0]; if (x) al(s, k, x.k, x.i);
   }
   otoFirsat(s, l);
@@ -68,6 +68,6 @@ export function otoCevap(s) {
   if (donem(s) < 0) return;
   for (const t of [...s.teklif].sort((a, b) => b.p - a.p || (a.id < b.id ? -1 : 1))) {
     if (!s.menajer[t.k]?.oto.includes('y') || !s.teklif.includes(t)) continue; const o = KULUPLER[t.k].oyuncular[t.i]; s.teklif = s.teklif.filter((y) => y !== t);
-    if (o.gitti || t.p < deger(o) * (as11(t.k).has(t.i) ? 2 : 1.3) || satEngel(t.k, t.i) || bosKasa(s, t.alici) < t.p || kadrosu(t.alici).length + bagli(s, t.alici).n >= KADRO_SINIR) continue; tasi(s, t.k, t.i, t.alici, t.p); s.teklif = s.teklif.filter((y) => !(y.k === t.k && y.i === t.i));
+    if (o.gitti || t.p < deger(o) * (as11(t.k).has(t.i) ? 2 : 1.3) || satEngel(t.k, t.i) || bosKasa(s, t.alici) < t.p || kadrosu(t.alici).length + bagli(s, t.alici).n >= kadroSinir()) continue; tasi(s, t.k, t.i, t.alici, t.p); s.teklif = s.teklif.filter((y) => !(y.k === t.k && y.i === t.i));
   }
 }

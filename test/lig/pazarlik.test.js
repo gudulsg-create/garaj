@@ -26,9 +26,9 @@ test('grup kaydındaki teklif herkeste aynı işlenir; oynanmış ilk iki günde
   const s = sezonuKur(L(), 2, 'a'); const x = hedef(s); const t = { u: 'a', z: 5, tur: 'teklif', k: x.k, i: x.i, p: x.u }; const a = sezonuKur(L({ 2: { q: t } }), 2, 'a'); const b = sezonuKur(L({ 2: { q: t } }), 2, 'b'); assert.equal(a.tr.length, s.tr.length + 1); assert.deepEqual(a.tr, b.tr); assert.deepEqual(a.kasa, b.kasa);
   const e = sezonuKur(L(), 0, 'a'); const y = hedef(e); assert.match(islemUygula(e, { ...t, k: y.k, i: y.i, p: y.u }), /verilemez/);
 });
-test('arkadaşa istenen tutar teklif edilir: alt sınır yalnız oynanmış günlerde kalır, kabul yine sahibinde', () => {
-  const s = sezonuKur(L(), 2, 'a'); const o = [...kadrosu(s.sahip.b)].sort((p, q) => q.guc - p.guc)[3]; const t = { id: 't', u: 'a', tur: 'teklif', k: s.sahip.b, i: o.i, p: 0.1 }; assert.ok(enAzBedel(o) > 0.1); const n = s.tr.length;
-  assert.equal(islemUygula(s, t), null); assert.equal(s.teklif.at(-1).p, 0.1); assert.equal(s.tr.length, n); assert.match(islemUygula(sezonuKur(L(), 0, 'a'), t), /en az/); assert.match(islemUygula(s, { ...t, p: 0 }), /geçersiz/);
+test('arkadaşa teklifte alt sınır her gün geçerlidir, kabul yine sahibinde', () => {
+  const s = sezonuKur(L(), 2, 'a'); const o = [...kadrosu(s.sahip.b)].sort((p, q) => q.guc - p.guc)[3]; const t = { id: 't', u: 'a', tur: 'teklif', k: s.sahip.b, i: o.i, p: 0.1 }; const u = enAzBedel(o); s.kasa[s.sahip.a] = 300; const n = s.tr.length;
+  assert.match(islemUygula(s, t), /en az/); assert.equal(islemUygula(s, { ...t, p: u }), null); assert.equal(s.teklif.at(-1).p, u); assert.equal(s.tr.length, n); assert.match(islemUygula(sezonuKur(L(), 0, 'a'), t), /en az/); assert.match(islemUygula(s, { ...t, p: 0 }), /geçersiz/);
 });
 test('tek kişilik denemede de pazarlık yapılır; Al bölümünde iki düğme vardır', () => {
   kadroKur([]); const s = yeniSezon(0, 'tek', 1); s.oto = []; const h = transferEkrani(s, { esc: String, arma: () => '', coin: 0, tr1: 'al', ara: null, soru: null, mesaj: '' }); assert.ok((h.match(/data-al="/g) ?? []).length > 3); assert.equal((h.match(/data-al="/g) ?? []).length, (h.match(/data-teklif="/g) ?? []).length); assert.doesNotMatch(h, /undefined|NaN/); const g = sezonuKur(L(), 0, 'a'); assert.doesNotMatch(transferEkrani(g, { esc: String, arma: () => '', coin: 0, tr1: 'al', ara: null, soru: null, mesaj: '', grup: { ad: String, prova: true } }), /data-teklif/, 'eski günlerde düğme yok'); kadroKur(s.tr);

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { sezonuKur } from '../../src/oyunlar/lig/grup.js';
 import { FIRSAT_ARA, FIRSAT_GUN, firsatTur, enAz } from '../../src/oyunlar/lig/firsat.js';
 import { KULUPLER, LIG_N } from '../../src/oyunlar/lig/kadro.js';
-import { bosKasa, kadrosu, KADRO_SINIR } from '../../src/oyunlar/lig/transfer.js';
+import { bosKasa, kadrosu, kadroSinir } from '../../src/oyunlar/lig/transfer.js';
 
 const G = 86400_000; const BAS = 1_000_000_000_000; const ac = (g) => BAS + (g - 1) * G; const an = (g, saat) => ac(g) + saat * 3600_000;
 const L = (simdi, islem = {}, x = {}) => ({ no: 1, tohum: 'tr', onceki: null, sira: ['a', 'b'], tercih: { a: 'gs', b: 'fb' }, karar: {}, islem, ac, simdi, ...x });
@@ -27,7 +27,7 @@ test('oynanmış günler ve açık gün eskisi gibi günde bir kapanır; saati o
   const p = sezonuKur(duz, 6, 'a'); assert.equal(p.firsat.l.length, 2); const iki = L(an(0, 3), {}, { no: 2 }); assert.notEqual(JSON.stringify(sezonuKur(iki, 0, 'a').firsat), JSON.stringify(sezonuKur({ ...iki, simdi: an(0, 1) }, 0, 'a').firsat), 'sonraki sezonlarda ilk günden başlar');
 });
 test('sezon boyunca artırma tükenmez; bot kulüpler kadrolarını doldurmaz, kimse sınırı ve kasasını aşmaz', () => {
-  const son = 46; const s = sezonuKur(L(an(son, 21)), son, null); assert.equal(s.firsat.l.length, 2); for (let k = 0; k < LIG_N; k++) { assert.ok(kadrosu(k).length <= KADRO_SINIR); assert.ok(s.kasa[k] >= 0); assert.ok(kadrosu(k).filter((o) => o.mv[0] === 'K').length >= 1); }
+  const son = 46; const s = sezonuKur(L(an(son, 21)), son, null); assert.equal(s.firsat.l.length, 2); for (let k = 0; k < LIG_N; k++) { assert.ok(kadrosu(k).length <= kadroSinir()); assert.ok(s.kasa[k] >= 0); assert.ok(kadrosu(k).filter((o) => o.mv[0] === 'K').length >= 1); }
   const duz = L(0); delete duz.ac; const e = sezonuKur(duz, son, null); const say = (z) => z.tr.length; assert.ok(say(s) < say(e) * 1.6 + 40, `${say(e)} → ${say(s)} transfer`); assert.ok(enAz(s.firsat.l[0]) > 0 && KULUPLER.length > LIG_N);
 });
 test('otodaki menajer her dilimde teklif verir', () => {

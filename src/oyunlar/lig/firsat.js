@@ -1,7 +1,7 @@
 // Garaj Ligi — fırsat transferleri (saf): her gün boştaki 2 oyuncu açık artırmaya çıkar. Transfer dönemi kapalıyken de sürer; o günün maçından önce kapanır, oyuncu en yüksek teklifi verene gider.
 // s.firsat: {an, l: [{k, i, alici, p, teklif: [[kulüp, fiyat]]}]}, s.firsatDun: dünkü sonuçlar [{k, i, alici, p}].
-import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
-import { deger, kadrosu, kulupGucu, verebilir, tasi, bosKasa, bagli, KADRO_SINIR } from './transfer.js';
+import { KULUPLER, LIG_N, SERBEST, gencYeri } from './kadro.js';
+import { deger, kadrosu, kulupGucu, verebilir, tasi, bosKasa, bagli, kadroSinir } from './transfer.js';
 import { zar, karistir } from './ortak.js';
 
 export const GUNLUK = 2;
@@ -22,10 +22,10 @@ export const enAz = (x) => (x.alici === null ? Math.max(0.1, yuvar(deger(oyuncu(
 export const firsatBul = (s, k, i) => s.firsat?.l.find((x) => x.k === k && x.i === i) ?? null;
 
 /** Gün içi dilimlerde bot kadrosu ancak bu kadar büyür (sezon başında 28, sonunda 32): günde 12 artırma olunca botlar eskisinden hızlı güçlenmez. */
-const botKadro = (s) => Math.min(KADRO_SINIR, 28 + Math.floor((s.hafta + (s.kg ?? 0)) / 11));
+const botKadro = (s) => Math.min(kadroSinir(), 28 + gencYeri() + Math.floor((s.hafta + (s.kg ?? 0)) / 11));
 /** Bot kulübün bu oyuncu için bugünkü üst sınırı; ilgilenmiyorsa 0. */
 function botSinir(s, b, x) {
-  const o = oyuncu(x); const r = zar(`${anahtar(s)}|firsat|${b}|${x.k}|${x.i}`); if (r() < (s.firsat.tur ? 0.85 : 0.55) || o.guc < kulupGucu(b) - 3 || kadrosu(b).length + bagli(s, b).n >= (s.firsat.tur ? botKadro(s) : KADRO_SINIR)) return 0;
+  const o = oyuncu(x); const r = zar(`${anahtar(s)}|firsat|${b}|${x.k}|${x.i}`); if (r() < (s.firsat.tur ? 0.85 : 0.55) || o.guc < kulupGucu(b) - 3 || kadrosu(b).length + bagli(s, b).n >= (s.firsat.tur ? botKadro(s) : kadroSinir())) return 0;
   return yuvar(Math.min(deger(o) * (0.7 + r() * 0.6), bosKasa(s, b) * 0.6));
 }
 const yaz = (x, alici, p) => { x.alici = alici; x.p = p; x.teklif.push([alici, p]); };
@@ -46,13 +46,13 @@ export function firsatAc(s, tur = 0) {
 /** Teklif neden olmaz? Olursa null. Önde olduğun teklifler kasandan ve kadrondan ayrılmış sayılır. */
 export function firsatEngel(s, alici, k, i, p) {
   const x = firsatBul(s, k, i); if (!x) return 'Bu oyuncu artık artırmada değil.'; if (x.alici === alici) return 'En yüksek teklif zaten senin.'; if (!Number.isFinite(p) || p < enAz(x) || p > 500) return `En az ${enAz(x).toLocaleString('tr-TR')} Mn € vermelisin.`;
-  if (bosKasa(s, alici) < p) return 'Kasandaki para yetmiyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; return null;
+  if (bosKasa(s, alici) < p) return 'Kasandaki para yetmiyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= kadroSinir()) return `Kadron dolu: en çok ${kadroSinir()} oyuncu.`; return null;
 }
 export function firsatTeklif(s, alici, k, i, ucret) { const p = yuvar(ucret); const e = firsatEngel(s, alici, k, i, p); if (e) return e; const x = firsatBul(s, k, i); yaz(x, alici, p); botYanit(s, x); return null; }
 /** Kulübün bu oyuncuya verdiği bütün teklifleri siler. Öndeyse sıra, parası ve kadrosu hâlâ yeten bir önceki teklife döner. Olmazsa nedenini döner. */
 export function firsatCek(s, k0, k, i) {
   const x = firsatBul(s, k, i); if (!x) return 'Bu oyuncu artık artırmada değil.'; if (!x.teklif.some(([b]) => b === k0)) return 'Bu oyuncuya teklifin yok.'; x.teklif = x.teklif.filter(([b]) => b !== k0); if (x.alici !== k0) return null;
-  x.alici = null; x.p = null; while (x.teklif.length) { const [b, p] = x.teklif.at(-1); if (bosKasa(s, b) >= p && kadrosu(b).length + bagli(s, b).n < KADRO_SINIR) { x.alici = b; x.p = p; break; } x.teklif.pop(); } return null;
+  x.alici = null; x.p = null; while (x.teklif.length) { const [b, p] = x.teklif.at(-1); if (bosKasa(s, b) >= p && kadrosu(b).length + bagli(s, b).n < kadroSinir()) { x.alici = b; x.p = p; break; } x.teklif.pop(); } return null;
 }
 /** Maçtan hemen önce: oyuncular en yüksek teklifi verene geçer. Teklif almayan boşta kalır, başka gün yine çıkabilir. */
 export function firsatKapat(s) {

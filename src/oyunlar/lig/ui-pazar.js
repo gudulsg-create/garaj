@@ -1,7 +1,8 @@
 // Garaj Ligi — Transfer ekranı ve Avrupa kupası tabloları (yalnız HTML üretir; düğmeleri ui.js dinler).
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
-import { donem, DONEM, pazar, istenen, engel, teklif, reddedildi, satEngel, kadrosu, ekKalan, bagli, deger, pazarlikHak, PAZARLIK_HAK, COIN_M, EK_SINIR, KADRO_SINIR } from './transfer.js';
+import { donem, DONEM, pazar, istenen, engel, teklif, reddedildi, satEngel, kadrosu, ekKalan, bagli, deger, pazarlikHak, PAZARLIK_HAK, COIN_M, EK_SINIR, kadroSinir } from './transfer.js';
 import { yeniKural } from './gorev.js';
+import { gencEtiketi } from './ui-altyapi.js';
 import { enAz } from './firsat.js';
 import { araEkrani, araSonuc } from './ui-ara.js';
 import { otoDug } from './ui-oto.js';
@@ -25,7 +26,7 @@ function firsatlar(s, { esc, arma, grup }) {
 /** Oyuncu satırı, alım düğmesi ve arama sonucu satırı. */
 function satirlar(s, { esc, arma, grup }) {
   const k = s.kulup;
-  const oy = (kk, o, sag, not = '', dg = false) => `<div class="oyuncu tr"><span class="no">${arma(kk, 'mini')}</span><span class="ad"><b>${esc(o.ad)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''} ${kk === k ? '' : ` · ${KULUPLER[kk].ad}`}</small>${dg ? `<small>Piyasa değeri ${para(deger(o))}</small>` : ''}${not}</span><span class="gc">${o.guc}</span>${sag}</div>`;
+  const oy = (kk, o, sag, not = '', dg = false) => `<div class="oyuncu tr"><span class="no">${arma(kk, 'mini')}</span><span class="ad"><b>${esc(o.ad)}${gencEtiketi(o)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''} ${kk === k ? '' : ` · ${KULUPLER[kk].ad}`}</small>${dg ? `<small>Piyasa değeri ${para(deger(o))}</small>` : ''}${not}</span><span class="gc">${o.guc}</span>${sag}</div>`;
   const alDug = (kk, o) => { if (s.insan?.includes(kk)) return [`<button data-teklif="${kk}|${o.i}" id="tk-${kk}-${o.i}">Teklif ver</button>`, s.teklif.some((t) => t.alici === k && t.k === kk && t.i === o.i) ? '<em class="iyi">Teklifin bekliyor</em>' : '']; const u = istenen(s, kk, o.i); const e = engel(s, k, kk, o.i, u); const hak = pazarlikHak(s, k, kk, o.i); const t = engel(s, k, kk, o.i, 0.1) || hak < 1;
     if (!yeniKural(s)) return [`<button data-al="${kk}|${o.i}" id="al-${kk}-${o.i}" ${e ? 'disabled' : ''}>Al · ${para(u)}</button>`, e ? `<em>${e}</em>` : ''];
     return [`<span class="cevap"><button data-al="${kk}|${o.i}" id="al-${kk}-${o.i}" ${e ? 'disabled' : ''}>Al · ${para(u)}</button><button class="ret" data-teklif="${kk}|${o.i}" id="tk-${kk}-${o.i}" ${t ? 'disabled' : ''} aria-label="${esc(o.ad)} için teklif ver">Teklif ver</button></span>`, e ? `<em>${e}</em>` : hak < 1 ? '<em>Bugün başka teklif dinlemiyor</em>' : hak < PAZARLIK_HAK ? `<em>${hak} teklif hakkın kaldı</em>` : '']; };
@@ -36,7 +37,7 @@ function satirlar(s, { esc, arma, grup }) {
 export const araListe = (s, x, f, n) => araSonuc(s, f, n, { esc: x.esc, satir: satirlar(s, x).araSatir });
 export function transferEkrani(s, { esc, arma, coin, tr1: istek, ara, soru, mesaj, grup }) {
   const k = s.kulup; const d = donem(s); const acik = d >= 0; const tr1 = acik || istek === 'ara' ? istek : 'firsat'; const ayri = bagli(s, k).p; const kasa = s.kasa[k];
-  const ust = `<div class="ozet"><div><small>Kasa</small><b>${para(kasa)}</b>${ayri ? `<small>${para(ayri)} teklifte</small>` : ''}</div><div><small>Kadro</small><b>${kadrosu(k).length} / ${KADRO_SINIR}</b></div><div><small>${grup && !grup.prova ? 'Sevap Coin' : 'Deneme coini'}</small><b>${coin.toLocaleString('tr-TR')}</b></div></div>`;
+  const ust = `<div class="ozet"><div><small>Kasa</small><b>${para(kasa)}</b>${ayri ? `<small>${para(ayri)} teklifte</small>` : ''}</div><div><small>Kadro</small><b>${kadrosu(k).length} / ${kadroSinir()}</b></div><div><small>${grup && !grup.prova ? 'Sevap Coin' : 'Deneme coini'}</small><b>${coin.toLocaleString('tr-TR')}</b></div></div>`;
   const bas = acik ? `<p>${DONEM[d].ad} açık, ${DONEM[d].b + 1}. haftanın maçına kadar sürer. Liste her maç gününden sonra değişir.</p>` : `<p>Transfer dönemi kapalı, yalnız günün fırsatlarına teklif verebilirsin. ${s.hafta < DONEM[1].a ? `Ara transfer ${DONEM[1].a}. haftadan sonra açılır.` : 'Yeni dönem gelecek sezonun başında.'}</p>`;
   const { oy, alDug, araSatir } = satirlar(s, { esc, arma, grup });
   const onay = soru ? `<div class="onay" role="alertdialog" aria-label="Onay"><p>${soru.yazi}</p>${soru.p !== undefined ? `<label for="teklif-p">Teklifin (milyon €)</label><input id="teklif-p" type="number" inputmode="decimal" min="0.1" step="0.1" value="${soru.p}">` : ''}<div><button class="ana" data-is="onayla" id="onayla">${soru.evet}</button><button data-is="vazgec">Vazgeç</button></div></div>` : '';

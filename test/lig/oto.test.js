@@ -5,7 +5,7 @@ import { sezonuKur, temizKarar, GUN_SAYISI } from '../../src/oyunlar/lig/grup.js
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, puanDurumu, oynar, enIyi } from '../../src/oyunlar/lig/sezon.js';
 import { KULUPLER } from '../../src/oyunlar/lig/kadro.js';
 import { VARSAYILAN, DIZILIS, TARZ } from '../../src/oyunlar/lig/motor.js';
-import { kadrosu, deger, KADRO_SINIR, kulupGucu } from '../../src/oyunlar/lig/transfer.js';
+import { kadrosu, deger, kadroSinir, kulupGucu } from '../../src/oyunlar/lig/transfer.js';
 
 const T0 = { ...VARSAYILAN, dizilis: '4-3-3' }; const men = (s, k, ek = {}) => ({ taktik: { ...T0 }, on: enIyi(KULUPLER[k], s.durum[k], '4-3-3').on, calisma: 'denge', oto: OTO_ILK, ...ek });
 test('dokuz karar vardır; sportif olanlar baştan oto, para işleri elle', () => {
@@ -33,7 +33,7 @@ test('hiç girmeyenin takımı sezon boyu oto yönetilir; sezon herkeste aynıd�
   assert.equal(x.tr.filter((t) => Object.values(x.sahip).includes(t[2])).length, 0, 'para işleri izinsiz yapılmaz');
 });
 test('para işleri otoda: transfer kadroyu güçlendirir, kasa eksiye düşmez, coin harcanmaz, ilk 11 satılmaz', () => {
-  const karar = Object.fromEntries(Array.from({ length: GUN_SAYISI }, (_, g) => [g, { b: kr('kdtbsapyf'), c: kr('kdtbsapyf') }])); const x = sezonuKur(lig({ karar }), 30, 'b'); const k = x.kulup; const gir = x.tr.filter((t) => t[2] === k); assert.ok(gir.length > 0); assert.ok(Object.values(x.sahip).every((c) => x.kasa[c] >= 0 && kadrosu(c).length <= KADRO_SINIR && kadrosu(c).length >= 18)); assert.deepEqual(x.ek, {});
+  const karar = Object.fromEntries(Array.from({ length: GUN_SAYISI }, (_, g) => [g, { b: kr('kdtbsapyf'), c: kr('kdtbsapyf') }])); const x = sezonuKur(lig({ karar }), 30, 'b'); const k = x.kulup; const gir = x.tr.filter((t) => t[2] === k); assert.ok(gir.length > 0); assert.ok(Object.values(x.sahip).every((c) => x.kasa[c] >= 0 && kadrosu(c).length <= kadroSinir() && kadrosu(c).length >= 18)); assert.deepEqual(x.ek, {});
   const guc = kulupGucu(k); sezonuKur(lig(), 30, 'b'); assert.ok(guc >= kulupGucu(k)); const ayni = sezonuKur(lig({ karar }), 30, 'c'); assert.deepEqual(ayni.tr, x.tr);
 });
 test('tekliflere oto cevap: iyi para gelirse yedek satılır, as oyuncu ucuza gitmez', () => {

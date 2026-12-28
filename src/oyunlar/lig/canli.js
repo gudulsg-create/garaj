@@ -42,7 +42,7 @@ export function canliKur(G) {
     for (const [u, l] of Object.entries(K.harca ?? {})) for (const [id, x] of Object.entries(l)) { const [g, t] = id.split('-'); koy(Number(g.slice(1)), `${u}-${id}`, { u, z: x.z, tur: 'harca', t, n: x.n }); }
     for (const [id, { g, x }] of bekleyen) if (!islem[g]?.[id]) koy(g, id, x);
     const tercih = Object.fromEntries(Object.entries(K.tercih ?? {}).filter(([u]) => K.katilim?.[u]));
-    return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem, ac: (g) => gunu(S, g).a, simdi: G.simdi() };
+    return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem, ac: (g) => gunu(S, g).a, simdi: G.simdi(), ad: (u) => G.veri().uyeler?.[u]?.ad };
   }
   const degisti = () => { kesit = null; bildir(); };
   const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };

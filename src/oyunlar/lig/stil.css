@@ -289,3 +289,20 @@ main .hf-mac .mac-ac{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padd
 @media(max-width:480px){.taktik>.ust3 button{padding-inline:9px;font-size:16px}}
 
 .haberler .armasiz { width: 28px; height: 28px; border-radius: 50%; border: 2px dashed currentColor; opacity: .3; box-sizing: border-box; }
+.gnc { font-style: normal; font-size: 12px; font-weight: 700; margin-left: 6px; padding: 2px 7px; border-radius: 6px; background: light-dark(#e3f4e8, #1d3a2a); color: light-dark(#17663a, #9be3b6); white-space: nowrap; }
+.gnc.uye { background: #ffbc00; color: #1b1430; }
+.genclik { margin-top: 14px; padding: 16px; border-radius: 12px; background: linear-gradient(150deg, #17663a, #0e3a28 60%, #1b1430); color: #fff; box-shadow: 0 10px 0 -4px #0a2519, 0 16px 26px rgb(0 0 0 / .28); }
+.genclik .gn-bas { display: flex; flex-wrap: wrap; gap: 6px 12px; justify-content: space-between; align-items: center; }
+.genclik h3 { margin: 0; color: #fff; }
+.genclik .gn-bas strong { font-size: 15px; padding: 5px 10px; border-radius: 8px; background: rgb(255 255 255 / .16); }
+.genclik .gn-bas strong.iyi { background: #ffbc00; color: #1b1430; }
+.genclik .aciklama { color: #dff3e6; margin: 8px 0 4px; }
+.genclik ul, .gn-lig { list-style: none; margin: 0; padding: 0; }
+.genclik li, .gn-lig li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid rgb(255 255 255 / .18); }
+.gn-lig li { border-top-color: var(--cizgi); padding-inline: 8px; }
+.genclik li span b, .genclik li span small, .gn-lig li span b, .gn-lig li span small { display: block; }
+.genclik li small { color: #dff3e6; }
+.genclik .gn-no { font-style: normal; font-weight: 800; text-align: center; padding: 8px 0 6px; color: #0e3a28; background: #fff; clip-path: polygon(0 14%, 28% 0, 38% 10%, 62% 10%, 72% 0, 100% 14%, 90% 40%, 80% 36%, 80% 100%, 20% 100%, 20% 36%, 10% 40%); }
+.genclik li strong, .gn-lig li strong { font-size: 20px; }
+.gn-art { font-style: normal; font-weight: 700; font-size: 14px; color: light-dark(#17663a, #9be3b6); }
+.genclik .gn-art { color: #ffd75e; }

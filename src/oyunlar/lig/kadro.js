@@ -7,6 +7,7 @@ import { HAM } from './kadro-ham.js';
 import { AVRUPA_HAM } from './avrupa.js';
 import { SERBEST_HAM } from './serbest.js';
 import { MEVKI } from './mevki-veri.js';
+import { altyapiEkle, GENC_N } from './altyapi.js';
 
 
 const sinir = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -30,9 +31,12 @@ export const KULUPLER = [...HAM, ...AVRUPA_HAM].map((h) => {
 export const SERBEST = KULUPLER.length;
 KULUPLER.push({ id: 'serbest', ad: 'Boşta', kisa: '–', renk: ['#8d86a8', '#5d5678'], duzey: 75, kupa: null, taban: SERBEST_HAM.split('\n').length, oyuncular: SERBEST_HAM.split('\n').map((x, i) => { const [no, ad, mv, yas, g, son, yer] = x.split('|'); return { i, no: Number(no), ad, mv, yas: Number(yas) || null, guc: Number(g), form: 0, son, yer }; }) });
 
-let kurulu = '';
+let kurulu = ''; let gencVar = false;
+/** Altyapıdan gelen gençler kadro sınırına yer açar: kulüp başına eklenen oyuncu sayısı. */
+export const gencYeri = () => (gencVar ? GENC_N : 0);
 /** Transferleri asıl kadrolara uygular: [[eski kulüp, sıra, yeni kulüp, forma no, hafta, ücret]]. Giden oyuncu eski yerinde "gitti" olarak kalır, yenisi sona eklenir; böylece eski maçlardaki sıralar bozulmaz. */
-export function kadroKur(tr = []) {
-  const y = JSON.stringify(tr); if (y === kurulu) return; kurulu = y; for (const k of KULUPLER) { k.oyuncular.length = k.taban; for (const o of k.oyuncular) o.gitti = false; }
-  for (const [k, i, yeni, no] of tr) { const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); }
+/** alt: altyapı gençleri (altyapi.js); alt.n. transferden sonra kadrolara katılırlar. */
+export function kadroKur(tr = [], alt = null) {
+  const y = JSON.stringify([tr, alt]); if (y === kurulu) return; kurulu = y; gencVar = !!alt; for (const k of KULUPLER) { k.oyuncular.length = k.taban; for (const o of k.oyuncular) o.gitti = false; }
+  tr.forEach(([k, i, yeni, no], n) => { if (alt?.n === n) altyapiEkle(KULUPLER, alt); const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); }); if (alt && alt.n >= tr.length) altyapiEkle(KULUPLER, alt);
 }

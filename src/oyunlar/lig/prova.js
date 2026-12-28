@@ -16,7 +16,7 @@ export function provaKur() {
     const tohum = `p${Date.now()}`; const r = zar(tohum); const sirali = Object.keys(uyeler).map((u) => ({ u, puan: u === BEN ? 188 : Math.floor(r() * 240) })).sort((a, b) => b.puan - a.puan);
     v = { s: 1, gun: 0, secim: true, sirali, L: { no: 1, tohum, onceki: null, sira: sirali.map((x) => x.u), tercih: {}, karar: {}, islem: {} } }; yaz();
   };
-  if (!v) bastan(); const L = () => v.L; let sayac = 0;
+  if (!v) bastan(); const L = () => ({ ...v.L, ad: (u) => uyeler[u] }); let sayac = 0;
   const kayit = (x) => { const id = `${String(Object.keys(L().islem[v.gun] ?? {}).length + 1).padStart(4, '0')}${x.u}`; (L().islem[v.gun] ??= {})[id] = { ...x, z: Date.now() + sayac++ }; return id; };
   /** Bir arkadaş açık artırmada yükseltir; herkesin o oyuncu için bir üst sınırı var. */
   const yukselt = (s, x, r) => { const p = enAz(x); const o = KULUPLER[x.k].oyuncular[x.i]; const u = karistir(Object.entries(s.sahip).filter(([a, k]) => a !== BEN && k !== x.alici && zar(`${L().tohum}|${v.gun}|${x.k}|${x.i}|${a}`)() * 0.9 + 0.5 >= p / deger(o) && bosKasa(s, k) * 0.7 >= p && !firsatEngel(s, k, x.k, x.i, p)), r)[0]; if (u) kayit({ u: u[0], tur: 'teklif', k: x.k, i: x.i, p }); };
