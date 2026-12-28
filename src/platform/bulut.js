@@ -152,6 +152,14 @@ export async function varlikTut(uyeId) {
   return () => { bitti = true; kapat(); document.removeEventListener('visibilitychange', isle); b.f.remove(r).catch(() => {}); };
 }
 
+/** "Sesteyim" kaydı: bağlantı koparsa sunucu siler, geri gelince yeniden yazılır. Başka telefondan girilmişse onun kaydına dokunulmaz. */
+export async function sesVarlik(yol_, uyeId, oturum) {
+  const b = await bulut(); const r = b.f.ref(b.db, `${yol_}/kisi/${uyeId}`); const t = b.f.ref(b.db, `${yol_}/tanis/${uyeId}`); let k = false; let bitti = false;
+  const isle = () => Promise.all([b.f.onDisconnect(r).remove(), b.f.onDisconnect(t).remove()]).then(() => (bitti ? null : b.f.set(r, { o: oturum, z: { '.sv': 'timestamp' }, ...(k ? { k: true } : {}) })));
+  const kes = b.f.onValue(b.f.ref(b.db, '.info/connected'), (s) => { if (s.val() === true) isle().catch(() => {}); });
+  return { kapali: (x) => { k = x; return isle(); }, async kapat() { bitti = true; kes(); const v = await b.f.get(r).then((s) => s.val()).catch(() => null); if (!v || v.o === oturum) await Promise.all([b.f.remove(r), b.f.remove(t)]).catch(() => {}); await Promise.all([b.f.onDisconnect(r).cancel(), b.f.onDisconnect(t).cancel()]).catch(() => {}); /* sayfa bu arada kapanırsa kaydı sunucu siler */ } };
+}
+
 /** Oda ekranından çıkınca: dinlemeyi bırakır; dusur=true ise yeşil ışığı söndürür. */
 export async function cevrimiciBirak(dusur = true) {
   const v = varlik; varlik = null;

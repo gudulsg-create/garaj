@@ -174,11 +174,18 @@ export function ligGunu(sezonlar, an) {
   let n = 0; while (n < LIG_GUN && (gun[`g${n}`]?.k ?? gun.g0.k + n * 86400_000) <= an) n++; return { no, n };
 }
 export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
-/** lig: {katilim: {no: {üye: z}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 5.000. */
+/** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
+export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000] };
+/** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, stat basamakları sırayla sayılır. */
+function harcananlar(kayit) {
+  let stat = 0; return Object.entries(kayit ?? {}).map(([id, x]) => ({ id, g: /^g(\d+)-([a-z]+)$/.exec(id), ...x })).filter((x) => x.g && Object.hasOwn(LIG_HARCA, x.g[2])).sort((a, b) => a.g[1] - b.g[1] || a.z - b.z).filter((x) => (x.g[2] === 'stat' ? LIG_HARCA.stat[stat] === x.n && ++stat : LIG_HARCA[x.g[2]].includes(x.n)));
+}
+/** lig: {katilim: {no: {üye: z}}, harca: {no: {üye: {'g3-prim': {n, z}}}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 5.000. */
 export function ligCoinleri(lig) {
   const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {
     if (Number(no) !== 1) l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); /* ilk sezon ücretsiz */ const top = [0, 0];
     for (const [id, x] of Object.entries(lig.coin?.[no]?.[u] ?? {}).sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1))) { const g = Number(String(x.g).slice(1)); const d = LIG_DONEM.findIndex(([a, b]) => g >= a && g <= b); const n = d < 0 || !Number.isInteger(x.n) || x.n < 1 ? 0 : Math.min(x.n, LIG_EK - top[d]); if (n > 0) { top[d] += n; l.push({ id, u, z: x.z, n }); } }
+    for (const x of harcananlar(lig.harca?.[no]?.[u])) l.push({ id: `${u}-${x.id}`, u, z: x.z, n: x.n });
   }
   return l;
 }

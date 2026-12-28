@@ -8,6 +8,7 @@ import { GERCEK } from './gercek.js';
 import { zar, karma, kis } from './ortak.js';
 import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './motor.js';
 import { tesisi, uzaklik } from './tesis.js';
+import { baskiEki, baskiTopla, primMorali, destekGunu } from './tribun.js';
 import { antrenmanYap, otoAntrenman } from './antrenman.js';
 
 export const N = LIG_N;
@@ -68,17 +69,21 @@ export function botTaktik(s, ben, rakip, ev) {
     baski: Math.round(kis(50 + fark * 2.5 + (r() - 0.5) * 40, 10, 90)), tempo: Math.round(kis(50 + fark * 2 + (r() - 0.5) * 40, 10, 90)),
     cizgi: fark < -4 ? (r() < 0.7 ? 'geri' : 'orta') : fark > 4 ? (r() < 0.6 ? 'on' : 'orta') : 'orta', markaj: r() < 0.3 ? 'adam' : 'alan', sertlik: ['yumusak', 'normal', 'normal', 'sert'][Math.floor(r() * 4)] };
 }
-const kur = (k, durum, on, yedek, t) => { const yer = yerler(t.dizilis); const al = (i) => ({ o: KULUPLER[k].oyuncular[i], kond: durum[i].kond, moral: durum[i].moral }); return { t, on: on.map((i, s) => (i === null ? null : { ...al(i), yer: yer[s] })).filter(Boolean), yedek: yedek.map(al) }; };
+const kur = (k, durum, on, yedek, t, prim = 0) => { const yer = yerler(t.dizilis); const al = (i) => ({ o: KULUPLER[k].oyuncular[i], kond: durum[i].kond, moral: durum[i].moral + prim }); return { t, on: on.map((i, s) => (i === null ? null : { ...al(i), yer: yer[s] })).filter(Boolean), yedek: yedek.map(al) }; };
 const durumu = (s, k) => (k < N ? s.durum[k] : KULUPLER[k].oyuncular.map((o) => ({ ...bosDurum(), kond: 93, gitti: o.gitti })));
 export function taraf(s, k, rakip, ev) {
   const ant = s.ant?.[k]; const D = durumu(s, k); const m = s.menajer?.[k] ?? (k === s.kulup ? s : null);
-  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); return { ...kur(k, D, on, yedekler(KULUPLER[k], D, on), m.taktik), ant, on11: on }; }
-  const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(k, D, on, yedek, t), ant, on11: on };
+  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); return { ...kur(k, D, on, yedekler(KULUPLER[k], D, on), m.taktik, primMorali(s, k)), ant, on11: on }; }
+  const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(k, D, on, yedek, t, primMorali(s, k)), ant, on11: on };
 }
-/** Ev sahibi etkisi: {atm: tribün baskısı 0–1 (stat büyüklüğü ve ev sahibinin son 5 maçı), km, yol: deplasman takımının kondisyon kaybı}. */
+/** Kulübün iç sahadaki tribün baskısı 0–1: stat büyüklüğü ve son 5 maçı; coinle yapılan destek bunu 1'in üstüne de çıkarabilir. */
+export function evBaskisi(s, k) {
+  const son = s.sonuc.slice(-5).flatMap((h) => h.filter(([e, d]) => e === k || d === k).map(([e, , x, y]) => (x === y ? 1 : (x > y) === (e === k) ? 3 : 0))); const form = son.length ? son.reduce((a, b) => a + b, 0) / (son.length * 3) : 0.5;
+  return baskiTopla(kis(0.72 * Math.log(tesisi(KULUPLER[k]).kap / 4000) / Math.log(13.4) + 0.28 * form, 0, 1), baskiEki(s, k));
+}
+/** Ev sahibi etkisi: {atm: tribün baskısı, km, yol: deplasman takımının kondisyon kaybı}. */
 export function sahaEtkisi(s, m) {
-  const [E, D] = [KULUPLER[m.e], KULUPLER[m.d]]; const son = s.sonuc.slice(-5).flatMap((h) => h.filter(([e, d]) => e === m.e || d === m.e).map(([e, , x, y]) => (x === y ? 1 : (x > y) === (e === m.e) ? 3 : 0))); const form = son.length ? son.reduce((a, b) => a + b, 0) / (son.length * 3) : 0.5;
-  const km = uzaklik(E, D); return { atm: kis(0.72 * Math.log(tesisi(E).kap / 4000) / Math.log(13.4) + 0.28 * form, 0, 1), km, yol: Math.round(kis(km / 260, 0, 5) * 10) / 10 };
+  const km = uzaklik(KULUPLER[m.e], KULUPLER[m.d]); return { atm: evBaskisi(s, m.e), km, yol: Math.round(kis(km / 260, 0, 5) * 10) / 10 };
 }
 export const macHakemi = (s, m) => HAKEM[karma(`${s.tohum}|hakem|${s.hafta}|${m.e}`) % 3];
 
@@ -123,13 +128,13 @@ export function haftaOyna(s) {
   }
   const aday = []; for (const { m, x, t } of M) [m.e, m.d].forEach((k, i) => { etkile(s, k, i, x, t[i], true, aday); const g = macGeliri(k); gelir(s, k, g * 0.5 + (i ? 0 : g) + (x.skor[i] > x.skor[1 - i] ? 0.3 : 0)); });
   s.onbir = haftaninOnbiri(aday); for (const [k, i] of s.onbir) s.durum[k][i].moral = Math.min(100, s.durum[k][i].moral + 8);
-  s.sonuc.push(hafta); s.sonMac = benim; s.hafta++; firsatAc(s); return benim;
+  destekGunu(s, FIKSTUR[s.hafta].map((m) => [m.e, m.d])); s.sonuc.push(hafta); s.sonMac = benim; s.hafta++; firsatAc(s); return benim;
 }
 /** Kupa gecesi primi (milyon €): lig aşamasında galibiyet, beraberlik; sonra her tur. */
 export const kupaPrimi = (c, gece, sonuc) => Math.round(KUPA[c].carpan * (gece < LIG_GECE ? { g: 1, b: 0.35, m: 0 }[sonuc] : sonuc === 'g' ? [1, 2, 4, 6, 10][gece - LIG_GECE] : 0) * 10) / 10;
 /** Kupa gecesini oynatır: üç kupanın bütün maçları. s.kulup'ün maçını döner, yoksa null. */
 export function kupaOyna(s) {
-  kadroKur(s.tr); firsatKapat(s); antrenmanGunu(s); let benim = null; const gece = s.kg; const eleme = gece >= LIG_GECE; const final = gece === GECE_SAYISI - 1; const oynadi = new Set();
+  kadroKur(s.tr); firsatKapat(s); antrenmanGunu(s); let benim = null; const gece = s.kg; const eleme = gece >= LIG_GECE; const final = gece === GECE_SAYISI - 1; const oynadi = new Set(); const oynanan = [];
   for (const c of Object.keys(KUPA)) {
     const K = s.kupa[c]; const l = [];
     for (const m of geceMaclari(K, gece)) {
@@ -139,8 +144,9 @@ export function kupaOyna(s) {
       [m.e, m.d].forEach((k, i) => { if (k >= N) return; oynadi.add(k); etkile(s, k, i, x, [A.t, B.t][i], false, null); const g = eleme ? kazanan(kayit) === k : x.skor[i] > x.skor[1 - i]; gelir(s, k, kupaPrimi(c, gece, g ? 'g' : x.skor[0] === x.skor[1] ? 'b' : 'm')); });
       if (bizim) benim = macOzeti(m, x, A, B, hakem, { h: s.hafta, kupa: c, gece, pen });
     }
-    K.m.push(l);
+    K.m.push(l); oynanan.push(...l);
   }
+  destekGunu(s, oynanan, final);
   for (let k = 0; k < N; k++) if (!oynadi.has(k)) for (const o of s.durum[k]) if (!o.gitti) o.kond = toparla(o.kond); // maçı olmayan dinlenir, sakatlık ve ceza yalnız maçla azalır
   s.kg++; firsatAc(s); if (benim) s.sonMac = benim; return benim;
 }

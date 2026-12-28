@@ -28,7 +28,7 @@ const ODUL_BEKLE = 60_000;
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
   let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
-  const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
+  const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {}, harca: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
   bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
   /** Oyunun okuduğu kayıt: coin eklemeleri de işlem olarak karışır. Katılım damgası olmayan liste sayılmaz. */
@@ -36,6 +36,7 @@ export function canliKur(G) {
     if (kesit) return kesit; const islem = {}; const koy = (g, id, x) => { (islem[g] ??= {})[id] = x; };
     for (const [g, l] of Object.entries(K.islem ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(g.slice(1)), id, kulupOku(x));
     for (const [u, l] of Object.entries(K.coin ?? {})) for (const [id, x] of Object.entries(l)) koy(Number(x.g.slice(1)), id, { u, z: x.z, tur: 'coin', n: x.n });
+    for (const [u, l] of Object.entries(K.harca ?? {})) for (const [id, x] of Object.entries(l)) { const [g, t] = id.split('-'); koy(Number(g.slice(1)), `${u}-${id}`, { u, z: x.z, tur: 'harca', t, n: x.n }); }
     for (const [id, { g, x }] of bekleyen) if (!islem[g]?.[id]) koy(g, id, x);
     const tercih = Object.fromEntries(Object.entries(K.tercih ?? {}).filter(([u]) => K.katilim?.[u]));
     return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem };
@@ -51,11 +52,11 @@ export function canliKur(G) {
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */
   const gunHazir = (g) => !S.gun[g] || tamam.has(g);
-  const hazirMi = () => !!S && gelen.size === 3 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every(gunHazir);
+  const hazirMi = () => !!S && gelen.size === 4 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every(gunHazir);
   const gelen = new Set(); let gelenBenim = false;
   function sezonAc(yeni) {
     sezonKapat.forEach((f) => f()); sezonKapat = []; gelen.clear(); gelenBenim = false; no = yeni; S = sezonlar[no]; bos(); const n = no;
-    for (const x of ['katilim', 'islem', 'coin']) G.dinle(`lig/${x}/${no}`, (v) => { if (n !== no) return; K[x] = v ?? {}; gelen.add(x); if (x !== 'katilim') for (const id of bekleyen.keys()) if (Object.values(K[x]).some((l) => l && id in l)) bekleyen.delete(id); degisti(); }, () => { hata = 'Lig kayıtları okunamadı.'; bildir(); }).then((k) => (n === no ? sezonKapat.push(k) : k()));
+    for (const x of ['katilim', 'islem', 'coin', 'harca']) G.dinle(`lig/${x}/${no}`, (v) => { if (n !== no) return; K[x] = v ?? {}; gelen.add(x); if (x !== 'katilim') for (const id of bekleyen.keys()) if (Object.values(K[x]).some((l) => l && id in l) || (x === 'harca' && K.harca[ben]?.[id.slice(ben.length + 1)])) bekleyen.delete(id); degisti(); }, () => { if (x === 'harca') { if (n === no) { gelen.add(x); degisti(); } return; } /* kural henüz yüklenmemişse lig yine açılır */ hata = 'Lig kayıtları okunamadı.'; bildir(); }).then((k) => (n === no ? sezonKapat.push(k) : k()));
     G.oku(`lig/tercih/${no}/${ben}`).then((v) => { if (n === no) { K.benim = typeof v === 'string' ? v : null; gelenBenim = true; degisti(); } }).catch(() => { gelenBenim = true; degisti(); }); tik();
   }
   const bekleYazi = () => (gecikti ? 'Kayıtlar hâlâ gelmedi. İnternetini denetle; bağlantı gelince lig kendiliğinden açılır.' : 'Kayıtlar geliyor…');
@@ -74,6 +75,7 @@ export function canliKur(G) {
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }
+      if (x.tur === 'harca') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } const y = `g${g}-${x.t}`; const b = `${ben}-${y}`; bekleyen.set(b, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/harca/${no}/${ben}/${y}`]: { n: x.n, z: TS } }, () => bekleyen.delete(b)); return; }
       bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/islem/${no}/g${g}/${id}`]: { ...kulupYaz(x), u: ben, z: TS } }, () => bekleyen.delete(id)); },
     kararYaz(k) { const g = gun(); if (g >= GUN_SAYISI) return; const v = JSON.stringify(k); (K.karar[`g${g}`] ??= {})[ben] = v; if (kesit) (kesit.karar[g] ??= {})[ben] = v; gonderKarar.x = { no, g, v }; kayitOl('gidiyor'); clearTimeout(kararSaati); kararSaati = setTimeout(gonderKarar, 700); },
     /** Taktiğin kaydı: 'bos' | 'gidiyor' | 'tamam' | 'hata'. kaydet: bekleyen kaydı hemen gönderir. */

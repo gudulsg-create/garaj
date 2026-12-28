@@ -3,7 +3,7 @@
 import { dinle, guncelle, yaz } from './bulut.js';
 import { sesBaglami } from './kasa-sesi.js';
 
-const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+const BUZ = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
 const TOPLA = 1500; const DENE = 9000; const EN_COK = 5; const YOK = 10000; const MIK = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
 const kimlik = () => Math.random().toString(36).slice(2, 10); const topla = (c) => new Promise((r) => { if (c.iceGatheringState === 'complete') { r(); return; } const s = setTimeout(r, TOPLA); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(s); r(); } }); });
 /** iPhone ses öğesinin seviyesini değiştirmeye izin vermez; orada seviye ses bağlamından ayarlanır. */

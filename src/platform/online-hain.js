@@ -6,6 +6,7 @@ import { kur, acik, kisisel, ayarDuzelt, VARSAYILAN, EN_AZ, EN_COK } from '../oy
 import { duyma } from '../oyunlar/hain/duyma.js';
 import { gorur } from '../oyunlar/hain/harita.js';
 import { konusmaKur } from './konusma.js';
+import { sesiDevral, sesiGeriVer } from './ses-duzen.js';
 import { yonetici } from '../oyunlar/hain/yonetici.js';
 import { BOT_AD } from '../oyunlar/hain/bot.js';
 import { hainEkrani } from '../oyunlar/hain/ekran.js';
@@ -72,10 +73,11 @@ export function hainOyunu(kok, kod, uye, avatar, foto = () => null) {
   // sesli konuşma: kimin kimi duyacağını duyma.js söyler
   const sesYeri = (id) => (id === ben ? ekran?.yer ?? null : bag.konum(id)); const duy = (a, b) => (A ? duyma(bag.durum(), a, b, sesYeri, gorur) : 0);
   bag.ses = konusmaKur({ yol: `oylar/${kod}/ses`, ben, gider: (id) => duy(ben, id) > 0, seviye: (id) => duy(id, ben), kisiler: () => Object.keys(oda?.oyuncular ?? {}).filter((id) => id !== ben), degisti: () => ekran?.sesDegisti?.() });
+  let sesOto = sesiDevral(); // sesli odadan gelen oyunda da seste başlar
   function goster() { if (kapandi || !A) return; if (!ekran) { ekran = hainEkrani(kok, bag); if (!ekran) ekran = { yenile() {}, sozGeldi() {}, kapat() {} }; } else ekran.yenile(); }
   return {
-    guncelle(o) { oda = o; const a = json(o.hain); if (!a) return; A = a; if (A.no !== no) { no = A.no; if (y?.d.no !== no) y = null; dinleOyun(); } yoneticiKur(); goster(); },
+    guncelle(o) { oda = o; const a = json(o.hain); if (!a) return; A = a; if (A.no !== no) { no = A.no; if (y?.d.no !== no) y = null; dinleOyun(); } yoneticiKur(); goster(); if (sesOto && A.ayar.ses !== 'yok') { sesOto = false; bag.ses.bas().catch(() => {}); } },
     cikar: async (id) => { y?.cikar(id, simdi()); },
-    kapat() { kapandi = true; bag.ses.kapat(); ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
+    kapat() { kapandi = true; const seste = bag.ses.durum === 'acik'; bag.ses.kapat(); sesiGeriVer(seste); ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
   };
 }
