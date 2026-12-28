@@ -1,5 +1,6 @@
 // Garaj Ligi — Sevap Coin'le taraftar, prim ve stat (saf). Harcama yalnız yapıldığı günden sonraki maçları etkiler; hiç harcama yoksa sezon birebir eskisi gibidir.
 import { kis } from './ortak.js';
+import { kadrosu, kulupGucu, deger } from './transfer.js';
 
 /** Türler: fiyat seçenekleri (coin) ve etkisi. src/platform/coin-mantik.js'teki LIG_HARCA ve veritabanı kuralı aynı fiyatları bilir. */
 export const HARCA = {
@@ -18,8 +19,20 @@ export const HARCA = {
   hort: { ad: 'Orta saha hocası', fiyat: [3000], oldu: 'Orta saha hocası işe başladı.' },
   hfor: { ad: 'Forvet hocası', fiyat: [3000], oldu: 'Forvet hocası işe başladı.' },
 };
+/** Fiyatı kulübe göre değişen türler ve karşılıkları. Etki aynıdır; sabit fiyatlı karşılıkları artık satılmaz, eski kayıtlar için durur. */
+export const ORANLI = { oates: 'ates', oprim: 'kprim', okal: 'hkal', ostp: 'hstp', obek: 'hbek', oort: 'hort', ofor: 'hfor' };
+for (const [t, e] of Object.entries(ORANLI)) { const { fiyat, ...h } = HARCA[e]; HARCA[t] = { ...h, taban: fiyat }; }
+const SABIT = new Set(['prim', 'stat', ...Object.values(ORANLI)]);
 /** Bugün satın alınabilenler. */
-export const SATILAN = Object.keys(HARCA).filter((t) => t !== 'prim' && t !== 'stat');
+export const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t));
+/** Fiyatın 1 kat olduğu kulüp: ortalama güç ve milyon € kadro değeri. Kat en az ve en çok bu kadar olur; veritabanı kuralı bu aralığı bilir. */
+const OLCU = { guc: 75, deger: 90 }; const KAT = [0.4, 4];
+const katHesap = (k) => kis(Math.sqrt(kadrosu(k).reduce((t, o) => t + deger(o), 0) / OLCU.deger) * (kulupGucu(k) / OLCU.guc) ** 2, ...KAT);
+/** Kulübün fiyat katı. Grup sezonunda gün başında belirlenir, gün içindeki transferlerle değişmez. */
+export const fiyatKati = (s, k) => s.fiyatKat?.[k] ?? katHesap(k);
+export function fiyatYenile(s) { s.fiyatKat = Object.fromEntries(s.insan.map((k) => [k, katHesap(k)])); }
+/** Türün bu kulüp için fiyatları (coin). */
+export const fiyatlari = (s, k, t) => (HARCA[t].taban ? HARCA[t].taban.map((n) => Math.round((n * fiyatKati(s, k)) / 50) * 50) : HARCA[t].fiyat);
 /** Özel hocalar ve çalıştırdıkları oyuncular. */
 export const HOCA = { hkal: 'Kaleciler', hstp: 'Stoperler', hbek: 'Sağ ve sol bekler', hort: 'Orta sahalar', hfor: 'Kanatlar ve santrforlar' };
 /** Hocanın kendi mevkisindeki her oyuncuya eklediği güç. */
@@ -44,7 +57,7 @@ const ILK = () => ({ mot: 50, stat: 0, ates: 0, prim: 0, gun: {} });
 export const destegi = (s, k) => s.destek?.[k] ?? ILK();
 /** Bu harcama neden olmaz? Olursa null. */
 export function harcaEngel(s, k, t, n) {
-  if (!Object.hasOwn(HARCA, t) || !HARCA[t].fiyat.includes(n)) return 'Bilinmeyen harcama.'; const d = destegi(s, k);
+  if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; const d = destegi(s, k); if (Object.hasOwn(ORANLI, t)) t = ORANLI[t];
   if (Object.hasOwn(HOCA, t)) return d.hoca?.[t] ? 'Hocan sezon sonuna kadar takımda.' : null;
   if (t === 'stad' || t === 'saha') { const i = d[t] ?? 0; if (i >= HARCA[t].fiyat.length) return `${t === 'stad' ? 'Stadyumun' : 'Antrenman sahan'} son basamakta.`; if (d.gun[t]) return 'Bugün bir basamak yükselttin; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
   if (t === 'kprim' && d.kprim) return 'Prim verildi; sıradaki maçı bekliyor.';
@@ -52,7 +65,7 @@ export function harcaEngel(s, k, t, n) {
   if (t === 'stat' && HARCA.stat.fiyat[d.stat] !== n) return 'Önce sıradaki basamak yapılır.'; return null;
 }
 export function harcaUygula(s, k, { t, n }) {
-  const e = harcaEngel(s, k, t, n); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = HARCA[t].fiyat.indexOf(n); d.gun[t] = 1; (s.harcanan ??= []).push([k, t, n]);
+  const e = harcaEngel(s, k, t, n); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = fiyatlari(s, k, t).indexOf(n); (s.harcanan ??= []).push([k, t, n]); t = ORANLI[t] ?? t; d.gun[t] = 1;
   if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
 }
 /** Harcamaların iç sahada tribün baskısına eklediği. */

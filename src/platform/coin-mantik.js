@@ -176,11 +176,14 @@ export function ligGunu(sezonlar, an) {
 export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
 /** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
 export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000] };
+/** Fiyatı kulübe göre değişenlerin taban fiyatları; gerçek fiyat bunun 0,4–4 katıdır ve 50'nin katıdır. Kulübün kendi fiyatını oyun denetler. */
+export const LIG_ORANLI = { oates: [600], oprim: [1000, 5000, 10000], okal: [3000], ostp: [3000], obek: [3000], oort: [3000], ofor: [3000] };
+const oranliMi = (t, n) => Number.isInteger(n) && n % 50 === 0 && n >= LIG_ORANLI[t][0] * 0.4 && n <= LIG_ORANLI[t].at(-1) * 4; const LIG_BIR = new Set(['okal', 'ostp', 'obek', 'oort', 'ofor']);
 /** Basamak basamak alınanlar; hocalar tek basamaktır, sezonda bir kez sayılır. */
 const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'hkal', 'hstp', 'hbek', 'hort', 'hfor']);
 /** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, basamaklar sırayla sayılır. */
 function harcananlar(kayit) {
-  const say = {}; return Object.entries(kayit ?? {}).map(([id, x]) => ({ id, g: /^g(\d+)-([a-z]+)$/.exec(id), ...x })).filter((x) => x.g && Object.hasOwn(LIG_HARCA, x.g[2])).sort((a, b) => a.g[1] - b.g[1] || a.z - b.z).filter((x) => (LIG_BASAMAK.has(x.g[2]) ? LIG_HARCA[x.g[2]][say[x.g[2]] ?? 0] === x.n && (say[x.g[2]] = (say[x.g[2]] ?? 0) + 1) : LIG_HARCA[x.g[2]].includes(x.n)));
+  const say = {}; return Object.entries(kayit ?? {}).map(([id, x]) => ({ id, g: /^g(\d+)-([a-z]+)$/.exec(id), ...x })).filter((x) => x.g && (Object.hasOwn(LIG_HARCA, x.g[2]) || Object.hasOwn(LIG_ORANLI, x.g[2]))).sort((a, b) => a.g[1] - b.g[1] || a.z - b.z).filter((x) => (Object.hasOwn(LIG_ORANLI, x.g[2]) ? oranliMi(x.g[2], x.n) && !(LIG_BIR.has(x.g[2]) && say[x.g[2]]) && (say[x.g[2]] = 1) : LIG_BASAMAK.has(x.g[2]) ? LIG_HARCA[x.g[2]][say[x.g[2]] ?? 0] === x.n && (say[x.g[2]] = (say[x.g[2]] ?? 0) + 1) : LIG_HARCA[x.g[2]].includes(x.n)));
 }
 /** lig: {katilim: {no: {üye: z}}, harca: {no: {üye: {'g3-prim': {n, z}}}}, coin: {no: {üye: {id: {g: 'g3', n, z}}}}} → düşülecek coinler; dönem başına en çok 5.000. */
 export function ligCoinleri(lig) {

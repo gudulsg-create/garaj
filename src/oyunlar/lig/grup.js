@@ -9,7 +9,7 @@ import { firsatAc, firsatBul, firsatTeklif, firsatCek } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
-import { HARCA, harcaUygula } from './tribun.js';
+import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
 import { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoCevap } from './oto.js';
 
 const GUN_MS = 86400_000;
@@ -75,11 +75,11 @@ function islemler(L, s, g) { for (const x of Object.entries(L.islem?.[g] ?? {}).
 function gunBasi(L, gun, ben) {
   const sahip = kulupDagit(L.sira, L.tercih); const s = yeniSezon(sahip[ben] ?? -1, L.tohum, L.no ?? 1, L.onceki ?? null); s.grup = 1; s.sahip = sahip; s.insan = Object.values(sahip).sort((a, b) => a - b); s.teklif = []; s.menajer = {}; s.giris = {}; s.gun = 0; s.taktik = { ...T0 }; s.firsat = null; firsatAc(s); // artırma, insan kulüpleri belli olunca yeniden açılır
   for (const [u, k] of Object.entries(sahip)) s.menajer[k] = { u, taktik: { ...T0 }, on: enIyi(KULUPLER[k], s.durum[k], T0.dizilis).on, son: -1, calisma: 'denge', oto: OTO_ILK };
-  for (let g = 0; g < gun; g++) {
+  fiyatYenile(s); for (let g = 0; g < gun; g++) {
     islemler(L, s, g); const elle = {};
     for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.calisma = v.calisma; m.oto = v.oto; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = enIyi(KULUPLER[k], s.durum[k], m.taktik.dizilis).on; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
-    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s);
+    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
   return s;
 }

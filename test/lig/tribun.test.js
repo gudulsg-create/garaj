@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
-import { HARCA, SATILAN, harcaEngel, harcaUygula, destegi, baskiEki, primMorali, STAT_ADIM } from '../../src/oyunlar/lig/tribun.js';
+import { HARCA, SATILAN, fiyatlari, harcaEngel, harcaUygula, destegi, baskiEki, primMorali, STAT_ADIM } from '../../src/oyunlar/lig/tribun.js';
 import { yeniSezon, haftaOyna, sahaEtkisi, taraf, FIKSTUR, KULUP_BILGI } from '../../src/oyunlar/lig/sezon.js';
 import { macOyna, VARSAYILAN } from '../../src/oyunlar/lig/motor.js';
 import { sezonuKur, coinHareketleri } from '../../src/oyunlar/lig/grup.js';
@@ -40,7 +40,7 @@ test('grupta harcama geçmiş sonuçları değiştirmez, yalnız alındığı g�
   const x = { u: 'a', z: 5, tur: 'harca', t: 'prim', n: 2000 }; const [s0, s1] = [sezonuKur(L(), 8, 'a'), sezonuKur(L({ 4: { 'a-g4-prim': x } }), 8, 'a')]; const kadar = (s) => JSON.stringify(s.sonuc.slice(0, 3)); assert.equal(kadar(s0), kadar(s1)); assert.deepEqual(coinHareketleri(s1).filter((y) => /prim/i.test(y.ne)).map((y) => [y.u, y.n]), [['a', -2000]]); assert.equal(coinHareketleri(s0).length, 0);
 });
 test('defterin fiyatları oyunla aynıdır; her gün her türden bir kez, stat sırayla sayılır', () => {
-  assert.deepEqual(LIG_HARCA, Object.fromEntries(Object.entries(HARCA).map(([t, h]) => [t, h.fiyat]))); const kat = { 1: { b: 1 } }; const l = (o) => ligCoinleri({ katilim: kat, harca: { 1: { b: o } } }).map((x) => x.n);
+  assert.deepEqual(LIG_HARCA, Object.fromEntries(Object.entries(HARCA).filter(([, h]) => h.fiyat).map(([t, h]) => [t, h.fiyat]))); const kat = { 1: { b: 1 } }; const l = (o) => ligCoinleri({ katilim: kat, harca: { 1: { b: o } } }).map((x) => x.n);
   assert.deepEqual(l({ 'g0-yemek': { n: 300, z: 2 }, 'g0-prim': { n: 1000, z: 3 }, 'g1-yemek': { n: 300, z: 4 } }), [300, 1000, 300]); assert.deepEqual(l({ 'g0-stat': { n: 2000, z: 2 }, 'g1-stat': { n: 5000, z: 3 }, 'g2-stat': { n: 3000, z: 4 } }), [2000, 3000]); assert.deepEqual(l({ 'g0-yemek': { n: 5, z: 2 }, 'g0-hile': { n: 300, z: 2 }, bozuk: { n: 300, z: 2 } }), []);
   assert.equal(defter({ lig: { katilim: kat, harca: { 1: { b: { 'g0-prim': { n: 500, z: 2 } } } } } }).uye('b').bakiye, 500);
 });
@@ -48,7 +48,7 @@ const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', 
 const sezonlu = () => { const d = new Benzetim(K, { uyeler: { a: { ad: 'A', yonetici: true }, b: { ad: 'B' } }, uidler: { ua: 'a', ub: 'b', uc: 'c' } }); assert.ok(d.yaz('ua', 'lig/sezon/1', sezonKaydi({ bas: BAS, sira: ['a', 'b'], puan: [4, 1], tohum: 't1', v: 'a' }), T0)); assert.ok(d.yaz('ub', 'lig/katilim/1/b', TS, T0)); return d; };
 test('kural: üye yalnız kendi adına, o günün saatinde, listedeki fiyattan, türünden bir kez yazar', () => {
   const d = sezonlu(); const z = BAS - 9; const y = (yol, v, u = 'ub', t = z) => d.yaz(u, `lig/harca/1/${yol}`, v, t); const v = (n) => ({ n, z: TS });
-  for (const t of SATILAN) assert.ok(y(`b/g0-${t}`, v(HARCA[t].fiyat[0])), t); assert.equal(y('b/g0-yemek', v(300)), false, 'ikinci kez'); assert.equal(y('b/g0-yemek', null), false, 'silinmez');
+  for (const t of SATILAN) assert.ok(y(`b/g0-${t}`, v((HARCA[t].fiyat ?? HARCA[t].taban)[0])), t); assert.equal(y('b/g0-yemek', v(300)), false, 'ikinci kez'); assert.equal(y('b/g0-yemek', null), false, 'silinmez');
   const e = sezonlu(); const o = (yol, x, u = 'ub', t = z) => e.yaz(u, `lig/harca/1/${yol}`, x, t); for (const [yol, x, u, t] of [['b/g0-yemek', v(1)], ['b/g0-yemek', v(600)], ['b/g0-prim', v(300)], ['b/g0-hile', v(300)], ['b/g1-yemek', v(300)], ['b/g0-yemek', v(300), 'ub', BAS + 1], ['b/g0-yemek', v(300), 'uc'], ['a/g0-yemek', v(300)], ['a/g0-yemek', v(300), 'ua'], ['b/g0-yemek', { n: 300, z: 5 }], ['b/g0-yemek', { n: 300, z: TS, x: 1 }], ['b/x', v(300)]]) assert.equal(o(yol, x, u, t), false, JSON.stringify([yol, x, u]));
 });
 test('canlı bağlantı: harcama kaydı yazılır, sezona işlenir; bakiye yetmezse yazılmaz', async () => {
@@ -58,6 +58,6 @@ test('canlı bağlantı: harcama kaydı yazılır, sezona işlenir; bakiye yetme
   dinle['lig/harca/1']({ a: { 'g0-prim': { n: 500, z: 9 } }, b: { 'g0-prim': { n: 1000, z: 9 } } }); const s = sezonuKur(O.L(), 0, 'a'); assert.deepEqual([s.destek[0].prim, s.destek[1].prim], [10, 20], 'iki üyenin aynı günkü kaydı karışmaz'); para = 100; O.islemYaz({ tur: 'harca', t: 'ates', n: 600 }); await bekle(); assert.equal(yazilan.length, 1); assert.match(O.hata(), /yetmiyor/); O.kapat();
 });
 test('ekran: her harcamanın fiyatı ve etkisi yazar, alınan ve parası yetmeyen kapalıdır', () => {
-  const s = yeniSezon(0, 'trb', 1); const h = tribunEkrani(s, { coin: 700, gercek: true, uc: true, soru: null, mesaj: '' }); for (const x of ['Taraftar yemeği', 'Bilet indirimi', 'Tribünü ateşle', 'Takıma prim', 'Stadyumu geliştir', 'Taraftar motivasyonu', 'Tribün baskısı', 'Sevap Coin']) assert.ok(h.includes(x), x); assert.match(h, /data-harca="ates\|600"(?! disabled)/); assert.match(h, /data-harca="kprim\|1000"[^>]* disabled/); assert.doesNotMatch(h, /undefined|NaN|null/);
+  const s = yeniSezon(0, 'trb', 1); const h = tribunEkrani(s, { coin: fiyatlari(s, 0, 'oates')[0], gercek: true, uc: true, soru: null, mesaj: '' }); for (const x of ['Taraftar yemeği', 'Bilet indirimi', 'Tribünü ateşle', 'Takıma prim', 'Stadyumu geliştir', 'Taraftar motivasyonu', 'Tribün baskısı', 'Sevap Coin']) assert.ok(h.includes(x), x); assert.match(h, new RegExp(`data-harca="oates\\|${fiyatlari(s, 0, 'oates')[0]}" id="[^"]*">`)); assert.match(h, new RegExp(`data-harca="oprim\\|${fiyatlari(s, 0, 'oprim')[0]}"[^>]* disabled`)); assert.doesNotMatch(h, /undefined|NaN|null/);
   harcaUygula(s, 0, { t: 'yemek', n: 300 }); assert.match(tribunEkrani(s, { coin: 9e4, gercek: true, uc: false, soru: null, mesaj: '' }), /data-harca="yemek\|300"[^>]* disabled/);
 });

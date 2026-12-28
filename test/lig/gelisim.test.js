@@ -34,13 +34,13 @@ test('gol ve asist krallarına her gün yüksek teklif gelir; öteki oyuncuları
 });
 test('süren sezonda kral teklifi bugünden sonra başlar: oynanmış günlerin satışları aynı kalır', () => { for (const g of [0, 1]) assert.equal(krallar(sezonuKur(L(), g, 'a')).length, 0); assert.ok(krallar(sezonuKur(L(), 3, 'a')).length > 0); });
 test('defter: yeni fiyatlar oyunla aynı; stadyum ve saha sırayla, hoca sezonda bir kez sayılır', () => {
-  assert.deepEqual(LIG_HARCA, Object.fromEntries(Object.entries(HARCA).map(([t, h]) => [t, h.fiyat]))); const l = (o) => ligCoinleri({ katilim: { 1: { b: 1 } }, harca: { 1: { b: o } } }).map((x) => x.n);
+  assert.deepEqual(LIG_HARCA, Object.fromEntries(Object.entries(HARCA).filter(([, h]) => h.fiyat).map(([t, h]) => [t, h.fiyat]))); const l = (o) => ligCoinleri({ katilim: { 1: { b: 1 } }, harca: { 1: { b: o } } }).map((x) => x.n);
   assert.deepEqual(l({ 'g1-prim': { n: 2000, z: 1 }, 'g1-kprim': { n: 5000, z: 2 }, 'g1-stat': { n: 2000, z: 3 }, 'g1-stad': { n: 10000, z: 4 }, 'g2-stad': { n: 50000, z: 5 }, 'g3-stad': { n: 20000, z: 6 }, 'g1-hkal': { n: 3000, z: 7 }, 'g2-hkal': { n: 3000, z: 8 }, 'g1-saha': { n: 1000, z: 9 } }).sort((a, b) => a - b), [1000, 2000, 2000, 3000, 5000, 10000, 20000]);
 });
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const TS = { '.sv': 'timestamp' };
 test('kural: yeni türler listedeki fiyattan yazılır, eski prim ve stat artık yazılamaz', () => {
   const T0 = Date.now(); const BAS = aksam(T0, 2); const d = new Benzetim(K, { uyeler: { a: { ad: 'A', yonetici: true }, b: { ad: 'B' } }, uidler: { ua: 'a', ub: 'b' } }); assert.ok(d.yaz('ua', 'lig/sezon/1', sezonKaydi({ bas: BAS, sira: ['a', 'b'], puan: [4, 1], tohum: 't1', v: 'a' }), T0)); assert.ok(d.yaz('ub', 'lig/katilim/1/b', TS, T0)); const y = (t, n, u = 'ub') => d.yaz(u, `lig/harca/1/b/g0-${t}`, { n, z: TS }, BAS - 9);
-  assert.equal(y('kprim', 2000), false); assert.equal(y('kprim', 1000, 'ua'), false); for (const t of SATILAN) assert.ok(y(t, HARCA[t].fiyat.at(-1)), t); assert.equal(y('prim', 500), false); assert.equal(y('stat', 2000), false);
+  assert.equal(y('oprim', 2010), false); assert.equal(y('oprim', 1000, 'ua'), false); for (const t of SATILAN) assert.ok(y(t, (HARCA[t].fiyat ?? HARCA[t].taban).at(-1)), t); assert.equal(y('prim', 500), false); assert.equal(y('stat', 2000), false);
 });
 test('ekran: üç bölümde yeni harcamalar yazar, eski prim ve stat görünmez', () => {
   const s = yeniSezon(0, 'g', 1); harcaUygula(s, 0, { t: 'stat', n: 2000 }); const h = tribunEkrani(s, { coin: 9e4, gercek: true, uc: false, soru: null, mesaj: '' }); for (const t of SATILAN) assert.match(h, new RegExp(`data-harca="${t}\\|`), t); assert.doesNotMatch(h, /data-harca="(prim|stat)\||undefined|NaN|null/); for (const x of ['Kaleci hocası', 'Stoper hocası', 'Bek hocası', 'Orta saha hocası', 'Forvet hocası', 'Antrenman sahası']) assert.ok(h.includes(x), x);

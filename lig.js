@@ -849,9 +849,99 @@ function macOyna(ev, dep, tohum, { hakem = HAKEM[1], ayrinti = true, tarafsiz = 
 
 return { DIZILIS, yerler, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN, yerGucu, yetenek, etkin, takimGucu, eslesme, HAKEM, sahaCarpani, macOyna };
 })();
+M["transfer.js"] = (() => {
+// Garaj Ligi — para ve transfer (saf): oyuncu değeri, kulüp kasası, dönemler, günün listesi, alım ve satım. Paralar milyon €.
+const { KULUPLER, LIG_N, SERBEST, kadroKur } = M["kadro.js"];
+const { zar, karistir, kis } = M["ortak.js"];
+
+const GIRIS = 500;
+/** Grup sezonuna giriş: ilk sezon ücretsiz. src/platform/coin-mantik.js aynı kuralı uygular. */
+const girisUcreti = (no) => (no === 1 ? 0 : GIRIS);
+/** Dönem başına kasaya eklenebilen coin. src/platform/coin-mantik.js'teki LIG_EK aynı olmalı. */
+const EK_SINIR = 5000;
+const KADRO_SINIR = 32;
+const COIN_M = 100; // 100 coin = 1 milyon €
+const yuvar = (x) => Math.round(x * 10) / 10;
+const DONEM = [{ ad: 'Sezon başı transfer dönemi', a: 0, b: 3 }, { ad: 'Ara transfer dönemi', a: 17, b: 20 }];
+/** Açık dönemin sırası; kapalıysa -1. */
+const donem = (s) => DONEM.findIndex((d) => s.hafta >= d.a && s.hafta <= d.b);
+function deger(o) { const y = o.yas ?? 22; return Math.max(0.1, yuvar(0.25 * Math.exp((o.guc - 60) / 5.6) * (y < 22 ? 1.35 : y < 25 ? 1.2 : y < 29 ? 1 : y < 31 ? 0.8 : y < 33 ? 0.55 : 0.3))); }
+const kadrosu = (k) => KULUPLER[k].oyuncular.filter((o) => !o.gitti);
+const enIyi11 = (k) => [...kadrosu(k)].sort((a, b) => b.guc - a.guc || a.i - b.i).slice(0, 11);
+const kulupGucu = (k) => enIyi11(k).reduce((t, o) => t + o.guc, 0) / 11;
+const ilkKasa = (k) => yuvar(3 * Math.exp((kulupGucu(k) - 69) / 5.8));
+const macGeliri = (k) => yuvar(0.25 * Math.exp((kulupGucu(k) - 70) / 9));
+
+const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
+const verebilir = (k, o) => { const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
+/** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */
+const bagli = (s, k) => (s.firsat?.l ?? []).reduce((t, x) => (x.alici === k ? { n: t.n + 1, p: t.p + x.p } : t), { n: 0, p: 0 });
+const bosKasa = (s, k) => yuvar(s.kasa[k] - bagli(s, k).p);
+/** Günün transfer listesi: her gün 12 oyuncu, rayiç fiyata yakın. [{k, i, ucret}] */
+function pazar(s) {
+  if (donem(s) < 0) return []; const r = zar(`${gun(s)}|pazar`); const insan = s.insan ?? [s.kulup]; const l = [];
+  const cek = (n, uygun) => { const a = karistir(uygun, r); for (const [k, o] of a) { if (n <= 0) break; if (l.some((x) => x.k === k)) continue; l.push({ k, i: o.i, ucret: yuvar(deger(o) * (0.9 + r() * 0.35)) }); n--; } };
+  const taban = (k) => { const T = KULUPLER[k].oyuncular.filter((o) => o.i < KULUPLER[k].taban); return T; }; // liste gün içinde değişmesin diye asıl kadrodan çekilir, sonra gidenler elenir
+  const lig = [...Array(LIG_N).keys()].filter((k) => !insan.includes(k)); const avr = KULUPLER.map((_, k) => k).slice(LIG_N, SERBEST);
+  const sirali = (k) => [...taban(k)].sort((a, b) => b.guc - a.guc || a.i - b.i);
+  cek(3, lig.flatMap((k) => sirali(k).slice(12, 22).map((o) => [k, o]))); cek(4, lig.flatMap((k) => sirali(k).slice(4, 13).map((o) => [k, o]))); cek(12 - l.length, avr.flatMap((k) => sirali(k).slice(6).filter((o) => o.mv !== 'K').map((o) => [k, o])));
+  return l.filter(({ k, i }) => !KULUPLER[k].oyuncular[i].gitti && verebilir(k, KULUPLER[k].oyuncular[i]));
+}
+/** Oyuncunun bugünkü fiyatı: listedeyse liste fiyatı, değilse kulübünün istediği (as oyuncu daha pahalı). */
+function istenen(s, k, i) { const x = pazar(s).find((y) => y.k === k && y.i === i); if (x) return x.ucret; const o = KULUPLER[k].oyuncular[i]; return yuvar(deger(o) * (enIyi11(k).includes(o) ? 1.7 : 1.35)); }
+/** Alım neden olmaz? Olursa null. */
+function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
+  const o = KULUPLER[k].oyuncular[i]; if (s.firsat?.l.some((x) => x.k === k && x.i === i)) return 'Bugün açık artırmada; Fırsat bölümünden teklif ver.'; if (k === SERBEST) return 'Boştaki oyuncu yalnız açık artırmayla alınır.'; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
+  if (!verebilir(k, o)) return 'Kulübü kadrosu daraldığı için satmıyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; if (bosKasa(s, alici) < ucret) return s.kasa[alici] < ucret ? 'Kasandaki para yetmiyor.' : 'Paranın bir kısmı açık artırmadaki teklifine ayrıldı.'; return null;
+}
+/** Oyuncuyu taşır: kadro, durum, kasa ve geçmiş birlikte ilerler. */
+function tasi(s, k, i, alici, ucret) {
+  const o = KULUPLER[k].oyuncular[i]; const dolu = new Set(kadrosu(alici).map((x) => x.no)); let no = o.no; if (dolu.has(no)) for (no = 2; dolu.has(no); no++);
+  const eski = k < LIG_N ? s.durum[k][i] : null; if (k < LIG_N) { s.durum[k][i] = { ...eski, gol: 0, asist: 0, mac: 0, gitti: 1 }; s.kasa[k] = yuvar(s.kasa[k] + ucret); }
+  if (alici < LIG_N) { s.durum[alici].push(eski ? { ...eski, moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }); s.kasa[alici] = yuvar(s.kasa[alici] - ucret); }
+  s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
+}
+function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
+/** İlk grup sezonu sürerken eklendi: bu günden önceki teklifler eskisi gibi kalır. */
+const KRAL_GUN = 2;
+/** Gol ve asist krallığının ilk beşi, en az iki gol ya da asistle: [{k, i}]. */
+function krallar(s) {
+  if (s.grup && s.no === 1 && s.gun < KRAL_GUN) return []; const l = []; for (const a of ['gol', 'asist']) l.push(...s.durum.flatMap((D, k) => D.map((d, i) => ({ k, i, n: d[a], mac: d.mac, gitti: d.gitti }))).filter((x) => x.n > 1 && !x.gitti).sort((x, y) => y.n - x.n || x.mac - y.mac || x.k - y.k || x.i - y.i).slice(0, 5));
+  return l.filter((x, n) => l.findIndex((y) => y.k === x.k && y.i === x.i) === n).map(({ k, i }) => ({ k, i }));
+}
+/** Krala her gün teklif gelir: değerinin 1,5–2,2 katı, düzeyi en uygun Avrupa kulüplerinden. */
+function kralTeklifi(s, k, i) {
+  const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|kral|${k}|${i}`); const l = KULUPLER.map((_, j) => j).filter((j) => j >= LIG_N && j !== SERBEST && kadrosu(j).length < KADRO_SINIR).sort((a, b) => Math.abs(KULUPLER[a].duzey - o.guc) - Math.abs(KULUPLER[b].duzey - o.guc) || a - b).slice(0, 8);
+  return l.length ? { k: l[Math.floor(r() * l.length)], ucret: yuvar(deger(o) * (1.5 + r() * 0.7)), kral: 1 } : null;
+}
+/** Oyuncuna bugün gelen teklif: {k, ucret} ya da null (bugün ilgilenen yok). */
+function teklif(s, k, i) {
+  if (donem(s) < 0 || reddedildi(s, k, i)) return null; if (krallar(s).some((x) => x.k === k && x.i === i)) return kralTeklifi(s, k, i); const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
+  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length + bagli(s, j).n < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || bosKasa(s, j) >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
+}
+/** Üyeler arası en düşük bedel: değerin %60'ı. Yıldızlar bedavaya el değiştirmesin. */
+const enAzBedel = (o) => Math.max(0.1, Math.ceil(deger(o) * 6) / 10);
+function satEngel(k, i) { const l = kadrosu(k); const o = KULUPLER[k].oyuncular[i]; if (l.length <= 18) return 'En az 18 oyuncun kalmalı.'; if (o.mv === 'K' && l.filter((x) => x.mv === 'K').length <= 2) return 'En az 2 kalecin kalmalı.'; return null; }
+/** Kulübün teklifini geri çevirir: oyuncu o gün satılamaz, oto da satmaz. Ertesi gün yeni teklif gelebilir. */
+function teklifRet(s, k, i) { const o = KULUPLER[k].oyuncular[i]; if (!o || o.gitti || !teklif(s, k, i)) return 'Bugün teklif yok.'; (s.red ??= {})[`${k}|${i}`] = gun(s); return null; }
+const reddedildi = (s, k, i) => s.red?.[`${k}|${i}`] === gun(s);
+function sat(s, k, i) { const t = teklif(s, k, i); const e = !t ? 'Bugün teklif yok.' : satEngel(k, i); if (e) return e; tasi(s, k, i, t.k, t.ucret); return null; }
+/** Coini kulüp kasasına çevirir; dönem başına sınır var. Eklenen coini döner. */
+function coinEkle(s, k, coin) { const d = donem(s); if (d < 0) return 0; s.ek ??= {}; const a = `${k}|${d}`; const n = kis(coin, 0, EK_SINIR - (s.ek[a] ?? 0)); if (n > 0) { s.ek[a] = (s.ek[a] ?? 0) + n; s.kasa[k] = yuvar(s.kasa[k] + n / COIN_M); } return n; }
+const ekKalan = (s, k) => (donem(s) < 0 ? 0 : EK_SINIR - (s.ek?.[`${k}|${donem(s)}`] ?? 0));
+function gelir(s, k, m) { s.kasa[k] = yuvar(s.kasa[k] + m); }
+/** Açık dönemde her maç gününden önce iki bot kulüp günün listesinden oyuncu alır. */
+function botTransfer(s) {
+  if (donem(s) < 0) return; const r = zar(`${gun(s)}|bot`); const insan = s.insan ?? [s.kulup]; const bot = karistir([...Array(LIG_N).keys()].filter((k) => !insan.includes(k)), r).slice(0, 2);
+  for (const b of bot) { const g = kulupGucu(b); const l = pazar(s).filter((x) => { const o = KULUPLER[x.k].oyuncular[x.i]; return x.ucret <= s.kasa[b] * 0.7 && o.guc >= g - 2 && o.mv !== 'K' && !engel(s, b, x.k, x.i, x.ucret); }).sort((x, y) => KULUPLER[y.k].oyuncular[y.i].guc - KULUPLER[x.k].oyuncular[x.i].guc || x.k - y.k); if (l[0]) tasi(s, l[0].k, l[0].i, b, l[0].ucret); }
+}
+
+return { GIRIS, girisUcreti, EK_SINIR, KADRO_SINIR, COIN_M, DONEM, donem, deger, kadrosu, kulupGucu, ilkKasa, macGeliri, verebilir, bagli, bosKasa, pazar, istenen, engel, tasi, al, krallar, teklif, enAzBedel, satEngel, teklifRet, reddedildi, sat, coinEkle, ekKalan, gelir, botTransfer };
+})();
 M["tribun.js"] = (() => {
 // Garaj Ligi — Sevap Coin'le taraftar, prim ve stat (saf). Harcama yalnız yapıldığı günden sonraki maçları etkiler; hiç harcama yoksa sezon birebir eskisi gibidir.
 const { kis } = M["ortak.js"];
+const { kadrosu, kulupGucu, deger } = M["transfer.js"];
 
 /** Türler: fiyat seçenekleri (coin) ve etkisi. src/platform/coin-mantik.js'teki LIG_HARCA ve veritabanı kuralı aynı fiyatları bilir. */
 const HARCA = {
@@ -870,8 +960,20 @@ const HARCA = {
   hort: { ad: 'Orta saha hocası', fiyat: [3000], oldu: 'Orta saha hocası işe başladı.' },
   hfor: { ad: 'Forvet hocası', fiyat: [3000], oldu: 'Forvet hocası işe başladı.' },
 };
+/** Fiyatı kulübe göre değişen türler ve karşılıkları. Etki aynıdır; sabit fiyatlı karşılıkları artık satılmaz, eski kayıtlar için durur. */
+const ORANLI = { oates: 'ates', oprim: 'kprim', okal: 'hkal', ostp: 'hstp', obek: 'hbek', oort: 'hort', ofor: 'hfor' };
+for (const [t, e] of Object.entries(ORANLI)) { const { fiyat, ...h } = HARCA[e]; HARCA[t] = { ...h, taban: fiyat }; }
+const SABIT = new Set(['prim', 'stat', ...Object.values(ORANLI)]);
 /** Bugün satın alınabilenler. */
-const SATILAN = Object.keys(HARCA).filter((t) => t !== 'prim' && t !== 'stat');
+const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t));
+/** Fiyatın 1 kat olduğu kulüp: ortalama güç ve milyon € kadro değeri. Kat en az ve en çok bu kadar olur; veritabanı kuralı bu aralığı bilir. */
+const OLCU = { guc: 75, deger: 90 }; const KAT = [0.4, 4];
+const katHesap = (k) => kis(Math.sqrt(kadrosu(k).reduce((t, o) => t + deger(o), 0) / OLCU.deger) * (kulupGucu(k) / OLCU.guc) ** 2, ...KAT);
+/** Kulübün fiyat katı. Grup sezonunda gün başında belirlenir, gün içindeki transferlerle değişmez. */
+const fiyatKati = (s, k) => s.fiyatKat?.[k] ?? katHesap(k);
+function fiyatYenile(s) { s.fiyatKat = Object.fromEntries(s.insan.map((k) => [k, katHesap(k)])); }
+/** Türün bu kulüp için fiyatları (coin). */
+const fiyatlari = (s, k, t) => (HARCA[t].taban ? HARCA[t].taban.map((n) => Math.round((n * fiyatKati(s, k)) / 50) * 50) : HARCA[t].fiyat);
 /** Özel hocalar ve çalıştırdıkları oyuncular. */
 const HOCA = { hkal: 'Kaleciler', hstp: 'Stoperler', hbek: 'Sağ ve sol bekler', hort: 'Orta sahalar', hfor: 'Kanatlar ve santrforlar' };
 /** Hocanın kendi mevkisindeki her oyuncuya eklediği güç. */
@@ -896,7 +998,7 @@ const ILK = () => ({ mot: 50, stat: 0, ates: 0, prim: 0, gun: {} });
 const destegi = (s, k) => s.destek?.[k] ?? ILK();
 /** Bu harcama neden olmaz? Olursa null. */
 function harcaEngel(s, k, t, n) {
-  if (!Object.hasOwn(HARCA, t) || !HARCA[t].fiyat.includes(n)) return 'Bilinmeyen harcama.'; const d = destegi(s, k);
+  if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; const d = destegi(s, k); if (Object.hasOwn(ORANLI, t)) t = ORANLI[t];
   if (Object.hasOwn(HOCA, t)) return d.hoca?.[t] ? 'Hocan sezon sonuna kadar takımda.' : null;
   if (t === 'stad' || t === 'saha') { const i = d[t] ?? 0; if (i >= HARCA[t].fiyat.length) return `${t === 'stad' ? 'Stadyumun' : 'Antrenman sahan'} son basamakta.`; if (d.gun[t]) return 'Bugün bir basamak yükselttin; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
   if (t === 'kprim' && d.kprim) return 'Prim verildi; sıradaki maçı bekliyor.';
@@ -904,7 +1006,7 @@ function harcaEngel(s, k, t, n) {
   if (t === 'stat' && HARCA.stat.fiyat[d.stat] !== n) return 'Önce sıradaki basamak yapılır.'; return null;
 }
 function harcaUygula(s, k, { t, n }) {
-  const e = harcaEngel(s, k, t, n); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = HARCA[t].fiyat.indexOf(n); d.gun[t] = 1; (s.harcanan ??= []).push([k, t, n]);
+  const e = harcaEngel(s, k, t, n); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = fiyatlari(s, k, t).indexOf(n); (s.harcanan ??= []).push([k, t, n]); t = ORANLI[t] ?? t; d.gun[t] = 1;
   if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
 }
 /** Harcamaların iç sahada tribün baskısına eklediği. */
@@ -923,7 +1025,7 @@ function destekGunu(s, l, tarafsiz = false) {
   for (const x of Object.values(s.destek)) { x.mot = Math.round((50 + (x.mot - 50) * SONME) * 10) / 10; x.gun = {}; }
 }
 
-return { HARCA, SATILAN, HOCA, HOCA_GUC, hocaGrubu, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, STAT_ADIM, ATES_BASKI, STAT_BASKI, BASKI_TAVAN, destegi, harcaEngel, harcaUygula, baskiEki, baskiTopla, primMorali, statBasamagi, sahaBasamagi, hocaGucu, sahaliCalisma, destekGunu };
+return { HARCA, ORANLI, SATILAN, fiyatKati, fiyatYenile, fiyatlari, HOCA, HOCA_GUC, hocaGrubu, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, STAT_ADIM, ATES_BASKI, STAT_BASKI, BASKI_TAVAN, destegi, harcaEngel, harcaUygula, baskiEki, baskiTopla, primMorali, statBasamagi, sahaBasamagi, hocaGucu, sahaliCalisma, destekGunu };
 })();
 M["gercek-fikstur.js"] = (() => {
 // Garaj Ligi — gerçek 2026-27 fikstürü. araclar/lig/fikstur.mjs üretir (Süper Lig: tff.org; Avrupa: Vikipedi, CC BY-SA 4.0); elle düzenleme.
@@ -1034,95 +1136,6 @@ const YER = { İstanbul: [41.05, 28.95], Trabzon: [41, 39.72], Diyarbakır: [37.
 function uzaklik(a, b) { const [p, q] = [a, b].map((k) => YER[tesisi(k).sehir]); if (!p || !q) return 1800; const R = Math.PI / 180; return Math.round(Math.hypot((p[0] - q[0]) * 111.2, (p[1] - q[1]) * 111.2 * Math.cos((p[0] + q[0]) / 2 * R))); }
 
 return { TESIS, tesisi, uzaklik };
-})();
-M["transfer.js"] = (() => {
-// Garaj Ligi — para ve transfer (saf): oyuncu değeri, kulüp kasası, dönemler, günün listesi, alım ve satım. Paralar milyon €.
-const { KULUPLER, LIG_N, SERBEST, kadroKur } = M["kadro.js"];
-const { zar, karistir, kis } = M["ortak.js"];
-
-const GIRIS = 500;
-/** Grup sezonuna giriş: ilk sezon ücretsiz. src/platform/coin-mantik.js aynı kuralı uygular. */
-const girisUcreti = (no) => (no === 1 ? 0 : GIRIS);
-/** Dönem başına kasaya eklenebilen coin. src/platform/coin-mantik.js'teki LIG_EK aynı olmalı. */
-const EK_SINIR = 5000;
-const KADRO_SINIR = 32;
-const COIN_M = 100; // 100 coin = 1 milyon €
-const yuvar = (x) => Math.round(x * 10) / 10;
-const DONEM = [{ ad: 'Sezon başı transfer dönemi', a: 0, b: 3 }, { ad: 'Ara transfer dönemi', a: 17, b: 20 }];
-/** Açık dönemin sırası; kapalıysa -1. */
-const donem = (s) => DONEM.findIndex((d) => s.hafta >= d.a && s.hafta <= d.b);
-function deger(o) { const y = o.yas ?? 22; return Math.max(0.1, yuvar(0.25 * Math.exp((o.guc - 60) / 5.6) * (y < 22 ? 1.35 : y < 25 ? 1.2 : y < 29 ? 1 : y < 31 ? 0.8 : y < 33 ? 0.55 : 0.3))); }
-const kadrosu = (k) => KULUPLER[k].oyuncular.filter((o) => !o.gitti);
-const enIyi11 = (k) => [...kadrosu(k)].sort((a, b) => b.guc - a.guc || a.i - b.i).slice(0, 11);
-const kulupGucu = (k) => enIyi11(k).reduce((t, o) => t + o.guc, 0) / 11;
-const ilkKasa = (k) => yuvar(3 * Math.exp((kulupGucu(k) - 69) / 5.8));
-const macGeliri = (k) => yuvar(0.25 * Math.exp((kulupGucu(k) - 70) / 9));
-
-const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
-const verebilir = (k, o) => { const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
-/** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */
-const bagli = (s, k) => (s.firsat?.l ?? []).reduce((t, x) => (x.alici === k ? { n: t.n + 1, p: t.p + x.p } : t), { n: 0, p: 0 });
-const bosKasa = (s, k) => yuvar(s.kasa[k] - bagli(s, k).p);
-/** Günün transfer listesi: her gün 12 oyuncu, rayiç fiyata yakın. [{k, i, ucret}] */
-function pazar(s) {
-  if (donem(s) < 0) return []; const r = zar(`${gun(s)}|pazar`); const insan = s.insan ?? [s.kulup]; const l = [];
-  const cek = (n, uygun) => { const a = karistir(uygun, r); for (const [k, o] of a) { if (n <= 0) break; if (l.some((x) => x.k === k)) continue; l.push({ k, i: o.i, ucret: yuvar(deger(o) * (0.9 + r() * 0.35)) }); n--; } };
-  const taban = (k) => { const T = KULUPLER[k].oyuncular.filter((o) => o.i < KULUPLER[k].taban); return T; }; // liste gün içinde değişmesin diye asıl kadrodan çekilir, sonra gidenler elenir
-  const lig = [...Array(LIG_N).keys()].filter((k) => !insan.includes(k)); const avr = KULUPLER.map((_, k) => k).slice(LIG_N, SERBEST);
-  const sirali = (k) => [...taban(k)].sort((a, b) => b.guc - a.guc || a.i - b.i);
-  cek(3, lig.flatMap((k) => sirali(k).slice(12, 22).map((o) => [k, o]))); cek(4, lig.flatMap((k) => sirali(k).slice(4, 13).map((o) => [k, o]))); cek(12 - l.length, avr.flatMap((k) => sirali(k).slice(6).filter((o) => o.mv !== 'K').map((o) => [k, o])));
-  return l.filter(({ k, i }) => !KULUPLER[k].oyuncular[i].gitti && verebilir(k, KULUPLER[k].oyuncular[i]));
-}
-/** Oyuncunun bugünkü fiyatı: listedeyse liste fiyatı, değilse kulübünün istediği (as oyuncu daha pahalı). */
-function istenen(s, k, i) { const x = pazar(s).find((y) => y.k === k && y.i === i); if (x) return x.ucret; const o = KULUPLER[k].oyuncular[i]; return yuvar(deger(o) * (enIyi11(k).includes(o) ? 1.7 : 1.35)); }
-/** Alım neden olmaz? Olursa null. */
-function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
-  const o = KULUPLER[k].oyuncular[i]; if (s.firsat?.l.some((x) => x.k === k && x.i === i)) return 'Bugün açık artırmada; Fırsat bölümünden teklif ver.'; if (k === SERBEST) return 'Boştaki oyuncu yalnız açık artırmayla alınır.'; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
-  if (!verebilir(k, o)) return 'Kulübü kadrosu daraldığı için satmıyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; if (bosKasa(s, alici) < ucret) return s.kasa[alici] < ucret ? 'Kasandaki para yetmiyor.' : 'Paranın bir kısmı açık artırmadaki teklifine ayrıldı.'; return null;
-}
-/** Oyuncuyu taşır: kadro, durum, kasa ve geçmiş birlikte ilerler. */
-function tasi(s, k, i, alici, ucret) {
-  const o = KULUPLER[k].oyuncular[i]; const dolu = new Set(kadrosu(alici).map((x) => x.no)); let no = o.no; if (dolu.has(no)) for (no = 2; dolu.has(no); no++);
-  const eski = k < LIG_N ? s.durum[k][i] : null; if (k < LIG_N) { s.durum[k][i] = { ...eski, gol: 0, asist: 0, mac: 0, gitti: 1 }; s.kasa[k] = yuvar(s.kasa[k] + ucret); }
-  if (alici < LIG_N) { s.durum[alici].push(eski ? { ...eski, moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }); s.kasa[alici] = yuvar(s.kasa[alici] - ucret); }
-  s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr); return KULUPLER[alici].oyuncular.length - 1;
-}
-function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }
-/** İlk grup sezonu sürerken eklendi: bu günden önceki teklifler eskisi gibi kalır. */
-const KRAL_GUN = 2;
-/** Gol ve asist krallığının ilk beşi, en az iki gol ya da asistle: [{k, i}]. */
-function krallar(s) {
-  if (s.grup && s.no === 1 && s.gun < KRAL_GUN) return []; const l = []; for (const a of ['gol', 'asist']) l.push(...s.durum.flatMap((D, k) => D.map((d, i) => ({ k, i, n: d[a], mac: d.mac, gitti: d.gitti }))).filter((x) => x.n > 1 && !x.gitti).sort((x, y) => y.n - x.n || x.mac - y.mac || x.k - y.k || x.i - y.i).slice(0, 5));
-  return l.filter((x, n) => l.findIndex((y) => y.k === x.k && y.i === x.i) === n).map(({ k, i }) => ({ k, i }));
-}
-/** Krala her gün teklif gelir: değerinin 1,5–2,2 katı, düzeyi en uygun Avrupa kulüplerinden. */
-function kralTeklifi(s, k, i) {
-  const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|kral|${k}|${i}`); const l = KULUPLER.map((_, j) => j).filter((j) => j >= LIG_N && j !== SERBEST && kadrosu(j).length < KADRO_SINIR).sort((a, b) => Math.abs(KULUPLER[a].duzey - o.guc) - Math.abs(KULUPLER[b].duzey - o.guc) || a - b).slice(0, 8);
-  return l.length ? { k: l[Math.floor(r() * l.length)], ucret: yuvar(deger(o) * (1.5 + r() * 0.7)), kral: 1 } : null;
-}
-/** Oyuncuna bugün gelen teklif: {k, ucret} ya da null (bugün ilgilenen yok). */
-function teklif(s, k, i) {
-  if (donem(s) < 0 || reddedildi(s, k, i)) return null; if (krallar(s).some((x) => x.k === k && x.i === i)) return kralTeklifi(s, k, i); const o = KULUPLER[k].oyuncular[i]; const r = zar(`${gun(s)}|teklif|${k}|${i}`); if (r() < 0.25) return null; const insan = s.insan ?? [s.kulup]; const ucret = yuvar(deger(o) * (0.72 + r() * 0.38));
-  const l = KULUPLER.map((_, j) => j).filter((j) => j !== k && j !== SERBEST && !insan.includes(j) && kadrosu(j).length + bagli(s, j).n < KADRO_SINIR && Math.abs(KULUPLER[j].duzey - o.guc + 1) < 5 && (j >= LIG_N || bosKasa(s, j) >= ucret)); return l.length ? { k: l[Math.floor(r() * l.length)], ucret: Math.max(0.1, ucret) } : null;
-}
-/** Üyeler arası en düşük bedel: değerin %60'ı. Yıldızlar bedavaya el değiştirmesin. */
-const enAzBedel = (o) => Math.max(0.1, Math.ceil(deger(o) * 6) / 10);
-function satEngel(k, i) { const l = kadrosu(k); const o = KULUPLER[k].oyuncular[i]; if (l.length <= 18) return 'En az 18 oyuncun kalmalı.'; if (o.mv === 'K' && l.filter((x) => x.mv === 'K').length <= 2) return 'En az 2 kalecin kalmalı.'; return null; }
-/** Kulübün teklifini geri çevirir: oyuncu o gün satılamaz, oto da satmaz. Ertesi gün yeni teklif gelebilir. */
-function teklifRet(s, k, i) { const o = KULUPLER[k].oyuncular[i]; if (!o || o.gitti || !teklif(s, k, i)) return 'Bugün teklif yok.'; (s.red ??= {})[`${k}|${i}`] = gun(s); return null; }
-const reddedildi = (s, k, i) => s.red?.[`${k}|${i}`] === gun(s);
-function sat(s, k, i) { const t = teklif(s, k, i); const e = !t ? 'Bugün teklif yok.' : satEngel(k, i); if (e) return e; tasi(s, k, i, t.k, t.ucret); return null; }
-/** Coini kulüp kasasına çevirir; dönem başına sınır var. Eklenen coini döner. */
-function coinEkle(s, k, coin) { const d = donem(s); if (d < 0) return 0; s.ek ??= {}; const a = `${k}|${d}`; const n = kis(coin, 0, EK_SINIR - (s.ek[a] ?? 0)); if (n > 0) { s.ek[a] = (s.ek[a] ?? 0) + n; s.kasa[k] = yuvar(s.kasa[k] + n / COIN_M); } return n; }
-const ekKalan = (s, k) => (donem(s) < 0 ? 0 : EK_SINIR - (s.ek?.[`${k}|${donem(s)}`] ?? 0));
-function gelir(s, k, m) { s.kasa[k] = yuvar(s.kasa[k] + m); }
-/** Açık dönemde her maç gününden önce iki bot kulüp günün listesinden oyuncu alır. */
-function botTransfer(s) {
-  if (donem(s) < 0) return; const r = zar(`${gun(s)}|bot`); const insan = s.insan ?? [s.kulup]; const bot = karistir([...Array(LIG_N).keys()].filter((k) => !insan.includes(k)), r).slice(0, 2);
-  for (const b of bot) { const g = kulupGucu(b); const l = pazar(s).filter((x) => { const o = KULUPLER[x.k].oyuncular[x.i]; return x.ucret <= s.kasa[b] * 0.7 && o.guc >= g - 2 && o.mv !== 'K' && !engel(s, b, x.k, x.i, x.ucret); }).sort((x, y) => KULUPLER[y.k].oyuncular[y.i].guc - KULUPLER[x.k].oyuncular[x.i].guc || x.k - y.k); if (l[0]) tasi(s, l[0].k, l[0].i, b, l[0].ucret); }
-}
-
-return { GIRIS, girisUcreti, EK_SINIR, KADRO_SINIR, COIN_M, DONEM, donem, deger, kadrosu, kulupGucu, ilkKasa, macGeliri, verebilir, bagli, bosKasa, pazar, istenen, engel, tasi, al, krallar, teklif, enAzBedel, satEngel, teklifRet, reddedildi, sat, coinEkle, ekKalan, gelir, botTransfer };
 })();
 M["kupa.js"] = (() => {
 // Garaj Ligi — Avrupa kupaları (saf): gerçek 2026-27 lig aşaması fikstürü, 36 takımlı tablo, eleme eşleşmeleri.
@@ -1510,7 +1523,7 @@ M["ui-tribun.js"] = (() => {
 // Garaj Ligi — Taktik sekmesindeki Taraftar bölümü: motivasyon, tribün baskısı ve Sevap Coin'le yapılan destekler.
 const { KULUPLER } = M["kadro.js"];
 const { tesisi } = M["tesis.js"];
-const { HARCA, SATILAN, HOCA, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } = M["tribun.js"];
+const { HARCA, SATILAN, HOCA, ORANLI, fiyatlari, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } = M["tribun.js"];
 const { kadrosu } = M["transfer.js"];
 const { evBaskisi, hocaKati } = M["sezon.js"];
 
@@ -1518,29 +1531,29 @@ const say = (n) => n.toLocaleString('tr-TR'); const IKON = {
   yemek: '<path d="M4 11h16a8 8 0 0 1-16 0ZM9 20h6M8 7q-1-2 0-4m4 4q-1-2 0-4m4 4q-1-2 0-4"/>', bilet: '<path d="M3 7h18v3.500a1.500 1.500 0 0 0 0 3V17H3v-3.500a1.500 1.500 0 0 0 0-3ZM14 7v2m0 2v2m0 2v2"/>',
   ates: '<path d="M12 3q1 4 4 6.500 2 2 2 5a6 6 0 0 1-12 0q0-2.500 2-4 .5 2 2 2 0-5 2-9.500Z"/>', prim: '<circle cx="12" cy="12" r="8.500"/><path d="M14.800 9A4 4 0 1 0 14.800 15"/>', stat: '<ellipse cx="12" cy="8" rx="9" ry="4"/><path d="M3 8v7q0 4 9 4t9-4V8M8 12v6.500m8-6.500v6.500"/>',
 };
-IKON.kprim = IKON.prim; IKON.stad = IKON.stat; IKON.saha = '<path d="M3 5h18v14H3zM12 5v14M3 9h3v6H3m18-6h-3v6h3"/><circle cx="12" cy="12" r="2.500"/>'; const DUDUK = '<path d="M3 9h11l7-2v4l-4 .5a5.500 5.500 0 1 1-10.500 1.500L3 12Z"/><circle cx="11.500" cy="14.500" r="1.500"/>';
+IKON.oprim = IKON.prim; IKON.oates = IKON.ates; IKON.stad = IKON.stat; IKON.saha = '<path d="M3 5h18v14H3zM12 5v14M3 9h3v6H3m18-6h-3v6h3"/><circle cx="12" cy="12" r="2.500"/>'; const DUDUK = '<path d="M3 9h11l7-2v4l-4 .5a5.500 5.500 0 1 1-10.500 1.500L3 12Z"/><circle cx="11.500" cy="14.500" r="1.500"/>';
 const ADIM = { stad: STAD_ADIM, saha: SAHA_ADIM }; const SIRALI = new Set(['stad', 'saha']);
 /** Harcama düğmesinin üstünde yazan etki. */
-const etkisi = (t, i) => (HARCA[t].mot ? `Motivasyon +${HARCA[t].mot[i]}` : t === 'kprim' ? `Takım morali +${HARCA.kprim.moral[i]}` : t === 'ates' ? `Baskı +${Math.round(ATES_BASKI * 100)}` : t === 'saha' ? `Çalışma etkisi +%${Math.round(SAHA_ETKI * 100)}, kondisyon +1` : `Baskı +${Math.round(STAD_BASKI[i] * 100)}`);
-const BOLUM = [['Taraftar', ['yemek', 'bilet', 'ates']], ['Takım ve tesisler', ['kprim', 'saha', 'stad']]];
+const etkisi = (t, i) => (HARCA[t].mot ? `Motivasyon +${HARCA[t].mot[i]}` : t === 'oprim' ? `Takım morali +${HARCA.oprim.moral[i]}` : t === 'oates' ? `Baskı +${Math.round(ATES_BASKI * 100)}` : t === 'saha' ? `Çalışma etkisi +%${Math.round(SAHA_ETKI * 100)}, kondisyon +1` : `Baskı +${Math.round(STAD_BASKI[i] * 100)}`);
+const BOLUM = [['Taraftar', ['yemek', 'bilet', 'oates']], ['Takım ve tesisler', ['oprim', 'saha', 'stad']]];
 /** x: {coin, gercek: Garaj bakiyesi mi, uc: 3B var mı, soru, mesaj, kapali: sezon bitti} */
 function tribunEkrani(s, { coin, gercek, uc, soru, mesaj }) {
   const k = s.kulup; const d = destegi(s, k); const baski = Math.round(evBaskisi(s, k) * 100); const mot = Math.round(d.mot);
-  const kart = (t) => { const h = HARCA[t];
-    const l = h.fiyat.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = l.length ? harcaEngel(s, k, t, l[0].n) : harcaEngel(s, k, t, h.fiyat.at(-1));
+  const kart = (t) => { const h = HARCA[t]; const f = fiyatlari(s, k, t);
+    const l = f.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = l.length ? harcaEngel(s, k, t, l[0].n) : harcaEngel(s, k, t, f.at(-1));
     const dug = l.map(({ n, i }) => { const az = !e && coin < n; return `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${e || az ? ' disabled' : ''}>${h.secim ? `<small>${h.secim[i]}</small>` : ''}<b>${say(n)} coin</b><em>${etkisi(t, i)}</em>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`; }).join('');
     const basamak = SIRALI.has(t) ? `<ol class="tr-stat">${ADIM[t].map((x, i) => `<li class="${i < (d[t] ?? 0) ? 'var' : i === (d[t] ?? 0) ? 'sira' : ''}">${x}</li>`).join('')}</ol>${t === 'stad' && d.stat ? `<p class="tr-durum">Önceki ${d.stat} basamağının etkisi sürüyor.</p>` : ''}` : '';
-    return `<article class="tr-kart ${t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
+    return `<article class="tr-kart ${ORANLI[t] ?? t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
   };
-  const hoca = (t) => { const e = harcaEngel(s, k, t, HARCA[t].fiyat[0]); const n = HARCA[t].fiyat[0]; const az = !e && coin < n; const say2 = kadrosu(k).filter((o) => hocaGrubu(o) === t).length;
-    return `<li class="${e ? 'var' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DUDUK}</svg><span><b>${HARCA[t].ad}</b><small>${HOCA[t]}, ${say2} oyuncu</small></span>${e ? '<strong>Takımda</strong>' : `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${az ? ' disabled' : ''}><b>${say(n)} coin</b>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`}</li>`; };
+  const hoca = (t) => { const n = fiyatlari(s, k, t)[0]; const e = harcaEngel(s, k, t, n); const az = !e && coin < n; const say2 = kadrosu(k).filter((o) => hocaGrubu(o) === ORANLI[t]).length;
+    return `<li class="${e ? 'var' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DUDUK}</svg><span><b>${HARCA[t].ad}</b><small>${HOCA[ORANLI[t]]}, ${say2} oyuncu</small></span>${e ? '<strong>Takımda</strong>' : `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${az ? ' disabled' : ''}><b>${say(n)} coin</b>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`}</li>`; };
   const onay = soru?.tur === 'harca' ? `<div class="onay" role="alertdialog" aria-label="Onay"><p>${soru.yazi}</p><div><button class="ana" data-is="onayla" id="onayla">${soru.evet}</button><button data-is="vazgec">Vazgeç</button></div></div>` : '';
   const olcer = (ad, n, en, not) => `<div class="tr-olcer"><span>${ad}</span><b>${n}</b><i><s style="width:${Math.round((n / en) * 100)}%"></s></i><small>${not}</small></div>`;
   return `${uc ? `<div class="stat3 tr-sahne"><div class="uc-yer" data-uc="tribun" data-m="${mot}" data-a="${d.ates}"></div><p>${tesisi(KULUPLER[k]).stat.replace(/&/g, '&amp;')}</p></div>` : ''}
     <div class="tr-olc">${olcer('Taraftar motivasyonu', mot, 100, 'Her maç gününde yavaşça 50’ye döner.')}${olcer('Tribün baskısı', baski, BASKI_TAVAN * 100, 'İç sahada golünü kolaylaştırır, rakibi zorlar.')}</div>
-    ${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${onay}<p class="tr-coin">${gercek ? 'Sevap Coin bakiyen' : 'Deneme bakiyen, Sevap Coin’ine dokunmaz'}: <b>${say(coin)}</b></p>
+    ${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${onay}<p class="tr-coin">${gercek ? 'Sevap Coin bakiyen' : 'Deneme bakiyen, Sevap Coin’ine dokunmaz'}: <b>${say(coin)}</b></p><p class="aciklama">Tribün ateşleme, prim ve hoca fiyatları kulübünün gücüne ve kadro değerine göre değişir: kadron güçlendikçe artar. Yeni fiyat her maç gününden sonra belli olur.</p>
     ${BOLUM.map(([ad, l]) => `<h3 class="tr-bas">${ad}</h3><div class="tr-kartlar">${l.map(kart).join('')}</div>`).join('')}
-    <h3 class="tr-bas">Özel hocalar</h3><p class="aciklama">Her hoca kendi mevkisindeki oyunculara +${hocaKati(s, k).toLocaleString('tr-TR')} güç verir ve sezon sonuna kadar kalır. Kadrosu zayıf takımda hoca daha etkilidir.</p><ul class="tr-hoca">${SATILAN.filter((t) => Object.hasOwn(HOCA, t)).map(hoca).join('')}</ul>`;
+    <h3 class="tr-bas">Özel hocalar</h3><p class="aciklama">Her hoca kendi mevkisindeki oyunculara +${hocaKati(s, k).toLocaleString('tr-TR')} güç verir ve sezon sonuna kadar kalır. Kadrosu zayıf takımda hoca daha etkilidir.</p><ul class="tr-hoca">${SATILAN.filter((t) => Object.hasOwn(HOCA, ORANLI[t] ?? '')).map(hoca).join('')}</ul>`;
 }
 
 return { tribunEkrani };
@@ -2454,7 +2467,7 @@ const { firsatAc, firsatBul, firsatTeklif, firsatCek } = M["firsat.js"];
 const { KUPA, GECE_SAYISI, kupaSampiyonu } = M["kupa.js"];
 const { takvim } = M["takvim.js"];
 const { ANTRENMAN } = M["antrenman.js"];
-const { HARCA, harcaUygula } = M["tribun.js"];
+const { HARCA, harcaUygula, fiyatYenile } = M["tribun.js"];
 const { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoCevap } = M["oto.js"];
 
 const GUN_MS = 86400_000;
@@ -2520,11 +2533,11 @@ function islemler(L, s, g) { for (const x of Object.entries(L.islem?.[g] ?? {}).
 function gunBasi(L, gun, ben) {
   const sahip = kulupDagit(L.sira, L.tercih); const s = yeniSezon(sahip[ben] ?? -1, L.tohum, L.no ?? 1, L.onceki ?? null); s.grup = 1; s.sahip = sahip; s.insan = Object.values(sahip).sort((a, b) => a - b); s.teklif = []; s.menajer = {}; s.giris = {}; s.gun = 0; s.taktik = { ...T0 }; s.firsat = null; firsatAc(s); // artırma, insan kulüpleri belli olunca yeniden açılır
   for (const [u, k] of Object.entries(sahip)) s.menajer[k] = { u, taktik: { ...T0 }, on: enIyi(KULUPLER[k], s.durum[k], T0.dizilis).on, son: -1, calisma: 'denge', oto: OTO_ILK };
-  for (let g = 0; g < gun; g++) {
+  fiyatYenile(s); for (let g = 0; g < gun; g++) {
     islemler(L, s, g); const elle = {};
     for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.calisma = v.calisma; m.oto = v.oto; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = enIyi(KULUPLER[k], s.durum[k], m.taktik.dizilis).on; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
-    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s);
+    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
   return s;
 }
@@ -3959,7 +3972,7 @@ M["ui.js"] = (() => {
 // Garaj Ligi — ekranlar: kulüp seçimi, Kulübüm, Taktik, Lig, Maç.
 const { KULUPLER, LIG_N } = M["kadro.js"];
 const { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } = M["motor.js"];
-const { HARCA, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } = M["tribun.js"];
+const { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } = M["tribun.js"];
 const { tribunEkrani } = M["ui-tribun.js"];
 const { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki } = M["sezon.js"];
 const { sahneKur } = M["uc/sahne3.js"];
@@ -4229,7 +4242,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   const gunGecti = () => !!g && !canli && !!s && !g.ekran?.() && !g.secimAcik() && g.gun() !== s.gun;
   const yeniGun = () => { soru = null; takim = null; secili = null; secY = null; mesaj = ''; yenile(); ciz(true); };
   /** Taraftara, takıma ya da stada coin harcar: grupta kayıt gider, tek başına oyunda deneme coininden düşer. */
-  const harcaYap = ({ t, n }) => { if (coin < n) { mesaj = 'Coinin yetmiyor.'; return; } const kac = () => (s.harcanan ?? []).length; const once = kac(); if (g) { g.islemYaz({ tur: 'harca', t, n }); yenile(); } else if (!harcaUygula(s, s.kulup, { t, n })) { coin -= n; cuzdanYaz(); sakla(); } mesaj = g?.hata?.() ? '' : kac() > once ? HARCA[t].oldu : 'İşlem olmadı; koşullar değişmiş olabilir.'; };
+  const harcaYap = ({ t, n }) => { if (g) yenile(); if (!fiyatlari(s, s.kulup, t).includes(n)) { mesaj = 'Yeni gün başladı, fiyat değişti. Yeni fiyatla yeniden dene.'; return; } if (coin < n) { mesaj = 'Coinin yetmiyor.'; return; } const kac = () => (s.harcanan ?? []).length; const once = kac(); if (g) { g.islemYaz({ tur: 'harca', t, n }); yenile(); } else if (!harcaUygula(s, s.kulup, { t, n })) { coin -= n; cuzdanYaz(); sakla(); } mesaj = g?.hata?.() ? '' : kac() > once ? HARCA[t].oldu : 'İşlem olmadı; koşullar değişmiş olabilir.'; };
   const onayaKay = () => kok.querySelector('.onay')?.scrollIntoView({ block: 'center' });
   /** Bir oyuncuyu sahada ya da yedekten yerine koyar; olmuyorsa nedenini söyler. */
   const koyDene = (a, b) => {

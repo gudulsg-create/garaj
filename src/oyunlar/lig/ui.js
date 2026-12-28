@@ -1,7 +1,7 @@
 // Garaj Ligi — ekranlar: kulüp seçimi, Kulübüm, Taktik, Lig, Maç.
 import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } from './motor.js';
-import { HARCA, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
+import { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
 import { tribunEkrani } from './ui-tribun.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki } from './sezon.js';
 import { sahneKur } from './uc/sahne3.js';
@@ -271,7 +271,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const gunGecti = () => !!g && !canli && !!s && !g.ekran?.() && !g.secimAcik() && g.gun() !== s.gun;
   const yeniGun = () => { soru = null; takim = null; secili = null; secY = null; mesaj = ''; yenile(); ciz(true); };
   /** Taraftara, takıma ya da stada coin harcar: grupta kayıt gider, tek başına oyunda deneme coininden düşer. */
-  const harcaYap = ({ t, n }) => { if (coin < n) { mesaj = 'Coinin yetmiyor.'; return; } const kac = () => (s.harcanan ?? []).length; const once = kac(); if (g) { g.islemYaz({ tur: 'harca', t, n }); yenile(); } else if (!harcaUygula(s, s.kulup, { t, n })) { coin -= n; cuzdanYaz(); sakla(); } mesaj = g?.hata?.() ? '' : kac() > once ? HARCA[t].oldu : 'İşlem olmadı; koşullar değişmiş olabilir.'; };
+  const harcaYap = ({ t, n }) => { if (g) yenile(); if (!fiyatlari(s, s.kulup, t).includes(n)) { mesaj = 'Yeni gün başladı, fiyat değişti. Yeni fiyatla yeniden dene.'; return; } if (coin < n) { mesaj = 'Coinin yetmiyor.'; return; } const kac = () => (s.harcanan ?? []).length; const once = kac(); if (g) { g.islemYaz({ tur: 'harca', t, n }); yenile(); } else if (!harcaUygula(s, s.kulup, { t, n })) { coin -= n; cuzdanYaz(); sakla(); } mesaj = g?.hata?.() ? '' : kac() > once ? HARCA[t].oldu : 'İşlem olmadı; koşullar değişmiş olabilir.'; };
   const onayaKay = () => kok.querySelector('.onay')?.scrollIntoView({ block: 'center' });
   /** Bir oyuncuyu sahada ya da yedekten yerine koyar; olmuyorsa nedenini söyler. */
   const koyDene = (a, b) => {
