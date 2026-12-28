@@ -8,6 +8,7 @@ import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 import { katEki, coinKati } from './onemli-gun.js';
+import { haftaOdulu } from './hafta-mantik.js';
 
 const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 export const BASLANGIC = 1000;
@@ -36,7 +37,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   for (const [u, s] of Object.entries(seri)) for (const x of s.gunler) if (x.cark !== null && CARK[x.cark].coin) sirala(x.z, 0, `${u}${x.gun}c`, () => ekle(u, CARK[x.cark].coin));
 
   // Yöneticinin verdiği coinler: {id: {u: kime, n: kaç, v: veren, z: zaman}}
-  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) { tur = ligOdulu(id) ? 'lig' : 'hediye'; sirala(h.z, 0, id, () => ekle(h.u, h.n)); }
+  for (const [id, h] of Object.entries(hediye ?? {})) if (Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK) { tur = ligOdulu(id) ? 'lig' : haftaOdulu(id) ? 'hafta' : 'hediye'; sirala(h.z, 0, id, () => ekle(h.u, h.n)); }
   // Önemli günde oynanan lig maçının ödülü de katlanır; maçın günü sayılır, ödülün yazıldığı an değil
   tur = 'bayram';
   for (const [id, h] of Object.entries(hediye ?? {})) { const z = ligMacAni(id, lig?.sezon); if (z && Number.isInteger(h.n) && h.n > 0 && h.n <= HEDIYE_EN_COK && coinKati(z) > 1) sirala(h.z, 0, id + 'k', () => ekle(h.u, h.n * (coinKati(z) - 1))); }

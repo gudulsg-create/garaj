@@ -148,6 +148,35 @@
     }
    }
   },
+  "haftalik": {
+   "$hafta": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$oyun": {
+     "$uye": {
+      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && $oyun.matches(/^(ucus|sapan|parca|teker|kacak|balik)$/)",
+      ".validate": "newData.hasChildren(['h', 'p', 'n', 't', 'z'])",
+      "h": {
+       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && $hafta === newData.val() + '' && now >= newData.val() * 604800000 - 270000000 && now < newData.val() * 604800000 + 338400000"
+      },
+      "p": {
+       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 10000000 && (!data.exists() || newData.val() >= data.val())"
+      },
+      "n": {
+       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && ((!data.exists() && newData.val() >= 1 && newData.val() <= 100) || (data.exists() && newData.val() > data.val() && newData.val() <= data.val() + 100))"
+      },
+      "t": {
+       ".validate": "newData.isNumber() && newData.val() % 1 === 0 && newData.val() >= 0 && newData.val() <= 1000000000 && (!data.exists() || newData.val() >= data.val())"
+      },
+      "z": {
+       ".validate": "newData.val() === now"
+      },
+      "$diger": {
+       ".validate": false
+      }
+     }
+    }
+   }
+  },
   "tekil": {
    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
    "$oyun": {

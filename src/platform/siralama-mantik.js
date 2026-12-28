@@ -12,6 +12,8 @@ export const TEKLER = [['cepbalik', 'balik', 'Cep Balığı'], ['kacaklastik', '
 const ODALAR = [['sucortagi', 'Suç Ortağı'], ['kimfarkli', 'Kim Farklı?'], ['ajansensin', 'Ajan Sensin'], ['kapis', 'Kapış!'], ['kacak', 'Kaçak Puf Yarışı'], ['kafatopu', 'Kafa Topu'], ['dovus', 'Garaj Dövüşü']];
 const UCUSLAR = [['gece', 'gp', 'Gece Postası'], ['irtifa', 'yi', 'Yüksek İrtifa']]; const PARKURLAR = [[800, 'Kısa parkur'], [1500, 'Orta parkur'], [2500, 'Uzun parkur']];
 
+/** Sıralamadaki oyunun adı. */
+export const siraOyunAdi = (id) => [...ODALAR, ...UCUSLAR.map(([i, , a]) => [i, a]), ...TEKLER.map(([i, , a]) => [i, a])].find(([i]) => i === id)?.[1] ?? MASA_OYUNLARI[id]?.ad ?? KMASA[id]?.ad ?? id;
 /** [[üye, değer]] → [{u, v, sira}]. Eşit değer aynı sırayı paylaşır, sonraki sıra atlanır. artan: küçük olan önde (süre). */
 export function sirala(l, { artan = false } = {}) {
   const s = l.filter(([, v]) => Number.isFinite(v)).sort((a, b) => (artan ? a[1] - b[1] : b[1] - a[1]) || (a[0] < b[0] ? -1 : 1)); let sira = 0;

@@ -1,7 +1,7 @@
 // Garaj — Kaçak Puf'un kaydırma ve klavye kumandası.
 import { tekParmak } from './parmak.js';
 // Piksel. ILK: ilk hareket; AYNI: aynı yöne ikinci şerit; GERI: ters yön; YAN: yatayken dikey, dikeyken yatay.
-const ILK = 10; const AYNI = 48; const GERI = 16; const YAN = 20;
+const ILK = 18; const AYNI = 95; const GERI = 30; const YAN = 34;
 const EKSEN = { sag: [1, 0], sol: [-1, 0], yat: [0, 1], zipla: [0, -1] };
 const yonu = (x, y) => (Math.abs(x) > Math.abs(y) ? (x > 0 ? 'sag' : 'sol') : y > 0 ? 'yat' : 'zipla');
 export const TUS = { ArrowLeft: 'sol', a: 'sol', ArrowRight: 'sag', d: 'sag', ArrowUp: 'zipla', w: 'zipla', ' ': 'zipla', ArrowDown: 'yat', s: 'yat' };

@@ -38,6 +38,7 @@ import { logoHtml, logoDinle, ozelLogo, LOGO_ADI } from './logo.js';
 import { simgeBas } from './simge-uc.js';
 import { davetBaslat } from './davet.js';
 import { ligOdulBaslat } from './lig-odul.js';
+import { haftaOdulBaslat } from './hafta-odul.js';
 import { coinBaslat, coinDinle, simdi, COIN_SVG } from './coin.js';
 
 import { lobiVarlik } from './bulut.js';
@@ -90,7 +91,7 @@ sesDinle(sesGoster);
 sesGoster();
 coinBaslat();
 davetBaslat();
-ligOdulBaslat();
+ligOdulBaslat(); haftaOdulBaslat();
 if (onlineMumkun()) { garajdaBaslat(); vakitBaslat(); }
 let sonBakiye;
 coinDinle((d) => {
