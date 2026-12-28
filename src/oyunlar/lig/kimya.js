@@ -17,6 +17,8 @@ const SON = 5;
 const BASLANGIC = 0.6; // henüz oynanmamış maçlar bu uyumla sayılır
 const yuvar = (x) => Math.round(x * 100) / 100;
 
+/** Oyuncuların yaş ortalaması; yaşı bilinmeyen sayılmaz, hiçbiri bilinmiyorsa null. */
+export function yasOrtalamasi(l) { const y = l.filter((o) => o?.yas).map((o) => o.yas); return y.length ? y.reduce((a, b) => a + b, 0) / y.length : null; }
 /** İlk 11'in etkisi. on: oyuncu sıraları (boş yer null). → {kimya 0–100, birlik, yer, moral (0–1), cok, kimyaGuc, genc, tecrube, karma, yildiz: {i, n}|null, toplam} */
 export function kadroEtkisi(s, k, on, dizilis = '4-3-3', ev = true) {
   const P = KULUPLER[k].oyuncular; const yr = yerler(dizilis); const l = on.map((i, n) => (i === null ? null : { o: P[i], yer: yr[n] })).filter(Boolean); if (!l.length) return { kimya: 0, birlik: 0, yer: 0, moral: 0, cok: 0, kimyaGuc: 0, genc: 0, tecrube: 0, karma: 0, yildiz: null, toplam: 0 };

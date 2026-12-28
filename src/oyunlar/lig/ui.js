@@ -20,7 +20,7 @@ import { suzgecYaz } from './ui-ara.js';
 import { fiksturEkrani, haftaEkrani } from './ui-fikstur.js';
 import { dizilisSec, taktikSekme, tarzSec, tempoSec, savunmaSec, yedekSerit } from './ui-taktik.js';
 import { seriIlerle, seriKarti } from './giris-serisi.js';
-import { kimyaKarti, yildizi } from './ui-kimya.js';
+import { kimyaKarti, yildizi, yasYaz } from './ui-kimya.js';
 import { yerAdi, yerKisa, yerDegis, enYakinYer } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
 import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } from './ui-oto.js';
@@ -114,7 +114,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
 
   function kulup() {
     const t = puanDurumu(s.sonuc); const sira = t.findIndex((x) => x.k === s.kulup) + 1;
-    return `<section>${sicak()}${yardimciSerit(s)}${teklifNot()}<div class="ozet"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div></div>${g && !bitti() ? seriKarti(s, s.kulup) : ''}
+    return `<section>${sicak()}${yardimciSerit(s)}${teklifNot()}<div class="ozet dortlu"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div><div><small>Yaş ortalaması</small><b>${yasYaz(kadrom())}</b><small>İlk 11: ${yasYaz(s.on.map((i) => ben().oyuncular[i]))}</small></div></div>${g && !bitti() ? seriKarti(s, s.kulup) : ''}
       ${eksikNot()}${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${s.firsat.l.filter((x) => x.alici !== s.kulup && x.teklif.some(([b]) => b === s.kulup)).map((x) => `<p class="uyari" role="status">${esc(KULUPLER[x.k].oyuncular[x.i].ad)} için teklifin geçildi, fiyat ${para(x.p)}. Transfer sekmesinden yükseltebilirsin.</p>`).join('')}${donem(s) >= 0 && !s.hafta && !mesaj ? '<p class="bilgi">Transfer dönemi açık. Kasandaki parayla Transfer sekmesinden oyuncu alabilirsin.</p>' : ''}
       <div class="ikili"><div>${uc ? `<div class="vitrin"><div class="uc-yer" data-uc="vitrin" data-k="${s.kulup}"></div><div class="vit-ad">${arma(s.kulup, 'orta')}<b>${ben().ad}</b><span>${esc(tesisi(ben()).stat)}</span></div></div>` : ''}</div><div class="liste"><div class="bas"><h3>Bütün kadro</h3><span>${kadrom().length} oyuncu</span></div>${mevkiGruplari(kadrom()).map((x) => `<h4>${x.ad}</h4>${x.l.map((o) => satir(o)).join('')}`).join('')}</div></div></section>`;
   }

@@ -1,5 +1,7 @@
 // Garaj Ligi — takım sayfası: başka bir kulübün bilgileri, son maçları ve mevkilerine ayrılmış kadrosu (yalnız HTML üretir; düğmeleri ui.js dinler).
 // Yalnız herkesin bilebileceği bilgiler yazılır: arkadaşın taktiği, ilk 11'i ve kasası burada görünmez.
+import { yasOrtalamasi } from './kimya.js';
+import { yasYaz } from './ui-kimya.js';
 import { KULUPLER, LIG_N } from './kadro.js';
 import { KULUP_BILGI, puanDurumu, hedefYazi } from './sezon.js';
 import { KUPA, kupasi, ligTablo } from './kupa.js';
@@ -16,7 +18,7 @@ const durum = (d) => (!d ? '' : d.sakat ? `Sakat, ${d.sakat} maç` : d.ceza ? `C
 
 export function takimEkrani(s, k, { arma, esc, menAd, tarih, uc, oy = null }) {
   const K = KULUPLER[k]; const ligde = k < LIG_N; const l = K.oyuncular.filter((o) => !o.gitti); const D = s.durum[k]; const T = tesisi(K); const o = takimYuzu(k, oy); const d = D?.[o.i];
-  const t = puanDurumu(s.sonuc); const yer = t.findIndex((x) => x.k === k); const c = kupasi(s.kupa, k); const yas = l.filter((x) => x.yas); const men = ligde ? menAd(k) : ''; const ger = GERCEK.puan[K.id];
+  const t = puanDurumu(s.sonuc); const yer = t.findIndex((x) => x.k === k); const c = kupasi(s.kupa, k); const men = ligde ? menAd(k) : ''; const ger = GERCEK.puan[K.id];
   const dl = (x) => x.filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([a, v]) => `<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
   const kart = `<div class="tm-oyuncu"><span class="no">${o.no}</span><div><b>${esc(o.ad)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''}</small>${durum(d) ? `<em class="kirmizi">${durum(d)}</em>` : ''}</div><strong>${o.guc}<small>güç</small></strong>${d ? `<dl>${dl([['Maç', d.mac], ['Gol', d.gol], ['Asist', d.asist], ['Sarı kart', d.sari]])}</dl>` : '<dl></dl>'}</div>`;
   const fx = takvim(s, k); const maclar = [...fx.filter((x) => x.skor).slice(-3), ...fx.filter((x) => !x.skor).slice(0, 1)];
@@ -26,7 +28,7 @@ export function takimEkrani(s, k, { arma, esc, menAd, tarih, uc, oy = null }) {
   return `<section class="takim"><button class="tm-geri" data-is="takimkapa" id="takimkapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geri</button>
     <div class="tm-iki"><div class="tm-sol"><div class="vitrin">${uc ? `<div class="uc-yer" data-uc="vitrin" data-k="${k}" data-no="${o.no}"></div>` : ''}<div class="vit-ad">${arma(k, 'orta')}<h2>${esc(K.ad)}</h2>${men ? `<span>Menajer ${esc(men)}</span>` : ''}</div></div>${kart}</div>
     <div><div class="ozet">${ust.map(([a, v]) => `<div><small>${a}</small><b>${v}</b></div>`).join('')}</div>
-      <dl class="tm-bilgi">${dl([['Stat', esc(T.stat)], ['Kapasite', TESISLI(T) ? `${T.kap.toLocaleString('tr-TR')} kişi` : ''], ['Şehir', T.sehir], ['Antrenman', TESISLI(T) ? esc(T.tesis) : ''], ['Hedef', ligde ? hedefYazi(KULUP_BILGI[k].hedef) : ''], ['Kadro', `${l.length} oyuncu${yas.length ? `, yaş ortalaması ${(yas.reduce((a, x) => a + x.yas, 0) / yas.length).toLocaleString('tr-TR', { maximumFractionDigits: 1 })}` : ''}`], ['Gerçek ligde', ger ? `${ger[0]}. sıra, ${ger[2]} puan` : '']])}</dl>
+      <dl class="tm-bilgi">${dl([['Stat', esc(T.stat)], ['Kapasite', TESISLI(T) ? `${T.kap.toLocaleString('tr-TR')} kişi` : ''], ['Şehir', T.sehir], ['Antrenman', TESISLI(T) ? esc(T.tesis) : ''], ['Hedef', ligde ? hedefYazi(KULUP_BILGI[k].hedef) : ''], ['Kadro', `${l.length} oyuncu${yasOrtalamasi(l) === null ? '' : `, yaş ortalaması ${yasYaz(l)}`}`], ['Gerçek ligde', ger ? `${ger[0]}. sıra, ${ger[2]} puan` : '']])}</dl>
       <h3>Maçları</h3>${fx.some((x) => x.skor) ? '' : '<p class="aciklama">Henüz maç oynamadı.</p>'}${maclar.length ? `<ul class="tm-maclar">${maclar.map(mac).join('')}</ul>` : ''}
       <h3>Kadro</h3><div class="liste">${mevkiGruplari(l).map((x) => `<h4>${x.ad}</h4>${x.l.map(satir).join('')}`).join('')}</div></div></div></section>`;
 }

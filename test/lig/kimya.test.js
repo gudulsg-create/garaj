@@ -1,5 +1,5 @@
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { kadroEtkisi, yeniDenge, DENGE_GUN, YILDIZ_GUC } from '../../src/oyunlar/lig/kimya.js';
+import { kadroEtkisi, yasOrtalamasi, yeniDenge, DENGE_GUN, YILDIZ_GUC } from '../../src/oyunlar/lig/kimya.js';
 import { yeniSezon, haftaOyna, taraf, enIyi, hocaKati, KULUP_BILGI, FIKSTUR } from '../../src/oyunlar/lig/sezon.js';
 import { harcaUygula } from '../../src/oyunlar/lig/tribun.js';
 import { macOyna, VARSAYILAN } from '../../src/oyunlar/lig/motor.js';
@@ -33,3 +33,4 @@ test('yeni dengede güç farkı daha az, taktik ve antrenman daha çok sayılır
 });
 test('süren sezonun oynanmış günleri yeni dengeden etkilenmez', () => { const s = sezonuKur(L, DENGE_GUN - 1, 'a'); const T = taraf(s, 0, 1, true); assert.ok(T.on.every((x) => !x.hoca)); assert.ok(taraf(sezonuKur(L, DENGE_GUN, 'a'), 0, 1, true).on.some((x) => x.hoca)); });
 test('ekran: kimya puanı, nedenleri, eksik genç ve yıldız yazar', () => { const s = yeniSezon(K('ERZ'), 'k', 1); const h = kimyaKarti(s, { esc: (x) => x }); for (const x of ['Takım kimyası', 'Birlikte oynama', 'Doğru mevki', 'Moral', 'Yaş dengesi', '2 genç', 'Dünya yıldızı']) assert.ok(h.includes(x), x); assert.doesNotMatch(h, /undefined|NaN|null/); const g = yeniSezon(K('GS'), 'k', 1); assert.match(kimyaKarti(g, { esc: (x) => x }), /yıldız/); assert.ok(KULUP_BILGI.length); void harcaUygula; });
+test('yaş ortalaması yaşı bilinmeyeni saymaz; kimya kartında ilk 11’in ortalaması yazar', () => { assert.equal(yasOrtalamasi([{ yas: 20 }, { yas: 25 }, {}, { yas: 0 }]), 22.5); assert.equal(yasOrtalamasi([{}]), null); const s = yeniSezon(K('ERZ'), 'k', 1); const o = yasOrtalamasi(s.on.map((i) => KULUPLER[s.kulup].oyuncular[i])); assert.ok(kimyaKarti(s, { esc: (x) => x }).includes(`İlk 11’in yaş ortalaması ${o.toLocaleString('tr-TR', { maximumFractionDigits: 1 })}`)); });
