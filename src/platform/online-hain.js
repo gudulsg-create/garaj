@@ -1,8 +1,11 @@
 // Garaj Online — Sitede Hain Var. Kuralları ve botları odayı kuranın telefonu yürütür; herkes kendi yerini ve niyetini kendi düğümüne yazar.
 // odalar/{kod}/hain: herkese açık durum. gizli/{kod}/{üye}/hain: rol ve görevler; kurucununkinde tam: bütün durum (sayfa yenilense de sürer).
-// oylar/{kod}/h{no}/{üye}: k yer, i niyetler, s sohbet; kurucununkinde b botların yeri, t nabız.
+// oylar/{kod}/ses/{üye}: sesli konuşma tanışması (konusma.js). oylar/{kod}/h{no}/{üye}: k yer, i niyetler, s sohbet; kurucununkinde b botların yeri, t nabız.
 import { dinle, yaz, guncelle, sil } from './bulut.js';
 import { kur, acik, kisisel, ayarDuzelt, VARSAYILAN, EN_AZ, EN_COK } from '../oyunlar/hain/hain.js';
+import { duyma } from '../oyunlar/hain/duyma.js';
+import { gorur } from '../oyunlar/hain/harita.js';
+import { konusmaKur } from './konusma.js';
 import { yonetici } from '../oyunlar/hain/yonetici.js';
 import { BOT_AD } from '../oyunlar/hain/bot.js';
 import { hainEkrani } from '../oyunlar/hain/ekran.js';
@@ -11,7 +14,7 @@ import { yerPaketle, yerAc, botPaketle, botAc, izKur, yeniler } from '../oyunlar
 
 const json = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const YAZ_ARA = 190; const NABIZ = 3000; const KOPUK = 45000; const SESSIZ = 9000;
-const ayarAl = (oda) => ayarDuzelt({ ...VARSAYILAN, ...oda.ayar }); const kisiler = (oda) => Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
+const SES_NOT = { yakin: 'Oyunda yalnız yanındakiler, toplantıda herkes birbirini duyar.', toplanti: 'Ses yalnız toplantıda açılır.' }; const ayarAl = (oda) => ayarDuzelt({ ...VARSAYILAN, ...oda.ayar }); const kisiler = (oda) => Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
 /** Oyuna girecekler: odadakiler, sonra seçilen kadar bot; 4 kişiden azsa botla tamamlanır. */
 export function hainKadro(oda) { const l = kisiler(oda).slice(0, EN_COK).map(([id, p]) => ({ id, ad: p.ad })); const bot = Math.min(EN_COK - l.length, BOT_AD.length, Math.max(ayarAl(oda).bot, EN_AZ - l.length)); return [...l, ...BOT_AD.slice(0, Math.max(0, bot)).map((ad, i) => ({ id: `bot${i}`, ad, bot: true }))]; }
 async function baslatOyun(kod, oda, uye) {
@@ -21,7 +24,7 @@ async function baslatOyun(kod, oda, uye) {
 
 export function hainLobiAyarlari(oda, kurucu) {
   const a = ayarAl(oda); const kadro = hainKadro(oda); const bot = kadro.filter((x) => x.bot).length; const not = `${kadro.length - bot} kişi${bot ? ` ve ${bot} bot` : ''} oynayacak.`; if (!kurucu) return `<p class="not">Kurucu ayarları seçip oyunu başlatacak. ${not}</p>${NASIL}`;
-  return `<section class="kart hn-ayarlar"><h3>Oyun ayarları</h3>${hainAyarHtml(a, kadro.length, { ad: 'Bot ekle', l: [0, 2, 4, 6, 9] })}<p class="not">${not}${kadro.length - bot < EN_AZ ? ` En az ${EN_AZ} kişi gerekir, eksikleri botlar doldurur.` : ''} Oyun senin telefonundan yürür, ekranını açık tut.</p><button type="button" class="ana hn-basla" id="hn-basla">Oyunu başlat</button></section>${NASIL}`;
+  return `<section class="kart hn-ayarlar"><h3>Oyun ayarları</h3>${hainAyarHtml(a, kadro.length, { ad: 'Bot ekle', l: [0, 2, 4, 6, 9], ses: true })}<p class="not">${not}${kadro.length - bot < EN_AZ ? ` En az ${EN_AZ} kişi gerekir, eksikleri botlar doldurur.` : ''} Oyun senin telefonundan yürür, ekranını açık tut.${a.ses === 'yok' ? '' : ` ${SES_NOT[a.ses]}`}</p><button type="button" class="ana hn-basla" id="hn-basla">Oyunu başlat</button></section>${NASIL}`;
 }
 export function hainLobiOlaylari(kok, kod, oda, uye, hataGoster) {
   kok.querySelectorAll('[data-hayar]').forEach((b) => b.addEventListener('click', () => yaz(`odalar/${kod}/ayar`, hainAyarSec(ayarAl(oda), b)).catch((e) => hataGoster(e.message))));
@@ -66,10 +69,13 @@ export function hainOyunu(kok, kod, uye, avatar, foto = () => null) {
     yetim: () => kurucu() && !y && performance.now() - hostZ > 6000,
     uyari: () => (kurucu() ? (bag.yetim() ? 'Oyunu başlatan ayrıldı. Yeniden başlatman gerekiyor.' : null) : performance.now() - hostZ > SESSIZ && A.faz !== 'bitti' ? 'Kurucunun bağlantısı bekleniyor…' : null),
   };
+  // sesli konuşma: kimin kimi duyacağını duyma.js söyler
+  const sesYeri = (id) => (id === ben ? ekran?.yer ?? null : bag.konum(id)); const duy = (a, b) => (A ? duyma(bag.durum(), a, b, sesYeri, gorur) : 0);
+  bag.ses = konusmaKur({ yol: `oylar/${kod}/ses`, ben, gider: (id) => duy(ben, id) > 0, seviye: (id) => duy(id, ben), kisiler: () => Object.keys(oda?.oyuncular ?? {}).filter((id) => id !== ben), degisti: () => ekran?.sesDegisti?.() });
   function goster() { if (kapandi || !A) return; if (!ekran) { ekran = hainEkrani(kok, bag); if (!ekran) ekran = { yenile() {}, sozGeldi() {}, kapat() {} }; } else ekran.yenile(); }
   return {
     guncelle(o) { oda = o; const a = json(o.hain); if (!a) return; A = a; if (A.no !== no) { no = A.no; if (y?.d.no !== no) y = null; dinleOyun(); } yoneticiKur(); goster(); },
     cikar: async (id) => { y?.cikar(id, simdi()); },
-    kapat() { kapandi = true; ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
+    kapat() { kapandi = true; bag.ses.kapat(); ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
   };
 }

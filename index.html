@@ -1383,7 +1383,7 @@ html.gd-acik{overflow:hidden}
 html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;background:#14161b}
 .hn-oyun{position:fixed;inset:0;z-index:40;overflow:hidden;background:#7fae57;color:#fff;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;--u:max(10px,env(safe-area-inset-top));--a:max(14px,env(safe-area-inset-bottom));--l:max(10px,env(safe-area-inset-left));--r0:max(10px,env(safe-area-inset-right))}
 .hn-oyun [hidden]{display:none!important}.hn-tuval{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}.hn-oyun button{border:0;color:#fff;box-shadow:none}
-:is(.hn-ust,.hn-kisiler,.hn-yaz,.hn-oy,.hn-gorev,.hn-perde) button,.hn-oyun .hn-liste{box-shadow:none!important}
+:is(.hn-ust,.hn-top header,.hn-kisiler,.hn-yaz,.hn-oy,.hn-gorev,.hn-perde) button,.hn-oyun .hn-liste{box-shadow:none!important}
 .hn-gece{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent calc(var(--r,300px)*.82),rgb(9 11 24/var(--k,.5)) calc(var(--r,300px)*1.12))}
 .hn-ust{position:absolute;inset:var(--u) var(--r0) auto var(--l);display:flex;align-items:flex-start;gap:10px;pointer-events:none}.hn-ust>*{pointer-events:auto}.hn-oyun .hn-cik{flex:none;width:44px;min-height:44px;padding:0;border-radius:50%;background:#14161bcc;font-size:17px}.hn-oyun .hn-cik.emin{width:auto;padding:0 14px;border-radius:99px;background:#c43c22}
 .hn-durum{flex:1;display:grid;gap:6px;pointer-events:none}.hn-il{position:relative;height:30px;border-radius:99px;background:#14161bcc;overflow:hidden}.hn-il i{position:absolute;inset:3px auto 3px 3px;max-width:calc(100% - 6px);border-radius:99px;background:#3f9a5c;transition:width .4s}.hn-il span{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(12px,3.6vw,14px);font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.hn-ariza{margin:0;padding:6px 12px;border-radius:12px;background:#c43c22;font-size:14px;font-weight:800;line-height:1.3;text-align:center}
@@ -1424,6 +1424,8 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 .hg-posta{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:12px;border-radius:14px;background:#9aa2a8}.hg-posta button{min-height:60px;font-size:20px;background:#50565e}
 @media(max-height:520px) and (orientation:landscape){.hn-top{grid-template-columns:1.2fr 1fr;grid-template-rows:auto minmax(0,1fr) auto}.hn-top header{grid-column:1/-1}.hn-top .hn-oy{grid-column:1;grid-row:3}.hn-top .hn-soz{grid-column:2;grid-row:2}.hn-top .hn-yaz{grid-column:2;grid-row:3}.hn-gorev section{padding-block:8px}.hn-oyun .hn-liste{top:calc(var(--u) + 54px)}.hn-dugme button{min-height:62px}}
 @media(prefers-reduced-motion:reduce){.hn-oyun *{transition:none!important;animation:none!important}}
+.hn-oyun .hn-mik{flex:none;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 13px 0 10px;border-radius:99px;background:#14161bcc;font-size:13px;white-space:nowrap}.hn-oyun .hn-mik[hidden]{display:none}.hn-mik .hn-cizgi{display:none}.hn-mik[data-d=kapali]{background:#1f7a46!important}.hn-mik[data-d=acik] svg{color:#8dffb0}.hn-mik:is([data-d=sessiz],[data-d=dinliyor],[data-d=kapali]) .hn-cizgi{display:block;stroke:currentColor}.hn-mik[data-d=kapali] .hn-cizgi{display:none}.hn-mik:is([data-d=sessiz],[data-d=dinliyor]) svg{color:#ff9a88}
+.hn-ust .hn-mik{position:absolute;left:0;top:54px}.hn-ust:has(.hn-mik:not([hidden]))~.hn-liste{margin-top:22px}@media(max-height:520px) and (orientation:landscape){.hn-ust:has(.hn-mik:not([hidden]))~.hn-liste{margin-top:52px}}.hn-kisiler button.konusuyor{outline:3px solid #8dffb0;outline-offset:-1px}
 
 /* Söyleme! */
 .sy-skor{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}
@@ -14386,12 +14388,12 @@ const ROL = {
   hain: { ad: 'Hain', ne: 'Yalnız yakaladığını kolonyayla bayılt, arıza çıkar, kimseye belli etme.' },
 };
 const MODLAR = { hain: { ad: 'Hain avı', ne: 'Görev, toplantı ve oylama. Hain kendini gizler.' }, saklambac: { ad: 'Saklambaç', ne: 'Ebe bellidir. Süre bitene kadar saklan, yakalanma.' } };
-const SECENEK = { hain: [1, 2, 3], gorev: [3, 5, 7], bekleme: [15, 25, 40], sure: [45, 90, 150] };
-const VARSAYILAN = { mod: 'hain', hain: 1, gorev: 5, bekleme: 25, sure: 90, roller: true, bot: 0 };
+const SECENEK = { ses: ['yakin', 'toplanti', 'yok'], hain: [1, 2, 3], gorev: [3, 5, 7], bekleme: [15, 25, 40], sure: [45, 90, 150] };
+const VARSAYILAN = { mod: 'hain', hain: 1, gorev: 5, bekleme: 25, sure: 90, roller: true, bot: 0, ses: 'yakin' };
 const ILK_BEKLE = 12000; const SONUC = 7000; const ROL_SURE = 6500; const ARIZA_BEKLE = 30000; const SU_SURE = 55000; const SAKLAMBAC = 210000; const EBE_BEKLE = 12000;
 
 const sec = (l, v, y) => (l.includes(Number(v)) ? Number(v) : y);
-const ayarDuzelt = (a = {}) => ({ mod: MODLAR[a?.mod] ? a.mod : 'hain', hain: sec(SECENEK.hain, a?.hain, 1), gorev: sec(SECENEK.gorev, a?.gorev, 5), bekleme: sec(SECENEK.bekleme, a?.bekleme, 25), sure: sec(SECENEK.sure, a?.sure, 90), roller: a?.roller !== false, bot: Math.max(0, Math.min(9, Math.floor(Number(a?.bot) || 0))) });
+const ayarDuzelt = (a = {}) => ({ mod: MODLAR[a?.mod] ? a.mod : 'hain', hain: sec(SECENEK.hain, a?.hain, 1), gorev: sec(SECENEK.gorev, a?.gorev, 5), bekleme: sec(SECENEK.bekleme, a?.bekleme, 25), sure: sec(SECENEK.sure, a?.sure, 90), roller: a?.roller !== false, ses: SECENEK.ses.includes(a?.ses) ? a.ses : 'yakin', bot: Math.max(0, Math.min(9, Math.floor(Number(a?.bot) || 0))) });
 /** Bu kadar kişiyle en çok kaç hain olabilir: komşular baştan çoğunlukta olmalı. */
 const enCokHain = (n) => Math.max(1, Math.min(3, Math.floor((n - 1) / 3)));
 const karistir = (l, r) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -14471,6 +14473,79 @@ const ROL_GOSTER = ROL_SURE;
 const basYeri = (i, n) => { const a = (i / Math.max(1, n)) * Math.PI * 2; const r = 2.2 + (n > 9 ? 0.6 : 0); return { x: TOPLAN.x + Math.cos(a) * r, z: TOPLAN.z + Math.sin(a) * r }; };
 
 return { HIZ, MENZIL, YAKIN, EN_AZ, EN_COK, RENK_AD, ROL, MODLAR, SECENEK, VARSAYILAN, ayarDuzelt, enCokHain, kur, canlilar, ilerleme, acik, kisisel, uygula, ilerlet, ayril, gecitli, gecitKomsu, EBE_SURE, ARIZA_SURE, ROL_GOSTER, basYeri };
+})();
+M["../oyunlar/hain/duyma.js"] = (() => {
+// Sitede Hain Var — sesli konuşmada kim kimi duyar (saf). Bayılan yaşayanlara konuşamaz; yakın ses kapalı bodrumdan ve duvardan zor geçer.
+const SES_MENZIL = 13;
+const SES_AD = { yakin: 'Yakında', toplanti: 'Toplantı', yok: 'Yok' };
+/** a: durum; yer(id) → {x, z, g} ya da null; gorur(x0, z0, x1, z1). → konuşanın sesi dinleyene 0–1 hangi seviyede gider */
+function duyma(a, konusan, dinleyen, yer, gorur) {
+  const s = a?.ayar.ses ?? 'yok'; if (s === 'yok' || konusan === dinleyen) return 0; const k = a.kisi[konusan]; const d = a.kisi[dinleyen]; if (a.faz === 'bitti') return 1; if (!k || k.g) return 0; if (!d || d.g) return a.faz === 'toplanti' && k.c ? 1 : 0;
+  if (!k.c) return d.c ? 0 : 1; if (a.faz !== 'oyun') return 1; if (s !== 'yakin') return 0;
+  const p = yer(konusan); const q = yer(dinleyen); if (!p || !q || p.g || q.g) return 0; const u = Math.hypot(p.x - q.x, p.z - q.z); if (u >= SES_MENZIL) return 0; return Math.min(1, 1.25 * (1 - u / SES_MENZIL)) * (gorur(p.x, p.z, q.x, q.z) ? 1 : 0.4);
+}
+
+return { SES_MENZIL, SES_AD, duyma };
+})();
+M["konusma.js"] = (() => {
+// Garaj Online — sesli konuşma. Telefonlar sesi birbirine doğrudan yollar (WebRTC); sunucudan yalnız tanışma bilgisi geçer, ses kaydedilmez.
+// Herkes yalnız kendi düğümüne yazar: {yol}/{üye} = { n: oturum, k: { karşı: tanışma } }. Küçük kimlikli taraf teklif eder.
+const { dinle, guncelle, yaz } = M["bulut.js"];
+const { sesBaglami } = M["kasa-sesi.js"];
+
+const BUZ = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302'] }] };
+const TOPLA = 1500; const DENE = 9000; const EN_COK = 5; const YOK = 10000; const MIK = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
+const kimlik = () => Math.random().toString(36).slice(2, 10); const topla = (c) => new Promise((r) => { if (c.iceGatheringState === 'complete') { r(); return; } const s = setTimeout(r, TOPLA); c.addEventListener('icegatheringstatechange', () => { if (c.iceGatheringState === 'complete') { clearTimeout(s); r(); } }); });
+/** iPhone ses öğesinin seviyesini değiştirmeye izin vermez; orada seviye ses bağlamından ayarlanır. */
+const seviyeOlur = () => { const a = new Audio(); a.volume = 0.5; return a.volume === 0.5; };
+
+/**
+ * gider(karşı): sesim ona gitsin mi; seviye(karşı): onu 0–1 ne kadar duyarım; kisiler(): odadaki öteki üyeler; degisti(): düğme yenilensin.
+ * → {durum: 'kapali' | 'aciliyor' | 'acik' | 'sessiz' | 'dinliyor', bas(), konusan(id), bagli(), ayarla(), kapat()}
+ */
+function konusmaKur({ yol, ben, gider, seviye, kisiler, degisti = () => {}, sunucu = { dinle, guncelle, yaz } }) {
+  let durum = 'kapali'; let akis = null; let oturum = null; let kes = null; let saat = null; let kapandi = false; let odada = {}; const es = new Map(); const olur = seviyeOlur(); const yer = `${yol}/${ben}`; const yazdir = (v) => sunucu.guncelle(yer, v).catch(() => {});
+  const gec = (d) => { durum = d; degisti(); };
+  const birak = (id) => { const e = es.get(id); if (!e) return; es.delete(id); clearTimeout(e.saat); e.pc?.close(); e.iz?.stop(); e.ses?.pause(); if (e.ses) e.ses.srcObject = null; e.kazanc?.disconnect(); };
+  function kurPc(id, e) {
+    clearTimeout(e.saat); e.pc?.close(); e.iz?.stop(); const c = new RTCPeerConnection(BUZ); e.pc = c; e.iz = akis ? akis.getAudioTracks()[0].clone() : null; if (e.iz) e.iz.enabled = false; // kime konuşacağın her kişi için ayrı açılıp kapanır
+    c.ontrack = (o) => { if (e.pc !== c) return; const s = o.streams[0] ?? new MediaStream([o.track]); e.ses ??= new Audio(); e.ses.srcObject = s; e.ses.autoplay = true; e.ses.playsInline = true; const b = sesBaglami(); e.kazanc?.disconnect(); e.kazanc = null; if (!olur && b) { e.ses.muted = true; e.kazanc = b.createGain(); e.kazanc.gain.value = 0; b.createMediaStreamSource(s).connect(e.kazanc).connect(b.destination); } else e.ses.volume = 0; e.ses.play().catch(() => {}); ayarla(); };
+    c.onconnectionstatechange = () => { if (e.pc !== c || kapandi) return; if (c.connectionState === 'connected') { clearTimeout(e.saat); e.deneme = 0; yazdir({ [`k/${id}`]: null }); degisti(); } else if (c.connectionState === 'failed' && ben < id) teklif(id); }; return c;
+  }
+  async function teklif(id) {
+    const e = es.get(id); if (!e || kapandi || e.deneme >= EN_COK) return; e.deneme++; const n = kimlik(); e.n = n;
+    try { const c = kurPc(id, e); if (e.iz) c.addTransceiver(e.iz, { direction: 'sendrecv', streams: [akis] }); else c.addTransceiver('audio', { direction: 'recvonly' }); await c.setLocalDescription(await c.createOffer()); await topla(c); if (e.pc !== c || kapandi) return; await yazdir({ [`k/${id}`]: { t: 'o', n, b: e.oturum, d: c.localDescription.sdp } }); e.saat = setTimeout(() => { if (e.pc === c && c.connectionState !== 'connected') teklif(id); }, DENE); } catch { e.saat = setTimeout(() => teklif(id), DENE); }
+  }
+  async function tanis(id, e, s) {
+    try {
+      if (s.b !== oturum) return; if (ben < id) { if (s.t === 'c' && s.n === e.n && e.pc?.signalingState === 'have-local-offer') await e.pc.setRemoteDescription({ type: 'answer', sdp: s.d }); return; }
+      if (s.t !== 'o' || s.n === e.n) return; e.n = s.n; const c = kurPc(id, e); await c.setRemoteDescription({ type: 'offer', sdp: s.d }); const t = c.getTransceivers()[0]; if (t) { t.direction = e.iz ? 'sendrecv' : 'recvonly'; if (e.iz) await t.sender.replaceTrack(e.iz); } await c.setLocalDescription(await c.createAnswer()); await topla(c); if (e.pc === c && !kapandi) await yazdir({ [`k/${id}`]: { t: 'c', n: s.n, b: e.oturum, d: c.localDescription.sdp } });
+    } catch { e.n = null; /* yeni teklif beklenir */ }
+  }
+  /** Sunucudaki tanışma düğümleri değişti. */
+  function isle(v) {
+    if (kapandi || !oturum) return; odada = v ?? {}; if (odada[ben]?.n !== oturum) yazdir({ n: oturum }); // yeni oyunda düğüm silinir, yeniden yazılır
+    for (const [id, k] of Object.entries(odada)) { if (id === ben || !k?.n) continue; let e = es.get(id); if (e && e.oturum !== k.n) { birak(id); e = null; } if (!e) { e = { oturum: k.n, deneme: 0, gor: Date.now(), son: 0 }; es.set(id, e); if (ben < id) teklif(id); } e.gor = Date.now(); const s = k.k?.[ben]; if (s && typeof s.d === 'string') tanis(id, e, s); }
+  }
+  function ayarla() {
+    const t = Date.now(); const l = new Set(kisiler()); for (const [id, e] of es) {
+      if (odada[id]?.n === e.oturum) e.gor = t; if (!l.has(id) || (t - e.gor > YOK && e.pc?.connectionState !== 'connected')) { birak(id); continue; } if (e.iz) e.iz.enabled = durum === 'acik' && !!gider(id);
+      const s = Math.max(0, Math.min(1, seviye(id))); if (e.kazanc) e.kazanc.gain.setTargetAtTime(s, sesBaglami().currentTime, 0.06); else if (e.ses) e.ses.volume = s; if (s > 0.05 && (e.pc?.getReceivers()[0]?.getSynchronizationSources?.()[0]?.audioLevel ?? 0) > 0.012) e.son = t;
+    }
+  }
+  async function ac() {
+    gec('aciliyor'); if (typeof RTCPeerConnection === 'undefined') { gec('kapali'); return 'Bu tarayıcı sesli konuşmayı desteklemiyor.'; } let hata = null; try { akis = await navigator.mediaDevices.getUserMedia(MIK); } catch { akis = null; hata = 'Mikrofon izni yok. Yalnız dinliyorsun.'; } if (kapandi) { akis?.getTracks().forEach((t) => t.stop()); return null; }
+    oturum = kimlik(); await sunucu.yaz(yer, { n: oturum }).catch(() => {}); const k = await sunucu.dinle(yol, isle, () => {}).catch(() => null); if (kapandi) { k?.(); return null; } kes = k; saat = setInterval(ayarla, 120); gec(akis ? 'acik' : 'dinliyor'); return hata;
+  }
+  return {
+    get durum() { return durum; }, ayarla, konusan: (id) => (id === ben ? durum === 'acik' : Date.now() - (es.get(id)?.son ?? 0) < 350), bagli: () => [...es.values()].filter((e) => e.pc?.connectionState === 'connected').length, katilan: () => es.size,
+    /** Düğme: ilk basışta katılır, sonra mikrofonu açıp kapatır. → gösterilecek uyarı ya da null */
+    async bas() { if (durum === 'kapali') return ac(); if (durum === 'acik') gec('sessiz'); else if (durum === 'sessiz') gec('acik'); else if (durum === 'dinliyor') return 'Konuşmak için tarayıcı ayarlarından mikrofona izin ver, sonra sayfayı yenile.'; ayarla(); return null; },
+    kapat() { if (kapandi) return; kapandi = true; clearInterval(saat); kes?.(); for (const id of [...es.keys()]) birak(id); akis?.getTracks().forEach((t) => t.stop()); if (oturum) sunucu.yaz(yer, null).catch(() => {}); },
+  };
+}
+
+return { konusmaKur };
 })();
 M["../oyunlar/hain/bot.js"] = (() => {
 // Sitede Hain Var — botlar: görevlerini gezer, gördüğünü hatırlar, toplantıda buna göre konuşur ve oy verir. Kimsenin rolünü bilmez.
@@ -15025,6 +15100,64 @@ function gorevAc(yer, tur, ad, bitti, vazgec) {
 
 return { GOREV_TUR, gorevAc };
 })();
+M["../oyunlar/hain/ses.js"] = (() => {
+// Sitede Hain Var — oyun sesleri. Hepsi kodla üretilir, dosya yok: ayak sesi zemine göre değişir, kuşlar ve şelale yere göre duyulur.
+const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
+const { ODALAR, CAMI, CIKSORUT, SELALE, UCGEN, YOLLAR } = M["../oyunlar/hain/harita.js"];
+
+const icinde = (o, x, z, p = 0) => Math.abs(x - o.x) < o.w / 2 + p && Math.abs(z - o.z) < o.d / 2 + p;
+const yolda = (x, z) => YOLLAR.some((y) => y.l.some((a, i) => { const b = y.l[i + 1]; if (!b) return false; const vx = b[0] - a[0]; const vz = b[1] - a[1]; const t = Math.max(0, Math.min(1, ((x - a[0]) * vx + (z - a[1]) * vz) / (vx * vx + vz * vz))); return Math.hypot(a[0] + vx * t - x, a[1] + vz * t - z) < y.en / 2; }));
+const ucgende = (x, z) => { const s = UCGEN.map(([a, b], i) => { const [c, d] = UCGEN[(i + 1) % 3]; return (c - a) * (z - b) - (d - b) * (x - a); }); return s.every((v) => v > 0) || s.every((v) => v < 0); };
+/** Basılan zemin: ic, asfalt, cim ya da tas. */
+function zeminTuru(x, z) { if (ODALAR.some((o) => icinde(o, x, z))) return 'ic'; if (icinde(CAMI, x, z, 4)) return 'tas'; if (yolda(x, z)) return 'asfalt'; if (ucgende(x, z) || icinde(CIKSORUT, x, z) || Math.hypot(x - SELALE.x, z - SELALE.z) > 6.5 && Math.hypot(x - SELALE.x, z - SELALE.z) < SELALE.r - 1) return 'cim'; if (x > -6 && x < 20 && z > 16 && z < 19) return 'cim'; return x > -21 && x < 65 && z > -36 && z < 41 ? 'tas' : 'cim'; }
+
+const ADIM = { ic: [1500, 0.05, 0.16, 190], tas: [1050, 0.06, 0.2, 130], asfalt: [720, 0.07, 0.2, 105], cim: [2600, 0.11, 0.1, 0] };
+let beyaz = null;
+const gurultu = (c) => { if (beyaz?.sampleRate === c.sampleRate) return beyaz; beyaz = c.createBuffer(1, c.sampleRate * 2, c.sampleRate); const d = beyaz.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return beyaz; };
+
+/** → {cal(ad), adim(kim, x, z, dinleyen, hiz), cevre({x, z, gece, su, sessiz}), kapat()} */
+function hainSesleri() {
+  let orman = null; let kus = 0; let alarm = 0; const yol = new Map(); const hazir = () => { const c = sesBaglami(); return c && c.state === 'running' && sesAcik() && sesCikisi() ? c : null; };
+  /** Çıkış: seviye ve sağ-sol yeri. */
+  const cikis = (c, yan) => { if (!yan || !c.createStereoPanner) return sesCikisi(); const p = c.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, yan)); p.connect(sesCikisi()); return p; };
+  const zarf = (c, t, sure, guc, cik, gir = 0.004) => { const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(guc, t + gir); g.gain.exponentialRampToValueAtTime(0.0001, t + sure); g.connect(cik); return g; };
+  function ton(c, f0, f1, sure, guc, { tur = 'sine', gec = 0, yan = 0, gir } = {}) { const t = c.currentTime + gec; const o = c.createOscillator(); o.type = tur; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + sure); o.connect(zarf(c, t, sure, guc, cikis(c, yan), gir)); o.start(t); o.stop(t + sure + 0.03); }
+  function hisir(c, f0, f1, sure, guc, { q = 0.8, tur = 'bandpass', gec = 0, yan = 0, gir } = {}) { const t = c.currentTime + gec; const s = c.createBufferSource(); s.buffer = gurultu(c); s.loop = true; const f = c.createBiquadFilter(); f.type = tur; f.Q.value = q; f.frequency.setValueAtTime(f0, t); f.frequency.exponentialRampToValueAtTime(f1, t + sure); s.connect(f).connect(zarf(c, t, sure, guc, cikis(c, yan), gir)); s.start(t, Math.random()); s.stop(t + sure + 0.03); }
+  /** Çan: uyumsuz üst perdeler metal tınısı verir. */
+  const can = (c, f, guc, sure, gec = 0) => { for (const [k, g, u] of [[1, 1, 1], [2.01, 0.55, 0.7], [2.76, 0.35, 0.5], [5.4, 0.16, 0.25]]) ton(c, f * k, f * k * 0.998, sure * u, guc * g, { gec }); hisir(c, 5000, 2500, 0.03, guc * 0.5, { gec }); };
+  const SES = {
+    zil: (c) => { for (const g of [0, 0.32, 0.64]) can(c, 740, 0.16, 1.1, g); },
+    ceset: (c) => { for (const g of [0, 0.42, 0.84]) { ton(c, 520, 760, 0.2, 0.13, { tur: 'sawtooth', gec: g }); ton(c, 760, 520, 0.2, 0.13, { tur: 'sawtooth', gec: g + 0.2 }); } ton(c, 70, 38, 1.1, 0.4); },
+    bayilt: (c) => { hisir(c, 400, 2600, 0.16, 0.3, { q: 1.4 }); ton(c, 150, 42, 0.26, 0.6, { gec: 0.14 }); hisir(c, 700, 140, 0.2, 0.4, { tur: 'lowpass', gec: 0.15 }); ton(c, 880, 300, 0.7, 0.07, { gec: 0.34, gir: 0.12 }); },
+    bayildin: (c) => { ton(c, 170, 40, 0.35, 0.65); hisir(c, 900, 120, 0.3, 0.45, { tur: 'lowpass' }); for (const [i, f] of [392, 330, 262, 196].entries()) ton(c, f, f * 0.97, 0.5, 0.12, { tur: 'triangle', gec: 0.35 + i * 0.22, gir: 0.03 }); },
+    gorev: (c) => { for (const [i, f] of [659, 988, 1319].entries()) { ton(c, f, f, 0.42, 0.14, { gec: i * 0.085 }); ton(c, f * 2, f * 2, 0.2, 0.04, { gec: i * 0.085 }); } },
+    elektrik: (c) => { ton(c, 230, 28, 1.3, 0.26, { tur: 'sawtooth' }); ton(c, 118, 20, 1.5, 0.25, { tur: 'square' }); for (const g of [0, 0.07, 0.19]) hisir(c, 5200, 2600, 0.05, 0.35, { gec: g }); },
+    su: (c) => { hisir(c, 300, 2400, 0.9, 0.42, { gir: 0.15 }); ton(c, 90, 45, 0.5, 0.4); }, damla: (c) => { ton(c, 880, 880, 0.12, 0.09, { tur: 'square' }); ton(c, 660, 660, 0.16, 0.09, { tur: 'square', gec: 0.16 }); },
+    duzeldi: (c) => { ton(c, 60, 240, 0.5, 0.2, { tur: 'sawtooth', gir: 0.1 }); for (const [i, f] of [523, 784, 1047].entries()) ton(c, f, f, 0.4, 0.13, { gec: 0.35 + i * 0.09 }); },
+    kapak: (c) => { hisir(c, 900, 500, 0.4, 0.22, { q: 5, gir: 0.1 }); can(c, 196, 0.17, 0.5, 0.34); ton(c, 95, 50, 0.2, 0.4, { gec: 0.34 }); },
+    komsu: (c) => { for (const [i, f] of [392, 494, 587, 784].entries()) ton(c, f, f, 0.9, 0.09, { tur: 'triangle', gec: i * 0.11, gir: 0.03 }); }, hain: (c) => { for (const f of [73, 78, 110]) ton(c, f, f * 0.97, 1.9, 0.17, { tur: 'sawtooth', gir: 0.5 }); for (const g of [0.2, 0.55, 1.3, 1.65]) ton(c, 62, 34, 0.22, 0.55, { gec: g }); },
+    oy: (c) => { ton(c, 240, 130, 0.11, 0.4); hisir(c, 1800, 700, 0.05, 0.3); }, gitti: (c) => { hisir(c, 2400, 300, 0.9, 0.3, { q: 1.6 }); ton(c, 620, 90, 0.9, 0.16, { tur: 'triangle' }); ton(c, 80, 36, 0.4, 0.55, { gec: 0.85 }); }, telsiz: (c) => { ton(c, 1180, 1180, 0.05, 0.07); ton(c, 1560, 1560, 0.07, 0.07, { gec: 0.07 }); },
+  };
+  function ormanKur(c) { const s = c.createBufferSource(); s.buffer = gurultu(c); s.loop = true; const yap = (tur, f, q) => { const b = c.createBiquadFilter(); b.type = tur; b.frequency.value = f; b.Q.value = q; const g = c.createGain(); g.gain.value = 0; s.connect(b).connect(g).connect(sesCikisi()); return g; }; orman = { c, s, ruzgar: yap('lowpass', 260, 0.4), su: yap('bandpass', 1250, 0.35) }; s.start(); }
+  return {
+    cal(ad) { const c = hazir(); if (c) try { SES[ad]?.(c); } catch { /* ses kritik değil */ } },
+    /** Yürüyenin her adımında zemine göre ses; uzaktaki daha kısık ve yanından gelir. */
+    adim(kim, x, z, d) {
+      const k = yol.get(kim); if (!k || Math.hypot(x - k.x, z - k.z) > 4) { yol.set(kim, { x, z, u: 0, n: 0 }); return; } k.u += Math.hypot(x - k.x, z - k.z); k.x = x; k.z = z; if (k.u < 1.45) return; k.u = 0; k.n++; const uz = Math.hypot(x - d.x, z - d.z); const c = uz < 11 ? hazir() : null; if (!c) return;
+      const [f, sure, guc, tok] = ADIM[zeminTuru(x, z)]; const g = guc * (uz < 0.5 ? 0.7 : 0.75 * (1 - uz / 11)); const o = (k.n % 2 ? 1 : 0.88) * (0.93 + Math.random() * 0.14); const yan = (x - d.x) / 10; hisir(c, f * o, f * 0.55, sure, g, { yan }); if (tok) ton(c, tok * o, tok * 0.6, 0.05, g * 1.1, { yan });
+    },
+    /** Saniyede birkaç kez: rüzgâr, kuş, cırcır böceği, şelale, su baskını uyarısı. */
+    cevre({ x, z, gece, su, sessiz }) {
+      const c = hazir(); if (!c) return; const t = c.currentTime; if (orman?.c !== c) ormanKur(c); const ic = ODALAR.some((o) => icinde(o, x, z)); const u = Math.hypot(x - SELALE.kaya.x, z - SELALE.kaya.z); orman.ruzgar.gain.setTargetAtTime(sessiz ? 0 : ic ? 0.03 : 0.1, t, 0.5); orman.su.gain.setTargetAtTime(sessiz ? 0 : 0.2 * Math.max(0, 1 - u / 27) ** 2, t, 0.4);
+      if (!sessiz && !ic && t > kus) { kus = t + (gece ? 0.7 : 1.6 + Math.random() * 4.5); const yan = Math.random() * 1.6 - 0.8; if (gece) for (let i = 0; i < 3; i++) ton(c, 4300, 4250, 0.035, 0.018, { gec: i * 0.055, yan }); else { const f = 2300 + Math.random() * 1900; const n = 2 + Math.floor(Math.random() * 4); for (let i = 0; i < n; i++) ton(c, f * (1 + Math.random() * 0.2), f * (0.8 + Math.random() * 0.5), 0.07 + Math.random() * 0.06, 0.022, { gec: i * 0.13, yan, gir: 0.02 }); } }
+      if (su && !sessiz && t > alarm) { alarm = t + 1.6; SES.damla(c); }
+    },
+    kapat() { try { orman?.s.stop(); } catch { /* bağlam kapanmış */ } orman = null; },
+  };
+}
+
+return { zeminTuru, hainSesleri };
+})();
 M["../oyunlar/hain/ekran.js"] = (() => {
 // Sitede Hain Var — oyun ekranı: 3B sahne, yürüme, düğmeler, küçük harita, toplantı. Yalnız bot ile de online da aynı ekran çalışır.
 const { hainSahne } = M["../oyunlar/hain/sahne.js"];
@@ -15034,11 +15167,13 @@ const { SINIR, BLOKLAR, ODALAR, CAMI, UCGEN, SELALE, CIKSORUT, YOLLAR, TOPLAN, E
 const { yerde, dim } = M["../oyunlar/hain/bot.js"];
 const { GOVDE } = M["../parti/figur.js"];
 const { css } = M["../parti/sahne.js"];
+const { hainSesleri } = M["../oyunlar/hain/ses.js"];
 const { efekt } = M["efekt.js"];
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const mmss = (ms) => { const s = Math.max(0, Math.ceil(ms / 1000)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const kare = (x, z) => [(x - SINIR.x0) * 4, (z - SINIR.z0) * 4]; const HW = (SINIR.x1 - SINIR.x0) * 4; const HH = (SINIR.z1 - SINIR.z0) * 4;
+const MIK = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3"/><path class="hn-cizgi" d="M4 3l16 18"/></svg>';
 let harita = null;
 /** Haritanın çizimi bir kez yapılır. */
 function haritaCiz() {
@@ -15047,18 +15182,21 @@ function haritaCiz() {
 }
 
 /**
- * bag: {ben, simdi(), durum(), ozel(), konum(id), gonder(niyet), konumYaz({x, z, g}), soz(metin), avatar(id), foto(id), yonetir(), yeni(), lobi?(), uyari?()}
+ * bag: {ben, simdi(), durum(), ozel(), konum(id), gonder(niyet), konumYaz({x, z, g}), soz(metin), avatar(id), foto(id), yonetir(), yeni(), lobi?(), uyari?(), ses?: sesli konuşma}
  * → {yenile(): durum değişti, sozGeldi(id, metin, hayalet), kapat()}; 3B yoksa null.
  */
 function hainEkrani(kok, bag) {
   kok.innerHTML = `<div class="hn-oyun"><canvas class="hn-tuval" aria-label="Oyun alanı"></canvas><div class="hn-gece" aria-hidden="true"></div>
-    <div class="hn-ust"><button type="button" class="hn-cik" data-h="cik" aria-label="Oyundan çık">✕</button><div class="hn-durum"><div class="hn-il"><i></i><span></span></div><p class="hn-ariza" hidden></p></div><button type="button" class="hn-mini" data-h="harita" aria-label="Haritayı aç"><canvas width="216" height="216"></canvas></button></div>
+    <div class="hn-ust"><button type="button" class="hn-cik" data-h="cik" aria-label="Oyundan çık">✕</button><button type="button" class="hn-mik" data-h="mik" hidden></button><div class="hn-durum"><div class="hn-il"><i></i><span></span></div><p class="hn-ariza" hidden></p></div><button type="button" class="hn-mini" data-h="harita" aria-label="Haritayı aç"><canvas width="216" height="216"></canvas></button></div>
     <button type="button" class="hn-liste" data-h="liste" aria-expanded="true"></button><p class="hn-yer" aria-live="polite"></p><div class="hn-kol" hidden><i></i></div>
     <div class="hn-dugme"></div><p class="hn-bilgi" role="status"></p><div class="hn-kat"></div></div>`;
   const el = kok.firstElementChild; const $ = (s) => el.querySelector(s); const tuval = $('.hn-tuval'); const sahne = hainSahne(tuval, { foto: bag.foto }); if (!sahne) { kok.innerHTML = '<p class="not">Bu telefonun tarayıcısı 3B gösteremiyor. Tarayıcını güncelleyip tekrar dene.</p>'; return null; }
   const ben = bag.ben; let A = bag.durum(); let O = bag.ozel(); const yer = { x: 7, z: 12, g: 0 }; let faz = null; let no = null; let gorev = null; let gecit = null; let son = performance.now(); let kapandi = false; let rafNo = 0; let listeAcik = true; let secili = null; let kol = null; const tus = new Set(); const sozler = []; let sahte = new Set(); let kutla = 0; let kat = ''; let bilgiSaat = null; let sonYerAdi = 'Garaj'; let mSay = 0; let dSon = ''; let ebeSes = false; let bekleyen = {}; const gorus = new Map();
   const kisi = (id) => A.kisi[id]; const adi = (id) => kisi(id)?.ad ?? '?'; const canli = () => !!kisi(ben)?.c; const izleyici = () => !kisi(ben); const hainim = () => O?.rol === 'hain'; const saklambac = () => A.ayar.mod === 'saklambac'; const renk = (id) => css(GOVDE[(kisi(id)?.i ?? 0) % GOVDE.length]); const biten = (g) => O.biten.includes(g) || bekleyen[g] > bag.simdi();
   const bilgi = (m, sure = 3000) => { const p = $('.hn-bilgi'); p.textContent = m; p.classList.add('acik'); clearTimeout(bilgiSaat); bilgiSaat = setTimeout(() => p.classList.remove('acik'), sure); };
+  const ses = hainSesleri();
+  /** Mikrofon düğmeleri: oyunun üstünde ve toplantı başlığında. */
+  const mikCiz = () => { const d = !bag.ses || !A || A.ayar.ses === 'yok' ? null : bag.ses.durum; for (const b of el.querySelectorAll('[data-h=mik]')) { b.hidden = !d; if (!d || b.dataset.d === d) continue; b.dataset.d = d; b.innerHTML = `${MIK}<span>${{ kapali: 'Sese katıl', aciliyor: 'Açılıyor', acik: 'Açık', sessiz: 'Kapalı', dinliyor: 'Dinliyorsun' }[d]}</span>`; b.setAttribute('aria-label', { kapali: 'Sesli konuşmaya katıl', aciliyor: 'Mikrofon açılıyor', acik: 'Mikrofonu kapat', sessiz: 'Mikrofonu aç', dinliyor: 'Mikrofon izni yok, yalnız dinliyorsun' }[d]); } };
   const gorevKapat = () => { gorev?.(); gorev = null; };
 
   // ---------- Kumanda ----------
@@ -15090,16 +15228,16 @@ function hainEkrani(kok, bag) {
   const rolHtml = () => { if (!O || izleyici()) return '<div class="hn-perde"><h2>Oyun başlıyor</h2><p>Bu oyunu izliyorsun. Sonraki oyunda sen de varsın.</p></div>'; const r = saklambac() ? (hainim() ? { ad: 'Ebe', ne: 'Garajın önünde say, sonra herkesi bul ve yakala.' } : { ad: 'Saklanan', ne: `Ebe ${adi(A.ebe)}. Süre bitene kadar yakalanma.` }) : ROL[O.rol]; return `<div class="hn-perde ${hainim() ? 'hain' : ''}">${bag.avatar(ben)}<small>Sen</small><h2>${r.ad}</h2><p>${esc(r.ne)}</p>${O.ortak.length ? `<p>Ortağın: <b>${O.ortak.map((x) => esc(adi(x))).join(', ')}</b></p>` : ''}<p class="hn-renk"><i style="background:${renk(ben)}"></i>Rengin ${RENK_AD[kisi(ben).i % RENK_AD.length].toLocaleLowerCase('tr')}</p></div>`; };
   const toplantiHtml = () => {
     const t = A.top; const c = t.ceset; const oy = !!A.oyVeren?.[ben] || bekleyen[`oy${t.no}`]; const l = Object.keys(A.kisi).filter((id) => !kisi(id).g).sort((a, b) => kisi(b).c - kisi(a).c || kisi(a).i - kisi(b).i); const secim = canli() && !oy;
-    return `<div class="hn-top"><header><div><h2>Site toplantısı</h2><p>${c ? `${esc(adi(t.kim))}, <b>${esc(adi(c))}</b> için haber verdi. Bayılmış.` : `${esc(adi(t.kim))} zile bastı.`}</p></div><time></time></header>
+    return `<div class="hn-top"><header><div><h2>Site toplantısı</h2><p>${c ? `${esc(adi(t.kim))}, <b>${esc(adi(c))}</b> için haber verdi. Bayılmış.` : `${esc(adi(t.kim))} zile bastı.`}</p></div><button type="button" class="hn-mik" data-h="mik" hidden></button><time></time></header>
       <div class="hn-kisiler">${l.map((id) => `<button type="button" data-h="sec:${esc(id)}" class="${kisi(id).c ? '' : 'baygin'}${id === ben ? ' ben' : ''}" aria-pressed="${secili === id}"${kisi(id).c && secim ? '' : ' disabled'}>${satir(id, O?.ortak.includes(id) ? ' <em>ortağın</em>' : '')}${A.oyVeren?.[id] ? '<small>oy verdi</small>' : kisi(id).c ? '' : '<small>baygın</small>'}</button>`).join('')}</div>
-      <div class="hn-oy">${!canli() ? '<p>Bayılanlar oy veremez. Yazdığını yalnız bayılanlar görür.</p>' : oy ? '<p>Oyunu verdin. Diğerleri bekleniyor.</p>' : secili ? `<button type="button" class="kirmizi" data-h="oy:${esc(secili)}">${secili === ben ? 'Kendine oy ver' : `${esc(adi(secili).split(' ')[0])} gitsin`}</button>${secili === ben ? '' : `<button type="button" data-h="hizli:suclu">Şüpheli</button><button type="button" data-h="hizli:temiz">Temiz</button>`}` : '<button type="button" data-h="oy:pas">Pas geç</button><button type="button" data-h="hizli:nerede">Neredeydiniz?</button><button type="button" data-h="hizli:ben">${yerde(sonYerAdi)}${dim(yerde(sonYerAdi))}</button>'}</div>
+      <div class="hn-oy">${!canli() ? '<p>Bayılanlar oy veremez. Yazdığını yalnız bayılanlar görür.</p>' : oy ? '<p>Oyunu verdin. Diğerleri bekleniyor.</p>' : secili ? `<button type="button" class="kirmizi" data-h="oy:${esc(secili)}">${secili === ben ? 'Kendine oy ver' : `${esc(adi(secili).split(' ')[0])} gitsin`}</button>${secili === ben ? '' : `<button type="button" data-h="hizli:suclu">Şüpheli</button><button type="button" data-h="hizli:temiz">Temiz</button>`}` : '<button type="button" data-h="oy:pas">Pas geç</button><button type="button" data-h="hizli:nerede">Neredeydiniz?</button><button type="button" data-h="hizli:ben">' + `${yerde(sonYerAdi)}${dim(yerde(sonYerAdi))}</button>`}</div>
       <div class="hn-soz" role="log" aria-label="Sohbet"></div><form class="hn-yaz"><input maxlength="120" placeholder="Yaz…" aria-label="Mesaj" autocomplete="off" enterkeyhint="send"><button type="submit">Gönder</button></form></div>`;
   };
   const sonucHtml = () => { const s = A.sonuc; const g = s.giden; const oy = Object.entries(s.say).sort((a, b) => b[1] - a[1]).map(([id, n]) => `<li>${id === 'pas' ? '<span class="hn-ad">Pas</span>' : satir(id)}<b>${n}</b></li>`).join(''); return `<div class="hn-perde ${g && s.hain ? 'iyi' : ''}">${g ? bag.avatar(g) : ''}<h2>${g ? `${esc(adi(g))} siteden gönderildi` : 'Kimse gönderilmedi'}</h2><p>${g ? (s.hain ? 'Haindi!' : 'Hain değildi.') : s.berabere ? 'Oylar eşit çıktı.' : 'Çoğunluk pas geçti.'} ${s.kalan ? `Sitede hâlâ ${s.kalan} hain var.` : 'Sitede hain kalmadı.'}</p>${oy ? `<ul>${oy}</ul>` : ''}</div>`; };
   const bittiHtml = () => { const k = A.kazanan; const kazandim = O && (k === 'hain') === hainim(); const hainler = Object.keys(A.rol ?? {}).filter((x) => A.rol[x] === 'hain'); const ozel = Object.entries(A.rol ?? {}).filter(([, r]) => r === 'muhtar' || r === 'kapici'); return `<div class="hn-perde ${k === 'hain' ? 'hain' : 'iyi'}"><small>${izleyici() || !O ? 'Oyun bitti' : kazandim ? 'Kazandın' : 'Kaybettin'}</small><h2>${saklambac() ? (k === 'hain' ? 'Ebe kazandı' : 'Saklananlar kazandı') : k === 'hain' ? 'Hainler kazandı' : 'Komşular kazandı'}</h2><p>${esc(A.son)}</p><ul>${hainler.map((x) => `<li>${satir(x)}<b>${saklambac() ? 'Ebe' : 'Hain'}</b></li>`).join('')}${ozel.map(([x, r]) => `<li>${satir(x)}<b>${ROL[r].ad}</b></li>`).join('')}</ul>${bag.yonetir() ? `<div class="hn-son"><button type="button" class="ana" data-h="yeni">Tekrar oyna</button>${bag.lobi ? '<button type="button" data-h="lobi">Ayarlara dön</button>' : ''}</div>` : '<p>Kurucu yeni oyunu başlatacak.</p>'}<button type="button" class="hn-cikdugme" data-h="cik">Çık</button></div>`; };
   const sozCiz = () => { const s = $('.hn-soz'); if (!s) return; const h = sozler.filter((x) => !x.h || !canli()).slice(-40).map((x) => `<p class="${x.h ? 'hayalet' : ''}"><b style="--r:${renk(x.id)}">${esc(adi(x.id).split(' ')[0])}</b> ${esc(x.m)}</p>`).join(''); if (s.dataset.n !== String(h.length)) { s.dataset.n = h.length; s.innerHTML = h || '<p class="bos">Kim neredeydi? Konuşun, sonra oy verin.</p>'; s.scrollTop = s.scrollHeight; } };
   function katCiz() {
-    const k = $('.hn-kat'); let h = ''; if (faz === 'rol') h = rolHtml(); else if (faz === 'toplanti') h = toplantiHtml(); else if (faz === 'sonuc') h = sonucHtml(); else if (faz === 'bitti') h = bittiHtml(); if (h === kat) return; const yazi = k.querySelector('input'); const once = yazi ? { v: yazi.value, odak: document.activeElement === yazi } : null; const kay = k.querySelector('.hn-kisiler')?.scrollTop; kat = h; k.innerHTML = h; k.hidden = !h; if (once && faz === 'toplanti') { const y = k.querySelector('input'); y.value = once.v; if (once.odak) y.focus(); k.querySelector('.hn-kisiler').scrollTop = kay ?? 0; } if (faz === 'toplanti') sozCiz();
+    const k = $('.hn-kat'); let h = ''; if (faz === 'rol') h = rolHtml(); else if (faz === 'toplanti') h = toplantiHtml(); else if (faz === 'sonuc') h = sonucHtml(); else if (faz === 'bitti') h = bittiHtml(); if (h === kat) return; const yazi = k.querySelector('input'); const once = yazi ? { v: yazi.value, odak: document.activeElement === yazi } : null; const kay = k.querySelector('.hn-kisiler')?.scrollTop; kat = h; k.innerHTML = h; k.hidden = !h; if (once && faz === 'toplanti') { const y = k.querySelector('input'); y.value = once.v; if (once.odak) y.focus(); k.querySelector('.hn-kisiler').scrollTop = kay ?? 0; } if (faz === 'toplanti') sozCiz(); mikCiz();
   }
   function haritaAc() {
     gorevKapat(); const e = document.createElement('div'); e.className = 'hn-gorev hn-harita'; e.innerHTML = '<section role="dialog" aria-label="Harita"><header><h3>Ensar Sitesi</h3><button type="button" class="hn-x" aria-label="Kapat">✕</button></header><div class="hn-haritalar"><canvas></canvas></div><p class="hn-not">Beyaz halka sensin, sarı noktalar görevlerin.</p></section>'; const c = e.querySelector('canvas'); const O2 = 2; c.width = HW * O2; c.height = HH * O2; const g = c.getContext('2d'); let no2 = 0; $('.hn-kat').after(e);
@@ -15107,16 +15245,17 @@ function hainEkrani(kok, bag) {
     const kapat = () => { clearTimeout(no2); e.remove(); }; gorev = kapat; e.querySelector('.hn-x').onclick = gorevKapat; e.onclick = (x) => { if (x.target === e) gorevKapat(); };
   }
   function arizaAc() { gorevKapat(); const e = document.createElement('div'); e.className = 'hn-gorev'; e.innerHTML = '<section role="dialog" aria-label="Arıza çıkar"><header><h3>Arıza çıkar</h3><button type="button" class="hn-x" aria-label="Kapat">✕</button></header><div class="hn-arizalar"><button type="button" data-a="elektrik"><b>Elektriği kes</b><small>Komşular yalnız burnunun ucunu görür. Trafodan düzelir.</small></button><button type="button" data-a="su"><b>Su borusunu patlat</b><small>55 saniyede iki vana kapanmazsa kazanırsın.</small></button></div></section>'; $('.hn-kat').after(e); gorev = () => e.remove(); e.onclick = (x) => { const b = x.target.closest('[data-a]'); if (b) bag.gonder({ t: 'ariza', v: b.dataset.a }); if (b || x.target === e || x.target.closest('.hn-x')) gorevKapat(); }; }
-  const gorevBasla = (id) => { const g = gorevBul(id); const benim = no; gorev = gorevAc(el, g.tur, g.ad, () => { if (benim !== no || faz !== 'oyun') return; if (hainim()) sahte.add(id); else { bekleyen[id] = bag.simdi() + 6000; bag.gonder({ t: 'gorev', v: id }); } listeCiz(); }, () => { gorev = null; }); };
+  const gorevBasla = (id) => { const g = gorevBul(id); const benim = no; gorev = gorevAc(el, g.tur, g.ad, () => { if (benim !== no || faz !== 'oyun') return; if (hainim()) sahte.add(id); else { bekleyen[id] = bag.simdi() + 6000; bag.gonder({ t: 'gorev', v: id }); } ses.cal('gorev'); listeCiz(); }, () => { gorev = null; }); };
   const onar = (id) => { const p = ARIZA[A.ariza.tur].find((x) => x.id === id); gorev = gorevAc(el, p.id === 'trafo' ? 'sigorta' : 'vana', p.ad, () => bag.gonder({ t: 'onar', v: id }), () => { gorev = null; }); };
   const gonderSoz = (m) => { m = String(m).trim().slice(0, 120); if (m) bag.soz(m); };
 
   el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-h]'); if (!b || b.disabled) return; const [is, v] = b.dataset.h.split(':'); efekt('tik');
     if (is === 'cik') { if (faz === 'bitti' || faz === null || b.dataset.emin) bag.cik(); else { b.dataset.emin = 1; b.classList.add('emin'); b.textContent = 'Çık?'; setTimeout(() => { delete b.dataset.emin; b.classList.remove('emin'); b.textContent = '✕'; }, 2500); } }
+    else if (is === 'mik') { const once = bag.ses.durum; bag.ses.bas().then((m) => { if (kapandi) return; mikCiz(); if (once === 'kapali') ses.cal('telsiz'); const p = m ?? (once === 'kapali' ? (A.ayar.ses === 'yakin' ? 'Sestesin. Oyunda yanındakiler, toplantıda herkes duyar.' : 'Sestesin. Toplantıda herkes duyar.') : null); if (p) bilgi(p, 4500); }); }
     else if (is === 'harita') { if (faz === 'oyun') haritaAc(); } else if (is === 'liste') { listeAcik = !listeAcik; listeCiz(); } else if (is === 'gorev') gorevBasla(v); else if (is === 'onar') { if (A.ariza) onar(v); } else if (is === 'zil') bag.gonder({ t: 'zil' }); else if (is === 'bildir') bag.gonder({ t: 'bildir', v }); else if (is === 'ariza') arizaAc();
-    else if (is === 'bayilt') { const h = hedefBul(); if (h) { bag.gonder({ t: 'bayilt', v: h.id }); yer.x = h.x; yer.z = h.z; efekt('firlat'); } } else if (is === 'gecit' || is === 'git') { const g = gecitBul(v); gecit = v; yer.x = g.x; yer.z = g.z; yer.g = 1; efekt('gecis'); } else if (is === 'gecitcik') { gecit = null; yer.g = 0; efekt('teneke'); }
-    else if (is === 'sec') { secili = secili === v ? null : v; katCiz(); } else if (is === 'oy') { bekleyen[`oy${A.top.no}`] = 1; bag.gonder({ t: 'oy', v }); secili = null; efekt('tokmak'); katCiz(); }
+    else if (is === 'bayilt') { const h = hedefBul(); if (h) { bag.gonder({ t: 'bayilt', v: h.id }); yer.x = h.x; yer.z = h.z; ses.cal('bayilt'); } } else if (is === 'gecit' || is === 'git') { const g = gecitBul(v); gecit = v; yer.x = g.x; yer.z = g.z; yer.g = 1; ses.cal('kapak'); } else if (is === 'gecitcik') { gecit = null; yer.g = 0; ses.cal('kapak'); }
+    else if (is === 'sec') { secili = secili === v ? null : v; katCiz(); } else if (is === 'oy') { bekleyen[`oy${A.top.no}`] = 1; bag.gonder({ t: 'oy', v }); secili = null; ses.cal('oy'); katCiz(); }
     else if (is === 'hizli') { const a = secili ? adi(secili).split(' ')[0] : ''; gonderSoz({ suclu: `${a} şüpheli.`, temiz: `${a} temiz.`, nerede: 'Neredeydiniz?', ben: `Ben ${yerde(sonYerAdi)}${dim(yerde(sonYerAdi))}.` }[v]); } else if (is === 'yeni') { b.disabled = true; bag.yeni(); } else if (is === 'lobi') bag.lobi();
   });
   el.addEventListener('submit', (e) => { e.preventDefault(); const g = e.target.querySelector('input'); gonderSoz(g.value); g.value = ''; });
@@ -15126,11 +15265,11 @@ function hainEkrani(kok, bag) {
     const eskiA = A; A = bag.durum(); O = bag.ozel(); if (!A) return; if (O && O.no !== A.no) O = null; const yeniOyun = A.no !== no; const once = faz; faz = A.faz;
     if (yeniOyun) { no = A.no; sahte = new Set(); sozler.length = 0; kutla = 0; ebeSes = false; bekleyen = {}; gorus.clear(); listeAcik = el.clientHeight > 640; }
     if (yeniOyun || faz !== once) {
-      gorevKapat(); gecit = null; yer.g = 0; secili = null; sil(); const l = Object.keys(A.kisi).length; if ((faz === 'rol' || faz === 'toplanti' || (faz === 'oyun' && once !== null && !yeniOyun)) && kisi(ben)) { const b = basYeri(kisi(ben).i, l); if (faz !== 'oyun' || once === 'sonuc') { yer.x = b.x; yer.z = b.z; } } if (faz === 'toplanti') { sozler.length = 0; efekt(A.top.ceset ? 'duduk' : 'zil'); } if (faz === 'sonuc') efekt('tokmak'); if (faz === 'rol') efekt('perde'); if (faz === 'bitti') { kutla = 0.01; efekt(O && (A.kazanan === 'hain') === hainim() ? 'kazan' : 'kaybet'); }
+      gorevKapat(); gecit = null; yer.g = 0; secili = null; sil(); const l = Object.keys(A.kisi).length; if ((faz === 'rol' || faz === 'toplanti' || (faz === 'oyun' && once !== null && !yeniOyun)) && kisi(ben)) { const b = basYeri(kisi(ben).i, l); if (faz !== 'oyun' || once === 'sonuc') { yer.x = b.x; yer.z = b.z; } } if (faz === 'toplanti') { sozler.length = 0; ses.cal(A.top.ceset ? 'ceset' : 'zil'); } if (faz === 'sonuc') ses.cal(A.sonuc?.giden ? 'gitti' : 'oy'); if (faz === 'rol') ses.cal(hainim() ? 'hain' : 'komsu'); if (faz === 'bitti') { kutla = 0.01; efekt(O && (A.kazanan === 'hain') === hainim() ? 'kazan' : 'kaybet'); }
     } else if (faz === 'oyun') {
-      if (eskiA?.kisi[ben]?.c && !canli()) { gorevKapat(); gecit = null; yer.g = 0; efekt('kaybet'); bilgi(saklambac() ? 'Yakalandın. Oyunu izleyebilirsin.' : 'Bayıltıldın. Hayalet olarak görevlerini bitir, komşularına yardım et.', 5000); } if (A.ariza && !eskiA?.ariza) { efekt('yasak'); bilgi(A.ariza.tur === 'su' ? 'Su borusu patladı! İki vanayı da kapatın.' : 'Elektrik kesildi! Trafoyu düzeltin.', 4000); } if (!A.ariza && eskiA?.ariza) { gorevKapat(); efekt('dogru'); bilgi('Arıza giderildi.'); }
+      if (eskiA?.kisi[ben]?.c && !canli()) { gorevKapat(); gecit = null; yer.g = 0; ses.cal('bayildin'); bilgi(saklambac() ? 'Yakalandın. Oyunu izleyebilirsin.' : 'Bayıltıldın. Hayalet olarak görevlerini bitir, komşularına yardım et.', 5000); } if (A.ariza && !eskiA?.ariza) { ses.cal(A.ariza.tur); bilgi(A.ariza.tur === 'su' ? 'Su borusu patladı! İki vanayı da kapatın.' : 'Elektrik kesildi! Trafoyu düzeltin.', 4000); } if (!A.ariza && eskiA?.ariza) { gorevKapat(); ses.cal('duzeldi'); bilgi('Arıza giderildi.'); }
     }
-    listeCiz(); katCiz();
+    listeCiz(); katCiz(); mikCiz();
   }
 
   // ---------- Kare ----------
@@ -15141,11 +15280,13 @@ function hainEkrani(kok, bag) {
     const ebeBekler = saklambac() && hainim() && z < A.z + EBE_SURE; const yurur = faz === 'oyun' && kisi(ben) && O && !gorev && !gecit && !ebeBekler;
     if (yurur) { let dx = kol?.dx ?? 0; let dz = kol?.dy ?? 0; for (const k of tus) { dx += YON[k][0]; dz += YON[k][1]; } const u = Math.hypot(dx, dz); if (u > 0.12) { const h = HIZ * Math.min(1, u * 1.15) * (canli() ? 1 : 1.35) * (saklambac() && hainim() ? 1.06 : 1); const a = (dx / u) * h * dt; const b = (dz / u) * h * dt; if (canli()) [yer.x, yer.z] = yuru(yer.x, yer.z, a, b); else { yer.x = Math.max(SINIR.x0, Math.min(SINIR.x1, yer.x + a)); yer.z = Math.max(SINIR.z0, Math.min(SINIR.z1, yer.z + b)); } } }
     if (kisi(ben)) bag.konumYaz(yer); else { const k = Object.keys(A.kisi).find((id) => kisi(id).c); const p = k && bag.konum(k); if (p) { yer.x = p.x; yer.z = p.z; } } if (kutla) kutla += dt;
-    const gece = A.ariza?.tur === 'elektrik'; const R = !canli() ? 40 : gece ? (hainim() ? 15 : 5) : hainim() ? 19 : 16; const oy = []; for (const [id, k] of Object.entries(A.kisi)) { if (k.g) continue; const p = id === ben ? yer : bag.konum(id); if (!p || (p.g && id !== ben) || (id === ben && gecit)) continue; if (!k.c && (canli() || (saklambac() && id !== ben))) continue; let g = 1; if (id !== ben && canli() && faz === 'oyun') { const gor = Math.hypot(p.x - yer.x, p.z - yer.z) < R && gorur(yer.x, yer.z, p.x, p.z); g = Math.max(0, Math.min(1, (gorus.get(id) ?? 0) + (gor ? dt * 7 : -dt * 5))); gorus.set(id, g); if (g < 0.35) continue; } oy.push({ id, i: k.i, x: p.x, z: p.z, ad: k.ad, ben: id === ben, hayalet: !k.c, renk: O?.ortak.includes(id) || (saklambac() && A.ebe === id) ? '#ff8a78' : null, sapka: faz === 'bitti' && A.rol?.[id] === 'hain' ? 'fotr' : saklambac() && A.ebe === id ? 'fotr' : undefined, kol: faz === 'bitti' && (A.kazanan === 'hain') === (A.rol?.[id] === 'hain') ? 1 : 0 }); }
+    const gece = A.ariza?.tur === 'elektrik'; const R = !canli() ? 40 : gece ? (hainim() ? 15 : 5) : hainim() ? 19 : 16; const oy = []; for (const [id, k] of Object.entries(A.kisi)) { if (k.g) continue; const p = id === ben ? yer : bag.konum(id); if (!p || (p.g && id !== ben) || (id === ben && gecit)) continue; if (!k.c && (canli() || (saklambac() && id !== ben))) continue; let g = 1; if (id !== ben && canli() && faz === 'oyun') { const gor = Math.hypot(p.x - yer.x, p.z - yer.z) < R && gorur(yer.x, yer.z, p.x, p.z); g = Math.max(0, Math.min(1, (gorus.get(id) ?? 0) + (gor ? dt * 7 : -dt * 5))); gorus.set(id, g); if (g < 0.35) continue; } oy.push({ id, i: k.i, x: p.x, z: p.z, ad: k.ad, ben: id === ben, hayalet: !k.c, renk: bag.ses?.konusan(id) && id !== ben ? '#8dffb0' : O?.ortak.includes(id) || (saklambac() && A.ebe === id) ? '#ff8a78' : null, sapka: faz === 'bitti' && A.rol?.[id] === 'hain' ? 'fotr' : saklambac() && A.ebe === id ? 'fotr' : undefined, kol: faz === 'bitti' && (A.kazanan === 'hain') === (A.rol?.[id] === 'hain') ? 1 : 0 }); }
+    if (faz === 'oyun') for (const o of oy) if (!o.hayalet) ses.adim(o.id, o.x, o.z, yer);
     const ceset = A.ceset.filter((c) => !canli() || (uzak(c) < R && gorur(yer.x, yer.z, c.x, c.z))).map((c) => ({ ...c, i: kisi(c.id).i })); const isaret = []; if (faz === 'oyun' && O && !izleyici()) { if (!(saklambac() && hainim())) for (const g of gorevlerim()) isaret.push({ x: g.x, z: g.z, tur: 'gorev' }); if (A.ariza) for (const p of ARIZA[A.ariza.tur]) if (!A.ariza.tamam[p.id]) isaret.push({ x: p.x, z: p.z, tur: 'ariza' }); if (canli() && !saklambac() && gecitli(O.rol)) for (const g of GECITLER) isaret.push({ x: g.x, z: g.z, tur: 'gecit', y: 1.1 }); }
     if (faz !== 'toplanti') sahne.ciz({ ben: yer, oyuncular: oy, cesetler: ceset, isaretler: isaret, karanlik: gece && !hainim() && canli() ? 0.8 : 0, kutla, genis: faz === 'rol' ? 0.62 : 1 });
     const G = $('.hn-gece'); const kr = faz === 'oyun' && canli(); G.hidden = !kr; if (kr) { const m = sahne.ekrana(yer.x, 0.8, yer.z); const k = sahne.ekrana(yer.x + R, 0.8, yer.z); if (m && k) { G.style.setProperty('--x', `${m[0].toFixed(0)}px`); G.style.setProperty('--y', `${m[1].toFixed(0)}px`); G.style.setProperty('--r', `${Math.abs(k[0] - m[0]).toFixed(0)}px`); G.style.setProperty('--k', gece && !hainim() ? 0.94 : 0.5); } }
     if (mSay++ % 6) return; // yazılar saniyede ~10 kez yenilenir
+    ses.cevre({ x: yer.x, z: yer.z, gece: A.ariza?.tur === 'elektrik', su: A.ariza?.tur === 'su', sessiz: faz !== 'oyun' }); if (faz === 'toplanti' && bag.ses) for (const b of el.querySelectorAll('.hn-kisiler button')) b.classList.toggle('konusuyor', bag.ses.konusan(b.dataset.h.slice(4)) && b.dataset.h.slice(4) !== ben);
     const d = dugmeler(); if (d !== dSon) { dSon = d; $('.hn-dugme').innerHTML = d; $('.hn-dugme').classList.toggle('ustte', !!bag.yetim?.()); } if (faz === 'oyun') { miniCiz(); const y = yerAdi(yer.x, yer.z); if (canli()) sonYerAdi = y; const e = $('.hn-yer'); if (e.textContent !== y) e.textContent = y; } if (mSay % 60 === 1) listeCiz();
     const [b, top] = A.il; const il = $('.hn-il'); const kalan = saklambac() && A.bitis ? A.bitis - z : null; il.firstElementChild.style.width = `${kalan !== null ? Math.max(0, Math.min(100, kalan / 2100)) : top ? (b / top) * 100 : 0}%`; const yz = kalan !== null ? `Kalan süre ${mmss(kalan)}` : `Görevler ${b}/${top}`; if (il.lastElementChild.textContent !== yz) il.lastElementChild.textContent = yz;
     const ar = $('.hn-ariza'); const uy = bag.uyari?.() || (ebeBekler ? `Say: ${Math.ceil((A.z + EBE_SURE - z) / 1000)}` : A.ariza ? (A.ariza.tur === 'su' ? `Su bastı! ${ARIZA.su.filter((p) => !A.ariza.tamam[p.id]).map((p) => p.ad).join(' ve ')}: ${mmss(A.ariza.bitis - z)}` : 'Elektrik yok. Trafo C Blok\'un batısında.') : ''); ar.hidden = !uy || faz !== 'oyun' && !bag.uyari?.(); if (ar.textContent !== uy) ar.textContent = uy; if (saklambac() && faz === 'oyun' && !ebeSes && z >= A.z + EBE_SURE) { ebeSes = true; efekt('duduk'); if (!hainim()) bilgi('Ebe aramaya başladı!'); }
@@ -15154,8 +15295,8 @@ function hainEkrani(kok, bag) {
   let kilit = null; const uyutma = () => { if (document.visibilityState === 'visible') navigator.wakeLock?.request('screen').then((k) => { if (kapandi) k.release(); else kilit = k; }).catch(() => {}); }; uyutma(); document.addEventListener('visibilitychange', uyutma); // oyun boyunca ekran kapanmasın
   yenile(); rafNo = requestAnimationFrame(kareAt);
   return {
-    yenile, yer, sozGeldi(id, m, h) { sozler.push({ id, m, h }); if (faz === 'toplanti' && (!h || !canli())) { sozCiz(); efekt('tak'); } },
-    kapat() { kapandi = true; kilit?.release().catch(() => {}); document.removeEventListener('visibilitychange', uyutma); cancelAnimationFrame(rafNo); clearTimeout(bilgiSaat); gorevKapat(); sahne.kapat(); window.removeEventListener('keydown', basildi); window.removeEventListener('keyup', kalkti); window.removeEventListener('blur', sil); kok.innerHTML = ''; },
+    yenile, yer, sesDegisti: mikCiz, sozGeldi(id, m, h) { sozler.push({ id, m, h }); if (faz === 'toplanti' && (!h || !canli())) { sozCiz(); efekt('tak'); } },
+    kapat() { kapandi = true; ses.kapat(); kilit?.release().catch(() => {}); document.removeEventListener('visibilitychange', uyutma); cancelAnimationFrame(rafNo); clearTimeout(bilgiSaat); gorevKapat(); sahne.kapat(); window.removeEventListener('keydown', basildi); window.removeEventListener('keyup', kalkti); window.removeEventListener('blur', sil); kok.innerHTML = ''; },
   };
 }
 
@@ -15163,15 +15304,16 @@ return { hainEkrani };
 })();
 M["../oyunlar/hain/ayar.js"] = (() => {
 // Sitede Hain Var — ayar düğmeleri ve oynanış anlatımı: giriş ekranı ile online lobi ortak kullanır.
+const { SES_AD } = M["../oyunlar/hain/duyma.js"];
 const { MODLAR, SECENEK, ayarDuzelt, enCokHain } = M["../oyunlar/hain/hain.js"];
 
 /** Ayar düğmeleri: giriş ekranı ve online lobi aynısını kullanır. n: kişi sayısı. */
 function hainAyarHtml(a, n, bot = null) {
   const S = (ad, veri, v, l, yaz = (x) => x) => `<div class="hn-ayar"><span id="hn-${veri}">${ad}</span><div role="group" aria-labelledby="hn-${veri}">${l.map((x) => `<button type="button" data-hayar="${veri}" data-v="${x}" aria-pressed="${x === v}">${yaz(x)}</button>`).join('')}</div></div>`; const hain = a.mod === 'hain';
-  return `<div class="hn-mod" role="group" aria-label="Oyun türü">${Object.entries(MODLAR).map(([id, m]) => `<button type="button" data-hayar="mod" data-v="${id}" aria-pressed="${a.mod === id}"><b>${m.ad}</b><small>${m.ne}</small></button>`).join('')}</div>${bot ? S(bot.ad, 'bot', a.bot, bot.l) : ''}${hain ? S('Hain sayısı', 'hain', Math.min(a.hain, enCokHain(n)), SECENEK.hain.filter((x) => x <= enCokHain(n))) + S('Kişi başı görev', 'gorev', a.gorev, SECENEK.gorev) + S('Bayıltma arası', 'bekleme', a.bekleme, SECENEK.bekleme, (x) => `${x} sn`) + S('Toplantı süresi', 'sure', a.sure, SECENEK.sure, (x) => `${x} sn`) + S('Muhtar ve kapıcı', 'roller', a.roller, [true, false], (x) => (x ? 'Var' : 'Yok')) : ''}`;
+  return `<div class="hn-mod" role="group" aria-label="Oyun türü">${Object.entries(MODLAR).map(([id, m]) => `<button type="button" data-hayar="mod" data-v="${id}" aria-pressed="${a.mod === id}"><b>${m.ad}</b><small>${m.ne}</small></button>`).join('')}</div>${bot ? S(bot.ad, 'bot', a.bot, bot.l) : ''}${hain ? S('Hain sayısı', 'hain', Math.min(a.hain, enCokHain(n)), SECENEK.hain.filter((x) => x <= enCokHain(n))) + S('Kişi başı görev', 'gorev', a.gorev, SECENEK.gorev) + S('Bayıltma arası', 'bekleme', a.bekleme, SECENEK.bekleme, (x) => `${x} sn`) + S('Toplantı süresi', 'sure', a.sure, SECENEK.sure, (x) => `${x} sn`) + S('Muhtar ve kapıcı', 'roller', a.roller, [true, false], (x) => (x ? 'Var' : 'Yok')) : ''}${bot?.ses ? S('Sesli sohbet', 'ses', a.ses, SECENEK.ses, (x) => SES_AD[x]) : ''}`;
 }
 /** Dokunulan ayarı uygular; ayar düğmesi değilse null. */
-function hainAyarSec(a, b) { const k = b?.dataset.hayar; if (!k) return null; const v = b.dataset.v; return ayarDuzelt({ ...a, [k]: k === 'mod' ? v : k === 'roller' ? v === 'true' : Number(v) }); }
+function hainAyarSec(a, b) { const k = b?.dataset.hayar; if (!k) return null; const v = b.dataset.v; return ayarDuzelt({ ...a, [k]: k === 'mod' || k === 'ses' ? v : k === 'roller' ? v === 'true' : Number(v) }); }
 const NASIL = `<details class="kart hn-nasil"><summary>Nasıl oynanır?</summary><ul><li><b>Yürü:</b> ekranın boş bir yerine bas, parmağını gitmek istediğin yöne sürükle. Bilgisayarda ok tuşları ya da WASD.</li><li><b>Komşuysan:</b> sarı işaretli görevleri bitir. Bayılan birini görünce Bildir'e bas, toplantıda haini bulun.</li><li><b>Hainsen:</b> yalnız yakaladığını bayılt. Yeşil bodrum kapaklarından bloklar arası geç, elektriği kes ya da su borusunu patlat.</li><li><b>Muhtar:</b> oyu iki sayılır. <b>Kapıcı:</b> bodrumları o da kullanır.</li><li><b>Kazanma:</b> komşular bütün görevleri bitirince ya da hainleri gönderince, hainler sayıca eşitlenince kazanır.</li></ul></details>`;
 
 return { hainAyarHtml, hainAyarSec, NASIL };
@@ -15198,9 +15340,12 @@ return { yerPaketle, yerAc, botPaketle, botAc, yeniler, izKur };
 M["online-hain.js"] = (() => {
 // Garaj Online — Sitede Hain Var. Kuralları ve botları odayı kuranın telefonu yürütür; herkes kendi yerini ve niyetini kendi düğümüne yazar.
 // odalar/{kod}/hain: herkese açık durum. gizli/{kod}/{üye}/hain: rol ve görevler; kurucununkinde tam: bütün durum (sayfa yenilense de sürer).
-// oylar/{kod}/h{no}/{üye}: k yer, i niyetler, s sohbet; kurucununkinde b botların yeri, t nabız.
+// oylar/{kod}/ses/{üye}: sesli konuşma tanışması (konusma.js). oylar/{kod}/h{no}/{üye}: k yer, i niyetler, s sohbet; kurucununkinde b botların yeri, t nabız.
 const { dinle, yaz, guncelle, sil } = M["bulut.js"];
 const { kur, acik, kisisel, ayarDuzelt, VARSAYILAN, EN_AZ, EN_COK } = M["../oyunlar/hain/hain.js"];
+const { duyma } = M["../oyunlar/hain/duyma.js"];
+const { gorur } = M["../oyunlar/hain/harita.js"];
+const { konusmaKur } = M["konusma.js"];
 const { yonetici } = M["../oyunlar/hain/yonetici.js"];
 const { BOT_AD } = M["../oyunlar/hain/bot.js"];
 const { hainEkrani } = M["../oyunlar/hain/ekran.js"];
@@ -15209,7 +15354,7 @@ const { yerPaketle, yerAc, botPaketle, botAc, izKur, yeniler } = M["../oyunlar/h
 
 const json = (s) => { try { return s ? JSON.parse(s) : null; } catch { return null; } };
 const YAZ_ARA = 190; const NABIZ = 3000; const KOPUK = 45000; const SESSIZ = 9000;
-const ayarAl = (oda) => ayarDuzelt({ ...VARSAYILAN, ...oda.ayar }); const kisiler = (oda) => Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
+const SES_NOT = { yakin: 'Oyunda yalnız yanındakiler, toplantıda herkes birbirini duyar.', toplanti: 'Ses yalnız toplantıda açılır.' }; const ayarAl = (oda) => ayarDuzelt({ ...VARSAYILAN, ...oda.ayar }); const kisiler = (oda) => Object.entries(oda.oyuncular ?? {}).sort((a, b) => a[1].katilma - b[1].katilma);
 /** Oyuna girecekler: odadakiler, sonra seçilen kadar bot; 4 kişiden azsa botla tamamlanır. */
 function hainKadro(oda) { const l = kisiler(oda).slice(0, EN_COK).map(([id, p]) => ({ id, ad: p.ad })); const bot = Math.min(EN_COK - l.length, BOT_AD.length, Math.max(ayarAl(oda).bot, EN_AZ - l.length)); return [...l, ...BOT_AD.slice(0, Math.max(0, bot)).map((ad, i) => ({ id: `bot${i}`, ad, bot: true }))]; }
 async function baslatOyun(kod, oda, uye) {
@@ -15219,7 +15364,7 @@ async function baslatOyun(kod, oda, uye) {
 
 function hainLobiAyarlari(oda, kurucu) {
   const a = ayarAl(oda); const kadro = hainKadro(oda); const bot = kadro.filter((x) => x.bot).length; const not = `${kadro.length - bot} kişi${bot ? ` ve ${bot} bot` : ''} oynayacak.`; if (!kurucu) return `<p class="not">Kurucu ayarları seçip oyunu başlatacak. ${not}</p>${NASIL}`;
-  return `<section class="kart hn-ayarlar"><h3>Oyun ayarları</h3>${hainAyarHtml(a, kadro.length, { ad: 'Bot ekle', l: [0, 2, 4, 6, 9] })}<p class="not">${not}${kadro.length - bot < EN_AZ ? ` En az ${EN_AZ} kişi gerekir, eksikleri botlar doldurur.` : ''} Oyun senin telefonundan yürür, ekranını açık tut.</p><button type="button" class="ana hn-basla" id="hn-basla">Oyunu başlat</button></section>${NASIL}`;
+  return `<section class="kart hn-ayarlar"><h3>Oyun ayarları</h3>${hainAyarHtml(a, kadro.length, { ad: 'Bot ekle', l: [0, 2, 4, 6, 9], ses: true })}<p class="not">${not}${kadro.length - bot < EN_AZ ? ` En az ${EN_AZ} kişi gerekir, eksikleri botlar doldurur.` : ''} Oyun senin telefonundan yürür, ekranını açık tut.${a.ses === 'yok' ? '' : ` ${SES_NOT[a.ses]}`}</p><button type="button" class="ana hn-basla" id="hn-basla">Oyunu başlat</button></section>${NASIL}`;
 }
 function hainLobiOlaylari(kok, kod, oda, uye, hataGoster) {
   kok.querySelectorAll('[data-hayar]').forEach((b) => b.addEventListener('click', () => yaz(`odalar/${kod}/ayar`, hainAyarSec(ayarAl(oda), b)).catch((e) => hataGoster(e.message))));
@@ -15264,11 +15409,14 @@ function hainOyunu(kok, kod, uye, avatar, foto = () => null) {
     yetim: () => kurucu() && !y && performance.now() - hostZ > 6000,
     uyari: () => (kurucu() ? (bag.yetim() ? 'Oyunu başlatan ayrıldı. Yeniden başlatman gerekiyor.' : null) : performance.now() - hostZ > SESSIZ && A.faz !== 'bitti' ? 'Kurucunun bağlantısı bekleniyor…' : null),
   };
+  // sesli konuşma: kimin kimi duyacağını duyma.js söyler
+  const sesYeri = (id) => (id === ben ? ekran?.yer ?? null : bag.konum(id)); const duy = (a, b) => (A ? duyma(bag.durum(), a, b, sesYeri, gorur) : 0);
+  bag.ses = konusmaKur({ yol: `oylar/${kod}/ses`, ben, gider: (id) => duy(ben, id) > 0, seviye: (id) => duy(id, ben), kisiler: () => Object.keys(oda?.oyuncular ?? {}).filter((id) => id !== ben), degisti: () => ekran?.sesDegisti?.() });
   function goster() { if (kapandi || !A) return; if (!ekran) { ekran = hainEkrani(kok, bag); if (!ekran) ekran = { yenile() {}, sozGeldi() {}, kapat() {} }; } else ekran.yenile(); }
   return {
     guncelle(o) { oda = o; const a = json(o.hain); if (!a) return; A = a; if (A.no !== no) { no = A.no; if (y?.d.no !== no) y = null; dinleOyun(); } yoneticiKur(); goster(); },
     cikar: async (id) => { y?.cikar(id, simdi()); },
-    kapat() { kapandi = true; ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
+    kapat() { kapandi = true; bag.ses.kapat(); ekran?.kapat(); ekran = null; kes?.then((f) => f?.()); birak.forEach((k) => k()); },
   };
 }
 

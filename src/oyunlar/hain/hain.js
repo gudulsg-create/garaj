@@ -15,12 +15,12 @@ export const ROL = {
   hain: { ad: 'Hain', ne: 'Yalnız yakaladığını kolonyayla bayılt, arıza çıkar, kimseye belli etme.' },
 };
 export const MODLAR = { hain: { ad: 'Hain avı', ne: 'Görev, toplantı ve oylama. Hain kendini gizler.' }, saklambac: { ad: 'Saklambaç', ne: 'Ebe bellidir. Süre bitene kadar saklan, yakalanma.' } };
-export const SECENEK = { hain: [1, 2, 3], gorev: [3, 5, 7], bekleme: [15, 25, 40], sure: [45, 90, 150] };
-export const VARSAYILAN = { mod: 'hain', hain: 1, gorev: 5, bekleme: 25, sure: 90, roller: true, bot: 0 };
+export const SECENEK = { ses: ['yakin', 'toplanti', 'yok'], hain: [1, 2, 3], gorev: [3, 5, 7], bekleme: [15, 25, 40], sure: [45, 90, 150] };
+export const VARSAYILAN = { mod: 'hain', hain: 1, gorev: 5, bekleme: 25, sure: 90, roller: true, bot: 0, ses: 'yakin' };
 const ILK_BEKLE = 12000; const SONUC = 7000; const ROL_SURE = 6500; const ARIZA_BEKLE = 30000; const SU_SURE = 55000; const SAKLAMBAC = 210000; const EBE_BEKLE = 12000;
 
 const sec = (l, v, y) => (l.includes(Number(v)) ? Number(v) : y);
-export const ayarDuzelt = (a = {}) => ({ mod: MODLAR[a?.mod] ? a.mod : 'hain', hain: sec(SECENEK.hain, a?.hain, 1), gorev: sec(SECENEK.gorev, a?.gorev, 5), bekleme: sec(SECENEK.bekleme, a?.bekleme, 25), sure: sec(SECENEK.sure, a?.sure, 90), roller: a?.roller !== false, bot: Math.max(0, Math.min(9, Math.floor(Number(a?.bot) || 0))) });
+export const ayarDuzelt = (a = {}) => ({ mod: MODLAR[a?.mod] ? a.mod : 'hain', hain: sec(SECENEK.hain, a?.hain, 1), gorev: sec(SECENEK.gorev, a?.gorev, 5), bekleme: sec(SECENEK.bekleme, a?.bekleme, 25), sure: sec(SECENEK.sure, a?.sure, 90), roller: a?.roller !== false, ses: SECENEK.ses.includes(a?.ses) ? a.ses : 'yakin', bot: Math.max(0, Math.min(9, Math.floor(Number(a?.bot) || 0))) });
 /** Bu kadar kişiyle en çok kaç hain olabilir: komşular baştan çoğunlukta olmalı. */
 export const enCokHain = (n) => Math.max(1, Math.min(3, Math.floor((n - 1) / 3)));
 const karistir = (l, r) => { const a = [...l]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
