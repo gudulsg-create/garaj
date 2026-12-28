@@ -29,7 +29,7 @@ import { spikerKur } from './spiker.js';
 import { tesisi } from './tesis.js';
 import { haberler } from './haber.js';
 import { mevkiYaz, mevkiKod, mevkiGruplari } from './mevki.js';
-import { altyapiKarti, garajGencleri, gencEtiketi } from './ui-altyapi.js';
+import { altyapiKarti, garajGencleri, altyapiDagilimi, gencEtiketi } from './ui-altyapi.js';
 import { gorevKoy, gorevYaz, gorevOku, formaVer, formaKur, noYaz, yeniKural } from './gorev.js';
 import { gorevEkrani, gorevYuzu, kaptani } from './ui-gorev.js';
 import { takimEkrani, takimAc } from './ui-takim.js';
@@ -147,7 +147,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     return `<h2>${s.hafta ? `${s.hafta}. hafta sonunda` : 'Sezon başlıyor'}</h2><div class="ligiki"><div><table><thead><tr><th></th><th class="sol">Kulüp</th><th>O</th><th>Av</th><th>P</th><th class="frm">Son 5</th></tr></thead><tbody>${t.map((x, i) => `<tr class="${x.k === s.kulup ? 'ben' : ''}"><td>${i + 1}</td><td class="sol">${takimAc(x.k, `${arma(x.k, 'mini')}<span class="kad">${KULUPLER[x.k].ad}${menAd(x.k) ? `<small>${esc(menAd(x.k))}</small>` : ''}</span>`)}</td><td>${x.o}</td><td>${x.av > 0 ? '+' : ''}${x.av}</td><td><b>${x.p}</b></td><td class="frm">${x.form.slice(-5).map((f) => `<i class="${f}">${f}</i>`).join('')}</td></tr>`).join('')}</tbody></table></div>
       <div>
       ${bitti() ? '' : `<h3>${s.hafta + 1}. hafta</h3><ul class="skorlar">${FIKSTUR[s.hafta].map((m) => `<li class="${m.e === s.kulup || m.d === s.kulup ? 'ben' : ''}"><span>${KULUPLER[m.e].ad}</span><b>–</b><span>${KULUPLER[m.d].ad}</span></li>`).join('')}</ul>`}
-      <h3>Krallık</h3><div class="sec"><button data-krl="gol" id="krl-gol" aria-pressed="${krl === 'gol'}">Gol</button><button data-krl="asist" id="krl-asist" aria-pressed="${krl === 'asist'}">Asist</button></div>${kr.length ? `<ol class="kral">${kr.map((x) => `<li class="${x.k === s.kulup ? 'ben' : ''}">${arma(x.k, 'mini')}<span>${esc(KULUPLER[x.k].oyuncular[x.i].ad)}</span><b>${x.n}</b></li>`).join('')}</ol>` : '<p class="aciklama">İlk maçtan sonra dolar.</p>'}${garajGencleri(s, { esc, arma })}</div></div>`;
+      <h3>Krallık</h3><div class="sec"><button data-krl="gol" id="krl-gol" aria-pressed="${krl === 'gol'}">Gol</button><button data-krl="asist" id="krl-asist" aria-pressed="${krl === 'asist'}">Asist</button></div>${kr.length ? `<ol class="kral">${kr.map((x) => `<li class="${x.k === s.kulup ? 'ben' : ''}">${arma(x.k, 'mini')}<span>${esc(KULUPLER[x.k].oyuncular[x.i].ad)}</span><b>${x.n}</b></li>`).join('')}</ol>` : '<p class="aciklama">İlk maçtan sonra dolar.</p>'}${garajGencleri(s, { esc, arma })}</div></div>${altyapiDagilimi(s, { esc, arma, ad: (u) => g?.ad(u) ?? '' })}`;
   }
 
   const takimFx = () => fiksturEkrani(s, fxKulup ?? (s.kulup < 0 ? 0 : s.kulup), { arma, esc, stat3, statSatir, tarih: gunTarih, oranli, acik: fxM });

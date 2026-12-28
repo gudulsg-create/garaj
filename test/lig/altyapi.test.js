@@ -4,7 +4,7 @@ import { sezonuKur, islemUygula } from '../../src/oyunlar/lig/grup.js';
 import { KULUPLER, LIG_N, kadroKur } from '../../src/oyunlar/lig/kadro.js';
 import { ALTYAPI_GUN, ALTYAPI_AN, ALTYAPI_PRIM, altyapiListesi } from '../../src/oyunlar/lig/altyapi.js';
 import { gencPrimi } from '../../src/oyunlar/lig/transfer.js';
-import { altyapiKarti, garajGencleri } from '../../src/oyunlar/lig/ui-altyapi.js';
+import { altyapiKarti, garajGencleri, altyapiDagilimi, gencEtiketi } from '../../src/oyunlar/lig/ui-altyapi.js';
 import { kadrosu, deger, enAzBedel, kadroSinir } from '../../src/oyunlar/lig/transfer.js';
 import { MEVKI_AD, mevkiKod } from '../../src/oyunlar/lig/mevki.js';
 
@@ -41,7 +41,7 @@ test('ilk 11’inde altyapı oyuncusu başlatan takım o maçtan 5 Mn € kazan�
   assert.equal(gencPrimi(b.x, b.k, b.on), 5); assert.equal(gencPrimi(a.x, a.k, a.on), 0); const e = structuredClone(b.x); delete e.alt; assert.equal(gencPrimi(e, b.k, b.on), 0, 'gençler gelmeden önceki günlerde yok');
 });
 test('ekran: gençler etiketlenir, kulübün gençleri ve Garaj’ın gençleri listelenir', () => {
-  const s = sezonuKur(L(), 24, 'a'); const esc = (x) => String(x).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); const y = { esc, arma: (k) => `[${KULUPLER[k].id}]` }; const h = altyapiKarti(s, y); assert.equal((h.match(/<li/g) ?? []).length, kadrosu(s.kulup).filter((o) => o.alt).length); assert.match(h, /5 Mn €/); const l = garajGencleri(s, y); assert.equal((l.match(/<li/g) ?? []).length, UYE.length); assert.match(l, /Ayla Bir/); assert.doesNotMatch(h + l, /undefined|NaN/); assert.equal(altyapiKarti(sezonuKur(L(), 1, 'a'), y), ''); assert.equal(garajGencleri(sezonuKur(L(), 1, 'a'), y), '');
+  const s = sezonuKur(L(), 24, 'a'); const esc = (x) => String(x).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); const y = { esc, arma: (k) => `[${KULUPLER[k].id}]` }; const h = altyapiKarti(s, y); assert.equal((h.match(/<li/g) ?? []).length, kadrosu(s.kulup).filter((o) => o.alt).length); assert.match(h, /5 Mn €/); const l = garajGencleri(s, y); assert.equal((l.match(/<li/g) ?? []).length, UYE.length - 1); assert.match(l, /Ayla Bir/); assert.doesNotMatch(h + l, /undefined|NaN/); assert.equal(altyapiKarti(sezonuKur(L(), 1, 'a'), y), ''); assert.equal(garajGencleri(sezonuKur(L(), 1, 'a'), y), '');
 });
 test('transferi otoya bırakan üyenin gençleri satılmaz', () => {
   const karar = Object.fromEntries(Array.from({ length: 30 }, (_, g) => [g, { a: JSON.stringify({ t: { dizilis: '4-3-3' }, on: Array(11).fill(null), o: 'kdtbsapyf' }) }])); const s = sezonuKur(L({ karar }), 30, 'a'); assert.ok(s.tr.some((t) => t[2] === s.kulup), 'oto transfer yaptı'); const P = KULUPLER[s.kulup].oyuncular; assert.equal(P.filter((o) => o.alt && o.gitti).length, 0); assert.ok(kadrosu(s.kulup).filter((o) => o.alt).length >= 3); assert.ok(kadrosu(s.kulup).length <= kadroSinir());
@@ -54,4 +54,14 @@ test('ilk sezonda gençler 28 Aralık gecesi, günün ortasında gelir: önceki 
   const al = (z) => ({ [g]: { q: { u: 'a', z, tur: 'al', k, i: o.i } } }); const bak = (z, simdi) => { const s = sezonuKur(x({ islem: al(z), simdi }), g, 'a'); const P = KULUPLER[s.kulup].oyuncular; return { s, sira: P.findIndex((p) => p.ad === o.ad), genc: P.filter((p) => p.alt).map((p) => p.i), n: s.durum[s.kulup].length === P.length }; };
   const a = bak(ALTYAPI_AN - 1000, ALTYAPI_AN - 500); assert.deepEqual([a.sira, a.genc], [yeni, []]); const b = bak(ALTYAPI_AN - 1000, ALTYAPI_AN + 5); assert.deepEqual([b.sira, b.genc, b.n], [yeni, [yeni + 1, yeni + 2, yeni + 3], true], 'önce alınan oyuncunun sırası değişmez'); const c = bak(ALTYAPI_AN + 1000, ALTYAPI_AN + 2000); assert.deepEqual([c.sira, c.genc, c.n], [yeni + 3, [yeni, yeni + 1, yeni + 2], true]);
   const ertesi = sezonuKur(x({ islem: al(ALTYAPI_AN - 1000), simdi: ALTYAPI_AN + 86400_000 }), g + 1, 'a'); assert.equal(KULUPLER[ertesi.kulup].oyuncular[yeni].ad, o.ad); assert.equal(gencler().length, 54); assert.deepEqual(ertesi.sonuc.slice(0, once.sonuc.length), once.sonuc);
+});
+test('tam liste: 18 kulübün üçer genci, menajeri ve geldiği güçle; transfer ve gelişim listeyi değiştirmez', () => {
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`); const y = { esc, arma: (k) => `[${KULUPLER[k].id}]`, ad: (u) => AD[u] ?? u }; const s = sezonuKur(L(), ALTYAPI_GUN, 'a'); const h = altyapiDagilimi(s, y); const l = altyapiListesi('ay', UYE);
+  assert.equal((h.match(/<section/g) ?? []).length, LIG_N); assert.equal((h.match(/<li/g) ?? []).length, 54); for (const o of l) if (!o.uye) assert.ok(h.includes(o.ad), o.ad); assert.match(h, /Ayla Bir/); assert.match(h, /Baran bİki\/b/); assert.doesNotMatch(h, /undefined|NaN|<b>İki/);
+  const gs = h.split('<section').find((x) => x.includes('[gs]')); assert.match(gs, /Ayla Bir/, 'menajerin adı'); for (const o of l.slice(0, 3)) assert.ok(gs.includes(`<strong>${o.guc}</strong>`));
+  assert.equal(altyapiDagilimi(sezonuKur(L(), 40, 'a'), y).replace(/ class="ben"/g, ''), h.replace(/ class="ben"/g, '')); assert.equal(altyapiDagilimi(sezonuKur(L(), 1, 'a'), y), '');
+});
+test('silinmiş üyenin yerine gelen uydurma adlı genç “Garaj üyesi” diye gösterilmez', () => {
+  const s = sezonuKur(L(), ALTYAPI_GUN, 'a'); const l = gencler().map((x) => x.o); const g = l.find((o) => o.uye === 'g'); const a = l.find((o) => o.uye === 'a'); assert.doesNotMatch(gencEtiketi(g), /üyesi/); assert.match(gencEtiketi(g), /Altyapı/); assert.match(gencEtiketi(a), /Garaj üyesi/); const y = { esc: String, arma: () => '', ad: (u) => AD[u] };
+  assert.ok(!garajGencleri(s, y).includes(g.ad)); assert.equal((garajGencleri(s, y).match(/<li/g) ?? []).length, UYE.length - 1); const son = Object.fromEntries((sezonuKur(L(), 46, 'a'), gencler()).map((x) => [x.o.ad, x.o])); if (son[g.ad]) assert.ok(son[g.ad].guc > g.guc, 'gelişimi değişmez');
 });

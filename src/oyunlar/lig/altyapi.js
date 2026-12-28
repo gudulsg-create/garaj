@@ -24,11 +24,15 @@ export function altyapiListesi(tohum, uyeler) {
 }
 /** Üyenin o güne kadarki gelişimi: gücü geldiği günden son maç gününe düzenli artar, en çok 90 olur. */
 const artis = (o, bas, g) => (o.uye ? Math.min(EN_COK - o.guc, Math.round((o.pot * Math.max(0, Math.min(1, (g - bas) / (SON_GUN - bas)))))) : 0);
+/** Gösterilen ad. Üye silindiyse uydurma adıyla kalır, üye sayılmaz: {ad, uyeMi}. */
+const gorunen = (o, alt) => { const x = o.uye ? temiz(alt.ad?.[o.uye]) : ''; return { ad: x || o.ad, uyeMi: !!x }; };
+/** Geldikleri günkü dağılım, sonraki transfer ve gelişimden bağımsız: kulüp başına üç genç. */
+export const altyapiGelenler = (alt) => { const l = altyapiListesi(alt.t, alt.u).map((o) => ({ ...o, ...gorunen(o, alt) })); return Array.from({ length: KULUP_N }, (_, k) => l.slice(k * GENC_N, (k + 1) * GENC_N)); };
 /** Gençleri kadroların sonuna ekler. alt: {n, bas, g, t, u, ad}: kaçıncı transferden sonra ve hangi gün geldikleri, bugün, tohum, üye kimlikleri ve adları. */
 export function altyapiEkle(kulupler, alt) {
   altyapiListesi(alt.t, alt.u).forEach((o, n) => {
     const l = kulupler[Math.floor(n / GENC_N)].oyuncular; const dolu = new Set(l.filter((x) => !x.gitti).map((x) => x.no)); let no = 41; while (dolu.has(no)) no++;
-    const art = artis(o, alt.bas, alt.g); l.push({ ...o, i: l.length, no, ad: (o.uye && temiz(alt.ad?.[o.uye])) || o.ad, guc: o.guc + art, art, gitti: false });
+    const art = artis(o, alt.bas, alt.g); l.push({ ...o, i: l.length, no, ...gorunen(o, alt), guc: o.guc + art, art, gitti: false });
   });
 }
 export const altyapiGunu = (no) => (no === 1 ? ALTYAPI_GUN : 0);

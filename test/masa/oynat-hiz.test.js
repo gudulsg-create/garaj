@@ -19,8 +19,8 @@ for (const [oyun, ek] of [['batak', 3], ['yuzbir', 1], ['pisti', 5]]) test(`${oy
 });
 test('kural dışı hamle gönderen düşer, kartı daha gelmemiş hamle beklenir; ikisi de durumu bozmaz', () => {
   for (const [oyun, ek] of [['batak', 3], ['yuzbir', 1], ['pisti', 5]]) for (const kac of [9, 23, 41]) {
-    const x = masa(oyun, ek, kac); const n = Object.keys(x.hamle).length; const sirada = oku(x).bekleyen[0] ?? 0; const u = Object.values(x.m.oyuncu)[sirada].u; const son = x.hamle[n - 1].z;
-    const bozuk = { ...x, hamle: { ...x.hamle, [n]: { h: 'o|p-99', u, z: son + 10 }, [n + 1]: { h: 'saçma', u: Object.values(x.m.oyuncu)[(sirada + 1) % 4].u, z: son + 20 } } }; const b = oku(bozuk); assert.deepEqual(b, oku(bozuk, true)); assert.ok(b.uyari.length > 0 || b.eksik, `${oyun} ${kac}`);
+    const x = masa(oyun, ek, kac); const n = Object.keys(x.hamle).length; const once = oku(x); const sirada = once.bekleyen[0] ?? 0; const u = Object.values(x.m.oyuncu)[sirada].u; const son = x.hamle[n - 1].z;
+    const bozuk = { ...x, hamle: { ...x.hamle, [n]: { h: 'o|p-99', u, z: son + 10 }, [n + 1]: { h: 'saçma', u: Object.values(x.m.oyuncu)[(sirada + 1) % 4].u, z: son + 20 } } }; const b = oku(bozuk); assert.deepEqual(b, oku(bozuk, true)); if (once.bekleyen.length) assert.ok(b.uyari.length > 0 || b.eksik, `${oyun} ${kac}`); // el o hamlede bittiyse sırada kimse yoktur
     const el = Object.keys(x.acik).at(-1); const eksik = { ...x, acik: { ...x.acik, [el]: { p: {}, e: {} } } }; const e = oku(eksik); assert.deepEqual(e, oku(eksik, true)); 
   }
 });

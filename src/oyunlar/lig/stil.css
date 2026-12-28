@@ -304,5 +304,14 @@ main .hf-mac .mac-ac{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padd
 .genclik li small { color: #dff3e6; }
 .genclik .gn-no { font-style: normal; font-weight: 800; text-align: center; padding: 8px 0 6px; color: #0e3a28; background: #fff; clip-path: polygon(0 14%, 28% 0, 38% 10%, 62% 10%, 72% 0, 100% 14%, 90% 40%, 80% 36%, 80% 100%, 20% 100%, 20% 36%, 10% 40%); }
 .genclik li strong, .gn-lig li strong { font-size: 20px; }
+.gn-tum { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 12px; margin-top: 10px; }
+.gn-tum section { padding: 12px 14px 6px; border-radius: 12px; background: var(--pan); box-shadow: var(--golge); }
+.gn-tum section.ben { outline: 3px solid #ff3d7f; }
+.gn-tum h4 { color: inherit; display: flex; align-items: center; gap: 10px; margin: 0 0 6px; font-size: 18px; }
+.gn-tum small { display: block; font-size: 14px; font-weight: 500; opacity: .75; }
+.gn-tum ul { list-style: none; margin: 0; padding: 0; }
+.gn-tum li { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid var(--cizgi); }
+.gn-tum li b { display: block; overflow-wrap: anywhere; }
+.gn-tum li strong { font-size: 20px; }
 .gn-art { font-style: normal; font-weight: 700; font-size: 14px; color: light-dark(#17663a, #9be3b6); }
 .genclik .gn-art { color: #ffd75e; }
