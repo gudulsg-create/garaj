@@ -56,6 +56,11 @@ export function otoPazar(s, l = Object.entries(s.menajer ?? {}).map(([k, m]) => 
     const as = as11(k); if (kadrosu(k).length > 25) { const y = [...kadrosu(k)].filter((o) => !as.has(o.i) && !satEngel(k, o.i)).sort((a, b) => a.guc - b.guc || a.i - b.i).map((o) => ({ o, t: teklif(s, k, o.i) })).find(({ o, t }) => t && t.ucret >= deger(o) * 0.9); if (y) sat(s, k, y.o.i); }
     const x = pazar(s).map((y) => ({ ...y, n: kazanc(k, KULUPLER[y.k].oyuncular[y.i]) })).filter((y) => y.n >= 1 && y.ucret <= bosKasa(s, k) * 0.6 && !engel(s, k, y.k, y.i, y.ucret)).sort((a, b) => b.n - a.n || a.ucret - b.ucret || a.k - b.k)[0]; if (x) al(s, k, x.k, x.i);
   }
+  otoFirsat(s, l);
+}
+/** Otodaki menajerler açık artırmada yükseltir: gün başında ve her yeni dilimde. */
+export function otoFirsat(s, l = Object.entries(s.menajer ?? {}).map(([k, m]) => [Number(k), m])) {
+  const sirali = (h) => l.filter(([, m]) => m.oto.includes(h));
   for (const x of s.firsat?.l ?? []) for (let tur = 0, oldu = true; oldu && tur < 40; tur++) { oldu = false; for (const [k] of sirali('f')) { const o = KULUPLER[x.k].oyuncular[x.i]; const p = enAz(x); if (x.alici === k || kazanc(k, o) < 1 || p > deger(o) || p > bosKasa(s, k) * 0.5 || firsatEngel(s, k, x.k, x.i, p)) continue; if (!firsatTeklif(s, k, x.k, x.i, p)) oldu = true; } }
 }
 /** Maçtan hemen önce: otodaki menajer cevapsız teklifleri cevaplar. As oyuncu değerinin iki katından, ötekiler 1,3 katından aşağı satılmaz. */

@@ -42,7 +42,7 @@ export function pazar(s) {
 export function istenen(s, k, i) { const x = pazar(s).find((y) => y.k === k && y.i === i); if (x) return x.ucret; const o = KULUPLER[k].oyuncular[i]; return yuvar(deger(o) * (enIyi11(k).includes(o) ? 1.7 : 1.35)); }
 /** Alım neden olmaz? Olursa null. */
 export function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
-  const o = KULUPLER[k].oyuncular[i]; if (s.firsat?.l.some((x) => x.k === k && x.i === i)) return 'Bugün açık artırmada; Fırsat bölümünden teklif ver.'; if (k === SERBEST) return 'Boştaki oyuncu yalnız açık artırmayla alınır.'; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
+  const o = KULUPLER[k].oyuncular[i]; if (s.firsat?.l.some((x) => x.k === k && x.i === i)) return 'Şu an açık artırmada; Fırsat bölümünden teklif ver.'; if (k === SERBEST) return 'Boştaki oyuncu yalnız açık artırmayla alınır.'; if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (!o || o.gitti || k === alici) return 'Bu oyuncu artık o kulüpte değil.'; if ((s.insan ?? [s.kulup]).includes(k)) return 'Bu kulübün menajeri var; önce onunla anlaşmalısın.';
   if (!verebilir(k, o)) return 'Kulübü kadrosu daraldığı için satmıyor.'; if (kadrosu(alici).length + bagli(s, alici).n >= KADRO_SINIR) return `Kadron dolu: en çok ${KADRO_SINIR} oyuncu.`; if (bosKasa(s, alici) < ucret) return s.kasa[alici] < ucret ? 'Kasandaki para yetmiyor.' : 'Paranın bir kısmı açık artırmadaki teklifine ayrıldı.'; return null;
 }
 /** Oyuncuyu taşır: kadro, durum, kasa ve geçmiş birlikte ilerler. */

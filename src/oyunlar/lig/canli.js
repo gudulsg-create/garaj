@@ -4,6 +4,7 @@ import { KULUPLER } from './kadro.js';
 import { girisUcreti } from './transfer.js';
 import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
 import { puanDurumu } from './sezon.js';
+import { firsatTur, firsatTurlu, FIRSAT_ARA } from './firsat.js';
 
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
 const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
@@ -29,7 +30,7 @@ const ODUL_BEKLE = 60_000;
 
 export function canliKur(G) {
   const { ben } = G; let sezonlar = null; let no = 0; let S = null; let bildir = () => {}; let hata = ''; const kapat = []; let sezonKapat = [];
-  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
+  let K = {}; const alinan = new Set(); const tamam = new Set(); const bekleyen = new Map(); let kararSaati = null; let sonGun = -1; let sonTur = -1; let kesit = null; const acilis = G.simdi(); let gecikti = false; let kayit = 'bos'; let kayitBildir = () => {}; const kayitOl = (x) => { if (kayit !== x) { kayit = x; kayitBildir(x); } };
   const bos = () => { K = { katilim: {}, tercih: {}, benim: null, karar: {}, islem: {}, coin: {}, harca: {} }; alinan.clear(); tamam.clear(); bekleyen.clear(); sonGun = -1; kesit = null; };
   bos(); const ad = (u) => G.veri().uyeler?.[u]?.ad ?? u; const gun = () => { if (!S) return 0; let g = 0; while (g < GUN_SAYISI && gunu(S, g).k <= G.simdi()) g++; return g; };
   const secimAcik = () => !!S && G.simdi() < S.gun.g0.a; const yonetici = () => G.veri().uyeler?.[ben]?.yonetici === true;
@@ -41,7 +42,7 @@ export function canliKur(G) {
     for (const [u, l] of Object.entries(K.harca ?? {})) for (const [id, x] of Object.entries(l)) { const [g, t] = id.split('-'); koy(Number(g.slice(1)), `${u}-${id}`, { u, z: x.z, tur: 'harca', t, n: x.n }); }
     for (const [id, { g, x }] of bekleyen) if (!islem[g]?.[id]) koy(g, id, x);
     const tercih = Object.fromEntries(Object.entries(K.tercih ?? {}).filter(([u]) => K.katilim?.[u]));
-    return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem };
+    return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem, ac: (g) => gunu(S, g).a, simdi: G.simdi() };
   }
   const degisti = () => { kesit = null; bildir(); };
   const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };
@@ -53,6 +54,7 @@ export function canliKur(G) {
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
     if (n !== sonGun) { sonGun = n; if (n < GUN_SAYISI && S.gun[`g${n}`] && !secimAcik()) benimAl(n); degisti(); }
+    const t = n < GUN_SAYISI && !secimAcik() ? firsatTur(gunu(S, n).a, G.simdi()) : -1; if (t !== sonTur) { sonTur = t; degisti(); } // artırma yenilendi
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */
   const gunHazir = (g) => !S.gun[g] || tamam.has(g);
@@ -74,7 +76,9 @@ export function canliKur(G) {
     prova: false, ben, ad, L, gun, secimAcik, simdi: G.simdi, kilit: () => gunu(S, Math.min(gun(), GUN_SAYISI - 1)).k, geri: G.geri,
     sirali: () => { const l = S.sira.split(','); const p = S.puan.split(','); return l.map((u, i) => ({ u, puan: Number(p[i]) || 0 })); },
     katilan: () => Object.keys(K.katilim ?? {}), listem: () => (K.benim ? K.benim.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)).filter((i) => i >= 0) : []),
-    gunSaati: (n) => gunu(S, n).k, secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
+    gunSaati: (n) => gunu(S, n).k,
+    /** Açık artırmanın kapanacağı saat; iki saatlik düzen o gün geçerli değilse günün kilidi. */
+    firsatBiter: () => { const g = Math.min(gun(), GUN_SAYISI - 1); const { a, k } = gunu(S, g); return firsatTurlu(no, g) ? Math.min(k, a + (firsatTur(a, G.simdi()) + 1) * FIRSAT_ARA) : k; }, firsatTurlu: () => firsatTurlu(no, gun()), secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
     coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n) => !!G.veri().hediye?.[macKimlik(no, n, ben)],
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {

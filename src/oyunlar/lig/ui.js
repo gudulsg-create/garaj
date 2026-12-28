@@ -263,6 +263,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const grupIslem = (x, tamam) => { const once = JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat, s.red]); g.islemYaz(x); yenile(); mesaj = g.hata?.() ? '' : JSON.stringify([s.tr.length, s.ek, s.teklif.length, s.firsat, s.red]) === once ? 'İşlem olmadı; koşullar değişmiş olabilir.' : tamam ?? ''; };
   /** Açık artırmaya teklif: önce kural denetlenir, sonra işlenir ve kimin önde olduğu söylenir. */
   const firsatVer = ({ k, i }, ham) => {
+    if (g) yenile(); // pencere açıkken dilim değişmiş olabilir
     const p = Math.round(Number(String(ham).replace(',', '.')) * 10) / 10; const o = KULUPLER[k].oyuncular[i]; const e = firsatEngel(s, s.kulup, k, i, p); if (e) { mesaj = e; return; }
     if (g) grupIslem({ tur: 'teklif', k, i, p }); else { firsatTeklif(s, s.kulup, k, i, p); sakla(); } if (g?.hata?.()) { mesaj = ''; return; }
     const x = firsatBul(s, k, i); mesaj = !x ? 'Artırma kapandı.' : x.alici === s.kulup ? `${esc(o.ad)} için en yüksek teklif senin: ${para(x.p)}.` : `${esc(menAd(x.alici) || KULUPLER[x.alici].ad)} fiyatı ${para(x.p)} yaptı. İstersen yükselt.`;
