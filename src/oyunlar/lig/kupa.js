@@ -18,16 +18,16 @@ export const geceAdi = (c, gece) => (c === 'tk' ? TK_TUR[gece] : gece >= LIG_GEC
 
 const NO = new Map(KULUPLER.map((k, i) => [k.id, i]));
 const MAC = Object.fromEntries(Object.entries(AVRUPA).map(([c, l]) => [c, l.map((g) => (g ? g.split(' ').map((x) => x.split('-')) : []))]));
-/** Gerçek fikstürdeki Türk takımlarının yerleri. */
-const YER = { sl: ['gs', 'fb'], al: ['bjk'], kl: ['ts'] };
+/** Gerçek fikstürdeki Türk takımlarının yerleri. Avrupa Ligi'ndeki ikinci yer (Ararat-Armenia'nınki; Beşiktaş'ın yeriyle hiç eşleşmez) yalnız Türkiye Kupası şampiyonu ayrıca katılınca dolar. */
+const YER = { sl: ['gs', 'fb'], al: ['bjk', 'e20024'], kl: ['ts'] };
 /** İlk sezonda gerçek 2026-27 katılımı; sonra bir önceki sezonun sırası (kulüp numaraları, birinciden sona): ilk iki Şampiyonlar Ligi'ne, üçüncü Avrupa Ligi'ne, dördüncü Konferans Ligi'ne.
- * Sıranın sonunda, 18 kulüpten sonra, Türkiye Kupası şampiyonu yazılıysa Avrupa Ligi bileti onundur; ilk ikideyse bilet lig üçüncüsüne kalır. */
+ * Sıranın sonunda, 18 kulüpten sonra, Türkiye Kupası şampiyonu yazılıysa ve ilk üçte değilse Avrupa Ligi'ne ayrıca katılır; dördüncüyse Konferans Ligi bileti beşinciye geçer. */
 export function katilanlar(onceki) {
-  const l = onceki?.slice(0, LIG_N) ?? ['gs', 'fb', 'bjk', 'ts'].map((id) => NO.get(id)); const w = onceki?.[LIG_N]; const al = w === undefined || l.indexOf(w) < 2 ? l[2] : w; return { sl: l.slice(0, 2), al: [al], kl: [l.slice(2).find((k) => k !== al)] };
+  const l = onceki?.slice(0, LIG_N) ?? ['gs', 'fb', 'bjk', 'ts'].map((id) => NO.get(id)); const w = onceki?.[LIG_N]; const ek = l.indexOf(w) > 2 ? [w] : []; return { sl: l.slice(0, 2), al: [l[2], ...ek], kl: [l[3] === w ? l[4] : l[3]] };
 }
 /** Kupalar: {c, yer: gerçek fikstürdeki Türk takımının yerine kimin oynadığı, cek: eleme kurası, m: oynanan geceler}. */
 export function kupaKur(tohum, katilan) {
-  return Object.fromEntries(Object.keys(KUPA).map((c) => { const r = zar(`${tohum}|kura|${c}`); return [c, { c, yer: Object.fromEntries(YER[c].map((id, i) => [id, katilan[c][i]])), cek: Array.from({ length: 8 }, () => (r() < 0.5 ? 0 : 1)), m: [] }]; }));
+  return Object.fromEntries(Object.keys(KUPA).map((c) => { const r = zar(`${tohum}|kura|${c}`); return [c, { c, yer: Object.fromEntries(katilan[c].map((k, i) => [YER[c][i], k])), cek: Array.from({ length: 8 }, () => (r() < 0.5 ? 0 : 1)), m: [] }]; }));
 }
 const kim = (K, id) => K.yer[id] ?? NO.get(id);
 export const kupaKulupleri = (K) => MAC[K.c][1].flatMap((m) => m.map((id) => kim(K, id)));

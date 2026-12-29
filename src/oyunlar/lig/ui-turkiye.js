@@ -1,13 +1,17 @@
 // Garaj Ligi — Türkiye Kupası sayfası: 3D kupa, beş turun eşleşmeleri ve kulübün kupadaki yeri.
 import { KULUPLER } from './kadro.js';
-import { KUPALAR, TK_TUR, kazanan, kupasi } from './kupa.js';
-import { ikiMac, yedekOn, kupaOn } from './sezon.js';
+import { KUPA, KUPALAR, TK_TUR, kazanan, kupasi, katilanlar } from './kupa.js';
+import { ikiMac, yedekOn, kupaOn, sezonSirasi } from './sezon.js';
 import { TK_GECE, TK_ODUL, TK_FINAL, tkMaclari, tkMaci, tkKaybi, tkSampiyonu } from './turkiye.js';
 import { GUNLER } from './takvim.js';
 import { MAC_ODUL } from './grup.js';
 import { takimAc } from './ui-takim.js';
 
 const gunu = (tur) => GUNLER.find((x) => x.gece === TK_GECE[tur]).gun; const coin = (n) => n.toLocaleString('tr-TR');
+/** Bugünkü sırayla gelecek sezonun Avrupa biletleri: kulüpten kupaya. Kupa şampiyonu final oynanınca eklenir. */
+export const biletler = (s) => new Map(Object.entries(katilanlar(sezonSirasi(s))).flatMap(([c, l]) => l.map((k) => [k, c])));
+/** Puan durumundaki renklerin karşılığı. */
+export const biletNotu = () => `<div class="blt-not"><b>Gelecek sezon</b><ul>${[['sl', '1. ve 2.'], ['al', '3.'], ['kl', '4.']].map(([c, y]) => `<li class="blt-${c}">${y} ${KUPA[c].ad}</li>`).join('')}</ul><p>Türkiye Kupası’nı kazanan da Avrupa Ligi’ne katılır.</p></div>`;
 /** Kulübün kupadaki durumu, tek cümle. */
 export function tkDurumu(s, k) {
   const K = s.tk; if (!K) return null; if (tkSampiyonu(K) === k) return 'Türkiye Kupası şampiyonusun! Gelecek sezonun Avrupa bileti cebinde.'; const y = tkKaybi(K, k);
@@ -24,7 +28,7 @@ export function tkEkrani(s, y) {
   const tur = (t) => { const l = K.m[t] ?? tkMaclari(K, t).map(({ e, d }) => [e, d]); const g = y.tarih(gunu(t)); return `<section class="tk-tur${t === Math.min(n, TK_FINAL) ? ' sirada' : ''}" style="--s:${t === Math.min(n, TK_FINAL) ? 0 : t < n ? 1 + n - t : 10 + t}"><h3>${TK_TUR[t]}<small>${t < n ? 'Oynandı' : g || `Ligde ${GUNLER.find((x) => x.gun > gunu(t) && x.hafta !== undefined).hafta}. haftadan sonra`}</small></h3>${l.length ? `<ul>${l.map((m) => macKarti(m, s.kulup, y)).join('')}</ul>` : `<p>Kura, ${TK_TUR[t - 1].toLocaleLowerCase('tr')} bitince çekilir.</p>`}</section>`; };
   return `<div class="tk"><div class="tk-bas">${y.uc ? '<div class="uc-yer toren" data-uc="toren" data-tk="1"></div>' : ''}${w === null ? `<p>${s.kulup < 0 ? '18 takım, tek maç, kaybeden elenir.' : tkDurumu(s, s.kulup)}</p>` : `<div class="yildiz">${y.arma(w, 'iri')}<div><small>Türkiye Kupası şampiyonu</small><b>${y.esc(KULUPLER[w].ad)}</b></div></div>`}</div>
     <div class="tk-agac">${TK_TUR.map((_, t) => tur(t)).join('')}</div>
-    <p class="aciklama">Tek maç, beraberlikte penaltılar. Avrupa’da oynayan takımlar son 16 turundan katılır; aynı gece Avrupa maçı da olan takım kupaya ayrı kadroyla çıkabilir, Avrupa’da oynayanlar yorgundur. Final tarafsız sahadadır. Galibiyet ${coin(o.g)}, yenilgi ${coin(o.m)} coin; şampiyona ayrıca ${coin(TK_ODUL[0])}, finaliste ${coin(TK_ODUL[1])} coin.</p><p class="bilgi">Kupayı kazanan, gelecek sezon Avrupa Ligi’ne katılır. Ligi ilk ikide bitirirse Şampiyonlar Ligi’ne gider, Avrupa Ligi bileti lig üçüncüsüne kalır.</p></div>`;
+    <p class="aciklama">Tek maç, beraberlikte penaltılar. Avrupa’da oynayan takımlar son 16 turundan katılır; aynı gece Avrupa maçı da olan takım kupaya ayrı kadroyla çıkabilir, Avrupa’da oynayanlar yorgundur. Final tarafsız sahadadır. Galibiyet ${coin(o.g)}, yenilgi ${coin(o.m)} coin; şampiyona ayrıca ${coin(TK_ODUL[0])}, finaliste ${coin(TK_ODUL[1])} coin.</p><p class="bilgi">Kupayı kazanan, lig sırasından bağımsız olarak gelecek sezon Avrupa Ligi’ne katılır. Ligi ilk ikide bitirirse Şampiyonlar Ligi’nde oynar.</p></div>`;
 }
 /** Kupa kadrosu nasıl seçildi: 'oto', 'ayni', 'yedek' ya da 'ozel'. */
 export function kadroTuru(s) {

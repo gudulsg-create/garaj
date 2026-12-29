@@ -9,7 +9,7 @@ import { GERCEK } from './gercek.js';
 import { ARMA, armaResmi, armaYedek } from './arma.js';
 import { tanitimHtml, filmOynuyor } from './tanitim.js';
 import { tkTuru, tkMaci, tkSampiyonu, tkFinalisti, TK_ODUL } from './turkiye.js';
-import { tkDurumu, kupaKadroSec, kadroTuru } from './ui-turkiye.js';
+import { tkDurumu, kupaKadroSec, kadroTuru, biletler, biletNotu } from './ui-turkiye.js';
 import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPALAR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan, katilanlar } from './kupa.js';
 import { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, engel, pazarlik, pazarlikHak, geriYazi, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
 import { firsatBul, firsatEngel, firsatTeklif, firsatCek, enAz } from './firsat.js';
@@ -150,8 +150,8 @@ export function kurOyun(kok, { ortam = null } = {}) {
 
   // ---------- Lig ----------
   function puan() {
-    const t = puanDurumu(s.sonuc); const kr = krallik(s, krl);
-    return `<h2>${s.hafta ? `${s.hafta}. hafta sonunda` : 'Sezon başlıyor'}</h2><div class="ligiki"><div><table><thead><tr><th></th><th class="sol">Kulüp</th><th>O</th><th>Av</th><th>P</th><th class="frm">Son 5</th></tr></thead><tbody>${t.map((x, i) => `<tr class="${x.k === s.kulup ? 'ben' : ''}"><td>${i + 1}</td><td class="sol">${takimAc(x.k, `${arma(x.k, 'mini')}<span class="kad">${KULUPLER[x.k].ad}${menAd(x.k) ? `<small>${esc(menAd(x.k))}</small>` : ''}</span>`)}</td><td>${x.o}</td><td>${x.av > 0 ? '+' : ''}${x.av}</td><td><b>${x.p}</b></td><td class="frm">${x.form.slice(-5).map((f) => `<i class="${f}">${f}</i>`).join('')}</td></tr>`).join('')}</tbody></table></div>
+    const t = puanDurumu(s.sonuc); const kr = krallik(s, krl); const blt = biletler(s);
+    return `<h2>${s.hafta ? `${s.hafta}. hafta sonunda` : 'Sezon başlıyor'}</h2><div class="ligiki"><div><table><thead><tr><th></th><th class="sol">Kulüp</th><th>O</th><th>Av</th><th>P</th><th class="frm">Son 5</th></tr></thead><tbody>${t.map((x, i) => `<tr class="${x.k === s.kulup ? 'ben' : ''}"><td${blt.has(x.k) ? ` class="blt-${blt.get(x.k)}"` : ''}>${i + 1}</td><td class="sol">${takimAc(x.k, `${arma(x.k, 'mini')}<span class="kad">${KULUPLER[x.k].ad}${menAd(x.k) ? `<small>${esc(menAd(x.k))}</small>` : ''}</span>`)}</td><td>${x.o}</td><td>${x.av > 0 ? '+' : ''}${x.av}</td><td><b>${x.p}</b></td><td class="frm">${x.form.slice(-5).map((f) => `<i class="${f}">${f}</i>`).join('')}</td></tr>`).join('')}</tbody></table>${biletNotu()}</div>
       <div>
       ${bitti() ? '' : `<h3>${s.hafta + 1}. hafta</h3><ul class="skorlar">${FIKSTUR[s.hafta].map((m) => `<li class="${m.e === s.kulup || m.d === s.kulup ? 'ben' : ''}"><span>${KULUPLER[m.e].ad}</span><b>–</b><span>${KULUPLER[m.d].ad}</span></li>`).join('')}</ul>`}
       <h3>Krallık</h3><div class="sec"><button data-krl="gol" id="krl-gol" aria-pressed="${krl === 'gol'}">Gol</button><button data-krl="asist" id="krl-asist" aria-pressed="${krl === 'asist'}">Asist</button></div>${kr.length ? `<ol class="kral">${kr.map((x) => `<li class="${x.k === s.kulup ? 'ben' : ''}">${arma(x.k, 'mini')}<span>${esc(KULUPLER[x.k].oyuncular[x.i].ad)}</span><b>${x.n}</b></li>`).join('')}</ol>` : '<p class="aciklama">İlk maçtan sonra dolar.</p>'}${garajGencleri(s, { esc, arma })}</div></div>${altyapiDagilimi(s, { esc, arma, ad: (u) => g?.ad(u) ?? '' })}`;

@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { KULUPLER, LIG_N } from '../../src/oyunlar/lig/kadro.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, rakibi, HAFTA, KULUP_BILGI, ozetAdi, sezonSirasi } from '../../src/oyunlar/lig/sezon.js';
-import { kazanan, kupasi, geceAdi, katilanlar, KUPALAR, KUPA } from '../../src/oyunlar/lig/kupa.js';
+import { kazanan, kupasi, geceAdi, katilanlar, kupaKulupleri, geceMaclari, LIG_GECE, KUPALAR, KUPA } from '../../src/oyunlar/lig/kupa.js';
 import { TK_GECE, TK_ODUL, TK_PRIM, tkTuru, tkMaclari, tkMaci, tkSampiyonu, tkKaybi } from '../../src/oyunlar/lig/turkiye.js';
 import { sezonuKur, macOdulu, macOdulleri, coinHareketleri, MAC_ODUL, GUN_SAYISI } from '../../src/oyunlar/lig/grup.js';
 import { takvim, bekleyen, GUNLER } from '../../src/oyunlar/lig/takvim.js';
@@ -47,11 +47,16 @@ test('ödüller: galibiyet 5.000, yenilgi 1.000; şampiyon 20.000, finalist 10.0
   const o = coinHareketleri(s).filter((x) => /Türkiye Kupası/.test(x.ne)); const [f] = s.tk.m[4]; assert.deepEqual(o.map((x) => [s.sahip[x.u], x.n]), [[kazanan(f), 20_000], [kazanan(f) === f[0] ? f[1] : f[0], 10_000]]);
 });
 test('aynı kayıt her telefonda aynı kupayı verir', () => { const oz = (u) => { const s = sezonuKur(L(), GUN_SAYISI, u); return JSON.stringify([s.tk, s.sonuc, s.kasa, s.durum]); }; assert.equal(oz('a'), oz('d')); assert.equal(oz('a'), oz(null)); });
-test('kupa şampiyonu gelecek sezon Avrupa Ligi’ne katılır; ilk üçteyse bilet lig sırasına kalır', () => {
-  const l = Array.from({ length: LIG_N }, (_, i) => (i + 5) % LIG_N); assert.deepEqual(katilanlar(l), { sl: [5, 6], al: [7], kl: [8] }, 'kupasız eski kayıt');
-  assert.deepEqual(katilanlar([...l, 12]), { sl: [5, 6], al: [12], kl: [7] }); for (const w of [5, 6, 7]) assert.deepEqual(katilanlar([...l, w]), { sl: [5, 6], al: [7], kl: [8] }); assert.deepEqual(katilanlar([...l, 8]), { sl: [5, 6], al: [8], kl: [7] });
+test('gelecek sezon: lig 1. ve 2. Şampiyonlar, 3. Avrupa, 4. Konferans Ligi’ne; kupa şampiyonu Avrupa Ligi’ne ayrıca katılır', () => {
+  const l = Array.from({ length: LIG_N }, (_, i) => (i + 5) % LIG_N); const duz = { sl: [5, 6], al: [7], kl: [8] }; assert.deepEqual(katilanlar(l), duz, 'kupasız eski kayıt');
+  assert.deepEqual(katilanlar([...l, 12]), { sl: [5, 6], al: [7, 12], kl: [8] }); for (const w of [5, 6, 7]) assert.deepEqual(katilanlar([...l, w]), duz, 'zaten daha iyi ya da aynı kupada'); assert.deepEqual(katilanlar([...l, 8]), { sl: [5, 6], al: [7, 8], kl: [9] }, 'dördüncü kupayı alırsa Konferans bileti beşinciye geçer');
+});
+test('Avrupa Ligi’ndeki ikinci Türk takımı yabancı bir kulübün yerine girer: 36 takım, lig aşamasında iki Türk takımı eşleşmez, ilk sezon değişmez', () => {
+  const l = Array.from({ length: LIG_N }, (_, i) => i); const s = yeniSezon(-1, 'ek', 2, [...l, 12]); const K = s.kupa.al; const k = kupaKulupleri(K); assert.equal(new Set(k).size, 36); assert.deepEqual([...new Set(k)].filter((x) => x < LIG_N).sort((a, b) => a - b), [2, 12]); assert.equal(kupasi(s.kupa, 12), 'al'); assert.equal(kupasi(s.kupa, 2), 'al');
+  let n = 0; for (let g = 0; g < LIG_GECE; g++) for (const m of geceMaclari(K, g)) { assert.ok(m.e >= LIG_N || m.d >= LIG_N); if (m.e === 12 || m.d === 12) n++; } assert.equal(n, LIG_GECE); assert.equal(new Set(kupaKulupleri(yeniSezon(-1, 'ek').kupa.al)).size, 36); assert.equal(kupaKulupleri(yeniSezon(-1, 'ek').kupa.al).filter((x) => x < LIG_N).length, 1);
+  oyna(s); assert.equal(K.m.length, 13); assert.equal(s.tk.on.includes(12), false); assert.equal(takvim(s, 12).filter((x) => x.kupa === 'al').length >= LIG_GECE, true);
 });
 test('sezon sırası kupa şampiyonunu da taşır; sonraki sezon kupa kadrosu buna göre kurulur', () => {
-  let gordu = 0; for (const t of ['a2', 'a3', 'a7', 'a8', 'a11', 'a13']) { const s = oyna(yeniSezon(-1, t)); const o = sezonSirasi(s); const w = tkSampiyonu(s.tk); assert.equal(o.length, LIG_N + 1); assert.equal(o[LIG_N], w); assert.equal(new Set(o).size, LIG_N); const y = yeniSezon(-1, `${t}y`, 2, o); const c = kupasi(y.kupa, w); assert.equal(c, o.indexOf(w) < 2 ? 'sl' : 'al'); if (o.indexOf(w) > 3) gordu++; assert.equal(Object.values(y.kupa).flatMap((K) => Object.values(K.yer)).length, 4); }
+  let gordu = 0; for (const t of ['a2', 'a3', 'a7', 'a8', 'a11', 'a13']) { const s = oyna(yeniSezon(-1, t)); const o = sezonSirasi(s); const w = tkSampiyonu(s.tk); assert.equal(o.length, LIG_N + 1); assert.equal(o[LIG_N], w); assert.equal(new Set(o).size, LIG_N); const y = yeniSezon(-1, `${t}y`, 2, o); const c = kupasi(y.kupa, w); assert.equal(c, o.indexOf(w) < 2 ? 'sl' : 'al'); if (o.indexOf(w) > 3) gordu++; assert.equal(Object.values(y.kupa).flatMap((K) => Object.values(K.yer)).length, o.indexOf(w) < 3 ? 4 : 5); }
   assert.ok(gordu, 'lig sırasıyla bilet alamayan bir şampiyon da denendi'); const eski = oyna(yeniSezon(-1, 'e')); delete eski.tk; assert.equal(sezonSirasi(eski).length, LIG_N);
 });

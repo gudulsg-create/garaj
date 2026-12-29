@@ -347,3 +347,5 @@ main .hf-mac .mac-ac{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padd
 .kk-ayar b, .kk-ayar span { display: block; }
 .kk-ayar span { font-size: 15px; }
 .tk .aciklama + .bilgi { margin-top: 12px; }
+.blt-sl { --blt: light-dark(#2a6fd6, #7fb2ff); } .blt-al { --blt: light-dark(#d06a00, #ffa34d); } .blt-kl { --blt: light-dark(#127a4a, #56d590); }
+.lig tr td[class^="blt-"] { box-shadow: inset 4px 0 var(--blt); } .blt-not { margin: 12px 2px 18px; font-size: 14px; } .blt-not ul { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 4px 0; padding: 0; } .blt-not li { display: flex; align-items: center; gap: 6px; } .blt-not li::before { content: ''; width: 4px; height: 14px; background: var(--blt); } .blt-not p { margin: 0; color: var(--mut); }
