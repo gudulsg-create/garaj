@@ -346,3 +346,4 @@ main .hf-mac .mac-ac{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padd
 .kk-ayar p { margin: 0; }
 .kk-ayar b, .kk-ayar span { display: block; }
 .kk-ayar span { font-size: 15px; }
+.tk .aciklama + .bilgi { margin-top: 12px; }

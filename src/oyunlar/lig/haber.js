@@ -86,7 +86,7 @@ function kupaHaberi(s) {
 
 /** Türkiye Kupası gecesi: öteki sonuçlar ve sıradaki turun kurası. */
 function tkHaberi(s) {
-  const tur = tkTuru(s.kg - 1); const l = s.tk?.m[tur]; if (!l) return null; const yaz = (m) => `${skorYaz(m)}${m.length > 4 ? ` (pen. ${m[4]}-${m[5]})` : ''}`; const w = l.map(kazanan); if (tur === TK_FINAL) return { etiket: 'Türkiye Kupası', baslik: `Türkiye Kupası ${ekle(ad(w[0]), 'in')}`, ozet: `Finalin sonucu: ${yaz(l[0])}.`, govde: [], k: w[0] };
+  const tur = tkTuru(s.kg - 1); const l = s.tk?.m[tur]; if (!l) return null; const yaz = (m) => `${skorYaz(m)}${m.length > 4 ? ` (pen. ${m[4]}-${m[5]})` : ''}`; const w = l.map(kazanan); if (tur === TK_FINAL) return { etiket: 'Türkiye Kupası', baslik: `Türkiye Kupası ${ekle(ad(w[0]), 'in')}`, ozet: `Finalin sonucu: ${yaz(l[0])}.`, govde: [`${ad(w[0])} gelecek sezon Avrupa Ligi’ne katılma hakkı kazandı. Ligi ilk ikide bitirirse Şampiyonlar Ligi’nde oynar.`], k: w[0] };
   const G = (k) => KULUP_BILGI[k].guc; const s0 = l.map((m, i) => ({ m, w: w[i], z: w[i] === m[0] ? m[1] : m[0] })).sort((a, b) => G(b.z) - G(b.w) - G(a.z) + G(a.w))[0]; const kura = tkMaclari(s.tk, tur + 1).map(({ e, d }) => `${ad(e)} - ${ad(d)}`).join(', ');
   return { etiket: 'Türkiye Kupası', baslik: G(s0.z) - G(s0.w) >= 4 ? `Kupada sürpriz: ${ad(s0.w)}, ${ekle(ad(s0.z), 'i')} eledi` : `Kupada ${TK_TUR[tur + 1].toLocaleLowerCase('tr')} eşleşmeleri belli oldu`, ozet: `${l.map(yaz).join(', ')}.`, govde: [`${TK_TUR[tur + 1]} kurası: ${kura}.`], k: s0.w };
 }

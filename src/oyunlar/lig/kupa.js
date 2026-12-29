@@ -1,5 +1,5 @@
 // Garaj Ligi — Avrupa kupaları (saf): gerçek 2026-27 lig aşaması fikstürü, 36 takımlı tablo, eleme eşleşmeleri.
-import { KULUPLER } from './kadro.js';
+import { KULUPLER, LIG_N } from './kadro.js';
 import { AVRUPA } from './gercek-fikstur.js';
 import { zar } from './ortak.js';
 
@@ -20,8 +20,11 @@ const NO = new Map(KULUPLER.map((k, i) => [k.id, i]));
 const MAC = Object.fromEntries(Object.entries(AVRUPA).map(([c, l]) => [c, l.map((g) => (g ? g.split(' ').map((x) => x.split('-')) : []))]));
 /** Gerçek fikstürdeki Türk takımlarının yerleri. */
 const YER = { sl: ['gs', 'fb'], al: ['bjk'], kl: ['ts'] };
-/** İlk sezonda gerçek 2026-27 katılımı; sonra bir önceki sezonun ilk dördü (kulüp numaraları, birinciden sona). */
-export function katilanlar(onceki) { const l = onceki ?? ['gs', 'fb', 'bjk', 'ts'].map((id) => NO.get(id)); return { sl: l.slice(0, 2), al: l.slice(2, 3), kl: l.slice(3, 4) }; }
+/** İlk sezonda gerçek 2026-27 katılımı; sonra bir önceki sezonun sırası (kulüp numaraları, birinciden sona): ilk iki Şampiyonlar Ligi'ne, üçüncü Avrupa Ligi'ne, dördüncü Konferans Ligi'ne.
+ * Sıranın sonunda, 18 kulüpten sonra, Türkiye Kupası şampiyonu yazılıysa Avrupa Ligi bileti onundur; ilk ikideyse bilet lig üçüncüsüne kalır. */
+export function katilanlar(onceki) {
+  const l = onceki?.slice(0, LIG_N) ?? ['gs', 'fb', 'bjk', 'ts'].map((id) => NO.get(id)); const w = onceki?.[LIG_N]; const al = w === undefined || l.indexOf(w) < 2 ? l[2] : w; return { sl: l.slice(0, 2), al: [al], kl: [l.slice(2).find((k) => k !== al)] };
+}
 /** Kupalar: {c, yer: gerçek fikstürdeki Türk takımının yerine kimin oynadığı, cek: eleme kurası, m: oynanan geceler}. */
 export function kupaKur(tohum, katilan) {
   return Object.fromEntries(Object.keys(KUPA).map((c) => { const r = zar(`${tohum}|kura|${c}`); return [c, { c, yer: Object.fromEntries(YER[c].map((id, i) => [id, katilan[c][i]])), cek: Array.from({ length: 8 }, () => (r() < 0.5 ? 0 : 1)), m: [] }]; }));

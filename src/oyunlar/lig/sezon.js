@@ -2,7 +2,7 @@
 import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
 import { SUPER_LIG } from './gercek-fikstur.js';
 import { kupaKur, katilanlar, geceMaclari, penaltilar, kazanan, hizliSkor, kupaMaci, KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE } from './kupa.js';
-import { tkKur, tkTuru, tkMaclari, tkMaci, TK_FINAL, TK_PRIM } from './turkiye.js';
+import { tkKur, tkTuru, tkMaclari, tkMaci, tkSampiyonu, TK_FINAL, TK_PRIM } from './turkiye.js';
 import { ilkKasa, macGeliri, gelir, gencGeliri, botTransfer } from './transfer.js';
 import { firsatAc, firsatKapat } from './firsat.js';
 import { GERCEK } from './gercek.js';
@@ -57,7 +57,9 @@ export const hocaKati = (s, k) => (yeniDenge(s) && k < N ? Math.round((HOCA_GUC 
 export function gucEki(s, k, on, dizilis, ev) { const e = k < N && yeniDenge(s) ? kadroEtkisi(s, k, on, dizilis, ev).toplam : 0; const h = hocaKati(s, k); const seri = girisEtkisi(s, k).guc; return (o) => hocaGucu(s, k, o, h) + e + seri; }
 export const hedefYazi = (h) => (h === 1 ? 'Şampiyon ol' : h === 15 ? 'Ligde kal (ilk 15)' : `İlk ${h}'${{ 3: 'te', 4: 'te', 8: 'de', 12: 'de' }[h]} bitir`);
 
-/** Yeni sezon. onceki: bir önceki sezonun sıralaması (kupa hakkı kulüpte kalır). */
+/** Biten sezonun gelecek sezona kalan sırası: 18 kulüp ve sonda, varsa, Türkiye Kupası şampiyonu. */
+export const sezonSirasi = (s) => { const w = tkSampiyonu(s.tk); return [...puanDurumu(s.sonuc).map((x) => x.k), ...(w === null ? [] : [w])]; };
+/** Yeni sezon. onceki: bir önceki sezonun sezonSirasi (kupa hakkı kulüpte kalır). */
 export function yeniSezon(kulup, tohum, no = 1, onceki = null) {
   kadroKur([]); const durum = KULUPLER.slice(0, N).map((k) => { const [, o, p] = GERCEK.puan[k.id]; return k.oyuncular.map(() => ({ ...bosDurum(), moral: Math.round(46 + (p / o) * 9) })); }); // moral gerçek ligdeki puanla başlar
   const s = { v: 3, no, kulup, tohum, hafta: 0, kg: 0, sonuc: [], durum, kasa: durum.map((_, k) => ilkKasa(k)), tr: [], ek: {}, kupa: kupaKur(tohum, katilanlar(onceki)), taktik: { ...VARSAYILAN, dizilis: '4-3-3' }, on: null, sonMac: null, ilkMac: null };

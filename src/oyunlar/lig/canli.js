@@ -3,7 +3,7 @@
 import { KULUPLER } from './kadro.js';
 import { girisUcreti } from './transfer.js';
 import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
-import { puanDurumu } from './sezon.js';
+import { sezonSirasi } from './sezon.js';
 import { firsatTur, firsatTurlu, FIRSAT_ARA } from './firsat.js';
 import { ALTYAPI_AN } from './altyapi.js';
 
@@ -111,7 +111,7 @@ export function canliKur(G) {
       if (x === 'ac' && !aciliyor) {
         const n = Number(document.getElementById('g-gun').value); if (!(n >= 2 && n <= 8)) return; const bas = aksam(G.simdi(), n); const son = s && gun() >= GUN_SAYISI ? s : null; const yeni = no + 1; aciliyor = true;
         // Sıra o anda yeniden okunur; okunamazsa sezon açılmaz, çünkü açılan sezonun sırası değiştirilemez.
-        G.sira().then((l) => { if (!l.length) throw new Error('boş sıra'); hata = ''; yaz({ [`lig/sezon/${yeni}`]: sezonKaydi({ bas, sira: l.map((y) => y.u), puan: l.map((y) => y.puan), onceki: son ? puanDurumu(son.sonuc).map((y) => KULUPLER[y.k].id) : null, tohum: kimlik(), v: ben }) }); }).catch(() => { hata = 'Sıralama okunamadı, sezon açılmadı. Bağlantını denetleyip yeniden dene.'; degisti(); }).finally(() => { aciliyor = false; });
+        G.sira().then((l) => { if (!l.length) throw new Error('boş sıra'); hata = ''; yaz({ [`lig/sezon/${yeni}`]: sezonKaydi({ bas, sira: l.map((y) => y.u), puan: l.map((y) => y.puan), onceki: son ? sezonSirasi(son).map((k) => KULUPLER[k].id) : null, tohum: kimlik(), v: ben }) }); }).catch(() => { hata = 'Sıralama okunamadı, sezon açılmadı. Bağlantını denetleyip yeniden dene.'; degisti(); }).finally(() => { aciliyor = false; });
       }
     },
     dinle(f) { bildir = f; },

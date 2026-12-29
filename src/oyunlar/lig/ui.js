@@ -3,14 +3,14 @@ import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } from './motor.js';
 import { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
 import { tribunEkrani } from './ui-tribun.js';
-import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn } from './sezon.js';
+import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn, sezonSirasi } from './sezon.js';
 import { sahneKur } from './uc/sahne3.js';
 import { GERCEK } from './gercek.js';
 import { ARMA, armaResmi, armaYedek } from './arma.js';
 import { tanitimHtml, filmOynuyor } from './tanitim.js';
 import { tkTuru, tkMaci, tkSampiyonu, tkFinalisti, TK_ODUL } from './turkiye.js';
 import { tkDurumu, kupaKadroSec, kadroTuru } from './ui-turkiye.js';
-import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPALAR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan } from './kupa.js';
+import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPALAR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan, katilanlar } from './kupa.js';
 import { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, engel, pazarlik, pazarlikHak, geriYazi, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
 import { firsatBul, firsatEngel, firsatTeklif, firsatCek, enAz } from './firsat.js';
 import { sezonuKur, temizKarar, kadroYaz, menajerler, GUN_SAYISI, LIG_ODUL, macOdulu, macOdulleri, MAC_ODUL, MAC_ODUL_AD, otoListe, listeEksigi } from './grup.js';
@@ -71,13 +71,13 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const kadrom = () => ben().oyuncular.filter((o) => !o.gitti);
   /** Sezon bitince ödüller bir kez yazılır: lig ve kupa şampiyonluğu. */
   const oduller = () => { const l = []; const yer = puanDurumu(s.sonuc).findIndex((x) => x.k === s.kulup); if (yer < 3) l.push([['Süper Lig şampiyonluğu', 'Süper Lig ikinciliği', 'Süper Lig üçüncülüğü'][yer], LIG_ODUL[yer]]); const c = kupasi(s.kupa, s.kulup); if (c && kupaSampiyonu(s.kupa[c]) === s.kulup) l.push([`${KUPA[c].ad} şampiyonluğu`, KUPA[c].coin]); if (tkSampiyonu(s.tk) === s.kulup) l.push(['Türkiye Kupası şampiyonluğu', TK_ODUL[0]]); if (tkFinalisti(s.tk) === s.kulup) l.push(['Türkiye Kupası finali', TK_ODUL[1]]); return l; };
-  const sezonSonu = () => { if (g || !bitti() || s.odendi) return; s.odendi = 1; coin += oduller().reduce((t, x) => t + x[1], 0); onceki = puanDurumu(s.sonuc).map((x) => x.k); sezonNo = s.no + 1; cuzdanYaz(); };
+  const sezonSonu = () => { if (g || !bitti() || s.odendi) return; s.odendi = 1; coin += oduller().reduce((t, x) => t + x[1], 0); onceki = sezonSirasi(s); sezonNo = s.no + 1; cuzdanYaz(); };
   const benimMac = (h) => FIKSTUR[h].find((m) => m.e === s.kulup || m.d === s.kulup);
 
   // ---------- Kulüp seçimi ----------
   /** 18 arma halkası: dokununca kulüp seçilir, ortada o kulübün futbolcusu durur. */
   const halka = (k) => `<div class="halka"><div class="orta3">${uc ? '<div class="uc-yer" data-uc="vitrin"></div>' : ''}</div>${KULUPLER.slice(0, LIG_N).map((x, i) => { const a = (i / LIG_N) * Math.PI * 2 - Math.PI / 2; return `<button id="r-${i}" data-kulup="${i}" data-halka="1" aria-label="${x.ad}" aria-pressed="${i === k}" style="left:${(50 + Math.cos(a) * 42).toFixed(2)}%;top:${(50 + Math.sin(a) * 42).toFixed(2)}%">${arma(i)}</button>`; }).join('')}</div><div class="secili" aria-live="polite">${arma(k, 'orta')}<b>${KULUPLER[k].ad}</b><span>Hedef: ${hedefYazi(KULUP_BILGI[k].hedef)}</span><strong>${KULUP_BILGI[k].guc}<small>güç</small></strong></div>`;
-  const kupaAdi = (k) => { if (onceki) { const n = onceki.indexOf(k); return n < 4 ? KUPA.sl.ad : n < 6 ? KUPA.al.ad : n < 8 ? KUPA.kl.ad : ''; } return { gs: KUPA.sl.ad, fb: KUPA.sl.ad, bjk: KUPA.al.ad, ts: KUPA.kl.ad }[KULUPLER[k].id] ?? ''; };
+  const kupaAdi = (k) => { const c = Object.entries(katilanlar(onceki)).find(([, l]) => l.includes(k))?.[0]; return c ? KUPA[c].ad : ''; };
   function secim() {
     const l = KULUP_BILGI.map((_, i) => i).sort((a, b) => KULUP_BILGI[a].sira - KULUP_BILGI[b].sira);
     return `<section class="secim"><div class="sec ust3"><button aria-pressed="true">Tek başına</button><button data-is="prova" id="prova" aria-pressed="false">Grup provası</button></div><h2>Kulübünü seç</h2><p>Güçlü kulüpten daha çok şey beklenir. Sıralar gerçek Süper Lig'den, ${GERCEK.hafta}. hafta sonu.</p><p class="bilgi">Sezona giriş ${GIRIS} coin. Denemede ${coin.toLocaleString('tr-TR')} oyun coinin var; Garaj’daki bakiyene dokunmaz.${onceki ? ` Bu ${sezonNo}. sezon, kupa hakları geçen sezonun sıralamasından geliyor.` : ''}</p>${halka(secKulup ?? l[0])}

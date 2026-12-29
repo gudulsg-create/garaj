@@ -17,7 +17,7 @@ export const DUYURULAR = [
   { id: 'lig-1-kupa-ceyrek', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-12T20:30:00'), asama: [{ bit: duyuruAni('2027-01-14T20:30:00'), baslik: 'Türkiye Kupası: Çeyrek final kurası çekildi', alt: 'Eşleşmeler Lig sekmesinde, Kupalar bölümünde. Maçlar 21 Ocak 20.30’da.' }] },
   { id: 'lig-1-kupa-yari', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-21T20:30:00'), asama: [{ bit: duyuruAni('2027-01-23T20:30:00'), baslik: 'Türkiye Kupası: Yarı final kurası çekildi', alt: 'Kalan dört takım Lig sekmesinde, Kupalar bölümünde. Maçlar 29 Ocak 20.30’da.' }] },
   { id: 'lig-1-kupa-finalistler', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-29T20:30:00'), asama: [{ bit: duyuruAni('2027-01-31T20:30:00'), baslik: 'Türkiye Kupası: Finalistler belli oldu', alt: 'Kupanın iki finalisti Lig sekmesinde, Kupalar bölümünde. Final 6 Şubat 20.30’da.' }] },
-  { id: 'lig-1-kupa-final', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-02-06T00:00:00'), asama: [{ bit: duyuruAni('2027-02-06T20:30:00'), baslik: 'Türkiye Kupası finali bu akşam 20.30’da', alt: 'Kazanan kulübün menajeri 20.000 coin alır.' }] },
+  { id: 'lig-1-kupa-final', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-02-06T00:00:00'), asama: [{ bit: duyuruAni('2027-02-06T20:30:00'), baslik: 'Türkiye Kupası finali bu akşam 20.30’da', alt: 'Kazanana 20.000 coin ve gelecek sezon için Avrupa Ligi bileti var.' }] },
 ];
 /** z anında gösterilecek duyuru ya da null. → {id, simge, href, dugme, baslik, alt} */
 export function sabitDuyuru(z) {

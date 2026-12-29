@@ -30,3 +30,6 @@ test('kupa kadrosu seçimi: iki maç da yazılır, seçilen kadronun türü ve t
   s.on2 = yedekOn(s, 0, s.taktik.dizilis, s.on); assert.equal(kadroTuru(s), 'yedek'); assert.match(kupaKadroSec(s, true, y), /data-is="kkyedek"[^>]*aria-pressed="true"/); s.on2 = [...s.on]; assert.equal(kadroTuru(s), 'ayni'); s.on2[3] = yedekOn(s, 0, s.taktik.dizilis, s.on)[3]; assert.equal(kadroTuru(s), 'ozel');
   assert.doesNotMatch(kupaKadroSec(s, false, y), /kkyedek/); kupaOyna(s); assert.equal(kupaKadroSec(s, true, y), '');
 });
+test('Avrupa bileti kupa sayfasında, şampiyonun durumunda ve final haberinde yazar', () => {
+  const s = yeniSezon(0, 'blt'); assert.match(kupaEkrani(s, 'tk', y.arma, y), /gelecek sezon Avrupa Ligi/); sonra(s, 4); assert.match(tkDurumu(s, tkSampiyonu(s.tk)), /Avrupa bileti/); assert.match(JSON.stringify(haberler(s).find((x) => x.etiket === 'Türkiye Kupası' && !x.mac)), /gelecek sezon Avrupa Ligi/);
+});
