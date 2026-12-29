@@ -24,3 +24,9 @@ test('kupa gecesinin haberi sonuçları ve sıradaki kurayı yazar; aynı gece i
 test('fikstür sayfasında kupa satırları ve bekleyen turlar görünür', () => {
   const s = yeniSezon(0, 'fk'); for (const id of [0, KULUP_BILGI.findIndex((x) => x.sira === 18)]) { const h = fiksturEkrani(s, id, y); assert.match(h, /Türkiye Kupası/); assert.doesNotMatch(h, TEMIZ); } sonra(s, 4); const w = tkSampiyonu(s.tk); const h = fiksturEkrani(s, w, y); assert.match(h, /Final, tarafsız saha/); assert.doesNotMatch(h, TEMIZ); assert.equal(TK_GECE.length, 5);
 });
+test('kupa kadrosu seçimi: iki maç da yazılır, seçilen kadronun türü ve tek dokunuşla yedek düğmesi görünür', async () => {
+  const { kupaKadroSec, kadroTuru } = await import('../../src/oyunlar/lig/ui-turkiye.js'); const { yedekOn } = await import('../../src/oyunlar/lig/sezon.js'); const s = yeniSezon(0, 'ks'); while (!(kupaSirasi(s) && s.kg === TK_GECE[1])) if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s);
+  s.donus = true; assert.equal(kadroTuru(s), 'oto'); let h = kupaKadroSec(s, true, y); assert.match(h, /data-kk="0"[^>]*aria-pressed="false"/); assert.match(h, /data-kk="1"[^>]*aria-pressed="true"/); assert.match(h, /data-is="kkyedek"/); assert.match(h, /Yardımcı antrenör/); assert.doesNotMatch(h, TEMIZ);
+  s.on2 = yedekOn(s, 0, s.taktik.dizilis, s.on); assert.equal(kadroTuru(s), 'yedek'); assert.match(kupaKadroSec(s, true, y), /data-is="kkyedek"[^>]*aria-pressed="true"/); s.on2 = [...s.on]; assert.equal(kadroTuru(s), 'ayni'); s.on2[3] = yedekOn(s, 0, s.taktik.dizilis, s.on)[3]; assert.equal(kadroTuru(s), 'ozel');
+  assert.doesNotMatch(kupaKadroSec(s, false, y), /kkyedek/); kupaOyna(s); assert.equal(kupaKadroSec(s, true, y), '');
+});

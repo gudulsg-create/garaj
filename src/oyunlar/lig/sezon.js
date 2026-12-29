@@ -80,9 +80,10 @@ export function botTaktik(s, ben, rakip, ev) {
 }
 const kur = (s, k, durum, on, yedek, t, ev) => { const yer = yerler(t.dizilis); const prim = primMorali(s, k); const dinc = girisEtkisi(s, k).kond; const ekle = gucEki(s, k, on, t.dizilis, ev); const al = (i) => { const o = KULUPLER[k].oyuncular[i]; const hoca = ekle(o); return { o, kond: dinc ? Math.min(100, durum[i].kond + dinc) : durum[i].kond, moral: durum[i].moral + prim, ...(hoca ? { hoca } : {}) }; }; return { t, on: on.map((i, n) => (i === null ? null : { ...al(i), yer: yer[n] })).filter(Boolean), yedek: yedek.map(al) }; };
 const durumu = (s, k) => (k < N ? s.durum[k] : KULUPLER[k].oyuncular.map((o) => ({ ...bosDurum(), kond: 93, gitti: o.gitti })));
-export function taraf(s, k, rakip, ev) {
+/** ikinci: kulübün aynı geceki ikinci maçı; menajerin kupa kadrosu, yoksa otoda o anki en dinç 11, o da yoksa ilk maçın kadrosu çıkar. */
+export function taraf(s, k, rakip, ev, ikinci = false) {
   const ant = s.ant?.[k]; const ek = yeniKural(s) ? { gorevli: (g, l) => gorevli(s, k, g, l) } : {}; const D = durumu(s, k); const m = s.menajer?.[k] ?? (k === s.kulup ? s : null);
-  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); return { ...kur(s, k, D, on, yedekler(KULUPLER[k], D, on), m.taktik, ev), ...ek, ant, on11: on }; }
+  if (m) { const on = duzelt(KULUPLER[k], D, m.taktik.dizilis, !ikinci ? m.on : m.on2 ?? (m.donus ? enIyiOn(KULUPLER[k], D, m.taktik.dizilis) : m.on)); return { ...kur(s, k, D, on, yedekler(KULUPLER[k], D, on), m.taktik, ev), ...ek, ant, on11: on }; }
   const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(s, k, D, on, yedek, t, ev), ...ek, ant, on11: on };
 }
 /** Kulübün iç sahadaki tribün baskısı 0–1: stat büyüklüğü ve son 5 maçı; coinle yapılan destek bunu 1'in üstüne de çıkarabilir. */
@@ -104,6 +105,8 @@ export function macPuani(x, i, j, dk, mv, pay) {
 /** Haftanın 11'i, Garaj'daki gibi 4-4-2: [[kulüp, oyuncu, puan]]. Kanatlar hem orta sahada hem forvette sayılır. */
 export function haftaninOnbiri(aday) { const l = [...aday].sort((a, b) => b.p - a.p || a.k - b.k || a.i - b.i); const al = new Set(); return [['K', 1], ['D', 4], ['O', 4], ['F', 2]].flatMap(([m, n]) => l.filter((x) => x.mv.includes(m) && !al.has(x)).slice(0, n).map((x) => { al.add(x); return [x.k, x.i, Math.round(x.p)]; })); }
 
+/** 90 dakikanın oyuncudan götürdüğü kondisyon. */
+const yorgunluk = (oy, t) => (oy.mv === 'K' ? 3 : 14 + (t.baski - 50) * 0.06 + (t.tempo - 50) * 0.04 + Math.max(0, (oy.yas ?? 22) - 30) * 0.6);
 /** Bir günlük toparlanma. */
 const toparla = (x) => Math.round(kis(x + 9 + (100 - x) * 0.09, 30, 100) * 10) / 10;
 /** Bir maçın kulübe etkisi: goller, kartlar, sakatlık, yorgunluk, moral. Kupada sarı kart birikmez, gol ayrı yazılır. tk: Türkiye Kupası maçı. yorgun: aynı gece bir maçı daha var, toparlanma ondan sonra. */
@@ -112,12 +115,20 @@ function etkile(s, k, i, x, t, lig, aday, { tk = false, yorgun = false } = {}) {
   for (const o of x.olay) if (o.t === i) { const d = D[o.o]; if (o.tur === 'gol' || o.tur === 'penalti') { d[G] = (d[G] ?? 0) + 1; if (o.o2 != null && lig) D[o.o2].asist++; } if (o.tur === 'sari' && lig && ++d.sari % 4 === 0) d.ceza = 1; if (o.tur === 'ikinci') d.ceza = 1; if (o.tur === 'kirmizi') d.ceza = 2; if (o.tur === 'sakat') d.sakat = 2 + karma(`${an}|${o.o}`) % 5; }
   const yeniCeza = new Set(x.olay.filter((o) => o.t === i && ['sari', 'ikinci', 'kirmizi', 'sakat'].includes(o.tur)).map((o) => o.o));
   D.forEach((o, j) => {
-    if (o.gitti) return; const dk = x.sure[i][j] ?? 0; const oy = KULUPLER[k].oyuncular[j]; const yas = oy.yas ?? 22; if (aday && dk >= 30) aday.push({ k, i: j, mv: oy.mv, p: macPuani(x, i, j, dk, oy.mv, zar(`${s.tohum}|puan|${s.hafta}|${k}|${j}`)()) });
-    if (dk) { if (lig) o.mac++; o.kond -= dk / 90 * (oy.mv === 'K' ? 3 : 14 + (t.baski - 50) * 0.06 + (t.tempo - 50) * 0.04 + Math.max(0, yas - 30) * 0.6); o.moral += puan * 5 + 1; } else o.moral += puan * 2 - (o.sakat ? 0 : 1);
+    if (o.gitti) return; const dk = x.sure[i][j] ?? 0; const oy = KULUPLER[k].oyuncular[j]; if (aday && dk >= 30) aday.push({ k, i: j, mv: oy.mv, p: macPuani(x, i, j, dk, oy.mv, zar(`${s.tohum}|puan|${s.hafta}|${k}|${j}`)()) });
+    if (dk) { if (lig) o.mac++; o.kond -= dk / 90 * yorgunluk(oy, t); o.moral += puan * 5 + 1; } else o.moral += puan * 2 - (o.sakat ? 0 : 1);
     if (cezali.has(j) && o.ceza) o.ceza--; if (o.sakat && !yeniCeza.has(j)) o.sakat--;
     o.kond = yorgun ? Math.max(30, o.kond) : toparla(o.kond); o.moral = Math.round(kis(o.moral + (55 - o.moral) * 0.06, 5, 100));
   });
 }
+/** Kulübün bu gece hem Avrupa hem Türkiye Kupası maçı varsa kupa maçı {e, d}, yoksa null. */
+export const ikiMac = (s, k) => (k >= 0 && kupaSirasi(s) && kupaMaci(s.kupa, k, s.kg) ? tkMaci(s.tk, k, tkTuru(s.kg)) : null);
+/** Bakan kulübün, Avrupa maçını bugünkü 11'iyle 90 dakika oynadıktan sonra beklenen durumu. */
+export const tahminiDurum = (s) => s.durum[s.kulup].map((d, i) => (s.on.includes(i) ? { ...d, kond: Math.max(30, Math.round((d.kond - yorgunluk(KULUPLER[s.kulup].oyuncular[i], s.taktik)) * 10) / 10) } : d));
+/** Bakan kulübün kupa maçına çıkması beklenen 11'i. */
+export const kupaOn = (s) => (s.on2 ? duzelt(KULUPLER[s.kulup], s.durum[s.kulup], s.taktik.dizilis, s.on2) : s.donus ? enIyiOn(KULUPLER[s.kulup], tahminiDurum(s), s.taktik.dizilis) : [...s.on]);
+/** Verilen 11'in dışında kalanlardan en iyi 11; yetmeyen yeri as oyuncu doldurur. */
+export function yedekOn(s, k, dizilis, on) { const D = s.durum[k]; return duzelt(KULUPLER[k], D, dizilis, enIyiOn(KULUPLER[k], D.map((d, i) => (on.includes(i) ? { ...d, gitti: true } : d)), dizilis)); }
 const macOzeti = (m, x, A, B, hakem, ek) => ({ e: m.e, d: m.d, ...x, sure: undefined, hakem: hakem.ad, t: [A.t, B.t], on: [A.on11, B.on11], ...ek });
 /** İlk 11'lerin kaptanları: [ev, deplasman] oyuncu sırası. */
 const kaptanlar = (s, m, A, B) => [[m.e, A], [m.d, B]].map(([k, x]) => gorevli(s, k, 'kaptan', x.on.map((y) => y.o)));
@@ -169,7 +180,7 @@ export function kupaOyna(s) {
   let ikinci = null; if (tkL.length) {
     const sonTur = tur === TK_FINAL; const l = [];
     for (const m of tkL) {
-      const ad = `${s.tohum}|tk${tur}|${m.e}-${m.d}`; const A = taraf(s, m.e, m.d, !sonTur); const B = taraf(s, m.d, m.e, false); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = HAKEM[karma(`${ad}|hakem`) % 3];
+      const ad = `${s.tohum}|tk${tur}|${m.e}-${m.d}`; const A = taraf(s, m.e, m.d, !sonTur, oynadi.has(m.e)); const B = taraf(s, m.d, m.e, false, oynadi.has(m.d)); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = HAKEM[karma(`${ad}|hakem`) % 3];
       const x = macOyna(A, B, ad, { hakem, ayrinti: bizim || !!s.grup, tarafsiz: sonTur, saha: sahaEtkisi(s, m), denge: yeniDenge(s) }); const pen = x.skor[0] === x.skor[1] ? penaltilar(ad) : null; const kayit = [m.e, m.d, ...x.skor, ...(pen ?? [])]; l.push(kayit); (s.sonT ??= {})[m.e] = A.t; s.sonT[m.d] = B.t;
       [m.e, m.d].forEach((k, i) => { oynadi.add(k); etkile(s, k, i, x, [A.t, B.t][i], false, null, { tk: true }); gencGeliri(s, k, [A.on11, B.on11][i]); gelir(s, k, kazanan(kayit) === k ? TK_PRIM[tur] : 0); if (sonTur) primBitti(s, k); });
       ozetle(s, { kupa: 'tk', gece: tur, e: m.e }, x); birlikYaz(s, m.e, A.on11); birlikYaz(s, m.d, B.on11); if (bizim) ikinci = macOzeti(m, x, A, B, hakem, { h: s.hafta, kg: gece, kupa: 'tk', gece: tur, pen, kap: kaptanlar(s, m, A, B) });
@@ -178,7 +189,7 @@ export function kupaOyna(s) {
   }
   destekGunu(s, oynanan, final);
   for (let k = 0; k < N; k++) if (!oynadi.has(k)) for (const o of s.durum[k]) if (!o.gitti) o.kond = toparla(o.kond); // maçı olmayan dinlenir, sakatlık ve ceza yalnız maçla azalır
-  s.kg++; firsatAc(s); s.ilkMac = benim && ikinci ? benim : null; if (benim || ikinci) s.sonMac = ikinci ?? benim; return benim ?? ikinci;
+  s.kg++; firsatAc(s); s.on2 = null; s.ilkMac = benim && ikinci ? benim : null; if (benim || ikinci) s.sonMac = ikinci ?? benim; return benim ?? ikinci;
 }
 
 /** Puan durumu: [{k, o, g, b, m, a, y, av, p, form}] */

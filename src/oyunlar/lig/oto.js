@@ -39,6 +39,7 @@ export function otoUygula(s, k, m, elle = '') {
   if (oto('d')) {
     const secili = oto('k') ? null : m.on; const l = Object.keys(DIZILIS).map((d) => ({ d, ...dizilisGucu(k, D, d, secili) })); const en = l.reduce((x, y) => (y.guc > x.guc + 1e-9 ? y : x)); m.taktik.dizilis = en.d; m.on = en.on;
   }
+  if (oto('k')) m.donus = true; else delete m.donus; // aynı gece ikinci maç varsa yorulanlar dinlenir
   if (oto('k')) { if (!oto('d')) m.on = enIyiOn(KULUPLER[k], D, m.taktik.dizilis); }
   m.on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); const dene = (l, yaz) => { let en = null; for (const x of l) { const a = { ...m.taktik, ...yaz(x) }; const n = deger2(a, b, fark); if (!en || n > en.n + 1e-9) en = { x: yaz(x), n }; } Object.assign(m.taktik, en.x); };
   if (oto('t')) { dene(Object.keys(TARZ), (tarz) => ({ tarz })); m.neden.t = biliyor ? 'Rakibin son maçına ve gücüne göre seçildi.' : 'Rakibin henüz maçı yok, kadrona göre seçildi.'; }
