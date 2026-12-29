@@ -22,11 +22,11 @@ test('Avrupa maçlarının ödülü kupaya göre değişir', () => {
   const n = (kupa) => [[[2, 0]], [[1, 1]], [[0, 1]], [[1, 1], [4, 2]], [[1, 1], [2, 4]]].map(([skor, pen]) => macOdulu({ e: 1, d: 2, skor, pen, kupa }, 1).n);
   assert.deepEqual(n('sl'), [35000, 12000, 3000, 35000, 12000]); assert.deepEqual(n('al'), [9000, 3000, 1000, 9000, 3000]); assert.deepEqual(n('kl'), [7000, 1000, 500, 7000, 1000]);
   const s = sezonuKur({ ...L, sira: ['a', 'b', 'c', 'e'], tercih: { ...L.tercih, e: 'ts' } }, GUN_SAYISI); const l = macOdulleri(s); const tutar = { sl: [35000, 12000, 3000], al: [9000, 3000, 1000], kl: [7000, 1000, 500], lig: [3000, 1000, 300] };
-  for (const [u, c] of [['a', 'sl'], ['b', 'sl'], ['c', 'al'], ['e', 'kl']]) { const t = new Map(takvim(s, s.sahip[u]).map((m) => [m.gun, m])); const x = l.filter((y) => y.u === u); assert.ok(x.filter((y) => t.get(y.gun).kupa === c).length >= 6); for (const y of x) assert.ok(tutar[t.get(y.gun).kupa ?? 'lig'].includes(y.n)); }
+  for (const [u, c] of [['a', 'sl'], ['b', 'sl'], ['c', 'al'], ['e', 'kl']]) { const t = new Map(takvim(s, s.sahip[u]).filter((m) => m.kupa !== 'tk').map((m) => [m.gun, m])); const x = l.filter((y) => y.u === u && y.kupa !== 'tk'); assert.ok(x.filter((y) => t.get(y.gun).kupa === c).length >= 6); for (const y of x) assert.ok(tutar[t.get(y.gun).kupa ?? 'lig'].includes(y.n)); }
 });
 test('her üyenin oynanan her maçı, lig ve Avrupa, bir kez ödül alır', () => {
   assert.deepEqual(macOdulleri(sezonuKur(L, 0)), []);
-  for (const gun of [1, 9, GUN_SAYISI]) { const s = sezonuKur(L, gun); const l = macOdulleri(s); assert.equal(new Set(l.map((x) => `${x.u}|${x.gun}`)).size, l.length); assert.ok(l.every((x) => x.gun < gun));
+  for (const gun of [1, 9, GUN_SAYISI]) { const s = sezonuKur(L, gun); const l = macOdulleri(s); assert.equal(new Set(l.map((x) => `${x.u}|${x.gun}|${x.kupa === 'tk'}`)).size, l.length); assert.ok(l.every((x) => x.gun < gun));
     for (const [u, k] of Object.entries(s.sahip)) assert.equal(l.filter((x) => x.u === u).length, takvim(s, k).filter((m) => m.skor).length); }
   const s = sezonuKur(L, GUN_SAYISI); const l = macOdulleri(s).filter((x) => x.u === 'a'); assert.ok(l.length > 34, 'Avrupa maçları da sayılır');
   const lig = s.sonuc.flat().filter(([e, d]) => e === s.sahip.a || d === s.sahip.a).map(([e, , x, y]) => (x === y ? 1000 : (x > y) === (e === s.sahip.a) ? 3000 : 300)); assert.equal(son(l.slice()) >= lig.reduce((a, b) => a + b, 0), true);

@@ -8,7 +8,9 @@ import { KMASA } from '../masa/kmasa-mantik.js';
 import { MASA_OYUNLARI } from '../masa/masa-mantik.js';
 import { gunYazisi } from './onemli-gun.js';
 
-const EN_COK = 60; const ARA = 2 * 3600_000; const LIG_GALIP = 3000; // ligde ve kupalarda galibiyetin en küçük ödülü
+const EN_COK = 60; const ARA = 2 * 3600_000; const LIG_GALIP = 3000; const KUPA_GALIP = [5000, 7000, 9000, 35_000]; // galibiyet ödülleri; kupa gecesinde 3.000 galibiyet değildir
+/** Garaj Ligi'nin kupa geceleri (maç günü numarası). */
+export const LIG_KUPA_GUN = [4, 8, 10, 13, 16, 19, 23, 25, 29, 33, 38, 41, 45];
 const ODA = { hain: 'Sitede Hain Var', sucortagi: 'Suç Ortağı', kimfarkli: 'Kim Farklı?', ajansensin: 'Ajan Sensin', kapis: 'Kapış!', kacak: 'Kaçak Puf Yarışı', kafatopu: 'Kafa Topu', dovus: 'Garaj Dövüşü' };
 const TEK = Object.fromEntries(TEKLER.map(([id, , ad]) => [id, ad])); const SKORLU = ['kafatopu', 'dovus'];
 export const oyunAdi = (id) => ODA[id] ?? TEK[id] ?? (KMASA[id] ?? MASA_OYUNLARI[id])?.ad ?? 'Garaj Ligi';
@@ -40,8 +42,8 @@ function rekorKartlari(d) {
 }
 /** Garaj Ligi'nin oynanan maç günleri: ödül kayıtlarından kim kazandı, kim kazanamadı. */
 function ligGunleri(d) {
-  const g = {}; for (const [id, h] of Object.entries(d.hediye ?? {})) { const m = /^mac(\d+)-(\d+)-/.exec(id); if (m && d.uyeler?.[h?.u] && Number.isFinite(h.z)) (g[`${m[1]}-${m[2]}`] ??= []).push(h); }
-  return Object.entries(g).map(([k, l]) => { const [no, gun] = k.split('-').map(Number); l.sort((a, b) => b.n - a.n || (a.u < b.u ? -1 : 1)); return { id: `l-${k}`, tur: 'liggun', oyun: 'lig', no, gun, z: Math.max(...l.map((h) => h.z)), kim: l.map((h) => h.u), kazanan: l.filter((h) => h.n >= LIG_GALIP).map((h) => h.u) }; });
+  const g = {}; for (const [id, h] of Object.entries(d.hediye ?? {})) { const m = /^mac(\d+)-(\d+)-/.exec(id); if (m && d.uyeler?.[h?.u] && Number.isFinite(h.z)) { const mac = id.replace(/-\d+$/, (x) => (id.split('-').length > 3 ? '' : x)); const y = ((g[`${m[1]}-${m[2]}`] ??= {})[mac] ??= { u: h.u, n: 0, z: 0 }); y.n += h.n; y.z = Math.max(y.z, h.z); } } // bölünmüş ödül tek maçtır
+  return Object.entries(g).map(([k, maclar]) => { const [no, gun] = k.split('-').map(Number); const galip = (h) => (LIG_KUPA_GUN.includes(gun) ? KUPA_GALIP.includes(h.n) : h.n >= LIG_GALIP); const l = Object.values(maclar); l.sort((a, b) => b.n - a.n || (a.u < b.u ? -1 : 1)); return { id: `l-${k}`, tur: 'liggun', oyun: 'lig', no, gun, z: Math.max(...l.map((h) => h.z)), kim: [...new Set(l.map((h) => h.u))], kazanan: [...new Set(l.filter(galip).map((h) => h.u))] }; });
 }
 const gunKarti = (g) => ({ id: `g-${g.id}`, tur: 'gun', oyun: 'gun', z: 0, kim: g.uye ? [g.uye] : [], kazanan: [], gun: g.id, hedef: g.hedef, geldi: g.geldi, sus: g.sus, kat: g.kat });
 function ligKarti(d) {

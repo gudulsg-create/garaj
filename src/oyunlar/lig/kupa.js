@@ -4,14 +4,17 @@ import { AVRUPA } from './gercek-fikstur.js';
 import { zar } from './ortak.js';
 
 export const KUPA = { sl: { ad: 'Şampiyonlar Ligi', carpan: 1, coin: 5000 }, al: { ad: 'Avrupa Ligi', carpan: 0.5, coin: 2500 }, kl: { ad: 'Konferans Ligi', carpan: 0.3, coin: 1000 } };
+/** Ad gereken yerler için: Avrupa kupaları ve Türkiye Kupası. */
+export const KUPALAR = { tk: { ad: 'Türkiye Kupası' }, ...KUPA };
+export const TK_TUR = ['Ön eleme', 'Son 16 turu', 'Çeyrek final', 'Yarı final', 'Final'];
 /** Lig aşaması 8 gecedir, sonra 5 eleme gecesi gelir. */
 export const LIG_GECE = 8;
 export const ELEME = ['Play-off turu', 'Son 16 turu', 'Çeyrek final', 'Yarı final', 'Final'];
 export const GECE_SAYISI = LIG_GECE + ELEME.length;
 /** Her kupa gecesi, gerçek takvimdeki gibi, bu lig haftasından sonra oynanır. */
 export const KUPA_HAFTA = [4, 7, 8, 10, 12, 14, 17, 18, 21, 24, 28, 30, 33];
-/** Gecenin adı; Konferans Ligi daha geç başladığı için kendi maçını sayar. */
-export const geceAdi = (c, gece) => (gece >= LIG_GECE ? ELEME[gece - LIG_GECE] : `${AVRUPA[c].slice(0, gece + 1).filter(Boolean).length}. hafta maçı`);
+/** Gecenin adı; Konferans Ligi daha geç başladığı için kendi maçını sayar. Türkiye Kupası'nda gece, turun numarasıdır. */
+export const geceAdi = (c, gece) => (c === 'tk' ? TK_TUR[gece] : gece >= LIG_GECE ? ELEME[gece - LIG_GECE] : `${AVRUPA[c].slice(0, gece + 1).filter(Boolean).length}. hafta maçı`);
 
 const NO = new Map(KULUPLER.map((k, i) => [k.id, i]));
 const MAC = Object.fromEntries(Object.entries(AVRUPA).map(([c, l]) => [c, l.map((g) => (g ? g.split(' ').map((x) => x.split('-')) : []))]));

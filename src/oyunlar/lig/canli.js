@@ -22,10 +22,10 @@ export const kulupYaz = (x) => (x.k > 99 ? { ...x, k: x.k - 100, i: x.i + 100 } 
 export const kulupOku = (x) => (x?.k !== undefined && x.i > 99 ? { ...x, k: x.k + 100, i: x.i - 100 } : x);
 
 /** Maç ödüllerinin hediye kayıtları: [[kimlik, {u, n}]]. Kimlik sezon, gün ve üyeden oluşur; kayıt değiştirilemediği için aynı maç iki kez ödenmez. */
-const macKimlik = (no, gun, u) => `mac${no}-${gun}-${u}`;
+const macKimlik = (no, gun, u, kupa) => `mac${no}-${gun}-${u}${kupa === 'tk' ? '-t' : ''}`; // aynı gece Avrupa maçı da olabilir
 /** Bir hediye kaydına sığmayan ödülün parçaları: ilki ek almaz, sonrakiler -2, -3… */
 const parcala = (n) => Array.from({ length: Math.ceil(n / HEDIYE_SINIR) }, (_, p) => Math.min(HEDIYE_SINIR, n - p * HEDIYE_SINIR));
-const macKayit = (no, s) => macOdulleri(s).flatMap((x) => parcala(x.n).map((n, p) => [`${macKimlik(no, x.gun, x.u)}${p ? `-${p + 1}` : ''}`, { u: x.u, n }]));
+const macKayit = (no, s) => macOdulleri(s).flatMap((x) => parcala(x.n).map((n, p) => [`${macKimlik(no, x.gun, x.u, x.kupa)}${p ? `-${p + 1}` : ''}`, { u: x.u, n }]));
 /** Son saniyede gönderilen taktik ve transferler ulaşsın diye ödeme maçtan bu kadar sonra yapılır. */
 const ODUL_BEKLE = 60_000;
 
@@ -81,7 +81,7 @@ export function canliKur(G) {
     gunSaati: (n) => gunu(S, n).k,
     /** Açık artırmanın kapanacağı saat; iki saatlik düzen o gün geçerli değilse günün kilidi. */
     firsatBiter: () => { const g = Math.min(gun(), GUN_SAYISI - 1); const { a, k } = gunu(S, g); return firsatTurlu(no, g) ? Math.min(k, a + (firsatTur(a, G.simdi()) + 1) * FIRSAT_ARA) : k; }, firsatTurlu: () => firsatTurlu(no, gun()), secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
-    coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n) => !!G.veri().hediye?.[macKimlik(no, n, ben)],
+    coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n, kupa) => !!G.veri().hediye?.[macKimlik(no, n, ben, kupa)],
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {
       const g = gun(); const id = kimlik(); const z = G.simdi(); if (x.tur === 'coin') { if (G.kullanilabilir(ben) < x.n) { hata = 'Coinin yetmiyor.'; return; } bekleyen.set(id, { g, x: { u: ben, z, ...x } }); kesit = null; yaz({ [`lig/coin/${no}/${ben}/${id}`]: { g: `g${g}`, n: x.n, z: TS } }, () => bekleyen.delete(id)); return; }

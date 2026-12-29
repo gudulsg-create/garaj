@@ -5,7 +5,7 @@ import { yasOrtalamasi } from './kimya.js';
 import { yasYaz } from './ui-kimya.js';
 import { KULUPLER, LIG_N } from './kadro.js';
 import { KULUP_BILGI, puanDurumu, hedefYazi } from './sezon.js';
-import { KUPA, kupasi, ligTablo } from './kupa.js';
+import { KUPA, KUPALAR, kupasi, ligTablo } from './kupa.js';
 import { takvim } from './takvim.js';
 import { tesisi } from './tesis.js';
 import { GERCEK } from './gercek.js';
@@ -25,7 +25,7 @@ export function takimEkrani(s, k, { arma, esc, menAd, tarih, uc, oy = null }) {
   const dl = (x) => x.filter(([, v]) => v !== '' && v !== null && v !== undefined).map(([a, v]) => `<div><dt>${a}</dt><dd>${v}</dd></div>`).join('');
   const kart = `<div class="tm-oyuncu"><span class="no">${noYaz(o)}</span><div><b>${esc(o.ad)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''}</small>${durum(d) ? `<em class="kirmizi">${durum(d)}</em>` : ''}</div><strong>${o.guc}<small>güç</small></strong>${d ? `<dl>${dl([['Maç', d.mac], ['Gol', d.gol], ['Asist', d.asist], ['Sarı kart', d.sari]])}</dl>` : '<dl></dl>'}</div>`;
   const fx = takvim(s, k); const maclar = [...fx.filter((x) => x.skor).slice(-3), ...fx.filter((x) => !x.skor).slice(0, 1)];
-  const mac = (x) => { const r = x.e === k ? x.d : x.e; const f = x.skor && Math.sign((x.skor[0] - x.skor[1]) * (x.e === k ? 1 : -1)); const h = { 1: 'G', 0: 'B', '-1': 'M' }[f]; return `<li class="tm-mac${x.skor ? '' : ' sira'}">${arma(r, 'orta')}<div><b>${esc(KULUPLER[r].ad)}</b><small>${[x.skor ? '' : 'Sıradaki maç', x.kupa ? KUPA[x.kupa].ad : `${x.hafta + 1}. hafta`, x.e === k ? 'iç saha' : 'deplasman', tarih(x.gun)].filter(Boolean).join(', ')}</small></div>${x.skor ? `<strong class="frmler">${x.skor[0]}-${x.skor[1]}<i class="${h}">${h}</i></strong>` : ''}</li>`; };
+  const mac = (x) => { const r = x.e === k ? x.d : x.e; const f = x.skor && Math.sign((x.skor[0] - x.skor[1]) * (x.e === k ? 1 : -1)); const h = { 1: 'G', 0: 'B', '-1': 'M' }[f]; return `<li class="tm-mac${x.skor ? '' : ' sira'}">${arma(r, 'orta')}<div><b>${esc(KULUPLER[r].ad)}</b><small>${[x.skor ? '' : 'Sıradaki maç', x.kupa ? KUPALAR[x.kupa].ad : `${x.hafta + 1}. hafta`, x.e === k ? 'iç saha' : 'deplasman', tarih(x.gun)].filter(Boolean).join(', ')}</small></div>${x.skor ? `<strong class="frmler">${x.skor[0]}-${x.skor[1]}<i class="${h}">${h}</i></strong>` : ''}</li>`; };
   const satir = (x) => { const y = D?.[x.i]; const ek = [mevkiKod(x), x.yas ? `${x.yas} yaş` : '', y?.gol ? `${y.gol} gol` : '', y?.asist ? `${y.asist} asist` : ''].filter(Boolean).join(', '); return `<button class="oyuncu" data-toy="${x.i}" id="toy-${x.i}" aria-pressed="${x.i === o.i}"><span class="no">${noYaz(x)}</span><span class="ad"><b>${esc(x.ad)}${x.i === kp ? '<i class="kpt">Kaptan</i>' : ''}${gencEtiketi(x)}</b><small>${ek}</small>${durum(y) ? `<em class="kirmizi">${durum(y)}</em>` : ''}</span><span class="gc">${x.guc}</span></button>`; };
   const ust = ligde ? [['Sıra', s.sonuc.length ? `${yer + 1}.` : '–'], ['Puan', t[yer].p], ['Güç', KULUP_BILGI[k].guc]] : [['Kupa', c ? KUPA[c].ad : '–'], ['Sıra', c ? `${ligTablo(s.kupa[c]).findIndex((x) => x.k === k) + 1}.` : '–'], ['Kadro', l.length]];
   return `<section class="takim"><button class="tm-geri" data-is="takimkapa" id="takimkapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geri</button>

@@ -78,6 +78,8 @@ export const sahaBasamagi = (s, k) => s.destek?.[k]?.saha ?? 0;
 export const hocaGucu = (s, k, o, guc = HOCA_GUC) => (s.destek?.[k]?.hoca?.[hocaGrubu(o)] ? guc : 0);
 /** Çalışmanın o maçtaki etkisi, antrenman sahasının basamağıyla büyür. */
 export function sahaliCalisma(s, k, x) { const n = sahaBasamagi(s, k); if (!n) return x; const c = 1 + SAHA_ETKI * n; return { ...x, huc: x.huc * c, sav: x.sav * c, orta: x.orta * c }; }
+/** Primi alınan maç oynandı: tarafsız sahadaki maç için, tribün ateşlemesi durur. */
+export function primBitti(s, k) { const x = s.destek?.[k]; if (x) { x.prim = 0; if (x.kprim) x.kprim = 0; } }
 /** Maç günü bitti: kullanılan prim ve ateşleme düşer, motivasyon söner, günlük haklar yenilenir. l: [[e, d]], tarafsiz: ev sahibi yok. */
 export function destekGunu(s, l, tarafsiz = false) {
   if (!s.destek) return; for (const [e, d] of l) { for (const k of [e, d]) if (s.destek[k]?.kprim) s.destek[k].kprim = 0; if (s.destek[e]) { s.destek[e].prim = 0; if (!tarafsiz) s.destek[e].ates = 0; } if (s.destek[d]) s.destek[d].prim = 0; }

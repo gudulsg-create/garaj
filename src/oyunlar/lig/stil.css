@@ -315,3 +315,25 @@ main .hf-mac .mac-ac{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);padd
 .gn-tum li strong { font-size: 20px; }
 .gn-art { font-style: normal; font-weight: 700; font-size: 14px; color: light-dark(#17663a, #9be3b6); }
 .genclik .gn-art { color: #ffd75e; }
+.tk-bas { display: grid; gap: 12px; margin: 12px 0 18px; }
+.tk-bas .toren { height: 280px; background: #1b1430; }
+.tk-bas > p { margin: 0; font-weight: 700; font-size: 18px; }
+.tk-agac { display: flex; flex-direction: column; gap: 18px; }
+.tk-tur { order: var(--s); min-width: 0; }
+.tk-tur h3 { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.tk-tur h3 small { font-size: 14px; font-weight: 600; opacity: .75; }
+.tk-tur > p { margin: 0; padding: 14px; border-radius: 12px; border: 2px dashed var(--cizgi); font-size: 15px; }
+.tk-tur ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tk-mac { padding: 4px 12px; border-radius: 12px; background: var(--pan); box-shadow: var(--golge); }
+.tk-mac.ben { outline: 3px solid #ff3d7f; }
+.tk-mac > span { display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 44px; }
+.tk-mac > span + span { border-top: 1px solid var(--cizgi); }
+.tk-mac button { min-width: 0; }
+.tk-mac b { font-weight: 600; overflow-wrap: anywhere; }
+.tk-mac b small { display: block; font-size: 13px; font-weight: 500; opacity: .75; }
+.tk-mac .gecti b { font-weight: 800; }
+.tk-mac .elendi { opacity: .62; }
+.tk-mac strong { font-size: 20px; white-space: nowrap; }
+.tk-mac strong small { margin-left: 4px; font-size: 14px; }
+.tk-ikinci { margin-top: 18px; }
+@media (min-width: 900px) { .tk-agac { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; align-items: start; } .tk-tur { order: 0; } .tk-tur h3 { flex-direction: column; gap: 0; } }

@@ -65,3 +65,9 @@ test('canlı kural: üye kendi adına tepki verir; başkası adına veremez, mis
   const K = JSON.parse(fs.readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const d = new Benzetim(K, { uyeler: U, uidler: { ua: 'a', ub: 'b' } }); const n = { u: 'a', m: tepkiMetni('m1', 'ates'), z: { '.sv': 'timestamp' } };
   assert.equal(d.yaz('ua', 'sohbet/tv/x1', n), true); assert.equal(d.yaz('ub', 'sohbet/tv/x2', n), false); assert.equal(d.yaz('ub', 'sohbet/tv/x1', { ...n, u: 'b' }), false);
 });
+test('kupa gecesinde bölünen büyük ödül tek üye sayılır; Şampiyonlar Ligi yenilgisi ve Avrupa beraberliği galibiyet sayılmaz, kupa galibiyeti sayılır', async () => {
+  const { GUNLER } = await import('../../src/oyunlar/lig/takvim.js'); const { LIG_KUPA_GUN } = await import('../../src/platform/tv-mantik.js'); assert.deepEqual(LIG_KUPA_GUN, GUNLER.filter((x) => x.gece !== undefined).map((x) => x.gun));
+  const h = {}; const ver = (u, n, ek = '') => { for (let p = 0; p * 10_000 < n; p++) h[`mac1-16-${u}${ek}${p ? `-${p + 1}` : ''}`] = { u, n: Math.min(10_000, n - p * 10_000), z: 1000 }; };
+  ver('a', 35_000); ver('a', 1000, '-t'); ver('b', 12_000); ver('b', 5000, '-t'); ver('c', 3000); const [k] = kart({ hediye: h }); assert.deepEqual([...k.kim].sort(), ['a', 'b', 'c']); assert.deepEqual([...k.kazanan].sort(), ['a', 'b']);
+  const t = {}; for (const [u, n] of [['a', 3000], ['b', 12_000 - 10_000], ['c', 3000]]) t[`mac1-16-${u}`] = { u, n, z: 1 }; assert.deepEqual(kart({ hediye: t })[0].kazanan, []);
+});

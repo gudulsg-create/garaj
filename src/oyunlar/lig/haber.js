@@ -1,7 +1,8 @@
 // Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz.
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
 import { puanDurumu, krallik, FIKSTUR, KULUP_BILGI, HAFTA, kupaSirasi } from './sezon.js';
-import { KUPA, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kupaMaci, kazanan } from './kupa.js';
+import { tkTuru, tkMaclari, TK_FINAL } from './turkiye.js';
+import { KUPA, KUPALAR, TK_TUR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kupaMaci, kazanan } from './kupa.js';
 import { kisaAd } from './anlatim.js';
 import { tesisi } from './tesis.js';
 import { karma } from './ortak.js';
@@ -24,7 +25,7 @@ const skorYaz = ([e, d, x, y]) => `${ad(e)} ${x}-${y} ${ad(d)}`;
 function golcu(m, t) { const M = new Map(); for (const x of m.olay) if (x.t === t && golMu(x)) M.set(x.o, [...(M.get(x.o) ?? []), `${dkYaz(x.dk)}${x.tur === 'penalti' ? ' pen.' : ''}`]); return [...M].map(([o, l]) => ({ ad: kisaAd(oy([m.e, m.d][t], o).ad), n: l.length, yazi: `${kisaAd(oy([m.e, m.d][t], o).ad)} (${l.join(', ')})` })).sort((a, b) => b.n - a.n); }
 
 function macHaberi(s, m, sec) {
-  const t = m.e === s.kulup ? 0 : 1; const [K, R] = t ? [m.d, m.e] : [m.e, m.d]; const [a, y] = t ? [m.skor[1], m.skor[0]] : m.skor; const goller = m.olay.filter(golMu); const son = goller.at(-1); const biz = golcu(m, t); const onlar = golcu(m, 1 - t); const final = m.kupa && m.gece === GECE_SAYISI - 1;
+  const t = m.e === s.kulup ? 0 : 1; const [K, R] = t ? [m.d, m.e] : [m.e, m.d]; const [a, y] = t ? [m.skor[1], m.skor[0]] : m.skor; const goller = m.olay.filter(golMu); const son = goller.at(-1); const biz = golcu(m, t); const onlar = golcu(m, 1 - t); const final = m.kupa && geceAdi(m.kupa, m.gece) === 'Final';
   let v = 0; let enGeri = 0; let enOnde = 0; for (const x of goller) { v += x.t === t ? 1 : -1; enGeri = Math.min(enGeri, v); enOnde = Math.max(enOnde, v); }
   const pen = m.pen ? kazanan([m.e, m.d, ...m.skor, ...m.pen]) === K : null; const gec = son && son.dk >= 85 && Math.abs(a - y) <= 1; const yildiz = biz[0];
   const baslik = pen !== null ? (pen ? `${ad(K)} penaltılarda güldü` : `${ad(K)} penaltılarda veda etti`)
@@ -32,12 +33,12 @@ function macHaberi(s, m, sec) {
     : a > y ? (gec && son.t === t && a - y === 1 ? `${ekle(ad(K), 'i')} ${dkYaz(son.dk)}. dakikada ${kisaAd(oy(K, son.o).ad)} güldürdü` : enGeri < 0 ? `${ad(K)} geriden gelip kazandı` : yildiz?.n >= 3 ? `${kisaAd(yildiz.ad)} coştu, ${ad(K)} kazandı` : a - y >= 3 ? `${ad(K)}, ${ekle(ad(R), 'i')} ${a} golle geçti` : sec(t ? [`${ad(K)} deplasmandan galibiyetle döndü`, `${ad(K)} dışarıda da kazandı`] : [`${ad(K)} evinde hata yapmadı`, `${ad(K)}, ${ekle(ad(R), 'i')} boş gönderdi`]))
     : a === y ? (a === 0 ? `${ad(K)} ile ${ad(R)} golsüz berabere` : gec ? (son.t === t ? `${ekle(ad(K), 'e')} son anda bir puan` : `${ad(K)} galibiyeti son anda kaçırdı`) : enGeri < 0 && enOnde <= 0 ? `${ad(K)} geriden geldi, beraberliği aldı` : `${ad(K)} ile ${ad(R)} yenişemedi`)
     : gec && son.t !== t ? `${ad(K)} son dakikalarda yıkıldı` : y - a >= 3 ? `${ekle(ad(K), 'den')} ağır yenilgi` : enOnde > 0 ? `${ad(K)} öne geçti, sonunu getiremedi` : sec([`${ad(R)}, ${ekle(ad(K), 'i')} yendi`, `${ad(R)} engeli aşılamadı`]);
-  const nerede = final ? 'Tarafsız sahadaki final' : `${ekle(tesisi(KULUPLER[m.e]).stat, 'de')} oynanan ${m.kupa ? `${KUPA[m.kupa].ad} ${geceAdi(m.kupa, m.gece).toLocaleLowerCase('tr')}` : `${m.h + 1}. hafta maçı`}`;
-  const ozet = `${nerede}${m.kupa && !final && m.gece >= LIG_GECE ? ' maçı' : ''} ${skorYaz([m.e, m.d, ...m.skor])} bitti${m.pen ? `, penaltılar ${m.pen.join('-')}` : ''}.`;
+  const nerede = final ? 'Tarafsız sahadaki final' : `${ekle(tesisi(KULUPLER[m.e]).stat, 'de')} oynanan ${m.kupa ? `${KUPALAR[m.kupa].ad} ${geceAdi(m.kupa, m.gece).toLocaleLowerCase('tr')}` : `${m.h + 1}. hafta maçı`}`;
+  const ozet = `${nerede}${m.kupa && !final && (m.kupa === 'tk' || m.gece >= LIG_GECE) ? ' maçı' : ''} ${skorYaz([m.e, m.d, ...m.skor])} bitti${m.pen ? `, penaltılar ${m.pen.join('-')}` : ''}.`;
   const g = []; if (biz.length || onlar.length) g.push([biz.length && `${ekle(ad(K), 'in')} ${biz.length + a > 2 ? 'golleri' : 'golü'}: ${biz.map((x) => x.yazi).join(', ')}.`, onlar.length && `${ad(R)} adına: ${onlar.map((x) => x.yazi).join(', ')}.`].filter(Boolean).join(' '));
   const top = t ? 100 - m.topa : m.topa; const [su, rs] = [m.sut[t], m.sut[1 - t]]; g.push(`${ad(K)} topa yüzde ${top} sahip oldu, ${su} şut çekti; bunların ${m.isabet[t]} tanesi kaleyi buldu. ${ad(R)} ${rs < su ? `${rs} şutta kaldı` : `${rs} şut çekti`}.${a <= y && su > rs + 5 ? ' Üstün oyun skora yansımadı.' : a > y && rs > su + 4 ? ' Az pozisyon, çok verim getirdi.' : ''}`);
   const atilan = m.olay.filter((x) => x.tur === 'ikinci' || x.tur === 'kirmizi'); if (atilan.length) g.push(`Hakem kırmızı kart gösterdi: ${atilan.map((x) => `${kisaAd(oy([m.e, m.d][x.t], x.o).ad)} (${ad([m.e, m.d][x.t])}, ${dkYaz(x.dk)}. dakika)`).join(', ')}.`);
-  return { etiket: m.kupa ? KUPA[m.kupa].ad : 'Maç sonu', baslik, ozet, govde: g, k: K, k2: R, mac: true };
+  return { etiket: m.kupa ? KUPALAR[m.kupa].ad : 'Maç sonu', baslik, ozet, govde: g, k: K, k2: R, mac: true };
 }
 
 function haftaHaberi(s, L) {
@@ -71,11 +72,11 @@ function transferHaberi(s) {
 function kralHaberi(s) { const l = krallik(s); if (s.sonuc.length < 4 || l.length < 3) return null; const [a, b] = l; const isim = (x) => oy(x.k, x.i).ad; return { etiket: 'Krallık', baslik: a.n === b.n ? 'Gol krallığında baş başa yarış' : `Krallıkta ${kisaAd(isim(a))} önde`, ozet: `${isim(a)} (${ad(a.k)}) ${a.n} golde.`, govde: [`Takipçileri: ${l.slice(1, 5).map((x) => `${kisaAd(isim(x))} (${ad(x.k)}, ${x.n})`).join(', ')}.`], k: a.k }; }
 
 function antrenmanHaberi(s, menajer) {
-  if (s.sonuc.length >= HAFTA && !kupaSirasi(s)) return null; const T = tesisi(KULUPLER[s.kulup]); const D = s.durum[s.kulup]; const on = s.on.filter((i) => i !== null); const kond = Math.round(on.reduce((a, i) => a + D[i].kond, 0) / Math.max(1, on.length)); const kg = kupaSirasi(s); const km = kg ? kupaMaci(s.kupa, s.kulup, s.kg) : null; const m = km ?? (kg ? null : FIKSTUR[s.hafta].find((x) => x.e === s.kulup || x.d === s.kulup));
+  if (s.sonuc.length >= HAFTA && !kupaSirasi(s)) return null; const T = tesisi(KULUPLER[s.kulup]); const D = s.durum[s.kulup]; const on = s.on.filter((i) => i !== null); const kond = Math.round(on.reduce((a, i) => a + D[i].kond, 0) / Math.max(1, on.length)); const kg = kupaSirasi(s); const tur = kg ? tkTuru(s.kg) : -1; const tm = tkMaclari(s.tk, tur).find((x) => x.e === s.kulup || x.d === s.kulup); const km = kg ? kupaMaci(s.kupa, s.kulup, s.kg) ?? (tm ? { ...tm, c: 'tk' } : null) : null; const kgece = km?.c === 'tk' ? tur : s.kg; const m = km ?? (kg ? null : FIKSTUR[s.hafta].find((x) => x.e === s.kulup || x.d === s.kulup));
   const govde = [`İlk 11’in ortalama kondisyonu ${kond}. ${kond < 75 ? 'Yorgun oyuncuları dinlendirmek iyi gelebilir.' : 'Takım dinç görünüyor.'}`]; const yer = `Hazırlıklar ${ekle(T.tesis, 'de')} sürüyor.`;
   if (!m) return { etiket: 'Antrenman', baslik: `${ad(s.kulup)} kupa gecesini dinlenerek geçirecek`, ozet: yer, govde, k: s.kulup };
   const r = m.e === s.kulup ? m.d : m.e; const men = r < LIG_N ? menajer?.(r) : ''; if (!km && s.sonuc.length) { const t = puanDurumu(s.sonuc); const i = t.findIndex((x) => x.k === r); govde.unshift(`${ad(r)} ligde ${i + 1}. sırada, ${t[i].p} puanda.${men ? ` Takımı ${men} yönetiyor.` : ''}`); }
-  return { etiket: 'Antrenman', baslik: `${ad(s.kulup)} ${ad(r)} maçına hazırlanıyor`, ozet: `${yer} ${km ? `${KUPA[km.c].ad} ${geceAdi(km.c, s.kg).toLocaleLowerCase('tr')}` : `${s.hafta + 1}. hafta`}${km && s.kg === GECE_SAYISI - 1 ? ' tarafsız sahada' : `, ${tesisi(KULUPLER[m.e]).stat}`}.`, govde, k: s.kulup };
+  return { etiket: 'Antrenman', baslik: `${ad(s.kulup)} ${ad(r)} maçına hazırlanıyor`, ozet: `${yer} ${km ? `${KUPALAR[km.c].ad} ${geceAdi(km.c, kgece).toLocaleLowerCase('tr')}` : `${s.hafta + 1}. hafta`}${km && geceAdi(km.c, kgece) === 'Final' ? ' tarafsız sahada' : `, ${tesisi(KULUPLER[m.e]).stat}`}.`, govde, k: s.kulup };
 }
 
 function kupaHaberi(s) {
@@ -83,8 +84,15 @@ function kupaHaberi(s) {
   if (!biz.length) return null; const kazandi = biz.filter(({ m, k }) => (gece >= LIG_GECE ? kazanan(m) === k : (m[0] === k ? m[2] - m[3] : m[3] - m[2]) > 0)); return { etiket: 'Avrupa', baslik: kazandi.length === biz.length ? `${ve(biz.map((x) => ad(x.k)))} kazandı` : kazandi.length ? `Avrupa’da gecenin ${kazandi.length > 1 ? 'kazananları' : 'kazananı'} ${ve(kazandi.map((x) => ad(x.k)))}` : 'Avrupa’da galibiyet çıkmadı', ozet: `${biz.map(({ c, m }) => `${skorYaz(m)}${m.length > 4 ? ` (pen. ${m[4]}-${m[5]})` : ''}, ${KUPA[c].ad}`).join('; ')}.`, govde: [], k: (kazandi[0] ?? biz[0]).k };
 }
 
+/** Türkiye Kupası gecesi: öteki sonuçlar ve sıradaki turun kurası. */
+function tkHaberi(s) {
+  const tur = tkTuru(s.kg - 1); const l = s.tk?.m[tur]; if (!l) return null; const yaz = (m) => `${skorYaz(m)}${m.length > 4 ? ` (pen. ${m[4]}-${m[5]})` : ''}`; const w = l.map(kazanan); if (tur === TK_FINAL) return { etiket: 'Türkiye Kupası', baslik: `Türkiye Kupası ${ekle(ad(w[0]), 'in')}`, ozet: `Finalin sonucu: ${yaz(l[0])}.`, govde: [], k: w[0] };
+  const G = (k) => KULUP_BILGI[k].guc; const s0 = l.map((m, i) => ({ m, w: w[i], z: w[i] === m[0] ? m[1] : m[0] })).sort((a, b) => G(b.z) - G(b.w) - G(a.z) + G(a.w))[0]; const kura = tkMaclari(s.tk, tur + 1).map(({ e, d }) => `${ad(e)} - ${ad(d)}`).join(', ');
+  return { etiket: 'Türkiye Kupası', baslik: G(s0.z) - G(s0.w) >= 4 ? `Kupada sürpriz: ${ad(s0.w)}, ${ekle(ad(s0.z), 'i')} eledi` : `Kupada ${TK_TUR[tur + 1].toLocaleLowerCase('tr')} eşleşmeleri belli oldu`, ozet: `${l.map(yaz).join(', ')}.`, govde: [`${TK_TUR[tur + 1]} kurası: ${kura}.`], k: s0.w };
+}
+
 /** Son maç gününün haberleri: [{etiket, baslik, ozet, govde: [], k, k2?, mac?}], ilki manşet. menajer(k): kulübü yöneten arkadaşın adı ya da ''. */
 export function haberler(s, { menajer } = {}) {
-  if (!s || s.kulup < 0 || !s.sonuc.length) return []; const sec = (l) => l[karma(`${s.tohum}|haber|${s.hafta}|${s.kg}`) % l.length]; const kupaGecesi = s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1]; const m = s.sonMac; const benim = m && (kupaGecesi ? m.kupa && m.gece === s.kg - 1 : !m.kupa && m.h === s.hafta - 1);
-  const l = [benim ? macHaberi(s, m, sec) : null]; if (kupaGecesi) l.push(kupaHaberi(s), kadroHaberi(s), antrenmanHaberi(s, menajer)); else l.push(haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s), kadroHaberi(s), transferHaberi(s), kralHaberi(s), antrenmanHaberi(s, menajer)); return l.filter(Boolean);
+  if (!s || s.kulup < 0 || !s.sonuc.length) return []; const sec = (l) => l[karma(`${s.tohum}|haber|${s.hafta}|${s.kg}`) % l.length]; const kupaGecesi = s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1]; const m = s.sonMac; const benim = m && (kupaGecesi ? m.kupa && (m.kg ?? m.gece) === s.kg - 1 : !m.kupa && m.h === s.hafta - 1);
+  const l = [benim ? macHaberi(s, m, sec) : null, benim && s.ilkMac ? macHaberi(s, s.ilkMac, sec) : null]; if (kupaGecesi) l.push(tkHaberi(s), kupaHaberi(s), kadroHaberi(s), antrenmanHaberi(s, menajer)); else l.push(haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s), kadroHaberi(s), transferHaberi(s), kralHaberi(s), antrenmanHaberi(s, menajer)); return l.filter(Boolean);
 }

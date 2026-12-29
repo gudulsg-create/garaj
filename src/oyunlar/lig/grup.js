@@ -7,6 +7,7 @@ import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, 
 import { al, sat, pazarlik, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, GIRIS, girisUcreti, kadroSinir } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif, firsatCek, firsatIlerle, firsatTur, firsatTurlu, FIRSAT_ARA, SON_TUR } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
+import { tkSampiyonu, tkFinalisti, TK_ODUL } from './turkiye.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
 import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
@@ -103,12 +104,12 @@ function gunBasi(L, gun, ben) {
 /** Menajer sıralaması: hedefini en çok aşan üstte. [{u, k, sira, puan}] */
 export function menajerler(s) { const t = puanDurumu(s.sonuc); return Object.entries(s.sahip).map(([u, k]) => { const sira = t.findIndex((x) => x.k === k) + 1; return { u, k, sira, puan: menajerPuani(sira, KULUP_BILGI[k].hedef) }; }).sort((a, b) => b.puan - a.puan || a.sira - b.sira); }
 /** Kulübün her maçından sonra menajerine giden Sevap Coin: lig ve kupalarda galibiyet, beraberlik, yenilgi. */
-export const MAC_ODUL = { lig: { g: 3000, b: 1000, m: 300 }, sl: { g: 35_000, b: 12_000, m: 3000 }, al: { g: 9000, b: 3000, m: 1000 }, kl: { g: 7000, b: 1000, m: 500 } };
+export const MAC_ODUL = { lig: { g: 3000, b: 1000, m: 300 }, sl: { g: 35_000, b: 12_000, m: 3000 }, al: { g: 9000, b: 3000, m: 1000 }, kl: { g: 7000, b: 1000, m: 500 }, tk: { g: 5000, b: 1000, m: 1000 } };
 export const MAC_ODUL_AD = { g: 'Galibiyet', b: 'Beraberlik', m: 'Yenilgi' };
 /** Tek maçın ödülü. m: {e, d, skor, pen?, kupa?}. Penaltılarda kazanan galip, kaybeden berabere sayılır. → {tur, n} */
 export function macOdulu(m, k) { const i = m.e === k ? 0 : 1; const fark = m.skor[i] - m.skor[1 - i]; const tur = fark > 0 || (fark === 0 && m.pen && m.pen[i] > m.pen[1 - i]) ? 'g' : fark === 0 ? 'b' : 'm'; return { tur, n: MAC_ODUL[m.kupa ?? 'lig'][tur] }; }
-/** Üyelerin şu ana kadar oynanan bütün maçları, lig ve Avrupa: [{u, k, gun, tur, n}] */
-export const macOdulleri = (s) => Object.entries(s.sahip).flatMap(([u, k]) => takvim(s, k).filter((m) => m.skor).map((m) => ({ u, k, gun: m.gun, ...macOdulu(m, k) })));
+/** Üyelerin şu ana kadar oynanan bütün maçları, lig ve kupalar: [{u, k, gun, kupa?, tur, n}] */
+export const macOdulleri = (s) => Object.entries(s.sahip).flatMap(([u, k]) => takvim(s, k).filter((m) => m.skor).map((m) => ({ u, k, gun: m.gun, ...(m.kupa ? { kupa: m.kupa } : {}), ...macOdulu(m, k) })));
 /** Sezonun coin hareketleri: giriş, kasaya eklenen, bitince ödüller. Girişler şampiyon ve sezonun menajeri arasında bölünür. [{u, n, ne}] */
 /** Ligi ilk üçte bitirenlerin ödülü (Sevap Coin). */
 export const LIG_ODUL = [25_000, 20_000, 15_000];
@@ -116,5 +117,5 @@ export const LIG_ODUL_AD = ['Süper Lig şampiyonu', 'Süper Lig ikincisi', 'Sü
 export function coinHareketleri(s) {
   const kim = Object.fromEntries(Object.entries(s.sahip).map(([u, k]) => [k, u])); const giris = girisUcreti(s.no); const l = giris ? Object.keys(s.sahip).map((u) => ({ u, n: -giris, ne: 'Sezona giriş' })) : []; for (const [a, n] of Object.entries(s.ek)) l.push({ u: kim[a.split('|')[0]], n: -n, ne: 'Kulüp kasasına' }); for (const [k, t, n] of s.harcanan ?? []) l.push({ u: kim[k], n: -n, ne: HARCA[t].ad });
   if (s.gun < GUN_SAYISI) return l; /* ücretsiz ilk sezonda da ödül aynıdır */ const yari = Object.keys(s.sahip).length * GIRIS / 2; const ver = (k, n, ne) => { if (kim[k]) l.push({ u: kim[k], n, ne }); };
-  puanDurumu(s.sonuc).slice(0, 3).forEach((x, i) => ver(x.k, LIG_ODUL[i], LIG_ODUL_AD[i])); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); return l;
+  puanDurumu(s.sonuc).slice(0, 3).forEach((x, i) => ver(x.k, LIG_ODUL[i], LIG_ODUL_AD[i])); const m = menajerler(s)[0]; if (m) l.push({ u: m.u, n: 5000 + yari, ne: 'Sezonun menajeri' }); for (const [c, x] of Object.entries(KUPA)) ver(kupaSampiyonu(s.kupa[c]), x.coin, `${x.ad} şampiyonu`); ver(tkSampiyonu(s.tk), TK_ODUL[0], 'Türkiye Kupası şampiyonu'); ver(tkFinalisti(s.tk), TK_ODUL[1], 'Türkiye Kupası finalisti'); return l;
 }

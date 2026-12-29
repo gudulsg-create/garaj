@@ -10,6 +10,14 @@ export const DUYURULAR = [
   { id: 'lig-1-altyapi', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-28T23:45:00'), asama: [
     { bit: duyuruAni('2026-12-30T20:30:00'), baslik: 'Altyapı oyuncuları geldi', alt: 'Her takıma üç genç düştü, aralarında Garaj üyeleri de var. Kime kim geldi, Lig sekmesinin altında.' },
   ] },
+  { id: 'lig-1-kupa', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-30T20:30:00'), asama: [
+    { bit: duyuruAni('2027-01-04T20:30:00'), baslik: 'Garaj Ligi’ne Türkiye Kupası geliyor', alt: 'Ön eleme 4 Ocak 20.30’da. Tek maç, kaybeden elenir. Galibiyet 5.000, kupa 20.000 coin.' },
+  ] },
+  { id: 'lig-1-kupa-son-16', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-04T20:30:00'), asama: [{ bit: duyuruAni('2027-01-06T20:30:00'), baslik: 'Türkiye Kupası: Son 16 kurası çekildi', alt: 'Kim kiminle eşleşti, Lig sekmesinde Kupalar bölümünde. Maçlar 12 Ocak 20.30’da.' }] },
+  { id: 'lig-1-kupa-ceyrek', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-12T20:30:00'), asama: [{ bit: duyuruAni('2027-01-14T20:30:00'), baslik: 'Türkiye Kupası: Çeyrek final kurası çekildi', alt: 'Eşleşmeler Lig sekmesinde, Kupalar bölümünde. Maçlar 21 Ocak 20.30’da.' }] },
+  { id: 'lig-1-kupa-yari', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-21T20:30:00'), asama: [{ bit: duyuruAni('2027-01-23T20:30:00'), baslik: 'Türkiye Kupası: Yarı final kurası çekildi', alt: 'Kalan dört takım Lig sekmesinde, Kupalar bölümünde. Maçlar 29 Ocak 20.30’da.' }] },
+  { id: 'lig-1-kupa-finalistler', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-29T20:30:00'), asama: [{ bit: duyuruAni('2027-01-31T20:30:00'), baslik: 'Türkiye Kupası: Finalistler belli oldu', alt: 'Kupanın iki finalisti Lig sekmesinde, Kupalar bölümünde. Final 6 Şubat 20.30’da.' }] },
+  { id: 'lig-1-kupa-final', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-02-06T00:00:00'), asama: [{ bit: duyuruAni('2027-02-06T20:30:00'), baslik: 'Türkiye Kupası finali bu akşam 20.30’da', alt: 'Kazanan kulübün menajeri 20.000 coin alır.' }] },
 ];
 /** z anında gösterilecek duyuru ya da null. → {id, simge, href, dugme, baslik, alt} */
 export function sabitDuyuru(z) {
