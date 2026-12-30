@@ -65,6 +65,7 @@ export const ODA = {
       figur(K, l, { i: p.i, no: `g:${p.id}`, p: [x + 0.09, Y + OTUR + (1 - u) * 1.8, z + 0.08], ry: K.y(`r:${p.id}`, s ? s.bak : 0.55, 6), o: 0.9 * Math.min(1, u * 1.3), foto: p.id, sapka: d.sus === 'yilbasi' ? 'noel' : null, ad: hepsi || s || n < sira[0].n || p.id === d.ben ? p.ad : '', alt: p.kisa === 'Garajda' || d.kisi.length > 3 ? '' : p.kisa, vurgu: p.id === d.ben, kol: K.y(`s:${p.id}`, selam ? 1 : 0, 6, 0), ey: 0.2, ez: 0.62, eo: AD_EN, punto: 64 });
       dokun.push({ id: p.id, p: [x + 0.09, Y + OTUR + 0.65, z + 0.1], w: 0.5, h: 0.8 }); if (g < 1.6 && !K.az) huzme(K, l, [x, Y + OTUR, z], 1 - g / 1.6, 0xffe08a, 0.5);
     });
+    if (d.sus === 'yilbasi') dokun.push({ id: 'agac', p: [-0.62, 2.1, kose + 1.95], w: 0.8, h: 1.1 }); // ağaca dokununca hediye paketleri açılır
     dokun.push({ id: 'tv', p: yer(T, EKRAN_ORTA), w: 1.7, h: 1.45 });
     return { ...kam, aci: ACI, sal: d.gir ? 0 : 0.05, gun: [-0.35, 1, 0.8], gunR: [1.42, 1.28, 1.08], ust: [0.5, 0.5, 0.55], alt: [0.36, 0.28, 0.22], zemin: DUVAR, golge: { m: [0, 1.4, 0.3], r: 5 + son }, l, dokun, tv: T };
   },

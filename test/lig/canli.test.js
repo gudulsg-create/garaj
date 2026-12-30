@@ -63,8 +63,8 @@ test('ligin ilk üçü 25.000, 20.000 ve 15.000 coin alır; bölünen ödül kur
 });
 
 test('coin defteri transfer döneminin günlerini lig takvimiyle aynı bilir', () => {
-  const L = { no: 1, tohum: 'dn', onceki: null, sira: ['a'], tercih: { a: 'gs' }, karar: {}, islem: {} };
-  for (const g of [0, 3, 4, 5, 21, 22, 23, 24, 26, 28, 29, 30, 46]) assert.equal(ligCoinleri({ katilim: { 2: { b: 1 } }, coin: { 2: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 2, donem(sezonuKur(L, g)) >= 0, `gün ${g}`);
+  const L = { no: 2, tohum: 'dn', onceki: null, sira: ['a'], tercih: { a: 'gs' }, karar: {}, islem: {} }; const ilk = (g) => ligCoinleri({ katilim: { 1: { b: 1 } }, coin: { 1: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 1; for (const g of [3, 4, 5, 12, 13]) assert.equal(ilk(g), donem(sezonuKur({ ...L, no: 1 }, g)) >= 0, `ilk sezon, gün ${g}`);
+  for (const g of [0, 3, 4, 5, 12, 13, 21, 22, 23, 24, 26, 28, 29, 30, 46]) assert.equal(ligCoinleri({ katilim: { 2: { b: 1 } }, coin: { 2: { b: { x: { g: `g${g}`, n: 100, z: 2 } } } } }).length === 2, donem(sezonuKur(L, g)) >= 0, `gün ${g}`);
 });
 test('kulüp ve gün kaydı: 99’dan büyük numara kurala sığar, 40 günlük açılmış sezon 47 güne uzar', () => {
   for (const [k, i] of [[3, 4], [99, 17], [100, 0], [121, 17], [SERBEST, KULUPLER[SERBEST].oyuncular.length - 1]]) { const y = kulupYaz({ tur: 'teklif', k, i }); assert.ok(y.k <= 99 && y.i <= 199); assert.deepEqual(kulupOku(y), { tur: 'teklif', k, i }); } assert.deepEqual(kulupOku({ tur: 'sat', i: 4 }), { tur: 'sat', i: 4 });

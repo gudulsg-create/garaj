@@ -1,4 +1,4 @@
-import { katEki } from './onemli-gun.js';
+import { katEki, coinKati, katYazi } from './onemli-gun.js';
 import { oyunSimge } from './oyun-resim.js';
 import { efekt } from './efekt.js';
 import { sonucEfekti, masaEfekti } from './masa-efekt.js';
@@ -107,7 +107,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
       kasaSesi(KOK + '/' + id, oynadim && kz.includes(b), simdi() - m.sonuc.z);
     }
     const tek = o.kim.length === 1; const baslik = tek ? (kz.length ? 'Çözdün!' : m.sonuc.neden === 'suredoldu' ? 'Süren doldu' : 'Bulmaca yarım kaldı') : !kz.length ? 'Berabere' : kz.includes(b) ? (kz.length > 1 ? 'Kazananlardansın!' : 'Kazandın!') : oynadim ? 'Bu sefer olmadı' : `${kz.map(ad).join(', ')} kazandı`;
-    return `<section class="kart ms-sonuc ${kz.includes(b) ? 'kazandi' : ''}" role="status"><h3>${baslik}</h3><p>${tek ? `Geçen süre ${gecen(m)}` : KNEDEN[m.sonuc.neden] ?? ''}.${m.tur || tek ? '' : !bahsi(m) ? ' Coinsiz oyundu.' : g === false ? ' Coin yetmediği için coinsiz sayıldı.' : katEki(1, m.basla.z, m.sonuc.z) ? ' Özel gün: kazanç iki kat.' : ''}</p>
+    return `<section class="kart ms-sonuc ${kz.includes(b) ? 'kazandi' : ''}" role="status"><h3>${baslik}</h3><p>${tek ? `Geçen süre ${gecen(m)}` : KNEDEN[m.sonuc.neden] ?? ''}.${m.tur || tek ? '' : !bahsi(m) ? ' Coinsiz oyundu.' : g === false ? ' Coin yetmediği için coinsiz sayıldı.' : katEki(1, m.basla.z, m.sonuc.z) ? ` Özel gün: kazanç ${katYazi(coinKati(m.sonuc.z))} kat.` : ''}</p>
       <ol class="id-tablo">${o.kim.map((x, i) => ({ ...x, i, p: pay[x.u] ?? 0 })).sort((x, y) => y.p - x.p).map((x) => { const kar = x.p - bahsi(m); const f = kar + katEki(kar, m.basla.z, m.sonuc.z); return `<li>${av(x.u)}<span class="id-kim">${ad(x.u)}<small>${EKRAN[m.oyun].not?.(o, x.i) ?? ''}</small></span>${bahsi(m) && g !== false ? `<b class="${f > 0 ? 'arti' : f < 0 ? 'eksi' : ''}">${f > 0 ? '+' : ''}${sayi(f)}</b>` : ''}</li>`; }).join('')}</ol>${m.tur ? '<a class="dugme ana" href="#turnuva">Turnuvaya dön</a>' : misafir && !ort.devam ? '<a class="dugme ana" href="#oyunlar">Oyunlara dön</a>' : devamDugmesi('#oyunlar')}</section>`;
   }
 

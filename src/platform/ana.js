@@ -16,6 +16,7 @@ import { vakitBaslat } from './vakit.js';
 import { tvSayfasi } from './tv.js';
 import { onbirSayfasi } from './onbir.js';
 import { gunlukSayfasi } from './gunluk-odul.js';
+import { hediyeSayfasi } from './yilbasi-hediye.js';
 import { istatistikSayfasi } from './istatistik.js';
 import { bulusmaSayfasi } from './bulusma.js';
 import { siralamaSayfasi } from './siralama.js';
@@ -131,6 +132,7 @@ const SAYFALAR = {
   lig: (kok) => ligSayfasi(kok),
   ligkatalog: (kok) => ligKatalogSayfasi(kok),
   gunluk: (kok) => gunlukSayfasi(kok),
+  hediye: (kok) => hediyeSayfasi(kok),
   tv: (kok) => tvSayfasi(kok),
   turnuva: (kok) => turnuvaSayfasi(kok),
   bot: (kok, id) => botSayfasi(kok, id),

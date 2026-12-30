@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spikerKur, sesSec, soyAd, olaySozu } from '../../src/oyunlar/lig/spiker.js';
+import { spikerKur, sesSec, sesListesi, soyAd, olaySozu } from '../../src/oyunlar/lig/spiker.js';
 import { KULUPLER } from '../../src/oyunlar/lig/kadro.js';
 
 const m = { h: 3, e: 0, d: 1, hakem: 'Deneme Hakem', t: [{ tarz: 'pas' }, { tarz: 'kontra' }], son: 93 };
@@ -55,4 +55,10 @@ test('aynı ad arka arkaya söylenmez', () => {
 test('cihazdaki ses internettekinden önce gelir; geciken internet sözü iptal olur', () => {
   assert.equal(sesSec([{ lang: 'tr-TR', name: 'Ahmet Online (Natural)', localService: false }, { lang: 'tr-TR', name: 'Yelda', localService: true }]).name, 'Yelda');
   const k = kur({ sesler: [{ lang: 'tr-TR', name: 'Ahmet Online', localService: false }] }); k.s.basla(m); const n = k.iptal(); k.ilerle(2000); k.s.kare(kare({}), { m, sk: [0, 0] }); assert.equal(k.iptal(), n); k.ilerle(1000); k.s.kare(kare({}), { m, sk: [0, 0] }); assert.equal(k.iptal(), n + 1);
+});
+test('cihazdaki Türkçe sesler okunur adla listelenir, seçilen ses ve tarz saklanıp kullanılır', () => {
+  const sesler = [{ lang: 'tr-TR', name: 'Microsoft Tolga - Turkish (Turkey)', voiceURI: 't' }, { lang: 'en-US', name: 'David', voiceURI: 'd' }, { lang: 'tr-TR', name: 'Yelda (Geliştirilmiş)', voiceURI: 'y' }, { lang: 'tr_TR', name: 'Turkish Turkey', voiceURI: 'a' }, { lang: 'tr_TR', name: 'tr-tr-x-ama-local', voiceURI: 'b' }];
+  assert.deepEqual(sesListesi(sesler).map((x) => x.ad), ['Tolga', 'Yelda', 'Türkçe ses 1', 'Türkçe ses 2']); assert.equal(sesSec(sesler, 'y').name, sesler[2].name); assert.equal(sesSec(sesler, 'd').voiceURI, 't', 'Türkçe olmayan seçilemez'); assert.equal(sesSec(sesler, 'silinmis').voiceURI, 't');
+  const depo = {}; const k = kur({ sesler, depo }); assert.deepEqual([k.s.secim().ses, k.s.secim().tarz], ['', 'cosku']); k.s.sesSecildi('y'); k.s.tarzSecildi('tok'); k.s.tarzSecildi('yok'); k.s.dene(); assert.match(k.soz.join(' '), /Gooooool/); assert.ok(k.perde[0] < 1.35 * 0.8);
+  const y = kur({ sesler, depo }); assert.deepEqual([y.s.secim().ses, y.s.secim().tarz], ['y', 'tok']); y.s.degistir(); const n = y.soz.length; y.s.bitis(m, [0, 0]); assert.equal(y.soz.length, n); y.s.dene(); assert.ok(y.soz.length > n, 'kapalıyken de denenir');
 });

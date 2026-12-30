@@ -1,4 +1,5 @@
 // Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz.
+import { cezaYaz } from './kis-kural.js';
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
 import { puanDurumu, krallik, FIKSTUR, KULUP_BILGI, HAFTA, kupaSirasi } from './sezon.js';
 import { tkTuru, tkMaclari, TK_FINAL } from './turkiye.js';
@@ -60,8 +61,8 @@ function yildizHaberi(s) {
 }
 
 function kadroHaberi(s) {
-  const D = s.durum[s.kulup]; const l = (f) => D.flatMap((d, i) => (!d.gitti && f(d) ? [[kisaAd(oy(s.kulup, i).ad), d]] : [])); const sk = l((d) => d.sakat); const cz = l((d) => d.ceza); const sn = l((d) => d.sari % 4 === 3); const yor = l((d) => d.kond < 65); if (!sk.length && !cz.length) return null;
-  return { etiket: 'Kadro', baslik: sk.length && cz.length ? `${ekle(ad(s.kulup), 'de')} ${sk.length + cz.length} eksik var` : sk.length ? (sk.length > 1 ? `${ekle(ad(s.kulup), 'in')} revirinde ${sk.length} isim` : `${ekle(ad(s.kulup), 'de')} ${sk[0][0]} sakat`) : `${ekle(ad(s.kulup), 'de')} ceza sıkıntısı`, ozet: [sk.length && `Sakatlar: ${sk.map(([a, d]) => `${a} (${d.sakat} maç)`).join(', ')}.`, cz.length && `Cezalılar: ${cz.map(([a, d]) => `${a} (${d.ceza} maç)`).join(', ')}.`].filter(Boolean).join(' '), govde: [sn.length ? `Sarı kart sınırındakiler: ${ve(sn.map((x) => x[0]))}.` : 'Sarı kart sınırında oyuncu yok.', ...(yor.length ? [`Dinlenmeye ihtiyacı olanlar: ${ve(yor.map((x) => x[0]))}.`] : [])], k: s.kulup };
+  const D = s.durum[s.kulup]; const l = (f) => D.flatMap((d, i) => (!d.gitti && f(d) ? [[kisaAd(oy(s.kulup, i).ad), d]] : [])); const sk = l((d) => d.sakat); const cz = l((d) => cezaYaz(d)); const sn = l((d) => d.sari % 4 === 3); const yor = l((d) => d.kond < 65); if (!sk.length && !cz.length) return null;
+  return { etiket: 'Kadro', baslik: sk.length && cz.length ? `${ekle(ad(s.kulup), 'de')} ${sk.length + cz.length} eksik var` : sk.length ? (sk.length > 1 ? `${ekle(ad(s.kulup), 'in')} revirinde ${sk.length} isim` : `${ekle(ad(s.kulup), 'de')} ${sk[0][0]} sakat`) : `${ekle(ad(s.kulup), 'de')} ceza sıkıntısı`, ozet: [sk.length && `Sakatlar: ${sk.map(([a, d]) => `${a} (${d.sakat} maç)`).join(', ')}.`, cz.length && `Cezalılar: ${cz.map(([a, d]) => `${a} (${cezaYaz(d)})`).join(', ')}.`].filter(Boolean).join(' '), govde: [sn.length ? `Sarı kart sınırındakiler: ${ve(sn.map((x) => x[0]))}.` : 'Sarı kart sınırında oyuncu yok.', ...(yor.length ? [`Dinlenmeye ihtiyacı olanlar: ${ve(yor.map((x) => x[0]))}.`] : [])], k: s.kulup };
 }
 
 function transferHaberi(s) {

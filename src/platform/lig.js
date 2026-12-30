@@ -11,6 +11,8 @@ export const ligBetigi = () => `<${B} src="lig.js?s=${surum()}"></${B}>`;
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 export const ligKoprusu = (u) => ({
   ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
+  form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */
   sira: async () => { const [sonuc, tekil, ...l] = await Promise.all(['oyunsonu', 'tekil', ...TEKLER.map(([, o]) => `skor/${o}`)].map((y) => oku(y))); const d = coinVerisi(); if (d.hata || d.salonHata || d.kasaHata) throw new Error('kayıtlar eksik'); return ligSirasi(siralamaBolumleri({ ...d, skor: Object.fromEntries(TEKLER.map(([, o], i) => [o, l[i] ?? {}])), tekil: tekil ?? {}, sonuc: sonuc ?? {}, simdi: simdi() }), Object.keys(d.uyeler ?? {})); },
 });

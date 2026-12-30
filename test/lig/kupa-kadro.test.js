@@ -26,9 +26,9 @@ test('menajer kupaya yedeklerle çıkar: Avrupa kadrosu değişmez, aslar dinç 
   const a = sezonuKur(L({ [gece]: { a: kr(as) } }), gece + 1, 'a'); const b = sezonuKur(L({ [gece]: { a: kr(as, { k: kadroYaz(yed) }) } }), gece + 1, 'a'); assert.deepEqual(avrKadrosu(b), avrKadrosu(a)); assert.deepEqual(b.ilkMac.skor, a.ilkMac.skor); assert.ok(ortak(kupaKadrosu(a), as) >= 9, 'seçim yoksa ve oto kapalıysa aynı kadro'); assert.ok(ortak(kupaKadrosu(b), yed) >= 10);
   const ort = (s2) => as.reduce((t, i) => t + s2.durum[s2.kulup][i].kond, 0) / 11; assert.ok(ort(b) > ort(a) + 6);
 });
-test('kupa kadrosu yalnız o gece geçerlidir; Avrupa maçında sakatlanan ya da atılan kupada oynamaz', () => {
+test('kupa kadrosu yalnız o gece geçerlidir; Avrupa maçında sakatlanan kupada oynamaz', () => {
   const s = sezonuKur(L(), gece, 'a'); const as = enIyi(KULUPLER[0], s.durum[0], '4-3-3').on; const yed = yedekOn(s, 0, '4-3-3', as); const x = sezonuKur(L({ [gece]: { a: kr(as, { k: kadroYaz(yed) }) } }), gece + 2, 'a'); assert.ok(!x.menajer[0].on2); assert.ok(ortak(x.sonMac.on[x.sonMac.e === 0 ? 0 : 1], as) >= 8);
-  for (const t of ['s1', 's2', 's3', 's4', 's5', 's6']) { const y = sezonuKur({ ...L(), tohum: t }, gece + 1, 'a'); if (!y.ilkMac) continue; const i0 = y.ilkMac.e === 0 ? 0 : 1; const cikan = y.ilkMac.olay.filter((o) => o.t === i0 && ['sakat', 'kirmizi', 'ikinci'].includes(o.tur)).map((o) => o.o); for (const i of cikan) assert.ok(!kupaKadrosu(y).includes(i)); }
+  for (const t of ['s1', 's2', 's3', 's4', 's5', 's6']) { const y = sezonuKur({ ...L(), tohum: t }, gece + 1, 'a'); if (!y.ilkMac) continue; const i0 = y.ilkMac.e === 0 ? 0 : 1; const cikan = y.ilkMac.olay.filter((o) => o.t === i0 && o.tur === 'sakat').map((o) => o.o); for (const i of cikan) assert.ok(!kupaKadrosu(y).includes(i)); }
 });
 test('ilk 11 otodaysa yardımcı antrenör kupaya yorulanları dinlendirir; elle seçilen yine geçerlidir', () => {
   const s = sezonuKur(L(), gece + 1, 'a'); assert.ok(ortak(kupaKadrosu(s), avrKadrosu(s)) <= 7); assert.equal(new Set(kupaKadrosu(s)).size, 11);

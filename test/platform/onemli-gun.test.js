@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coinKati, katEki, iyelik, onemliGunler, odaSusu, gunYazisi } from '../../src/platform/onemli-gun.js';
+import { coinKati, katEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi } from '../../src/platform/onemli-gun.js';
 import { defter } from '../../src/platform/coin-mantik.js';
 import { tvKartlari, kartYazisi, kartEylemi } from '../../src/platform/tv-mantik.js';
 import * as T from '../../src/platform/turnuva-mantik.js';
@@ -9,9 +9,10 @@ const an = (s) => Date.parse(`${s}+03:00`); const Y = an('2026-12-30T20:00:00');
 const masa = (z, kazanan, sure = 5 * DK, ek = {}) => ({ oyun: 'tavla', kurucu: 'a', bahis: 100, sure: 600, katilim: { uye: 'b', zaman: z - sure }, sonuc: { kazanan, zaman: z }, ...ek });
 const bak = (d, ...u) => { const D = defter({ simdi: an('2027-01-10T00:00:00'), ...d }); return u.map((x) => D.uye(x).bakiye); };
 
-test('coin 29 Aralık 00.00 ile 3 Ocak 23.59 arasında iki kattır', () => {
-  assert.deepEqual(['2026-12-28T23:59:59', '2026-12-29T00:00:00', '2027-01-03T23:59:59', '2027-01-04T00:00:00', '2027-03-15T12:00:00'].map((s) => coinKati(an(s))), [1, 2, 2, 1, 1]);
-  assert.deepEqual([katEki(100, Y - DK, Y), katEki(100, Y - DK + 1, Y), katEki(-100, Y - DK, Y)], [100, 0, 0]);
+test('coin 29 Aralık’ta iki kat, 31 Aralık 00.00 ile 3 Ocak 23.59 arasında üç kattır', () => {
+  assert.deepEqual(['2026-12-28T23:59:59', '2026-12-29T00:00:00', '2026-12-30T23:59:59', '2026-12-31T00:00:00', '2027-01-03T23:59:59', '2027-01-04T00:00:00', '2027-03-15T12:00:00'].map((s) => coinKati(an(s))), [1, 2, 2, 3, 3, 1, 1]);
+  assert.deepEqual([katEki(100, Y - DK, Y), katEki(100, Y - DK + 1, Y), katEki(-100, Y - DK, Y)], [100, 0, 0]); assert.equal(katEki(100, Y + 86400_000 - DK, Y + 86400_000), 200, 'üç katta iki pay daha eklenir'); assert.match(katHaberi(Y + 86400_000), /üç katına/);
+  assert.match(gunYazisi(onemliGunler(an('2027-01-01T10:00:00'), {})[0]).alt, /üç kat/); assert.equal(onemliGunler(Y, {})[0].kat, 2);
 });
 test('iki kişilik masada kazananın kazancı ikiye katlanır, kaybeden yalnız koyduğunu verir', () => {
   assert.deepEqual(bak({ masalar: { x: masa(Y, 'a') } }, 'a', 'b'), [1200, 900]); assert.deepEqual(bak({ masalar: { x: masa(Y, 'berabere') } }, 'a', 'b'), [1000, 1000]);
@@ -28,7 +29,7 @@ test('lig maç ödülü maçın oynandığı güne göre katlanır, ödemenin ya
   assert.deepEqual(bak({ hediye: { dogum: { u: 'a', n: 500, v: 'b', z: Y } }, lig }, 'a'), [1500], 'yöneticinin verdiği coin katlanmaz');
 });
 test('ek coin dökümde ayrı kaynaktır', () => { const D = defter({ simdi: Y + DK, dokum: 'a', masalar: { x: masa(Y, 'a') } }); assert.deepEqual(D.satir.map((x) => [x.t, x.n]), [['masa', -100], ['masa', 200], ['bayram', 100]]); });
-test('o günlerin turnuva ödülü iki kattır', () => { const no = [...Array(20)].map((_, i) => 101 + i); for (const n of no) assert.equal(T.odul(n, T.oyunlari(n)[0], {}), 2500 * coinKati(T.baslama(n)), String(n)); assert.equal(no.filter((n) => T.odul(n, 'x', {}) === 5000).length, 6); });
+test('o günlerin turnuva ödülü de katlanır', () => { const no = [...Array(20)].map((_, i) => 101 + i); for (const n of no) assert.equal(T.odul(n, T.oyunlari(n)[0], {}), 2500 * coinKati(T.baslama(n)), String(n)); assert.deepEqual([5000, 7500].map((o) => no.filter((n) => T.odul(n, 'x', {}) === o).length), [2, 4]); });
 test('günler yakından uzağa sıralanır, biten gün ve üye olmayanın günü gösterilmez', () => {
   assert.deepEqual(onemliGunler(an('2026-12-27T12:00:00'), U).map((g) => [g.id, g.sus, g.geldi]), [['yilbasi', false, false], ['dugun', false, false]]); assert.deepEqual(onemliGunler(an('2027-01-01T00:00:00'), {}).map((g) => [g.id, g.sus, g.geldi]), [['yilbasi', true, true]]);
   assert.deepEqual(onemliGunler(an('2027-01-04T00:00:00'), U).map((g) => g.id), ['dugun']); assert.deepEqual(onemliGunler(an('2027-03-16T00:00:00'), U), []);

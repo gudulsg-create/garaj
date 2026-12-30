@@ -1,6 +1,7 @@
 // Garaj Ligi — oto mod düğmeleri ve antrenman ekranı (yalnız HTML üretir; düğmeleri ui.js dinler).
 import { ANTRENMAN } from './antrenman.js';
 import { OTO, OTO_ILK, otoTemiz } from './oto.js';
+import { elPayi, EL_GUC, kisKurali } from './kis-kural.js';
 
 const otoAcik = (s, h) => s.oto.includes(h) && !s.elle.includes(h);
 /** Bir kararın yanındaki Oto anahtarı. */
@@ -16,7 +17,8 @@ export function elleYap(s, h) { if (s.oto.includes(h)) s.elle = otoTemiz(s.elle 
 /** Kulübüm'ün üstünde: sportif kararların kaçı otoda, tek dokunuşla hepsi. */
 export function yardimciSerit(s) {
   const n = [...OTO_ILK].filter((h) => otoAcik(s, h)).length; const hepsi = n === OTO_ILK.length;
-  return `<div class="yardimci"><p><b>Yardımcı antrenör</b>${hepsi ? 'Kadro, taktik ve antrenmanı oto yönetiyor. Her seçimi yerinde değiştirebilirsin.' : `Kadro, taktik ve antrenmandaki ${OTO_ILK.length} kararın ${n || 'hiçbiri'}${n ? '’' + { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i' }[n] : ''} otoda.`}</p><button data-is="${hepsi ? 'hepsielle' : 'hepsioto'}" id="hepsi">${hepsi ? 'Ben yöneteyim' : 'Hepsini oto yap'}</button></div>`;
+  const ek = EL_GUC * elPayi(s, s.kulup); const el = !kisKurali(s) ? '' : ` ${ek ? `Elle verdiğin kararlar oyuncularına +${ek.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} güç katıyor` : `Kararları elle verirsen oyuncuların +${EL_GUC} güce kadar güçlenir`} ve doğru taktiğin etkisi büyür.`;
+  return `<div class="yardimci"><p><b>Yardımcı antrenör</b>${hepsi ? 'Kadro, taktik ve antrenmanı oto yönetiyor. Her seçimi yerinde değiştirebilirsin.' : `Kadro, taktik ve antrenmandaki ${OTO_ILK.length} kararın ${n || 'hiçbiri'}${n ? '’' + { 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i' }[n] : ''} otoda.`}${el}</p><button data-is="${hepsi ? 'hepsielle' : 'hepsioto'}" id="hepsi">${hepsi ? 'Ben yöneteyim' : 'Hepsini oto yap'}</button></div>`;
 }
 const IKON = { denge: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="1.8"/><circle cx="5" cy="16" r="1.8"/><circle cx="19" cy="16" r="1.8"/>', dinlen: '<path d="M4 18h16M6 18v-5h12v5M8 13V9h5v4M16 5h4l-4 4h4"/>', hucum: '<path d="M3 19V6h18v13M3 10h18M8 6v13M16 6v13"/><circle cx="12" cy="15" r="2.4"/>', savunma: '<path d="M12 3l8 3v6q0 6-8 9-8-3-8-9V6Z"/>', pas: '<circle cx="5" cy="17" r="2.4"/><circle cx="19" cy="7" r="2.4"/><path d="M8 15l8-6m-4-.500 4 .500-1 4"/>' };
 /** Taktik sekmesindeki Antrenman bölümü. x: {kond: ilk 11'in kondisyonu, tesis, uc: 3B var mı} */

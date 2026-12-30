@@ -5,7 +5,7 @@ import { ALTYAPI_PRIM, altyapiGelenler } from './altyapi.js';
 import { mevkiYaz } from './mevki.js';
 
 /** Listelerde adın yanındaki etiket. */
-export const gencEtiketi = (o) => (o.alt ? `<i class="gnc${o.uyeMi ? ' uye' : ''}">${o.uyeMi ? 'Garaj üyesi' : 'Altyapı'}</i>` : '');
+export const gencEtiketi = (o) => (o.alt ? `<i class="gnc${o.uyeMi ? ' uye' : ''}">${o.uyeMi ? 'Garaj üyesi' : 'Altyapı'}</i>` : o.bot ? '<i class="gnc">Bot</i>' : '');
 const gelisim = (o) => (o.art ? `<em class="gn-art" aria-label="geldiğinden beri ${o.art} güç gelişti">▲ ${o.art}</em>` : '');
 const satir = (o, sol, alt, esc, ben = false) => `<li class="${ben ? 'ben' : ''}">${sol}<span><b>${esc(o.ad)}</b><small>${alt}</small></span>${gelisim(o)}<strong>${o.guc}</strong></li>`;
 

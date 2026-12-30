@@ -9,6 +9,7 @@ import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
 import { katEki, coinKati } from './onemli-gun.js';
 import { haftaOdulu } from './hafta-mantik.js';
+import { yilbasiHediyeleri, HEDIYE_AN } from './yilbasi-mantik.js';
 
 const KASA_KAPANIS = 1797628705395; // Kasa oyunlarının kapanış anı
 export const BASLANGIC = 1000;
@@ -45,6 +46,10 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   // Bir geceye özel tamamlama: o andaki bakiyesi sınırın altında olan sınıra tamamlanır, olmayana ek coin verilir
   tur = 'gece';
   for (const t of TAMAMLAMA) for (const u of Object.keys(uyeler ?? {})) sirala(t.z, 0, `${t.id}-${u}`, () => ekle(u, al(u) < t.sinir ? t.sinir - al(u) : t.ek));
+
+  // Yılbaşı paketleri: yeni yıla girince herkesinki hesabına geçer
+  tur = 'yilbasi';
+  if ((simdi ?? 0) >= HEDIYE_AN) for (const [u, n] of Object.entries(yilbasiHediyeleri(uyeler, gunluk).pay)) sirala(HEDIYE_AN, 0, `yilbasi-${u}`, () => ekle(u, n));
 
   // Yanlış verilen hediyenin fazlası geri alınır; bakiye eksiye düşmez, geçmiş oyunlar değişmez
   tur = 'duzeltme';
@@ -174,7 +179,7 @@ export function ligGunu(sezonlar, an) {
   const no = Math.max(0, ...Object.keys(sezonlar ?? {}).filter((x) => sezonlar[x]).map(Number)); if (!no) return { no, n: 0 }; const { gun } = sezonlar[no];
   let n = 0; while (n < LIG_GUN && (gun[`g${n}`]?.k ?? gun.g0.k + n * 86400_000) <= an) n++; return { no, n };
 }
-export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 3], [23, 28]]; // transfer dönemlerinin günleri
+export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 12], [23, 28]]; // transfer dönemlerinin günleri; ilk sezonda 4. gün kapalıydı
 /** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
 export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000] };
 /** Fiyatı kulübe göre değişenlerin taban fiyatları; gerçek fiyat bunun 0,4–4 katıdır ve 50'nin katıdır. Kulübün kendi fiyatını oyun denetler. */
@@ -190,7 +195,7 @@ function harcananlar(kayit) {
 export function ligCoinleri(lig) {
   const l = []; for (const [no, k] of Object.entries(lig?.katilim ?? {})) for (const [u, z] of Object.entries(k ?? {})) {
     if (Number(no) !== 1) l.push({ id: `lg${no}${u}`, u, z, n: LIG_GIRIS }); /* ilk sezon ücretsiz */ const top = [0, 0];
-    for (const [id, x] of Object.entries(lig.coin?.[no]?.[u] ?? {}).sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1))) { const g = Number(String(x.g).slice(1)); const d = LIG_DONEM.findIndex(([a, b]) => g >= a && g <= b); const n = d < 0 || !Number.isInteger(x.n) || x.n < 1 ? 0 : Math.min(x.n, LIG_EK - top[d]); if (n > 0) { top[d] += n; l.push({ id, u, z: x.z, n }); } }
+    for (const [id, x] of Object.entries(lig.coin?.[no]?.[u] ?? {}).sort((a, b) => a[1].z - b[1].z || (a[0] < b[0] ? -1 : 1))) { const g = Number(String(x.g).slice(1)); const d = LIG_DONEM.findIndex(([a, b]) => g >= a && g <= b); const n = d < 0 || (Number(no) === 1 && g === 4) || !Number.isInteger(x.n) || x.n < 1 ? 0 : Math.min(x.n, LIG_EK - top[d]); if (n > 0) { top[d] += n; l.push({ id, u, z: x.z, n }); } }
     for (const x of harcananlar(lig.harca?.[no]?.[u])) l.push({ id: `${u}-${x.id}`, u, z: x.z, n: x.n });
   }
   return l;

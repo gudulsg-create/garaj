@@ -2,7 +2,7 @@
 import { onlineMumkun, dinle, lobiTemizle } from './bulut.js';
 import { aktifUye, uyeDinle, ONLINE_OYUNLAR } from './online.js';
 import { coinDinle, coinVerisi, simdi } from './coin.js';
-import { katHaberi } from './onemli-gun.js';
+import { katHaberi, coinKati } from './onemli-gun.js';
 import { acikOdalar } from './lobi-mantik.js';
 import { kodGecerli } from './hesap.js';
 import { OYUNLAR, TEK_OYUNLAR } from './oyunlar.js';
@@ -24,7 +24,7 @@ let tur = 'hepsi'; // seçili süzgeç, oyundan dönünce kalsın
 
 export function oyunlarSayfasi(kok) {
   let kapandi = false; let odalar = null; let cevrimici = null; let misafirler = []; let sonMasa = ''; let bakan = null; let hepsiAcik = false; let hepsiSuren = false; const hamle = {}; const izlenen = new Map(); let kapatlar = []; const l = liste();
-  kok.innerHTML = `<div class="on-sayfa oy-sayfa"><h2 class="sayfa-bas">Oyunlar</h2>${katHaberi(simdi()) ? `<div class="gun-kat buyuk">${simge3('yilbasi')}<p><b>2 kat coin</b> ${katHaberi(simdi())}</p></div>` : ''}<div class="cagri-yer"></div><div class="oy-masa"></div>
+  kok.innerHTML = `<div class="on-sayfa oy-sayfa"><h2 class="sayfa-bas">Oyunlar</h2>${katHaberi(simdi()) ? `<div class="gun-kat buyuk">${simge3('yilbasi')}<p><b>${coinKati(simdi())} kat coin</b> ${katHaberi(simdi())}</p></div>` : ''}<div class="cagri-yer"></div><div class="oy-masa"></div>
     <label class="ara-kutu">${BUYUTEC}<input type="search" aria-label="Oyun ara" placeholder="Oyun ara" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"></label>
     <div class="oy-tur" role="group" aria-label="Oyun türü">${TURLER.map(([k, a]) => `<button type="button" data-tur="${k}">${a}</button>`).join('')}</div>
     <p class="ara-yok" role="status"></p><div class="ara-liste">${l.map((o) => `<a class="parti-kart" data-id="${o.id}" href="${o.href}">${simge3(o.id, o.resim)}<b>${esc(o.ad)}</b><small>${esc(o.alt)}</small></a>`).join('')}</div>

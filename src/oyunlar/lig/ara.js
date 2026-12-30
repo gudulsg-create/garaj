@@ -25,7 +25,7 @@ export function oyuncuAra(s, f) {
     if (k === ben || (f.kulup === 'lig' && k >= LIG_N) || (f.kulup === 'avrupa' && k < LIG_N) || (/^\d+$/.test(f.kulup) && k !== Number(f.kulup))) continue;
     const kad = kadrosu(k); const as = new Set([...kad].sort((a, b) => b.guc - a.guc || a.i - b.i).slice(0, 11)); const kulupAd = duz(KULUPLER[k].ad);
     for (const o of kad) {
-      if (yasVar && !(o.yas >= yA && o.yas <= yU)) continue; if (f.guc !== null && o.guc < f.guc) continue; const d = deger(o); if (d < dA || d > dU) continue; const u = uyar(o, f.mevki); if (!u) continue; if (ad && !duz(o.ad).includes(ad) && !kulupAd.includes(ad)) continue;
+      if (o.bot) continue; if (yasVar && !(o.yas >= yA && o.yas <= yU)) continue; if (f.guc !== null && o.guc < f.guc) continue; const d = deger(o); if (d < dA || d > dU) continue; const u = uyar(o, f.mevki); if (!u) continue; if (ad && !duz(o.ad).includes(ad) && !kulupAd.includes(ad)) continue;
       const ucret = bugun.get(`${k}|${o.i}`) ?? Math.round(d * (as.has(o) ? 1.7 : 1.35) * 10) / 10; if (f.alinir && (insan.includes(k) ? para < enAzBedel(o) : engel(s, ben, k, o.i, ucret))) continue; l.push({ k, i: o.i, ucret, u, d, g: o.guc, y: o.yas ?? 99 });
     }
   }

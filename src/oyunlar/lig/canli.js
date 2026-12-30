@@ -6,7 +6,12 @@ import { coinHareketleri, macOdulleri, sezonuKur, GUN_SAYISI } from './grup.js';
 import { sezonSirasi } from './sezon.js';
 import { firsatTur, firsatTurlu, FIRSAT_ARA } from './firsat.js';
 import { ALTYAPI_AN } from './altyapi.js';
+import { formYukle } from './form.js';
+import { FORM_HAFTA } from './kis-kural.js';
+import { GUNLER } from './takvim.js';
 
+/** Gerçek form kayıtlarının ilk kez gerektiği gün. O günden sonra lig, kayıtlar gelmeden açılmaz: yanlış formla farklı sonuç çıkmasın. */
+const FORM_GUN = GUNLER.find((x) => x.hafta === FORM_HAFTA[0] - 1).gun + 1; const FORM_ARA = 10 * 60_000;
 const HEDIYE_SINIR = 10_000; // Garaj'da tek hediye en çok 10.000 coin; büyük ödül parçalara bölünür
 const TS = { '.sv': 'timestamp' }; const GUN = 86400_000; const TR = { timeZone: 'Europe/Istanbul' };
 export const tarihYaz = (z) => new Date(z).toLocaleString('tr-TR', { ...TR, day: 'numeric', month: 'long', weekday: 'long', hour: '2-digit', minute: '2-digit' });
@@ -46,11 +51,14 @@ export function canliKur(G) {
     return kesit = { no, tohum: S.tohum, sira: S.sira.split(','), onceki: S.onceki ? S.onceki.split(',').map((id) => KULUPLER.findIndex((k) => k.id === id)) : null, tercih, karar: Object.fromEntries(Object.entries(K.karar).map(([g, l]) => [Number(g.slice(1)), l])), islem, ac: (g) => gunu(S, g).a, simdi: G.simdi(), ad: (u) => G.veri().uyeler?.[u]?.ad };
   }
   const degisti = () => { kesit = null; bildir(); };
+  let formVar = !G.form; let formAn = -Infinity; let formYolda = false; let formSon = '';
+  const formAl = () => { if (!G.form || formYolda || G.simdi() - formAn < (formVar ? FORM_ARA : 4000)) return; formYolda = true; formAn = G.simdi(); G.form().then((v) => { const y = JSON.stringify(v); formVar = true; if (y !== formSon) { formSon = y; formYukle(v); degisti(); } }).catch(() => { /* sonraki denemede */ }).finally(() => { formYolda = false; }); };
   const bir = async (anahtar, yol, al) => { if (alinan.has(anahtar)) return; alinan.add(anahtar); const n = no; try { const v = await G.oku(yol); if (n === no) { al(v ?? {}); tamam.add(anahtar); degisti(); } } catch { alinan.delete(anahtar); } };
   /** Üyenin o gün için daha önce kaydettiği kararı okur. */
   const benimAl = (n) => bir(`benim${n}`, `lig/karar/${no}/g${n}/${ben}`, (v) => { if (typeof v === 'string') (K.karar[`g${n}`] ??= {})[ben] ??= v; });
   /** Saati gelen gizli kayıtları alır: önce kulüp listeleri, sonra kilitlenen günlerin taktikleri. */
   function tik() {
+    formAl();
     if (!gecikti && G.simdi() - acilis > 12_000 && !hazirMi()) { gecikti = true; bildir(); } if (kayit === 'hata') gonderKarar();
     if (!S) return; const n = gun(); if (!secimAcik()) bir('tercih', `lig/tercih/${no}`, (v) => { K.tercih = v; });
     for (let g = 0; g < n; g++) if (S.gun[`g${g}`]) bir(`g${g}`, `lig/karar/${no}/g${g}`, (v) => { K.karar[`g${g}`] = v; });
@@ -60,7 +68,7 @@ export function canliKur(G) {
   }
   /** Sezon kaydında olmayan güne kimse taktik yazamaz, kural okutmaz da; o gün boş sayılır. */
   const gunHazir = (g) => !S.gun[g] || tamam.has(g);
-  const hazirMi = () => !!S && gelen.size === 4 && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every(gunHazir);
+  const hazirMi = () => !!S && gelen.size === 4 && (formVar || gun() < FORM_GUN) && (secimAcik() ? gelenBenim : tamam.has('tercih') && Object.keys(K.tercih).length >= Math.min(1, Object.keys(K.katilim).length)) && Array.from({ length: gun() }, (_, g) => `g${g}`).every(gunHazir);
   const gelen = new Set(); let gelenBenim = false;
   function sezonAc(yeni) {
     sezonKapat.forEach((f) => f()); sezonKapat = []; gelen.clear(); gelenBenim = false; no = yeni; S = sezonlar[no]; bos(); const n = no;

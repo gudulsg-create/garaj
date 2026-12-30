@@ -34,7 +34,7 @@ test('Avrupa bileti kupa sayfasında, şampiyonun durumunda ve final haberinde y
   const s = yeniSezon(0, 'blt'); assert.match(kupaEkrani(s, 'tk', y.arma, y), /gelecek sezon Avrupa Ligi/); sonra(s, 4); assert.match(tkDurumu(s, tkSampiyonu(s.tk)), /Avrupa bileti/); assert.match(JSON.stringify(haberler(s).find((x) => x.etiket === 'Türkiye Kupası' && !x.mac)), /gelecek sezon Avrupa Ligi/);
 });
 test('puan durumunda gelecek sezonun Avrupa biletleri: 1-2 Şampiyonlar, 3 Avrupa, 4 Konferans Ligi; kupa şampiyonu belli olunca işaretlenir', () => {
-  const s = yeniSezon(-1, 'a8'); const sira = () => puanDurumu(s.sonuc).map((x) => x.k); let b = biletler(s); assert.deepEqual(sira().slice(0, 5).map((k) => b.get(k)), ['sl', 'sl', 'al', 'kl', undefined]); assert.equal(b.size, 4);
+  const s = yeniSezon(-1, 'b2'); const sira = () => puanDurumu(s.sonuc).map((x) => x.k); let b = biletler(s); assert.deepEqual(sira().slice(0, 5).map((k) => b.get(k)), ['sl', 'sl', 'al', 'kl', undefined]); assert.equal(b.size, 4);
   while (s.hafta < HAFTA) { if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); } b = biletler(s); const w = tkSampiyonu(s.tk); assert.ok(sira().indexOf(w) > 3); assert.equal(b.get(w), 'al'); assert.equal(b.size, 5); assert.deepEqual(sira().slice(0, 4).map((k) => b.get(k)), ['sl', 'sl', 'al', 'kl']);
   for (const x of ['Şampiyonlar Ligi', 'Avrupa Ligi', 'Konferans Ligi', 'Türkiye Kupası']) assert.ok(biletNotu().includes(x)); assert.doesNotMatch(biletNotu(), TEMIZ);
 });

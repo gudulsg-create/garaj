@@ -41,7 +41,7 @@ test('tekliflere oto cevap: iyi para gelirse yedek satılır, as oyuncu ucuza gi
   otoCevap(s); assert.equal(s.teklif.length, 0); assert.equal(kadrosu(b).length, n - 1); assert.ok(kadrosu(b).some((o) => o.i === as.i)); s.teklif = [{ id: 'z', alici: a, k: b, i: as.i, p: 1 }]; s.menajer[b].oto = ''; otoCevap(s); assert.equal(s.teklif.length, 1);
 });
 test('oto taktik hep aynı varsayılanla oynayandan geri kalmaz', () => {
-  const p = (oto, kl) => { let t = 0; for (let i = 0; i < 14; i++) { const s = yeniSezon(kl, `d${i}`); while (s.hafta < 34) { s.oto = oto; otoUygula(s, kl, s); if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); } t += puanDurumu(s.sonuc).find((x) => x.k === kl).p; } return t / 14; }; for (const kl of [0, 8]) { const [a, b] = [p('kdtbsa', kl), p('k', kl)]; assert.ok(a >= b - 1.5, `${kl}: ${a} ${b}`); }
+  const p = (oto, kl) => { let t = 0; for (let i = 0; i < 14; i++) { const s = yeniSezon(kl, `d${i}`); while (s.hafta < 34) { s.oto = oto; otoUygula(s, kl, s); s.oto = 'kdtbsa'; if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); } t += puanDurumu(s.sonuc).find((x) => x.k === kl).p; } return t / 14; }; for (const kl of [0, 8]) { const [a, b] = [p('kdtbsa', kl), p('k', kl)]; assert.ok(a >= b - 1.5, `${kl}: ${a} ${b}`); }
 });
 test('oto, zayıf rakibin kapanacağını hesaba katar; arkadaşın takımında son planına bakar', () => {
   const s = yeniSezon(0, 'bk'); s.sonT = { 5: { ...T0, cizgi: 'on', baski: 70 } }; const b = beklenen(s, 5, 9); assert.equal(b.cizgi, 'geri'); assert.ok(b.baski < 50); s.menajer = { 5: {} }; assert.equal(beklenen(s, 5, 9).cizgi, 'on'); assert.equal(beklenen(s, 6, 9).cizgi, 'geri'); assert.equal(beklenen(yeniSezon(0, 'x'), null, 0).cizgi, 'orta');

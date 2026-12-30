@@ -3,6 +3,10 @@
 const duyuruAni = (s) => Date.parse(`${s}+03:00`);
 /** bas: duyurunun çıkacağı an, yoksa hemen. asama: sırayla gösterilen yazılar; her biri kendi "bit" anına kadar durur, sonuncusu bitince duyuru iner. */
 export const DUYURULAR = [
+  { id: 'yilbasi-hediye', simge: 'yilbasi', href: '#hediye', dugme: 'Paketime git', bas: duyuruAni('2026-12-31T00:00:00'), asama: [
+    { bit: duyuruAni('2027-01-01T00:00:00'), baslik: 'Ağacın altında adına bir paket var', alt: 'Bütün paketler bu gece 00.00’da açılır. Birinde 10.000 coin saklı.' },
+    { bit: duyuruAni('2027-01-03T00:00:00'), baslik: 'Mutlu yıllar! Paketini aç', alt: 'En az 1.000 coin seni bekliyor. Bir pakette 10.000 coin var.' },
+  ] },
   { id: 'lig-1-ilk-mac', simge: 'lig', href: '#lig', dugme: 'Lige git', asama: [
     { bit: duyuruAni('2026-12-27T18:00:00'), baslik: 'Garaj Ligi’nde ilk maçlar bu akşam 20.30’da', alt: 'Bir gün öne çekildi. Takım seçimi bugün 18.00’de kapanıyor.' },
     { bit: duyuruAni('2026-12-27T20:30:00'), baslik: 'Garaj Ligi’nde ilk maçlar bu akşam 20.30’da', alt: 'Bir gün öne çekildi. Takımlar belli oldu, kadronu ve taktiğini kur.' },

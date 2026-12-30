@@ -1,7 +1,7 @@
 // Garaj — gezinti düzeni (saf mantık): dört sekme, hangi sayfa hangi sekmede, kaldırılan adreslerin yeni yeri, geri düğmesinin hedefi.
 /** [kimlik, adres, ad, 3B simge] */
 export const SEKMELER = [['garaj', '#', 'Garaj', 'garaj'], ['oyunlar', '#oyunlar', 'Oyunlar', 'salon'], ['turnuvalar', '#turnuvalar', 'Turnuvalar', 'sampiyonkupa'], ['grup', '#grup', 'Grup', 'bulusma']];
-const SAYFA = { '': 'garaj', oyunlar: 'oyunlar', salon: 'oyunlar', turnuvalar: 'turnuvalar', turnuva: 'turnuvalar', mac: 'turnuvalar', onbir: 'turnuvalar', grup: 'grup', sohbet: 'garaj', bulusma: 'grup', siralama: 'grup', nasil: 'grup', bildirim: null, gunluk: null, profil: null, dokum: null };
+const SAYFA = { '': 'garaj', hediye: 'garaj', oyunlar: 'oyunlar', salon: 'oyunlar', turnuvalar: 'turnuvalar', turnuva: 'turnuvalar', mac: 'turnuvalar', onbir: 'turnuvalar', grup: 'grup', sohbet: 'garaj', bulusma: 'grup', siralama: 'grup', nasil: 'grup', bildirim: null, gunluk: null, profil: null, dokum: null };
 const ESKI = { salon: '#oyunlar', 'salon/sohbet': '#sohbet', 'salon/sira': '#siralama/coin', online: '#oyunlar', misafir: '#oyunlar', istatistik: '#siralama/istatistik' };
 const yol = (hash) => String(hash ?? '').replace(/^#/, '');
 /** Alt menü bu sayfada görünür mü, hangi sekme seçili? Oyunların içinde menü yoktur. */

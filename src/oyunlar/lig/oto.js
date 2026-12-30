@@ -2,8 +2,9 @@
 // Rakibin o akşamki taktiği gizlidir: oto yalnız herkesin gördüğü bilgiyi, rakibin son maçtaki taktiğini ve kadro güçlerini kullanır.
 import { KULUPLER, LIG_N, gencYeri } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, yerler, yerGucu, eslesme } from './motor.js';
-import { enIyiOn, duzelt, otoCalisma, rakibi, KULUP_BILGI } from './sezon.js';
-import { pazar, engel, teklif, satEngel, kadrosu, deger, bosKasa, donem, al, sat, tasi, bagli, kadroSinir } from './transfer.js';
+import { enIyiOn, duzelt, otoCalisma, rakibi, gunDurumu, KULUP_BILGI } from './sezon.js';
+import { disla } from './kis-kural.js';
+import { pazar, engel, teklif, satEngel, kadrosu, deger, bosKasa, donem, al, sat, tasi, bagli, kadroSinir, transferHakki } from './transfer.js';
 import { enAz, firsatEngel, firsatTeklif } from './firsat.js';
 
 /** Kararlar: [kayıttaki harfi, adı]. */
@@ -35,12 +36,12 @@ const kisa = (x) => Math.max(-0.6, Math.min(0.6, x / 10));
  * elle: bugün elle yapılan kararların harfleri, onlara dokunulmaz.
  */
 export function otoUygula(s, k, m, elle = '') {
-  const oto = (h) => m.oto.includes(h) && !elle.includes(h); const D = s.durum[k]; m.neden = {}; m.taktik = { ...m.taktik }; const r = rakibi(s, k); const fark = r === null ? 0 : (KULUP_BILGI[k]?.guc ?? 75) - (KULUP_BILGI[r]?.guc ?? KULUPLER[r].duzey ?? 75); const biliyor = r !== null && !!s.sonT?.[r]; const b = beklenen(s, r, fark);
+  const oto = (h) => m.oto.includes(h) && !elle.includes(h); const D = gunDurumu(s, k); const E = disla(D, m.disi); m.neden = {}; m.taktik = { ...m.taktik }; const r = rakibi(s, k); const fark = r === null ? 0 : (KULUP_BILGI[k]?.guc ?? 75) - (KULUP_BILGI[r]?.guc ?? KULUPLER[r].duzey ?? 75); const biliyor = r !== null && !!s.sonT?.[r]; const b = beklenen(s, r, fark);
   if (oto('d')) {
-    const secili = oto('k') ? null : m.on; const l = Object.keys(DIZILIS).map((d) => ({ d, ...dizilisGucu(k, D, d, secili) })); const en = l.reduce((x, y) => (y.guc > x.guc + 1e-9 ? y : x)); m.taktik.dizilis = en.d; m.on = en.on;
+    const secili = oto('k') ? null : m.on; const l = Object.keys(DIZILIS).map((d) => ({ d, ...dizilisGucu(k, E, d, secili) })); const en = l.reduce((x, y) => (y.guc > x.guc + 1e-9 ? y : x)); m.taktik.dizilis = en.d; m.on = en.on;
   }
   if (oto('k')) m.donus = true; else delete m.donus; // aynı gece ikinci maç varsa yorulanlar dinlenir
-  if (oto('k')) { if (!oto('d')) m.on = enIyiOn(KULUPLER[k], D, m.taktik.dizilis); }
+  if (oto('k')) { if (!oto('d')) m.on = enIyiOn(KULUPLER[k], E, m.taktik.dizilis); }
   m.on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); const dene = (l, yaz) => { let en = null; for (const x of l) { const a = { ...m.taktik, ...yaz(x) }; const n = deger2(a, b, fark); if (!en || n > en.n + 1e-9) en = { x: yaz(x), n }; } Object.assign(m.taktik, en.x); };
   if (oto('t')) { dene(Object.keys(TARZ), (tarz) => ({ tarz })); m.neden.t = biliyor ? 'Rakibin son maçına ve gücüne göre seçildi.' : 'Rakibin henüz maçı yok, kadrona göre seçildi.'; }
   if (oto('s')) { dene(Object.keys(CIZGI).flatMap((cizgi) => Object.keys(MARKAJ).map((markaj) => ({ cizgi, markaj }))), (x) => x); m.taktik.sertlik = 'normal'; m.neden.s = biliyor ? 'Rakibin son maçına ve gücüne göre kuruldu.' : 'Dengeli savunma.'; }
@@ -69,6 +70,6 @@ export function otoCevap(s) {
   if (donem(s) < 0) return;
   for (const t of [...s.teklif].sort((a, b) => b.p - a.p || (a.id < b.id ? -1 : 1))) {
     if (!s.menajer[t.k]?.oto.includes('y') || !s.teklif.includes(t)) continue; const o = KULUPLER[t.k].oyuncular[t.i]; s.teklif = s.teklif.filter((y) => y !== t);
-    if (o.gitti || t.p < deger(o) * (as11(t.k).has(t.i) ? 2 : 1.3) || satEngel(t.k, t.i) || bosKasa(s, t.alici) < t.p || kadrosu(t.alici).length + bagli(s, t.alici).n >= kadroSinir()) continue; tasi(s, t.k, t.i, t.alici, t.p); s.teklif = s.teklif.filter((y) => !(y.k === t.k && y.i === t.i));
+    if (o.gitti || t.p < deger(o) * (as11(t.k).has(t.i) ? 2 : 1.3) || satEngel(t.k, t.i) || bosKasa(s, t.alici) < t.p || transferHakki(s, t.alici) < 1 || kadrosu(t.alici).length + bagli(s, t.alici).n >= kadroSinir()) continue; tasi(s, t.k, t.i, t.alici, t.p); s.teklif = s.teklif.filter((y) => !(y.k === t.k && y.i === t.i));
   }
 }

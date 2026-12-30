@@ -71,6 +71,6 @@ export function gunKati(K, l, k, no, aktif, t) {
 const balonKoy = (K, l, i, [x, y, z], o = 1) => { const h = K.az ? 0 : Math.sin(K.t * 0.9 + i * 1.9) * 0.07; l.push({ a: K.ag('gunbalon', balon), m: yerlestir(x, y + h, z, 0, 0, h * 0.6, o), r: [0xf08fae, 0xffffff, 0xf6c433, 0xf7c3d2][i % 4], p: 0.75 }, { a: K.ag('gunip', () => sekil().cubuk([0, -1.5, 0], [0, 0, 0], 0.008, 0xe9e2d2, 5).bitir()), m: yerlestir(x, y + h - 0.4 * o, z, 0, 0, 0, o) }); };
 /** Ana ekrandaki odanın süsü. kose: arka köşenin z'si, o: kalabalıkta büyüyen ölçek. */
 export function odaSusle(K, l, sus, { kose, o = 1 }) {
-  if (sus === 'yilbasi') { agacKoy(K, l, [-0.62, 0, kose + 1.95], 3.05 * o); hediyeKoy(K, l, 0, [0.28, 0, kose + 2.35], 0.44); hediyeKoy(K, l, 1, [0.68, 0, kose + 1.9], 0.38, -0.4); }
+  if (sus === 'yilbasi') { agacKoy(K, l, [-0.62, 0, kose + 1.95], 3.05 * o); hediyeKoy(K, l, 0, [0.28, 0, kose + 2.35], 0.44); hediyeKoy(K, l, 1, [0.68, 0, kose + 1.9], 0.38, -0.4); hediyeKoy(K, l, 2, [-0.2, 0, kose + 2.75], 0.36, 0.9); hediyeKoy(K, l, 1, [-0.72, 0, kose + 2.85], 0.42, 0.2); hediyeKoy(K, l, 0, [-1.2, 0, kose + 2.6], 0.34, -0.3); }
   if (sus === 'dugun') { for (const [i, [x, y]] of [[-1.05, 2.55], [-0.6, 3], [-0.15, 2.5], [-0.62, 2.2]].entries()) balonKoy(K, l, i, [x, y * o, kose + 1.85], 1.15); }
 }

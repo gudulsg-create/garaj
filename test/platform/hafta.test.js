@@ -36,7 +36,7 @@ test('ödeme hafta bitip geç kalanlar geldikten sonra bir kez yapılır', () =>
   assert.equal(odenecekHafta({}, haftaBas(H + 3) + G), H, 'yönetici geç açarsa eski haftadan başlar'); assert.equal(odenecekHafta({}, haftaBas(H + 3) + G, [H]), H + 1, 'altını olmayan hafta atlanır');
 });
 test('defter: haftanın altını bakiyeye ayrı satırla girer, yönetici hediyesi sayılmaz', () => {
-  const z = haftaBas(H + 1) + 9e6; const d = defter({ uyeler: U, simdi: z + 1, dokum: 'a', hediye: { [`alt${H}-ucankafa-0`]: { u: 'a', n: 1000, v: 'b', z } } }); assert.equal(d.satir.at(-1).t, 'hafta'); assert.equal(d.satir.at(-1).n, 1000); assert.equal(d.uye('a').bakiye - d.uye('b').bakiye, 1000);
+  const z = haftaBas(H + 1) + 9e6; const d = defter({ uyeler: U, simdi: z + 1, dokum: 'a', hediye: { [`alt${H}-ucankafa-0`]: { u: 'a', n: 1000, v: 'b', z } } }); assert.equal(d.satir.at(-1).t, 'hafta'); assert.equal(d.satir.at(-1).n, 1000); assert.equal(d.satir.at(-1).b - d.satir.at(-2).b, 1000);
 });
 const K = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const TS = { '.sv': 'timestamp' };
 test('kural: üye yalnız kendi puanını, yalnız içinde bulunulan haftaya yazar; geri düşüremez', () => {
