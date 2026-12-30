@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-30T14:59:49.281Z",
+ "okuma": "2026-12-30T21:12:32.557Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -3056,6 +3056,122 @@
     "CS1X": 2.8,
     "CS12": 1.06,
     "CSX2": null
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560732",
+   "faz": "lig",
+   "ev": {
+    "id": "57",
+    "ad": "Arsenal FC",
+    "kisa": "Arsenal"
+   },
+   "dep": {
+    "id": "402",
+    "ad": "Brentford FC",
+    "kisa": "Brentford"
+   },
+   "tarih": "2027-01-05T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.96,
+    "MSX": 3.3,
+    "MS2": 2.97,
+    "ALT": 1.63,
+    "UST": 1.87,
+    "VAR": 1.71,
+    "YOK": 1.77,
+    "CS1X": 1.22,
+    "CS12": 1.18,
+    "CSX2": 1.56
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560735",
+   "faz": "lig",
+   "ev": {
+    "id": "397",
+    "ad": "Brighton & Hove Albion FC",
+    "kisa": "Brighton Hove"
+   },
+   "dep": {
+    "id": "1044",
+    "ad": "AFC Bournemouth",
+    "kisa": "Bournemouth"
+   },
+   "tarih": "2027-01-05T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.33,
+    "MSX": 4.24,
+    "MS2": 6.16,
+    "ALT": 1.85,
+    "UST": 1.64,
+    "VAR": 1.83,
+    "YOK": 1.66,
+    "CS1X": null,
+    "CS12": 1.09,
+    "CSX2": 2.51
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560736",
+   "faz": "lig",
+   "ev": {
+    "id": "351",
+    "ad": "Nottingham Forest FC",
+    "kisa": "Nottingham"
+   },
+   "dep": {
+    "id": "322",
+    "ad": "Hull City AFC",
+    "kisa": "Hull City"
+   },
+   "tarih": "2027-01-05T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.45,
+    "MSX": 3.05,
+    "MS2": 2.42,
+    "ALT": 1.45,
+    "UST": 2.18,
+    "VAR": 1.88,
+    "YOK": 1.62,
+    "CS1X": 1.35,
+    "CS12": 1.21,
+    "CSX2": 1.34
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560738",
+   "faz": "lig",
+   "ev": {
+    "id": "62",
+    "ad": "Everton FC",
+    "kisa": "Everton"
+   },
+   "dep": {
+    "id": "58",
+    "ad": "Aston Villa FC",
+    "kisa": "Aston Villa"
+   },
+   "tarih": "2027-01-05T19:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 2.88,
+    "MSX": 3.4,
+    "MS2": 1.97,
+    "ALT": 1.75,
+    "UST": 1.73,
+    "VAR": 1.61,
+    "YOK": 1.89,
+    "CS1X": 1.55,
+    "CS12": 1.16,
+    "CSX2": 1.24
    }
   },
   {
