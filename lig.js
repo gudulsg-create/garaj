@@ -806,6 +806,9 @@ M["kis-kural.js"] = (() => {
 // Süren sezonda oynanmış maçlar değişmesin diye bu günden önce hiçbiri işlemez. Gün 5, 31 Aralık 20.30'da açılır, maçları 1 Ocak 20.30'dadır. Sezon sürerken değiştirilmez.
 const KIS_GUN = 5;
 const kisKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIS_GUN);
+/** Kimyadaki yumuşama bir gün önce, 31 Aralık 20.30 kupa gecesinde başlar: o gün yalnız maçı etkiler, geçmişe dokunmaz. */
+const KIMYA_GUN = 4;
+const kimyaKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIMYA_GUN);
 /** Bu kadar hafta oynanınca oyuncuların formu, o günkü gerçek formlarından yeniden okunur. */
 const FORM_HAFTA = [10, 15, 20, 25, 30];
 
@@ -836,7 +839,7 @@ function elPayi(s, k) {
  * Yalnız iki planın birbirine üstünlüğü büyür ya da küçülür: elle kurulan doğru plan daha çok kazandırır, yanlışı daha az kaybettirir. İki tarafa birden pozisyon veren tempo ve baskı bundan pay almaz. */
 function elCarpani(e, r, a, b) { if (!a && !b) return e; const ust = Math.log(e / r) / 2; const kat = ust >= 0 ? (1 + 0.8 * a) * (1 - 0.4 * b) : (1 - 0.4 * a) * (1 + 0.8 * b); return Math.sqrt(e * r) * Math.exp(ust * kat); }
 
-return { KIS_GUN, kisKurali, FORM_HAFTA, KULVAR, sariCezasi, kulvarda, cezaYaz, disla, EL_GUC, elPayi, elCarpani };
+return { KIS_GUN, kisKurali, KIMYA_GUN, kimyaKurali, FORM_HAFTA, KULVAR, sariCezasi, kulvarda, cezaYaz, disla, EL_GUC, elPayi, elCarpani };
 })();
 M["motor.js"] = (() => {
 // Garaj Ligi — maç motoru (saf). Aynı kadrolar, aynı taktikler ve aynı tohum her telefonda aynı maçı verir.
@@ -1512,7 +1515,7 @@ M["kimya.js"] = (() => {
 const { KULUPLER } = M["kadro.js"];
 const { yerler } = M["motor.js"];
 const { kis } = M["ortak.js"];
-const { kisKurali } = M["kis-kural.js"];
+const { kimyaKurali } = M["kis-kural.js"];
 
 /** İlk grup sezonu sürerken eklendi: bu günden önce oynanan maçlar eski dengeyle aynı kalır. */
 const DENGE_GUN = 2;
@@ -1528,7 +1531,7 @@ const SON = 5;
 const BASLANGIC = 0.6; // henüz oynanmamış maçlar bu uyumla sayılır
 const YEDEK = 0.4; // yedekte geçen maç da takımla geçmiş sayılır, kadro değiştiren büyük takım çok kaybetmez
 /** Dörtten çok yıldızın kimyadan götürdüğü: yıldız başına 1, en çok 3. Eski günlerde yıldız başına 4. */
-const yildizKaybi = (s, cok) => (kisKurali(s) ? Math.min(3, cok) : 4 * cok);
+const yildizKaybi = (s, cok) => (kimyaKurali(s) ? Math.min(3, cok) : 4 * cok);
 const yuvar = (x) => Math.round(x * 100) / 100;
 
 /** Oyuncuların yaş ortalaması; yaşı bilinmeyen sayılmaz, hiçbiri bilinmiyorsa null. */
@@ -1536,7 +1539,7 @@ function yasOrtalamasi(l) { const y = l.filter((o) => o?.yas).map((o) => o.yas);
 /** İlk 11'in etkisi. on: oyuncu sıraları (boş yer null). → {kimya 0–100, birlik, yer, moral (0–1), cok, kimyaGuc, genc, tecrube, karma, yildiz: {i, n}|null, toplam} */
 function kadroEtkisi(s, k, on, dizilis = '4-3-3', ev = true) {
   const P = KULUPLER[k].oyuncular; const yr = yerler(dizilis); const l = on.map((i, n) => (i === null ? null : { o: P[i], yer: yr[n] })).filter(Boolean); if (!l.length) return { kimya: 0, birlik: 0, yer: 0, moral: 0, cok: 0, kimyaGuc: 0, genc: 0, tecrube: 0, karma: 0, yildiz: null, toplam: 0 };
-  const ort = (f) => l.reduce((t, x) => t + f(x), 0) / l.length; const son = s.birlik?.[k] ?? []; const yd = kisKurali(s) ? YEDEK : 0; const birlik = ort((x) => { const n = son.filter((m) => m.includes(x.o.i)).length; return (n + (son.length - n) * yd + (SON - son.length) * BASLANGIC) / SON; }); const yer = ort((x) => (x.o.mv.includes(x.yer) ? 1 : 0)); const moral = ort((x) => s.durum[k][x.o.i].moral) / 100;
+  const ort = (f) => l.reduce((t, x) => t + f(x), 0) / l.length; const son = s.birlik?.[k] ?? []; const yd = kimyaKurali(s) ? YEDEK : 0; const birlik = ort((x) => { const n = son.filter((m) => m.includes(x.o.i)).length; return (n + (son.length - n) * yd + (SON - son.length) * BASLANGIC) / SON; }); const yer = ort((x) => (x.o.mv.includes(x.yer) ? 1 : 0)); const moral = ort((x) => s.durum[k][x.o.i].moral) / 100;
   const parlak = l.filter((x) => x.o.guc >= YILDIZ_GUC).length; const cok = Math.max(0, parlak - YILDIZ_ESIK); const kimya = kis(55 * birlik + 20 * yer + 25 * moral - yildizKaybi(s, cok), 0, 100); const kimyaGuc = yuvar(kis((kimya - 70) / 12, -2.5, 2.5));
   const en = l.reduce((a, b) => (b.o.guc > a.o.guc || (b.o.guc === a.o.guc && b.o.i < a.o.i) ? b : a)).o; const oteki = l.length > 1 ? (l.reduce((t, x) => t + x.o.guc, 0) - en.guc) / (l.length - 1) : en.guc; const yildiz = en.guc >= YILDIZ_GUC ? { i: en.i, n: yuvar(kis((en.guc - oteki) * 0.15, 0, 2)) } : null;
   const genc = l.filter((x) => x.o.yas && x.o.yas <= GENC).length; const tecrube = l.filter((x) => x.o.yas >= TECRUBE).length; const karma = genc >= YAS_ES && tecrube >= YAS_ES ? 1 : 0;
