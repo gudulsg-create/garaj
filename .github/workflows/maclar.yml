@@ -29,12 +29,15 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           FOOTBALL_DATA_KEY: ${{ secrets.FOOTBALL_DATA_KEY }}
+      - run: node araclar/lig/form.mjs # Garaj Ligi oyuncularının gerçek formu, günde bir kez
+        if: ${{ !cancelled() }}
+        timeout-minutes: 8
       - name: Değiştiyse kaydet
         if: ${{ !cancelled() }}
         run: |
           git config user.name "garaj-bot"
           git config user.email "garaj-bot@users.noreply.github.com"
-          git add data/maclar.json data/iddaa.json data/avrupa.json data/ligler.json data/oyuncular.json
+          git add data/maclar.json data/iddaa.json data/avrupa.json data/ligler.json data/oyuncular.json data/lig-form.json
           # yalnız "guncelleme" saati değiştiyse kaydetme (yarım saatte bir boş sürüm çıkmasın)
           if [ -z "$(git diff --cached -I'"guncelleme"')" ]; then echo "Değişiklik yok"; exit 0; fi
           git commit -m "Maç bilgileri güncellendi"
