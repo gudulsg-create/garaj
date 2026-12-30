@@ -1,0 +1,20 @@
+name: Güncelleme kur
+on:
+  push:
+    paths: ['garaj-guncelleme.zip']
+permissions:
+  contents: write
+jobs:
+  kur:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          unzip -o garaj-guncelleme.zip
+          rm garaj-guncelleme.zip
+          git config user.name "garaj-bot"
+          git config user.email "garaj-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Garaj 9.2.0"
+          git pull --rebase
+          git push
