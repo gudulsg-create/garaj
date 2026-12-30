@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-29T18:42:05.310Z",
+ "okuma": "2026-12-30T00:21:25.989Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1585,7 +1585,10 @@
     "kisa": "Leeds United"
    },
    "tarih": "2026-12-29T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 5
+   },
    "oran": {
     "MS1": 2.35,
     "MSX": 2.81,
@@ -1614,7 +1617,10 @@
     "kisa": "Brighton Hove"
    },
    "tarih": "2026-12-29T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 1
+   },
    "oran": {
     "MS1": 3.66,
     "MSX": 3.09,
@@ -1643,7 +1649,10 @@
     "kisa": "Man. City"
    },
    "tarih": "2026-12-29T20:15:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 0
+   },
    "oran": {
     "MS1": 2.73,
     "MSX": 3.49,
@@ -2586,6 +2595,35 @@
    }
   },
   {
+   "lig": "pl",
+   "macId": "pl-560728",
+   "faz": "lig",
+   "ev": {
+    "id": "61",
+    "ad": "Chelsea FC",
+    "kisa": "Chelsea"
+   },
+   "dep": {
+    "id": "67",
+    "ad": "Newcastle United FC",
+    "kisa": "Newcastle"
+   },
+   "tarih": "2027-01-03T14:00:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.91,
+    "MSX": 3.98,
+    "MS2": 2.67,
+    "ALT": 2.78,
+    "UST": 1.27,
+    "VAR": 1.27,
+    "YOK": 2.76,
+    "CS1X": 1.29,
+    "CS12": 1.11,
+    "CSX2": 1.59
+   }
+  },
+  {
    "lig": "sa",
    "macId": "sa-558469",
    "faz": "lig",
@@ -2728,6 +2766,35 @@
     "CS1X": 1.16,
     "CS12": 1.16,
     "CSX2": 1.73
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560731",
+   "faz": "lig",
+   "ev": {
+    "id": "65",
+    "ad": "Manchester City FC",
+    "kisa": "Man. City"
+   },
+   "dep": {
+    "id": "73",
+    "ad": "Tottenham Hotspur FC",
+    "kisa": "Tottenham"
+   },
+   "tarih": "2027-01-03T16:30:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 1.72,
+    "MSX": 3.36,
+    "MS2": 3.68,
+    "ALT": 1.58,
+    "UST": 1.94,
+    "VAR": 1.82,
+    "YOK": 1.67,
+    "CS1X": 1.13,
+    "CS12": 1.17,
+    "CSX2": 1.75
    }
   },
   {
