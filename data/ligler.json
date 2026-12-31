@@ -1,5 +1,5 @@
 {
- "okuma": "2026-12-30T21:12:32.557Z",
+ "okuma": "2026-12-31T01:52:56.278Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1681,7 +1681,10 @@
     "kisa": "Arsenal"
    },
    "tarih": "2026-12-30T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 2
+   },
    "oran": {
     "MS1": 3.8,
     "MSX": 3.3,
@@ -1710,7 +1713,10 @@
     "kisa": "Brentford"
    },
    "tarih": "2026-12-30T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 1,
+    "dep": 3
+   },
    "oran": {
     "MS1": 4.32,
     "MSX": 4.14,
@@ -1739,7 +1745,10 @@
     "kisa": "Nottingham"
    },
    "tarih": "2026-12-30T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 2
+   },
    "oran": {
     "MS1": 1.72,
     "MSX": 3.48,
@@ -1768,7 +1777,10 @@
     "kisa": "Sunderland"
    },
    "tarih": "2026-12-30T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 0
+   },
    "oran": {
     "MS1": 1.94,
     "MSX": 3.52,
@@ -1797,7 +1809,10 @@
     "kisa": "Bournemouth"
    },
    "tarih": "2026-12-30T19:30:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 2
+   },
    "oran": {
     "MS1": 2.61,
     "MSX": 3.84,
@@ -1826,7 +1841,10 @@
     "kisa": "Liverpool"
    },
    "tarih": "2026-12-30T20:15:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 2,
+    "dep": 5
+   },
    "oran": {
     "MS1": 2.05,
     "MSX": 3.44,
@@ -1855,7 +1873,10 @@
     "kisa": "Chelsea"
    },
    "tarih": "2026-12-30T20:15:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 0,
+    "dep": 4
+   },
    "oran": {
     "MS1": 2.85,
     "MSX": 4.19,
