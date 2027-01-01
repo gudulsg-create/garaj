@@ -1271,6 +1271,9 @@ const HARCA = {
   birey: { ad: 'Bireysel antrenör', enAz: 1, taban: [10000], oldu: 'Bireysel çalışma başladı.' },
 };
 HARCA.bireyb = HARCA.birey; // aynı gün başlayan ikinci çalışma
+HARCA.stadb = HARCA.stad; // aynı gün yapılan ikinci stadyum basamağı
+/** Kullanıcının isteğiyle yalnız ilk sezonun 2 Ocak 2027 gününde stadyum iki basamak yükselebilir. */
+const ikiStad = (s) => !!s.grup && s.no === 1 && s.gun === 6;
 /** Fiyatı kulübe göre değişen türler ve karşılıkları. Etki aynıdır; sabit fiyatlı karşılıkları artık satılmaz, eski kayıtlar için durur. */
 const ORANLI = { oates: 'ates', oprim: 'kprim', okal: 'hkal', ostp: 'hstp', obek: 'hbek', oort: 'hort', ofor: 'hfor' };
 for (const [t, e] of Object.entries(ORANLI)) { const { fiyat, ...h } = HARCA[e]; HARCA[t] = { ...h, taban: fiyat }; }
@@ -1278,7 +1281,7 @@ const SABIT = new Set(['prim', 'stat', ...Object.values(ORANLI)]);
 /** Oyuncuya yapılan harcamalar; Antrenman bölümünde satılır. */
 const OYUNCULU = new Set(['rehab', 'birey', 'bireyb']);
 /** Taraftar bölümünde bugün satın alınabilenler. */
-const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t) && !OYUNCULU.has(t));
+const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t) && !OYUNCULU.has(t) && t !== 'stadb');
 /** Fiyatın 1 kat olduğu kulüp: ortalama güç ve milyon € kadro değeri. Kat en az ve en çok bu kadar olur; veritabanı kuralı bu aralığı bilir. */
 const OLCU = { guc: 75, deger: 90 }; const KAT = [0.4, 4];
 const katHesap = (k) => kis(Math.sqrt(kadrosu(k).reduce((t, o) => t + deger(o), 0) / OLCU.deger) * (kulupGucu(k) / OLCU.guc) ** 2, ...KAT);
@@ -1313,6 +1316,7 @@ const destegi = (s, k) => s.destek?.[k] ?? ILK();
 function harcaEngel(s, k, t, n, oy) {
   if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; if (t === 'birey' || t === 'bireyb') return bireyEngel(s, k, oy, t); if (t === 'rehab') return rehabEngel(s, k, oy) ?? (fiyatlari(s, k, t)[kisalan(s.durum[k][oy].sakat) - 1] === n ? null : 'Fiyat bu sakatlığa uymuyor.');
   const d = destegi(s, k); if (Object.hasOwn(ORANLI, t)) t = ORANLI[t];
+  if (t === 'stadb') { if (!ikiStad(s)) return 'Bilinmeyen harcama.'; if (!d.gun.stad) return 'Önce bugünkü ilk basamak yapılır.'; if (d.gun.stadb) return 'Bugün iki basamak yükselttin; yenisi yarın.'; const i = d.stad ?? 0; if (i >= HARCA.stad.fiyat.length) return 'Stadyumun son basamakta.'; return HARCA.stad.fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
   if (Object.hasOwn(HOCA, t)) return d.hoca?.[t] ? 'Hocan sezon sonuna kadar takımda.' : null;
   if (t === 'stad' || t === 'saha') { const i = d[t] ?? 0; if (i >= HARCA[t].fiyat.length) return `${t === 'stad' ? 'Stadyumun' : 'Antrenman sahan'} son basamakta.`; if (d.gun[t]) return 'Bugün bir basamak yükselttin; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
   if (t === 'kprim' && d.kprim) return 'Prim verildi; sıradaki maçı bekliyor.';
@@ -1321,7 +1325,7 @@ function harcaEngel(s, k, t, n, oy) {
 }
 function harcaUygula(s, k, { t, n, i: oy }) {
   const e = harcaEngel(s, k, t, n, oy); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = fiyatlari(s, k, t).indexOf(n); (s.harcanan ??= []).push([k, t, n]); t = ORANLI[t] ?? t; d.gun[t] = 1; if (OYUNCULU.has(t)) { bireyUygula(s, k, t, oy, d); return null; }
-  if (t === 'bilet') d.bil = i + 1; if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
+  if (t === 'bilet') d.bil = i + 1; if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (t === 'stadb') d.stad = (d.stad ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
 }
 /** Harcamaların iç sahada tribün baskısına eklediği. */
 const baskiEki = (s, k) => { const d = s.destek?.[k]; return d ? (MOT_BASKI * (d.mot - 50)) / 50 + STAT_BASKI * d.stat + ATES_BASKI * d.ates + STAD_BASKI.slice(0, d.stad ?? 0).reduce((a, b) => a + b, 0) : 0; };
@@ -1341,7 +1345,7 @@ function destekGunu(s, l, tarafsiz = false) {
   for (const x of Object.values(s.destek)) { x.mot = Math.round((50 + (x.mot - 50) * SONME) * 10) / 10; x.gun = {}; delete x.bil; }
 }
 
-return { HARCA, ORANLI, OYUNCULU, SATILAN, fiyatKati, fiyatYenile, fiyatlari, HOCA, HOCA_GUC, hocaGrubu, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, STAT_ADIM, ATES_BASKI, STAT_BASKI, BASKI_TAVAN, destegi, harcaEngel, harcaUygula, baskiEki, baskiTopla, primMorali, statBasamagi, sahaBasamagi, hocaGucu, sahaliCalisma, primBitti, destekGunu };
+return { HARCA, ikiStad, ORANLI, OYUNCULU, SATILAN, fiyatKati, fiyatYenile, fiyatlari, HOCA, HOCA_GUC, hocaGrubu, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, STAT_ADIM, ATES_BASKI, STAT_BASKI, BASKI_TAVAN, destegi, harcaEngel, harcaUygula, baskiEki, baskiTopla, primMorali, statBasamagi, sahaBasamagi, hocaGucu, sahaliCalisma, primBitti, destekGunu };
 })();
 M["koreografi.js"] = (() => {
 // Garaj Ligi — maçın tribünü (saf): ev sahibinin o günkü taraftar desteği ve maç öncesi koreografi. Yalnız görüntü ve ses içindir, sonucu etkilemez.
@@ -2013,7 +2017,7 @@ M["ui-tribun.js"] = (() => {
 // Garaj Ligi — Taktik sekmesindeki Taraftar bölümü: motivasyon, tribün baskısı ve Sevap Coin'le yapılan destekler.
 const { KULUPLER } = M["kadro.js"];
 const { tesisi } = M["tesis.js"];
-const { HARCA, SATILAN, HOCA, ORANLI, fiyatlari, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } = M["tribun.js"];
+const { HARCA, SATILAN, HOCA, ORANLI, fiyatlari, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, ikiStad, hocaGrubu } = M["tribun.js"];
 const { kadrosu } = M["transfer.js"];
 const { evBaskisi, hocaKati } = M["sezon.js"];
 
@@ -2029,11 +2033,11 @@ const BOLUM = [['Taraftar', ['yemek', 'bilet', 'oates']], ['Takım ve tesisler',
 /** x: {coin, gercek: Garaj bakiyesi mi, uc: 3B var mı, soru, mesaj, kapali: sezon bitti} */
 function tribunEkrani(s, { coin, gercek, uc, soru, mesaj }) {
   const k = s.kulup; const d = destegi(s, k); const baski = Math.round(evBaskisi(s, k) * 100); const mot = Math.round(d.mot);
-  const kart = (t) => { const h = HARCA[t]; const f = fiyatlari(s, k, t);
-    const l = f.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = l.length ? harcaEngel(s, k, t, l[0].n) : harcaEngel(s, k, t, f.at(-1));
-    const dug = l.map(({ n, i }) => { const az = !e && coin < n; return `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${e || az ? ' disabled' : ''}>${h.secim ? `<small>${h.secim[i]}</small>` : ''}<b>${say(n)} coin</b><em>${etkisi(t, i)}</em>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`; }).join('');
+  const kart = (t) => { const h = HARCA[t]; const f = fiyatlari(s, k, t); const ek = t === 'stad' && ikiStad(s); const y = ek && d.gun.stad ? 'stadb' : t;
+    const l = f.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = harcaEngel(s, k, y, l.length ? l[0].n : f.at(-1));
+    const dug = l.map(({ n, i }) => { const az = !e && coin < n; return `<button data-harca="${y}|${n}" id="hr-${y}-${n}"${e || az ? ' disabled' : ''}>${h.secim ? `<small>${h.secim[i]}</small>` : ''}<b>${say(n)} coin</b><em>${etkisi(t, i)}</em>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`; }).join('');
     const basamak = SIRALI.has(t) ? `<ol class="tr-stat">${ADIM[t].map((x, i) => `<li class="${i < (d[t] ?? 0) ? 'var' : i === (d[t] ?? 0) ? 'sira' : ''}">${x}</li>`).join('')}</ol>${t === 'stad' && d.stat ? `<p class="tr-durum">Önceki ${d.stat} basamağının etkisi sürüyor.</p>` : ''}` : '';
-    return `<article class="tr-kart ${ORANLI[t] ?? t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
+    return `<article class="tr-kart ${ORANLI[t] ?? t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}${ek && !e ? '<p class="tr-durum">Bugüne özel: saat 20.30’a kadar iki basamak yükseltebilirsin.</p>' : ''}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
   };
   const hoca = (t) => { const n = fiyatlari(s, k, t)[0]; const e = harcaEngel(s, k, t, n); const az = !e && coin < n; const say2 = kadrosu(k).filter((o) => hocaGrubu(o) === ORANLI[t]).length;
     return `<li class="${e ? 'var' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DUDUK}</svg><span><b>${HARCA[t].ad}</b><small>${HOCA[ORANLI[t]]}, ${say2} oyuncu</small></span>${e ? '<strong>Takımda</strong>' : `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${az ? ' disabled' : ''}><b>${say(n)} coin</b>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`}</li>`; };

@@ -1,7 +1,7 @@
 // Garaj Ligi — Taktik sekmesindeki Taraftar bölümü: motivasyon, tribün baskısı ve Sevap Coin'le yapılan destekler.
 import { KULUPLER } from './kadro.js';
 import { tesisi } from './tesis.js';
-import { HARCA, SATILAN, HOCA, ORANLI, fiyatlari, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, hocaGrubu } from './tribun.js';
+import { HARCA, SATILAN, HOCA, ORANLI, fiyatlari, STAD_ADIM, SAHA_ADIM, STAD_BASKI, SAHA_ETKI, ATES_BASKI, BASKI_TAVAN, destegi, harcaEngel, ikiStad, hocaGrubu } from './tribun.js';
 import { kadrosu } from './transfer.js';
 import { evBaskisi, hocaKati } from './sezon.js';
 
@@ -17,11 +17,11 @@ const BOLUM = [['Taraftar', ['yemek', 'bilet', 'oates']], ['Takım ve tesisler',
 /** x: {coin, gercek: Garaj bakiyesi mi, uc: 3B var mı, soru, mesaj, kapali: sezon bitti} */
 export function tribunEkrani(s, { coin, gercek, uc, soru, mesaj }) {
   const k = s.kulup; const d = destegi(s, k); const baski = Math.round(evBaskisi(s, k) * 100); const mot = Math.round(d.mot);
-  const kart = (t) => { const h = HARCA[t]; const f = fiyatlari(s, k, t);
-    const l = f.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = l.length ? harcaEngel(s, k, t, l[0].n) : harcaEngel(s, k, t, f.at(-1));
-    const dug = l.map(({ n, i }) => { const az = !e && coin < n; return `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${e || az ? ' disabled' : ''}>${h.secim ? `<small>${h.secim[i]}</small>` : ''}<b>${say(n)} coin</b><em>${etkisi(t, i)}</em>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`; }).join('');
+  const kart = (t) => { const h = HARCA[t]; const f = fiyatlari(s, k, t); const ek = t === 'stad' && ikiStad(s); const y = ek && d.gun.stad ? 'stadb' : t;
+    const l = f.map((n, i) => ({ n, i })).filter(({ i }) => !SIRALI.has(t) || i === (d[t] ?? 0)); const e = harcaEngel(s, k, y, l.length ? l[0].n : f.at(-1));
+    const dug = l.map(({ n, i }) => { const az = !e && coin < n; return `<button data-harca="${y}|${n}" id="hr-${y}-${n}"${e || az ? ' disabled' : ''}>${h.secim ? `<small>${h.secim[i]}</small>` : ''}<b>${say(n)} coin</b><em>${etkisi(t, i)}</em>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`; }).join('');
     const basamak = SIRALI.has(t) ? `<ol class="tr-stat">${ADIM[t].map((x, i) => `<li class="${i < (d[t] ?? 0) ? 'var' : i === (d[t] ?? 0) ? 'sira' : ''}">${x}</li>`).join('')}</ol>${t === 'stad' && d.stat ? `<p class="tr-durum">Önceki ${d.stat} basamağının etkisi sürüyor.</p>` : ''}` : '';
-    return `<article class="tr-kart ${ORANLI[t] ?? t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
+    return `<article class="tr-kart ${ORANLI[t] ?? t}${e ? ' kapali' : ''}"><h3><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IKON[t]}</svg>${h.ad}</h3><p>${h.not}</p>${basamak}${ek && !e ? '<p class="tr-durum">Bugüne özel: saat 20.30’a kadar iki basamak yükseltebilirsin.</p>' : ''}<div class="tr-dug">${dug}</div>${e ? `<p class="tr-durum">${e}</p>` : ''}</article>`;
   };
   const hoca = (t) => { const n = fiyatlari(s, k, t)[0]; const e = harcaEngel(s, k, t, n); const az = !e && coin < n; const say2 = kadrosu(k).filter((o) => hocaGrubu(o) === ORANLI[t]).length;
     return `<li class="${e ? 'var' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${DUDUK}</svg><span><b>${HARCA[t].ad}</b><small>${HOCA[ORANLI[t]]}, ${say2} oyuncu</small></span>${e ? '<strong>Takımda</strong>' : `<button data-harca="${t}|${n}" id="hr-${t}-${n}"${az ? ' disabled' : ''}><b>${say(n)} coin</b>${az ? '<small>Coinin yetmiyor</small>' : ''}</button>`}</li>`; };
