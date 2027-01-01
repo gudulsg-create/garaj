@@ -5667,18 +5667,18 @@ const SOZ = {
 };
 const ve = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`); const sayi = (n) => n.toLocaleString('tr-TR');
 /** Menajerlerin son maç gününde ve sezon boyunca ligden aldığı Sevap Coin. kat(gün): o gün ödüllerin kaç katı verildi. Haber yoksa null. */
-function ligCoinHaberi(s, { ad, kat = () => 1 }) {
-  if (!s.sahip || !s.gun) return null; const son = {}; const top = {}; for (const x of macOdulleri(s)) { const n = x.n * kat(x.gun); top[x.u] = (top[x.u] ?? 0) + n; if (x.gun === s.gun - 1) son[x.u] = (son[x.u] ?? 0) + n; }
+function ligCoinHaberi(s, { ad, kat = () => 1, gizli = () => false }) {
+  if (!s.sahip || !s.gun) return null; const son = {}; const top = {}; let eksik = false; for (const x of macOdulleri(s)) { if (gizli(x.u)) { eksik = true; continue; } const n = x.n * kat(x.gun); top[x.u] = (top[x.u] ?? 0) + n; if (x.gun === s.gun - 1) son[x.u] = (son[x.u] ?? 0) + n; }
   const dizi = (o) => Object.entries(o).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); const l = dizi(son); if (!l.length) return null; const grup = [...new Set(l.map(([, n]) => n))].map((n) => ({ n, u: l.filter((x) => x[1] === n).map(([u]) => u) })); const [ilk, ...oteki] = grup; const K = KULUPLER[s.sahip[ilk.u[0]]].ad; const tek = ilk.u.length === 1; const k = kat(s.gun - 1);
   return { etiket: 'Magazin', bolum: 'magazin', k: s.sahip[ilk.u[0]], ...(tek ? { u: ilk.u[0] } : {}), baslik: tek ? `Ligin kasası açıldı: ${K} menajerine ${sayi(ilk.n)} coin` : `Ligin kasası açıldı: ${ilk.u.length} menajere kişi başı ${sayi(ilk.n)} coin`,
-    ozet: tek ? `Garaj Ligi’nde son maç gününün en çok kazananı ${K} menajeri ${ad(ilk.u[0])}: ${sayi(ilk.n)} Sevap Coin.` : `Garaj Ligi’nde son maç gününde kişi başı ${sayi(ilk.n)} Sevap Coin alanlar: ${ve(ilk.u.map(ad))}.`,
-    govde: [...oteki.map((g) => `${sayi(g.n)} coin alanlar: ${ve(g.u.map(ad))}.`), ...(k > 1 ? [`Özel gün olduğu için ödüller ${katYazi(k)} kat verildi.`] : []), `Sezonun toplamında ${dizi(top).slice(0, 3).map(([u, n]) => `${ad(u)} ${sayi(n)}`).join(', ')} coin ile önde.`] };
+    ozet: tek && eksik ? `Garaj Ligi’nde son maç gününde ${K} menajeri ${ad(ilk.u[0])} ${sayi(ilk.n)} Sevap Coin aldı.` : tek ? `Garaj Ligi’nde son maç gününün en çok kazananı ${K} menajeri ${ad(ilk.u[0])}: ${sayi(ilk.n)} Sevap Coin.` : `Garaj Ligi’nde son maç gününde kişi başı ${sayi(ilk.n)} Sevap Coin alanlar: ${ve(ilk.u.map(ad))}.`,
+    govde: [...oteki.map((g) => `${sayi(g.n)} coin alanlar: ${ve(g.u.map(ad))}.`), ...(k > 1 ? [`Özel gün olduğu için ödüller ${katYazi(k)} kat verildi.`] : []), `Sezonun toplamında ${dizi(top).slice(0, 3).map(([u, n]) => `${ad(u)} ${sayi(n)}`).join(', ')} coin ${eksik ? 'aldı' : 'ile önde'}.`] };
 }
-/** M: magazin-mantik.js'in olayları ya da null; akis: iki saatlik akışı. Haberdeki u: fotoğrafı gösterilecek üye. ad(u): üyenin adı; kulup(u): yönettiği kulübün sırası, yoksa undefined; kat(gün): lig ödülünün o günkü katı. */
-function magazinHaberleri(s, M, { ad, kulup, kat }) {
+/** M: magazin-mantik.js'in olayları ya da null; akis: iki saatlik akışı. Haberdeki u: fotoğrafı gösterilecek üye. ad(u): üyenin adı; kulup(u): yönettiği kulübün sırası, yoksa undefined; kat(gün): lig ödülünün o günkü katı; gizli(u): haberde anılmayacak üye. */
+function magazinHaberleri(s, M, { ad, kulup, kat, gizli }) {
   const buyut = (x) => x[0].toLocaleUpperCase('tr') + x.slice(1);
   const kim = (u) => { const k = kulup(u); return k === undefined ? [ad(u), ad(u)] : [`${KULUPLER[k].ad} menajeri`, `${KULUPLER[k].ad} menajeri ${ad(u)}`]; };
-  const lig = ligCoinHaberi(s, { ad, kat }); if (!M) return lig ? [lig] : []; const akis = M.akis ?? []; if (!M.l.length && (lig || akis.length)) return [...akisL(), ...(lig ? [lig] : [])]; const ne = M.gece ? 'gece' : 'gün'; const z = M.once ? `önceki ${ne}` : M.gece ? 'dün gece' : 'dün';
+  const lig = ligCoinHaberi(s, { ad, kat, gizli }); if (!M) return lig ? [lig] : []; const akis = M.akis ?? []; if (!M.l.length && (lig || akis.length)) return [...akisL(), ...(lig ? [lig] : [])]; const ne = M.gece ? 'gece' : 'gün'; const z = M.once ? `önceki ${ne}` : M.gece ? 'dün gece' : 'dün';
   if (!M.l.length) return [{ etiket: 'Magazin', bolum: 'magazin', baslik: 'Magazin masası boş kaldı', ozet: `${buyut(z)} Garaj’da haber olacak coin hareketi olmadı.`, govde: [], k: s.kulup }];
   /** Bültende yalnız en yeni üç dilim okunur; ötekiler listede durur. */
   function akisL() { return akis.map((x, i) => ({ ...haber(x), ...(i > 2 ? { sessiz: true } : {}) })); }
@@ -6051,7 +6051,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   let sonKalan = ''; const kalanEski = (y) => { const e = y === sonKalan; sonKalan = y; return e; };
   // ---------- Haberler ----------
   const kulupU = (u) => { const k = Object.keys(s.menajer ?? {}).find((x) => s.menajer[x].u === u); return k === undefined ? undefined : Number(k); };
-  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: kulupU, kat: g?.macKati }), basin: roportajHaberleri(g?.roportajlar?.() ?? [], { ad: (u) => g.ad(u), kulup: kulupU }), gundem: gundemHaberleri(s, g?.magazin?.()?.dilim ?? null) });
+  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: kulupU, kat: g?.macKati, gizli: g?.yoneticiMi }), basin: roportajHaberleri(g?.roportajlar?.() ?? [], { ad: (u) => g.ad(u), kulup: kulupU }), gundem: gundemHaberleri(s, g?.magazin?.()?.dilim ?? null) });
   /** Bültende okunanlar: aynı menajerin eski röportajları yalnız listede durur. */
   const bultenL = () => haberL().filter((x) => !x.sessiz);
   const gorsel = (x, ilk) => { const m = s.sonMac; if (ilk && x.mac && foto && foto.an === `${s.hafta}|${s.kg}`) return `<img class="h-foto" src="${foto.url}" alt="${esc(`${KULUPLER[m.e].ad} - ${KULUPLER[m.d].ad} maçından bir an`)}">`; const [a, b] = KULUPLER[x.k].renk; const mf = x.u ? g?.foto?.(x.u) : null; if (mf) return `<div class="h-renk h-men" style="--a:${a};--b:${b}"><img src="${esc(mf)}" alt="${esc(g.ad(x.u))}">${arma(x.k, 'mini')}</div>`; return `<div class="h-renk" style="--a:${a};--b:${b}">${arma(x.k, ilk ? 'dev' : 'orta')}${ilk && x.k2 !== undefined ? arma(x.k2, 'dev') : ''}</div>`; };
@@ -6434,7 +6434,7 @@ function canliKur(G) {
     /** Üyenin taraftar gruplarının yazıları: {a: {ad, p: son pankartın sözü}}. */
     gruplar: (u) => Object.fromEntries(Object.entries(K.grup?.[u] ?? {}).filter(([, x]) => x?.ad).map(([h, x]) => [h, { ad: grupYaziTemiz(x.ad) ?? '', p: grupYaziTemiz(x.p?.[Object.keys(x.p).sort((a, b) => b.slice(1) - a.slice(1))[0]]) ?? '' }])),
     grupAdiYaz(h, yazi) { const x = grupYaz(`tg${h}`, gun(), yazi); if (Object.keys(x.v).length) { yaz(x.v, x.geri); degisti(); } },
-    foto: (u) => G.foto?.(u) ?? null, otoYanitVar: () => yonetici(),
+    foto: (u) => G.foto?.(u) ?? null, otoYanitVar: () => yonetici(), yoneticiMi: (u) => G.veri().uyeler?.[u]?.yonetici === true,
     /** Bugünün ve dünün röportajları: [{u, g, n, q, r, z}]. */
     roportajlar: () => Object.entries(K.roportaj).flatMap(([g, l]) => Object.entries(l).flatMap(([u, o]) => Object.entries(o ?? {}).map(([y, x]) => ({ ...x, u, g: Number(g.slice(1)), n: Object.hasOwn(OTURUM, y) ? y : Number(y.slice(1)) })))),
     /** Günde üç antrenman: ekranın durumu, bildirim planı, n. antrenmana giriş ve saat seçimi. */

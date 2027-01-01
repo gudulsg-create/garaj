@@ -116,7 +116,7 @@ export function canliKur(G) {
     /** Üyenin taraftar gruplarının yazıları: {a: {ad, p: son pankartın sözü}}. */
     gruplar: (u) => Object.fromEntries(Object.entries(K.grup?.[u] ?? {}).filter(([, x]) => x?.ad).map(([h, x]) => [h, { ad: grupYaziTemiz(x.ad) ?? '', p: grupYaziTemiz(x.p?.[Object.keys(x.p).sort((a, b) => b.slice(1) - a.slice(1))[0]]) ?? '' }])),
     grupAdiYaz(h, yazi) { const x = grupYaz(`tg${h}`, gun(), yazi); if (Object.keys(x.v).length) { yaz(x.v, x.geri); degisti(); } },
-    foto: (u) => G.foto?.(u) ?? null, otoYanitVar: () => yonetici(),
+    foto: (u) => G.foto?.(u) ?? null, otoYanitVar: () => yonetici(), yoneticiMi: (u) => G.veri().uyeler?.[u]?.yonetici === true,
     /** Bugünün ve dünün röportajları: [{u, g, n, q, r, z}]. */
     roportajlar: () => Object.entries(K.roportaj).flatMap(([g, l]) => Object.entries(l).flatMap(([u, o]) => Object.entries(o ?? {}).map(([y, x]) => ({ ...x, u, g: Number(g.slice(1)), n: Object.hasOwn(OTURUM, y) ? y : Number(y.slice(1)) })))),
     /** Günde üç antrenman: ekranın durumu, bildirim planı, n. antrenmana giriş ve saat seçimi. */

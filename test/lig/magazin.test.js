@@ -34,3 +34,7 @@ test('menajerlerin son maç gününde ligden aldığı coinler magazindedir; öz
   const son = {}; const top = {}; for (const x of macOdulleri(S)) { const n = x.n * y.kat(x.gun); top[x.u] = (top[x.u] ?? 0) + n; if (x.gun === 2) son[x.u] = (son[x.u] ?? 0) + n; } assert.ok(Object.keys(son).length); for (const u of Object.keys(son)) { assert.ok(t.includes(son[u].toLocaleString('tr-TR')), `${u} ${son[u]}: ${t}`); assert.ok(t.includes(adlar[u])); } const en = Math.max(...Object.values(top)); assert.ok(t.includes(en.toLocaleString('tr-TR'))); assert.match(t, /üç kat/);
   assert.equal(magazinHaberleri(S, M([]), y).length, 1, 'sakin gecede yalnız lig coinleri'); assert.match(yazi(magazinHaberleri(S, null, { ...y, kat: undefined })[0]), /coin/); assert.deepEqual(magazinHaberleri(sezonuKur(L, 0, 'a'), null, y), []);
 });
+test('lig coinleri haberinde gizli üye anılmaz, başkası için “en çok kazanan” denmez', () => {
+  const L = { no: 1, tohum: 'lc', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'rize' }, karar: {}, islem: {} }; const S = sezonuKur(L, 3, 'a'); const adlar = { a: 'Ali', b: 'Banu', c: 'Cem' }; const y = { ad: (u) => adlar[u], kulup: (u) => S.sahip[u] };
+  for (const g of ['a', 'b', 'c']) { const l = magazinHaberleri(S, null, { ...y, gizli: (u) => u === g }); for (const h of l) { const t = yazi(h); assert.doesNotMatch(t, new RegExp(adlar[g])); assert.notEqual(h.u, g); assert.doesNotMatch(t, /en çok kazanan|ile önde/); } }
+});

@@ -238,7 +238,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   let sonKalan = ''; const kalanEski = (y) => { const e = y === sonKalan; sonKalan = y; return e; };
   // ---------- Haberler ----------
   const kulupU = (u) => { const k = Object.keys(s.menajer ?? {}).find((x) => s.menajer[x].u === u); return k === undefined ? undefined : Number(k); };
-  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: kulupU, kat: g?.macKati }), basin: roportajHaberleri(g?.roportajlar?.() ?? [], { ad: (u) => g.ad(u), kulup: kulupU }), gundem: gundemHaberleri(s, g?.magazin?.()?.dilim ?? null) });
+  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: kulupU, kat: g?.macKati, gizli: g?.yoneticiMi }), basin: roportajHaberleri(g?.roportajlar?.() ?? [], { ad: (u) => g.ad(u), kulup: kulupU }), gundem: gundemHaberleri(s, g?.magazin?.()?.dilim ?? null) });
   /** Bültende okunanlar: aynı menajerin eski röportajları yalnız listede durur. */
   const bultenL = () => haberL().filter((x) => !x.sessiz);
   const gorsel = (x, ilk) => { const m = s.sonMac; if (ilk && x.mac && foto && foto.an === `${s.hafta}|${s.kg}`) return `<img class="h-foto" src="${foto.url}" alt="${esc(`${KULUPLER[m.e].ad} - ${KULUPLER[m.d].ad} maçından bir an`)}">`; const [a, b] = KULUPLER[x.k].renk; const mf = x.u ? g?.foto?.(x.u) : null; if (mf) return `<div class="h-renk h-men" style="--a:${a};--b:${b}"><img src="${esc(mf)}" alt="${esc(g.ad(x.u))}">${arma(x.k, 'mini')}</div>`; return `<div class="h-renk" style="--a:${a};--b:${b}">${arma(x.k, ilk ? 'dev' : 'orta')}${ilk && x.k2 !== undefined ? arma(x.k2, 'dev') : ''}</div>`; };
