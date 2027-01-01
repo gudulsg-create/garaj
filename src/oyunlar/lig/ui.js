@@ -31,6 +31,8 @@ import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } fro
 import { anlat, buyuk, kisaAd } from './anlatim.js';
 import { bayrakSvg } from './bayrak.js';
 import { spikerKur, TARZLAR } from './spiker.js';
+import { tribunSesKur } from './tribun-ses.js';
+import { katSayisi } from './uc/stat3.js';
 import { tesisi } from './tesis.js';
 import { haberler } from './haber.js';
 import { mevkiYaz, mevkiKod, mevkiGruplari } from './mevki.js';
@@ -185,7 +187,10 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup, s))).reduce((t, x) => t + x.n, 0);
 
   // ---------- Maç ----------
-  const konusma = window.parent?.garajLig?.ses ?? {}; const spiker = spikerKur(konusma); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) spiker.sus(); });
+  const konusma = window.parent?.garajLig?.ses ?? {}; const spiker = spikerKur(konusma); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) { spiker.sus(); tribunSes.kis(0); } });
+  /** Tribün sesi: Garaj'da sayfanın ses çıkışından, tek başına oyunda kendi çıkışından çalar. */
+  let kendiSes = null; const tribunSes = tribunSesKur(window.parent?.garajLig?.tribun ?? { ortam: () => { const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return null; kendiSes ??= new A(); return { ctx: kendiSes, cikis: kendiSes.destination }; } }); addEventListener('pagehide', tribunSes.sus);
+  const sesBasla = (m) => { spiker.basla(m); if (uc) tribunSes.basla(m.trb, katSayisi(KULUPLER[m.e])); };
   let spAcik = false; kok.addEventListener('toggle', (e) => { if (e.target.id === 'sp-sec') spAcik = e.target.open; }, true);
   try { globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (s && sekme === 'mac' && !canli && !document.activeElement?.matches?.('select')) ciz(); }); } catch { /* ses yok */ }
   /** Maçtan önce spiker seçimi: cihazın Türkçe sesleri ve anlatım tarzı. */
@@ -197,12 +202,12 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const stat3 = (m) => (uc ? `<div class="stat3"><div class="uc-yer" data-uc="stat" data-e="${m.e}" data-d="${m.d}" data-c="${m.c ?? m.kupa ?? ''}"></div></div>` : '');
   const statSatir = (k) => { const x = tesisi(KULUPLER[k]); return `<p class="stat-ad">${esc(x.uzun ? `${x.stat}, ${x.uzun}` : x.stat)}${x.sehir ? `<small>${x.sehir}, ${x.kap.toLocaleString('tr-TR')} kişilik</small>` : ''}</p>`; };
   const yer3 = () => { const c = canli; const k = [c.m.e, c.m.d]; return `<section class="macta mac3"><div class="ekran"><div class="uc-yer" data-uc="mac"></div><div class="tv"><span>${arma(k[0], 'mini')}<b>${KULUPLER[k[0]].kisa}</b></span><strong id="tv-skor" aria-live="polite">${c.sk.join(' - ')}</strong><span><b>${KULUPLER[k[1]].kisa}</b>${arma(k[1], 'mini')}</span><time id="tv-dk">20.30</time></div><div id="acilis" class="acilis"><b>${esc(tesisi(KULUPLER[k[0]]).stat)}</b><span>${esc([tesisi(KULUPLER[k[0]]).sehir, `${tesisi(KULUPLER[k[0]]).kap.toLocaleString('tr-TR')} kişilik`].filter(Boolean).join(', '))}</span></div><div id="ad3" class="ad3" hidden></div><div id="tekrar" class="tekrar" hidden>Tekrar</div><div id="gol3" class="gol3" hidden></div></div>
-      <div class="hiz"><button data-is="ozet" id="ozet" aria-pressed="${c.ozet}">Özet izle</button><button data-is="dur3" id="dur3" aria-pressed="${c.durak}">${c.durak ? 'Devam et' : 'Durdur'}</button>${spikerDug()}<button data-is="sonuc">Sonuca geç</button></div><ul class="olaylar" id="ol3">${[...c.gor].reverse().map((x) => olaySatir(c.m, x)).join('')}<li class="basla"><time>1’</time><span>${esc(statAd(k[0]))}, maç başladı. ${esc(c.m.hakem)} düdüğü çaldı.</span></li></ul></section>`; };
+      <div class="hiz"><button data-is="ozet" id="ozet" aria-pressed="${c.ozet}">Özet izle</button><button data-is="dur3" id="dur3" aria-pressed="${c.durak}">${c.durak ? 'Devam et' : 'Durdur'}</button>${spikerDug()}<button data-is="tribun-ses" aria-pressed="${tribunSes.acik()}">Tribün</button><button data-is="sonuc">Sonuca geç</button></div><ul class="olaylar" id="ol3">${[...c.gor].reverse().map((x) => olaySatir(c.m, x)).join('')}<li class="basla"><time>1’</time><span>${esc(statAd(k[0]))}, maç başladı. ${esc(c.m.hakem)} düdüğü çaldı.</span></li></ul></section>`; };
   function haber(b) {
-    if (!canli) return; if (b.bitti) { spiker.bitis(canli.m, canli.sk); setTimeout(() => canli && bitir(), 900); return; } const q = (i) => document.getElementById(i); if (!q('tv-dk')) return;
+    if (!canli) return; if (b.bitti) { spiker.bitis(canli.m, canli.sk); tribunSes.bitis(canli.sk[0] > canli.sk[1] ? 0 : canli.sk[1] > canli.sk[0] ? 1 : -1); setTimeout(() => canli && bitir(), 900); return; } const q = (i) => document.getElementById(i); if (!q('tv-dk')) return;
     if (!b.acilis && b.dk !== canli.dk) { canli.dk = b.dk; q('tv-dk').textContent = `${b.dk > 90 ? `90+${b.dk - 90}` : b.dk}’`; }
     for (const x of b.yeni) { canli.gor.push(x); q('ol3').insertAdjacentHTML('afterbegin', olaySatir(canli.m, x)); if (x.tur === 'gol' || x.tur === 'penalti') { canli.sk[x.t]++; q('tv-skor').textContent = canli.sk.join(' - '); } }
-    spiker.kare(b, canli); q('acilis').hidden = !b.acilis; q('tekrar').hidden = !b.tekrar; const g = q('gol3'); const gk = b.gol && !b.tekrar && b.kam === 'sevinc' ? b.gol : null; if (gk !== canli.golX) { canli.golX = gk; g.hidden = !gk; if (gk) { const k = KULUPLER[[canli.m.e, canli.m.d][gk.t]]; const o = k.oyuncular[gk.o]; g.innerHTML = `<b>GOL!</b><span>${noYaz(o)} ${esc(o.ad)}</span>`; } }
+    spiker.kare(b, canli); tribunSes.kare(b, spiker.konusuyor()); q('acilis').hidden = !b.acilis; q('tekrar').hidden = !b.tekrar; const g = q('gol3'); const gk = b.gol && !b.tekrar && b.kam === 'sevinc' ? b.gol : null; if (gk !== canli.golX) { canli.golX = gk; g.hidden = !gk; if (gk) { const k = KULUPLER[[canli.m.e, canli.m.d][gk.t]]; const o = k.oyuncular[gk.o]; g.innerHTML = `<b>GOL!</b><span>${noYaz(o)} ${esc(o.ad)}</span>`; } }
     const a = q('ad3'); a.hidden = !b.ad || b.acilis; if (b.ad) { const y = `${b.ad.t}|${b.ad.i}`; if (y !== canli.adY) { canli.adY = y; const o = KULUPLER[[canli.m.e, canli.m.d][b.ad.t]].oyuncular[b.ad.i]; a.textContent = `${noYaz(o)} ${kisaAd(o.ad)}`; } a.style.left = `${Math.max(12, Math.min(88, b.ad.yer[0]))}%`; a.style.top = `${b.ad.yer[1]}%`; }
   }
   const tabela = (m, sk, dk) => `<div class="tabela"><div>${arma(m.e, 'iri')}<b>${KULUPLER[m.e].ad}</b></div><div class="skor" aria-live="polite"><strong>${sk ? `${sk[0]} - ${sk[1]}` : 'vs'}</strong><small>${dk}</small></div><div>${arma(m.d, 'iri')}<b>${KULUPLER[m.d].ad}</b></div></div>`;
@@ -369,7 +374,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
       case 'listesil': secL = []; mesaj = ''; return ciz();
       case 'tercih': g.tercihYaz(secL); if (!g.prova) { mesaj = g.hata() ? '' : 'Listen gönderildi.'; return ciz(true); } yenile(); izlenen = s ? s.gun : -1; sekme = 'kulup'; if (s) mesaj = `${KULUPLER[s.kulup].ad} senin. ${secL.indexOf(s.kulup) === 0 ? 'İlk tercihini aldın.' : secL.includes(s.kulup) ? `${secL.indexOf(s.kulup) + 1}. tercihin.` : 'Listendekileri senden öncekiler aldı.'}`; return ciz(true);
       case 'ilerle': g.ilerle(); yenile(); if (kupaDisi()) { izlenen = s.gun; sekme = 'lig'; lig1 = 'kupa'; if (s.tk && tkTuru(s.kg - 1) >= 0 && !kupasi(s.kupa, s.kulup)) kp1 = 'tk'; } return ciz(true);
-      case 'izle': { const m = izlenecek(); if (!m) return ciz(true); if (m === s.ilkMac) ilkGor = s.gun; else { izlenen = g ? s.gun : izlenen; ikinci = false; } canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false }; spiker.basla(canli.m); ciz(true); return uc ? undefined : yuru(); }
+      case 'izle': { const m = izlenecek(); if (!m) return ciz(true); if (m === s.ilkMac) ilkGor = s.gun; else { izlenen = g ? s.gun : izlenen; ikinci = false; } canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false }; sesBasla(canli.m); ciz(true); return uc ? undefined : yuru(); }
       case 'devam': gazete = false; return ciz(true);
       case 'b-geri': yayin.git(-1); return yayinYaz();
       case 'b-ileri': yayin.git(1); return yayinYaz();
@@ -383,20 +388,21 @@ export function kurOyun(kok, { ortam = null } = {}) {
       case 'yardimci': if (kk()) { s.on2 = yanli(s, s.kulup, enIyiOn(ben(), disla(Dk(), s.disi), s.taktik.dizilis), s.taktik.dizilis); secili = null; mesaj = 'Kupa için en güçlü ve dinç 11 kuruldu.'; elle('d'); return ciz(); } s.on = yanli(s, s.kulup, enIyi(ben(), disla(D(), s.disi), s.taktik.dizilis).on, s.taktik.dizilis); secili = null; mesaj = 'En güçlü ve dinç 11 kuruldu.'; elle('k', 'd'); return ciz();
       case 'disi': { if (secY === null) return ciz(); const i = secY; const cikti = !s.disi.includes(i); if (cikti && s.disi.length >= 20) { mesaj = 'En çok 20 oyuncu çıkarabilirsin.'; return ciz(); } s.disi = cikti ? [...s.disi, i] : s.disi.filter((x) => x !== i); secY = null; mesaj = `${esc(kisaAd(ben().oyuncular[i].ad))} ${cikti ? 'maç kadrosundan çıktı' : 'yeniden yedeklerde'}.`; hazirla(); sakla(); return ciz(); }
       case 'hepsioto': case 'hepsielle': { const spor = new Set(OTO_ILK); s.elle = ''; s.oto = [...s.oto].filter((h) => !spor.has(h)).join(''); if (d.is === 'hepsioto') s.oto = OTO_ILK + s.oto; secili = null; mesaj = ''; hazirla(); sakla(); return ciz(); }
-      case 'oyna': { const m = oynat(); ikinci = !!s.ilkMac; sakla(); canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false }; spiker.basla(m); mesaj = ''; ciz(true); return uc ? undefined : yuru(); }
+      case 'oyna': { const m = oynat(); ikinci = !!s.ilkMac; sakla(); canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false }; sesBasla(m); mesaj = ''; ciz(true); return uc ? undefined : yuru(); }
       case 'ozet': canli.ozet = !canli.ozet; canli.kon.hiz(canli.ozet ? 7 : 1); b.setAttribute('aria-pressed', canli.ozet); return;
-      case 'dur3': canli.durak = !canli.durak; if (canli.durak) spiker.sus(); canli.kon.dur(canli.durak); b.setAttribute('aria-pressed', canli.durak); b.textContent = canli.durak ? 'Devam et' : 'Durdur'; return;
+      case 'dur3': canli.durak = !canli.durak; tribunSes.dur(canli.durak); if (canli.durak) spiker.sus(); canli.kon.dur(canli.durak); b.setAttribute('aria-pressed', canli.durak); b.textContent = canli.durak ? 'Devam et' : 'Durdur'; return;
       case 'hiz': canli.hizli = !canli.hizli; ciz(); return yuru();
       case 'spdene': spiker.dene(); return;
+      case 'tribun-ses': b.setAttribute('aria-pressed', tribunSes.degistir()); return;
       case 'spiker': b.setAttribute('aria-pressed', spiker.degistir()); return;
-      case 'sonuc': spiker.sus(); return bitir();
+      case 'sonuc': spiker.sus(); tribunSes.sus(); return bitir();
       case 'gec': gazete = false; for (let i = 0; i < 5 && !bitti(); i++) { if (!s.oto.includes('k')) s.on = yanli(s, s.kulup, enIyi(ben(), D(), s.taktik.dizilis).on, s.taktik.dizilis); const kupada = kupaSirasi(s); oynat(); if (kupada) i--; } sakla(); sekme = 'lig'; lig1 = 'puan'; return ciz(true);
       case 'kkyedek': s.on2 = yedekOn(s, s.kulup, s.taktik.dizilis, s.on); secili = null; mesaj = 'Kupaya yedeklerle çıkıyorsun.'; yeniSahne = true; elle('d'); return ciz();
       case 'kkayni': s.on2 = s.donus ? [...s.on] : null; secili = null; mesaj = 'Kupaya aynı kadroyla çıkıyorsun.'; yeniSahne = true; elle('d'); return ciz();
       case 'kkoto': s.on2 = null; secili = null; mesaj = ''; yeniSahne = true; sakla(); return ciz();
       case 'kupakadro': sekme = 'taktik'; tk1 = 'plan'; tp1 = 'kadro'; kk1 = true; secili = null; secY = null; mesaj = ''; return ciz(true);
       case 'menu': mesaj = mesaj === 'menu' ? '' : 'menu'; return ciz();
-      case 'yeni': case 'sifirla': dur(); canli = null; s = null; secKulup = null; mesaj = ''; try { localStorage.removeItem(KAYIT); } catch { /* yok say */ } return ciz(true);
+      case 'yeni': case 'sifirla': dur(); tribunSes.sus(); canli = null; s = null; secKulup = null; mesaj = ''; try { localStorage.removeItem(KAYIT); } catch { /* yok say */ } return ciz(true);
     }
   });
   const dizilisDegis = (d) => {

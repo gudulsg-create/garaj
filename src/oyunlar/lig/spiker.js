@@ -71,7 +71,7 @@ export function spikerKur({ motor = globalThis.speechSynthesis, Soz = globalThis
     if (ilk) (m.on ?? []).forEach((on, t) => on.forEach((i) => { const o = KULUPLER[[m.e, m.d][t]].oyuncular[i]; if (o) koyTon(`${soyAd(o.ad)}.`, TON[0]); })); motor.hazirla(l);
   };
   return {
-    acik: () => acik, var: varMi, sus,
+    acik: () => acik, var: varMi, sus, konusuyor: () => !!su && simdi() <= su.son,
     degistir() { acik = !acik; if (garajSesi) try { depo.setItem('garaj-spiker', acik ? '1' : '0'); } catch { /* gizli sekme */ } if (!acik) sus(); return acik; },
     /** Seçim ekranı için: cihazdaki sesler, seçili ses ve tarz. */
     secim: () => { let l = []; try { l = sesListesi(motor.getVoices()); } catch { /* ses yok */ } return { l, ses: l.some((x) => x.id === uri) ? uri : '', tarz }; },
