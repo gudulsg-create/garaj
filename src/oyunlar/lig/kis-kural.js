@@ -2,6 +2,9 @@
 // Süren sezonda oynanmış maçlar değişmesin diye bu günden önce hiçbiri işlemez. Gün 5, 31 Aralık 20.30'da açılır, maçları 1 Ocak 20.30'dadır. Sezon sürerken değiştirilmez.
 export const KIS_GUN = 5;
 export const kisKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIS_GUN);
+/** Kimyadaki yumuşama bir gün önce, 31 Aralık 20.30 kupa gecesinde başlar: o gün yalnız maçı etkiler, geçmişe dokunmaz. */
+export const KIMYA_GUN = 4;
+export const kimyaKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIMYA_GUN);
 /** Bu kadar hafta oynanınca oyuncuların formu, o günkü gerçek formlarından yeniden okunur. */
 export const FORM_HAFTA = [10, 15, 20, 25, 30];
 
