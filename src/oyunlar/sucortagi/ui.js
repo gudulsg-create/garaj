@@ -1,4 +1,4 @@
-import { sesAcik } from '../../platform/kasa-sesi.js';
+import { konus, konusmaSus } from '../../platform/insan-sesi.js';
 import { efekt } from '../../platform/efekt.js';
 import { onlineSecim } from '../../platform/online-secim.js';
 import { gorsel } from '../../platform/efekt-gorsel.js';
@@ -65,9 +65,7 @@ export function baslat(kok, ortam) {
     }
   } catch { /* bozuk kayıt: baştan */ }
 
-  const soyle = (metin) => {
-    if (!sesAcik()) return; try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ }
-  };
+  const soyle = konus;
   const ad = (i) => S.oyun.oyuncular[i].ad;
   const mmss = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
   const sayiSec = (id, deger, min, max) => `<select id="${id}">${Array.from({ length: max - min + 1 }, (_, i) => min + i).map((n) => `<option value="${n}"${n === deger ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
@@ -374,5 +372,5 @@ export function baslat(kok, ortam) {
   ciz();
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && sample && S.ekran === 'ceza') ciz(); }).catch(() => { sample = null; });
 
-  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
+  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } konusmaSus(); };
 }

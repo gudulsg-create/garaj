@@ -12,7 +12,7 @@ test('Üyeliği doğrular ve şifreli deneme bildirimi gönderir', async () => {
   const mf = new Miniflare(convertV4MiniflareOptions({ workers: [{
     name: 'garaj', modules: [{ type: 'ESModule', path: 'worker.mjs', contents: script }],
     compatibilityDate: '2026-02-01',
-    durableObjects: { PUSH: { className: 'Garaj', useSQLite: true } },
+    durableObjects: { PUSH: { className: 'Garaj', useSQLite: true }, SES: { className: 'Ses', useSQLite: true } },
     outboundService: async req => {
       calls.push(new URL(req.url).hostname);
       if (req.method === 'POST') assert.equal(req.headers.get('content-encoding'), 'aes128gcm');

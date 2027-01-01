@@ -184,7 +184,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup, s))).reduce((t, x) => t + x.n, 0);
 
   // ---------- Maç ----------
-  const spiker = spikerKur(); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) spiker.sus(); });
+  const konusma = window.parent?.garajLig?.ses ?? {}; const spiker = spikerKur(konusma); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) spiker.sus(); });
   let spAcik = false; kok.addEventListener('toggle', (e) => { if (e.target.id === 'sp-sec') spAcik = e.target.open; }, true);
   try { globalThis.speechSynthesis?.addEventListener?.('voiceschanged', () => { if (s && sekme === 'mac' && !canli && !document.activeElement?.matches?.('select')) ciz(); }); } catch { /* ses yok */ }
   /** Maçtan önce spiker seçimi: cihazın Türkçe sesleri ve anlatım tarzı. */
@@ -217,7 +217,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const haberKart = (x, i) => `<details class="h-kart ${i ? '' : 'manset'}" ${i ? '' : 'open'}><summary>${gorsel(x, !i)}<span class="h-yazi"><em>${x.bayrak ? bayrakSvg() : ''}${esc(x.etiket)}</em><b>${esc(x.baslik)}</b>${i ? '' : `<span>${esc(x.ozet)}</span>`}</span></summary><div class="h-govde">${i ? `<p>${esc(x.ozet)}</p>` : ''}${x.govde.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`;
   const haberListe = (mansetli = true) => { const l = haberL(); return l.length ? `<div class="haber-l">${l.map((x, i) => haberKart(x, mansetli ? i : i + 1)).join('')}</div><p class="aciklama">Haberler bu oyunun sonuçlarından yazılır, gerçek haber değildir.</p>` : '<p class="aciklama">İlk maçtan sonra haberler burada çıkar.</p>'; };
   /** Haber bülteni: sayfa değişince yalnız yazılar yenilenir, 3B stüdyo kesilmez. */
-  const yayin = yayinKur(); let st3 = null; let fotoR = null; const studyoKapat = () => { st3?.kapat(); st3 = null; };
+  const yayin = yayinKur(konusma); let st3 = null; let fotoR = null; const studyoKapat = () => { st3?.kapat(); st3 = null; };
   const bulten = () => { const l = haberL(); if (!l.length) return '<h2>Haberler</h2><p class="aciklama">İlk maçtan sonra haber bülteni burada başlar.</p>'; yayin.kur(l); return `${bultenEkrani(s, l, { arma, esc, uc: !!uc, ...yayin.durum(), sesVar: yayin.sesVar() })}<h3>Bütün haberler</h3>${haberListe(false)}`; };
   const studyoYaz = () => { const l = haberL(); if (!st3 || !l.length) return; const p = bultenParca(s, l, yayin.durum().sayfa, { arma, esc }); const x = l[p.i]; const K = KULUPLER[x.k]; const u = !p.i && x.mac && foto?.an === `${s.hafta}|${s.kg}` ? foto.url : null; if (u && fotoR?.src !== u) { fotoR = new Image(); fotoR.onload = studyoYaz; fotoR.src = u; } st3.haber({ bayrak: !!x.bayrak, duygu: x.duygu ?? 0, ...(x.bolum === 'magazin' ? { a: '#c2185b', b: '#ff8fc7', kisa: 'Magazin' } : { a: K.renk[0], b: K.renk[1], kisa: K.kisa }), foto: u && fotoR.complete && fotoR.width ? fotoR : null }); };
   const saatYaz = () => { const e = document.getElementById('b-saat'); const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); if (e && e.textContent !== t) e.textContent = t; };

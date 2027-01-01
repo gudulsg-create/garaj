@@ -16,7 +16,7 @@ export function sesDegistir() {
   acik = !acik;
   try { localStorage.setItem('garaj-ses', acik ? '1' : '0'); } catch { /* Gizli sekme. */ }
   if (cikis) cikis.gain.value = acik ? 1 : 0;
-  if (!acik) try { window.speechSynthesis?.cancel(); } catch { /* Konuşma yok. */ }
+  if (!acik) try { window.speechSynthesis?.cancel(); } catch { /* Konuşma yok. */ } // insan sesi bu çıkıştan çalar, kazançla susar
   bildir();
   return acik;
 }

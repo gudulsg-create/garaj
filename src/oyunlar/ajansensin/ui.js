@@ -1,4 +1,4 @@
-import { sesAcik } from '../../platform/kasa-sesi.js';
+import { konus, konusmaSus, uyeAdiMi } from '../../platform/insan-sesi.js';
 import { efekt } from '../../platform/efekt.js';
 import { gorsel } from '../../platform/efekt-gorsel.js';
 // Ajan Sensin — Kim Farklı?'nın kopyası; ajanlar kelime görmez, kartlarında "Ajan sensin" yazar. Tek telefon moderatördür. baslat(kok, ortam) platforma bağlanır.
@@ -47,7 +47,7 @@ export function baslat(kok, ortam) {
     }
   } catch { /* bozuk kayıt: baştan */ }
 
-  const soyle = (metin) => { if (!sesAcik()) return; try { const u = new SpeechSynthesisUtterance(metin); u.lang = 'tr-TR'; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch { /* ses yok */ } };
+  const soyle = konus;
   const ad = (i) => S.oyun.oyuncular[i].ad;
   const mmss = (sn) => `${Math.floor(sn / 60)}:${String(sn % 60).padStart(2, '0')}`;
 
@@ -334,7 +334,7 @@ export function baslat(kok, ortam) {
         case 'kf-ele': {
           S.oyun = ele(S.oyun, S.secili); efekt('perde'); gorsel('yildiz'); sifirSecim();
           const p = S.oyun.oyuncular[S.oyun.son];
-          soyle(S.oyun.kazanan ? (S.oyun.kazanan === 'masum' ? 'Masumlar kazandı!' : 'Ajanlar kazandı!') : `${p.ad} ${p.imposter ? 'ajandı!' : 'masumdu.'}`);
+          soyle(S.oyun.kazanan ? (S.oyun.kazanan === 'masum' ? 'Masumlar kazandı!' : 'Ajanlar kazandı!') : `${uyeAdiMi(p.ad) ? p.ad : 'Elenen kişi'} ${p.imposter ? 'ajandı!' : 'masumdu.'}`);
           kaydet(); ciz(); break;
         }
         case 'kf-vazgec': S.secili = null; ciz(); break;
@@ -354,5 +354,5 @@ export function baslat(kok, ortam) {
   ciz();
   Promise.resolve(ortam.sample).then((s) => { sample = s || null; if (!kapandi && sample && S.ekran === 'kurulum') ciz(); }).catch(() => { sample = null; });
 
-  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } try { speechSynthesis.cancel(); } catch { /* yok */ } };
+  return () => { kapandi = true; uc?.kapat(); if (saat) { clearInterval(saat); saat = null; } konusmaSus(); };
 }

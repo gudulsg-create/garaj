@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node --test check.cjs"
+    "test": "node --test check.cjs ses.test.cjs"
   },
   "keywords": [],
   "author": "",

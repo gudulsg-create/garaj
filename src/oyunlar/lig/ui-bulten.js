@@ -49,10 +49,17 @@ export function yayinKur({ motor = globalThis.speechSynthesis, Soz = globalThis.
   const sure = () => Math.max(5000, 1800 + (p[n].metin.length + (n && p[n - 1].i === p[n].i ? 0 : l[p[n].i].baslik.length)) * 62);
   const sesVar = () => { try { return !!motor && !!Soz && haberSesi(motor.getVoices()) !== null; } catch { return false; } };
   const sus = () => { no++; kuyruk = []; soz = null; try { motor?.cancel?.(); } catch { /* ses yok */ } };
-  const oku = () => { sus(); bas = yer = null; yazi = ''; if (durak || !p.length) return; yazi = okunan === p[n].i ? p[n].metin : `${l[p[n].i].baslik}. ${p[n].metin}`; okunan = p[n].i; if (!sesli) return; const metin = cumleler(okunur(p[n].metin)).map((m) => ({ m })); kuyruk = yazi === p[n].metin ? metin : [{ m: okunur(`${l[p[n].i].baslik}.`.replace(/([!?])\.$/, '$1')), bas: true }, ...metin]; cumle(no); };
+  const oku = () => { sus(); bas = yer = null; yazi = ''; if (durak || !p.length) return; yazi = okunan === p[n].i ? p[n].metin : `${l[p[n].i].baslik}. ${p[n].metin}`; okunan = p[n].i; if (!sesli) return; kuyruk = sozler(n, yazi !== p[n].metin); cumle(no); hazirla(); };
+  /** Sayfanın okunacak cümleleri; haberin ilk sayfasında başlık öne gelir. */
+  const sozler = (k, baslikli) => { const metin = cumleler(okunur(p[k].metin)).map((m) => ({ m })); return baslikli ? [{ m: okunur(`${l[p[k].i].baslik}.`.replace(/([!?])\.$/, '$1')), bas: true }, ...metin] : metin; };
+  /** Sayfanın kalanını ve sonraki sayfayı önden indirir ki cümleler arasında boşluk kalmasın. */
+  const hazirla = () => {
+    if (!motor?.hazirla) return; const ses = haberSesi(motor.getVoices(), cihazda); if (!ses?.insan) return; const k = (n + 1) % p.length;
+    const yap = (s, x) => s.map((c) => { const [rate, pitch] = haberTonu(ses, c.bas, x.bolum, x.duygu); return { text: c.m, voice: ses, rate, pitch }; }); motor.hazirla([...yap(kuyruk.slice(1), l[p[n].i]), ...(p.length > 1 ? yap(sozler(k, p[k].i !== p[n].i), l[p[k].i]) : [])]);
+  };
   /** Sıradaki cümleyi okur; bitince kısa bir nefes payıyla sonrakine geçer. */
   const cumle = (k) => {
-    const c = kuyruk[0]; if (k !== no || !c) return; bas = yer = null; yazi = c.m; sessiz = 0; const ses = haberSesi(motor.getVoices(), cihazda); const u = new Soz(c.m); u.basladi = false; u.lang = 'tr-TR'; if (ses) u.voice = ses; [u.rate, u.pitch] = haberTonu(ses, c.bas, l[p[n].i].bolum, l[p[n].i].duygu); soz = u;
+    const c = kuyruk[0]; if (k !== no || !c) return; bas = yer = null; yazi = c.m; sessiz = 0; const ses = haberSesi(motor.getVoices(), cihazda); const u = new Soz(c.m); u.basladi = false; u.lang = 'tr-TR'; if (ses) u.voice = ses; u.bekle = 5000; [u.rate, u.pitch] = haberTonu(ses, c.bas, l[p[n].i].bolum, l[p[n].i].duygu); soz = u;
     u.onstart = () => { u.basladi = true; }; u.onboundary = (e) => { yer = e.charIndex; }; u.onend = () => { if (soz !== u) return; soz = null; kuyruk.shift(); if (kuyruk.length) sonra(() => cumle(k), haberArasi(c.bas)); else kalan = 0; };
     u.onerror = (e) => { if (soz !== u) return; if (u.basladi) return u.onend(); soz = null; if (ses?.localService === false && !cihazda && e?.error !== 'not-allowed') { cihazda = true; return cumle(k); } kuyruk = []; kalan = sure(); }; // ses hiç çıkmadı: sayfa okunma süresi kadar ekranda kalır
     try { kalan = Math.max(6000, c.m.length * HARF_SN * 2500); motor.speak(u); } catch { soz = null; kuyruk = []; kalan = sure(); }

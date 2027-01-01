@@ -1,10 +1,10 @@
 // Garaj Ligi — haber spikerinin sesi (saf): cihazdaki Türkçe seslerden kadın ve doğal olanı seçer, haberi kulağa doğru gelecek biçime çevirir, cümlelere böler.
 const TR = (s) => /^tr\b|^tr[-_]/i.test(s.lang);
-const ERKEK = /ahmet|tolga|cem\b|\bmale|erkek/i; const KADIN = /emel|yelda|filiz|seda|female|kad[ıi]n/i; const DOGAL = /natural|neural|enhanced|premium|geliştirilmiş/i;
+const ERKEK = /yusuf|ahmet|tolga|cem\b|\bmale|erkek/i; const KADIN = /elif|emel|yelda|filiz|seda|female|kad[ıi]n/i; const DOGAL = /natural|neural|enhanced|premium|geliştirilmiş/i;
 export const erkekMi = (s) => !!s && ERKEK.test(s.name) && !KADIN.test(s.name);
 /** Spikerin sesi. cihazda: yalnız cihazın kendi sesleri (internet sesi gelmediğinde). null: Türkçe ses yok; undefined: liste henüz gelmedi. */
 export function haberSesi(l, cihazda = false) {
-  if (!l.length) return undefined; const tr = l.filter(TR); const yerel = tr.filter((s) => s.localService !== false); const puan = (s) => (erkekMi(s) ? 0 : 8) + (KADIN.test(s.name) ? 2 : 0) + (DOGAL.test(s.name) ? 4 : 0);
+  if (!l.length) return undefined; const tr = l.filter((s) => TR(s) && s.insan !== 'yusuf'); const yerel = tr.filter((s) => s.localService !== false); const puan = (s) => (s.insan ? 16 : 0) + (erkekMi(s) ? 0 : 8) + (KADIN.test(s.name) ? 2 : 0) + (DOGAL.test(s.name) ? 4 : 0);
   return [...(cihazda && yerel.length ? yerel : tr)].sort((a, b) => puan(b) - puan(a))[0] ?? null;
 }
 /** Hız ve perde: başlık ağır, magazin biraz daha canlı okunur; sevinçte ses yükselir ve hızlanır, üzüntüde ağırlaşıp iner. Kadın ses yoksa erkek sesin perdesi hafif yükselir. */

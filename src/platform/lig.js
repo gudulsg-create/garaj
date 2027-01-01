@@ -4,6 +4,7 @@ import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
 import { simgeResmi } from './simge-uc.js';
 import { coinKati } from './onemli-gun.js';
+import { insanSesi, konusmaSus } from './insan-sesi.js';
 import { magazinOlaylari, sonGece } from './magazin-mantik.js';
 import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
 
@@ -26,7 +27,7 @@ export function ligSayfasi(kok) {
   let kapandi = false; let acik = null; let kapatU = null; let kapatC = null;
   function ac(u) {
     acik = u.id;
-    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig') };
+    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi() };
     const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi';
     f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div>${ligBetigi()}</body></html>`;
     kok.replaceChildren(f); document.body.classList.add('lig-acik');
@@ -36,5 +37,5 @@ export function ligSayfasi(kok) {
     if (!u) { kok.innerHTML = cerceve('<p>Lige katılmak için giriş yap.</p><a class="dugme ana" href="#giris">Giriş yap</a>'); return; } if (acik) return; const d = coinVerisi(); if (!d.hazir) { kok.innerHTML = cerceve(d.hata || d.salonHata || d.kasaHata ? '<p>Garaj’a bağlanamadım. Bağlantını denetleyip sayfayı yenile.</p>' : '<p>Lig açılıyor…</p>'); return; } ac(u);
   }
   kapatU = uyeDinle(ciz); kapatC = coinDinle(ciz); ciz();
-  return () => { kapandi = true; kapatU?.(); kapatC?.(); document.body.classList.remove('lig-acik'); kok.replaceChildren(); delete window.garajLig; };
+  return () => { kapandi = true; konusmaSus(); kapatU?.(); kapatC?.(); document.body.classList.remove('lig-acik'); kok.replaceChildren(); delete window.garajLig; };
 }

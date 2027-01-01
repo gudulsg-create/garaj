@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { buildPushPayload } from '@block65/webcrypto-web-push';
+export { Ses } from './ses.mjs';
 const origin = 'https://gudulsg-create.github.io';
 const headers = {'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'content-type, authorization','Access-Control-Allow-Methods':'GET, POST, OPTIONS','Cache-Control':'no-store'};
 const answer = (data,status=200)=>Response.json(data,{headers,status});
@@ -8,6 +9,10 @@ export default {
   async fetch(req,env){
     if(req.method==='OPTIONS') return new Response(null,{headers});
     if(req.headers.get('Origin')!==origin) return answer(false,403);
+    if(new URL(req.url).pathname==='/ses'){ // spikerin insan sesi
+      const r=await env.SES.getByName('ses').fetch(req);
+      return new Response(r.body,{status:r.status,headers:{...headers,'Content-Type':r.headers.get('Content-Type')}});
+    }
     return env.PUSH.getByName('garaj').fetch(req);
   },
   // Cuma 11.00 ve 17.00 (Türkiye), saatler wrangler.toml'da
