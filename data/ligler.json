@@ -1,5 +1,5 @@
 {
- "okuma": "2027-01-01T12:31:38.953Z",
+ "okuma": "2027-01-01T20:21:34.247Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -3222,6 +3222,35 @@
     "CS1X": null,
     "CS12": 1.04,
     "CSX2": 2.87
+   }
+  },
+  {
+   "lig": "pl",
+   "macId": "pl-560739",
+   "faz": "lig",
+   "ev": {
+    "id": "71",
+    "ad": "Sunderland AFC",
+    "kisa": "Sunderland"
+   },
+   "dep": {
+    "id": "64",
+    "ad": "Liverpool FC",
+    "kisa": "Liverpool"
+   },
+   "tarih": "2027-01-05T20:15:00Z",
+   "skor": null,
+   "oran": {
+    "MS1": 3.69,
+    "MSX": 3.33,
+    "MS2": 1.73,
+    "ALT": 1.55,
+    "UST": 1.98,
+    "VAR": 1.84,
+    "YOK": 1.65,
+    "CS1X": 1.75,
+    "CS12": 1.17,
+    "CSX2": 1.13
    }
   },
   {
