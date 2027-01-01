@@ -7,7 +7,7 @@ import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
-import { katEki, coinKati, ucusEki } from './onemli-gun.js';
+import { katEki, coinKati, ucusEki, ucusSiniri } from './onemli-gun.js';
 import { haftaOdulu } from './hafta-mantik.js';
 import { yilbasiHediyeleri, HEDIYE_AN } from './yilbasi-mantik.js';
 
@@ -147,7 +147,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
       if (UCUS_TURU.has(k.o)) {
         sirala(s.bitis, 2, id + 'z', () => { if (kayit?.bitti) ekle(u, s.odeme); });
         tur = 'bayram';
-        if (ucusEki(s.odeme - s.bahis, s.bitis, 0)) sirala(s.bitis, 2, id + 'zk', () => { if (!kayit?.bitti) return; const g = ucusGun(u, s.bitis); const n = ucusEki(s.odeme - s.bahis, s.bitis, ucusEk[g] ?? 0); ucusEk[g] = (ucusEk[g] ?? 0) + n; kayit.ek = n; ekle(u, n); });
+        if (ucusEki(s.odeme - s.bahis, s.bitis, 0)) sirala(s.bitis, 2, id + 'zk', () => { if (!kayit?.bitti) return; const g = ucusGun(u, s.bitis); const n = ucusEki(s.odeme - s.bahis, s.bitis, ucusEk[g] ?? 0, ucusSiniri(uyeler?.[u])); ucusEk[g] = (ucusEk[g] ?? 0) + n; kayit.ek = n; ekle(u, n); });
         continue;
       }
       if (k.o !== 'bj') continue;

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coinKati, katEki, ucusEki, UCUS_SINIR, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi } from '../../src/platform/onemli-gun.js';
+import { coinKati, katEki, ucusEki, UCUS_SINIR, ucusSiniri, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi } from '../../src/platform/onemli-gun.js';
 import { defter } from '../../src/platform/coin-mantik.js';
 import { tvKartlari, kartYazisi, kartEylemi } from '../../src/platform/tv-mantik.js';
 import { turAdi, girisAdi, turHesap } from '../../src/oyunlar/ucus/tur.js';
@@ -59,3 +59,8 @@ test('kaçırılan ve iade edilen uçuşta ek coin yok, uçuş bitmeden ek veril
 });
 test('başlamadan önceki uçuşlar ve bakiyeler değişmez', () => { const D = defter({ simdi: an('2027-01-10T00:00:00'), ...ucuslar([ucus('gp', 1, an('2027-01-01T21:50:00'))]) }); assert.equal(D.uye('a').bakiye, 11000); assert.equal(D.ucusEk('a', an('2027-01-01T21:50:00')), 0); });
 test('kat haberi uçuşları ve sınırı yalnız sürerken anlatır', () => { assert.doesNotMatch(katHaberi(BAS - 1), /Gece Postası/); assert.match(katHaberi(F), /Gece Postası ve Yüksek İrtifa.*25\.000/); assert.doesNotMatch(katHaberi(SON), /Gece Postası/); assert.match(katHaberi(SON), /üç katına/); });
+test('yöneticide uçuş ek kazancının sınırı yoktur, öteki üyelerde vardır', () => {
+  const l = Array.from({ length: 15 }, (_, i) => ucus('gp', i + 1, F + i * DK / 2)); const d = { simdi: an('2027-01-10T00:00:00'), ...ucuslar(l) };
+  const y = defter({ ...d, uyeler: { a: { ad: 'Ada Ay', yonetici: true } } }); const o = defter({ ...d, uyeler: { a: { ad: 'Ada Ay' } } }); assert.deepEqual([y.ucusEk('a', F), o.ucusEk('a', F)], [30000, 25000]);
+  assert.equal(y.uye('a').bakiye - o.uye('a').bakiye, 5000); assert.deepEqual([ucusSiniri({ yonetici: true }), ucusSiniri({}), ucusSiniri(undefined)], [Infinity, 25000, 25000]);
+});

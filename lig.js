@@ -5148,8 +5148,10 @@ const katEki = (kazanc, bas, son) => (kazanc > 0 && son - bas >= EN_KISA_OYUN ? 
 const UCUS_BAS = an('2027-01-01T22:49:00'); const UCUS_SON = an('2027-01-02T00:00:00'); // uçuş oyunları yalnız bu aralıkta sonuçlanırsa katlanır (1 Ocak gecesi); değişirse eski bakiyeler de değişir
 /** Uçuş oyunlarında (Gece Postası ve Yüksek İrtifa birlikte) bir üyenin günde alabileceği en çok ek coin. */
 const UCUS_SINIR = 25_000;
-/** Uçuşta kazanılana eklenecek coin. z: uçuşun sonuçlandığı an; alinan: üyenin o gün aldığı ek coin. */
-const ucusEki = (kazanc, z, alinan) => (z < UCUS_BAS || z >= UCUS_SON || kazanc <= 0 ? 0 : Math.min(kazanc * (coinKati(z) - 1), Math.max(0, UCUS_SINIR - alinan)));
+/** Üyenin günlük ek coin sınırı; yöneticide sınır yoktur (kullanıcının kararı). */
+const ucusSiniri = (uye) => (uye?.yonetici ? Infinity : UCUS_SINIR);
+/** Uçuşta kazanılana eklenecek coin. z: uçuşun sonuçlandığı an; alinan: üyenin o gün aldığı ek coin; sinir: ucusSiniri(üye). */
+const ucusEki = (kazanc, z, alinan, sinir = UCUS_SINIR) => (z < UCUS_BAS || z >= UCUS_SON || kazanc <= 0 ? 0 : Math.min(kazanc * (coinKati(z) - 1), Math.max(0, sinir - alinan)));
 /** "Ada" → "Ada'nın", "Cem" → "Cem'in" */
 function iyelik(ad) { const h = ad.toLocaleLowerCase('tr'); const s = [...h].findLast((c) => 'aıoueiöü'.includes(c)) ?? 'e'; const e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[s]; return `${ad}’${'aıoueiöü'.includes(h.at(-1)) ? 'n' : ''}${e}n`; }
 /** Bitmemiş günler, yakından uzağa: [{id, uye, hedef, geldi, sus, kat}]. Sahibi üye değilse gün gösterilmez. */
@@ -5165,7 +5167,7 @@ function gunYazisi(g, tam = '') {
 /** Masa kurulan ve oyun seçilen yerlerde, coin katlanırken görünen haber; öteki günlerde boş. */
 const katHaberi = (z) => (coinKati(z) > 1 ? `Üyelerle coinli masada, günlük turnuvada ve Garaj Ligi maçlarında kazancın ${katYazi(coinKati(z))} katına çıkar.${z >= UCUS_BAS && z < UCUS_SON ? ' Gece Postası ve Yüksek İrtifa da bu gece 23.59’a kadar katlanır, ikisinden en çok 25.000 ek coin gelir.' : ''} Son gün 3 Ocak.` : '');
 
-return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, UCUS_SINIR, ucusEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
+return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, UCUS_SINIR, ucusSiniri, ucusEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
 })();
 M["magazin.js"] = (() => {
 // Garaj Haber — magazin bölümü (saf): geceki coin hareketlerini haber diline çevirir. Sayılar kayıttan gelir; kimsenin ağzından söz, neden ya da duygu yazılmaz.
