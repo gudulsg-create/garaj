@@ -1667,7 +1667,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.12</footer>
+<footer class="alt">Garaj 9.2.13</footer>
 <script>
 {
 const M = {};
@@ -5746,12 +5746,19 @@ function haberVer(type, room, id) {
   istek({ type, room, id }).catch(() => {}); // Bildirim hatası oyun akışını durdurmasın.
 }
 
+const planAnahtari = 'garaj-antrenman'; let planYolda = '';
+/** Garaj Ligi'nin antrenman saatlerini bildirim sunucusuna verir; yalnız bu cihazda bildirim açıksa ve plan değiştiyse. Gitmezse beş dakika sonra yeniden denenir. */
+function antrenmanBildir(uye, plan) {
+  const v = JSON.stringify(plan); if (localStorage.getItem(anahtar) !== uye || localStorage.getItem(planAnahtari) === v || planYolda === v) return;
+  planYolda = v; istek({ type: 'antrenman', ...plan }).then(() => localStorage.setItem(planAnahtari, v)).then(() => { planYolda = ''; }, () => { setTimeout(() => { planYolda = ''; }, 300_000); });
+}
+
 async function bildirimKapat() {
   if (!localStorage.getItem(anahtar)) return;
   const kayit = await navigator.serviceWorker.getRegistration();
   const sub = await kayit?.pushManager?.getSubscription();
   if (sub) await sub.unsubscribe();
-  localStorage.removeItem(anahtar);
+  localStorage.removeItem(anahtar); localStorage.removeItem(planAnahtari);
   await istek({ type: 'off' }).catch(() => {});
 }
 
@@ -5768,7 +5775,7 @@ function bildirimKur(kok, uye) {
   function goster() {
     buton.textContent = acik() ? 'Bildirimleri kapat' : 'Bildirimleri aç';
     bilgi.textContent = Notification.permission === 'denied' ? 'Bu siteye tarayıcı ayarlarından bildirim izni ver.' :
-      'Bu cihazda oyun davetleri, salon ve masa sohbetleri, bir de cuma kutlaması için uyarı al. Mesaj içeriği gizli kalır.';
+      'Bu cihazda oyun davetleri, salon ve masa sohbetleri, lig antrenmanın ve cuma kutlaması için uyarı al. Mesaj içeriği gizli kalır.';
     buton.disabled = Notification.permission === 'denied';
   }
   goster();
@@ -5816,7 +5823,7 @@ function bildirimKur(kok, uye) {
           }
         }
         adim = 'Cihaza kaydetme';
-        localStorage.setItem(anahtar, uye);
+        localStorage.setItem(anahtar, uye); localStorage.removeItem(planAnahtari);
       }
       goster();
       if (acik()) bilgi.textContent = 'Bildirimler bu cihazda açık.';
@@ -5831,7 +5838,7 @@ function bildirimKur(kok, uye) {
   };
 }
 
-return { haberVer, bildirimKapat, bildirimKur };
+return { haberVer, antrenmanBildir, bildirimKapat, bildirimKur };
 })();
 M["misafir-ad.js"] = (() => {
 // Garaj — misafirin adı: telefonda saklanır, masaya ve odaya girerken sorulur.
@@ -21380,6 +21387,9 @@ const DUYURULAR = [
   { id: 'lig-1-altyapi', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-28T23:45:00'), asama: [
     { bit: duyuruAni('2026-12-30T20:30:00'), baslik: 'Altyapı oyuncuları geldi', alt: 'Her takıma üç genç düştü, aralarında Garaj üyeleri de var. Kime kim geldi, Lig sekmesinin altında.' },
   ] },
+  { id: 'lig-1-antrenman', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-03T00:00:00'), asama: [
+    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, takımı çalıştır.' },
+  ] },
   { id: 'lig-1-kupa', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-30T20:30:00'), asama: [
     { bit: duyuruAni('2027-01-04T20:30:00'), baslik: 'Garaj Ligi’ne Türkiye Kupası geliyor', alt: 'Ön eleme 4 Ocak 20.30’da. Tek maç, kaybeden elenir. Galibiyet 5.000, kupa 20.000 coin.' },
   ] },
@@ -27866,6 +27876,7 @@ const { coinKati } = M["onemli-gun.js"];
 const { insanSesi, konusmaSus } = M["insan-sesi.js"];
 const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
 const { magazinOlaylari, sonGece } = M["magazin-mantik.js"];
+const { antrenmanBildir } = M["bildirim.js"];
 const { siralamaBolumleri, ligSirasi, TEKLER } = M["siralama-mantik.js"];
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
@@ -27876,7 +27887,7 @@ let mg = null;
 const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; if (mg?.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { gun: sonGece(t).gun, z: t, m: magazinOlaylari(d, t) }; return mg.m; };
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 const ligKoprusu = (u) => ({
-  magazin, coinKati, ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  magazin, coinKati, antrenmanBildir: (p) => antrenmanBildir(u.id, p), ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
   form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */

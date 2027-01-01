@@ -29,7 +29,8 @@ import { seriIlerle, seriKarti } from './giris-serisi.js';
 import { kimyaKarti, yildizi, yasYaz } from './ui-kimya.js';
 import { yerAdi, yerKisa, yerDegis, enYakinYer, yanDuzen } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
-import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } from './ui-oto.js';
+import { saatDuzelt } from './uc-antrenman.js';
+import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani, kapanis } from './ui-oto.js';
 import { anlat, buyuk, kisaAd } from './anlatim.js';
 import { bayrakSvg } from './bayrak.js';
 import { spikerKur, TARZLAR } from './spiker.js';
@@ -58,7 +59,7 @@ const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if
 
 export function kurOyun(kok, { ortam = null } = {}) {
   let g = ortam; let otoYeni = false; let sonVitrin = null; let secL = []; let izlenen = -1; // g: grup sezonunun bağlantısı (Garaj'da canlı, denemede prova); yoksa tek başına oynanır
-  let s = null; let sekme = 'kulup'; let secili = null; let canli = null; let secKulup = null; let mesaj = ''; let kayitVar = true; let krl = 'gol'; let lig1 = 'puan'; let kp1 = 'tk'; let kk1 = false; let ilkGor = -1; let ikinci = false; let tr1 = 'firsat'; let tk1 = 'plan'; let ozOy = null; let tp1 = 'kadro'; let secY = null; let suruk = null; let kadro3 = null; let fx1 = 'hafta'; let fxH = null; let fxG = null; let araS = { f: ARA_ILK, n: SAYFA }; let fxKulup = null; let fxM = null; let takim = null; let grOy = null; let grSirt = false; let soru = null; let onceki = null; let sezonNo = 1; let coin = ILK_COIN; let on1 = 'oyun'; let yeniSahne = true; let gazete = false; let foto = null; let uc; try { uc = /[?&]2b\b/.test(location.search) ? null : sahneKur(); } catch { uc = null; }
+  let s = null; let sekme = 'kulup'; let secili = null; let canli = null; let secKulup = null; let mesaj = ''; let kayitVar = true; let krl = 'gol'; let lig1 = 'puan'; let kp1 = 'tk'; let kk1 = false; let ilkGor = -1; let ikinci = false; let tr1 = 'firsat'; let tk1 = 'plan'; let ozOy = null; let antS = null; let antSon = ''; let tp1 = 'kadro'; let secY = null; let suruk = null; let kadro3 = null; let fx1 = 'hafta'; let fxH = null; let fxG = null; let araS = { f: ARA_ILK, n: SAYFA }; let fxKulup = null; let fxM = null; let takim = null; let grOy = null; let grSirt = false; let soru = null; let onceki = null; let sezonNo = 1; let coin = ILK_COIN; let on1 = 'oyun'; let yeniSahne = true; let gazete = false; let foto = null; let uc; try { uc = /[?&]2b\b/.test(location.search) ? null : sahneKur(); } catch { uc = null; }
   try { s = JSON.parse(localStorage.getItem(KAYIT)); s = tamamla(s); } catch { s = null; }
   try { const c = JSON.parse(localStorage.getItem(CUZDAN)); if (Number.isFinite(c?.coin)) { coin = c.coin; onceki = c.onceki ?? null; sezonNo = c.no ?? 1; } } catch { /* ilk açılış */ }
   const cuzdanYaz = () => { try { localStorage.setItem(CUZDAN, JSON.stringify({ coin, onceki, no: sezonNo })); } catch { /* yok say */ } };
@@ -133,11 +134,14 @@ export function kurOyun(kok, { ortam = null } = {}) {
 
   function kulup() {
     const t = puanDurumu(s.sonuc); const sira = t.findIndex((x) => x.k === s.kulup) + 1;
-    return `<section>${sicak()}${yardimciSerit(s)}${teklifNot()}<div class="ozet dortlu"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div><div><small>Yaş ortalaması</small><b>${yasYaz(kadrom())}</b><small>İlk 11: ${yasYaz(s.on.map((i) => ben().oyuncular[i]))}</small></div></div>${g && !bitti() ? seriKarti(s, s.kulup) : ''}
+    return `<section>${sicak()}${antSerit()}${yardimciSerit(s)}${teklifNot()}<div class="ozet dortlu"><div><small>Sıra</small><b>${s.hafta ? `${sira}.` : '–'}</b></div><div><small>Hedef</small><b>${hedefYazi(KULUP_BILGI[s.kulup].hedef)}</b></div><div><small>Bugünkü güç</small><b>${bugunGuc()}</b></div><div><small>Yaş ortalaması</small><b>${yasYaz(kadrom())}</b><small>İlk 11: ${yasYaz(s.on.map((i) => ben().oyuncular[i]))}</small></div></div>${g && !bitti() ? seriKarti(s, s.kulup) : ''}
       ${eksikNot()}${mesaj && mesaj !== 'menu' ? `<p class="bilgi" role="status">${mesaj}</p>` : ''}${s.firsat.l.filter((x) => x.alici !== s.kulup && x.teklif.some(([b]) => b === s.kulup)).map((x) => `<p class="uyari" role="status">${esc(KULUPLER[x.k].oyuncular[x.i].ad)} için teklifin geçildi, fiyat ${para(x.p)}. Transfer sekmesinden yükseltebilirsin.</p>`).join('')}${donem(s) >= 0 && !s.hafta && !mesaj ? '<p class="bilgi">Transfer dönemi açık. Kasandaki parayla Transfer sekmesinden oyuncu alabilirsin.</p>' : ''}
       <div class="ikili"><div>${uc ? `<div class="vitrin"><div class="uc-yer" data-uc="vitrin" data-k="${s.kulup}"></div><div class="vit-ad">${arma(s.kulup, 'orta')}<b>${ben().ad}</b><span>${esc(tesisi(ben()).stat)}</span></div></div>` : ''}${altyapiKarti(s, { esc, arma })}</div><div class="liste"><div class="bas"><h3>Bütün kadro</h3><span>${kadrom().length} oyuncu</span></div>${s.kur?.form ? `<p class="aciklama">Oyuncuların formu, ${s.kur.h}. haftadan sonra ${new Date(`${s.kur.form}T12:00:00Z`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long' })} günkü gerçek formlarına göre yenilendi.</p>` : ''}${mevkiGruplari(kadrom()).map((x) => `<h4>${x.ad}</h4>${x.l.map((o) => satir(o)).join('')}`).join('')}</div></div></section>`;
   }
 
+  /** Günde üç antrenman: bugünkü durum; tek kişilik ligde ve provada null. */
+  const antDurum = () => (g && !bitti() ? g.antrenman?.() ?? null : null);
+  const antSerit = () => { const x = antDurum()?.l.find((y) => y.d === 'acik'); return x ? `<div class="yardimci ant-serit"><p><b>Antrenman saati</b>Takımın sahada, ${kapanis(x)}.</p><button data-is="antgit" id="antgit">Antrenmana git</button></div>` : ''; };
   const benimTeklif = () => (g && donem(s) >= 0 ? s.teklif.filter((t) => t.k === s.kulup).length : 0);
   const teklifNot = () => { const n = benimTeklif(); return n ? `<p class="uyari" role="status">Arkadaşlarından ${n} oyuncu teklifi var. ${s.oto.includes('y') ? 'Cevap vermezsen maç saatinde oto cevaplar.' : 'Transfer sekmesinde, Sat bölümünde cevapla.'}</p>` : ''; };
 
@@ -147,7 +151,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const as11Kond = () => { const l = s.on.filter((i) => i !== null); return l.reduce((t, i) => t + D()[i].kond, 0) / (l.length || 1); };
   function taktik() {
     const ust = `<div class="sec ust3">${[['plan', 'Oyun planı'], ['antrenman', 'Antrenman'], ['taraftar', 'Taraftar'], ['gorev', 'Görevler']].map(([v, ad]) => `<button data-tk1="${v}" id="tk1-${v}" aria-pressed="${tk1 === v}">${ad}</button>`).join('')}</div>`;
-    if (tk1 === 'antrenman') return `<section class="taktik">${ust}${bitti() ? '<h2>Antrenman</h2><p>Sezon bitti, oyuncular tatilde.</p>' : antrenmanEkrani(s, { kond: as11Kond(), tesis: esc(tesisi(ben()).tesis), uc: !!uc }) + ozelEkrani(s, { coin, gercek: !!g && !g.prova, soru, mesaj, oy: ozOy, esc })}</section>`;
+    if (tk1 === 'antrenman') return `<section class="taktik">${ust}${bitti() ? '<h2>Antrenman</h2><p>Sezon bitti, oyuncular tatilde.</p>' : antrenmanEkrani(s, { kond: as11Kond(), tesis: esc(tesisi(ben()).tesis), uc: !!uc, ant: antDurum(), antS }) + ozelEkrani(s, { coin, gercek: !!g && !g.prova, soru, mesaj, oy: ozOy, esc })}</section>`;
     if (tk1 === 'taraftar') return `<section class="taktik">${ust}${bitti() ? '<h2>Taraftar</h2><p>Sezon bitti, tribünler boş.</p>' : tribunEkrani(s, { coin, gercek: !!g && !g.prova, uc: !!uc, soru, mesaj })}</section>`;
     if (tk1 === 'gorev') return `<section class="taktik">${ust}${gorevEkrani(s, { esc, uc: !!uc, oy: grOy, sirt: grSirt })}</section>`;
     const Dn = Dk(); const on = onu(); const d = s.taktik.dizilis; const yr = yerler(d); const y0 = secili === null ? null : yr[secili]; const deger_ = (o) => (y0 ? yerGucu(o, y0) - (100 - Dn[o.i].kond) * 0.2 : 'KDOF'.indexOf(o.mv[0]) * -200 + o.guc);
@@ -340,6 +344,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     if (d.ret) { grupIslem({ tur: 'ret', r: d.ret }, 'Teklifi reddettin.'); return ciz(true); }
     if (d.oto) { otoDokun(s, d.oto); hazirla(); secili = null; mesaj = ''; sakla(); return ciz(); }
     if (d.calisma) { s.calisma = d.calisma; elle('a'); return ciz(); }
+    if (d.antgir) { g.antrenmanGir(Number(d.antgir), s.calisma); return ciz(); }
     if (d.tk1) { tk1 = d.tk1; soru = null; mesaj = ''; return ciz(true); }
     if (d.harca) { const [t, x, y] = d.harca.split('|'); const n = Number(x); const i = y === undefined ? undefined : Number(y); if (harcaEngel(s, s.kulup, t, n, i) || coin < n) return ciz(); mesaj = ''; soru = { tur: 'harca', t, n, i, yazi: `${i === undefined ? '' : `${esc(ben().oyuncular[i].ad)}: `}${HARCA[t].ad} için ${n.toLocaleString('tr-TR')} coin harcansın mı? Bakiyen ${(coin - n).toLocaleString('tr-TR')} coin kalır, geri alınamaz.`, evet: 'Harca' }; ciz(); return onayaKay(); }
     if (d.lig1) { lig1 = d.lig1; yeniSahne = true; return ciz(); }
@@ -393,6 +398,8 @@ export function kurOyun(kok, { ortam = null } = {}) {
       case 'yandiz': s.on = yanDuzen(ben(), s.on, s.taktik.dizilis); secili = null; mesaj = 'Oyuncular kendi yerlerine dizildi.'; yeniSahne = true; elle('d'); return ciz();
       case 'yardimci': if (kk()) { s.on2 = yanli(s, s.kulup, enIyiOn(ben(), disla(Dk(), s.disi), s.taktik.dizilis), s.taktik.dizilis); secili = null; mesaj = 'Kupa için en güçlü ve dinç 11 kuruldu.'; elle('d'); return ciz(); } s.on = yanli(s, s.kulup, enIyi(ben(), disla(D(), s.disi), s.taktik.dizilis).on, s.taktik.dizilis); secili = null; mesaj = 'En güçlü ve dinç 11 kuruldu.'; elle('k', 'd'); return ciz();
       case 'disi': { if (secY === null) return ciz(); const i = secY; const cikti = !s.disi.includes(i); if (cikti && s.disi.length >= 20) { mesaj = 'En çok 20 oyuncu çıkarabilirsin.'; return ciz(); } s.disi = cikti ? [...s.disi, i] : s.disi.filter((x) => x !== i); secY = null; mesaj = `${esc(kisaAd(ben().oyuncular[i].ad))} ${cikti ? 'maç kadrosundan çıktı' : 'yeniden yedeklerde'}.`; hazirla(); sakla(); return ciz(); }
+      case 'antgit': sekme = 'taktik'; tk1 = 'antrenman'; soru = null; mesaj = ''; yeniSahne = true; ciz(); return scrollTo(0, 0);
+      case 'antsaat': if (antS) g.saatSec(antS); antS = null; return ciz();
       case 'hepsioto': case 'hepsielle': { const spor = new Set(OTO_ILK); s.elle = ''; s.oto = [...s.oto].filter((h) => !spor.has(h)).join(''); if (d.is === 'hepsioto') s.oto = OTO_ILK + s.oto; secili = null; mesaj = ''; hazirla(); sakla(); return ciz(); }
       case 'oyna': { const m = oynat(); ikinci = !!s.ilkMac; sakla(); canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false, komsu: komsuMaclar(s, m) }; sesBasla(m); mesaj = ''; ciz(true); return uc ? undefined : yuru(); }
       case 'ozet': canli.ozet = !canli.ozet; canli.kon.hiz(canli.ozet ? 7 : 1); b.setAttribute('aria-pressed', canli.ozet); return;
@@ -443,14 +450,14 @@ export function kurOyun(kok, { ortam = null } = {}) {
   /** Süzgeç değişti: yalnız sonuç bölümü yenilenir. */
   let araBek = 0; const araYaz = () => { clearTimeout(araBek); const e = document.getElementById('ar-sonuc'); if (!e) return; e.innerHTML = araListe(s, { esc, arma, grup: g }, araS.f, araS.n); document.getElementById('ar-sil').hidden = !suzgecVar(araS.f); };
   kok.addEventListener('input', (e) => { const x = e.target; if (x.dataset.ara) { araS = { f: suzgecYaz(araS.f, x.dataset.ara, x), n: SAYFA }; if (x.type === 'search') { clearTimeout(araBek); araBek = setTimeout(araYaz, 180); } else araYaz(); return; } if (x.type === 'range') { s.taktik[x.id] = Number(x.value); document.getElementById(`${x.id}-d`).textContent = x.value; elleYap(s, 'b'); sakla(); } });
-  kok.addEventListener('change', (e) => { if (e.target.id === 'oz-oy') { ozOy = Number(e.target.value); mesaj = ''; soru = null; return ciz(); } if (e.target.type === 'range') { e.target.blur(); elle('b'); return ciz(); } if (e.target.id === 'sp-ses' || e.target.id === 'sp-tarz') { spiker[e.target.id === 'sp-ses' ? 'sesSecildi' : 'tarzSecildi'](e.target.value); spiker.dene(); return; } if (e.target.id === 'gr-oy') { grOy = Number(e.target.value); return ciz(); } if (e.target.dataset.gorev) { if (gunGecti()) return yeniGun(); grSirt = false; const v = e.target.value; gorevKoy(s, { ...gorevOku(''), ...s.gorev, [e.target.dataset.gorev]: v === '' ? null : Number(v) }); if (v !== '') grOy = Number(v); sakla(); return ciz(); } if (e.target.id === 'fx-kulup') { fxKulup = Number(e.target.value); yeniSahne = true; return ciz(); } });
+  kok.addEventListener('change', (e) => { if (e.target.dataset.antsaat) { const i = Number(e.target.dataset.antsaat); const l = [...(antS ?? antDurum().saatler)]; l[i] = Number(e.target.value); antS = saatDuzelt(l, i); e.target.blur(); return ciz(); } if (e.target.id === 'oz-oy') { ozOy = Number(e.target.value); mesaj = ''; soru = null; return ciz(); } if (e.target.type === 'range') { e.target.blur(); elle('b'); return ciz(); } if (e.target.id === 'sp-ses' || e.target.id === 'sp-tarz') { spiker[e.target.id === 'sp-ses' ? 'sesSecildi' : 'tarzSecildi'](e.target.value); spiker.dene(); return; } if (e.target.id === 'gr-oy') { grOy = Number(e.target.value); return ciz(); } if (e.target.dataset.gorev) { if (gunGecti()) return yeniGun(); grSirt = false; const v = e.target.value; gorevKoy(s, { ...gorevOku(''), ...s.gorev, [e.target.dataset.gorev]: v === '' ? null : Number(v) }); if (v !== '') grOy = Number(v); sakla(); return ciz(); } if (e.target.id === 'fx-kulup') { fxKulup = Number(e.target.value); yeniSahne = true; return ciz(); } });
   if (g) {
     const GORDU = `garaj-ligi-izlenen-${g.ben}`; let listeAlindi = false; let bekleyen = false;
     const tazele = () => {
       if (canli || soru || suruk || filmOynuyor(kok) || document.activeElement?.matches?.('input,select')) { bekleyen = true; return; } bekleyen = false; const n = s?.gun; const sc = scrollY; const once = secili; const f0 = JSON.stringify(s?.firsat); yenile(); if (f0 !== JSON.stringify(s?.firsat)) mesaj = ''; if (!g.prova && !listeAlindi && !g.ekran() && g.secimAcik()) { listeAlindi = true; secL = g.listem(); }
       if (s && n === undefined) { try { const x = JSON.parse(localStorage.getItem(GORDU)); izlenen = x?.t === s.tohum ? x.g : s.gun - 1; } catch { izlenen = s.gun - 1; } } if (s && s.gun !== n) mesaj = ''; secili = once; ciz(); scrollTo(0, sc);
     };
-    g.dinle(tazele); kayitKur(); setInterval(() => { if (suruk) return; if (gunGecti()) return yeniGun(); if (bekleyen) tazele(); else if (sekme === 'mac' && s && !canli && !kalanEski(kalan())) ciz(); if (s && izlenen >= 0) try { localStorage.setItem(GORDU, JSON.stringify({ t: s.tohum, g: izlenen })); } catch { /* yok say */ } }, 3000); yenile();
+    g.dinle(tazele); kayitKur(); setInterval(() => { if (suruk) return; if (gunGecti()) return yeniGun(); const ad = s && (sekme === 'kulup' || (sekme === 'taktik' && tk1 === 'antrenman')) ? JSON.stringify(antDurum()?.l.map((x) => x.d) ?? 0) : antSon; if (ad !== antSon) { const ilk = !antSon; antSon = ad; if (!ilk) bekleyen = true; } if (bekleyen) tazele(); else if (sekme === 'mac' && s && !canli && !kalanEski(kalan())) ciz(); if (s && izlenen >= 0) try { localStorage.setItem(GORDU, JSON.stringify({ t: s.tohum, g: izlenen })); } catch { /* yok say */ } }, 3000); yenile();
   }
   ciz();
 }

@@ -15,8 +15,8 @@ export default {
     }
     return env.PUSH.getByName('garaj').fetch(req);
   },
-  // Cuma 11.00 ve 17.00 (Türkiye), saatler wrangler.toml'da
-  async scheduled(event,env){ await env.PUSH.getByName('garaj').cuma(event.scheduledTime); }
+  // Cuma 11.00 ve 17.00, antrenman her gün 08.00–18.00 saat başı (Türkiye); saatler wrangler.toml'da
+  async scheduled(event,env){ const g=env.PUSH.getByName('garaj'); await (event.cron.endsWith('FRI')?g.cuma(event.scheduledTime):g.antrenman(event.scheduledTime)); }
 };
 export class Garaj extends DurableObject {
   constructor(ctx,env){
@@ -35,7 +35,7 @@ export class Garaj extends DurableObject {
     });
   }
   async send(sub,data){
-    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:data.type==='cuma'?10800:300}},sub,this.keys);
+    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:data.type==='cuma'?10800:data.type==='antrenman'?6600:300}},sub,this.keys);
     return fetch(sub.endpoint,{...payload,redirect:'manual'});
   }
   async sendAll(targets,data){
@@ -62,6 +62,13 @@ export class Garaj extends DurableObject {
     const yeni=await this.db.transaction(async tx=>{ if((await tx.get('cuma'))>=saat)return false; await tx.put('cuma',saat); return true; });
     if(yeni) await this.dagit([...await this.db.list({prefix:'sub:'})],{type:'cuma',room:''},Date.now());
   }
+  /** Garaj Ligi: bu saatte antrenmanı olan cihazlara. Plandaki son geçerli gün sayılır; sezon bitince susar. */
+  async antrenman(z){
+    const yeni=await this.db.transaction(async tx=>{ if((await tx.get('antrenman'))>=z)return false; await tx.put('antrenman',z); return true; });
+    const saat=new Date(z+10800000).getUTCHours();
+    const targets=!yeni?[]:[...await this.db.list({prefix:'sub:'})].filter(([,{ant}])=>ant&&z<ant.son&&ant.plan.findLast(x=>x.z<=z)?.h.includes(saat));
+    if(targets.length) await this.dagit(targets,{type:'antrenman',room:''},Date.now());
+  }
   async alarm(){
     const jobs=await this.db.list({prefix:'job:',limit:2});
     if(!jobs.size)return;
@@ -79,7 +86,7 @@ export class Garaj extends DurableObject {
     try{
       if(req.method==='GET') return answer(this.keys.publicKey);
       if(req.method!=='POST'||Number(req.headers.get('Content-Length'))>4096) return answer(false,400);
-      const {uid,sub,type,room,id}=await req.json();
+      const {uid,sub,type,room,id,plan,son}=await req.json();
       const token=req.headers.get('Authorization')?.split(' ')[1];
       if(!valid(uid)||!token) return answer(false,401);
       const read=async path=>{
@@ -104,8 +111,13 @@ export class Garaj extends DurableObject {
           if(!check.ok)return answer({error:'push-'+check.status},502);
         }
         stage='storage';
-        await this.db.put('sub:'+uid,{user,sub});
+        await this.db.put('sub:'+uid,{user,sub,...(previous?.user===user&&previous.ant?{ant:previous.ant}:{})});
         return answer(true);
+      }
+      if(type==='antrenman'){ // cihazın lig antrenman saatleri
+        if(!Number.isFinite(son)||!Array.isArray(plan)||!plan.length||plan.length>4||!plan.every(x=>Number.isFinite(x?.z)&&Array.isArray(x.h)&&x.h.length===3&&x.h.every(h=>Number.isInteger(h)&&h>=8&&h<=18)))return answer(false,400);
+        const tamam=await this.db.transaction(async tx=>{ const v=await tx.get('sub:'+uid); if(v?.user!==user)return false; await tx.put('sub:'+uid,{...v,ant:{son,plan:plan.map(({z,h})=>({z,h})).sort((a,b)=>a.z-b.z)}}); return true; });
+        return answer(tamam,tamam?200:404);
       }
       if(type==='off'){await this.db.delete('sub:'+uid);return answer(true);}
       if(!valid(room)||!valid(id)||!['davet','sohbet'].includes(type))return answer(false,400);

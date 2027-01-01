@@ -1153,6 +1153,40 @@
      }
     }
    },
+   "saat": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$no": {
+     "$uye": {
+      "$gun": {
+       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now < root.child('lig').child('sezon').child($no).child('gun').child($gun).child('a').val() + 41400000",
+       ".validate": "newData.isString() && newData.val().matches(/^([89]|1[0-2]),1[1-5],1[4-8]$/)"
+      }
+     }
+    }
+   },
+   "antrenman": {
+    "$no": {
+     "$gun": {
+      ".read": "auth != null && root.child('uidler').child(auth.uid).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($gun).child('k').val()",
+      "$uye": {
+       ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
+       "$n": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($gun).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($gun).child('k').val()",
+        ".validate": "$n.matches(/^s[123]$/) && newData.hasChildren(['c', 'z'])",
+        "c": {
+         ".validate": "newData.isString() && newData.val().matches(/^(denge|dinlen|hucum|savunma|pas)$/)"
+        },
+        "z": {
+         ".validate": "newData.val() === now"
+        },
+        "$diger": {
+         ".validate": false
+        }
+       }
+      }
+     }
+    }
+   },
    "islem": {
     ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
     "$no": {

@@ -31,10 +31,11 @@ export const disla = (D, disi) => (disi?.length ? D.map((d, i) => (disi.includes
 const KARAR = [...'kdtbsa'];
 /** Bütün sportif kararları menajer veriyorsa oyunculara eklenen güç; azı otodaysa azalır. */
 export const EL_GUC = 2;
+/** m.ant: günde üç antrenman varken o gün girilenler; antrenman kararı girilince elle verilmiş sayılır. */
 /** Kararların ne kadarı elle verildi? 0 (hepsi oto) – 1 (hepsi elle). Grupta o gün lige girmeyenin elle payı olmaz. */
 export function elPayi(s, k) {
   if (!kisKurali(s)) return 0; const m = s.menajer?.[k] ?? (!s.grup && k === s.kulup ? s : null); if (!m || typeof m.oto !== 'string' || (s.grup && !s.giris?.[k]?.b)) return 0;
-  return KARAR.filter((h) => !m.oto.includes(h) || (m.elle ?? '').includes(h)).length / KARAR.length;
+  return KARAR.filter((h) => (h === 'a' && m.ant ? m.ant.length > 0 : !m.oto.includes(h) || (m.elle ?? '').includes(h))).length / KARAR.length;
 }
 /** Hücum edenin taktik çarpanı, menajerlerin elle payıyla. e: onun eşleşmesi, r: rakibinin eşleşmesi, a: onun elle payı, b: rakibinin.
  * Yalnız iki planın birbirine üstünlüğü büyür ya da küçülür: elle kurulan doğru plan daha çok kazandırır, yanlışı daha az kaybettirir. İki tarafa birden pozisyon veren tempo ve baskı bundan pay almaz. */

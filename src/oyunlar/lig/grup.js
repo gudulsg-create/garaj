@@ -11,6 +11,7 @@ import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { tkSampiyonu, tkFinalisti, TK_ODUL } from './turkiye.js';
 import { takvim } from './takvim.js';
 import { ANTRENMAN } from './antrenman.js';
+import { antrenmanli, gunYoklamasi, antAnahtari } from './uc-antrenman.js';
 import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
 import { gorevOku, formaKur, yeniKural } from './gorev.js';
 import { KIS_GUN, HAK_AN } from './kis-kural.js';
@@ -77,9 +78,9 @@ const GUN_BASI = new Map();
  * L: {no, tohum, onceki, sira: [üye], tercih, karar, islem, ac?, simdi?, ad?}, ben: bakan üye. ad(u): üyenin adı, altyapıdaki genç o adla görünür. ac(g): günün açılış saati; verilirse artırmalar iki saatte bir yenilenir. Maç sonuçları kimin baktığından bağımsızdır.
  */
 export function sezonuKur(L, gun, ben = null) {
-  const son = Math.min(gun, GUN_SAYISI); const anahtar = JSON.stringify([L.no, L.tohum, L.onceki, L.sira, L.tercih, ben, son, formSurumu(), !!L.ac, L.sira.map((u) => L.ad?.(u) ?? 0), Array.from({ length: Math.max(0, son) }, (_, g) => [L.karar?.[g] ?? 0, L.islem?.[g] ?? 0])]);
+  const son = Math.min(gun, GUN_SAYISI); const anahtar = JSON.stringify([L.no, L.tohum, L.onceki, L.sira, L.tercih, ben, son, formSurumu(), !!L.ac, L.sira.map((u) => L.ad?.(u) ?? 0), Array.from({ length: Math.max(0, son) }, (_, g) => [L.karar?.[g] ?? 0, L.islem?.[g] ?? 0, antAnahtari(L, g)])]);
   let s = GUN_BASI.get(anahtar); if (s) { s = structuredClone(s); kadroKur(s.tr, s.alt, s.kur); } else { s = gunBasi(L, son, ben); GUN_BASI.set(anahtar, structuredClone(s)); if (GUN_BASI.size > 3) GUN_BASI.delete(GUN_BASI.keys().next().value); }
-  if (gun < GUN_SAYISI) islemler(L, s, gun);
+  if (gun < GUN_SAYISI) { islemler(L, s, gun); antrenmanaGel(L, s, gun); }
   for (const [k, m] of Object.entries(s.menajer)) m.on = duzelt(KULUPLER[k], gunDurumu(s, Number(k)), m.taktik.dizilis, m.on);
   const m = s.menajer[s.kulup]; if (m) { s.taktik = { ...m.taktik }; s.on = [...m.on]; s.disi = [...(m.disi ?? [])]; s.calisma = m.calisma; s.oto = m.oto; s.elle = ''; s.gorev = m.gorev ?? null; } formaKur(s); return s;
 }
@@ -100,6 +101,8 @@ function altyapiKur(s, L) {
   s.alt = { n: s.tr.length, bas: s.gun, g: s.gun, t: s.tohum, u: L.sira, ad: Object.fromEntries(L.sira.map((u) => [u, L.ad?.(u) ?? ''])) };
   for (let k = 0; k < s.durum.length; k++) for (let n = 0; n < GENC_N; n++) s.durum[k].push({ kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }); kadroKur(s.tr, s.alt, s.kur);
 }
+/** Günde üç antrenman varken menajerlerin o gün girdikleri; yoksa iz bırakmaz. */
+const antrenmanaGel = (L, s, g) => { for (const m of Object.values(s.menajer)) if (antrenmanli(L, g)) m.ant = gunYoklamasi(L, g, m.u); else delete m.ant; };
 /** Sezonu baştan oynatıp verilen günün sabahını döner; o günün işlemleri henüz yoktur. */
 function gunBasi(L, gun, ben) {
   const sahip = kulupDagit(L.sira, L.tercih); const s = yeniSezon(sahip[ben] ?? -1, L.tohum, L.no ?? 1, L.onceki ?? null); s.grup = 1; s.sahip = sahip; s.insan = Object.values(sahip).sort((a, b) => a - b); s.teklif = []; s.menajer = {}; s.giris = {}; s.gun = 0; s.taktik = { ...T0 }; s.firsat = null; firsatAc(s); // artırma, insan kulüpleri belli olunca yeniden açılır
@@ -107,7 +110,7 @@ function gunBasi(L, gun, ben) {
   const kis = () => kurIlerle(s, L.ac ? trGunu(L.ac(s.gun)) : null); // form, günün açıldığı tarihteki kayıttan okunur
   if (altyapiGunu(s.no) === 0) altyapiKur(s, L); kis(); fiyatYenile(s); for (let g = 0; g < gun; g++) {
     islemler(L, s, g, true); const elle = {};
-    for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); m.on2 = v && !v.yalniz ? v.on2 : null; if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.disi = v.disi; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = yanli(s, k, enIyi(KULUPLER[k], gunDurumu(s, k), m.taktik.dizilis).on, m.taktik.dizilis); m.elle = elle[k] ?? ''; }
+    for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); m.on2 = v && !v.yalniz ? v.on2 : null; if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.disi = v.disi; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = yanli(s, k, enIyi(KULUPLER[k], gunDurumu(s, k), m.taktik.dizilis).on, m.taktik.dizilis); m.elle = elle[k] ?? ''; } antrenmanaGel(L, s, g);
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
     if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt, s.kur); } kis(); if (s.no === 1 && s.gun === KIS_GUN) s.hakBas = s.tr.length; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }

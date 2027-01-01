@@ -7,6 +7,7 @@ import { coinKati } from './onemli-gun.js';
 import { insanSesi, konusmaSus } from './insan-sesi.js';
 import { sesAcik, sesBaglami, sesCikisi } from './kasa-sesi.js';
 import { magazinOlaylari, sonGece } from './magazin-mantik.js';
+import { antrenmanBildir } from './bildirim.js';
 import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
@@ -17,7 +18,7 @@ let mg = null;
 const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; if (mg?.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { gun: sonGece(t).gun, z: t, m: magazinOlaylari(d, t) }; return mg.m; };
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 export const ligKoprusu = (u) => ({
-  magazin, coinKati, ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  magazin, coinKati, antrenmanBildir: (p) => antrenmanBildir(u.id, p), ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
   form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */

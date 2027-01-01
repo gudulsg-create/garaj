@@ -20,6 +20,6 @@ test('coin yeni yıla girince bir kez hesaba geçer, dökümde ayrı kaynaktır'
   const g = girisler(); const { pay } = yilbasiHediyeleri(U, g); const d = (simdi) => defter({ uyeler: U, gunluk: g, simdi, dokum: 'u4' }); const once = d(HEDIYE_AN - 1); const sonra = d(HEDIYE_AN); assert.equal(sonra.uye('u4').bakiye - once.uye('u4').bakiye, pay.u4); assert.deepEqual(sonra.satir.filter((x) => x.t === 'yilbasi').map((x) => x.n), [pay.u4]); assert.equal(d(HEDIYE_AN + 9e9).uye('u4').bakiye, sonra.uye('u4').bakiye);
 });
 test('duyuru yılbaşı gecesi hediyeyi haber verir; paketler üst üste binmez', () => {
-  assert.equal(sabitDuyuru(HEDIYE_AN - 1000).href, '#hediye'); assert.match(sabitDuyuru(HEDIYE_AN).baslik, /Paketini aç/); assert.equal(sabitDuyuru(Date.parse('2027-01-03T00:00:00+03:00')).id, 'lig-1-kupa');
+  assert.equal(sabitDuyuru(HEDIYE_AN - 1000).href, '#hediye'); assert.match(sabitDuyuru(HEDIYE_AN).baslik, /Paketini aç/); assert.equal(sabitDuyuru(Date.parse('2027-01-03T00:00:00+03:00')).id, 'lig-1-antrenman'); assert.equal(sabitDuyuru(Date.parse('2027-01-04T18:00:00+03:00')).id, 'lig-1-kupa');
   const l = paketYerleri(24); for (const [i, a] of l.entries()) for (const b of l.slice(i + 1)) assert.ok(Math.hypot(a.x - b.x, a.z - b.z) > 0.5, `${JSON.stringify(a)} ${JSON.stringify(b)}`); assert.equal(paketYerleri(40).length, 40);
 });

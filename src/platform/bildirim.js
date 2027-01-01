@@ -22,12 +22,19 @@ export function haberVer(type, room, id) {
   istek({ type, room, id }).catch(() => {}); // Bildirim hatası oyun akışını durdurmasın.
 }
 
+const planAnahtari = 'garaj-antrenman'; let planYolda = '';
+/** Garaj Ligi'nin antrenman saatlerini bildirim sunucusuna verir; yalnız bu cihazda bildirim açıksa ve plan değiştiyse. Gitmezse beş dakika sonra yeniden denenir. */
+export function antrenmanBildir(uye, plan) {
+  const v = JSON.stringify(plan); if (localStorage.getItem(anahtar) !== uye || localStorage.getItem(planAnahtari) === v || planYolda === v) return;
+  planYolda = v; istek({ type: 'antrenman', ...plan }).then(() => localStorage.setItem(planAnahtari, v)).then(() => { planYolda = ''; }, () => { setTimeout(() => { planYolda = ''; }, 300_000); });
+}
+
 export async function bildirimKapat() {
   if (!localStorage.getItem(anahtar)) return;
   const kayit = await navigator.serviceWorker.getRegistration();
   const sub = await kayit?.pushManager?.getSubscription();
   if (sub) await sub.unsubscribe();
-  localStorage.removeItem(anahtar);
+  localStorage.removeItem(anahtar); localStorage.removeItem(planAnahtari);
   await istek({ type: 'off' }).catch(() => {});
 }
 
@@ -44,7 +51,7 @@ export function bildirimKur(kok, uye) {
   function goster() {
     buton.textContent = acik() ? 'Bildirimleri kapat' : 'Bildirimleri aç';
     bilgi.textContent = Notification.permission === 'denied' ? 'Bu siteye tarayıcı ayarlarından bildirim izni ver.' :
-      'Bu cihazda oyun davetleri, salon ve masa sohbetleri, bir de cuma kutlaması için uyarı al. Mesaj içeriği gizli kalır.';
+      'Bu cihazda oyun davetleri, salon ve masa sohbetleri, lig antrenmanın ve cuma kutlaması için uyarı al. Mesaj içeriği gizli kalır.';
     buton.disabled = Notification.permission === 'denied';
   }
   goster();
@@ -92,7 +99,7 @@ export function bildirimKur(kok, uye) {
           }
         }
         adim = 'Cihaza kaydetme';
-        localStorage.setItem(anahtar, uye);
+        localStorage.setItem(anahtar, uye); localStorage.removeItem(planAnahtari);
       }
       goster();
       if (acik()) bilgi.textContent = 'Bildirimler bu cihazda açık.';

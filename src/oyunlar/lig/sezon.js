@@ -16,6 +16,7 @@ import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
 import { yanDuzen } from './dizi.js';
 import { girisEtkisi } from './giris-serisi.js';
 import { antrenmanYap, otoAntrenman } from './antrenman.js';
+import { antrenmanlarYap } from './uc-antrenman.js';
 import { gorevli, yeniKural } from './gorev.js';
 import { kisKurali, duzenKurali, KULVAR, sariCezasi, kulvarda, disla, elPayi, EL_GUC, FORM_HAFTA } from './kis-kural.js';
 import { formGunu } from './form.js';
@@ -160,7 +161,7 @@ export const rakibi = (s, k) => { if (kupaSirasi(s)) { const m = kupaMaci(s.kupa
 /** Oto seçilince kulübün bugün yapacağı çalışma ve nedeni: [çalışma, neden]. */
 export function otoCalisma(s, k) { const l = as11(s, k); const r = rakibi(s, k); return otoAntrenman(l.reduce((t, o) => t + s.durum[k][o.i].kond, 0) / (l.length || 1), r === null ? null : GUC[k] - GUC[r]); }
 /** Maçtan önce bütün kulüpler antrenman yapar; seçimi olmayan ve botlar oto çalışır. Etkisi s.ant'ta yalnız o gün durur. */
-function antrenmanGunu(s) { s.ant = Array.from({ length: N }, (_, k) => { const x = s.menajer?.[k]?.calisma ?? (k === s.kulup ? s.calisma : null); const e = antrenmanYap(s.durum[k], x && x !== 'oto' ? x : otoCalisma(s, k)[0]); const n = sahaBasamagi(s, k); if (n) for (const d of s.durum[k]) if (!d.gitti && !d.sakat) d.kond = Math.min(100, Math.round((d.kond + n) * 10) / 10); return sahaliCalisma(s, k, e); }); }
+function antrenmanGunu(s) { s.ant = Array.from({ length: N }, (_, k) => { const x = s.menajer?.[k]?.calisma ?? (k === s.kulup ? s.calisma : null); const gelen = s.menajer?.[k]?.ant; const e = gelen ? antrenmanlarYap(s.durum[k], gelen) : antrenmanYap(s.durum[k], x && x !== 'oto' ? x : otoCalisma(s, k)[0]); const n = sahaBasamagi(s, k); if (n) for (const d of s.durum[k]) if (!d.gitti && !d.sakat) d.kond = Math.min(100, Math.round((d.kond + n) * 10) / 10); return sahaliCalisma(s, k, e); }); }
 /** Maçın özet anahtarı: lig haftası, Avrupa gecesi ya da Türkiye Kupası turu ve ev sahibi. */
 export const ozetAdi = (m) => `${m.gece === undefined ? `h${m.hafta}` : `${m.kupa === 'tk' ? 't' : 'k'}${m.gece}`}-${m.e}`;
 const OZET_TUR = new Set(['gol', 'penalti', 'sari', 'ikinci', 'kirmizi', 'sakat', 'degis']);

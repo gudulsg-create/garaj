@@ -14,6 +14,9 @@ export const DUYURULAR = [
   { id: 'lig-1-altyapi', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-28T23:45:00'), asama: [
     { bit: duyuruAni('2026-12-30T20:30:00'), baslik: 'Altyapı oyuncuları geldi', alt: 'Her takıma üç genç düştü, aralarında Garaj üyeleri de var. Kime kim geldi, Lig sekmesinin altında.' },
   ] },
+  { id: 'lig-1-antrenman', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-03T00:00:00'), asama: [
+    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, takımı çalıştır.' },
+  ] },
   { id: 'lig-1-kupa', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-30T20:30:00'), asama: [
     { bit: duyuruAni('2027-01-04T20:30:00'), baslik: 'Garaj Ligi’ne Türkiye Kupası geliyor', alt: 'Ön eleme 4 Ocak 20.30’da. Tek maç, kaybeden elenir. Galibiyet 5.000, kupa 20.000 coin.' },
   ] },

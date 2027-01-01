@@ -59,6 +59,13 @@ self.addEventListener('push', (e) => {
     }));
     return;
   }
+  if (type === 'antrenman') {
+    e.waitUntil(self.registration.showNotification('Garaj Ligi • Antrenman saati', {
+      body: 'Takımın sahada. İki saat içinde gir, çalışmanı seç.',
+      icon: './ikon/ikon-192.png', tag: 'antrenman', renotify: true, data: '#lig',
+    }));
+    return;
+  }
   const davet = type === 'davet';
   const salon = room === 'salon';
   e.waitUntil(self.registration.showNotification(davet ? 'Garaj • Oyun daveti' : 'Garaj • Yeni mesaj', {
