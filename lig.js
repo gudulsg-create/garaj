@@ -1262,9 +1262,9 @@ const HARCA = {
   hbek: { ad: 'Bek hocası', fiyat: [3000], oldu: 'Bek hocası işe başladı.' },
   hort: { ad: 'Orta saha hocası', fiyat: [3000], oldu: 'Orta saha hocası işe başladı.' },
   hfor: { ad: 'Forvet hocası', fiyat: [3000], oldu: 'Forvet hocası işe başladı.' },
-  // Oyuncuya yapılanlar: kayıtta oyuncunun sırası (i) da durur. Rehabilitasyonun fiyatı kısalan maça göredir: 1, 2 ya da 3.
-  rehab: { ad: 'Rehabilitasyon', taban: [1500, 3000, 4500], oldu: 'Rehabilitasyon başladı, sakatlık süresi kısaldı.' },
-  birey: { ad: 'Bireysel antrenör', taban: [6000], oldu: 'Bireysel çalışma başladı.' },
+  // Oyuncuya yapılanlar: kayıtta oyuncunun sırası (i) da durur. Rehabilitasyonun fiyatı kısalan maça göredir: 1, 2 ya da 3. Kat 1'in altına inmez, yani hiçbir kulüp 10.000 coinden az ödemez.
+  rehab: { ad: 'Rehabilitasyon', enAz: 1, taban: [10000, 12500, 15000], oldu: 'Rehabilitasyon başladı, sakatlık süresi kısaldı.' },
+  birey: { ad: 'Bireysel antrenör', enAz: 1, taban: [10000], oldu: 'Bireysel çalışma başladı.' },
 };
 /** Fiyatı kulübe göre değişen türler ve karşılıkları. Etki aynıdır; sabit fiyatlı karşılıkları artık satılmaz, eski kayıtlar için durur. */
 const ORANLI = { oates: 'ates', oprim: 'kprim', okal: 'hkal', ostp: 'hstp', obek: 'hbek', oort: 'hort', ofor: 'hfor' };
@@ -1281,7 +1281,7 @@ const katHesap = (k) => kis(Math.sqrt(kadrosu(k).reduce((t, o) => t + deger(o), 
 const fiyatKati = (s, k) => s.fiyatKat?.[k] ?? katHesap(k);
 function fiyatYenile(s) { s.fiyatKat = Object.fromEntries(s.insan.map((k) => [k, katHesap(k)])); }
 /** Türün bu kulüp için fiyatları (coin). */
-const fiyatlari = (s, k, t) => (HARCA[t].taban ? HARCA[t].taban.map((n) => Math.round((n * fiyatKati(s, k)) / 50) * 50) : HARCA[t].fiyat);
+const fiyatlari = (s, k, t) => (HARCA[t].taban ? HARCA[t].taban.map((n) => Math.round((n * Math.max(HARCA[t].enAz ?? 0, fiyatKati(s, k))) / 50) * 50) : HARCA[t].fiyat);
 /** Özel hocalar ve çalıştırdıkları oyuncular. */
 const HOCA = { hkal: 'Kaleciler', hstp: 'Stoperler', hbek: 'Sağ ve sol bekler', hort: 'Orta sahalar', hfor: 'Kanatlar ve santrforlar' };
 /** Hocanın kendi mevkisindeki her oyuncuya eklediği güç. */
