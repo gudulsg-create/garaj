@@ -4,6 +4,7 @@ import { yerlestir } from './matris.js';
 import { dogruRenk } from './motor.js';
 import { ARMA, gercekArma } from '../arma.js';
 import { tesisi } from '../tesis.js';
+import { YOL, KAT, deplasmanMi } from './koltuk.js';
 
 const PI = Math.PI; const YT = 'Barlow,sans-serif';
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
@@ -23,23 +24,15 @@ function fileler() {
 }
 function kaleler() { const s = sekil(); kaleGovde(s, -1); kaleGovde(s, 1); for (const x of [-52.5, 52.5]) for (const z of [-34, 34]) s.cubuk([x, 0, z], [x, 1.5, z], 0.025, 0xffbc00, 5).kutu(x + 0.2, 1.36, z, 0.4, 0.26, 0.02, 0, 0xfa407f); return s.bitir(); }
 
-/** Köşeleri yuvarlak dikdörtgen yol: [{x, z, nx, nz, s: metre, kose}] ; d kadar dışarı kayar. */
-const YOL = (() => {
-  const A = 61; const B = 42.5; const R = 13; const l = []; let s = 0; const ekle = (x, z, nx, nz, kose) => { const o = l.at(-1); if (o) s += Math.hypot(x - o.x, z - o.z) + (kose ? 0.9 : 0); l.push({ x, z, nx, nz, s, kose }); };
-  const kenar = (x0, z0, x1, z1, nx, nz, n) => { for (let i = 0; i <= n; i++) ekle(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, nx, nz, false); }; const kose = (cx, cz, a0) => { for (let i = 1; i < 10; i++) { const a = a0 + (i / 10) * PI / 2; ekle(cx + Math.cos(a) * R, cz + Math.sin(a) * R, Math.cos(a), Math.sin(a), true); } };
-  kenar(-A + R, -B, A - R, -B, 0, -1, 12); kose(A - R, -B + R, -PI / 2); kenar(A, -B + R, A, B - R, 1, 0, 8); kose(A - R, B - R, 0); kenar(A - R, B, -A + R, B, 0, 1, 12); kose(-A + R, B - R, PI / 2); kenar(-A, B - R, -A, -B + R, -1, 0, 8); kose(-A + R, -B + R, PI); ekle(-A + R, -B, 0, -1, true); return l;
-})();
 const nokta = (p, d, y) => [p.x + p.nx * d, y, p.z + p.nz * d];
 /** Yol boyunca iki kesit noktası arasına şerit örer. renk: [r, g, b, ışıma] ya da (p, uç) → renk; koseli: köşeler de dolu */
 function serit(v, [d0, y0], [d1, y1], renk, koseli = true) {
   const u = Math.hypot(d1 - d0, y1 - y0); const nd = -(y1 - y0) / u; const ny = (d1 - d0) / u;
   for (let i = 1; i < YOL.length; i++) { const [a, b] = [YOL[i - 1], YOL[i]]; if (!koseli && (a.kose || b.kose)) continue; for (const [p, uc] of [[a, 0], [b, 0], [b, 1], [a, 0], [b, 1], [a, 1]]) { const r = typeof renk === 'function' ? renk(p, uc) : renk; v.push(...nokta(p, uc ? d1 : d0, uc ? y1 : y0), p.nx * nd, ny, p.nz * nd, ...r); } }
 }
-/** Tribün kesitleri: [başlangıç uzaklığı, yükseklik, bitiş uzaklığı, yükseklik, sıra sayısı] */
-const KAT = { 1: [[0, 1.5, 15, 9.8, 17]], 2: [[0, 1.5, 15, 9.4, 17], [12.5, 13.2, 28, 25, 19]], 3: [[0, 1.5, 14, 8.8, 16], [11.5, 12, 23, 20.6, 14], [20, 24.4, 36, 38.6, 20]] };
-const katSayisi = (k) => { const c = tesisi(k).kap; return c > 38000 ? 3 : c > 16000 ? 2 : 1; };
+export const katSayisi = (k) => { const c = tesisi(k).kap; return c > 38000 ? 3 : c > 16000 ? 2 : 1; };
 const rk = (h, i = 0, c = 1) => [((h >> 16) & 255) / 255 * c, ((h >> 8) & 255) / 255 * c, (h & 255) / 255 * c, i];
-function tribunAg(n) { const v = []; const K = KAT[n]; K.forEach(([d0, y0, d1, y1, sr], no) => serit(v, [d0, y0], [d1, y1], (p, uc) => [p.s + no * 31, uc * sr, p.x > 30 && p.z > 8 && no === K.length - 1 - (n > 1 ? 1 : 0) ? 1 : 0, 0], n > 1)); return new Float32Array(v); }
+function tribunAg(n) { const v = []; const K = KAT[n]; K.forEach(([d0, y0, d1, y1, sr], no) => serit(v, [d0, y0], [d1, y1], (p, uc) => [p.s + no * 31, uc * sr, deplasmanMi(p, no, n) ? 1 : 0, 0], n > 1)); return new Float32Array(v); }
 function yapi(n) {
   const v = []; const K = KAT[n]; const son = K.at(-1); const kos = n > 1; const BET = rk(0x3a3d4c); const KOYU = rk(0x18152a); const LED = rk(0xffffff, 0.9);
   serit(v, [-0.15, 0], [-0.15, 1.5], KOYU, kos); serit(v, [-0.3, 1.5], [0.1, 1.5], rk(0xb9bfca), kos);
@@ -100,7 +93,7 @@ export function statKur(m, hazir = () => {}) {
   // TFF'nin resmi 3B dokuya konamaz (site izin vermiyor); Süper Lig kulüplerinde pano ve pankartta yalnız ad yazar
   const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id] || gercekArma(k)) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
   /** Ateşlenen tribün: uzun kenarda ve kale arkasında yanan kırmızı meşaleler, üstlerinde duman. */
-  const mesaleler = (l, z) => { const alev = al('alev', () => m.doku(mesale())); const koy = (x, y, q, ry, b) => l.push({ a: pano, m: yerlestir(x, y, q, 0, ry, 0, b), d: alev, dm: 2, i: 1, g: false }); for (let i = 0; i < 22; i++) { const f = ((i * 61) % 22) / 22 - 0.5; const dd = 1.5 + ((i * 7) % 10); const y = 4 + dd * 0.527; const b = 2.7 + Math.sin(z * 17 + i * 5) * 0.35; const yan = i % 3 === 0; const [x, q, ry] = yan ? [-62 - dd, f * 60, PI / 2] : [f * 96, -42 - dd, 0]; koy(x, y, q, ry, b); const t = (z * 0.25 + i * 0.37) % 1; koy(x, y + 1.5 + t * 7, q, ry, (3 + t * 5) * (1 - t * t)); } };
+  const mesaleler = (l, z, adet = 22) => { const alev = al('alev', () => m.doku(mesale())); const koy = (x, y, q, ry, b) => l.push({ a: pano, m: yerlestir(x, y, q, 0, ry, 0, b), d: alev, dm: 2, i: 1, g: false }); for (let i = 0; i < adet; i++) { const f = ((i * 61) % 59) / 59 - 0.5; const dd = 1.5 + ((i * 7) % 10); const y = 4 + dd * 0.527; const b = 2.7 + Math.sin(z * 17 + i * 5) * 0.35; const yan = i % 3 === 0; const [x, q, ry] = yan ? [-62 - dd, f * 60, PI / 2] : [f * 96, -42 - dd, 0]; koy(x, y, q, ry, b); const t = (z * 0.25 + i * 0.37) % 1; koy(x, y + 1.5 + t * 7, q, ry, (3 + t * 5) * (1 - t * t)); } };
   let yazilar = () => {}; let tabelaYaz = () => {}; document.fonts?.load?.(`800 40px Barlow`).then(() => { try { yazilar(); tabelaYaz(); hazir(); } catch { /* kapandı */ } }, () => {});
   const EG = -(PI / 2 - Math.atan2(7.9, 15)); // birinci kat eğimi, pankart için
   return {
@@ -110,14 +103,14 @@ export function statKur(m, hazir = () => {}) {
       let logo = null; yazilar = () => { D.pan = m.doku(pankart(ev, logo), D.pan); D.rek = m.doku(panolar(ev, dep, lig), D.rek); }; yazilar(); logolu(ev, () => anahtar === k, (r) => { logo = r; yazilar(); });
     },
     /** o: {z: saniye, cos: coşku 0–1, goz, pankart: 0–1, pe: pankartın [x, yarı eni]} */
-    ciz(l, { z, cos = 0, goz, pankart: pk = 0, pe = [0, 24], ates = false, gercek = false }) {
-      l.push({ a: A.gece, m: I, i: 0.62, g: false }, { a: A.cim, m: I, p: 0, c: 1, g: false }, ...(gercek ? [{ a: A.direk, m: I, p: 0.6 }, { a: A.file, m: I, s: 1, p: 0, g: false }] : [{ a: A.kale, m: I, p: 0.3 }]), { a: kenar, m: I, p: 0.35 }, { a: al(`y${kat}`, () => m.ag(yapi(kat))), m: I, p: 0.15, g: false }, { a: al(`t${kat}`, () => m.ag(tribunAg(kat))), m: I, p: 0, c: 2, i: 0.16 + cos * 0.06, g: false });
+    ciz(l, { z, cos = 0, goz, pankart: pk = 0, pe = [0, 24], ates = false, gercek = false, mesale: msn = 0 }) {
+      l.push({ a: A.gece, m: I, i: 0.62, g: false }, { a: A.cim, m: I, p: 0, c: 1, g: false }, ...(gercek ? [{ a: A.direk, m: I, p: 0.6 }, { a: A.file, m: I, s: 1, p: 0, g: false }] : [{ a: A.kale, m: I, p: 0.3 }]), { a: kenar, m: I, p: 0.35 }, { a: al(`y${kat}`, () => m.ag(yapi(kat))), m: I, p: 0.15, g: false }, { a: al(`t${kat}`, () => m.ag(tribunAg(kat))), m: I, p: 0, c: gercek ? 4 : 2, i: 0.16 + (gercek ? 0 : cos * 0.06), g: false });
       if (pk > 0) l.push({ a: pano, m: yerlestir(pe[0], 6, -49.6, EG, 0, 0, [pe[1] < 20 ? 10.5 : 15 * (0.35 + 0.65 * pk), pe[1] < 20 ? 5.25 : 7.5 * pk, 1]), d: D.pan, p: 0, i: 0.25, g: false });
       const kay = Math.floor(z / 5) % 4; const rek = (x, q, ry, n) => l.push({ a: pano, m: yerlestir(x, 0.52, q, 0, ry, 0, [8.6, 0.5, 1]), d: D.rek, dk: [0, ((n + kay) % 4) / 4 + 0.002, 1, 0.246], i: 0.5, p: 0, g: false });
       for (let i = -3; i <= 3; i++) { rek(i * 17.4, -38.9, 0, i + 4); if (goz[2] < 38) rek(i * 17.4, 38.9, PI, i + 5); } for (const s of [-1, 1]) for (const i of [-1.5, -0.5, 0.5, 1.5]) if ((s > 0 && goz[0] < 58) || (s < 0 && goz[0] > -58)) rek(s * 59, i * 17.4, -s * PI / 2, i + 3.5);
       const K = KAT[kat]; const son = K.at(-1); const H = son[3] + (kat === 1 ? 5.4 : 7.4); const d = son[0] - (kat === 1 ? -1 : 4); for (let i = -2; i <= 2; i++) l.push({ a: pano, m: yerlestir(i * 21, H, -42.5 - d + 0.6, 0, 0, 0, [10, 5, 1]), d: isik, dm: 2, i: 0.8, g: false });
       if (kat < 3) for (const x of [-1, 1]) l.push({ a: pano, m: yerlestir(x * 72, 44, -54, 0, -x * 0.5, 0, [17, 15, 1]), d: isik, dm: 2, i: 1, g: false });
-      if (ates) mesaleler(l, z);
+      if (ates || msn) mesaleler(l, z, msn || 22);
       if (cos > 0.3) for (let i = 0; i < 9; i++) { const n = Math.floor(z * 5 + i * 0.6); const q = Math.sin(n * 91.7 + i * 47.3) * 43758.5; const f = q - Math.floor(q); const w = (f * 97) % 1; if (w < 0.35) continue; const dd = w * 13; l.push({ a: pano, m: yerlestir((f - 0.5) * 100, 2.6 + dd * 0.527, -42.5 - dd, 0, 0, 0, 0.5 + f * 0.7), d: isik, dm: 2, i: 1, g: false }); }
     },
     /** Kadro sahası: kulübün antrenman tesisi. */

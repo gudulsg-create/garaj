@@ -9,6 +9,7 @@ import { GERCEK } from './gercek.js';
 import { zar, karma, kis } from './ortak.js';
 import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './motor.js';
 import { tesisi, uzaklik } from './tesis.js';
+import { tribunDurumu } from './koreografi.js';
 import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
 import { yanDuzen } from './dizi.js';
@@ -171,7 +172,7 @@ export function haftaOyna(s) {
     const A = taraf(s, m.e, m.d, true); const B = taraf(s, m.d, m.e, false); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = macHakemi(s, m);
     const x = macOyna(A, B, `${s.tohum}|${s.hafta}|${m.e}-${m.d}`, { hakem, ayrinti: bizim || !!s.grup, saha: sahaEtkisi(s, m), denge: yeniDenge(s) }); hafta.push([m.e, m.d, ...x.skor]); // grupta her telefon aynı maçı hesaplar, ayrıntı hep açık
     ozetle(s, { hafta: s.hafta, e: m.e }, x);
-    (s.sonT ??= {})[m.e] = A.t; s.sonT[m.d] = B.t; if (bizim) benim = macOzeti(m, x, A, B, hakem, { h: s.hafta, kap: kaptanlar(s, m, A, B) }); M.push({ m, x, t: [A.t, B.t], on: [A.on11, B.on11] });
+    (s.sonT ??= {})[m.e] = A.t; s.sonT[m.d] = B.t; if (bizim) benim = macOzeti(m, x, A, B, hakem, { h: s.hafta, kap: kaptanlar(s, m, A, B), trb: tribunDurumu(s, m.e, evBaskisi(s, m.e)) }); M.push({ m, x, t: [A.t, B.t], on: [A.on11, B.on11] });
   }
   const aday = []; for (const { m, x, t, on } of M) [m.e, m.d].forEach((k, i) => { etkile(s, k, i, x, t[i], true, aday); gencGeliri(s, k, on[i]); const g = macGeliri(k); gelir(s, k, g * 0.5 + (i ? 0 : g) + (x.skor[i] > x.skor[1 - i] ? 0.3 : 0)); if (yeniKural(s)) gelir(s, k, LIG_PRIM[['m', 'b', 'g'][Math.sign(x.skor[i] - x.skor[1 - i]) + 1]]); });
   s.onbir = haftaninOnbiri(aday); for (const [k, i] of s.onbir) s.durum[k][i].moral = Math.min(100, s.durum[k][i].moral + 8);
@@ -190,7 +191,7 @@ export function kupaOyna(s) {
       const A = taraf(s, m.e, m.d, !final, false, 'avr'); const B = taraf(s, m.d, m.e, false, false, 'avr'); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = HAKEM[karma(`${s.tohum}|khakem|${gece}|${m.e}`) % 3];
       const x = macOyna(A, B, ad, { hakem, ayrinti: bizim || !!s.grup, tarafsiz: final, saha: sahaEtkisi(s, m), denge: yeniDenge(s) }); const pen = eleme && x.skor[0] === x.skor[1] ? penaltilar(ad) : null; const kayit = [m.e, m.d, ...x.skor, ...(pen ?? [])]; l.push(kayit); (s.sonT ??= {})[m.e] = A.t; s.sonT[m.d] = B.t;
       [m.e, m.d].forEach((k, i) => { if (k >= N) return; oynadi.add(k); etkile(s, k, i, x, [A.t, B.t][i], false, null, { yorgun: tkVar.has(k) }); gencGeliri(s, k, [A.on11, B.on11][i]); const g = eleme ? kazanan(kayit) === k : x.skor[i] > x.skor[1 - i]; gelir(s, k, kupaPrimi(c, gece, g ? 'g' : x.skor[0] === x.skor[1] ? 'b' : 'm')); });
-      ozetle(s, { gece, e: m.e }, x); birlikYaz(s, m.e, A.on11); birlikYaz(s, m.d, B.on11); if (bizim) benim = macOzeti(m, x, A, B, hakem, { h: s.hafta, kg: gece, kupa: c, gece, pen, kap: kaptanlar(s, m, A, B) });
+      ozetle(s, { gece, e: m.e }, x); birlikYaz(s, m.e, A.on11); birlikYaz(s, m.d, B.on11); if (bizim) benim = macOzeti(m, x, A, B, hakem, { h: s.hafta, kg: gece, kupa: c, gece, pen, kap: kaptanlar(s, m, A, B), trb: tribunDurumu(s, m.e, evBaskisi(s, m.e), final) });
     }
     K.m.push(l); oynanan.push(...l);
   }
@@ -200,7 +201,7 @@ export function kupaOyna(s) {
       const ad = `${s.tohum}|tk${tur}|${m.e}-${m.d}`; const A = taraf(s, m.e, m.d, !sonTur, oynadi.has(m.e), 'tk'); const B = taraf(s, m.d, m.e, false, oynadi.has(m.d), 'tk'); const bizim = m.e === s.kulup || m.d === s.kulup; const hakem = HAKEM[karma(`${ad}|hakem`) % 3];
       const x = macOyna(A, B, ad, { hakem, ayrinti: bizim || !!s.grup, tarafsiz: sonTur, saha: sahaEtkisi(s, m), denge: yeniDenge(s) }); const pen = x.skor[0] === x.skor[1] ? penaltilar(ad) : null; const kayit = [m.e, m.d, ...x.skor, ...(pen ?? [])]; l.push(kayit); (s.sonT ??= {})[m.e] = A.t; s.sonT[m.d] = B.t;
       [m.e, m.d].forEach((k, i) => { oynadi.add(k); etkile(s, k, i, x, [A.t, B.t][i], false, null, { tk: true }); gencGeliri(s, k, [A.on11, B.on11][i]); gelir(s, k, kazanan(kayit) === k ? TK_PRIM[tur] : 0); if (sonTur) primBitti(s, k); });
-      ozetle(s, { kupa: 'tk', gece: tur, e: m.e }, x); birlikYaz(s, m.e, A.on11); birlikYaz(s, m.d, B.on11); if (bizim) ikinci = macOzeti(m, x, A, B, hakem, { h: s.hafta, kg: gece, kupa: 'tk', gece: tur, pen, kap: kaptanlar(s, m, A, B) });
+      ozetle(s, { kupa: 'tk', gece: tur, e: m.e }, x); birlikYaz(s, m.e, A.on11); birlikYaz(s, m.d, B.on11); if (bizim) ikinci = macOzeti(m, x, A, B, hakem, { h: s.hafta, kg: gece, kupa: 'tk', gece: tur, pen, kap: kaptanlar(s, m, A, B), trb: tribunDurumu(s, m.e, evBaskisi(s, m.e), sonTur) });
     }
     s.tk.m.push(l); if (!sonTur) oynanan.push(...l);
   }

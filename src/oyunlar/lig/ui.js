@@ -2,6 +2,7 @@
 import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } from './motor.js';
 import { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
+import { tribunDurumu } from './koreografi.js';
 import { tribunEkrani } from './ui-tribun.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn, sezonSirasi, gunDurumu, yedekler, yanli } from './sezon.js';
 import { disla, cezaYaz } from './kis-kural.js';
@@ -276,8 +277,8 @@ export function kurOyun(kok, { ortam = null } = {}) {
     else if (t === 'onbir') uc.kadro({ dizilis: '4-4-2', l: onbirL().map((x) => ({ k: KULUPLER[x.k], o: x.o })), koy, ev: ben(), animasyon: ani });
     else if (t === 'toren' && y.dataset.tk) { const w = tkSampiyonu(s.tk); uc.toren({ k: KULUPLER[w ?? Math.max(0, s.kulup)], kupaVar: true, tk: true, yalniz: w === null }); }
     else if (t === 'toren') { const x = puanDurumu(s.sonuc)[0].k; uc.toren({ k: ben(), kupaVar: x === s.kulup }); }
-    else if (t === 'stat') uc.stat({ ev: KULUPLER[y.dataset.e], dep: KULUPLER[y.dataset.d], lig: y.dataset.c ? KUPALAR[y.dataset.c].ad.toLocaleUpperCase('tr') : undefined, ates: destegi(s, Number(y.dataset.e)).ates === 1 });
-    else if (t === 'tribun') { uc.stat({ ev: ben(), dep: KULUPLER[(bitti() ? null : rakibi(s, s.kulup)) ?? (s.kulup ? 0 : 1)], cos: 0.1 + (Number(y.dataset.m) - 50) / 60, ates: y.dataset.a === '1' }); }
+    else if (t === 'stat') uc.stat({ trb: tribunDurumu(s, Number(y.dataset.e)), ev: KULUPLER[y.dataset.e], dep: KULUPLER[y.dataset.d], lig: y.dataset.c ? KUPALAR[y.dataset.c].ad.toLocaleUpperCase('tr') : undefined, ates: destegi(s, Number(y.dataset.e)).ates === 1 });
+    else if (t === 'tribun') { uc.stat({ trb: tribunDurumu(s, s.kulup), ev: ben(), dep: KULUPLER[(bitti() ? null : rakibi(s, s.kulup)) ?? (s.kulup ? 0 : 1)], cos: 0.1 + (Number(y.dataset.m) - 50) / 60, ates: y.dataset.a === '1' }); }
     else if (t === 'mac') { if (!canli.kon) { canli.kon = uc.mac(canli.m, KULUPLER, { bildir: haber }); canli.kon.hiz(canli.ozet ? 7 : 1); } else canli.kon.don(); }
   }
   let saat = null; const dur = () => { clearInterval(saat); saat = null; };

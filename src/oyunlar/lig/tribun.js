@@ -66,7 +66,7 @@ export function harcaEngel(s, k, t, n) {
 }
 export function harcaUygula(s, k, { t, n }) {
   const e = harcaEngel(s, k, t, n); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = fiyatlari(s, k, t).indexOf(n); (s.harcanan ??= []).push([k, t, n]); t = ORANLI[t] ?? t; d.gun[t] = 1;
-  if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
+  if (t === 'bilet') d.bil = i + 1; if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
 }
 /** Harcamaların iç sahada tribün baskısına eklediği. */
 export const baskiEki = (s, k) => { const d = s.destek?.[k]; return d ? (MOT_BASKI * (d.mot - 50)) / 50 + STAT_BASKI * d.stat + ATES_BASKI * d.ates + STAD_BASKI.slice(0, d.stad ?? 0).reduce((a, b) => a + b, 0) : 0; };
@@ -83,5 +83,5 @@ export function primBitti(s, k) { const x = s.destek?.[k]; if (x) { x.prim = 0; 
 /** Maç günü bitti: kullanılan prim ve ateşleme düşer, motivasyon söner, günlük haklar yenilenir. l: [[e, d]], tarafsiz: ev sahibi yok. */
 export function destekGunu(s, l, tarafsiz = false) {
   if (!s.destek) return; for (const [e, d] of l) { for (const k of [e, d]) if (s.destek[k]?.kprim) s.destek[k].kprim = 0; if (s.destek[e]) { s.destek[e].prim = 0; if (!tarafsiz) s.destek[e].ates = 0; } if (s.destek[d]) s.destek[d].prim = 0; }
-  for (const x of Object.values(s.destek)) { x.mot = Math.round((50 + (x.mot - 50) * SONME) * 10) / 10; x.gun = {}; }
+  for (const x of Object.values(s.destek)) { x.mot = Math.round((50 + (x.mot - 50) * SONME) * 10) / 10; x.gun = {}; delete x.bil; }
 }
