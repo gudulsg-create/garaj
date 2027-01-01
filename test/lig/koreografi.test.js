@@ -17,3 +17,10 @@ test('koltuklar: kat arttıkça çoğalır, merdivenler boş kalır, hepsi saha 
   const [a, b, c] = [1, 2, 3].map((n) => koltuklar(n)); const say = (x) => x.reduce((t, y) => t + y.n, 0); assert.ok(say(a) > 4000 && say(b) > say(a) && say(c) > say(b) && say(c) < 45000); assert.equal(c.length, 3);
   for (const kat of c) for (let i = 0; i < kat.n; i += 97) { const [x, y, z] = kat.v.subarray(i * 9); assert.ok(Math.abs(x) > 60 || Math.abs(z) > 42, `${x} ${z}`); assert.ok(y > 1.4); } assert.ok(c.some((kat) => { for (let i = 0; i < kat.n; i++) if (kat.v[i * 9 + 5]) return true; return false; }));
 });
+import { dilimle, kutuGorunur } from '../../src/oyunlar/lig/uc/koltuk.js';
+test('tribün dilimleri: hiçbir koltuk kaybolmaz, her koltuk kendi dilimindedir, arkadaki dilim çizilmez', () => {
+  const [k] = koltuklar(1); const { v, l } = dilimle(k.v, 12); assert.equal(v.length, k.v.length); assert.equal(l.reduce((t, x) => t + x.n, 0), k.n); const top = (a) => a.reduce((t, x, i) => t + (i % 9 < 3 ? x : 0), 0); assert.ok(Math.abs(top(v) - top(k.v)) < 5);
+  for (const d of l) for (let i = d.bas; i < d.bas + d.n; i += 31) for (let j = 0; j < 3; j++) assert.ok(v[i * 9 + j] >= d.kutu[j] - 0.01 && v[i * 9 + j] <= d.kutu[j + 3] + 0.01);
+  const pv = new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, -1, -1, 0, 0, -0.2, 0]); // başlangıçta durur, -z'ye bakar
+  assert.equal(kutuGorunur(pv, [-5, 0, -60, 5, 5, -50]), true); assert.equal(kutuGorunur(pv, [-5, 0, 50, 5, 5, 60]), false); assert.equal(kutuGorunur(pv, [200, 0, -60, 220, 5, -50]), false);
+});

@@ -19,3 +19,13 @@ export function koltuklar(n) {
     for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return { n: l.length, v: new Float32Array(l.flat()) };
   });
 }
+/** Koltukları saha çevresinde `adet` dilime ayırır: {v: dilim sırasına dizilmiş kayıtlar, l: [{bas, n, kutu: [x0, y0, z0, x1, y1, z1]}]}. Dilim içinde karışık sıra korunur. */
+export function dilimle(v, adet) {
+  const say = v.length / 9; const no = new Uint8Array(say); const n = new Uint32Array(adet); for (let i = 0; i < say; i++) { const a = (Math.atan2(v[i * 9 + 2] * 1.4, v[i * 9]) / (2 * PI) + 0.5) * adet; no[i] = Math.min(adet - 1, Math.floor(a)); n[no[i]]++; }
+  let bas = 0; const l = Array.from(n, (x) => { const d = { bas, n: x, kutu: [1e9, 1e9, 1e9, -1e9, -1e9, -1e9] }; bas += x; return d; }); const o = new Float32Array(v.length); const yer = l.map((d) => d.bas);
+  for (let i = 0; i < say; i++) { const d = l[no[i]]; o.set(v.subarray(i * 9, i * 9 + 9), yer[no[i]]++ * 9); for (let j = 0; j < 3; j++) { d.kutu[j] = Math.min(d.kutu[j], v[i * 9 + j]); d.kutu[j + 3] = Math.max(d.kutu[j + 3], v[i * 9 + j]); } } return { v: o, l: l.filter((d) => d.n) };
+}
+/** Kutu görüş alanına değiyor mu? pv: görüş matrisi (sütun sıralı). */
+export function kutuGorunur(pv, k) {
+  const dis = [0, 0, 0, 0, 0]; for (let i = 0; i < 8; i++) { const x = k[i & 1 ? 3 : 0]; const y = k[i & 2 ? 4 : 1]; const z = k[i & 4 ? 5 : 2]; const q = (r) => pv[r] * x + pv[r + 4] * y + pv[r + 8] * z + pv[r + 12]; const w = q(3); const a = q(0); const b = q(1); if (a < -w) dis[0]++; if (a > w) dis[1]++; if (b < -w) dis[2]++; if (b > w) dis[3]++; if (w <= 0) dis[4]++; } return !dis.includes(8);
+}
