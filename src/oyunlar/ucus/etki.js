@@ -6,9 +6,9 @@ const SEVINC = ['Güzel', 'Harika', 'Müthiş', 'Efsane']; const UZUNTU = ['Uça
 export const kademe = (kat) => (kat >= 1000 ? 3 : kat >= 500 ? 2 : kat >= 200 ? 1 : 0);
 /** Yazılar. girisler: üyenin bu uçuştaki bütün girişleri; bitenler: şu an sonuçlananlar. Hepsi kazançsa kazanma, yoksa kaybetme yazısıdır. */
 export function sonucYazisi(ad, bitenler, girisler, tohum = 0) {
-  const isim = String(ad ?? '').trim().split(' ')[0]; const kazandi = bitenler.every((g) => g.odeme > 0); const topla = (l, f) => l.reduce((t, g) => t + f(g), 0); const net = topla(girisler, (g) => g.odeme - g.bahis); const hepsi = girisler.length > 1 && girisler.every((g) => g.bitti);
+  const isim = String(ad ?? '').trim().split(' ')[0]; const kazandi = bitenler.every((g) => g.odeme > 0); const topla = (l, f) => l.reduce((t, g) => t + f(g), 0); const al = (g) => g.odeme + (g.ek ?? 0); const net = topla(girisler, (g) => al(g) - g.bahis); const hepsi = girisler.length > 1 && girisler.every((g) => g.bitti);
   const netYazi = hepsi ? `Bu uçuşta toplam ${net >= 0 ? '+' : '−'}${sayi(Math.abs(net))} coin` : '';
-  if (kazandi) { const kat = Math.max(...bitenler.map((g) => g.kat)); const k = kademe(kat); const kar = topla(bitenler, (g) => g.odeme - g.bahis); return { kazandi, kademe: k, ust: `${SEVINC[k]}${isim ? ` ${isim}` : ''}!`, orta: `+${sayi(topla(bitenler, (g) => g.odeme))} coin`, alt: netYazi || `${katYaz(kat)} aldın${kar > 0 ? `, kârın ${sayi(kar)}` : ''}` }; }
+  if (kazandi) { const kat = Math.max(...bitenler.map((g) => g.kat)); const k = kademe(kat); const kar = topla(bitenler, (g) => al(g) - g.bahis); const ekli = bitenler.some((g) => g.ek); return { kazandi, kademe: k, ust: `${SEVINC[k]}${isim ? ` ${isim}` : ''}!`, orta: `+${sayi(topla(bitenler, al))} coin`, alt: netYazi || `${katYaz(kat)} aldın${kar > 0 ? `, ${ekli ? 'ek coinle ' : ''}kârın ${sayi(kar)}` : ''}` }; }
   return { kazandi, kademe: 0, ust: `${UZUNTU[Math.abs(tohum) % UZUNTU.length]}${isim ? `, ${isim}` : ''}`, orta: `−${sayi(topla(bitenler.filter((g) => !g.odeme), (g) => g.bahis))} coin`, alt: netYazi || 'Uçak kaybolmadan alamadın' };
 }
 

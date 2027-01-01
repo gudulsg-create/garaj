@@ -1641,6 +1641,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 @keyframes uc-isik{0%{opacity:0}14%{opacity:1}to{opacity:0}}@keyframes uc-zip{from{transform:translateX(-50%) scale(.4);opacity:0}}@keyframes uc-sars{0%,to{transform:translateX(-50%)}20%,60%{transform:translateX(calc(-50% - 9px)) rotate(-1.5deg)}40%,80%{transform:translateX(calc(-50% + 9px)) rotate(1.5deg)}}
 @keyframes uc-parla{0%{box-shadow:0 0 0 4px #52e6ae}to{box-shadow:0 0 0 14px rgb(82 230 174/0)}}@keyframes uc-sars2{0%,to{transform:none}25%,75%{transform:translateX(-5px)}50%{transform:translateX(5px)}}
 @media(prefers-reduced-motion:reduce){.uc-sonuc,.uc-isik,.uc-kart{animation:none!important}.uc-isik.kazandi,.uc-isik.kaybetti{opacity:.6}}
+.uc-kati{margin:0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 10px;padding:8px 12px;border-radius:12px;background:#123a6b;color:#fff;font-size:14px;font-variant-numeric:tabular-nums}.uc-kati b{color:#ffe07a}
 
 
 /* Gece Postası */
@@ -1666,7 +1667,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.8</footer>
+<footer class="alt">Garaj 9.2.9</footer>
 <script>
 {
 const M = {};
@@ -7165,6 +7166,11 @@ const coinKati = (z) => Math.max(1, ...GUNLER.filter((g) => suslu(g, z)).map((g)
 const katYazi = (n) => ({ 2: 'iki', 3: 'üç' }[n] ?? String(n));
 /** Masadan kazanılana eklenecek coin. kazanc: ortaya koyduğunun üstünde aldığı; bas ve son: oyunun başladığı ve bittiği an. */
 const katEki = (kazanc, bas, son) => (kazanc > 0 && son - bas >= EN_KISA_OYUN ? kazanc * (coinKati(son) - 1) : 0);
+const UCUS_BAS = an('2027-01-01T22:49:00'); const UCUS_SON = an('2027-01-02T00:00:00'); // uçuş oyunları yalnız bu aralıkta sonuçlanırsa katlanır (1 Ocak gecesi); değişirse eski bakiyeler de değişir
+/** Uçuş oyunlarında (Gece Postası ve Yüksek İrtifa birlikte) bir üyenin günde alabileceği en çok ek coin. */
+const UCUS_SINIR = 25_000;
+/** Uçuşta kazanılana eklenecek coin. z: uçuşun sonuçlandığı an; alinan: üyenin o gün aldığı ek coin. */
+const ucusEki = (kazanc, z, alinan) => (z < UCUS_BAS || z >= UCUS_SON || kazanc <= 0 ? 0 : Math.min(kazanc * (coinKati(z) - 1), Math.max(0, UCUS_SINIR - alinan)));
 /** "Ada" → "Ada'nın", "Cem" → "Cem'in" */
 function iyelik(ad) { const h = ad.toLocaleLowerCase('tr'); const s = [...h].findLast((c) => 'aıoueiöü'.includes(c)) ?? 'e'; const e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[s]; return `${ad}’${'aıoueiöü'.includes(h.at(-1)) ? 'n' : ''}${e}n`; }
 /** Bitmemiş günler, yakından uzağa: [{id, uye, hedef, geldi, sus, kat}]. Sahibi üye değilse gün gösterilmez. */
@@ -7178,9 +7184,9 @@ function gunYazisi(g, tam = '') {
   return g.geldi ? { etiket: `${iyelik(ad)} düğünü`, baslik: `Bugün ${iyelik(ad)} düğünü!`, alt: 'Garaj’dan bir ömür mutluluklar.', kisa: 'Bugün düğün var' } : { etiket: `${iyelik(ad)} düğünü`, baslik: 'Düğüne kalan süre', alt: 'Büyük gün 15 Mart’ta. Takım elbiseni hazırla.', kisa: 'Düğüne' };
 }
 /** Masa kurulan ve oyun seçilen yerlerde, coin katlanırken görünen haber; öteki günlerde boş. */
-const katHaberi = (z) => (coinKati(z) > 1 ? `Üyelerle coinli masada, günlük turnuvada ve Garaj Ligi maçlarında kazancın ${katYazi(coinKati(z))} katına çıkar. Son gün 3 Ocak.` : '');
+const katHaberi = (z) => (coinKati(z) > 1 ? `Üyelerle coinli masada, günlük turnuvada ve Garaj Ligi maçlarında kazancın ${katYazi(coinKati(z))} katına çıkar.${z >= UCUS_BAS && z < UCUS_SON ? ' Gece Postası ve Yüksek İrtifa da bu gece 23.59’a kadar katlanır, ikisinden en çok 25.000 ek coin gelir.' : ''} Son gün 3 Ocak.` : '');
 
-return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
+return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, UCUS_SINIR, ucusEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
 })();
 M["turnuva-mantik.js"] = (() => {
 // Garaj — günlük turnuva (saf). Eleme ağacı hiçbir yere yazılmaz: kayıtlardan ve oynanan maçlardan hesaplanır, herkeste aynı çıkar.
@@ -15280,7 +15286,7 @@ const { oduller, girisler } = M["turnuva-mantik.js"];
 const { kasaSonucu, GUNLUK_OYUN } = M["../masa/kasa-mantik.js"];
 const { gunNo: gunNo0, seriHesapla, CARK } = M["gunluk-mantik.js"];
 const { kuponSonucu, haftaMaclari, EN_AZ } = M["iddaa-mantik.js"];
-const { katEki, coinKati } = M["onemli-gun.js"];
+const { katEki, coinKati, ucusEki } = M["onemli-gun.js"];
 const { haftaOdulu } = M["hafta-mantik.js"];
 const { yilbasiHediyeleri, HEDIYE_AN } = M["yilbasi-mantik.js"];
 
@@ -15300,7 +15306,7 @@ const gunNo = gunNo0;
  */
 function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler, borc, lig }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
-  const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
+  const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = []; const ucusEk = {}; const ucusGun = (u, z) => `${u}|${gunNo(z)}`; // üyenin o gün uçuşlardan aldığı ek coin
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
@@ -15367,7 +15373,7 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
   }
 
   tur = 'masa';
-  // Önemli günlerde masadan kazanılanın üstüne aynısı eklenir (onemli-gun.js); dökümde ayrı satırdır
+  // Önemli günlerde masadan kazanılanın üstüne ek coin gelir (onemli-gun.js); dökümde ayrı satırdır
   const bayram = (id, bas, son, yap) => { if (!katEki(1, bas, son)) return; tur = 'bayram'; kimlik = id; sirala(Math.max(son, bas + 1), 0, id + 'k', () => { if (masa[id]) yap(); }); tur = 'masa'; kimlik = null; };
   for (const [id, m] of Object.entries(masalar ?? {})) {
     if (!m.katilim || m.tur) continue;
@@ -15419,6 +15425,8 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
       });
       if (UCUS_TURU.has(k.o)) {
         sirala(s.bitis, 2, id + 'z', () => { if (kayit?.bitti) ekle(u, s.odeme); });
+        tur = 'bayram';
+        if (ucusEki(s.odeme - s.bahis, s.bitis, 0)) sirala(s.bitis, 2, id + 'zk', () => { if (!kayit?.bitti) return; const g = ucusGun(u, s.bitis); const n = ucusEki(s.odeme - s.bahis, s.bitis, ucusEk[g] ?? 0); ucusEk[g] = (ucusEk[g] ?? 0) + n; kayit.ek = n; ekle(u, n); });
         continue;
       }
       if (k.o !== 'bj') continue;
@@ -15439,7 +15447,7 @@ function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
   let kasaNet = 0; for (const l of Object.values(kasaKayit)) for (const x of Object.values(l)) if (x.bitti) kasaNet += x.bahis - x.odeme; // kaybedilenler eksi ödenenler
-  return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir, ucusEk: (u, z) => ucusEk[ucusGun(u, z)] ?? 0 };
 }
 
 /** Hediye kaydı Garaj Ligi ödülü mü? 'mac': maç ödülü, 'lig': sezon sonu ödülü, değilse null. */
@@ -18701,9 +18709,9 @@ const SEVINC = ['Güzel', 'Harika', 'Müthiş', 'Efsane']; const UZUNTU = ['Uça
 const kademe = (kat) => (kat >= 1000 ? 3 : kat >= 500 ? 2 : kat >= 200 ? 1 : 0);
 /** Yazılar. girisler: üyenin bu uçuştaki bütün girişleri; bitenler: şu an sonuçlananlar. Hepsi kazançsa kazanma, yoksa kaybetme yazısıdır. */
 function sonucYazisi(ad, bitenler, girisler, tohum = 0) {
-  const isim = String(ad ?? '').trim().split(' ')[0]; const kazandi = bitenler.every((g) => g.odeme > 0); const topla = (l, f) => l.reduce((t, g) => t + f(g), 0); const net = topla(girisler, (g) => g.odeme - g.bahis); const hepsi = girisler.length > 1 && girisler.every((g) => g.bitti);
+  const isim = String(ad ?? '').trim().split(' ')[0]; const kazandi = bitenler.every((g) => g.odeme > 0); const topla = (l, f) => l.reduce((t, g) => t + f(g), 0); const al = (g) => g.odeme + (g.ek ?? 0); const net = topla(girisler, (g) => al(g) - g.bahis); const hepsi = girisler.length > 1 && girisler.every((g) => g.bitti);
   const netYazi = hepsi ? `Bu uçuşta toplam ${net >= 0 ? '+' : '−'}${sayi(Math.abs(net))} coin` : '';
-  if (kazandi) { const kat = Math.max(...bitenler.map((g) => g.kat)); const k = kademe(kat); const kar = topla(bitenler, (g) => g.odeme - g.bahis); return { kazandi, kademe: k, ust: `${SEVINC[k]}${isim ? ` ${isim}` : ''}!`, orta: `+${sayi(topla(bitenler, (g) => g.odeme))} coin`, alt: netYazi || `${katYaz(kat)} aldın${kar > 0 ? `, kârın ${sayi(kar)}` : ''}` }; }
+  if (kazandi) { const kat = Math.max(...bitenler.map((g) => g.kat)); const k = kademe(kat); const kar = topla(bitenler, (g) => al(g) - g.bahis); const ekli = bitenler.some((g) => g.ek); return { kazandi, kademe: k, ust: `${SEVINC[k]}${isim ? ` ${isim}` : ''}!`, orta: `+${sayi(topla(bitenler, al))} coin`, alt: netYazi || `${katYaz(kat)} aldın${kar > 0 ? `, ${ekli ? 'ek coinle ' : ''}kârın ${sayi(kar)}` : ''}` }; }
   return { kazandi, kademe: 0, ust: `${UZUNTU[Math.abs(tohum) % UZUNTU.length]}${isim ? `, ${isim}` : ''}`, orta: `−${sayi(topla(bitenler.filter((g) => !g.odeme), (g) => g.bahis))} coin`, alt: netYazi || 'Uçak kaybolmadan alamadın' };
 }
 
@@ -18739,6 +18747,7 @@ const { etkiKur, sonucYazisi } = M["../oyunlar/ucus/etki.js"];
 const { turSansi } = M["../masa/kasa-mantik.js"];
 const { aktifUye, uyeDinle, avatarHtml } = M["online.js"];
 const { dinle, yaz, sil, birKez, onlineMumkun } = M["bulut.js"];
+const { coinKati, ucusEki, UCUS_SINIR } = M["onemli-gun.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi, onayBekle, onayla, COIN_SVG } = M["coin.js"];
 
 const SIMDI = { '.sv': 'timestamp' }; const SONUC = 2800; // biten uçuşun ekranda kalma süresi
@@ -18757,10 +18766,10 @@ const kartHtml = (y) => `<div class="uc-kart" data-yuva="${y}"${y > 1 ? ' hidden
 function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   kok.innerHTML = `<section class="uc uc-${o}"><div class="oyunust"><button type="button" class="kucuk geri">← Oyunlar</button><h2>${ad}</h2></div>
     <div class="uc-govde"><div class="uc-sahne"><div class="uc-gorsel"></div><strong class="uc-kat">1,00×</strong><div class="uc-gecmis" aria-label="Son uçuşlar"></div><div class="uc-sayac" hidden><b></b><span>saniye sonra kalkış</span></div><button type="button" class="uc-ses" aria-label="Ses"></button></div>
-    <div class="uc-yan"><p class="uc-durum" role="status">Bağlanıyor…</p><a class="dugme ana uc-gir" href="#giris" hidden>Giriş yap</a><div class="uc-kartlar">${YUVALAR.map(kartHtml).join('')}</div><button type="button" class="uc-ikinci" aria-expanded="false">+ 2. girişi ekle</button>
+    <div class="uc-yan"><p class="uc-durum" role="status">Bağlanıyor…</p><p class="uc-kati" hidden><b></b><span></span></p><a class="dugme ana uc-gir" href="#giris" hidden>Giriş yap</a><div class="uc-kartlar">${YUVALAR.map(kartHtml).join('')}</div><button type="button" class="uc-ikinci" aria-expanded="false">+ 2. girişi ekle</button>
     <section class="uc-liste"><h3><span>Uçaktakiler</span><small></small></h3><div></div></section></div></div>
     <p class="not">${not}</p><p class="not">Uçak biri binince ${GIRIS / 1000} saniye bekler, sonra kalkar. Kalkışa kadar girişini değiştirebilir ya da iptal edebilirsin. Aynı uçuşa iki ayrı girişle binebilirsin. Uçak kaybolmadan alırsan giriş × çarpan kadar coin gelir, kaçırırsan giriş gider. Üst sınır ${AZAMI / 100}×, girişler en çok ${sayi(TUTAR_COK)} coin. Elle almada sunucuya ulaşma anı geçerlidir. Sevap Coin gerçek para değildir, paraya çevrilemez.</p></section>`;
-  const $ = (s) => kok.querySelector(s); const E = { durum: $('.uc-durum'), kat: $('.uc-kat'), sayac: $('.uc-sayac'), gecmis: $('.uc-gecmis'), liste: $('.uc-liste div'), baslik: $('.uc-liste h3 span'), kisi: $('.uc-liste small'), ikinci: $('.uc-ikinci'), sahne: $('.uc-sahne') };
+  const $ = (s) => kok.querySelector(s); const E = { durum: $('.uc-durum'), kati: $('.uc-kati'), kat: $('.uc-kat'), sayac: $('.uc-sayac'), gecmis: $('.uc-gecmis'), liste: $('.uc-liste div'), baslik: $('.uc-liste h3 span'), kisi: $('.uc-liste small'), ikinci: $('.uc-ikinci'), sahne: $('.uc-sahne') };
   const kayit = `garaj-ucus-${o}`; let ayar = {}; try { ayar = JSON.parse(localStorage.getItem(kayit)) ?? {}; } catch { /* yok say */ }
   const kartlar = YUVALAR.map((yuva, i) => { const k = $(`[data-yuva="${yuva}"]`); const a = ayar.k?.[i] ?? {}; const q = { yuva, el: k, is: k.querySelector('.uc-is'), iptal: k.querySelector('.uc-iptal'), tutar: k.querySelector('.uc-tutar'), hedef: k.querySelector('.uc-hedef'), mesgul: '', sirada: false }; q.tutar.value = a.tutar ?? '50'; q.hedef.value = a.hedef ?? ''; return q; });
   let ikili = !!ayar.ikili; const sakla = () => { try { localStorage.setItem(kayit, JSON.stringify({ ikili, k: kartlar.map((q) => ({ tutar: q.tutar.value, hedef: q.hedef.value })) })); } catch { /* yok say */ } };
@@ -18793,10 +18802,12 @@ function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
   }
   async function al(q, id) { const u = aktifUye(); const yol = `${girisAdi(id, q.yuva)}/al`; q.mesgul = 'Alınıyor…'; onayBekle(yol); const istek = yaz(`kasa/${u.id}/${yol}`, SIMDI); panel(); try { await istek; } catch { uyar('Alma isteği sunucuya geç ulaştı.'); } finally { onayla(yol); await new Promise((r) => setTimeout(r, 150)); q.mesgul = ''; panel(); } }
 
+  /** Özel günde bu kazanca şu an eklenecek coin. */
+  const ekKalan = (kazanc) => { const an = simdi(); return ucusEki(kazanc, an, coinVerisi().defter.ucusEk(aktifUye()?.id, an)); };
   const yazi = (e, v) => { if (e.textContent !== v) e.textContent = v; };
   function kartCiz(q, A, kat, hazir) {
     const g = A.ad === 'acik' ? null : benim(A.id, q.yuva); const b = q.is; let m = ''; let is = ''; let sinif = ''; const t = tutarOku(q.tutar.value); const tutar = t === null ? '' : ` · ${sayi(t)} coin`; const acik = A.ad === 'acik' || A.ad === 'giris'; const duzenle = !!g && A.ad === 'giris' && !q.mesgul;
-    if (!hazir) m = 'Bekle…'; else if (q.mesgul) m = q.mesgul; else if (g?.bitti) { m = g.iade ? 'İade edildi' : g.odeme ? `${katYaz(g.kat)} aldın · ${sayi(g.odeme)}` : 'Kaçırdın'; sinif = g.odeme ? 'aldi' : 'kacti'; } else if (g && A.ad === 'havada') { m = `Al · ${sayi(Math.floor(g.bahis * kat / 100))} coin`; is = 'al'; sinif = 'havada'; } else if (g && duzenle && t !== null && hedefOku(q.hedef.value) !== null && (t !== g.bahis || hedefOku(q.hedef.value) !== g.hedef)) { m = `Değiştir${tutar}`; is = 'degis'; } else if (g) { m = `Bindin · ${sayi(g.bahis)} coin`; sinif = 'bindi'; } else if (acik) { m = `Uçağa bin${tutar}`; is = 'bin'; } else if (q.sirada) { m = 'Sıradasın · vazgeç'; is = 'sira'; sinif = 'bindi'; } else { m = `Sonraki uçuşa bin${tutar}`; is = 'sira'; sinif = 'sonra'; }
+    if (!hazir) m = 'Bekle…'; else if (q.mesgul) m = q.mesgul; else if (g?.bitti) { m = g.iade ? 'İade edildi' : g.odeme ? `${katYaz(g.kat)} aldın · ${sayi(g.odeme + (g.ek ?? 0))}` : 'Kaçırdın'; sinif = g.odeme ? 'aldi' : 'kacti'; } else if (g && A.ad === 'havada') { const pay = Math.floor(g.bahis * kat / 100); m = `Al · ${sayi(pay + ekKalan(pay - g.bahis))} coin`; is = 'al'; sinif = 'havada'; } else if (g && duzenle && t !== null && hedefOku(q.hedef.value) !== null && (t !== g.bahis || hedefOku(q.hedef.value) !== g.hedef)) { m = `Değiştir${tutar}`; is = 'degis'; } else if (g) { m = `Bindin · ${sayi(g.bahis)} coin`; sinif = 'bindi'; } else if (acik) { m = `Uçağa bin${tutar}`; is = 'bin'; } else if (q.sirada) { m = 'Sıradasın · vazgeç'; is = 'sira'; sinif = 'bindi'; } else { m = `Sonraki uçuşa bin${tutar}`; is = 'sira'; sinif = 'sonra'; }
     yazi(b, m); b.disabled = !is; b.dataset.is = is; if (b.dataset.hal !== sinif) { b.dataset.hal = sinif; } const kilit = (!!g && !g.bitti && !duzenle) || !!q.mesgul; q.iptal.hidden = !(duzenle && hazir); for (const e of [q.tutar, q.hedef]) e.disabled = kilit; q.el.classList.toggle('kilitli', kilit);
     const h = hedefOku(q.hedef.value); q.tutar.setAttribute('aria-invalid', String(t === null)); q.hedef.setAttribute('aria-invalid', String(h === null)); for (const d of q.el.querySelectorAll('.uc-secim button')) { d.disabled = kilit; const s = d.dataset.tutar ? Number(d.dataset.tutar) === t : d.dataset.hedef ? Number(d.dataset.hedef) === h : false; d.setAttribute('aria-pressed', String(s)); }
     if (q.sirada && acik && hazir && !q.mesgul && !g) { q.sirada = false; bin(q); }
@@ -18806,9 +18817,10 @@ function ucusPaneli(kok, { o, ad, anaSayfa, gorsel, not }) {
     kartlar[1].el.hidden = !ikili; yazi(E.ikinci, ikili ? '− 2. girişi kaldır' : '+ 2. girişi ekle'); E.ikinci.setAttribute('aria-expanded', String(ikili)); E.ikinci.disabled = ikili && A.ad !== 'acik' && !!benim(A.id, 2) && !benim(A.id, 2).bitti; if (u) for (const q of kartlar) if (q.yuva === 1 || ikili) kartCiz(q, A, kat, hazir);
     const sn = Math.ceil((A.kalan ?? 0) / 1000); const S = { acik: bitti ? 'Yeni uçuş hazır.' : 'Uçak hazır. İlk binen geri sayımı başlatır.', giris: `Kalkışa ${sn} saniye`, bekle: 'Kapılar kapandı', kos: 'Kalkıyor…', havada: 'Uçuş sürüyor' }[A.ad]; const son = bitti ? `Uçak ${katYaz(Math.min(AZAMI, A.once.son))} katında kayboldu. ` : '';
     if (performance.now() - hataZaman > 4500) hata = ''; yazi(E.durum, !onlineMumkun() ? 'Bu oyun yalnız Garaj sitesinde oynanır.' : !u ? 'Sevap Coin ile oynamak için giriş yap.' : d.turHata ? 'Uçuşlar şu an kapalı. Yöneticinin veritabanı kurallarını güncellemesi gerekiyor.' : !bagli ? 'Sunucuya bağlanılıyor…' : !hazir ? 'Bakiye bekleniyor…' : hata || son + S);
+    E.kati.hidden = !hazir || !ucusEki(1, an, 0); if (!E.kati.hidden) { const kalan = UCUS_SINIR - d.defter.ucusEk(u.id, an); yazi(E.kati.firstElementChild, `${coinKati(an)} kat kazanç`); yazi(E.kati.lastElementChild, kalan > 0 ? `Bugünkü ek coin hakkın ${sayi(kalan)}` : 'Bugünkü ek coin hakkın doldu, normal kazançla sürüyor'); }
     // liste: tur açılana kadar son uçuşu gösterir
     const gosterilen = A.ad === 'acik' ? A.once?.id : A.id; const l = d.hazir && gosterilen ? yolcular(d.defter.kasa, d.uyeler, gosterilen) : []; const kisi = [...new Set(l.map((x) => x.uye))]; yazi(E.baslik, A.ad === 'acik' && l.length ? 'Son uçuş' : 'Uçaktakiler'); yazi(E.kisi, kisi.length ? `${kisi.length} kişi` : '');
-    const html = kisi.length ? kisi.map((k) => { const n = l.filter((x) => x.uye === k); const r = uyeOrani(d.defter.kasa[k], o); return `<article class="uc-yolcu${k === u?.id ? ' ben' : ''}">${avatarHtml(k, n[0].ad)}<div class="uc-kim"><b>${esc(n[0].ad)}</b><span title="Toplam coin">${COIN_SVG}${sayi(d.defter.uye(k).bakiye)}</span><span class="uc-oran" title="${r.n} girişin ${r.kazanc} tanesini aldı"><i style="--o:${r.yuzde}%"></i>%${r.yuzde} kazanma</span></div><div class="uc-girisler">${n.map((x) => `<span class="${!x.bitti ? 'hava' : x.iade ? '' : x.odeme ? 'aldi' : 'kacti'}"><em>${sayi(x.bahis)}</em>${!x.bitti ? (x.hedef ? `oto ${kisa(x.hedef)}×` : 'uçuyor') : x.iade ? 'iade' : x.odeme ? `${katYaz(x.kat)} <b>+${sayi(x.odeme)}</b>` : 'kaçırdı'}</span>`).join('')}</div></article>`; }).join('') : '<p class="not">Uçakta kimse yok. İlk sen bin!</p>'; if (html !== sonListe) { sonListe = html; E.liste.innerHTML = html; }
+    const html = kisi.length ? kisi.map((k) => { const n = l.filter((x) => x.uye === k); const r = uyeOrani(d.defter.kasa[k], o); return `<article class="uc-yolcu${k === u?.id ? ' ben' : ''}">${avatarHtml(k, n[0].ad)}<div class="uc-kim"><b>${esc(n[0].ad)}</b><span title="Toplam coin">${COIN_SVG}${sayi(d.defter.uye(k).bakiye)}</span><span class="uc-oran" title="${r.n} girişin ${r.kazanc} tanesini aldı"><i style="--o:${r.yuzde}%"></i>%${r.yuzde} kazanma</span></div><div class="uc-girisler">${n.map((x) => `<span class="${!x.bitti ? 'hava' : x.iade ? '' : x.odeme ? 'aldi' : 'kacti'}"><em>${sayi(x.bahis)}</em>${!x.bitti ? (x.hedef ? `oto ${kisa(x.hedef)}×` : 'uçuyor') : x.iade ? 'iade' : x.odeme ? `${katYaz(x.kat)} <b>+${sayi(x.odeme + (x.ek ?? 0))}</b>` : 'kaçırdı'}</span>`).join('')}</div></article>`; }).join('') : '<p class="not">Uçakta kimse yok. İlk sen bin!</p>'; if (html !== sonListe) { sonListe = html; E.liste.innerHTML = html; }
     G.yolcu?.(A.ad === 'acik' ? [] : kisi.map((k) => { const n = l.filter((x) => x.uye === k); return { uye: k, ad: n[0].ad, ben: k === u?.id, indi: n.every((x) => x.bitti) && n.some((x) => x.odeme && !x.iade) }; }));
     if (d.hazir) sonucBak(l, u);
     for (const x of l) if (x.bitti && x.odeme && !x.iade) { const a = `${x.uye}/${girisAdi(gosterilen, x.yuva)}`; if (!gorulen.has(a)) { gorulen.add(a); if (!ilkListe && A.ad === 'havada') G.alindi?.(x, x.uye === u?.id); } } if (d.hazir) ilkListe = false;
@@ -27829,7 +27841,7 @@ function sonGece(t) { const gun = Math.floor((t + TR - SABAH) / GUN); const bit 
 /** d: coin verisi (coin.js). → {gece: hepsi akşam altıdan sonra mı, once, gun, l: [{tur, u, r?, oyun, n, kac?}]}; tur: kayip, kazanc, masa, yatan, tutan. */
 function magazinOlaylari(d, simdi) {
   const { bas, bit, gun, once } = sonGece(simdi); const ic = (z) => z >= bas && z < bit; const uye = (u) => !!d.uyeler?.[u]; const D = d.defter ?? {}; const u1 = [];
-  for (const [u, l] of Object.entries(D.kasa ?? {})) { if (!uye(u)) continue; const o = {}; for (const k of Object.values(l)) if (UCUS_TURU.has(k.o) && k.bitti && !k.iade && ic(k.z)) { const x = o[TUR[k.o]] ??= { u, oyun: TUR[k.o], n: 0, kac: 0, z: Infinity }; x.n += k.odeme - k.bahis; x.kac++; x.z = Math.min(x.z, k.z); } u1.push(...Object.values(o)); }
+  for (const [u, l] of Object.entries(D.kasa ?? {})) { if (!uye(u)) continue; const o = {}; for (const k of Object.values(l)) if (UCUS_TURU.has(k.o) && k.bitti && !k.iade && ic(k.z)) { const x = o[TUR[k.o]] ??= { u, oyun: TUR[k.o], n: 0, kac: 0, z: Infinity }; x.n += k.odeme + (k.ek ?? 0) - k.bahis; x.kac++; x.z = Math.min(x.z, k.z); } u1.push(...Object.values(o)); }
   const masa = [];
   for (const [id, m] of Object.entries(d.masalar ?? {})) { const w = m.sonuc?.kazanan; if (!w || !m.bahis || m.tur || !D.masa?.[id] || !ic(m.sonuc.zaman)) continue; const k = [m.kurucu, m.katilim?.uye]; if (k.includes(w) && k.every(uye)) masa.push({ tur: 'masa', u: k.find((x) => x !== w), r: w, oyun: oyunAdi(m.oyun), n: m.bahis, z: m.sonuc.zaman }); }
   for (const [id, m] of Object.entries(d.kmasalar ?? {})) { if (!m.sonuc || !m.bahis || m.tur || !D.masa?.[id] || !ic(m.sonuc.z)) continue; const k = oturanlar(m).map((x) => x.u); if (k.length !== 2 || !k.every(uye)) continue; const n = (m.sonuc.pay?.[k[0]] ?? 0) - m.bahis; if (n) masa.push({ tur: 'masa', u: k[n < 0 ? 0 : 1], r: k[n < 0 ? 1 : 0], oyun: oyunAdi(m.oyun), n: Math.abs(n), z: m.sonuc.z }); }

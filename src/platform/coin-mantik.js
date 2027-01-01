@@ -7,7 +7,7 @@ import { oduller, girisler } from './turnuva-mantik.js';
 import { kasaSonucu, GUNLUK_OYUN } from '../masa/kasa-mantik.js';
 import { gunNo as gunNo0, seriHesapla, CARK } from './gunluk-mantik.js';
 import { kuponSonucu, haftaMaclari, EN_AZ } from './iddaa-mantik.js';
-import { katEki, coinKati } from './onemli-gun.js';
+import { katEki, coinKati, ucusEki } from './onemli-gun.js';
 import { haftaOdulu } from './hafta-mantik.js';
 import { yilbasiHediyeleri, HEDIYE_AN } from './yilbasi-mantik.js';
 
@@ -27,7 +27,7 @@ export const gunNo = gunNo0;
  */
 export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, masalar, kasa, kmasalar, dokum, ucuslar, turlar, uyeler, borc, lig }) {
   const satir = []; let su = null; // dokum: hareketleri satır satır istenen üye
-  const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = [];
+  const b = {}; const oyunda = {}; const kupon = {}; const masa = {}; const kasaKayit = {}; const olay = []; const ucusEk = {}; const ucusGun = (u, z) => `${u}|${gunNo(z)}`; // üyenin o gün uçuşlardan aldığı ek coin
   const al = (u) => b[u] ?? BASLANGIC; const ekle = (u, n) => { b[u] = al(u) + n; if (u === dokum && n) satir.push({ z: su.zaman, t: su.t, id: su.id, n, b: b[u] }); }; const kilit = (u, n) => { oyunda[u] = (oyunda[u] ?? 0) + n; };
   let tur = ''; let kimlik = null; const sirala = (zaman, oncelik, anahtar, yap) => olay.push({ zaman, oncelik, anahtar, yap, t: tur, id: kimlik ?? anahtar });
 
@@ -94,7 +94,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   }
 
   tur = 'masa';
-  // Önemli günlerde masadan kazanılanın üstüne aynısı eklenir (onemli-gun.js); dökümde ayrı satırdır
+  // Önemli günlerde masadan kazanılanın üstüne ek coin gelir (onemli-gun.js); dökümde ayrı satırdır
   const bayram = (id, bas, son, yap) => { if (!katEki(1, bas, son)) return; tur = 'bayram'; kimlik = id; sirala(Math.max(son, bas + 1), 0, id + 'k', () => { if (masa[id]) yap(); }); tur = 'masa'; kimlik = null; };
   for (const [id, m] of Object.entries(masalar ?? {})) {
     if (!m.katilim || m.tur) continue;
@@ -146,6 +146,8 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
       });
       if (UCUS_TURU.has(k.o)) {
         sirala(s.bitis, 2, id + 'z', () => { if (kayit?.bitti) ekle(u, s.odeme); });
+        tur = 'bayram';
+        if (ucusEki(s.odeme - s.bahis, s.bitis, 0)) sirala(s.bitis, 2, id + 'zk', () => { if (!kayit?.bitti) return; const g = ucusGun(u, s.bitis); const n = ucusEki(s.odeme - s.bahis, s.bitis, ucusEk[g] ?? 0); ucusEk[g] = (ucusEk[g] ?? 0) + n; kayit.ek = n; ekle(u, n); });
         continue;
       }
       if (k.o !== 'bj') continue;
@@ -166,7 +168,7 @@ export function defter({ gunluk, hediye, turnuva, bot, simdi, kuponlar, maclar, 
   kimlik = null; olay.sort((x, y) => x.zaman - y.zaman || x.oncelik - y.oncelik || (x.anahtar < y.anahtar ? -1 : 1)).forEach((o) => { su = o; o.yap(); });
   for (const h of Object.values(kupon)) for (const l of Object.values(h)) l.sort((x, y) => x.zaman - y.zaman);
   let kasaNet = 0; for (const l of Object.values(kasaKayit)) for (const x of Object.values(l)) if (x.bitti) kasaNet += x.bahis - x.odeme; // kaybedilenler eksi ödenenler
-  return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir };
+  return { seri, borc: borcHesap, kasaNet, uye: (u) => ({ bakiye: al(u), oyunda: oyunda[u] ?? 0 }), kupon, masa, kasa: kasaKayit, satir, ucusEk: (u, z) => ucusEk[ucusGun(u, z)] ?? 0 };
 }
 
 /** Hediye kaydı Garaj Ligi ödülü mü? 'mac': maç ödülü, 'lig': sezon sonu ödülü, değilse null. */

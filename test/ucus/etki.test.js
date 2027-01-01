@@ -13,3 +13,4 @@ test('kaybetme yazısı: giden coin ve iki girişte uçuşun toplamı', () => {
   const a = g(200, 219, 438); assert.equal(sonucYazisi('Ali', [k], [a, k]).alt, 'Bu uçuşta toplam +138 coin'); const iki = sonucYazisi('Ali', [k, g(50, 300, 0)], [k, g(50, 300, 0)]); assert.equal(iki.orta, '−150 coin'); assert.equal(iki.alt, 'Bu uçuşta toplam −150 coin');
   const karma = sonucYazisi('Ali', [a, k], [a, k]); assert.equal(karma.kazandi, false); assert.equal(karma.orta, '−100 coin');
 });
+test('özel günde ek coin sonuç yazısına katılır', () => { const a = { ...g(200, 219, 438), ek: 476 }; assert.deepEqual([sonucYazisi('Ali', [a], [a]).orta, sonucYazisi('Ali', [a], [a]).alt], ['+914 coin', '2,19× aldın, ek coinle kârın 714']); const k = g(100, 300, 0); assert.equal(sonucYazisi('Ali', [k], [a, k]).alt, 'Bu uçuşta toplam +614 coin'); });

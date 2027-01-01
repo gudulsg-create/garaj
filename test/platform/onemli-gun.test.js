@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { coinKati, katEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi } from '../../src/platform/onemli-gun.js';
+import { coinKati, katEki, ucusEki, UCUS_SINIR, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi } from '../../src/platform/onemli-gun.js';
 import { defter } from '../../src/platform/coin-mantik.js';
 import { tvKartlari, kartYazisi, kartEylemi } from '../../src/platform/tv-mantik.js';
+import { turAdi, girisAdi, turHesap } from '../../src/oyunlar/ucus/tur.js';
+import { turSansi } from '../../src/masa/kasa-mantik.js';
 import * as T from '../../src/platform/turnuva-mantik.js';
 
 const an = (s) => Date.parse(`${s}+03:00`); const Y = an('2026-12-30T20:00:00'); const DK = 60_000; const U = { u13: { ad: 'Cem Su' }, a: { ad: 'Ada Ay' }, b: { ad: 'Bora Tan' }, c: { ad: 'Can Er' } };
@@ -41,3 +43,19 @@ test('sayaç kartı televizyonda başta durur; ikinci gün ve lig arada kalır',
   const ad = (u) => U[u].ad.split(' ')[0]; const l = tvKartlari({ uyeler: U, simdi: an('2026-12-27T12:00:00'), gunler: onemliGunler(an('2026-12-27T12:00:00'), U), masalar: { x: masa(Y - 9e8, 'a'), y: masa(Y - 6e8, 'b') } }).slice(); assert.deepEqual(l.map((k) => k.id.split('-')[0]), ['g', 'm', 'g', 'm']); assert.deepEqual([l[0].gun, l[2].gun, l[2].kim], ['yilbasi', 'dugun', ['u13']]);
   const y = kartYazisi(l[0], ad); assert.match(y.alt, /iki kat coin/); assert.equal(kartYazisi(l[2], ad).etiket, 'Cem’in düğünü'); assert.deepEqual(kartEylemi(l[0], 'a').href, '#oyunlar'); assert.equal(kartEylemi(l[2], 'a').href, '#sohbet'); assert.match(gunYazisi({ id: 'yilbasi', geldi: true }).baslik, /Mutlu yıllar/);
 });
+const BAS = an('2027-01-01T22:49:00'); const F = BAS + 1000; const SON = an('2027-01-02T00:00:00'); // uçuşlar yalnız 1 Ocak gecesi, yayından 23.59'a kadar katlanır
+/** Kaybolmadan önce alınan bir uçuş: hedef 2 kat, giriş b coin. bas: turun açıldığı an; kalkış damgası, uçağın 2 katı geçtiği ilk an seçilir. */
+const ucus = (o, n, bas, b = 1000) => { const t = turAdi(o, n); let k = bas + 6000; while (turHesap(t, { n, a: bas, k }, turSansi).son <= 200) k++; return { t, tur: { n, a: bas, k }, g: { o, t, b, hedef: 200, z: bas + 1 } }; };
+const ucuslar = (l) => { const turlar = {}; const kasa = {}; for (const x of l) { turlar[x.t] = x.tur; kasa[girisAdi(x.t, 1)] = x.g; } return { turlar, kasa: { a: kasa }, hediye: { h: { u: 'a', n: 9000, v: 'b', z: 1 } } }; };
+test('Gece Postası ve Yüksek İrtifa: kâr üçe katlanır, ek kazanç iki oyunda birlikte günde en çok 25.000 coindir', () => {
+  assert.equal(UCUS_SINIR, 25000); assert.deepEqual([ucusEki(100, F, 0), ucusEki(-100, F, 0), ucusEki(100, BAS - 1, 0), ucusEki(100, SON, 0), ucusEki(20000, F, 0), ucusEki(100, F, 24900), ucusEki(100, F, 25000)], [200, 0, 0, 0, 25000, 100, 0]);
+  for (const o of ['gp', 'yi']) { const D = defter({ simdi: an('2027-01-10T00:00:00'), dokum: 'a', ...ucuslar([ucus(o, 1, F)]) }); assert.equal(D.uye('a').bakiye, 13000); assert.deepEqual(D.satir.slice(-3).map((x) => [x.t, x.n]), [[o, -1000], [o, 2000], ['bayram', 2000]]); assert.equal(Object.values(D.kasa.a)[0].ek, 2000); assert.equal(D.ucusEk('a', F), 2000); }
+  const l = Array.from({ length: 15 }, (_, i) => ucus(i % 2 ? 'gp' : 'yi', i + 1, F + i * DK / 2)); const D = defter({ simdi: an('2027-01-10T00:00:00'), ...ucuslar(l) }); assert.equal(D.uye('a').bakiye, 10000 + 15000 + 25000); assert.equal(D.ucusEk('a', F), 25000); assert.equal(D.ucusEk('a', F + 864e5), 0);
+  const iki = defter({ simdi: an('2027-01-10T00:00:00'), ...ucuslar([...l, ucus('gp', 40, an('2027-01-02T00:10:00'))]) }); assert.equal(iki.uye('a').bakiye, 50000 + 1000, 'gece yarısından sonra uçuş katlanmaz');
+});
+test('kaçırılan ve iade edilen uçuşta ek coin yok, uçuş bitmeden ek verilmez', () => {
+  const x = ucus('gp', 1, F); const son = turHesap(x.t, x.tur, turSansi); const once = defter({ simdi: F + 7000, ...ucuslar([x]) }); assert.equal(once.uye('a').bakiye, 9000); assert.equal(once.ucusEk('a', F), 0); assert.ok(son.son > 200);
+  const iade = { ...x, tur: { n: 1, a: F } }; assert.equal(defter({ simdi: F + DK, ...ucuslar([iade]) }).uye('a').bakiye, 10000); const kacti = { ...x, g: { ...x.g, hedef: 0 } }; assert.equal(defter({ simdi: F + 10 * DK, ...ucuslar([kacti]) }).uye('a').bakiye, son.son > 5000 ? 10000 + 49000 + 25000 : 9000);
+});
+test('başlamadan önceki uçuşlar ve bakiyeler değişmez', () => { const D = defter({ simdi: an('2027-01-10T00:00:00'), ...ucuslar([ucus('gp', 1, an('2027-01-01T21:50:00'))]) }); assert.equal(D.uye('a').bakiye, 11000); assert.equal(D.ucusEk('a', an('2027-01-01T21:50:00')), 0); });
+test('kat haberi uçuşları ve sınırı yalnız sürerken anlatır', () => { assert.doesNotMatch(katHaberi(BAS - 1), /Gece Postası/); assert.match(katHaberi(F), /Gece Postası ve Yüksek İrtifa.*25\.000/); assert.doesNotMatch(katHaberi(SON), /Gece Postası/); assert.match(katHaberi(SON), /üç katına/); });
