@@ -5,6 +5,9 @@ export const kisKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIS_GUN);
 /** Kimyadaki yumuşama bir gün önce, 31 Aralık 20.30 kupa gecesinde başlar: o gün yalnız maçı etkiler, geçmişe dokunmaz. */
 export const KIMYA_GUN = 4;
 export const kimyaKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIMYA_GUN);
+/** Transfer ve kimya düzeltmeleri: yeni alınan oyuncu hemen satılamaz, oto hakkını saçmaz, kimya yeni geleni ve yanlış yanda oynayanı ayırır. Gün 6, 1 Ocak 20.30'da açılır, maçı 2 Ocak 20.30'dadır. Yayından sonra değiştirilmez. */
+export const DUZEN_GUN = 6;
+export const duzenKurali = (s) => !(s.grup && s.no === 1 && s.gun < DUZEN_GUN);
 /** Bu kadar hafta oynanınca oyuncuların formu, o günkü gerçek formlarından yeniden okunur. */
 export const FORM_HAFTA = [10, 15, 20, 25, 30];
 

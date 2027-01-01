@@ -3,7 +3,7 @@ import { KULUPLER, LIG_N } from './kadro.js';
 import { DIZILIS, yerler, yerGucu, etkin, yetenek, TARZ, CIZGI, MARKAJ, SERTLIK } from './motor.js';
 import { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from './tribun.js';
 import { tribunEkrani } from './ui-tribun.js';
-import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn, sezonSirasi, gunDurumu, yedekler } from './sezon.js';
+import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn, sezonSirasi, gunDurumu, yedekler, yanli } from './sezon.js';
 import { disla, cezaYaz } from './kis-kural.js';
 import { sahneKur } from './uc/sahne3.js';
 import { GERCEK } from './gercek.js';
@@ -24,7 +24,7 @@ import { fiksturEkrani, haftaEkrani } from './ui-fikstur.js';
 import { dizilisSec, taktikSekme, tarzSec, tempoSec, savunmaSec, yedekSerit } from './ui-taktik.js';
 import { seriIlerle, seriKarti } from './giris-serisi.js';
 import { kimyaKarti, yildizi, yasYaz } from './ui-kimya.js';
-import { yerAdi, yerKisa, yerDegis, enYakinYer } from './dizi.js';
+import { yerAdi, yerKisa, yerDegis, enYakinYer, yanDuzen } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
 import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } from './ui-oto.js';
 import { anlat, buyuk, kisaAd } from './anlatim.js';
@@ -374,7 +374,8 @@ export function kurOyun(kok, { ortam = null } = {}) {
       case 'vazgec': soru = null; return ciz();
       case 'kupagec': oynat(); sakla(); sekme = 'lig'; lig1 = 'kupa'; mesaj = ''; return ciz(true);
       case 'basla': if (coin < GIRIS) coin = ILK_COIN; coin -= GIRIS; cuzdanYaz(); s = yeniSezon(secKulup, `t${Date.now()}`, sezonNo, onceki); kp1 = kupasi(s.kupa, s.kulup) ?? 'tk'; ikinci = false; lig1 = 'puan'; araS = { f: ARA_ILK, n: SAYFA }; fxKulup = null; sekme = 'kulup'; mesaj = ''; gazete = false; foto = null; s.oto = OTO_ILK; hazirla(); sakla(); return ciz(true);
-      case 'yardimci': if (kk()) { s.on2 = enIyiOn(ben(), disla(Dk(), s.disi), s.taktik.dizilis); secili = null; mesaj = 'Kupa için en güçlü ve dinç 11 kuruldu.'; elle('d'); return ciz(); } s.on = enIyi(ben(), disla(D(), s.disi), s.taktik.dizilis).on; secili = null; mesaj = 'En güçlü ve dinç 11 kuruldu.'; elle('k', 'd'); return ciz();
+      case 'yandiz': s.on = yanDuzen(ben(), s.on, s.taktik.dizilis); secili = null; mesaj = 'Oyuncular kendi yerlerine dizildi.'; yeniSahne = true; elle('d'); return ciz();
+      case 'yardimci': if (kk()) { s.on2 = yanli(s, s.kulup, enIyiOn(ben(), disla(Dk(), s.disi), s.taktik.dizilis), s.taktik.dizilis); secili = null; mesaj = 'Kupa için en güçlü ve dinç 11 kuruldu.'; elle('d'); return ciz(); } s.on = yanli(s, s.kulup, enIyi(ben(), disla(D(), s.disi), s.taktik.dizilis).on, s.taktik.dizilis); secili = null; mesaj = 'En güçlü ve dinç 11 kuruldu.'; elle('k', 'd'); return ciz();
       case 'disi': { if (secY === null) return ciz(); const i = secY; const cikti = !s.disi.includes(i); if (cikti && s.disi.length >= 20) { mesaj = 'En çok 20 oyuncu çıkarabilirsin.'; return ciz(); } s.disi = cikti ? [...s.disi, i] : s.disi.filter((x) => x !== i); secY = null; mesaj = `${esc(kisaAd(ben().oyuncular[i].ad))} ${cikti ? 'maç kadrosundan çıktı' : 'yeniden yedeklerde'}.`; hazirla(); sakla(); return ciz(); }
       case 'hepsioto': case 'hepsielle': { const spor = new Set(OTO_ILK); s.elle = ''; s.oto = [...s.oto].filter((h) => !spor.has(h)).join(''); if (d.is === 'hepsioto') s.oto = OTO_ILK + s.oto; secili = null; mesaj = ''; hazirla(); sakla(); return ciz(); }
       case 'oyna': { const m = oynat(); ikinci = !!s.ilkMac; sakla(); canli = { m, dk: 0, hizli: false, uc: !!uc, sk: [0, 0], gor: [], ozet: false, durak: false }; spiker.basla(m); mesaj = ''; ciz(true); return uc ? undefined : yuru(); }
@@ -384,7 +385,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
       case 'spdene': spiker.dene(); return;
       case 'spiker': b.setAttribute('aria-pressed', spiker.degistir()); return;
       case 'sonuc': spiker.sus(); return bitir();
-      case 'gec': gazete = false; for (let i = 0; i < 5 && !bitti(); i++) { if (!s.oto.includes('k')) s.on = enIyi(ben(), D(), s.taktik.dizilis).on; const kupada = kupaSirasi(s); oynat(); if (kupada) i--; } sakla(); sekme = 'lig'; lig1 = 'puan'; return ciz(true);
+      case 'gec': gazete = false; for (let i = 0; i < 5 && !bitti(); i++) { if (!s.oto.includes('k')) s.on = yanli(s, s.kulup, enIyi(ben(), D(), s.taktik.dizilis).on, s.taktik.dizilis); const kupada = kupaSirasi(s); oynat(); if (kupada) i--; } sakla(); sekme = 'lig'; lig1 = 'puan'; return ciz(true);
       case 'kkyedek': s.on2 = yedekOn(s, s.kulup, s.taktik.dizilis, s.on); secili = null; mesaj = 'Kupaya yedeklerle çıkıyorsun.'; yeniSahne = true; elle('d'); return ciz();
       case 'kkayni': s.on2 = s.donus ? [...s.on] : null; secili = null; mesaj = 'Kupaya aynı kadroyla çıkıyorsun.'; yeniSahne = true; elle('d'); return ciz();
       case 'kkoto': s.on2 = null; secili = null; mesaj = ''; yeniSahne = true; sakla(); return ciz();
@@ -400,7 +401,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const yeniYer = (eski) => {
     const x = enIyi(ben(), D(), s.taktik.dizilis).on; const yer = yerler(s.taktik.dizilis); // eldeki 11 korunur, yeni yerlere en uygun dağıtılır
     const havuz = new Set(eski.filter((i) => i !== null && oynar(Dk()[i]))); const yeni = yer.map((y) => { const l = [...havuz].sort((a, b) => yerGucu(ben().oyuncular[b], y) - yerGucu(ben().oyuncular[a], y)); const i = l[0]; if (i === undefined || yerGucu(ben().oyuncular[i], y) < ben().oyuncular[i].guc - 4) return null; havuz.delete(i); return i; });
-    return duzelt(ben(), D(), s.taktik.dizilis, yeni.map((i, ix) => i ?? (x[ix] !== null && !yeni.includes(x[ix]) ? x[ix] : null)));
+    return yanli(s, s.kulup, duzelt(ben(), D(), s.taktik.dizilis, yeni.map((i, ix) => i ?? (x[ix] !== null && !yeni.includes(x[ix]) ? x[ix] : null))), s.taktik.dizilis);
   };
   // ---------- Sürükleme: sahadaki oyuncu 3B'de parmağı izler, yedek kartının kopyası taşınır ----------
   let birakti = false;

@@ -2,8 +2,8 @@
 // Rakibin o akşamki taktiği gizlidir: oto yalnız herkesin gördüğü bilgiyi, rakibin son maçtaki taktiğini ve kadro güçlerini kullanır.
 import { KULUPLER, LIG_N, gencYeri } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, yerler, yerGucu, eslesme } from './motor.js';
-import { enIyiOn, duzelt, otoCalisma, rakibi, gunDurumu, KULUP_BILGI } from './sezon.js';
-import { disla } from './kis-kural.js';
+import { enIyiOn, duzelt, otoCalisma, rakibi, gunDurumu, yanli, KULUP_BILGI } from './sezon.js';
+import { disla, duzenKurali } from './kis-kural.js';
 import { pazar, engel, teklif, satEngel, kadrosu, deger, bosKasa, donem, al, sat, tasi, bagli, kadroSinir, transferHakki } from './transfer.js';
 import { enAz, firsatEngel, firsatTeklif } from './firsat.js';
 
@@ -42,7 +42,7 @@ export function otoUygula(s, k, m, elle = '') {
   }
   if (oto('k')) m.donus = true; else delete m.donus; // aynı gece ikinci maç varsa yorulanlar dinlenir
   if (oto('k')) { if (!oto('d')) m.on = enIyiOn(KULUPLER[k], E, m.taktik.dizilis); }
-  m.on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); const dene = (l, yaz) => { let en = null; for (const x of l) { const a = { ...m.taktik, ...yaz(x) }; const n = deger2(a, b, fark); if (!en || n > en.n + 1e-9) en = { x: yaz(x), n }; } Object.assign(m.taktik, en.x); };
+  m.on = duzelt(KULUPLER[k], D, m.taktik.dizilis, m.on); if (oto('k') || oto('d')) m.on = yanli(s, k, m.on, m.taktik.dizilis); const dene = (l, yaz) => { let en = null; for (const x of l) { const a = { ...m.taktik, ...yaz(x) }; const n = deger2(a, b, fark); if (!en || n > en.n + 1e-9) en = { x: yaz(x), n }; } Object.assign(m.taktik, en.x); };
   if (oto('t')) { dene(Object.keys(TARZ), (tarz) => ({ tarz })); m.neden.t = biliyor ? 'Rakibin son maçına ve gücüne göre seçildi.' : 'Rakibin henüz maçı yok, kadrona göre seçildi.'; }
   if (oto('s')) { dene(Object.keys(CIZGI).flatMap((cizgi) => Object.keys(MARKAJ).map((markaj) => ({ cizgi, markaj }))), (x) => x); m.taktik.sertlik = 'normal'; m.neden.s = biliyor ? 'Rakibin son maçına ve gücüne göre kuruldu.' : 'Dengeli savunma.'; }
   if (oto('b')) { dene(SUR.flatMap((baski) => SUR.map((tempo) => ({ baski, tempo }))), (x) => x); m.neden.b = fark > 3 ? 'Favorisin, oyunu hızlandırır.' : fark < -3 ? 'Rakip güçlü, oyunu yavaşlatır.' : 'Güçler yakın, dengeli oynar.'; }
@@ -51,19 +51,21 @@ export function otoUygula(s, k, m, elle = '') {
 const as11 = (k) => new Set([...kadrosu(k)].sort((a, b) => b.guc - a.guc || a.i - b.i).slice(0, 11).map((o) => o.i));
 /** Oyuncu kulübün o mevkideki as oyuncusundan ne kadar iyi? */
 const kazanc = (k, o) => { const say = { K: 1, D: 4, O: 3, F: 3 }[o.mv[0]]; const l = kadrosu(k).filter((x) => x.mv[0] === o.mv[0]).sort((a, b) => b.guc - a.guc); return o.guc - (l[say - 1]?.guc ?? 40); };
+/** Oto, hakkını ancak mevkisindeki as oyuncudan en az bu kadar güçlü birine harcar. */
+const enAzKazanc = (s) => (duzenKurali(s) ? 3 : 1);
 /** Yeni gün açılınca: otodaki menajerler için bir satış, bir transfer ve açık artırma teklifleri. Coin harcamaz, ilk 11'i satmaz. */
 export function otoPazar(s, l = Object.entries(s.menajer ?? {}).map(([k, m]) => [Number(k), m])) {
   const sirali = (h) => l.filter(([, m]) => m.oto.includes(h));
   if (donem(s) >= 0) for (const [k] of sirali('p')) {
     const as = as11(k); if (kadrosu(k).length > 25 + gencYeri()) { const y = [...kadrosu(k)].filter((o) => !o.alt && !as.has(o.i) && !satEngel(k, o.i)).sort((a, b) => a.guc - b.guc || a.i - b.i).map((o) => ({ o, t: teklif(s, k, o.i) })).find(({ o, t }) => t && t.ucret >= deger(o) * 0.9); if (y) sat(s, k, y.o.i); }
-    const x = pazar(s).map((y) => ({ ...y, n: kazanc(k, KULUPLER[y.k].oyuncular[y.i]) })).filter((y) => y.n >= 1 && y.ucret <= bosKasa(s, k) * 0.6 && !engel(s, k, y.k, y.i, y.ucret)).sort((a, b) => b.n - a.n || a.ucret - b.ucret || a.k - b.k)[0]; if (x) al(s, k, x.k, x.i);
+    const x = pazar(s).map((y) => ({ ...y, n: kazanc(k, KULUPLER[y.k].oyuncular[y.i]) })).filter((y) => y.n >= enAzKazanc(s) && y.ucret <= bosKasa(s, k) * 0.6 && !engel(s, k, y.k, y.i, y.ucret)).sort((a, b) => b.n - a.n || a.ucret - b.ucret || a.k - b.k)[0]; if (x) al(s, k, x.k, x.i);
   }
   otoFirsat(s, l);
 }
 /** Otodaki menajerler açık artırmada yükseltir: gün başında ve her yeni dilimde. */
 export function otoFirsat(s, l = Object.entries(s.menajer ?? {}).map(([k, m]) => [Number(k), m])) {
   const sirali = (h) => l.filter(([, m]) => m.oto.includes(h));
-  for (const x of s.firsat?.l ?? []) for (let tur = 0, oldu = true; oldu && tur < 40; tur++) { oldu = false; for (const [k] of sirali('f')) { const o = KULUPLER[x.k].oyuncular[x.i]; const p = enAz(x); if (x.alici === k || kazanc(k, o) < 1 || p > deger(o) || p > bosKasa(s, k) * 0.5 || firsatEngel(s, k, x.k, x.i, p)) continue; if (!firsatTeklif(s, k, x.k, x.i, p)) oldu = true; } }
+  for (const x of s.firsat?.l ?? []) for (let tur = 0, oldu = true; oldu && tur < 40; tur++) { oldu = false; for (const [k] of sirali('f')) { const o = KULUPLER[x.k].oyuncular[x.i]; const p = enAz(x); if (x.alici === k || kazanc(k, o) < enAzKazanc(s) || p > deger(o) || p > bosKasa(s, k) * 0.5 || firsatEngel(s, k, x.k, x.i, p)) continue; if (!firsatTeklif(s, k, x.k, x.i, p)) oldu = true; } }
 }
 /** Maçtan hemen önce: otodaki menajer cevapsız teklifleri cevaplar. As oyuncu değerinin iki katından, ötekiler 1,3 katından aşağı satılmaz. */
 export function otoCevap(s) {

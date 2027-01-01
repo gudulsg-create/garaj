@@ -11,10 +11,11 @@ import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './mo
 import { tesisi, uzaklik } from './tesis.js';
 import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
+import { yanDuzen } from './dizi.js';
 import { girisEtkisi } from './giris-serisi.js';
 import { antrenmanYap, otoAntrenman } from './antrenman.js';
 import { gorevli, yeniKural } from './gorev.js';
-import { kisKurali, KULVAR, sariCezasi, kulvarda, disla, elPayi, EL_GUC, FORM_HAFTA } from './kis-kural.js';
+import { kisKurali, duzenKurali, KULVAR, sariCezasi, kulvarda, disla, elPayi, EL_GUC, FORM_HAFTA } from './kis-kural.js';
 import { formGunu } from './form.js';
 
 export const N = LIG_N;
@@ -29,6 +30,8 @@ export const oynar = (d) => !d.sakat && !d.ceza && !d.gitti;
 
 /** Verilen dizilişe en uygun 11 ve 9 yedek. */
 export function enIyi(k, durum, dizilis) { const on = enIyiOn(k, durum, dizilis); return { on, yedek: yedekler(k, durum, on) }; }
+/** Otomatik kurulan 11'de herkesi kendi yanına dizer (sağ bek sağa); eski günlerde dokunmaz. */
+export const yanli = (s, k, on, dizilis) => (duzenKurali(s) ? yanDuzen(KULUPLER[k], on, dizilis) : on);
 /** Yalnız ilk 11: her adımda en yüksek puanlı oyuncu-yer eşi; eşitlikte önce küçük yer, sonra küçük oyuncu numarası. Aynı mevkinin yerleri aynı sıralamayı paylaşır. */
 export function enIyiOn(k, durum, dizilis) {
   const yer = yerler(dizilis); const on = Array(11).fill(null); const alindi = new Set(); const uygun = k.oyuncular.filter((o) => oynar(durum[o.i])); const T = {}; yer.forEach((y, n) => { (T[y] ??= { yer: [], l: null, n: 0 }).yer.push(n); });
@@ -96,8 +99,8 @@ export const gunDurumu = (s, k) => (kisKurali(s) ? kulvarda(s, s.durum[k], gunKu
 /** kul: maçın kulvarı ('lig', 'avr', 'tk'). ikinci: kulübün aynı geceki ikinci maçı; menajerin kupa kadrosu, yoksa otoda o anki en dinç 11, o da yoksa ilk maçın kadrosu çıkar. */
 export function taraf(s, k, rakip, ev, ikinci = false, kul = 'lig') {
   const ant = s.ant?.[k]; const ek = yeniKural(s) ? { gorevli: (g, l) => gorevli(s, k, g, l) } : {}; const D = durumu(s, k, kul); const m = s.menajer?.[k] ?? (k === s.kulup ? s : null);
-  if (m) { const E = disla(D, m.disi); const d = m.taktik.dizilis; const ilk = !ikinci ? m.on : m.on2 ?? (m.donus ? enIyiOn(KULUPLER[k], E, d) : m.on); const on = duzelt(KULUPLER[k], D, d, m.disi?.length ? duzelt(KULUPLER[k], E, d, ilk) : ilk); return { ...kur(s, k, D, on, yedekler(KULUPLER[k], E, on), m.taktik, ev), ...ek, ant, on11: on, el: elPayi(s, k) }; }
-  const t = botTaktik(s, k, rakip, ev); const { on, yedek } = enIyi(KULUPLER[k], D, t.dizilis); return { ...kur(s, k, D, on, yedek, t, ev), ...ek, ant, on11: on };
+  if (m) { const E = disla(D, m.disi); const d = m.taktik.dizilis; const ilk = !ikinci ? m.on : m.on2 ?? (m.donus ? yanli(s, k, enIyiOn(KULUPLER[k], E, d), d) : m.on); const on = duzelt(KULUPLER[k], D, d, m.disi?.length ? duzelt(KULUPLER[k], E, d, ilk) : ilk); return { ...kur(s, k, D, on, yedekler(KULUPLER[k], E, on), m.taktik, ev), ...ek, ant, on11: on, el: elPayi(s, k) }; }
+  const t = botTaktik(s, k, rakip, ev); const x = enIyi(KULUPLER[k], D, t.dizilis); const { yedek } = x; const on = yanli(s, k, x.on, t.dizilis); return { ...kur(s, k, D, on, yedek, t, ev), ...ek, ant, on11: on };
 }
 /** Kulübün iç sahadaki tribün baskısı 0–1: stat büyüklüğü ve son 5 maçı; coinle yapılan destek bunu 1'in üstüne de çıkarabilir. */
 export function evBaskisi(s, k) {
@@ -140,9 +143,9 @@ export const ikiMac = (s, k) => (k >= 0 && kupaSirasi(s) && kupaMaci(s.kupa, k, 
 /** Bakan kulübün, Avrupa maçını bugünkü 11'iyle 90 dakika oynadıktan sonra beklenen durumu. */
 export const tahminiDurum = (s) => kulvarda(s, s.durum[s.kulup], 'tk').map((d, i) => (s.on.includes(i) ? { ...d, kond: Math.max(30, Math.round((d.kond - yorgunluk(KULUPLER[s.kulup].oyuncular[i], s.taktik)) * 10) / 10) } : d));
 /** Bakan kulübün kupa maçına çıkması beklenen 11'i. */
-export const kupaOn = (s) => (s.on2 ? duzelt(KULUPLER[s.kulup], kulvarda(s, s.durum[s.kulup], 'tk'), s.taktik.dizilis, s.on2) : s.donus ? enIyiOn(KULUPLER[s.kulup], disla(tahminiDurum(s), s.disi), s.taktik.dizilis) : [...s.on]);
+export const kupaOn = (s) => (s.on2 ? duzelt(KULUPLER[s.kulup], kulvarda(s, s.durum[s.kulup], 'tk'), s.taktik.dizilis, s.on2) : s.donus ? yanli(s, s.kulup, enIyiOn(KULUPLER[s.kulup], disla(tahminiDurum(s), s.disi), s.taktik.dizilis), s.taktik.dizilis) : [...s.on]);
 /** Verilen 11'in dışında kalanlardan en iyi 11; yetmeyen yeri as oyuncu doldurur. */
-export function yedekOn(s, k, dizilis, on) { const D = kulvarda(s, s.durum[k], 'tk'); return duzelt(KULUPLER[k], D, dizilis, enIyiOn(KULUPLER[k], D.map((d, i) => (on.includes(i) ? { ...d, gitti: true } : d)), dizilis)); }
+export function yedekOn(s, k, dizilis, on) { const D = kulvarda(s, s.durum[k], 'tk'); return yanli(s, k, duzelt(KULUPLER[k], D, dizilis, enIyiOn(KULUPLER[k], D.map((d, i) => (on.includes(i) ? { ...d, gitti: true } : d)), dizilis)), dizilis); }
 const macOzeti = (m, x, A, B, hakem, ek) => ({ e: m.e, d: m.d, ...x, sure: undefined, hakem: hakem.ad, t: [A.t, B.t], on: [A.on11, B.on11], ...ek });
 /** İlk 11'lerin kaptanları: [ev, deplasman] oyuncu sırası. */
 const kaptanlar = (s, m, A, B) => [[m.e, A], [m.d, B]].map(([k, x]) => gorevli(s, k, 'kaptan', x.on.map((y) => y.o)));

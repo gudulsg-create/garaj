@@ -1,6 +1,6 @@
 // Garaj Ligi — transferde oyuncu arama (saf): bütün kulüplerin oyuncularını ada, mevkiye, yaşa, piyasa değerine, güce ve kulübe göre süzer. Sezonu değiştirmez.
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
-import { deger, pazar, engel, enAzBedel, bosKasa, kadrosu } from './transfer.js';
+import { deger, pazar, engel, enAzBedel, bosKasa, bagli, kadrosu, kadroSinir, transferHakki, yeniKalan } from './transfer.js';
 import { MEVKI_AD } from './mevki.js';
 
 /** Boş süzgeç. yasA/yasU, degA/degU: alt ve üst uç; null farketmez. kulup: '' hepsi, 'lig', 'avrupa' ya da kulüp sırası. */
@@ -20,13 +20,13 @@ const aralik = (a, u) => { const [x, y] = [a ?? -Infinity, u ?? Infinity]; retur
 
 /** → {l: [{k, i, ucret}], genel: genel mevkisiyle eşleşen var mı}. ucret: kulübün bugün istediği. */
 export function oyuncuAra(s, f) {
-  const ben = s.kulup; const bugun = new Map(pazar(s).map((x) => [`${x.k}|${x.i}`, x.ucret])); const insan = s.insan ?? [ben]; const ad = duz(f.ad); const [yA, yU] = aralik(f.yasA, f.yasU); const [dA, dU] = aralik(f.degA, f.degU); const yasVar = f.yasA !== null || f.yasU !== null; const l = []; const para = bosKasa(s, ben);
+  const ben = s.kulup; const bugun = new Map(pazar(s).map((x) => [`${x.k}|${x.i}`, x.ucret])); const insan = s.insan ?? [ben]; const ad = duz(f.ad); const [yA, yU] = aralik(f.yasA, f.yasU); const [dA, dU] = aralik(f.degA, f.degU); const yasVar = f.yasA !== null || f.yasU !== null; const l = []; const para = bosKasa(s, ben); const yerim = transferHakki(s, ben) > 0 && kadrosu(ben).length + bagli(s, ben).n < kadroSinir();
   for (let k = 0; k < SERBEST; k++) {
     if (k === ben || (f.kulup === 'lig' && k >= LIG_N) || (f.kulup === 'avrupa' && k < LIG_N) || (/^\d+$/.test(f.kulup) && k !== Number(f.kulup))) continue;
     const kad = kadrosu(k); const as = new Set([...kad].sort((a, b) => b.guc - a.guc || a.i - b.i).slice(0, 11)); const kulupAd = duz(KULUPLER[k].ad);
     for (const o of kad) {
       if (o.bot) continue; if (yasVar && !(o.yas >= yA && o.yas <= yU)) continue; if (f.guc !== null && o.guc < f.guc) continue; const d = deger(o); if (d < dA || d > dU) continue; const u = uyar(o, f.mevki); if (!u) continue; if (ad && !duz(o.ad).includes(ad) && !kulupAd.includes(ad)) continue;
-      const ucret = bugun.get(`${k}|${o.i}`) ?? Math.round(d * (as.has(o) ? 1.7 : 1.35) * 10) / 10; if (f.alinir && (insan.includes(k) ? para < enAzBedel(o) : engel(s, ben, k, o.i, ucret))) continue; l.push({ k, i: o.i, ucret, u, d, g: o.guc, y: o.yas ?? 99 });
+      const ucret = bugun.get(`${k}|${o.i}`) ?? Math.round(d * (as.has(o) ? 1.7 : 1.35) * 10) / 10; if (f.alinir && (insan.includes(k) ? !yerim || para < enAzBedel(o) || yeniKalan(s, k, o.i) : engel(s, ben, k, o.i, ucret))) continue; l.push({ k, i: o.i, ucret, u, d, g: o.guc, y: o.yas ?? 99 });
     }
   }
   const S = { guc: (a, b) => b.g - a.g, deger: (a, b) => b.d - a.d, ucuz: (a, b) => a.ucret - b.ucret, genc: (a, b) => a.y - b.y }[f.sira]; l.sort((a, b) => b.u - a.u || S(a, b) || b.g - a.g || a.k - b.k || a.i - b.i);

@@ -1,5 +1,5 @@
 // Garaj Ligi — sahadaki yerler (saf): her yerin adı, oyuncuların elle yer değiştirmesi, ekran noktasının sahadaki karşılığı.
-import { DIZILIS } from './motor.js';
+import { DIZILIS, yerler } from './motor.js';
 
 /** Hattaki kişi sayısına göre soldan sağa yer adları [ad, kısa]. OO: 4-2-3-1'in öndeki orta hattı. */
 const YERAD = {
@@ -11,6 +11,20 @@ const YERAD = {
 const yerleri = (d) => [['Kaleci', 'KL'], ...DIZILIS[d].flatMap(([m, n], i) => YERAD[m === 'O' && DIZILIS[d][i - 1][0] === 'O' ? 'OO' : m][n])];
 export const yerAdi = (d, ix) => yerleri(d)[ix][0];
 export const yerKisa = (d, ix) => yerleri(d)[ix][1];
+
+/** Sahadaki yerde tam verim veren ayrıntılı mevkiler (mevki.js). */
+const ORTADA = ['DOS', 'MO', 'OK']; const UYAR = { KL: ['KL'], STP: ['STP'], SLB: ['SLB'], SĞB: ['SĞB'], SLO: ORTADA, SĞO: ORTADA, MOF: ORTADA, OOF: ['OK', 'MO'], SLK: ['SLK', 'SLB'], SĞK: ['SĞK', 'SĞB'], SF: ['SNT'], SLF: ['SNT', 'SLK'], SĞF: ['SNT', 'SĞK'], SO: ['SLK'], SA: ['SĞK'] };
+const HARF = Object.fromEntries(Object.keys(DIZILIS).map((d) => [d, yerler(d)])); const KISALAR = Object.fromEntries(Object.keys(DIZILIS).map((d) => [d, yerleri(d).map((x) => x[1])]));
+/** Oyuncu o yere ne kadar uygun? 1: kendi yeri, 0,5: kendi hattı ama başka yer, 0: başka hat. Ayrıntılı mevkisi bilinmeyende hattı yeter. */
+export function yerPuani(o, d, ix) { if (!o.mv.includes(HARF[d][ix])) return 0; return !o.yer || o.yer.split(' ').some((y) => UYAR[KISALAR[d][ix]].includes(y)) ? 1 : 0.5; }
+/** On biri, aynı hattın içinde herkes kendi yanına gelecek biçimde dizer; kim oynuyor değişmez. Daha iyisi yoksa sıra aynı kalır. */
+export function yanDuzen(k, on, d) {
+  const l = [...on]; for (const h of ['D', 'O', 'F']) {
+    const yer = HARF[d].flatMap((y, n) => (y === h ? [n] : [])); const P = yer.map((n) => yer.map((m) => (on[m] === null ? 0 : yerPuani(k.oyuncular[on[m]], d, n)))); let en = null; let puan = -1;
+    const dene = (sira, t) => { const n = sira.length; if (n === yer.length) { if (t > puan) { puan = t; en = sira; } return; } for (let m = 0; m < yer.length; m++) if (!sira.includes(m)) dene([...sira, m], t + P[n][m]); };
+    dene([], 0); const ayni = yer.reduce((t, _, n) => t + P[n][n], 0); if (puan > ayni) yer.forEach((n, j) => { l[n] = on[yer[en[j]]]; });
+  } return l;
+}
 
 /** Kaynağı hedefe koyar: {yer: sahadaki yer} ya da {o: yedek oyuncu}. Yeni on biri döner; olmayacak değişiklikte null. */
 export function yerDegis(on, a, b, { kaleci, oynar }) {

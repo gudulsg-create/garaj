@@ -18,7 +18,8 @@ import { kaptani } from './ui-gorev.js';
 export const takimAc = (k, ic) => `<button class="takim-ac" data-takim="${k}">${ic}</button>`;
 /** Sayfada 3B duran oyuncu: seçilen, yoksa sahadaki en güçlü isim. */
 export const takimYuzu = (k, oy) => { const l = KULUPLER[k].oyuncular.filter((o) => !o.gitti); return l.find((o) => o.i === oy) ?? l.filter((o) => o.mv !== 'K').sort((a, b) => b.guc - a.guc)[0]; };
-const durum = (d) => (!d ? '' : d.sakat ? `Sakat, ${d.sakat} maç` : cezaYaz(d) ? `Cezalı: ${cezaYaz(d)}` : '');
+/** "Sakat, 2 maç" ya da "Cezalı: ligde 1 maç"; oynayabiliyorsa boş. */
+export const durum = (d) => (!d ? '' : d.sakat ? `Sakat, ${d.sakat} maç` : cezaYaz(d) ? `Cezalı: ${cezaYaz(d)}` : '');
 
 export function takimEkrani(s, k, { arma, esc, menAd, tarih, uc, oy = null }) {
   const K = KULUPLER[k]; const ligde = k < LIG_N; const l = K.oyuncular.filter((o) => !o.gitti); const D = s.durum[k]; const T = tesisi(K); const o = takimYuzu(k, oy); const d = D?.[o.i]; const kp = kaptani(s, k);

@@ -3,9 +3,9 @@
 import { seriIlerle } from './giris-serisi.js';
 import { KULUPLER, LIG_N, kadroKur } from './kadro.js';
 import { DIZILIS, TARZ, CIZGI, MARKAJ, SERTLIK, VARSAYILAN } from './motor.js';
-import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA, kurIlerle, gunDurumu } from './sezon.js';
+import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, enIyi, duzelt, puanDurumu, menajerPuani, KULUP_BILGI, HAFTA, kurIlerle, gunDurumu, yanli } from './sezon.js';
 import { formSurumu, trGunu } from './form.js';
-import { al, sat, pazarlik, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, transferHakki, HAK_YOK, GIRIS, girisUcreti, kadroSinir } from './transfer.js';
+import { yeniKalan, yeniYazi, al, sat, pazarlik, teklifRet, coinEkle, tasi, donem, satEngel, enAzBedel, kadrosu, bagli, bosKasa, transferHakki, HAK_YOK, GIRIS, girisUcreti, kadroSinir } from './transfer.js';
 import { firsatAc, firsatBul, firsatTeklif, firsatCek, firsatIlerle, firsatTur, firsatTurlu, FIRSAT_ARA, SON_TUR } from './firsat.js';
 import { KUPA, GECE_SAYISI, kupaSampiyonu } from './kupa.js';
 import { tkSampiyonu, tkFinalisti, TK_ODUL } from './turkiye.js';
@@ -62,9 +62,9 @@ export function islemUygula(s, x) {
   if (x.tur === 'coin') return Number.isInteger(x.n) && x.n > 0 && coinEkle(s, k, x.n) ? null : 'Bu dönem ekleyebileceğin coin doldu.';
   if (x.tur === 'harca') return harcaUygula(s, k, x);
   if (x.tur === 'teklif' && firsatBul(s, x.k, x.i)) return firsatTeklif(s, k, x.k, x.i, x.p);
-  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (yeniKural(s) && o && !o.gitti && x.k !== k && !s.insan.includes(x.k)) return pazarlik(s, k, x.k, x.i, x.p); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (transferHakki(s, k) < 1) return HAK_YOK; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
+  if (x.tur === 'teklif') { if (donem(s) < 0) return 'Transfer dönemi kapalı.'; const o = oyuncu(x.k, x.i); if (yeniKural(s) && o && !o.gitti && x.k !== k && !s.insan.includes(x.k)) return pazarlik(s, k, x.k, x.i, x.p); if (!o || o.gitti || x.k === k || !s.insan.includes(x.k)) return 'Bu oyuncuya teklif verilemez.'; if (!(x.p >= 0.1 && x.p <= 500)) return 'Teklif geçersiz.'; const yn = yeniKalan(s, x.k, x.i); if (yn) return yeniYazi(yn); if (x.p < enAzBedel(o)) return `Bu oyuncu için en az ${enAzBedel(o).toLocaleString('tr-TR')} milyon € teklif edilir.`; if (transferHakki(s, k) < 1) return HAK_YOK; if (bosKasa(s, k) < x.p) return 'Kasandaki para yetmiyor.'; s.teklif = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); s.teklif.push({ id: x.id, alici: k, k: x.k, i: x.i, p: Math.round(x.p * 10) / 10 }); return null; }
   if (x.tur === 'ret' && x.r === undefined && x.k === k) return Number.isInteger(x.i) ? teklifRet(s, k, x.i) : 'Oyuncu yok.'; // kulübün teklifini geri çevirir
-  if (x.tur === 'ret' && x.r === undefined) return firsatCek(s, k, x.k, x.i); // kendi artırma teklifini geri çeker
+  if (x.tur === 'ret' && x.r === undefined) { const l = s.teklif.filter((y) => !(y.alici === k && y.k === x.k && y.i === x.i)); if (l.length === s.teklif.length) return firsatCek(s, k, x.k, x.i); s.teklif = l; return null; } // arkadaşa ya da artırmaya verdiği teklifi geri çeker
   if (x.tur === 'kabul' || x.tur === 'ret') { const t = s.teklif.find((y) => y.id === x.r && y.k === k); if (!t) return 'Teklif artık geçerli değil.'; const kalan = s.teklif.filter((y) => y !== t); if (x.tur === 'ret') { s.teklif = kalan; return null; }
     if (donem(s) < 0) return 'Transfer dönemi kapalı.'; if (KULUPLER[k].oyuncular[t.i].gitti) return 'Bu oyuncu artık kadronda değil.'; const e = satEngel(k, t.i); if (e) return e; if (bosKasa(s, t.alici) < t.p) return 'Teklifi verenin parası kalmamış.'; if (transferHakki(s, t.alici) < 1) return 'Teklifi verenin transfer hakkı kalmamış.'; if (kadrosu(t.alici).length + bagli(s, t.alici).n >= kadroSinir()) return 'Teklifi verenin kadrosu dolu.'; s.teklif = kalan.filter((y) => !(y.k === k && y.i === t.i)); tasi(s, k, t.i, t.alici, t.p); return null; }
   return 'Bilinmeyen işlem.';
@@ -101,11 +101,11 @@ function altyapiKur(s, L) {
 /** Sezonu baştan oynatıp verilen günün sabahını döner; o günün işlemleri henüz yoktur. */
 function gunBasi(L, gun, ben) {
   const sahip = kulupDagit(L.sira, L.tercih); const s = yeniSezon(sahip[ben] ?? -1, L.tohum, L.no ?? 1, L.onceki ?? null); s.grup = 1; s.sahip = sahip; s.insan = Object.values(sahip).sort((a, b) => a - b); s.teklif = []; s.menajer = {}; s.giris = {}; s.gun = 0; s.taktik = { ...T0 }; s.firsat = null; firsatAc(s); // artırma, insan kulüpleri belli olunca yeniden açılır
-  for (const [u, k] of Object.entries(sahip)) s.menajer[k] = { u, taktik: { ...T0 }, on: enIyi(KULUPLER[k], s.durum[k], T0.dizilis).on, son: -1, calisma: 'denge', oto: OTO_ILK };
+  for (const [u, k] of Object.entries(sahip)) s.menajer[k] = { u, taktik: { ...T0 }, on: yanli(s, k, enIyi(KULUPLER[k], s.durum[k], T0.dizilis).on, T0.dizilis), son: -1, calisma: 'denge', oto: OTO_ILK };
   const kis = () => kurIlerle(s, L.ac ? trGunu(L.ac(s.gun)) : null); // form, günün açıldığı tarihteki kayıttan okunur
   if (altyapiGunu(s.no) === 0) altyapiKur(s, L); kis(); fiyatYenile(s); for (let g = 0; g < gun; g++) {
     islemler(L, s, g, true); const elle = {};
-    for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); m.on2 = v && !v.yalniz ? v.on2 : null; if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.disi = v.disi; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = enIyi(KULUPLER[k], gunDurumu(s, k), m.taktik.dizilis).on; m.elle = elle[k] ?? ''; }
+    for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); m.on2 = v && !v.yalniz ? v.on2 : null; if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.disi = v.disi; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = yanli(s, k, enIyi(KULUPLER[k], gunDurumu(s, k), m.taktik.dizilis).on, m.taktik.dizilis); m.elle = elle[k] ?? ''; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
     if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt, s.kur); } kis(); if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
