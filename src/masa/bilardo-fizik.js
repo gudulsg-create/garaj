@@ -24,12 +24,12 @@ const yan = (y) => (y >= KOSE && y <= BOY / 2 - ORTA) || (y >= BOY / 2 + ORTA &&
 
 export const MUTFAK = 150; // açılışta beyazın konabileceği bölge bu çizginin gerisidir
 export const NOKTA = [EN / 2, 50]; // üçgenin ucu, 8'in döndüğü yer
-/** 8 top dizilişi: 0 beyaz, 1–7 düz, 8 siyah, 9–15 çizgili. Aralıklar tohuma göre kıl payı oynar. */
+/** 8 top dizilişi: 0 beyaz, 1–7 düz, 8 siyah, 9–15 çizgili. Aralıklar tohuma göre birkaç milim oynar ki açılış her seferinde başka dağılsın. */
 export function dizilis8(tohum) {
   let k = karma(`${tohum}#dizi`); const r = (n) => { k = karma(`${k}`); return Math.floor(k / 4096) % n; }; const kar = (l) => { for (let i = l.length - 1; i > 0; i--) { const j = r(i + 1); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   const duz = kar([1, 2, 3, 4, 5, 6, 7]); const ciz = kar([9, 10, 11, 12, 13, 14, 15]); const ters = r(2); const kose = ters ? [ciz.pop(), duz.pop()] : [duz.pop(), ciz.pop()]; const kalan = kar([...duz, ...ciz]);
-  const yer = Array(16).fill(null); yer[0] = [EN / 2, MUTFAK]; const A = 2 * R + 0.2; const SIRA = A * Math.sqrt(3) / 2;
-  for (let s = 0; s < 5; s++) for (let i = 0; i <= s; i++) { const n = s === 2 && i === 1 ? 8 : s === 4 && i === 0 ? kose[0] : s === 4 && i === 4 ? kose[1] : kalan.pop(); yer[n] = [NOKTA[0] + (i - s / 2) * A + (r(17) - 8) * 0.01, NOKTA[1] - s * SIRA - r(9) * 0.01]; }
+  const yer = Array(16).fill(null); yer[0] = [EN / 2, MUTFAK]; const A = 2 * R + 0.7; const SIRA = A * Math.sqrt(3) / 2;
+  for (let s = 0; s < 5; s++) for (let i = 0; i <= s; i++) { const n = s === 2 && i === 1 ? 8 : s === 4 && i === 0 ? kose[0] : s === 4 && i === 4 ? kose[1] : kalan.pop(); yer[n] = [NOKTA[0] + (i - s / 2) * A + (r(61) - 30) * 0.01, NOKTA[1] - s * SIRA - r(31) * 0.01]; }
   return yer.map(([x, y]) => [yuvarla(x), yuvarla(y)]);
 }
 /** 3 top dizilişi: 0 birinci oyuncunun beyazı, 1 ikinci oyuncunun sarısı, 2 kırmızı. */
@@ -38,11 +38,11 @@ const yuvarla = (x) => Math.round(x * 1000) / 1000;
 export const hiz = (g) => 14 + 7.2 * g * (0.35 + 0.0095 * g); // g: 1–100
 
 /**
- * Vuruşu adım adım yürütür. yer: [[x, y] ya da null], o: {i, dx, dy, g: 1–100, ex, ey: −10…10}.
+ * Vuruşu adım adım yürütür. yer: [[x, y] ya da null], o: {i, dx, dy, g: 1–100, ex, ey: −10…10, acilis: açılış vuruşu daha serttir}.
  * p: [x, y, hız x, hız y, yuvarlanma x, yuvarlanma y, yan efe]. ilk: vurulan topun ilk değdiği, degen: değdikleri, bant: temastan sonra banda değen oldu, giren: girenler sırayla.
  */
-export function vurus(yer, { i, dx, dy, g, ex = 0, ey = 0 }, delikli = true) {
-  const p = yer.map((q) => (q ? [q[0], q[1], 0, 0, 0, 0, 0] : null)); const u = Math.sqrt(dx * dx + dy * dy); const V = hiz(g); const a = p[i]; a[2] = (dx / u) * V; a[3] = (dy / u) * V; a[4] = a[2] * 0.125 * ey; a[5] = a[3] * 0.125 * ey; a[6] = V * 0.125 * ex;
+export function vurus(yer, { i, dx, dy, g, ex = 0, ey = 0, acilis = false }, delikli = true) {
+  const p = yer.map((q) => (q ? [q[0], q[1], 0, 0, 0, 0, 0] : null)); const u = Math.sqrt(dx * dx + dy * dy); const V = hiz(g) * (acilis ? 1.35 : 1); const a = p[i]; a[2] = (dx / u) * V; a[3] = (dy / u) * V; a[4] = a[2] * 0.125 * ey; a[5] = a[3] * 0.125 * ey; a[6] = V * 0.125 * ex;
   const h = { p, ilk: null, degen: [], bant: false, bantSayisi: 0, degenBant: [], giren: [], dur: false, n: 0, ses: [] }; const N = p.length; const CAP2 = 4 * R * R;
   const bantla = (k, guc) => { h.bantSayisi++; if (h.ilk !== null) h.bant = true; if (!h.degenBant.includes(k)) h.degenBant.push(k); h.ses.push(['bant', guc, k]); };
   /** (nx, ny): banttan içeri bakan birim yön. */

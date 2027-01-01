@@ -25,7 +25,7 @@ export function bilardoUygula(s, o, h) {
   const l = h.split('|'); const [dx, dy, g, ex, ey, bx, by] = l.slice(1).map(Number); if (s.sira !== o) throw new Error('Sıra onda değil');
   const tasi = l.length === 8; if (l[0] !== 'v' || (!tasi && l.length !== 6) || l.slice(1).some((x) => !/^-?\d{1,5}$/.test(x)) || (dx === 0 && dy === 0) || Math.abs(dx) > 20000 || Math.abs(dy) > 20000 || g < 1 || g > 100 || ex * ex + ey * ey > 100) throw new Error('Geçersiz vuruş');
   if (tasi) { if (!s.elde) throw new Error('Beyaz elinde değil'); if (!konur(s, bx / 100, by / 100)) throw new Error('Beyaz oraya konamaz, yer uygun değil'); s.yer[0] = [bx / 100, by / 100]; }
-  const i = beyazi(s, o); const once = { yer: s.yer.map((p) => p && [...p]), skor: [...s.skor], grup: [...s.grup] }; const gecerli = hedefler(s, o); const kalan = kalanlar(s, o); const f = vurus(s.yer, { i, dx, dy, g, ex, ey }, s.tur === 8); while (!f.dur) f.adimla();
+  const i = beyazi(s, o); const once = { yer: s.yer.map((p) => p && [...p]), skor: [...s.skor], grup: [...s.grup] }; const gecerli = hedefler(s, o); const kalan = kalanlar(s, o); const f = vurus(s.yer, { i, dx, dy, g, ex, ey, acilis: s.acilis }, s.tur === 8); while (!f.dur) f.adimla();
   s.kacirdi[o] = 0; s.atis++; s.yer = f.yer; const son = { ...once, o, i, dx, dy, g, ex, ey, n: s.atis, ilk: f.ilk, giren: f.giren, faul: null, sayi: false, acilis: s.acilis, sonuc: 'bos' }; s.son = son;
   if (s.tur === 3) { if (f.degen.length === 2) { son.sayi = true; son.sonuc = 'sayi'; s.skor[o]++; if (s.skor[o] >= s.hedef) bitir(s, o, 'sayi'); } else s.sira = 1 - o; return; }
   const acilis = s.acilis; s.acilis = false; s.elde = null; const beyaz = f.giren.includes(0); const giren = f.giren.filter((x) => x && x !== 8);
