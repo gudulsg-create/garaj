@@ -3,14 +3,18 @@ import { onlineMumkun, dinle, oku, guncelle } from './bulut.js';
 import { aktifUye, uyeDinle } from './online.js';
 import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
 import { simgeResmi } from './simge-uc.js';
+import { magazinOlaylari, sonGece } from './magazin-mantik.js';
 import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
 
 const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
 const surum = () => document.querySelector('footer.alt')?.textContent.match(/Garaj (\d+\.\d+\.\d+)/)?.[1] ?? '0';
 export const ligBetigi = () => `<${B} src="lig.js?s=${surum()}"></${B}>`;
+let mg = null;
+/** Garaj Haber'in magazin olayları. Biten gece değişmez; geç gelen kayıt için beş dakikada bir yeniden bakılır. */
+const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; if (mg?.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { gun: sonGece(t).gun, z: t, m: magazinOlaylari(d, t) }; return mg.m; };
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 export const ligKoprusu = (u) => ({
-  ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  magazin, ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
   form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */

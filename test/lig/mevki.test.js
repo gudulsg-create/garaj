@@ -2,6 +2,7 @@ import { test } from 'node:test'; import assert from 'node:assert/strict';
 import { KULUPLER, LIG_N, SERBEST, kadroKur } from '../../src/oyunlar/lig/kadro.js';
 import { MEVKI_AD, mevkiYaz, mevkiKod, mevkiKisa, mevkiGruplari } from '../../src/oyunlar/lig/mevki.js';
 import { yeniSezon, haftaOyna } from '../../src/oyunlar/lig/sezon.js';
+import { DUZEN_GUN } from '../../src/oyunlar/lig/kis-kural.js';
 const HARF = { KL: 'K', STP: 'D', SLB: 'D', SĞB: 'D', DOS: 'O', MO: 'O', OK: 'O', SLK: 'OF', SĞK: 'OF', SNT: 'F' };
 const bul = (id, no) => KULUPLER.find((k) => k.id === id).oyuncular.find((o) => o.no === no);
 
@@ -23,7 +24,7 @@ test('kadro gruplara ayrılınca herkes tam bir kez görünür, kaleci önde san
   const SIRA = ['KL', 'SĞB', 'SLB', 'STP', 'DOF', 'MOF', 'OOF', 'SĞK', 'SLK', 'SA', 'SO', 'SF']; for (const k of KULUPLER.slice(0, LIG_N)) { const l = mevkiGruplari(k.oyuncular).flatMap((x) => x.l).filter((o) => o.yer).map((o) => SIRA.indexOf(mevkiKisa(o))); assert.ok(l.every((x) => x >= 0)); assert.deepEqual(l, [...l].sort((a, b) => a - b), k.id); }
 });
 test('transfer olan oyuncunun mevkisi yeni kulübünde de durur', () => { kadroKur([[0, 0, 1, 99, 0, 1]]); const l = KULUPLER[1].oyuncular; assert.equal(l.at(-1).yer, KULUPLER[0].oyuncular[0].yer); kadroKur([]); });
-test('mevki yalnız gösterimdir: silinse de sezon aynı oynanır', () => {
-  const oyna = () => { const s = yeniSezon(3, 'mevki', 1); for (let i = 0; i < 6; i++) haftaOyna(s); return JSON.stringify([s.sonuc, s.durum, s.onbir]); };
-  const a = oyna(); const eski = KULUPLER.map((k) => k.oyuncular.map((o) => o.yer)); for (const k of KULUPLER) for (const o of k.oyuncular) delete o.yer; const b = oyna(); KULUPLER.forEach((k, i) => k.oyuncular.forEach((o, j) => { o.yer = eski[i][j]; })); assert.equal(a, b);
+test('ilk sezonda düzeltme gününden önce ayrıntılı mevki maçı etkilemez, o günden sonra etkiler', () => {
+  const oyna = (gun) => { const s = Object.assign(yeniSezon(3, 'mevki', 1), { grup: true, no: 1, gun, menajer: {} }); for (let i = 0; i < 6; i++) haftaOyna(s); return JSON.stringify([s.sonuc, s.durum, s.onbir]); };
+  const a = oyna(DUZEN_GUN - 1); const a2 = oyna(DUZEN_GUN); const eski = KULUPLER.map((k) => k.oyuncular.map((o) => o.yer)); for (const k of KULUPLER) for (const o of k.oyuncular) delete o.yer; const b = oyna(DUZEN_GUN - 1); const b2 = oyna(DUZEN_GUN); KULUPLER.forEach((k, i) => k.oyuncular.forEach((o, j) => { o.yer = eski[i][j]; })); assert.equal(a, b); assert.notEqual(a2, b2);
 });

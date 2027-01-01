@@ -15,7 +15,7 @@ const oku = ({ id, m, hamle, acik, deste }, yedekli) => { const { deger, ...x } 
 const klonSay = (f) => { const g = globalThis.structuredClone; let n = 0; globalThis.structuredClone = (x) => { n++; return g(x); }; try { f(); } finally { globalThis.structuredClone = g; } return n; };
 
 for (const [oyun, ek] of [['batak', 3], ['yuzbir', 1], ['pisti', 5]]) test(`${oyun}: kurallı oyunda masa yedek almadan okunur, sonuç aynıdır`, () => {
-  const x = masa(oyun, ek, 60); assert.ok(Object.keys(x.hamle).length >= 40); assert.equal(klonSay(() => kmasaOynat(x.id, x.m, x.hamle, x.acik, x.deste)), 0); assert.deepEqual(oku(x), oku(x, true));
+  let x; for (let i = 0; i < 12 && !(Object.keys(x?.hamle ?? {}).length >= 40); i++) x = masa(oyun, ek, 60); /* kartlar rastgele: el erken biterse yenisi dağıtılır */ assert.ok(Object.keys(x.hamle).length >= 40); assert.equal(klonSay(() => kmasaOynat(x.id, x.m, x.hamle, x.acik, x.deste)), 0); assert.deepEqual(oku(x), oku(x, true));
 });
 test('kural dışı hamle gönderen düşer, kartı daha gelmemiş hamle beklenir; ikisi de durumu bozmaz', () => {
   for (const [oyun, ek] of [['batak', 3], ['yuzbir', 1], ['pisti', 5]]) for (const kac of [9, 23, 41]) {
