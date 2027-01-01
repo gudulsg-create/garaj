@@ -1,0 +1,11 @@
+import { test } from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { insanCoz3, yerler } from '../../src/oyunlar/lig/uc/insan3.js'; import { oyuncuDurusu, yeniDurum, ayakPayi } from '../../src/oyunlar/lig/uc/hareket3.js';
+const b = readFileSync('mac/futbolcu.bin'); const V = insanCoz3(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); const y = (T, ad) => yerler(V, T)[V.no[ad]];
+test('koşan oyuncunun adımı hızıyla ilerler, duranınki durur', () => { const a = yeniDurum(); const c = yeniDurum(); for (let i = 0; i < 20; i++) { oyuncuDurusu(V, a, { v: 6, dt: 0.03 }); oyuncuDurusu(V, c, { v: 0, dt: 0.03 }); } assert.ok(a.faz > 0 && a.faz < 1); assert.equal(c.faz, 0); });
+test('şut yalnız vuruş çevresinde karışır ve temas anında sağ ayak öndedir', () => { const q = yeniDurum(); const uz = oyuncuDurusu(V, q, { v: 3, dt: 0, vur: { t: 2, sut: true, tur: 5 } }); const te = oyuncuDurusu(V, q, { v: 3, dt: 0, vur: { t: 0, sut: true, tur: 5 } }); assert.ok(y(te, 'R Foot')[2] > 0.25); assert.ok(Math.abs(y(uz, 'R Foot')[2] - y(oyuncuDurusu(V, q, { v: 3, dt: 0 }), 'R Foot')[2]) < 1e-6); });
+test('topla giden oyuncu topun gerisinde durur, şutta ayağı topa denk gelir', () => { const [x, z] = ayakPayi(V, { top: true }); assert.ok(z > 0.35 && z < 0.9 && Math.abs(x) < 0.3); const s = ayakPayi(V, { vur: { t: 0, sut: true, tur: 1 } }); assert.ok(s[1] > 0.2 && s[0] < 0); assert.deepEqual(ayakPayi(V, {}), [0, 0]); });
+test('kaleci uçuştan sonra yere iner; sevinen kollarını kaldırır, gol yiyen başını eğer, kart gösteren elini uzatır', () => {
+  const q = yeniDurum(); const u = oyuncuDurusu(V, q, { v: 0, dt: 0, dal: { t: 0.42, yon: 1, y: 1.8 } }); const i = oyuncuDurusu(V, q, { v: 0, dt: 0, dal: { t: 1, yon: 1, y: 1.8 } }); assert.ok(u[1] > 0.9 && i[1] < 0.35);
+  let en = 0; for (let t = 0; t < 4; t += 0.1) { const T = oyuncuDurusu(V, q, { v: 0, dt: 0, sevinc: t, tek: 3 }); en = Math.max(en, y(T, 'L Hand')[1], y(T, 'R Hand')[1]); } assert.ok(en > 1.6, `el ${en}`);
+  const d = y(oyuncuDurusu(V, q, { v: 0, dt: 0 }), 'Head'); assert.ok(y(oyuncuDurusu(V, q, { v: 0, dt: 0, uzgun: 1 }), 'Head')[2] > d[2] + 0.03); assert.ok(y(oyuncuDurusu(V, q, { v: 0, dt: 0, kart: 1 }), 'R Hand')[1] > 1.85);
+});

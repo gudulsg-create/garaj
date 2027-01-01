@@ -2019,9 +2019,9 @@ const { carp4, bakis } = M["uc/temel.js"];
 const { dik, normal3 } = M["uc/matris.js"];
 
 const BAS = '#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n'; const GOLGE = 1024;
-const VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; uniform mat3 uN; uniform mat4 uGM; uniform vec3 uGun; uniform float uPay; out vec3 vN; out vec4 vR; out vec3 vW; out vec2 vU; out vec3 vG; layout(location=3) in vec4 kb; layout(location=4) in vec4 ka; uniform mat4 uKe[11]; uniform float uDe; mat4 govde(){ return uDe < .5 ? uM : uM * (uKe[int(kb.x)] * ka.x + uKe[int(kb.y)] * ka.y + uKe[int(kb.z)] * ka.z + uKe[int(kb.w)] * ka.w); }
-void main(){ mat4 gv = govde(); vec4 w = gv * vec4(p, 1.); vW = w.xyz; vN = normalize(uDe < .5 ? uN * n : mat3(gv) * n); vR = r; vU = p.xy * .5 + .5; vec4 g = uGM * vec4(w.xyz + vN * uPay + uGun * uPay, 1.); vG = g.xyz * .5 + .5; gl_Position = uPV * w; }`;
-const FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; in vec2 vU; in vec3 vG; uniform vec3 uGoz; uniform vec3 uGun; uniform vec3 uGunR; uniform vec3 uUst; uniform vec3 uAlt; uniform vec4 uRenk; uniform vec2 uMad; uniform float uIsi; uniform sampler2D uS; uniform vec4 uK; uniform float uDoku; uniform vec4 uSis; uniform vec2 uSisY; uniform sampler2DShadow uGo; uniform float uCim; uniform vec3 uT[4]; uniform vec2 uTz; out vec4 o;
+const VS = `${BAS}layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec4 r; uniform mat4 uPV; uniform mat4 uM; uniform mat3 uN; uniform mat4 uGM; uniform vec3 uGun; uniform float uPay; uniform vec4 uFile; out vec3 vN; out vec4 vR; out vec3 vW; out vec2 vU; out vec3 vG; layout(location=3) in vec4 kb; layout(location=4) in vec4 ka; uniform mat4 uKe[11]; uniform float uDe; mat4 govde(){ return uDe < .5 ? uM : uM * (uKe[int(kb.x)] * ka.x + uKe[int(kb.y)] * ka.y + uKe[int(kb.z)] * ka.z + uKe[int(kb.w)] * ka.w); }
+void main(){ mat4 gv = govde(); vec4 w = gv * vec4(p, 1.); if (uFile.w != 0. && r.w < -.5) { vec3 f = w.xyz - uFile.xyz; w.xyz += vec3(sign(uFile.x) * .9, .12, 0.) * uFile.w * exp(-dot(f, f) * .55) * r.z; } vW = w.xyz; vN = normalize(uDe < .5 ? uN * n : mat3(gv) * n); vR = r; vU = p.xy * .5 + .5; vec4 g = uGM * vec4(w.xyz + vN * uPay + uGun * uPay, 1.); vG = g.xyz * .5 + .5; gl_Position = uPV * w; }`;
+const FS = `${BAS}in vec3 vN; in vec4 vR; in vec3 vW; in vec2 vU; in vec3 vG; uniform vec3 uGoz; uniform vec3 uGun; uniform vec3 uGunR; uniform vec3 uUst; uniform vec3 uAlt; uniform vec4 uRenk; uniform vec2 uMad; uniform float uIsi; uniform sampler2D uS; uniform vec4 uK; uniform float uDoku; uniform vec4 uSis; uniform vec2 uSisY; uniform sampler2DShadow uGo; uniform float uCim; uniform vec3 uT[4]; uniform vec2 uTz; uniform float uCimG; uniform sampler2D uCD; uniform sampler2D uCN; uniform float uCV; out vec4 o;
 vec3 dogru(vec3 c){ return c * c * (c * .305 + .695); }
 float golge(){ if (vG.x < .01 || vG.x > .99 || vG.y < .01 || vG.y > .99 || vG.z > 1.) return 1.; float s = 0.; for (int i = 0; i < 5; i++) { vec2 k = i == 0 ? vec2(0.) : i == 1 ? vec2(1.1, .4) : i == 2 ? vec2(-.4, 1.1) : i == 3 ? vec2(-1.1, -.4) : vec2(.4, -1.1); s += texture(uGo, vec3(vG.xy + k / ${GOLGE}., vG.z)); } return s / 5.; }
 vec3 yari(vec3 n){ return mix(uAlt, uUst, n.y * .5 + .5); }
@@ -2035,9 +2035,10 @@ float cok(vec2 p, float f, float g){ return mix(.5, gurultu(p * f), clamp(1.25 -
 float tane(vec2 p, float g){ float L = clamp(log2(.42 / max(g, .0005)), 1., 6.6); float a = exp2(floor(L)); return mix(gurultu(p * a * vec2(1.25, .8)), gurultu(p * a * 2. * vec2(1.25, .8)), fract(L)); }
 /* Çim: biçme yönü bakışa göre parlar, sap dokusu yakında görünür, uzakta ortalamaya yumuşar; kale önü ve orta alan yıpranır. */
 vec3 cim(vec2 p){ float g = length(fwidth(p)); bool ant = uCim > 2.5; float uc = ant ? 9. : 52.5; vec2 bk = normalize(uGoz.xz - p + .001); float egik = clamp(uGoz.y / max(length(uGoz.xz - p), .1), 0., 1.);
+  vec3 dk = vec3(1.); if (uCV > .5) { vec2 q = p * .55; vec3 t1 = dogru(texture(uCD, q).rgb); vec3 t2 = dogru(texture(uCD, mat2(.8, -.6, .6, .8) * p * .17).rgb); dk = mix(t1, t2, .35) / vec3(.062, .098, .026); dk = mix(vec3(dot(dk, vec3(.33))), dk, .35); }
   float sap = cok(p + gurultu(p * 5.) * .12, 46., g) * .5 + cok(p.yx * vec2(1., .32) + 9., 88., g) * .5; float obek = cok(p, 11., g) * .55 + cok(p + 31., 4.6, g) * .45; float iri = gurultu(p * .62) * .5 + gurultu(p * .17 + 3.) * .5; float kuru = smoothstep(.56, .86, gurultu(p * .34 + 17.) * .6 + obek * .4);
   vec2 pj = p + (gurultu(p * 2.3) - .5) * .16; float w = .05 + g; float sx = smoothstep(-w, w, sin(pj.x * .59840)) * 2. - 1.; float sy = smoothstep(-w, w, sin(pj.y * .46200)) * 2. - 1.; float serit = sx * (.05 + .13 * abs(bk.y)) + (ant ? 0. : sy * (.012 + .075 * abs(bk.x)));
-  vec3 c = mix(vec3(.0095, .033, .0085), vec3(.044, .102, .024), clamp(.1 + sap * .4 + obek * .3 + (tane(p, g) - .32) * .62, 0., 1.)); c = mix(c, c * vec3(1.28, 1.05, .92), kuru * .4); c *= (1. + serit) * mix(.86, 1.12, iri) * mix(1.1, .97, egik); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(.9, 1.14, .66), .1);
+  vec3 c = mix(vec3(.0095, .033, .0085), vec3(.044, .102, .024), clamp(.1 + sap * .4 + obek * .3 + (tane(p, g) - .32) * .62, 0., 1.)); if (uCV > .5) c = mix(vec3(.026, .07, .0165) * mix(vec3(1.), dk, .85), c, .22); c = mix(c, c * vec3(1.28, 1.05, .92), kuru * .4); c *= (1. + serit) * mix(.86, 1.12, iri) * mix(1.1, .97, egik); c = mix(c, vec3(dot(c, vec3(.3, .6, .1))) * vec3(.9, 1.14, .66), .1);
   vec2 kd = vec2(abs(p.x) - 49.8, p.y); float as = max(exp(-dot(kd * vec2(.42, .2), kd * vec2(.42, .2))), .55 * exp(-dot(p, p) * .06)); as = max(as, .5 * exp(-pow(abs(abs(p.x) - 41.5) * .9, 2.) - p.y * p.y * .5)); if (ant && p.x > 9.) as = 0.; float yam = smoothstep(.38, .72, gurultu(p * 1.9 + 5.) * .55 + obek * .45); c = mix(c, mix(vec3(.052, .052, .021), vec3(.078, .062, .034), sap), as * yam * .5);
   float iz = smoothstep(.8, .9, cok(p + 71., 3.1, g)) * smoothstep(.45, .7, gurultu(p * .21 + 40.)); c = mix(c, vec3(.045, .045, .02), iz * .25);
   vec2 ds = vec2(p.x > 0. ? p.x - uc : -52.5 - p.x, abs(p.y) - 34.); float dis = max(ds.x, ds.y);
@@ -2054,30 +2055,34 @@ vec3 tribun(vec4 r){ float en = .6; vec3 a = r.z > .5 ? uT[2] : uT[0]; vec3 b = 
   vec3 c = mix(zem, giy, gov * (1. - bos)); c = mix(c, ten, max(bas, kol) * (1. - bos)); if (h2 < .13) c = mix(c, abs(fract(f.x * 3.) - .5) < .25 ? a : b, step(.5, y) * step(y, .62) * (1. - bos)); c *= .55 + .45 * smoothstep(0., .5, f.y);
   float l1 = rast(floor(vec2(x * .5, r.y * .5)) + 9.); float l2 = rast(floor(vec2(x * .22, r.y * .3)) + 5.); vec3 uzak = mix(mix(a, b, clamp(.1 + .62 * step(.62, rast(vec2(floor(r.x / 13.8), 3.))) + .22 * l1, 0., 1.)), vec3(.05, .05, .065), .34) * (.62 + .2 * l2) + ten * .035; if (ko < 1.15) uzak = mix(uzak, zem, .7); return mix(c, uzak, smoothstep(.42, 1.1, g)); }
 void main(){
-  vec3 v = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, v) < 0.) n = -n; vec3 a = dogru(vR.rgb * uRenk.rgb); float al = uRenk.a; if (uCim > .5) a = uCim > 1.5 && uCim < 2.5 ? tribun(vR) : cim(vW.xz);
+  vec3 v = normalize(uGoz - vW); vec3 n = normalize(vN); if (dot(n, v) < 0.) n = -n; if (uCV > .5 && uCim > .5 && uCim < 1.5) { vec3 t = texture(uCN, vW.xz * .55).xyz * 2. - 1.; n = normalize(vec3(t.x * .55, 1., -t.y * .55)); } vec3 a = dogru(vR.rgb * uRenk.rgb); float al = uRenk.a; if (uCim > .5) a = uCim > 1.5 && uCim < 2.5 ? tribun(vR) : cim(vW.xz);
   if (uDoku > .5) { vec4 t = texture(uS, uK.xy + vec2(vU.x, 1. - vU.y) * uK.zw); if (uDoku > 1.5) { al *= t.a; a = dogru(t.rgb / max(t.a, .01)); } else a = mix(a, dogru(t.rgb), t.a); }
-  float s = golge(); float nl = max(dot(n, uGun), 0.) * s; float nv = max(dot(n, v), 0.); float par = uMad.x; float met = uMad.y; vec3 h = normalize(uGun + v); float us = exp2(3. + par * 6.); float iz = pow(max(dot(n, h), 0.), us) * (us + 8.) / 30. * s * par;
+  if (vR.a < -.5) { vec2 q = vR.xy * 7.5; vec2 f = fwidth(q); vec2 e = abs(fract(q - .5) - .5); float ip = max(1. - smoothstep(.06, .06 + f.x * 1.1, e.x), 1. - smoothstep(.06, .06 + f.y * 1.1, e.y)); al = mix(ip, .2, clamp(max(f.x, f.y) * 1.6 - .5, 0., 1.)) * .92; a = vec3(.78, .8, .84); }
+  float s = uCimG > .5 && uCim > .5 ? 1. : golge(); float nl = max(dot(n, uGun), 0.) * s; float nv = max(dot(n, v), 0.); float par = uMad.x; float met = uMad.y; vec3 h = normalize(uGun + v); float us = exp2(3. + par * 6.); float iz = pow(max(dot(n, h), 0.), us) * (us + 8.) / 30. * s * par;
   vec3 f0 = mix(vec3(.04), a, met); vec3 f = f0 + (1. - f0) * pow(max(1. - nv, 0.), 5.) * par; vec3 c = a * (1. - met * .85) * (yari(n) * (.72 + .28 * s) + uGunR * nl) + mix(yari(n), cevre(reflect(-v, n)), par) * f * (met > .5 ? 1.15 : 1.) + uGunR * iz * f0 * 6.;
-  c = mix(c, a * 1.6, clamp(vR.a + uIsi, 0., 1.)); c = mix(c, uSis.rgb, uSis.a * smoothstep(uSisY.x, uSisY.y, -vW.z)); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); o = vec4(c * al, al); }`;
-const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; layout(location=3) in vec4 kb; layout(location=4) in vec4 ka; uniform mat4 uKe[11]; uniform float uDe; mat4 govde(){ return uDe < .5 ? uM : uM * (uKe[int(kb.x)] * ka.x + uKe[int(kb.y)] * ka.y + uKe[int(kb.z)] * ka.z + uKe[int(kb.w)] * ka.w); } void main(){ gl_Position = uPV * govde() * vec4(p, 1.); }`; const GFS = `${BAS}out vec4 o; void main(){ o = vec4(1.); }`;
+  c = mix(c, a * 1.6, clamp(max(vR.a, 0.) + uIsi, 0., 1.)); c = mix(c, uSis.rgb, uSis.a * smoothstep(uSisY.x, uSisY.y, -vW.z)); c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); c = pow(clamp(c, 0., 1.), vec3(1. / 2.2)); o = vec4(c * al, al); }`;
+const GVS = `${BAS}layout(location=0) in vec3 p; uniform mat4 uPV; uniform mat4 uM; layout(location=3) in vec4 kb; layout(location=4) in vec4 ka; uniform mat4 uKe[11]; uniform float uDe; mat4 govde(){ return uDe < .5 ? uM : uM * (uKe[int(kb.x)] * ka.x + uKe[int(kb.y)] * ka.y + uKe[int(kb.z)] * ka.z + uKe[int(kb.w)] * ka.w); } void main(){ gl_Position = uPV * govde() * vec4(p, 1.); }`; const GFS = `${BAS}uniform float uKoyu; out vec4 o; void main(){ o = vec4(0., 0., 0., uKoyu); }`;
 const dogru = (c) => c.map((x) => x * x * (x * 0.305 + 0.695)); const onalti = (h) => [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
 
+const DIREK = [[62, 50], [-62, 50], [62, -50], [-62, -50]];
+/** Noktadaki dört projektör gölgesi: [yere yassılaştıran matris, koyuluk]. Yakın direğin gölgesi kısa ve koyudur. */
+function yassi(x, z) { const l = DIREK.map(([a, b]) => { const dx = a - x; const dz = b - z; const u2 = dx * dx + dz * dz + 2500; return [new Float32Array([1, 0, 0, 0, -dx / 50, 0, -dz / 50, 0, 0, 0, 1, 0, 0, 0.014, 0, 1]), 1 / u2]; }); const t = l.reduce((a, b) => a + b[1], 0); return l.map(([m, k]) => [m, Math.min(0.5, (k / t) * 0.95)]); }
 /** '#rrggbb' → doğrusal renk (tribün renkleri). */
 const dogruRenk = (h) => dogru(onalti(parseInt(h.slice(1), 16)));
 /** Motoru kurar; WebGL2 yoksa null (çağıran 2B çizimine düşer). sabit: ekrana konmayan tuval için [en, boy] piksel; saydam: arka plan boş kalır. */
 function motorKur(tuval, sabit = null, saydam = false) {
-  const g = tuval.getContext('webgl2', { antialias: true, alpha: saydam, powerPreference: 'high-performance' }); if (!g) return null;
+  const g = tuval.getContext('webgl2', { antialias: true, alpha: saydam, powerPreference: 'high-performance', stencil: true }); if (!g) return null;
   const derle = (vs, fs) => {
     const p = g.createProgram(); for (const [t, s] of [[g.VERTEX_SHADER, vs], [g.FRAGMENT_SHADER, fs]]) { const h = g.createShader(t); g.shaderSource(h, s); g.compileShader(h); if (!g.getShaderParameter(h, g.COMPILE_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getShaderInfoLog(h)}`); g.attachShader(p, h); }
     g.linkProgram(p); if (!g.getProgramParameter(p, g.LINK_STATUS) && !g.isContextLost()) throw new Error(`Gölgelendirici: ${g.getProgramInfoLog(p)}`); const u = {}; const n = g.getProgramParameter(p, g.ACTIVE_UNIFORMS) ?? 0; for (let i = 0; i < n; i++) { const a = g.getActiveUniform(p, i); u[a.name] = g.getUniformLocation(p, a.name); } return { p, u };
   };
-  let P; let hedef; let bos; const aglar = []; const dokular = [];
+  let P; let hedef; let bos; const aglar = []; const dokular = []; const ekler = [];
   const agYukle = (a) => { a.vao = g.createVertexArray(); g.bindVertexArray(a.vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a.veri, g.STATIC_DRAW); let o = 0; for (const [i, n] of [[0, 3], [1, 3], [2, 4]]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, g.FLOAT, false, 40, o * 4); o += n; } if (a.kemik) { g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, a.kemik, g.STATIC_DRAW); for (const [i, k] of [[3, 0], [4, 4]]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, 4, g.UNSIGNED_BYTE, i === 4, 8, k); } g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, a.sira, g.STATIC_DRAW); } g.bindVertexArray(null); };
   const agBas = (n, u) => { g.uniform1f(u.uDe, n.ke ? 1 : 0); if (n.ke) { g.uniformMatrix4fv(u['uKe[0]'], false, n.ke); g.bindVertexArray(n.a.govde.vao); g.drawElements(g.TRIANGLES, n.a.n, g.UNSIGNED_SHORT, n.a.bas * 2); } else { g.bindVertexArray(n.a.vao); g.drawArrays(g.TRIANGLES, 0, n.a.n); } };
   const dokuYukle = (d) => { d.t ??= g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, d.t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, d.kaynak); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); for (const k of [g.TEXTURE_WRAP_S, g.TEXTURE_WRAP_T]) g.texParameteri(g.TEXTURE_2D, k, g.CLAMP_TO_EDGE); };
   const kur = () => {
     P = { ana: derle(VS, FS), golge: derle(GVS, GFS) }; const t = g.createTexture(); g.bindTexture(g.TEXTURE_2D, t); g.texStorage2D(g.TEXTURE_2D, 1, g.DEPTH_COMPONENT24, GOLGE, GOLGE); for (const [k, x] of [[g.TEXTURE_COMPARE_MODE, g.COMPARE_REF_TO_TEXTURE], [g.TEXTURE_COMPARE_FUNC, g.LEQUAL], [g.TEXTURE_MIN_FILTER, g.LINEAR], [g.TEXTURE_MAG_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, x);
-    const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null); hedef = { t, f }; const c = document.createElement('canvas'); c.width = c.height = 1; bos = { kaynak: c }; dokuYukle(bos); aglar.forEach(agYukle); for (const d of dokular) { d.t = null; dokuYukle(d); }
+    const f = g.createFramebuffer(); g.bindFramebuffer(g.FRAMEBUFFER, f); g.framebufferTexture2D(g.FRAMEBUFFER, g.DEPTH_ATTACHMENT, g.TEXTURE_2D, t, 0); g.drawBuffers([g.NONE]); g.bindFramebuffer(g.FRAMEBUFFER, null); hedef = { t, f }; const c = document.createElement('canvas'); c.width = c.height = 1; bos = { kaynak: c }; dokuYukle(bos); aglar.forEach(agYukle); for (const d of dokular) { d.t = null; dokuYukle(d); } for (const f of ekler) f();
   };
   kur(); const kayip = (e) => e.preventDefault(); tuval.addEventListener('webglcontextlost', kayip); tuval.addEventListener('webglcontextrestored', kur);
 
@@ -2085,22 +2090,30 @@ function motorKur(tuval, sabit = null, saydam = false) {
   let oran = Math.min(2, window.devicePixelRatio || 1); let son = 0; let agir = 0; const boyutla = () => { const [w, h] = sabit ?? [tuval.clientWidth, tuval.clientHeight].map((x) => Math.max(2, Math.round(x * oran))); if (tuval.width !== w || tuval.height !== h) { tuval.width = w; tuval.height = h; } };
   const hizBak = () => { const t = performance.now(); const f = t - son; son = t; if (f > 200) return; agir = agir * 0.96 + (f > 24 ? 1 : 0) * 0.04; if (agir > 0.7 && oran > 1) { oran = Math.max(1, oran - 0.35); agir = 0; } };
 
+  /** Dört projektörün çime düşürdüğü gölge: gövdeler yere yassılaştırılır, üst üste binen parçalar ışık başına bir kez koyulaşır. */
+  function yerGolge(q) {
+    g.enable(g.BLEND); g.blendFunc(g.SRC_ALPHA, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); g.enable(g.STENCIL_TEST); g.stencilOp(g.KEEP, g.KEEP, g.REPLACE); const isik = (i) => { g.stencilMask(1 << i); g.stencilFunc(g.NOTEQUAL, 1 << i, 1 << i); };
+    g.useProgram(P.golge.p); const u = P.golge.u; for (const n of q.yg ?? []) yassi(n.m[12], n.m[14]).forEach(([y, k], i) => { isik(i); g.uniformMatrix4fv(u.uPV, false, carp4(q.pv, y)); g.uniform1f(u.uKoyu, k); g.uniformMatrix4fv(u.uM, false, n.m); agBas(n, u); });
+    q.h.yere(q.pv, isik); g.stencilMask(255); g.disable(g.STENCIL_TEST); g.depthMask(true); g.disable(g.BLEND);
+  }
   /** kare: {pv, goz, gun: yön, gunR: güç, ust, alt: ortam renkleri, zemin: arka plan, golge: {m: merkez, r: yarıçap}, sis: [renk, güç, yakın, uzak], l: [{a: ağ, m: matris, r: 0xRRGGBB, p: parlaklık, k: metallik, i: ışıma, s: saydamlık, d: doku, dk: [u, v, en, boy], dm: 2 doku saydamlığı, g: false gölgesiz, c: 1 maç çimi, 2 tribün, 3 antrenman çimi}], tr: {renk: 12 sayı, z, cos}} */
   function ciz(q) {
     if (g.isContextLost()) return; hizBak(); boyutla(); const gu = Math.hypot(...q.gun); const gun = q.gun.map((x) => x / gu); const { m: M, r: R } = q.golge; const goz = M.map((x, i) => x + gun[i] * R * 2); const gm = carp4(dik(R, R * 4), bakis(goz, M));
     g.enable(g.DEPTH_TEST); g.depthMask(true); g.disable(g.BLEND); g.disable(g.CULL_FACE); g.bindFramebuffer(g.FRAMEBUFFER, hedef.f); g.viewport(0, 0, GOLGE, GOLGE); g.clear(g.DEPTH_BUFFER_BIT); g.useProgram(P.golge.p); let u = P.golge.u; g.uniformMatrix4fv(u.uPV, false, gm); g.enable(g.POLYGON_OFFSET_FILL); g.polygonOffset(1.5, 2);
-    for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); agBas(n, u); }
-    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); if (saydam) g.clearColor(0, 0, 0, 0); else g.clearColor(...onalti(q.zemin), 1); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u;
+    for (const n of q.l) { if (n.g === false || n.s !== undefined) continue; g.uniformMatrix4fv(u.uM, false, n.m); agBas(n, u); } q.h?.golge(gm);
+    g.disable(g.POLYGON_OFFSET_FILL); g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, tuval.width, tuval.height); if (saydam) g.clearColor(0, 0, 0, 0); else g.clearColor(...onalti(q.zemin), 1); g.clearStencil(0); g.stencilMask(255); g.clear(g.COLOR_BUFFER_BIT | g.DEPTH_BUFFER_BIT | g.STENCIL_BUFFER_BIT); g.useProgram(P.ana.p); u = P.ana.u; g.uniform1f(u.uCimG, q.h ? 1 : 0);
     g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, gm); g.uniform3fv(u.uGoz, q.goz); g.uniform3fv(u.uGun, gun); g.uniform3fv(u.uGunR, q.gunR); g.uniform3fv(u.uUst, q.ust); g.uniform3fv(u.uAlt, q.alt); g.uniform1f(u.uPay, (R * 2.2) / GOLGE); const [sr, sg, sy, su] = q.sis ?? [0, 0, 0, 1]; g.uniform4f(u.uSis, ...dogru(onalti(sr)), sg); g.uniform2f(u.uSisY, sy, su);
     if (q.tr) { g.uniform3fv(u['uT[0]'], q.tr.renk); g.uniform2f(u.uTz, q.tr.z, q.tr.cos); }
+    if (q.cim) { g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, q.cim[0]); g.activeTexture(g.TEXTURE3); g.bindTexture(g.TEXTURE_2D, q.cim[1]); } g.uniform1i(u.uCD, 2); g.uniform1i(u.uCN, 3); g.uniform1f(u.uCV, q.cim ? 1 : 0); g.uniform4fv(u.uFile, q.file ?? [0, 0, 0, 0]);
     g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); g.uniform1i(u.uGo, 1); g.activeTexture(g.TEXTURE0); g.uniform1i(u.uS, 0); let eski = null;
     const bas = (n) => {
       const d = n.d ?? bos; if (d !== eski) { g.bindTexture(g.TEXTURE_2D, d.t); eski = d; } g.uniformMatrix4fv(u.uM, false, n.m); g.uniformMatrix3fv(u.uN, false, normal3(n.m)); g.uniform4f(u.uRenk, ...onalti(n.r ?? 0xffffff), n.s ?? 1); g.uniform2f(u.uMad, n.p ?? 0.3, n.k ?? 0); g.uniform1f(u.uIsi, n.i ?? 0); g.uniform1f(u.uCim, n.c === true ? 1 : n.c ?? 0); g.uniform1f(u.uDoku, n.d ? n.dm ?? 1 : 0); g.uniform4fv(u.uK, n.dk ?? [0, 0, 1, 1]); agBas(n, u);
     };
-    for (const n of q.l) if (n.s === undefined && n.dm !== 2) bas(n);
+    for (const n of q.l) if (n.s === undefined && n.dm !== 2) bas(n); if (q.h) { yerGolge(q); q.h.ciz({ ...q, gun, gm, golgeDoku: hedef.t, pay: (R * 2.2) / GOLGE }); g.useProgram(P.ana.p); g.activeTexture(g.TEXTURE1); g.bindTexture(g.TEXTURE_2D, hedef.t); if (q.cim) { g.activeTexture(g.TEXTURE2); g.bindTexture(g.TEXTURE_2D, q.cim[0]); } g.activeTexture(g.TEXTURE0); eski = null; }
     g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA); g.depthMask(false); for (const n of q.l) if (n.s !== undefined || n.dm === 2) bas(n); g.depthMask(true); g.disable(g.BLEND); g.bindVertexArray(null);
   }
   return {
+    g, derle, /** Ekran kartı sıfırlanınca da yeniden çağrılan kurulum. */ kurulum: (f) => { ekler.push(f); f(); }, /** Yavaşlık: 0 akıcı, çözünürlük en alttayken hâlâ takılıyorsa 1'e çıkar. */ yuk: () => (oran <= 1 ? agir : 0),
     ciz, ag: (veri) => { const a = { veri, n: veri.length / 10 }; agYukle(a); aglar.push(a); return a; },
     /** Kemikli gövde: {veri, kemik, sira, parca: [[baş, adet]]} → her parça için ağ; çizerken ke: kemik matrisleri. */
     govde: (y) => { const a = { veri: y.veri, kemik: y.kemik, sira: y.sira }; agYukle(a); aglar.push(a); return y.parca.map(([bas, n]) => ({ govde: a, bas, n })); },
@@ -2110,7 +2123,7 @@ function motorKur(tuval, sabit = null, saydam = false) {
   };
 }
 
-return { dogruRenk, motorKur };
+return { yassi, dogruRenk, motorKur };
 })();
 M["uc/sekil.js"] = (() => {
 // Garaj 3B — kodla kurulan şekiller. Köşe düzeni Gece Postası'yla aynı: konum 3, normal 3, renk 3, ışıma 1.
@@ -2250,6 +2263,12 @@ function kaleGovde(s, d, x0 = 52.5) {
   for (const z of [-Z, Z]) s.cubuk([x, 0, z], [x, Y, z], 0.07, B, 8).cubuk([x, Y, z], [U, Y, z], 0.03, N, 4).cubuk([U, Y, z], [X, 0, z], 0.03, N, 4); s.cubuk([x, Y, -Z - 0.07], [x, Y, Z + 0.07], 0.07, B, 8);
   for (let i = 0; i <= 24; i++) { const z = -Z + i * Z / 12; s.cubuk([x, Y, z], [U, Y, z], 0.01, N, 3).cubuk([U, Y, z], [X, 0, z], 0.01, N, 3); } for (let i = 0; i <= 8; i++) { const y = i * Y / 8; const q = X - (X - U) * i / 8; s.cubuk([q, y, -Z], [q, y, Z], 0.01, N, 3); for (const z of [-Z, Z]) s.cubuk([x, y, z], [q, y, z], 0.01, N, 3); }
 }
+/** Gerçekçi maçın kalesi: yuvarlak direkler; file ayrı yüzeydir, şutta dalgalanır. Köşe: konum, normal, [u, v (metre), gevşeklik], ışıma −1 = file. */
+function direkler() { const s = sekil(); const Y = 2.44; const Z = 3.72; for (const d of [-1, 1]) { const x = d * 52.5; for (const z of [-Z, Z]) s.cubuk([x, 0, z], [x, Y + 0.06, z], 0.06, 0xffffff, 14).cubuk([x + d * 2.2, 0, z], [x + d * 2.2, Y * 0.8, z], 0.035, 0x9aa3b2, 8).cubuk([x, Y, z], [x + d * 2.2, Y * 0.8, z], 0.02, 0x9aa3b2, 6); s.cubuk([x, Y, -Z], [x, Y, Z], 0.06, 0xffffff, 14); } for (const x of [-52.5, 52.5]) for (const z of [-34, 34]) s.cubuk([x, 0, z], [x, 1.5, z], 0.025, 0xffbc00, 8).kutu(x + 0.2, 1.36, z, 0.4, 0.26, 0.02, 0, 0xfa407f); return s.bitir(); }
+function fileler() {
+  const v = []; const Y = 2.44; const Z = 3.72; const yuz = (nu, nw, f, en, boy, n) => { for (let i = 0; i < nu; i++) for (let j = 0; j < nw; j++) for (const [a, b] of [[0, 0], [1, 0], [1, 1], [0, 0], [1, 1], [0, 1]]) { const u = (i + a) / nu; const w = (j + b) / nw; v.push(...f(u, w), ...n, u * en, w * boy, Math.sin(u * PI) * Math.sin(w * PI), -1); } };
+  for (const d of [-1, 1]) { const x = d * 52.5; const X = x + d * 2.2; yuz(20, 8, (u, w) => [X - d * 0.12 * Math.sin(w * PI), w * Y * 0.8, -Z + u * 2 * Z], 7.44, 1.95, [d, 0, 0]); yuz(20, 6, (u, w) => [x + d * 2.2 * w, Y - w * Y * 0.2 - 0.07 * Math.sin(w * PI), -Z + u * 2 * Z], 7.44, 2.25, [0, 1, 0]); for (const z of [-Z, Z]) yuz(8, 8, (u, w) => [x + d * 2.2 * u, w * (Y - u * Y * 0.2), z], 2.2, 2.2, [0, 0, 1]); } return new Float32Array(v);
+}
 function kaleler() { const s = sekil(); kaleGovde(s, -1); kaleGovde(s, 1); for (const x of [-52.5, 52.5]) for (const z of [-34, 34]) s.cubuk([x, 0, z], [x, 1.5, z], 0.025, 0xffbc00, 5).kutu(x + 0.2, 1.36, z, 0.4, 0.26, 0.02, 0, 0xfa407f); return s.bitir(); }
 
 /** Köşeleri yuvarlak dikdörtgen yol: [{x, z, nx, nz, s: metre, kose}] ; d kadar dışarı kayar. */
@@ -2324,7 +2343,7 @@ function tesisAg(renk) {
 
 function statKur(m, hazir = () => {}) {
   const I = yerlestir(0, 0, 0); const pano = m.ag(sekil().yuzey(1, 1, (u, w) => [w * 2 - 1, u * 2 - 1, 0], 0xffffff).bitir());
-  const A = { cim: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 240 - 120, 0, 110 - u * 220], 0xffffff).bitir()), kale: m.ag(kaleler()), pano, gece: m.ag(gok(0x05050f, 0x151233, 0x3b2a63)), gunduz: m.ag(gok(0x2f7fd0, 0x7db9ea, 0xdcecf7)) };
+  const A = { cim: m.ag(sekil().yuzey(1, 1, (u, w) => [w * 240 - 120, 0, 110 - u * 220], 0xffffff).bitir()), kale: m.ag(kaleler()), pano, direk: m.ag(direkler()), file: m.ag(fileler()), gece: m.ag(gok(0x05050f, 0x151233, 0x3b2a63)), gunduz: m.ag(gok(0x2f7fd0, 0x7db9ea, 0xdcecf7)) };
   const isik = m.doku(parilti()); const D = {}; const B = new Map(); const al = (k, f) => { if (!B.has(k)) B.set(k, f()); return B.get(k); }; let anahtar = ''; let kat = 2; let renk = new Float32Array(12); let kenar = null; let tk = ''; let tes = null;
   // TFF'nin resmi 3B dokuya konamaz (site izin vermiyor); Süper Lig kulüplerinde pano ve pankartta yalnız ad yazar
   const logolu = (k, kontrol, ciz) => { if (!ARMA[k.id] || gercekArma(k)) return; const r = new Image(); r.onload = () => { if (kontrol()) { ciz(r); hazir(); } }; r.src = ARMA[k.id]; };
@@ -2339,8 +2358,8 @@ function statKur(m, hazir = () => {}) {
       let logo = null; yazilar = () => { D.pan = m.doku(pankart(ev, logo), D.pan); D.rek = m.doku(panolar(ev, dep, lig), D.rek); }; yazilar(); logolu(ev, () => anahtar === k, (r) => { logo = r; yazilar(); });
     },
     /** o: {z: saniye, cos: coşku 0–1, goz, pankart: 0–1, pe: pankartın [x, yarı eni]} */
-    ciz(l, { z, cos = 0, goz, pankart: pk = 0, pe = [0, 24], ates = false }) {
-      l.push({ a: A.gece, m: I, i: 0.62, g: false }, { a: A.cim, m: I, p: 0, c: 1, g: false }, { a: A.kale, m: I, p: 0.3 }, { a: kenar, m: I, p: 0.35 }, { a: al(`y${kat}`, () => m.ag(yapi(kat))), m: I, p: 0.15, g: false }, { a: al(`t${kat}`, () => m.ag(tribunAg(kat))), m: I, p: 0, c: 2, i: 0.16 + cos * 0.06, g: false });
+    ciz(l, { z, cos = 0, goz, pankart: pk = 0, pe = [0, 24], ates = false, gercek = false }) {
+      l.push({ a: A.gece, m: I, i: 0.62, g: false }, { a: A.cim, m: I, p: 0, c: 1, g: false }, ...(gercek ? [{ a: A.direk, m: I, p: 0.6 }, { a: A.file, m: I, s: 1, p: 0, g: false }] : [{ a: A.kale, m: I, p: 0.3 }]), { a: kenar, m: I, p: 0.35 }, { a: al(`y${kat}`, () => m.ag(yapi(kat))), m: I, p: 0.15, g: false }, { a: al(`t${kat}`, () => m.ag(tribunAg(kat))), m: I, p: 0, c: 2, i: 0.16 + cos * 0.06, g: false });
       if (pk > 0) l.push({ a: pano, m: yerlestir(pe[0], 6, -49.6, EG, 0, 0, [pe[1] < 20 ? 10.5 : 15 * (0.35 + 0.65 * pk), pe[1] < 20 ? 5.25 : 7.5 * pk, 1]), d: D.pan, p: 0, i: 0.25, g: false });
       const kay = Math.floor(z / 5) % 4; const rek = (x, q, ry, n) => l.push({ a: pano, m: yerlestir(x, 0.52, q, 0, ry, 0, [8.6, 0.5, 1]), d: D.rek, dk: [0, ((n + kay) % 4) / 4 + 0.002, 1, 0.246], i: 0.5, p: 0, g: false });
       for (let i = -3; i <= 3; i++) { rek(i * 17.4, -38.9, 0, i + 4); if (goz[2] < 38) rek(i * 17.4, 38.9, PI, i + 5); } for (const s of [-1, 1]) for (const i of [-1.5, -0.5, 0.5, 1.5]) if ((s > 0 && goz[0] < 58) || (s < 0 && goz[0] > -58)) rek(s * 59, i * 17.4, -s * PI / 2, i + 3.5);
@@ -2575,6 +2594,208 @@ const iskelet = (p) => kemikler(p, 0);
 
 return { formalar, kulupFormasi, kaleciFormasi, oyuncuAgi, noYeri, kosu, vurus, kafa, ucus, HAZIR, sevinc, yerde, poz, kartKaldir, karistirDurus, iskelet };
 })();
+M["anlatim.js"] = (() => {
+// Garaj Ligi — maç anlatımı: olayı Türkçe cümleye çevirir (saf).
+const { KULUPLER } = M["kadro.js"];
+const { karma } = M["ortak.js"];
+
+const OZEL = { 'Hwang Ui-jo': 'Hwang', 'Oh Hyeon-gyu': 'Oh', 'Paulo Victor': 'Paulo Victor', 'Dia Saba': 'Dia Saba', 'Barış Alper Yılmaz': 'B. A. Yılmaz', 'Kartal Kayra Yılmaz': 'K. K. Yılmaz', 'Omar Ben Ali': 'Ben Ali', 'Mortadha Ben Ouanes': 'Ben Ouanes', 'Jawad El Yamiq': 'El Yamiq', 'Sidny Lopes Cabral': 'Lopes Cabral', 'Tiago Djaló': 'Djaló', 'Mert Hakan Yandaş': 'M. H. Yandaş', 'İrfan Can Kahveci': 'İ. C. Kahveci', 'İrfan Can Eğribayat': 'Eğribayat', 'Emre Kılınç': 'Kılınç', 'Prince Martor': 'Martor', 'Yasin Özcan': 'Y. Özcan', 'Salih Özcan': 'S. Özcan', 'Mücahit İbrahimoğlu': 'Mü. İbrahimoğlu', 'Melih İbrahimoğlu': 'Me. İbrahimoğlu' };
+const kisaAd = (ad) => OZEL[ad] ?? ad.split(' ').at(-1);
+
+const SOZ = {
+  gol: {
+    pas: ['{o} paslaşmanın sonunda topu ağlara bıraktı!', 'Sabırlı atak, son dokunuş {o}. Gol!', 'Duvar pası, {o} kaleciyle karşı karşıya ve gol!'], kontra: ['Üç pasta kaleye indiler, {o} affetmedi!', 'Savunmanın arkasına koşan {o} golü attı!', 'Topu kaptılar, {o} boş alanı buldu ve bitirdi!'],
+    kanat: ['Ortaya {o} yükseldi, gol!', 'Kanattan gelen topu {o} tamamladı!', 'Çizgiye inildi, içeride {o} vurdu: gol!'], uzun: ['Uzun topu {o} indirdi ve vurdu, gol!', 'Seken topta en hızlı {o} davrandı, gol!', 'Uzun top savunmayı aştı, {o} soğukkanlı bitirdi!'], sut: ['{o} uzaktan çok sert vurdu, gol!', 'Ceza sahası dışından {o}! Top doksanda!', 'Kaleci uzanamadı, {o} köşeyi uzaktan buldu!'],
+  },
+  frikik: ['Frikikte topun başında {o}, barajın üstünden ağlara! Gol!', '{o} frikiği doğrudan köşeye gönderdi, gol!'], korner: ['Kornerden gelen topa {o} yükseldi, gol!', 'Korner ortasında en iyi {o} yükseldi, kafayla gol!'],
+  penalti: ['Penaltıda topun başına {o} geçti, köşeyi buldu: gol!', '{o} penaltıyı gole çevirdi!'], kurtaris: ['{o} vurdu, kaleci {o2} çıkardı.', '{o2} gole izin vermedi, {o} başını tuttu.'],
+  direk: ['{o} vurdu, top direkten döndü!', 'Direk! {o} çok yaklaşmıştı.'], kacti: ['{o} vurdu, top auta gitti.', '{o} iyi yerden kaçırdı.', '{o} şutunda top üstten dışarıda.'],
+  sari: ['Sarı kart: {o}.'], ikinci: ['{o} ikinci sarıdan kırmızı gördü! Takımı {n} kişi eksik.'], kirmizi: ['{o} doğrudan kırmızı kart gördü! Takımı {n} kişi eksik.'],
+  sakat: ['{o} sakatlandı.'], eksik: ['Değişiklik yok, {o} çıkınca takım eksik kaldı.'], degis: ['{o} oyunda, {o2} çıktı.'],
+};
+const buyuk = (tur) => ['gol', 'penalti', 'ikinci', 'kirmizi'].includes(tur);
+function anlat(m, x) {
+  const k = [m.e, m.d][x.t]; const o = KULUPLER[k].oyuncular; const l = x.n ? SOZ[x.n] : x.tur === 'gol' ? SOZ.gol[m.t[x.t].tarz] : x.tur === 'kurtaris' && x.o2 == null ? ['{o} vurdu, savunma son anda çizgiden çıkardı.'] : SOZ[x.tur];
+  let s = l[karma(`${m.h}|${x.dk}|${x.o}`) % l.length].replace('{o}', kisaAd(o[x.o].ad)); if (s.includes('{o2}')) s = s.replace('{o2}', kisaAd((x.tur === 'kurtaris' ? KULUPLER[[m.e, m.d][1 - x.t]].oyuncular : o)[x.o2]?.ad ?? ''));
+  if (s.includes('{n}')) { const y = m.olay.indexOf(x); s = s.replace('{n}', ['bir', 'iki', 'üç', 'dört'][Math.max(1, m.olay.filter((z, i) => (y < 0 ? z.dk <= x.dk : i <= y) && z.t === x.t && ['ikinci', 'kirmizi', 'eksik'].includes(z.tur)).length) - 1] ?? 'çok'); }
+  return x.tur === 'gol' && x.o2 != null ? `${s} Asist: ${kisaAd(o[x.o2].ad)}.` : s;
+}
+
+return { kisaAd, buyuk, anlat };
+})();
+M["uc/insan3.js"] = (() => {
+// Garaj Ligi 3B — maçın gerçekçi futbolcusu (saf): model dosyasını çözer, gerçek insandan kaydedilmiş koşu, vuruş ve sevinçleri karıştırır.
+// Duruş T: [kalça x, y, z] + 20 kemiğin üst kemiğe göre dördeyi. Eksenler: +x oyuncunun solu, +y yukarı, +z baktığı yön.
+const { karma } = M["ortak.js"];
+
+const N = 20; const EN = 3 + N * 4; const PI = Math.PI;
+/** Dosya: araclar/mac-model/cevir.py */
+function insanCoz3(buf) {
+  const u = new DataView(buf).getUint32(0, true); const B = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, u))); let o = 4 + u; const [k, s, h] = B.boy; const V = { ...B, veri: new Uint8Array(buf, o, k), sira: new Uint16Array(buf.slice(o + k, o + k + B.sira * 2)) }; o += k + s; const q = new Int16Array(buf.slice(o, o + h));
+  V.hareket = Object.fromEntries(Object.entries(B.hareket).map(([ad, x]) => [ad, { ...x, q: q.subarray(x.b / 2, x.b / 2 + x.n * EN) }])); V.no = Object.fromEntries(B.kemik.map((a, i) => [a, i])); V.fark = B.eklem.map((p, i) => (B.ust[i] < 0 ? p : p.map((v, e) => v - B.eklem[B.ust[i]][e])));
+  for (const ad of ADIM) { const H = V.hareket[ad]; H.adim = H.hiz * (H.n / H.fps); let en = -9; for (let i = 0; i < H.n; i++) { const T = ornek3(V, ad, i / H.fps); const z = yerler(V, T); const f = z[V.no['L Foot']][2] - z[V.no['R Foot']][2]; if (f > en) { en = f; H.faz = i / H.n; } } } return V;
+}
+const ADIM = ['yuru', 'hafif', 'kos', 'sprint'];
+const bir4 = (T, d) => { const u = Math.hypot(T[d], T[d + 1], T[d + 2], T[d + 3]) || 1; for (let e = 0; e < 4; e++) T[d + e] /= u; };
+/** Kaydın t. saniyesi; döngüler başa sarar, ötekiler uçta durur. */
+function ornek3(V, ad, t, T = new Float64Array(EN)) {
+  const H = V.hareket[ad]; let f = t * H.fps; if (H.dongu) f = ((f % H.n) + H.n) % H.n; else f = Math.max(0, Math.min(H.n - 1.001, f)); const i = Math.floor(f); const w = f - i; const a = i * EN; const b = ((i + 1) % H.n) * EN; const { q } = H;
+  for (let e = 0; e < 3; e++) T[e] = (q[a + e] * (1 - w) + q[b + e] * w) / 1e4; for (let d = 3; d < EN; d += 4) { let c = 0; for (let e = 0; e < 4; e++) c += q[a + d + e] * q[b + d + e]; const y = c < 0 ? -w : w; for (let e = 0; e < 4; e++) T[d + e] = (q[a + d + e] * (1 - w) + q[b + d + e] * y) / 32767; bir4(T, d); } return T;
+}
+/** İki duruşun karışımı; w 0 ise a, 1 ise b. */
+function kar3(a, b, w, T = new Float64Array(EN)) { for (let e = 0; e < 3; e++) T[e] = a[e] + (b[e] - a[e]) * w; for (let d = 3; d < EN; d += 4) { let c = 0; for (let e = 0; e < 4; e++) c += a[d + e] * b[d + e]; const y = c < 0 ? -w : w; for (let e = 0; e < 4; e++) T[d + e] = a[d + e] * (1 - w) + b[d + e] * y; bir4(T, d); } return T; }
+/** Yürüyüş–koşu: v m/sn, faz 0–1 (sol ayak önde 0), dur: ayakta beklerken geçen süre. */
+function yuru3(V, v, faz, dur, tek = 0) {
+  const H = ADIM.map((a) => V.hareket[a]); const al = (i) => { const h = H[i]; return ornek3(V, ADIM[i], (((faz + h.faz) % 1) * h.n) / h.fps); }; const D = ornek3(V, 'bekle', 0.4 + Math.abs((((dur + tek * 2.3) % 14) + 14) % 14 - 7));
+  if (v < 0.25) return D; if (v < H[0].hiz) return kar3(D, al(0), Math.min(1, (v - 0.25) / (H[0].hiz * 0.7))); for (let i = 0; i < 3; i++) if (v < H[i + 1].hiz) return kar3(al(i), al(i + 1), (v - H[i].hiz) / (H[i + 1].hiz - H[i].hiz)); return al(3);
+}
+/** Bu hızda bir tam adım döngüsünün metresi; faz bununla ilerler. */
+function adimBoyu(V, v) { const H = ADIM.map((a) => V.hareket[a]); if (v <= H[0].hiz) return H[0].adim * 0.8; for (let i = 0; i < 3; i++) if (v < H[i + 1].hiz) return H[i].adim + (H[i + 1].adim - H[i].adim) * ((v - H[i].hiz) / (H[i + 1].hiz - H[i].hiz)); return H[3].adim * Math.min(1.25, v / H[3].hiz); }
+/** Gerçek vuruş kaydı; t: topa değme anına göre saniye (kayıttaki en hızlı andan iki kare sonra, ayak bedenin önündeyken). Kalça yerinde kalır, yalnız ağırlık aktarımı görünür. */
+function vurus3(V, ad, t) { const H = V.hareket[ad]; const T = ornek3(V, ad, (H.temas + 2) / H.fps + t); T[0] *= 0.25; T[2] *= 0.3; return T; }
+/** Temas anında sağ ayağın bedene göre yeri [x, z]: oyuncu topun bu kadar gerisinde durur. */
+function ayakYeri(V, ad) { const H = V.hareket[ad]; H.ayak ??= (() => { const p = yerler(V, vurus3(V, ad, 0))[V.no['R Foot']]; return [p[0], p[2] + 0.17]; })(); return H.ayak; }
+
+const dort = ([x, y, z]) => { const [a, b, c, d, e, f] = [Math.cos(x / 2), Math.sin(x / 2), Math.cos(y / 2), Math.sin(y / 2), Math.cos(z / 2), Math.sin(z / 2)]; return [b * c * e - a * d * f, a * d * e + b * c * f, a * c * f - b * d * e, a * c * e + b * d * f]; };
+const carp = (p, q) => [p[3] * q[0] + p[0] * q[3] + p[1] * q[2] - p[2] * q[1], p[3] * q[1] - p[0] * q[2] + p[1] * q[3] + p[2] * q[0], p[3] * q[2] + p[0] * q[1] - p[1] * q[0] + p[2] * q[3], p[3] * q[3] - p[0] * q[0] - p[1] * q[1] - p[2] * q[2]];
+/** Elle duruş: {kemik: [x, y, z] açıları, kalca: [x, y, z]}. Kollar bağ duruşunda 45° açıktır. */
+function durus3(V, { kalca = [0, 0.895, 0], ...K }) { const T = new Float64Array(EN); T.set(kalca); for (let i = 0; i < N; i++) T.set(K[V.kemik[i]] ? dort(K[V.kemik[i]]) : [0, 0, 0, 1], 3 + i * 4); return T; }
+/** Duruşun bir kemiğine ek dönüş. */
+function ekle3(V, T, ad, aci) { const d = 3 + V.no[ad] * 4; T.set(carp([T[d], T[d + 1], T[d + 2], T[d + 3]], dort(aci)), d); return T; }
+const don = (x, y, z, w, v) => { const a = 2 * (y * v[2] - z * v[1]); const b = 2 * (z * v[0] - x * v[2]); const c = 2 * (x * v[1] - y * v[0]); return [v[0] + w * a + y * c - z * b, v[1] + w * b + z * a - x * c, v[2] + w * c + x * b - y * a]; };
+function zincir(V, T) { const Q = []; const Y = []; for (let i = 0; i < N; i++) { const d = 3 + i * 4; const q = [T[d], T[d + 1], T[d + 2], T[d + 3]]; const u = V.ust[i]; if (u < 0) { Q.push(q); Y.push([T[0], T[1], T[2]]); } else { const f = don(...Q[u], V.fark[i]); Q.push(carp(Q[u], q)); Y.push([Y[u][0] + f[0], Y[u][1] + f[1], Y[u][2] + f[2]]); } } return { Q, Y }; }
+/** Eklemlerin o duruştaki yerleri. */
+const yerler = (V, T) => zincir(V, T).Y;
+/** Ekran kartına giden kemik matrisleri: 20 × 3 satır × 4. */
+function kemik3(V, T, M = new Float32Array(N * 12)) {
+  const { Q, Y } = zincir(V, T); for (let i = 0; i < N; i++) { const [x, y, z, w] = Q[i]; const e = don(x, y, z, w, V.eklem[i]); const o = i * 12; M[o] = 1 - 2 * (y * y + z * z); M[o + 1] = 2 * (x * y - z * w); M[o + 2] = 2 * (x * z + y * w); M[o + 3] = Y[i][0] - e[0]; M[o + 4] = 2 * (x * y + z * w); M[o + 5] = 1 - 2 * (x * x + z * z); M[o + 6] = 2 * (y * z - x * w); M[o + 7] = Y[i][1] - e[1]; M[o + 8] = 2 * (x * z - y * w); M[o + 9] = 2 * (y * z + x * w); M[o + 10] = 1 - 2 * (x * x + y * y); M[o + 11] = Y[i][2] - e[2]; } return M;
+}
+
+// ---------- Elle kurulan duruşlar ----------
+const KOL = (l, r, d = 0.3) => ({ 'L UpperArm': l, 'R UpperArm': r, 'L Forearm': [-d, 0, 0], 'R Forearm': [-d, 0, 0] }); const on = new WeakMap(); const sakla = (V, ad, f) => { let m = on.get(V); if (!m) on.set(V, m = {}); return m[ad] ??= f(); };
+/** Kaleci beklerken: dizler kırık, eller önde. */
+const HAZIR3 = (V) => sakla(V, 'hazir', () => durus3(V, { kalca: [0, 0.77, -0.05], Spine: [0.3, 0, 0], Spine1: [0.12, 0, 0], Neck: [-0.25, 0, 0], ...KOL([-0.55, 0, 0.1], [-0.55, 0, -0.1], 0.75), 'L Thigh': [-0.75, 0, 0.16], 'R Thigh': [-0.75, 0, -0.16], 'L Calf': [1.15, 0, 0], 'R Calf': [1.15, 0, 0], 'L Foot': [-0.4, 0, -0.1], 'R Foot': [-0.4, 0, 0.1] }));
+/** Kaleci uçuşu. yon: 1 soluna, −1 sağına, 0 yerinde; yuk: topun yüksekliği; u: 0–1 */
+function UCUS(V, yon, yuk, u) {
+  if (!yon) return kar3(HAZIR3(V), durus3(V, { kalca: [0, yuk > 1.5 ? 1.15 : 0.82, 0], ...(yuk > 1.5 ? KOL([-0.3, 0, 2.2], [-0.3, 0, -2.2], 0.1) : KOL([-1.1, 0, -0.3], [-1.1, 0, 0.3], 0.5)), 'L Thigh': [-0.3, 0, 0.1], 'R Thigh': [-0.3, 0, -0.1], 'L Calf': [0.5, 0, 0], 'R Calf': [0.5, 0, 0] }), u);
+  const k = Math.sin(Math.min(1, u * 1.1) * PI * 0.5); const s = yon > 0 ? 'L' : 'R'; const t = yon > 0 ? 'R' : 'L'; return kar3(HAZIR3(V), durus3(V, { kalca: [0, Math.max(0.3, yuk * 0.72), 0], Pelvis: [0.1, 0, -yon * 1.3], Spine1: [-0.12, 0, -yon * 0.12], Neck: [0, 0, yon * 0.25], [`${s} UpperArm`]: [-0.25, 0, yon * 2.05], [`${t} UpperArm`]: [-0.5, 0, -yon * 2.5], 'L Forearm': [-0.12, 0, 0], 'R Forearm': [-0.12, 0, 0], [`${s} Thigh`]: [0.1, 0, yon * 0.1], [`${t} Thigh`]: [-0.85, 0, yon * 0.05], [`${s} Calf`]: [0.35, 0, 0], [`${t} Calf`]: [1.15, 0, 0], 'L Foot': [0.5, 0, 0], 'R Foot': [0.5, 0, 0] }), k);
+}
+/** Kafa vuruşu; u: −1 yükseliş, 0 temas, 1 iniş. */
+const KAFA3 = (V, u) => durus3(V, { kalca: [0, 0.9 + Math.max(0, 1 - u * u) * 0.5, 0], Spine: [u * 0.22, 0, 0], Spine1: [u * 0.25, 0, 0], Neck: [u * 0.2, 0, 0], ...KOL([-0.5, 0, 0.75], [-0.5, 0, -0.75], 0.8), 'L Thigh': [0.25 - u * 0.2, 0, 0], 'R Thigh': [-0.35 + u * 0.2, 0, 0], 'L Calf': [0.85, 0, 0], 'R Calf': [0.9, 0, 0], 'L Foot': [0.45, 0, 0], 'R Foot': [0.45, 0, 0] });
+/** Yerde, yan yatıp dizini tutar. */
+const YERDE3 = (V) => sakla(V, 'yerde', () => durus3(V, { kalca: [0, 0.17, 0], Pelvis: [0, 0, 1.45], Spine: [0.3, 0, 0], Spine1: [0.25, 0, 0], Neck: [0.2, 0, -0.2], ...KOL([-1.2, 0, -0.5], [-1.3, 0, 0.5], 0.9), 'L Thigh': [-1.15, 0, 0], 'R Thigh': [-0.8, 0, 0], 'L Calf': [1.7, 0, 0], 'R Calf': [1.2, 0, 0], 'L Foot': [0.4, 0, 0], 'R Foot': [0.4, 0, 0] }));
+/** Gol yiyen: eller belde, baş önde. */
+const UZGUN3 = (V) => sakla(V, 'uzgun', () => durus3(V, { Spine: [0.14, 0, 0], Spine1: [0.1, 0, 0], Neck: [0.3, 0, 0], Head: [0.25, 0, 0], 'L UpperArm': [0.35, 0, -0.1], 'R UpperArm': [0.35, 0, 0.1], 'L Forearm': [-0.5, 0.2, -1.6], 'R Forearm': [-0.5, -0.2, 1.6], 'L Thigh': [0, 0, 0.06], 'R Thigh': [0, 0, -0.06] }));
+/** Hakemin kart gösterişi: sağ kol dik yukarı. */
+const KART3 = (V) => sakla(V, 'kart', () => durus3(V, { 'L UpperArm': [0, 0, -0.6], 'R UpperArm': [0, 0, -2.2], 'R Forearm': [-0.1, 0, 0], 'L Forearm': [-0.2, 0, 0], Neck: [-0.08, 0, 0] }));
+
+const TEN = [[1, 1, 1], [1.06, 1.03, 1], [0.94, 0.9, 0.86], [0.78, 0.7, 0.64], [0.56, 0.47, 0.42], [0.4, 0.33, 0.3]]; const SAC = [[1, 1, 1], [0.45, 0.4, 0.38], [0.3, 0.27, 0.27], [1.7, 1.45, 1.05], [0.75, 0.6, 0.5]]; const BAS = ['kisa', 'sakal', 'dalga', 'kisa', 'sakal', 'dalga', 'rasta'];
+/** Yüz, ten ve saç oyuncunun adından seçilir; gerçek kişinin görünüşü değildir. */
+function yuzSec(ad) { const k = karma(`yüz|${ad}`); const bas = BAS[k % BAS.length]; const t = (k >>> 5) % 10; const ten = TEN[bas === 'rasta' ? 2 + (t % 4) : t < 7 ? t % 3 : t - 5 > 4 ? 4 : t - 5]; return { bas, ten: bas === 'rasta' ? ten.map((x) => Math.min(1.1, x * 1.15)) : ten, sac: t > 7 ? SAC[2] : SAC[(k >>> 9) % SAC.length], boy: 0.965 + ((k >>> 13) % 9) * 0.0095, kramp: (k >>> 17) % 6 }; }
+/** Uzaklık (m) ve görüş açısına göre ayrıntı düzeyi: 0 yakın, 1 orta, 2 uzak. */
+const yakinlik = (d, aci) => { const x = d * Math.tan(aci / 2); return x < 5 ? 0 : x < 15 ? 1 : 2; };
+
+return { insanCoz3, ornek3, kar3, yuru3, adimBoyu, vurus3, ayakYeri, durus3, ekle3, yerler, kemik3, HAZIR3, UCUS, KAFA3, YERDE3, UZGUN3, KART3, yuzSec, yakinlik };
+})();
+M["uc/futbol3.js"] = (() => {
+// Garaj Ligi 3B — maçın gerçekçi futbolcularını çizer: dokulu gövde, boyanan forma, sırt adı ve numarası, dört projektörlü ışık. motor.js'in karesine eklenir (q.h).
+const { insanCoz3, kemik3, yakinlik } = M["uc/insan3.js"];
+const { yassi, dogruRenk } = M["uc/motor.js"];
+const { carp4 } = M["uc/temel.js"];
+
+const BAS = '#version 300 es\nprecision highp float;\nprecision highp sampler2DShadow;\n';
+const DERI = 'layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 u; layout(location=3) in vec4 kb; layout(location=4) in vec4 ka; uniform vec4 uKe[60]; uniform mat4 uM; mat3x4 deri(){ ivec4 b = ivec4(kb) * 3; mat3x4 m = mat3x4(0.); for (int i = 0; i < 4; i++) { float w = ka[i]; m[0] += uKe[b[i]] * w; m[1] += uKe[b[i] + 1] * w; m[2] += uKe[b[i] + 2] * w; } return m; }';
+const GV = `${BAS}${DERI} uniform mat4 uPV; void main(){ vec3 q = vec4(p * 3.2767, 1.) * deri(); gl_Position = uPV * uM * vec4(q, 1.); }`; const GF = `${BAS}uniform float uKoyu; out vec4 o; void main(){ o = vec4(0., 0., 0., uKoyu); }`;
+const VS = `${BAS}${DERI} uniform mat4 uPV; uniform mat4 uGM; uniform vec3 uGun; uniform float uPay; out vec3 vN; out vec3 vW; out vec2 vU; out vec3 vG; out vec3 vP; out vec3 vB;
+void main(){ mat3x4 m = deri(); vec3 b = p * 3.2767; vec3 q = vec4(b, 1.) * m; vec4 w = uM * vec4(q, 1.); vW = w.xyz; vN = mat3(uM) * (vec4(n, 0.) * m); vU = u; vP = b; vB = n; vec3 k = normalize(vN); vec4 g = uGM * vec4(w.xyz + (k + uGun) * uPay, 1.); vG = g.xyz * .5 + .5; gl_Position = uPV * w; }`;
+const FS = `${BAS}in vec3 vN; in vec3 vW; in vec2 vU; in vec3 vG; in vec3 vP; in vec3 vB; uniform vec3 uGoz; uniform vec3 uGun; uniform vec3 uGunR; uniform vec3 uUst; uniform vec3 uAlt; uniform sampler2D uD; uniform sampler2D uNr; uniform sampler2D uMs; uniform sampler2D uNo; uniform sampler2DShadow uGo; uniform float uBas; uniform float uAy; uniform vec3 uA; uniform vec3 uB; uniform vec3 uSo; uniform vec3 uCo; uniform vec3 uKr; uniform vec3 uTen; uniform vec3 uSac; uniform float uDe; uniform vec4 uNk; uniform vec3 uNr2; uniform float uAt; uniform float uKap; uniform float uBi; out vec4 o;
+vec3 dogru(vec3 c){ return c * c * (c * .305 + .695); }
+float golge(){ if (vG.x < .01 || vG.x > .99 || vG.y < .01 || vG.y > .99 || vG.z > 1.) return 1.; float s = 0.; for (int i = 0; i < 5; i++) { vec2 k = i == 0 ? vec2(0.) : i == 1 ? vec2(1.1, .4) : i == 2 ? vec2(-.4, 1.1) : i == 3 ? vec2(-1.1, -.4) : vec2(.4, -1.1); s += texture(uGo, vec3(vG.xy + k / 1024., vG.z)); } return s / 5.; }
+float kes(float d){ float f = fwidth(d) + .0004; return smoothstep(-f, f, d); }
+/* Forma: çizgi, yarım ya da düz; kol ağzı, yaka ve etek öteki renkle biter. */
+vec3 forma(vec3 p){ float ax = abs(p.x); float kol = kes(ax - .215 - max(0., 1.36 - p.y) * .25); vec3 c = uA; if (uDe > .5 && uDe < 1.5) { float t = abs(fract((p.x + 5.0275) / .11 * .5) - .5) * 2. - .5; c = mix(uA, uB, kes(t * .055) * (1. - kol)); } else if (uDe > 1.5 && uDe < 2.5) c = mix(uB, uA, kes(p.x)); else if (uDe > 2.5) c = mix(uA, uB, kol);
+  vec3 k = uDe > 2.5 ? uA : uB; c = mix(c, k, kes(.088 - length(vec2(p.x, (p.z - .012) * 1.15))) * step(1.4, p.y)); float ag = dot(vec2(ax, p.y), vec2(.707, -.707)) + .58; c = mix(c, k, kes(ag - .047) * kol); if (uKap > .5) c = mix(c, vec3(.9, .62, .02), kol * step(0., p.x) * kes(.026 - abs(ag - .0))); return c; }
+/* Hücrenin üst bölümü ad, altı numara; göğüste ve şortta yalnız numara ya da yazı. */
+float yazi(vec3 p, vec3 n){ float a = 0.; if (n.z < -.1 && p.y > 1.02) { vec2 q = vec2(.5 - p.x / .36, (1.475 - p.y) / .36); if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) a = texture(uNo, uNk.xy + q * uNk.zw).a; }
+  else if (n.z > .1 && p.y > 1.1) { vec2 q = vec2(.5 + p.x / .24, (1.315 - p.y) / .06); if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) a = texture(uNo, vec2(q.x * .25, .9375 + q.y * .0625)).a; }
+  else if (n.z > .1 && p.y < .86 && p.y > .6) { vec2 q = vec2(.5 + (p.x + .115) / .085, (.76 - p.y) / .085); if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) a = texture(uNo, uNk.xy + vec2(.12 + q.x * .76, .28 + q.y * .7) * uNk.zw).a; } return a * step(0., uNk.x); }
+float parla(vec3 n, vec3 h, float us){ return pow(max(dot(n, h), 0.), us) * (us + 8.) / 25.; }
+void main(){
+  vec4 t = texture(uD, vU); if (uAt > .5 && t.a < .42) discard; vec3 v = normalize(uGoz - vW); vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 m = texture(uMs, vU).rgb; vec3 c = dogru(t.rgb); vec3 nr = vec3(.5, .5, .2);
+  if (uAy > .5) { nr = texture(uNr, vU).rgb; vec3 a = dFdx(vW); vec3 b = dFdy(vW); vec2 e = dFdx(vU); vec2 f = dFdy(vU); vec3 bt = cross(b, n); vec3 at = cross(n, a); vec3 T = bt * e.x + at * f.x; vec3 B = bt * e.y + at * f.y; float u = inversesqrt(max(max(dot(T, T), dot(B, B)), 1e-12)); vec2 q = nr.xy * 2. - 1.; n = normalize(T * u * q.x - B * u * q.y + n * sqrt(max(.1, 1. - dot(q, q)))); }
+  float ten; float pu = nr.z; float ku = 0.;
+  if (uBas > .5) { ten = m.b * step(m.g, .5); c = mix(c * mix(vec3(1.), uTen, m.b), c * uSac, m.g); }
+  else { float kr = min(m.r, m.b); float fo = clamp(m.r - kr, 0., 1.); float co = clamp(m.b - kr, 0., 1.); ten = clamp(1. - m.r - m.g - co, 0., 1.); vec3 kg = c / .62; vec3 fc = forma(vP); float y = yazi(vP, vB) ; fc = mix(fc, uNr2, y * fo); vec3 sc = mix(uSo, uNr2, y * m.g); vec3 cc = mix(uCo, uA, kes(.012 - abs(abs(vP.y - .395) - .02)) * .9); vec3 el = mix(c * uTen, vec3(.72, .78, .8) * (kg.g * .6 + .4), kes((abs(vP.x) - vP.y) * .707 - uBi)); c = el * ten + kg * (fc * fo + sc * m.g + cc * co) + c * uKr * kr; ku = fo + m.g + co; }
+  float s = golge(); float nv = max(dot(n, v), 0.); float nl = dot(n, uGun); vec3 yari = mix(uAlt, uUst, n.y * .5 + .5); vec3 wr = mix(vec3(0.), vec3(.34, .13, .07), ten); vec3 key = uGunR * clamp((vec3(nl) + wr) / (1. + wr), 0., 1.) * mix(vec3(s), vec3(1.), wr * .35);
+  vec3 is = yari * .82 + key * .62; float us = mix(14., 46., ten); vec3 pr = uGunR * parla(n, normalize(uGun + v), us) * s * .6; for (int i = 0; i < 3; i++) { vec3 L = normalize(i == 0 ? vec3(.8, .75, -.6) : i == 1 ? vec3(-.8, .75, -.65) : vec3(.75, .75, .7)); float k = max(dot(n, L), 0.); is += uGunR * k * .2; pr += uGunR * parla(n, normalize(L + v), us) * .22; }
+  float fr = pow(1. - nv, 4.); c = c * is + pr * (pu * .2 + fr * .12) * mix(vec3(1.), c * 2., ku * .5) + yari * fr * (ku * .1 + .05) * (c + .05); c *= .86 + .14 * smoothstep(0., .5, vW.y);
+  c = c * (2.51 * c + .03) / (c * (2.43 * c + .59) + .14); o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.); }`;
+
+const DESEN_NO = { duz: 0, cubuk: 1, yarim: 2, kol: 3 }; const KRAMP = ['#f4f6f8', '#16181c', '#ff4d2e', '#d7f205', '#2f6bff', '#f4f6f8'].map(dogruRenk); const YAZI = [1, 1, 1]; const KARA = [0.012, 0.014, 0.02];
+const resim = (ad) => fetch(`mac/${ad}`).then((r) => { if (!r.ok) throw new Error(`${ad}: ${r.status}`); return r.blob(); }).then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }));
+const DOKU = ['g.webp', 'g-n.jpg', 'g-m.jpg', ...['kisa', 'rasta', 'sakal', 'dalga'].flatMap((b) => [`${b}.webp`, `${b}-n.jpg`, `${b}-m.jpg`]), 'tel.webp', 'cim.webp', 'cim-n.webp']; let paket = null;
+/** Model ve dokular bir kez iner; olmazsa çağıran eski oyuncularla sürer. */
+const macYukle = () => { paket ??= Promise.all([fetch('mac/futbolcu.bin').then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then(insanCoz3), ...DOKU.map(resim)]).then(([V, ...d]) => ({ V, d: Object.fromEntries(DOKU.map((a, i) => [a, d[i]])) })).catch((e) => { paket = null; throw e; }); return paket; };
+
+/** Yazının okunacağı renk: koyu formada beyaz, açık formada siyah. */
+const yaziRengi = (f) => { const l = (h) => { const [r, g, b] = dogruRenk(h); return r * 0.3 + g * 0.6 + b * 0.1; }; const a = f.desen === 'cubuk' || f.desen === 'yarim' ? (l(f.a) + l(f.b)) / 2 : l(f.a); return a > 0.3 ? KARA : YAZI; };
+/** m: motorKur'un motoru, P: macYukle'nin paketi. */
+function futbolKur(m, P) {
+  const { g } = m; const { V } = P; const el_ = V.eklem[V.no['L Hand']]; const BILEK = (el_[0] - el_[1]) * 0.707 - 0.03; let R = null; const [gb, gn] = V.parca.govde[2]; const [kb, kn] = V.parca.kisa[2]; const sira = new Uint16Array(V.sira.length + gn + kn); sira.set(V.sira); sira.set(V.sira.subarray(gb, gb + gn), V.sira.length); sira.set(V.sira.subarray(kb, kb + kn), V.sira.length + gn); const TEK = [V.sira.length, gn + kn]; // gölge: gövde ve baş tek çizimde
+  const yazi = document.createElement('canvas'); yazi.width = 2048; yazi.height = 1024; let yaziVar = null;
+  const doku = (k, tekrar = false) => { const t = g.createTexture(); g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, t); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, k); g.generateMipmap(g.TEXTURE_2D); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_MIN_FILTER, g.LINEAR_MIPMAP_LINEAR); const a = g.getExtension('EXT_texture_filter_anisotropic'); if (a && tekrar) g.texParameterf(g.TEXTURE_2D, a.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, g.getParameter(a.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); return t; };
+  m.kurulum(() => {
+    R = { g: m.derle(GV, GF), a: m.derle(VS, FS), vao: g.createVertexArray(), d: {} }; g.bindVertexArray(R.vao); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, V.veri, g.STATIC_DRAW); for (const [i, n, t, nr, o] of [[0, 3, g.SHORT, true, 0], [1, 3, g.BYTE, true, 8], [2, 2, g.UNSIGNED_SHORT, true, 12], [3, 4, g.UNSIGNED_BYTE, false, 16], [4, 4, g.UNSIGNED_BYTE, true, 20]]) { g.enableVertexAttribArray(i); g.vertexAttribPointer(i, n, t, nr, 24, o); }
+    g.bindBuffer(g.ELEMENT_ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ELEMENT_ARRAY_BUFFER, sira, g.STATIC_DRAW); g.bindVertexArray(null); for (const [ad, k] of Object.entries(P.d)) R.d[ad] = doku(k, ad.startsWith('cim')); R.yazi = doku(yazi); R.taze = true;
+  });
+  /** Maçın sırt yazıları: l = [{ad, no}], sıra oyuncunun hücresidir. Göğüste takımın yazısı durur. */
+  function adlar(l) { yaziVar = l; const c = yazi.getContext('2d'); c.clearRect(0, 0, 2048, 1024); c.fillStyle = '#fff'; c.textAlign = 'center'; c.textBaseline = 'middle'; l.forEach(({ ad, no }, i) => { const x = (i % 10) * 204.8 + 102.4; const y = Math.floor(i / 10) * 232; let p = 40; const A = ad.toLocaleUpperCase('tr'); do { c.font = `700 ${p}px Barlow,sans-serif`; p -= 2; } while (c.measureText(A).width > 190 && p > 14); c.fillText(A, x, y + 30); c.font = '800 178px Barlow,sans-serif'; c.fillText(no, x, y + 142); }); c.font = '800 56px Barlow,sans-serif'; if ('letterSpacing' in c) c.letterSpacing = '8px'; c.fillText('GARAJ', 256, 994); if ('letterSpacing' in c) c.letterSpacing = '0px'; if (R) R.taze = true; }
+  document.fonts?.load?.('800 40px Barlow').then(() => yaziVar && adlar(yaziVar), () => {});
+  const hucre = (i) => (i < 0 ? [-1, 0, 0.1, 0.2266] : [((i % 10) * 204.8) / 2048, (Math.floor(i / 10) * 232) / 1024, 0.1, 0.2266]);
+  let L = []; const M = Array.from({ length: 48 }, () => new Float32Array(240)); const tek = (x) => g.drawElements(g.TRIANGLES, x[1], g.UNSIGNED_SHORT, x[0] * 2);
+  const gorunur = (pv, x) => { const a = x.m; const w = pv[3] * a[12] + pv[7] * 1 + pv[11] * a[14] + pv[15]; if (w < -1) return false; const q = pv[0] * a[12] + pv[4] * 1 + pv[8] * a[14] + pv[12]; return Math.abs(q) < w + 3; };
+  return {
+    V, cim: () => [R.d['cim.webp'], R.d['cim-n.webp']], adlar,
+    /** Karenin insanları: {m: yer matrisi, T: duruş, f: forma renkleri, y: yüz (yuzSec), no: yazı hücresi ya da −1}. */
+    kare(l) { L = l.slice(0, 48); L.forEach((x, i) => { x.ke = kemik3(V, x.T, M[i]); }); },
+    golge(gm) { g.useProgram(R.g.p); const u = R.g.u; g.uniformMatrix4fv(u.uPV, false, gm); g.bindVertexArray(R.vao); for (const x of L) { if (!gorunur(gm, x)) continue; g.uniform4fv(u['uKe[0]'], x.ke); g.uniformMatrix4fv(u.uM, false, x.m); tek(TEK); } g.bindVertexArray(null); },
+    yere(pv, isik) { g.useProgram(R.g.p); const u = R.g.u; g.bindVertexArray(R.vao); for (const x of L) { if (!gorunur(pv, x)) continue; g.uniform4fv(u['uKe[0]'], x.ke); g.uniformMatrix4fv(u.uM, false, x.m); yassi(x.m[12], x.m[14]).forEach(([y, k], i) => { isik(i); g.uniformMatrix4fv(u.uPV, false, carp4(pv, y)); g.uniform1f(u.uKoyu, k); tek(TEK); }); } g.bindVertexArray(null); },
+    ciz(q) {
+      if (R.taze) { R.taze = false; g.activeTexture(g.TEXTURE0); g.bindTexture(g.TEXTURE_2D, R.yazi); g.pixelStorei(g.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); g.texImage2D(g.TEXTURE_2D, 0, g.RGBA, g.RGBA, g.UNSIGNED_BYTE, yazi); g.generateMipmap(g.TEXTURE_2D); }
+      g.useProgram(R.a.p); const { u } = R.a; g.uniformMatrix4fv(u.uPV, false, q.pv); g.uniformMatrix4fv(u.uGM, false, q.gm); g.uniform1f(u.uPay, q.pay); for (const [a, b] of [['uGoz', q.goz], ['uGun', q.gun], ['uGunR', q.gunR], ['uUst', q.ust], ['uAlt', q.alt]]) g.uniform3fv(u[a], b); ['uD', 'uNr', 'uMs', 'uNo', 'uGo'].forEach((a, i) => g.uniform1i(u[a], i)); const bag = (i, t) => { g.activeTexture(g.TEXTURE0 + i); g.bindTexture(g.TEXTURE_2D, t); }; bag(3, R.yazi); bag(4, q.golgeDoku); g.bindVertexArray(R.vao);
+      const l = L.filter((x) => gorunur(q.pv, x)).map((x) => ({ x, d: q.duz ?? yakinlik(Math.hypot(x.m[12] - q.goz[0], 1 - q.goz[1], x.m[14] - q.goz[2]), q.aci ?? 0.7) + (q.sade ?? 0) })); const govde = (ad) => { bag(0, R.d[`${ad}.webp`]); bag(1, R.d[`${ad}-n.jpg`]); bag(2, R.d[`${ad}-m.jpg`]); }; const kisi = ({ x, d }) => { g.uniform4fv(u['uKe[0]'], x.ke); g.uniformMatrix4fv(u.uM, false, x.m); g.uniform1f(u.uAy, d < 2 ? 1 : 0); g.uniform3fv(u.uTen, x.y.ten); return Math.min(2, d); };
+      govde('g'); g.uniform1f(u.uBas, 0); g.uniform1f(u.uAt, 0); for (const y of l) { const { x } = y; const d = kisi(y); const { f } = x; g.uniform3fv(u.uA, f.A); g.uniform3fv(u.uB, f.B); g.uniform3fv(u.uSo, f.S); g.uniform3fv(u.uCo, f.C); g.uniform3fv(u.uNr2, f.Y); g.uniform1f(u.uDe, f.D); g.uniform1f(u.uKap, x.kap ? 1 : 0); g.uniform1f(u.uBi, x.f.kaleci ? BILEK : 9); g.uniform3fv(u.uKr, KRAMP[x.y.kramp]); g.uniform4fv(u.uNk, hucre(x.no)); tek(V.parca.govde[d]); }
+      g.uniform1f(u.uBas, 1); for (const b of ['kisa', 'rasta', 'sakal', 'dalga']) { const k = l.filter(({ x }) => x.y.bas === b); if (!k.length) continue; govde(b); for (const y of k) { const d = kisi(y); g.uniform3fv(u.uSac, y.x.y.sac); tek(V.parca[b][d]); } if (b === 'rasta') { bag(0, R.d['tel.webp']); g.uniform1f(u.uAt, 1); for (const y of k) { const d = kisi(y); g.uniform1f(u.uAy, 0); g.uniform3fv(u.uSac, [1, 1, 1]); tek(V.parca.tel[d]); } g.uniform1f(u.uAt, 0); } }
+      g.bindVertexArray(null);
+    },
+  };
+}
+/** oyuncu3.js'teki forma tanımı → çizimdeki renkler. */
+const formaRengi = (f) => { const A = dogruRenk(f.a); const B = dogruRenk(f.b); return { A, B: f.kaleci ? A.map((x) => x * 0.45) : B, S: dogruRenk(f.sort ?? f.a), C: f.kaleci || f.desen === 'duz' ? A : B, D: DESEN_NO[f.desen] ?? 0, Y: yaziRengi(f), kaleci: !!f.kaleci }; };
+
+return { macYukle, yaziRengi, futbolKur, formaRengi };
+})();
+M["uc/hareket3.js"] = (() => {
+// Garaj Ligi 3B — maçtaki oyuncunun o anki duruşu (saf): koşu, vuruş, kafa, uçuş, sevinç, üzüntü ve kart kayıtlarından seçip karıştırır.
+const { yuru3, adimBoyu, vurus3, ayakYeri, ornek3, kar3, ekle3, UCUS, KAFA3, YERDE3, HAZIR3, UZGUN3, KART3 } = M["uc/insan3.js"];
+
+const ss = (u) => { const x = Math.max(0, Math.min(1, u)); return x * x * (3 - 2 * x); };
+const yeniDurum = () => ({ faz: 0, bek: 0 });
+const SUT = ['sut1', 'sut2', 'sut3']; const SEV = ['sevinc1', 'sevinc3', 'sevinc2', 'sevinc4', 'sevinc5']; const KUCUK = 1.25; // pas kaydı biraz hızlı oynar
+const vurAd = (k) => (k.sut ? SUT[Math.abs(k.tur) % 3] : 'pas');
+/** x: {v: m/sn, dt, tek: oyuncu sırası, hazir: 0–1 kaleci bekleyişi, vur: {t: temasa göre saniye, sut, kafa, tur}, dal: {t: başlangıçtan saniye, yon, y}, yerde, uzgun, kart: 0–1, sevinc: saniye, bas: başın topa dönüşü (radyan)} */
+function oyuncuDurusu(V, q, x) {
+  const { v, dt, tek = 0 } = x; if (v > 0.25) q.faz = (q.faz + (v * dt) / adimBoyu(V, v)) % 1; else q.bek += dt; let T = yuru3(V, v, q.faz, q.bek, tek);
+  if (x.hazir) T = kar3(T, HAZIR3(V), x.hazir); if (x.bas) { const a = Math.max(-0.9, Math.min(0.9, x.bas)); ekle3(V, T, 'Neck', [0, a * 0.45, 0]); ekle3(V, T, 'Head', [0, a * 0.45, 0]); }
+  const k = x.vur; if (k) { if (k.kafa) { const u = k.t / 0.36; if (Math.abs(u) < 1.2) T = kar3(T, KAFA3(V, Math.max(-1, Math.min(1, u))), ss((1.2 - Math.abs(u)) * 3)); } else { const h = k.sut ? 1 : KUCUK; const w = ss((k.t + 0.5) * 5) * ss((0.72 - k.t) * 3.4); if (w > 0) T = kar3(T, vurus3(V, vurAd(k), k.t * h), w * (k.sut || v < 5 ? 1 : 0.85)); } }
+  if (x.dal) { const { t, yon, y } = x.dal; T = UCUS(V, yon, y, Math.max(0, Math.min(1, t / 0.42))); if (yon && t > 0.42) T[1] += (0.2 - T[1]) * ss((t - 0.42) / 0.3); }
+  if (x.yerde) T = kar3(T, YERDE3(V), x.yerde); if (x.sevinc !== undefined) { const ad = SEV[tek % SEV.length]; const H = V.hareket[ad]; const u = H.n / H.fps - 0.2; const t = x.sevinc + 0.5 + (tek % 3) * 0.3; const z = t % (2 * u); T = kar3(T, ornek3(V, ad, z < u ? z : 2 * u - z), ss(x.sevinc * 3.5)); } if (x.uzgun) T = kar3(T, UZGUN3(V), x.uzgun); if (x.kart) T = kar3(T, KART3(V), x.kart); return T;
+}
+/** Oyuncunun topa göre payı [yan, ileri]: top ayağının ucunda kalsın diye beden bu kadar geride çizilir. */
+function ayakPayi(V, { vur, top }) { if (vur && !vur.kafa && vur.t > -0.45 && vur.t < 0.5) return ayakYeri(V, vurAd(vur)); return top ? [-0.1, 0.58] : [0, 0]; }
+
+return { yeniDurum, oyuncuDurusu, ayakPayi };
+})();
 M["uc/sahne3.js"] = (() => {
 // Garaj Ligi 3B — tek tuval, dört sahne: canlı maç, kadro sahası, kulüp vitrini, kupa töreni. WebGL2 yoksa null döner, ekranlar 2B kalır.
 const { KUPALAR } = M["kupa.js"];
@@ -2587,6 +2808,10 @@ const { kurgula, yerlesim } = M["uc/kurgu.js"];
 const { formalar, kulupFormasi, kaleciFormasi, oyuncuAgi, noYeri, kosu, vurus, kafa, ucus, HAZIR, sevinc, yerde, poz, kartKaldir, karistirDurus, iskelet } = M["uc/oyuncu3.js"];
 const { sirtNo, bantYeri } = M["uc/futbolcu.js"];
 const { noYaz } = M["gorev.js"];
+const { kisaAd } = M["anlatim.js"];
+const { macYukle, futbolKur, formaRengi } = M["uc/futbol3.js"];
+const { oyuncuDurusu, yeniDurum, ayakPayi } = M["uc/hareket3.js"];
+const { yuzSec, yerler } = M["uc/insan3.js"];
 const { yerNoktasi } = M["dizi.js"];
 const { kis } = M["ortak.js"];
 
@@ -2602,10 +2827,10 @@ function sahneKur() {
   const el = document.createElement('canvas'); el.className = 'uc3'; el.setAttribute('aria-hidden', 'true'); let m; try { m = motorKur(el); } catch { m = null; } if (!m) return null;
   const S = statKur(m, () => uyan()); const no = noDoku(m); const I = yerlestir(0, 0, 0); const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const A = { bant: m.ag(sekil().torna([[0.05, -0.034], [0.069, -0.034], [0.073, -0.027], [0.073, 0.027], [0.069, 0.034], [0.05, 0.034]], [0x15131f, 0x15131f, 0xffd52e, 0x15131f, 0x15131f], 24).bitir()), top: m.ag(topModeli()), kupa: m.ag(kupaModeli()), tk: m.ag(tkModeli()), no: m.ag(sekil().yuzey(1, 6, (u, w) => [1 - w * 2, u * 2 - 1, (1 - (1 - w * 2) ** 2) * -0.35], 0xffffff).bitir()), taban: m.ag(sekil().torna([[0, 0], [1.25, 0], [1.3, 0.05], [1.25, 0.2], [1.15, 0.24], [0, 0.24]], 0x2a244f, 48).bitir()), halka: m.ag(sekil().simit(0, 0, 0, 1, 0.05, 0xffffff).bitir()), koni: m.ag(sekil().torna([[0, 0], [1.1, 0], [1.1, 0.14], [0.72, 0.16], [0.12, 1.9], [0, 1.95]], 0xff7a1a, 20).bitir()), kart: m.ag(sekil().kutu(0, 0, 0, 0.16, 0.24, 0.015, 0, 0xffffff).bitir()) };
-  let kip = null; let raf = 0; let son = 0; let kapali = false; let pv = I; const sonYer = new Map(); // oyuncunun kadro sahasında son durduğu yer: değişiklikte oradan koşar
+  let kip = null; let raf = 0; let son = 0; let kapali = false; let pv = I; let F3 = null; let f3Is = null; /* gerçekçi futbolcular: dosyaları maç açılınca iner, olmazsa eski oyuncular kalır */ const sonYer = new Map(); // oyuncunun kadro sahasında son durduğu yer: değişiklikte oradan koşar
 
   const kisi = (l, ag, M, durus, n, kap = false) => { const { ke, sirt } = iskelet(durus); if (kap) l.push({ a: A.bant, m: carp4(M, bantYeri(ke)), p: 0.2 }); for (const a of ag) l.push({ a, m: M, ke, p: 0.18 }); if (n !== null && n !== undefined) l.push({ a: A.no, m: carp4(M, sirtNo(sirt, noYeri())), d: no, dk: [(n % 10) / 10 + 0.004, Math.floor((n % 100) / 10) / 10, 0.092, 0.1], dm: 2, p: 0.1, g: false }); };
-  const bas = (l, goz, hedef, aci, r = 24, golge = hedef, isik = ISIK, tr = null) => { const o = (el.clientWidth || 1) / (el.clientHeight || 1); const a = o < 1 ? 2 * Math.atan(Math.tan(aci / 2) / Math.sqrt(o)) : aci; pv = carp4(perspektif(a, o, 0.4, 300), bakis(goz, hedef)); m.ciz({ ...isik, pv, goz, golge: { m: golge, r }, l, tr: { renk: S.renk(), z: tr?.z ?? 0, cos: tr?.cos ?? 0.15 } }); };
+  const bas = (l, goz, hedef, aci, r = 24, golge = hedef, isik = ISIK, tr = null, ek = null) => { const o = (el.clientWidth || 1) / (el.clientHeight || 1); const a = o < 1 ? 2 * Math.atan(Math.tan(aci / 2) / Math.sqrt(o)) : aci; pv = carp4(perspektif(a, o, 0.4, 300), bakis(goz, hedef)); m.ciz({ ...isik, pv, goz, golge: { m: golge, r }, l, tr: { renk: S.renk(), z: tr?.z ?? 0, cos: tr?.cos ?? 0.15 }, aci: a, ...ek }); };
   /** Dünya noktası → tuval üstünde yüzde [x, y] */
   const nokta = (p) => { const [x, y] = uygula(pv, p); return [(x + 1) * 50, (1 - y) * 50]; };
   const kare = (n) => { raf = 0; if (kapali || !kip) return; const dt = Math.min(0.1, (n - son) / 1000); son = n; const devam = el.isConnected ? kip(n / 1000, dt) : false; if (devam && !raf) raf = requestAnimationFrame(kare); };
@@ -2615,8 +2840,10 @@ function sahneKur() {
   // ---------- Canlı maç ----------
   function mac(mc, kulupler, { bildir }) {
     const k = kurgula(mc); const [E, D] = [mc.e, mc.d].map((i) => kulupler[i]); S.takimlar(E, D, mc.kupa ? KUPALAR[mc.kupa].ad.toLocaleUpperCase('tr') : undefined); const F = formalar(E, D); const uzak = F.map((f) => [oyuncuAgi(m, f.kaleci), oyuncuAgi(m, f.saha)]); const hakemAg = oyuncuAgi(m, { a: '#101318', b: '#ffd23f', desen: 'kol', sort: '#101318' });
+    f3Is ??= macYukle().then((P) => { if (!kapali) { F3 = futbolKur(m, P); uyan(); } }).catch((e) => { f3Is = null; console.warn('Gerçekçi oyuncular açılmadı:', e); });
+    const R3 = { f: F.map((f) => [formaRengi(f.kaleci), formaRengi(f.saha)]), hakem: formaRengi({ a: '#101318', b: '#ffd23f', desen: 'kol', sort: '#101318' }), gorev: formaRengi({ a: '#d8f000', b: '#d8f000', desen: 'duz', sort: '#18152a' }) }; const hucre = new Map(); const yazi = []; for (let t = 0; t <= k.sure + 5; t += 5) for (const tk of [0, 1]) for (let s = 0; s < 11; s++) { const i = k.kim(t, tk, s); if (i === null || hucre.has(`${tk}|${i}`) || yazi.length > 39) continue; const o = [E, D][tk].oyuncular[i]; hucre.set(`${tk}|${i}`, yazi.length); yazi.push({ ad: kisaAd(o.ad), no: noYaz(o) }); } let yaziF = null; const yuz = new Map(); const yuzu = (ad) => { if (!yuz.has(ad)) yuz.set(ad, yuzSec(ad)); return yuz.get(ad); }; let sade = 0; let ort = 0.016; let sonSade = 0;
     const gorevAg = oyuncuAgi(m, { a: '#d8f000', b: '#d8f000', desen: 'duz', sort: '#18152a' });
-    const D_ = [0, 1].map(() => Array.from({ length: 11 }, () => ({ p: null, yaw: 0, ph: Math.random() * 6, v: 0 }))); const H = { p: null, yaw: 0, ph: 0, v: 0 }; let v = 0; let hiz = 1; let sonX = null; let sonT = 0; let kam = null; let cos = 0.25; let bitti = false; let gorSay = 0; let durak = false; let sessiz = false; const TUR = 4.6; let acilis = sakin ? 0 : TUR; // maç, statı gösteren kısa bir turla açılır
+    const D_ = [0, 1].map(() => Array.from({ length: 11 }, () => ({ p: null, yaw: 0, ph: Math.random() * 6, v: 0, d: yeniDurum(), pay: [0, 0] }))); const H = { p: null, yaw: 0, ph: 0, v: 0, d: yeniDurum() }; let v = 0; let hiz = 1; let sonX = null; let sonT = 0; let kam = null; let cos = 0.25; let bitti = false; let gorSay = 0; let durak = false; let sessiz = false; const TUR = 4.6; let acilis = sakin ? 0 : TUR; // maç, statı gösteren kısa bir turla açılır
     const aci = (d, h, u) => { const f = ((h - d + PI * 3) % (PI * 2)) - PI; return d + f * u; };
     const yuru = (q, h, dt, sifir, sinir) => { if (sifir || !q.p) { q.p = [...h]; q.v = 0; return; } const dx = h[0] - q.p[0]; const dz = h[1] - q.p[1]; const u = Math.hypot(dx, dz); const g = Math.min(u, sinir * dt); if (u > 1e-4) { q.p[0] += dx / u * g; q.p[1] += dz / u * g; } const hz = dt > 0 ? g / dt : 0; q.v += (hz - q.v) * Math.min(1, dt * 7); q.dx = dx; q.dz = dz; q.ph += q.v * dt * 1.75; };
     const adim = (n, dt0) => {
@@ -2627,7 +2854,8 @@ function sahneKur() {
       if (kes || !kam) kam = [...goz, ...hedef]; else { const u = Math.min(1, dt0 * (x.kam ? 6 : 2.6) * (x.kam ? 1 : Math.max(1, hiz * 0.8))); [...goz, ...hedef].forEach((q, i) => { kam[i] += (q - kam[i]) * u; }); } goz = kam.slice(0, 3); hedef = kam.slice(3);
       if (acilis > 0 && !sessiz) { const u = ss(1 - acilis / TUR); const a = 0.95 - u * 0.95; const R = 46 - u * 17; const G = [Math.sin(a) * R, 25 - u * 17.4, Math.cos(a) * R * 0.86]; const Hd = [-14 * (1 - u), 7 - u * 3.8, -14 + u * 4]; const w = ss((u - 0.7) / 0.3); goz = G.map((q, i) => q + (goz[i] - q) * w); hedef = Hd.map((q, i) => q + (hedef[i] - q) * w); fov = 0.86 - u * 0.2; }
       if (gol && !sakin && t - gol.t < 0.5) { const q = (0.5 - (t - gol.t)) * 0.16; hedef[1] += Math.sin(n * 60) * q; }
-      S.ciz(l, { z: n, cos, goz, pankart: t < 6 ? ss(3 - t * 0.5) : gol && gol.x.t === 0 ? ss((t - gol.t) * 2) : 0 });
+      const f3 = F3; const L3 = []; if (f3) { if (yaziF !== f3) { yaziF = f3; f3.adlar(yazi); } if (!sessiz && dt0 > 0) { ort += (dt0 - ort) * 0.03; if (ort > 0.045 && n - sonSade > 4) { sonSade = n; if (++sade > 2) { F3 = null; console.warn('Cihaz yavaş; sade oyuncularla sürüyor'); } } } }
+      S.ciz(l, { gercek: !!f3, z: n, cos, goz, pankart: t < 6 ? ss(3 - t * 0.5) : gol && gol.x.t === 0 ? ss((t - gol.t) * 2) : 0 });
       const yakinS = x.kam === 'sevinc' ? x : null;
       for (const tk of [0, 1]) for (let s = 0; s < 11; s++) {
         const i = k.kim(t, tk, s); if (i === null) continue; const o = [E, D][tk].oyuncular[i]; const Q = k.oyuncu(A0, tk, s); const q = D_[tk][s]; const w = dunya(Q.p); const acil = Q.k || (Q.b && Q.b.t - t < 0.5); yuru(q, w, dt, sifir, acil ? 15 : 8.4); const di = [...q.p]; let yaw = q.v > 0.9 && (q.dx || q.dz) ? Math.atan2(q.dx, q.dz) : Math.atan2(B[0] - di[0], B[2] - di[1]); let P = kosu(q.v, q.ph, Math.sin(n * 2 + s));
@@ -2635,14 +2863,20 @@ function sahneKur() {
         const y = k.dal.find((z) => z.tk === tk && !s && t >= z.t - 0.7 && t < z.bit); if (!s && Math.abs(b[0] - (tk ? 50 : -50)) < 32 && q.v < 3.5) P = karistirDurus(P, HAZIR, 0.85);
         let ek = 0; if (y) { yaw = Math.atan2(-y.d * sg, 0); const u = kis((t - y.t) / 0.42, 0, 1); const yn = y.yon ? (y.yon * y.d > 0 ? -1 : 1) : 0; P = ucus(yn, y.y, u); if (yn && t > y.t + 0.42) { const z = ss((t - y.t - 0.42) / 0.3); P[1] = P[1] + (0.2 - P[1]) * z; P[4] = P[4] + (Math.sign(P[4]) * 1.5 - P[4]) * z; } }
         const an = Q.k; if (an?.yerde) { P = karistirDurus(P, yerde, ss((t - an.t) * 4)); yaw = 0.6; } if (an?.sevinc || (Q.b?.sevinc && Q.b.t - t < 2.2)) { const z = an?.sevinc ? 1 : 0.6; const j = sevinc(n, s); P = an?.sevinc ? karistirDurus(P, j, ss((t - an.t) * 4)) : P.map((r, e) => (e >= 7 && e < 13 ? r + (j[e] - r) * z : r)); if (an?.sevinc) yaw = Math.atan2(goz[0] - di[0], goz[2] - di[1]) + (s % 3 - 1) * 0.5; }
-        q.yaw = sifir ? yaw : aci(q.yaw, yaw, Math.min(1, dt * 11 + (durak ? 0 : 0.02))); const yk = yakinS && Math.hypot(di[0] - goz[0], di[1] - goz[2]) < 14; kisi(l, yk ? oyuncuAgi(m, s ? F[tk].saha : F[tk].kaleci, true) : uzak[tk][s ? 1 : 0], yerlestir(di[0], ek, di[1], 0, q.yaw, 0), P, noYaz(o), mc.kap?.[tk] === i);
+        q.yaw = sifir ? yaw : aci(q.yaw, yaw, Math.min(1, dt * 11 + (durak ? 0 : 0.02))); if (f3) {
+          const vur = kv ? { t: t - kv.t2, sut: !!kv.sut, kafa: !!kv.kafa, tur: Math.floor(kv.t2 * 7) + s } : null; const sahibi = k.sahip(t); const topta = !vur && !y && sahibi && sahibi[0] === tk && sahibi[1] === s && B[1] < 0.5; const [ax, az] = ayakPayi(f3.V, { vur, top: topta }); const hv = vur && (ax || az) ? 1 : topta ? 0.8 : 0; const c = Math.cos(q.yaw); const e = Math.sin(q.yaw); const tb = vur ? (() => { const z = k.top(kv.t2); return [z[0] * sg, z[2] * sg]; })() : [B[0], B[2]]; const he = hv ? [(tb[0] - (ax * c + az * e) - di[0]) * hv, (tb[1] - (-ax * e + az * c) - di[1]) * hv] : [0, 0]; const u = sifir ? 1 : Math.min(1, dt * 9); for (const j of [0, 1]) q.pay[j] += (kis(he[j], -1.4, 1.4) - q.pay[j]) * u;
+          const sev = an?.sevinc ? t - an.t : undefined; const uz = gol && gol.x.t !== tk && sev === undefined ? ss((t - gol.t - 0.6) * 1.2) : 0; const fy = yuzu(o.ad); const bk = Math.atan2(B[0] - di[0], B[2] - di[1]) - q.yaw;
+          const T = oyuncuDurusu(f3.V, q.d, { v: q.v, dt, tek: s + tk * 11, hazir: !s && !y && Math.abs(b[0] - (tk ? 50 : -50)) < 32 && q.v < 3.5 ? 0.9 : 0, vur, dal: y ? { t: t - y.t, yon: y.yon ? (y.yon * y.d > 0 ? -1 : 1) : 0, y: y.y } : null, yerde: an?.yerde ? ss((t - an.t) * 4) : 0, sevinc: sev, uzgun: uz, bas: y || sev !== undefined || an?.yerde ? 0 : ((bk + PI * 3) % (PI * 2)) - PI });
+          L3.push({ m: yerlestir(di[0] + q.pay[0], ek, di[1] + q.pay[1], 0, q.yaw, 0, fy.boy), T, f: R3.f[tk][s ? 1 : 0], y: fy, no: hucre.get(`${tk}|${i}`) ?? -1, kap: mc.kap?.[tk] === i }); continue;
+        }
+        const yk = yakinS && Math.hypot(di[0] - goz[0], di[1] - goz[2]) < 14; kisi(l, yk ? oyuncuAgi(m, s ? F[tk].saha : F[tk].kaleci, true) : uzak[tk][s ? 1 : 0], yerlestir(di[0], ek, di[1], 0, q.yaw, 0), P, noYaz(o), mc.kap?.[tk] === i);
       }
-      const hk = k.hakem.find((z) => t > z.t - 1.6 && t < z.bit); const hh = hk ? dunya(hk.p) : [wide[0] * 0.96 - 5 * sg, B[2] * 0.5 + 7 * sg]; yuru(H, hh, dt, sifir, 9); const hd = hk ? dunya(hk.yon) : [B[0], B[2]]; H.yaw = aci(H.yaw, H.v > 1.2 ? Math.atan2(H.dx, H.dz) : Math.atan2(hd[0] - H.p[0], hd[1] - H.p[1]), 0.2); const el_ = hk ? ss((t - hk.t) * 5) : 0; const HM = yerlestir(H.p[0], 0, H.p[1], 0, H.yaw, 0); kisi(l, hakemAg, HM, karistirDurus(kosu(H.v, H.ph), kartKaldir, el_), null); if (el_ > 0.5) l.push({ a: A.kart, m: carp4(HM, yerlestir(-0.24, 2.05, 0.12, 0.15, 0, 0.08)), r: hk.renk, i: 0.5, p: 0.3 });
-      for (const [px, pz, yw] of GOREVLI) if (Math.abs(px - goz[0]) < 50) kisi(l, gorevAg, yerlestir(px, 0, pz, 0, yw, 0), poz(n * 0.6 + px), null);
+      const hk = k.hakem.find((z) => t > z.t - 1.6 && t < z.bit); const hh = hk ? dunya(hk.p) : [wide[0] * 0.96 - 5 * sg, B[2] * 0.5 + 7 * sg]; yuru(H, hh, dt, sifir, 9); const hd = hk ? dunya(hk.yon) : [B[0], B[2]]; H.yaw = aci(H.yaw, H.v > 1.2 ? Math.atan2(H.dx, H.dz) : Math.atan2(hd[0] - H.p[0], hd[1] - H.p[1]), 0.2); const el_ = hk ? ss((t - hk.t) * 5) : 0; const HM = yerlestir(H.p[0], 0, H.p[1], 0, H.yaw, 0); let kartYer = [-0.24, 2.05, 0.12]; if (f3) { const T = oyuncuDurusu(f3.V, H.d, { v: H.v, dt, tek: 5, kart: el_ }); const e = yerler(f3.V, T)[f3.V.no['R Hand']]; kartYer = [e[0], e[1] + 0.2, e[2] + 0.04]; L3.push({ m: HM, T, f: R3.hakem, y: yuzu('hakem'), no: -1 }); } else kisi(l, hakemAg, HM, karistirDurus(kosu(H.v, H.ph), kartKaldir, el_), null); if (el_ > 0.5) l.push({ a: A.kart, m: carp4(HM, yerlestir(...kartYer, 0.15, 0, 0.08, f3 ? 0.55 : 1)), r: hk.renk, i: 0.5, p: 0.3 });
+      for (const [px, pz, yw] of GOREVLI) if (Math.abs(px - goz[0]) < 50) if (f3) L3.push({ m: yerlestir(px, 0, pz, 0, yw, 0), T: oyuncuDurusu(f3.V, yeniDurum(), { v: 0, dt: n, tek: Math.abs(px) }), f: R3.gorev, y: yuzu(`görevli ${px}${pz}`), no: -1 }); else kisi(l, gorevAg, yerlestir(px, 0, pz, 0, yw, 0), poz(n * 0.6 + px), null);
       if (x.kam && b[1] > 0.25) for (let i = 1; i < 7; i++) { const q = k.top(t - i * 0.022); l.push({ a: A.top, m: yerlestir(q[0] * sg, Math.max(0.12, q[1]), q[2] * sg, 0, 0, 0, 0.11 * (1 - i * 0.1)), i: 0.8, s: 0.26 - i * 0.036, g: false }); }
-      const don = (B[0] + B[2]) * 2.6; l.push({ a: A.top, m: yerlestir(B[0], Math.max(0.12, B[1]), B[2], B[2] * 3, don, 0, x.kam ? 0.12 : 0.19), p: 0.5, i: 0.12 });
+      const don = (B[0] + B[2]) * 2.6; l.push({ a: A.top, m: yerlestir(B[0], Math.max(0.12, B[1]), B[2], B[2] * 3, don, 0, x.kam ? 0.12 : f3 ? 0.15 : 0.19), p: 0.5, i: 0.12 }); const topL = l.at(-1);
       const sh = !x.kam && k.sahip(t); if (sh && sh[1] >= 0) { const q = D_[sh[0]][sh[1]].p; if (q) l.push({ a: A.halka, m: yerlestir(q[0], 0.06, q[1], PI / 2, 0, 0, 0.85), r: sh[0] ? 0xffffff : 0xffbc00, i: 0.9, g: false }); }
-      bas(l, goz, hedef, fov, x.kam ? 17 : 32, [hedef[0], 0, hedef[2]], ISIK, { z: n, cos }); if (sessiz) return false;
+      const sal = gol ? t - gol.t : -1; if (f3) f3.kare(L3); bas(l, goz, hedef, fov, x.kam ? 17 : 32, [hedef[0], 0, hedef[2]], ISIK, { z: n, cos }, f3 ? { h: f3, cim: f3.cim(), yg: [topL, { a: S.A.direk, m: I }], sade, file: sal >= 0 && sal < 2.5 ? [Math.sign(B[0]) * 54.6, kis(B[1], 0.3, 2), B[2], Math.exp(-sal * 1.9) * Math.cos(sal * 9)] : null } : null); if (sessiz) return false;
       const yeni = []; while (gorSay < k.gor.length && (k.gor[gorSay].t <= t || v >= k.sure) && (!x.tekrar || v >= k.sure)) yeni.push(k.gor[gorSay++].x); const ad = sh && sh[1] >= 0 ? (() => { const i = k.kim(t, ...sh); const q = D_[sh[0]][sh[1]].p; return i === null || !q ? null : { t: sh[0], i, yer: nokta([q[0], 2.35, q[1]]) }; })() : null;
       bildir({ acilis: acilis > 0.5, dk: k.dk(t), yeni, tekrar: !!x.tekrar, gol: gol && t - gol.t < 4 ? gol.x : null, ad, kam: x.kam }); if (v >= k.sure && !bitti) { bitti = true; bildir({ bitti: true }); } return !bitti && !durak;
     };
@@ -3054,35 +3288,6 @@ function kimyaKarti(s, { esc }) {
 }
 
 return { yasYaz, YILDIZ_SIMGE, yildizi, kimyaKarti };
-})();
-M["anlatim.js"] = (() => {
-// Garaj Ligi — maç anlatımı: olayı Türkçe cümleye çevirir (saf).
-const { KULUPLER } = M["kadro.js"];
-const { karma } = M["ortak.js"];
-
-const OZEL = { 'Hwang Ui-jo': 'Hwang', 'Oh Hyeon-gyu': 'Oh', 'Paulo Victor': 'Paulo Victor', 'Dia Saba': 'Dia Saba', 'Barış Alper Yılmaz': 'B. A. Yılmaz', 'Kartal Kayra Yılmaz': 'K. K. Yılmaz', 'Omar Ben Ali': 'Ben Ali', 'Mortadha Ben Ouanes': 'Ben Ouanes', 'Jawad El Yamiq': 'El Yamiq', 'Sidny Lopes Cabral': 'Lopes Cabral', 'Tiago Djaló': 'Djaló', 'Mert Hakan Yandaş': 'M. H. Yandaş', 'İrfan Can Kahveci': 'İ. C. Kahveci', 'İrfan Can Eğribayat': 'Eğribayat', 'Emre Kılınç': 'Kılınç', 'Prince Martor': 'Martor', 'Yasin Özcan': 'Y. Özcan', 'Salih Özcan': 'S. Özcan', 'Mücahit İbrahimoğlu': 'Mü. İbrahimoğlu', 'Melih İbrahimoğlu': 'Me. İbrahimoğlu' };
-const kisaAd = (ad) => OZEL[ad] ?? ad.split(' ').at(-1);
-
-const SOZ = {
-  gol: {
-    pas: ['{o} paslaşmanın sonunda topu ağlara bıraktı!', 'Sabırlı atak, son dokunuş {o}. Gol!', 'Duvar pası, {o} kaleciyle karşı karşıya ve gol!'], kontra: ['Üç pasta kaleye indiler, {o} affetmedi!', 'Savunmanın arkasına koşan {o} golü attı!', 'Topu kaptılar, {o} boş alanı buldu ve bitirdi!'],
-    kanat: ['Ortaya {o} yükseldi, gol!', 'Kanattan gelen topu {o} tamamladı!', 'Çizgiye inildi, içeride {o} vurdu: gol!'], uzun: ['Uzun topu {o} indirdi ve vurdu, gol!', 'Seken topta en hızlı {o} davrandı, gol!', 'Uzun top savunmayı aştı, {o} soğukkanlı bitirdi!'], sut: ['{o} uzaktan çok sert vurdu, gol!', 'Ceza sahası dışından {o}! Top doksanda!', 'Kaleci uzanamadı, {o} köşeyi uzaktan buldu!'],
-  },
-  frikik: ['Frikikte topun başında {o}, barajın üstünden ağlara! Gol!', '{o} frikiği doğrudan köşeye gönderdi, gol!'], korner: ['Kornerden gelen topa {o} yükseldi, gol!', 'Korner ortasında en iyi {o} yükseldi, kafayla gol!'],
-  penalti: ['Penaltıda topun başına {o} geçti, köşeyi buldu: gol!', '{o} penaltıyı gole çevirdi!'], kurtaris: ['{o} vurdu, kaleci {o2} çıkardı.', '{o2} gole izin vermedi, {o} başını tuttu.'],
-  direk: ['{o} vurdu, top direkten döndü!', 'Direk! {o} çok yaklaşmıştı.'], kacti: ['{o} vurdu, top auta gitti.', '{o} iyi yerden kaçırdı.', '{o} şutunda top üstten dışarıda.'],
-  sari: ['Sarı kart: {o}.'], ikinci: ['{o} ikinci sarıdan kırmızı gördü! Takımı {n} kişi eksik.'], kirmizi: ['{o} doğrudan kırmızı kart gördü! Takımı {n} kişi eksik.'],
-  sakat: ['{o} sakatlandı.'], eksik: ['Değişiklik yok, {o} çıkınca takım eksik kaldı.'], degis: ['{o} oyunda, {o2} çıktı.'],
-};
-const buyuk = (tur) => ['gol', 'penalti', 'ikinci', 'kirmizi'].includes(tur);
-function anlat(m, x) {
-  const k = [m.e, m.d][x.t]; const o = KULUPLER[k].oyuncular; const l = x.n ? SOZ[x.n] : x.tur === 'gol' ? SOZ.gol[m.t[x.t].tarz] : x.tur === 'kurtaris' && x.o2 == null ? ['{o} vurdu, savunma son anda çizgiden çıkardı.'] : SOZ[x.tur];
-  let s = l[karma(`${m.h}|${x.dk}|${x.o}`) % l.length].replace('{o}', kisaAd(o[x.o].ad)); if (s.includes('{o2}')) s = s.replace('{o2}', kisaAd((x.tur === 'kurtaris' ? KULUPLER[[m.e, m.d][1 - x.t]].oyuncular : o)[x.o2]?.ad ?? ''));
-  if (s.includes('{n}')) { const y = m.olay.indexOf(x); s = s.replace('{n}', ['bir', 'iki', 'üç', 'dört'][Math.max(1, m.olay.filter((z, i) => (y < 0 ? z.dk <= x.dk : i <= y) && z.t === x.t && ['ikinci', 'kirmizi', 'eksik'].includes(z.tur)).length) - 1] ?? 'çok'); }
-  return x.tur === 'gol' && x.o2 != null ? `${s} Asist: ${kisaAd(o[x.o2].ad)}.` : s;
-}
-
-return { kisaAd, buyuk, anlat };
 })();
 M["ui-gorev.js"] = (() => {
 // Garaj Ligi — Taktik sekmesindeki Görevler bölümü: kaptan, duran topçular ve forma numaraları (yalnız HTML üretir; ui.js dinler).
