@@ -8,13 +8,14 @@ import { carp4 } from '../oyunlar/gece/motor.js';
 import { sigdir } from '../parti/figur.js';
 import { figur, huzme, konfeti, tabela, sigan, birim } from '../parti/sahne.js';
 import { SIMGELER } from './simge-model.js';
+import { numarali } from './oyun-simge.js';
 import { simgeSigdir, parcalari } from './simge-uc.js';
 import { gunKati } from './gun-uc.js';
 
 const PI = Math.PI; const ACI = 0.5; const KAT = 8.6; const ASAGI = 0.37; // katın zemini ekranın altından bu oranda yukarıda durur
 const ALTIN = 0xffc531; const KREM = '#fffaf0'; const KOYU = '#14161b';
 const tekil = (f, r = 0xffffff, ry = 0.4, rx = 0.2) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: { m: yerlestir(0, 0, 0), r } }) });
-const EK = { tavla: tekil(DOSEME_MODEL[4]), pisti: tekil(DOSEME_MODEL[3]), batak: tekil(DOSEME_MODEL[3]), kapak: tekil(gazozKapagi), satranc: tekil(SATRANC.n, 0xf4ead2), dama: tekil(SATRANC.p, 0xd8402f), penalti: SIMGELER.mac, kacak: SIMGELER.kacaklastik };
+const EK = { tavla: tekil(DOSEME_MODEL[4]), pisti: tekil(DOSEME_MODEL[3]), batak: tekil(DOSEME_MODEL[3]), kapak: tekil(gazozKapagi), bilardo: tekil(() => numarali('8', 0x1b1c21)), satranc: tekil(SATRANC.n, 0xf4ead2), dama: tekil(SATRANC.p, 0xd8402f), penalti: SIMGELER.mac, kacak: SIMGELER.kacaklastik };
 const model = (oyun) => EK[oyun] ?? SIMGELER[oyun] ?? SIMGELER.salon; const hazir = new Map();
 /** Oyunun modelini p noktasına, yarı boyu b olacak biçimde koyar; kendi çevresinde salınır. */
 export function modelKoy(K, l, oyun, p, b, don) {

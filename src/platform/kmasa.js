@@ -14,6 +14,7 @@ import { sohbetKur } from './sohbet.js';
 import { SURELER, SURELER_101, KENDI_GECER } from '../masa/masa-mantik.js';
 import { atilacakTas } from '../masa/yuzbir.js';
 import { hedefi } from '../masa/kapak.js';
+import { sonucBekle } from './sonuc-bekle.js';
 import { davetAlani } from './davet.js';
 import { KMASA, KNEDEN, TOPLU, GEC, masaSuresi, sureliMi, sinir, yeterli, kmasaDurumu, kmasaOynat, oturanlar, karistir } from '../masa/kmasa-mantik.js';
 import { EKRAN } from './kmasa-ekran.js';
@@ -66,7 +67,7 @@ export function kmasaSayfasi(dis, id, ort = {}) {
   /** Kendiliğinden yürüyen işler. */
   function otomatik(m) {
     const { s } = o; const b = ben(); if (b < 0 || m.sonuc || bekleniyor || yolda) return; const n = o.kim.length;
-    if (s.bitti) { planla('sonuc', (['kapak', 'penalti'].includes(m.oyun) ? 3800 : 300) + b * 1500, async () => { const { s } = o; if (masa().sonuc || yolda || !s.bitti) return; const r = { pay: Object.fromEntries(o.kim.map((x, i) => [x.u, s.bitti.pay[i]])), neden: s.bitti.neden, yazan: aktifUye().id, z: ZAMAN }; try { await yaz(`${KOK}/${id}/sonuc`, KOK === 'kmasa' ? { ...r, kz: (s.bitti.kazanan ?? []).join('') } : r); } catch (e) { if (!masa().sonuc) await yaz(`${KOK}/${id}/sonuc`, r); else throw e; } }); /* kz: kazanan koltuklar; eski kurallar kabul etmezse onsuz yazılır */ return; }
+    if (s.bitti) { planla('sonuc', sonucBekle(m.oyun, s) + b * 1500, async () => { const { s } = o; if (masa().sonuc || yolda || !s.bitti) return; const r = { pay: Object.fromEntries(o.kim.map((x, i) => [x.u, s.bitti.pay[i]])), neden: s.bitti.neden, yazan: aktifUye().id, z: ZAMAN }; try { await yaz(`${KOK}/${id}/sonuc`, KOK === 'kmasa' ? { ...r, kz: (s.bitti.kazanan ?? []).join('') } : r); } catch (e) { if (!masa().sonuc) await yaz(`${KOK}/${id}/sonuc`, r); else throw e; } }); /* kz: kazanan koltuklar; eski kurallar kabul etmezse onsuz yazılır */ return; }
     if (TOPLU[m.oyun]) { if (simdi() >= o.bitis) planla('sure', 1500 * b, () => oyna('x|0', [], true)); return; }
     if (GEC[m.oyun]) { if (simdi() >= o.bitis && o.bekleyen.length) { const sira = o.bekleyen.includes(b) ? b : o.bekleyen[0]; const k = o.n; planla(`gec${k}`, sira === b ? 200 : 2500 + b * 1500, async () => { if (o.n === k && simdi() >= o.bitis) await oyna(`o|${sira}`, [], true); }); } return; } // gizli bilgi yok: sırayı herkes tamamlayabilir
     if (o.dusur > o.bitis && simdi() >= o.dusur && o.bekleyen.length && !o.bekleyen.includes(b)) { const k = o.n; const [i] = o.bekleyen; planla(`dus${k}`, 1500, async () => { if (o.n === k && o.bekleyen.includes(i)) await oyna(`x|${i}`, [], true); }); } // turnuvada dönmeyen rakip kendiliğinden düşer

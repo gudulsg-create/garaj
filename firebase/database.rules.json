@@ -385,7 +385,7 @@
      ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && !newData.child('s').exists()",
      ".validate": "newData.hasChildren(['o', 'b', 'n', 'z']) && $id.length <= 24",
      "o": {
-      ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|pisti|sudoku|kapak|tombala|penalti|satranc|dama|tavla|lingo|kelimeislem)$/)"
+      ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|pisti|sudoku|bilardo|kapak|tombala|penalti|satranc|dama|tavla|lingo|kelimeislem)$/)"
      },
      "b": {
       ".validate": "newData.val() === 10 || newData.val() === 25 || newData.val() === 50"
@@ -422,7 +422,7 @@
     ".write": "auth != null && !data.exists() && newData.exists() && (newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val() || newData.child('kurucu').val() === 'm_' + auth.uid) && !newData.child('basla').exists() && !newData.child('katilim').exists() && !newData.child('sonuc').exists()",
     ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'kurucu', 'ad']) && $masa.length <= 24",
     "oyun": {
-     ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku|kapak|yuzbir|batak|pisti|tombala|penalti|lingo|kelimeislem)$/)"
+     ".validate": "newData.isString() && newData.val().matches(/^(satranc|dama|tavla|sudoku|bilardo|kapak|yuzbir|batak|pisti|tombala|penalti|lingo|kelimeislem)$/)"
     },
     "bahis": {
      ".validate": "newData.val() === 0"
@@ -873,7 +873,7 @@
     ".write": "auth != null && !data.exists() && newData.exists() && newData.child('kurucu').val() === root.child('uidler').child(auth.uid).val() && !newData.child('basla').exists() && !newData.child('sonuc').exists()",
     ".validate": "newData.hasChildren(['oyun', 'bahis', 'sure', 'ek', 'kurucu', 'z'])",
     "oyun": {
-     ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|sudoku|kapak|tombala|pisti|penalti|lingo|kelimeislem)$/)"
+     ".validate": "newData.isString() && newData.val().matches(/^(yuzbir|batak|sudoku|bilardo|kapak|tombala|pisti|penalti|lingo|kelimeislem)$/)"
     },
     "bahis": {
      ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 1000000 && newData.val() % 1 === 0"

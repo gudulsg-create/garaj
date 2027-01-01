@@ -21,7 +21,7 @@ export function masaKamera({ en, boy, ust = 0, alt = 0, sol = 0, sag = 0 }) {
 }
 /** Beyazın arkasından, ıstaka boyunca bakış. */
 export function istakaKamera({ en, boy, x, y, dx, dy }) {
-  const u = Math.hypot(dx, dy); const a = dx / u; const b = dy / u; const X = x - EN / 2; const Z = y - BOY / 2; const goz = [X - a * 74, 40, Z - b * 74]; const V = bakis(goz, [X + a * 46, -2, Z + b * 46]); const t = Math.min(0.42, (0.74 * en) / boy); const tx = Math.max(t, 0.36); return kur(perspektif(1 / tx, en / boy / tx, 0, 0, 4, 1600), V, goz, en, boy, { yatik: false });
+  const u = Math.hypot(dx, dy); const a = dx / u; const b = dy / u; const X = x - EN / 2; const Z = y - BOY / 2; const goz = [X - a * 74, 40, Z - b * 74]; const V = bakis(goz, [X + a * 46, -2, Z + b * 46]); const tx = Math.max(0.36, (0.44 * en) / boy); return kur(perspektif(1 / tx, en / boy / tx, 0, 0, 4, 1600), V, goz, en, boy, { yatik: false });
 }
 /** Başlangıç duruşu: 3×3 dönüş (sütun öncelikli), x ve y ekseninde açı. */
 export function don3(rx, ry) { const [cx, sx, cy, sy] = [Math.cos(rx), Math.sin(rx), Math.cos(ry), Math.sin(ry)]; return [cy, 0, -sy, sy * sx, cx, cy * sx, sy * cx, -sx, cy * cx]; }

@@ -6,6 +6,7 @@ import { oynanabilir } from '../masa/batak.js';
 import { pokerSecenek, enIyiEl, EL_ADI } from '../masa/poker.js';
 import { antep, ANTEP_SIMGE } from './antep-ekran.js';
 import { kapak, KAPAK_SIMGE } from './kapak-ekran.js';
+import { bilardo, BILARDO_SIMGE } from './bilardo-ekran.js';
 import { tombala, pisti, penalti, zar, YENI_SIMGE } from './yeni-ekran.js';
 import { istif, ISTIF_SIMGE } from './istif-ekran.js';
 import { lingo, kelimeislem, KELIME_SIMGE } from './kelime-ekran.js';
@@ -19,6 +20,7 @@ export const K_SIMGE = {
   antep: ANTEP_SIMGE,
   istif: ISTIF_SIMGE,
   kapak: KAPAK_SIMGE,
+  bilardo: BILARDO_SIMGE,
   ...YENI_SIMGE,
   ...KELIME_SIMGE,
   yuzbir: '<svg class="tas" viewBox="0 0 45 45" aria-hidden="true"><rect x="9" y="4" width="27" height="37" rx="5" fill="#fffaf0" stroke="#141210" stroke-width="2.5"/><text x="22.5" y="23" text-anchor="middle" font-family="Archivo Black,sans-serif" font-size="14" fill="#c9281f" stroke="none">101</text><circle cx="22.5" cy="32" r="4" fill="#c9281f" stroke="none"/></svg>',
@@ -153,4 +155,4 @@ const sudoku = {
     if (dolu === bos) { const c = s.bulmaca.map((y, i) => y || yerel.cevap[i]).join(''); if (c === s.cozum.join('')) { yerel.mesaj = 'Çözdün, gönderiliyor…'; oyna(`b|${c}`, [], true); } else yerel.mesaj = 'Bir yerde hata var, kontrol et.'; } else if (Math.abs(dolu - yerel.gonderilen) >= 4) { yerel.gonderilen = dolu; oyna(`i|${dolu}`, [], true); } ciz();
   },
 };
-export const EKRAN = { batak, poker, yuzbir, antep, istif, kapak, tombala, pisti, penalti, zar, sudoku, lingo, kelimeislem };
+export const EKRAN = { batak, poker, yuzbir, antep, istif, kapak, bilardo, tombala, pisti, penalti, zar, sudoku, lingo, kelimeislem };
