@@ -2300,6 +2300,23 @@ function kutuGorunur(pv, k) {
 
 return { YOL, KAT, deplasmanMi, koltuklar, dilimle, kutuGorunur };
 })();
+M["uc/pano.js"] = (() => {
+// Garaj Ligi — saha kenarındaki ışıklı panolar: yazılar, sırası ve akışı. Her ikinci pano ligin sponsorunundur.
+const SPONSOR = [{ yazi: 'GARAJ LİGİ SPONSORU MÜRSEL AMCA', zemin: '#0b6b3a', renk: '#ffe45c', genis: true }, { yazi: 'MÜRSEL AMCA ALLAH RAZI OLSUN', zemin: '#ffffff', renk: '#b3122a', genis: true }];
+const parlak = (h) => { const n = parseInt(h.slice(1), 16); return ((n >> 16) & 255) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11; };
+const TUR = 14; // yazının bir pano boyu kayması (sn)
+const DEGIS = 7; // panoların bir sonraki yazıya geçmesi (sn)
+
+/** Dokudaki satırlar. genis: yazı panoyu tek başına doldurur, değilse iki kez yazılır. */
+function panoYazilari(ev, lig, stat) {
+  const l = [{ yazi: lig, zemin: '#fa407f', renk: '#fff' }, { yazi: ev.ad.toLocaleUpperCase('tr'), zemin: ev.renk[0], renk: parlak(ev.renk[0]) > 150 ? '#0a0912' : '#fff' }, { yazi: 'GARAJ LİGİ', zemin: '#ffbc00', renk: '#0a0912' }, { yazi: stat, zemin: '#18152a', renk: '#fff' }];
+  return l.flatMap((x, i) => [x, SPONSOR[i % 2]]);
+}
+/** n. panonun z. saniyedeki satırı ve doku kesiti. Doku iki eş yarıdan oluşur: kesit yarı boyda kayar, başa dönünce fark edilmez. */
+function panoYeri(n, z, adet) { const sira = (((n + Math.floor(z / DEGIS)) % adet) + adet) % adet; return { sira, dk: [((z / TUR) % 1) * 0.5, sira / adet + 0.001, 0.5, 1 / adet - 0.002] }; }
+
+return { panoYazilari, panoYeri };
+})();
 M["uc/stat3.js"] = (() => {
 // Garaj Ligi 3B — stat ve antrenman tesisi. Uzunluk x (105 m), en z (68 m). Stat büyüklüğü kulübün gerçek kapasitesine göre bir, iki ya da üç katlıdır.
 const { sekil } = M["uc/sekil.js"];
@@ -2308,10 +2325,11 @@ const { dogruRenk } = M["uc/motor.js"];
 const { ARMA, gercekArma } = M["arma.js"];
 const { tesisi } = M["tesis.js"];
 const { YOL, KAT, deplasmanMi } = M["uc/koltuk.js"];
+const { panoYazilari, panoYeri } = M["uc/pano.js"];
 
 const PI = Math.PI; const YT = 'Barlow,sans-serif';
 const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
-const sayi = (h) => parseInt(h.slice(1), 16); const parlak = (h) => { const n = sayi(h); return (n >> 16) * 0.3 + ((n >> 8) & 255) * 0.59 + (n & 255) * 0.11; };
+const sayi = (h) => parseInt(h.slice(1), 16);
 const zarci = (t) => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };
 
 function kaleGovde(s, d, x0 = 52.5) {
@@ -2359,9 +2377,11 @@ const gok = (ust, alt, ufuk) => sekil().yuzey(14, 24, (u, w) => { const a = u * 
 function pankart(ev, logo) {
   const [c, g] = tuval(1024, 512); const [a, b] = ev.renk; for (let i = 0; i < 8; i++) { g.fillStyle = i % 2 ? a : b; g.fillRect(i * 128, 0, 128, 512); } g.fillStyle = '#18152a'; g.fillRect(0, 130, 1024, 252); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; const ad = ev.ad.toLocaleUpperCase('tr'); let p = 190; do { g.font = `800 ${p}px ${YT}`; p -= 8; } while (g.measureText(ad).width > (logo ? 650 : 960)); g.fillText(ad, logo ? 660 : 512, 262); if (logo) { g.beginPath(); g.arc(150, 256, 150, 0, 7); g.fill(); g.drawImage(logo, 45, 151, 210, 210); } return c;
 }
-function panolar(ev, dep, lig) {
-  const l = [[lig, '#fa407f', '#fff'], [ev.ad.toLocaleUpperCase('tr'), ev.renk[0], parlak(ev.renk[0]) > 150 ? '#0a0912' : '#fff'], ['GARAJ LİGİ', '#ffbc00', '#0a0912'], [tesisi(ev).stat.toLocaleUpperCase('tr'), '#18152a', '#fff']]; const [c, g] = tuval(1024, 256);
-  l.forEach(([y, z, r], i) => { g.fillStyle = z; g.fillRect(0, i * 64, 1024, 64); g.fillStyle = r; let p = 50; do { g.font = `800 ${p}px ${YT}`; p -= 3; } while (g.measureText(y).width > 480); g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(y, 256, i * 64 + 34); g.fillText(y, 768, i * 64 + 34); }); return c;
+const PANO_SAYI = panoYazilari({ ad: '', renk: ['#000000'] }, '', '').length;
+/** Akan saha kenarı yazıları: her satır iki eş yarıdan oluşur, kesit kayarken ek yeri görünmez. */
+function panolar(ev, lig) {
+  const l = panoYazilari(ev, lig, tesisi(ev).stat.toLocaleUpperCase('tr')); const [c, g] = tuval(2048, l.length * 64); g.textAlign = 'center'; g.textBaseline = 'middle';
+  l.forEach((x, i) => { g.fillStyle = x.zemin; g.fillRect(0, i * 64, 2048, 64); g.fillStyle = x.renk; let p = x.genis ? 54 : 50; do { g.font = `800 ${p}px ${YT}`; p -= 3; } while (g.measureText(x.yazi).width > (x.genis ? 960 : 480)); for (const q of x.genis ? [512, 1536] : [256, 768, 1280, 1792]) g.fillText(x.yazi, q, i * 64 + 34); }); return c;
 }
 function tabela(k, logo) {
   const [c, g] = tuval(1024, 192); const t = tesisi(k).tesis.toLocaleUpperCase('tr'); g.fillStyle = '#18152a'; g.fillRect(0, 0, 1024, 192); g.fillStyle = k.renk[0]; g.fillRect(0, 168, 1024, 24); g.fillStyle = k.renk[1]; g.fillRect(512, 168, 512, 24); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; let p = 96; do { g.font = `800 ${p}px ${YT}`; p -= 3; } while (g.measureText(t).width > (logo ? 800 : 960)); g.fillText(t, logo ? 595 : 512, 88); if (logo) { g.beginPath(); g.arc(92, 84, 76, 0, 7); g.fill(); g.drawImage(logo, 38, 30, 108, 108); } return c;
@@ -2403,13 +2423,13 @@ function statKur(m, hazir = () => {}) {
     A, renk: () => renk,
     takimlar(ev, dep, lig = 'TRENDYOL SÜPER LİG') {
       const k = `${ev.id}|${dep.id}|${lig}`; if (k === anahtar) return; anahtar = k; kat = katSayisi(ev); renk = new Float32Array([...ev.renk, ...dep.renk].flatMap(dogruRenk)); kenar = al(`k${ev.renk[0]}`, () => m.ag(kenarAg(ev.renk[0])));
-      let logo = null; yazilar = () => { D.pan = m.doku(pankart(ev, logo), D.pan); D.rek = m.doku(panolar(ev, dep, lig), D.rek); }; yazilar(); logolu(ev, () => anahtar === k, (r) => { logo = r; yazilar(); });
+      let logo = null; yazilar = () => { D.pan = m.doku(pankart(ev, logo), D.pan); D.rek = m.doku(panolar(ev, lig), D.rek); }; yazilar(); logolu(ev, () => anahtar === k, (r) => { logo = r; yazilar(); });
     },
     /** o: {z: saniye, cos: coşku 0–1, goz, pankart: 0–1, pe: pankartın [x, yarı eni]} */
     ciz(l, { z, cos = 0, goz, pankart: pk = 0, pe = [0, 24], ates = false, gercek = false, mesale: msn = 0, bos = 0 }) {
       l.push({ a: A.gece, m: I, i: 0.62, g: false }, { a: A.cim, m: I, p: 0, c: 1, g: false }, ...(gercek ? [{ a: A.direk, m: I, p: 0.6 }, { a: A.file, m: I, s: 1, p: 0, g: false }] : [{ a: A.kale, m: I, p: 0.3 }]), { a: kenar, m: I, p: 0.35 }, { a: al(`y${kat}`, () => m.ag(yapi(kat))), m: I, p: 0.15, g: false }, { a: al(`t${kat}`, () => m.ag(tribunAg(kat))), m: I, p: 0, c: gercek ? 4 : 2, i: 0.16 + (gercek ? 0 : cos * 0.06), g: false });
       if (pk > 0) l.push({ a: pano, m: yerlestir(pe[0], 6, -49.6, EG, 0, 0, [pe[1] < 20 ? 10.5 : 15 * (0.35 + 0.65 * pk), pe[1] < 20 ? 5.25 : 7.5 * pk, 1]), d: D.pan, p: 0, i: 0.25, g: false });
-      const kay = Math.floor(z / 5) % 4; const rek = (x, q, ry, n) => l.push({ a: pano, m: yerlestir(x, 0.52, q, 0, ry, 0, [8.6, 0.5, 1]), d: D.rek, dk: [0, ((n + kay) % 4) / 4 + 0.002, 1, 0.246], i: 0.5, p: 0, g: false });
+      const rek = (x, q, ry, n) => l.push({ a: pano, m: yerlestir(x, 0.52, q, 0, ry, 0, [8.6, 0.5, 1]), d: D.rek, dk: panoYeri(n, z, PANO_SAYI).dk, i: 0.5, p: 0, g: false });
       for (let i = -3; i <= 3; i++) { rek(i * 17.4, -38.9, 0, i + 4); if (goz[2] < 38) rek(i * 17.4, 38.9, PI, i + 5); } for (const s of [-1, 1]) for (const i of [-1.5, -0.5, 0.5, 1.5]) if ((s > 0 && goz[0] < 58) || (s < 0 && goz[0] > -58)) rek(s * 59, i * 17.4, -s * PI / 2, i + 3.5);
       const K = KAT[kat]; const son = K.at(-1); const H = son[3] + (kat === 1 ? 5.4 : 7.4); const d = son[0] - (kat === 1 ? -1 : 4); for (let i = -2; i <= 2; i++) l.push({ a: pano, m: yerlestir(i * 21, H, -42.5 - d + 0.6, 0, 0, 0, [10, 5, 1]), d: isik, dm: 2, i: 0.8, g: false });
       if (kat < 3) for (const x of [-1, 1]) l.push({ a: pano, m: yerlestir(x * 72, 44, -54, 0, -x * 0.5, 0, [17, 15, 1]), d: isik, dm: 2, i: 1, g: false });
