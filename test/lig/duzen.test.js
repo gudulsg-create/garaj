@@ -1,6 +1,6 @@
 // Transfer ve kimya düzeltmeleri (9.2.2): süren sezonda DUZEN_GUN'den önceki günler aynı kalır.
 import { test } from 'node:test'; import assert from 'node:assert/strict';
-import { DUZEN_GUN, duzenKurali } from '../../src/oyunlar/lig/kis-kural.js';
+import { DUZEN_GUN, KIS_GUN, HAK_AN, duzenKurali } from '../../src/oyunlar/lig/kis-kural.js';
 import { KULUPLER, LIG_N, SERBEST } from '../../src/oyunlar/lig/kadro.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, taraf } from '../../src/oyunlar/lig/sezon.js';
 import { kadrosu, tasi, teklif, pazar, al, sat, engel, transferHakki, yeniKalan, YENI_MAC, TRANSFER_HAK } from '../../src/oyunlar/lig/transfer.js';
@@ -70,4 +70,12 @@ test('kimya kartı deplasman katkısını, yerinde oynamayanı ve alışmakta ol
 });
 test('süren sezonda düzeltme gününe kadar oynanan her şey aynıdır, yalnız kural günü gelince değişir', () => {
   const s = sezonuKur(L(), DUZEN_GUN, 'a'); assert.ok(s.durum.flat().every((d) => d.geldi === undefined && d.uyum === undefined)); assert.equal(engel(s, s.sahip.a, s.sahip.b, 0, 1), 'Bu kulübün menajeri var; önce onunla anlaşmalısın.');
+});
+test('ilk sezonda transfer hakkı 31 Aralık 20.30’dan sayılır: önceki alımlar 4 haktan düşmez, ekran bunu yazar', () => {
+  const karar = Object.fromEntries([0, 1, 2, 3, 4, 5].map((g) => [g, { a: kr('') }])); const islem = {}; let kac = 0;
+  for (const g of [2, 3]) { const s = sezonuKur(L({ karar, islem }), g, 'a'); if (transferHakki(s, s.kulup) !== Infinity) assert.fail('eski günde sınır yok'); const x = pazar(s).filter((y) => y.ucret <= s.kasa[s.kulup] / 2).slice(0, 2); islem[g] = Object.fromEntries(x.map((y, n) => [`i${n}`, { tur: 'al', u: 'a', k: y.k, i: y.i, z: n + 1 }])); }
+  const s = sezonuKur(L({ karar, islem }), KIS_GUN, 'a'); kac = s.tr.filter((x) => x[2] === s.kulup).length; assert.ok(kac >= 4, `${kac} alım`); s.firsat.l = []; const sonra = s.tr.slice(s.hakBas).filter((x) => x[2] === s.kulup).length; assert.equal(transferHakki(s, s.kulup), TRANSFER_HAK - sonra); assert.equal(sonra, 0);
+  assert.match(ekran(s, 'al'), /4 transfer hakkın var\.<\/b> Haklar 31 Aralık 20\.30’dan sayılır, önceki transferler düşmez\./); s.hafta = 17; assert.doesNotMatch(ekran(s, 'al'), /31 Aralık/);
+  const once = sezonuKur(L({ karar, islem, simdi: HAK_AN - 1 }), KIS_GUN, 'a'); once.firsat.l = []; assert.equal(transferHakki(once, once.kulup), 0, 'saat gelmeden eski sayım'); const ert = sezonuKur(L({ karar, islem }), KIS_GUN + 1, 'a'); ert.firsat.l = []; assert.equal(transferHakki(ert, ert.kulup), 4, 'ertesi gün de sürer');
+  const s5 = sezonuKur(L({ karar, islem }), KIS_GUN, 'a'); const p = pazar(s5).find((x) => !engel(s5, s5.kulup, x.k, x.i)); assert.ok(p); const g5 = (z) => sezonuKur(L({ karar, islem: { ...islem, [KIS_GUN]: { q: { tur: 'al', u: 'a', k: p.k, i: p.i, z } } } }), KIS_GUN, 'a'); const aldi = (x) => x.tr.some((t) => t[0] === p.k && t[1] === p.i && t[2] === x.kulup); assert.equal(aldi(g5(HAK_AN - 1)), false); assert.equal(aldi(g5(HAK_AN)), true); assert.doesNotMatch(ekran(Object.assign(yeniSezon(0, 'tek'), { oto: '' }), 'al', null), /31 Aralık/);
 });

@@ -1647,7 +1647,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.2</footer>
+<footer class="alt">Garaj 9.2.3</footer>
 <script>
 {
 const M = {};
@@ -27199,6 +27199,7 @@ const { onlineMumkun, dinle, oku, guncelle } = M["bulut.js"];
 const { aktifUye, uyeDinle } = M["online.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi } = M["coin.js"];
 const { simgeResmi } = M["simge-uc.js"];
+const { coinKati } = M["onemli-gun.js"];
 const { magazinOlaylari, sonGece } = M["magazin-mantik.js"];
 const { siralamaBolumleri, ligSirasi, TEKLER } = M["siralama-mantik.js"];
 
@@ -27210,7 +27211,7 @@ let mg = null;
 const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; if (mg?.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { gun: sonGece(t).gun, z: t, m: magazinOlaylari(d, t) }; return mg.m; };
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 const ligKoprusu = (u) => ({
-  magazin, ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  magazin, coinKati, ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
   form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */

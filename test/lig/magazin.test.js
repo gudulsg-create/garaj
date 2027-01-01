@@ -5,6 +5,7 @@ import { haberler, BOLUM } from '../../src/oyunlar/lig/haber.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi } from '../../src/oyunlar/lig/sezon.js';
 import { KULUPLER, LIG_N } from '../../src/oyunlar/lig/kadro.js';
 import { pazar, tasi } from '../../src/oyunlar/lig/transfer.js';
+import { sezonuKur, macOdulleri } from '../../src/oyunlar/lig/grup.js';
 import { bultenEkrani, yayinKur, sayfalar } from '../../src/oyunlar/lig/ui-bulten.js';
 const rize = KULUPLER.findIndex((k) => k.ad.includes('Rize')); const kisi = { ad: (u) => ({ a: 'Ali', b: 'Banu' })[u], kulup: (u) => (u === 'a' ? rize : undefined) }; const s = { kulup: 2, tohum: 'mg' };
 const M = (l, ek = {}) => ({ gece: true, once: false, gun: 20454, l, ...ek }); const yazi = (h) => [h.baslik, h.ozet, ...h.govde].join(' ');
@@ -26,4 +27,10 @@ test('sezon boyunca Avrupa haberi: kupadaki Türk takımları, sıradaki rakip v
 test('bültende bölüm düğmeleri vardır, magazine dokununca yayın oraya atlar ve ekran magazin rengine döner', () => {
   const S = yeniSezon(0, 'bd', 1); for (let i = 0; i < 3; i++) haftaOyna(S); const l = haberler(S, { magazin: magazinHaberleri(S, M([{ tur: 'kayip', u: 'a', oyun: 'Gece Postası', n: 4200, kac: 37 }]), kisi) }); const y = yayinKur({ motor: null, Soz: null }); y.kur(l); y.bolum('magazin'); const p = y.durum().sayfa; assert.equal(l[sayfalar(l)[p].i].bolum, 'magazin');
   const h = bultenEkrani(S, l, { arma: () => '', esc: String, uc: false, sayfa: p }); assert.match(h, /data-bolum="magazin" aria-pressed="true"/); assert.match(h, /class="b-ekran magazin"/); assert.match(bultenEkrani(S, l, { arma: () => '', esc: String, uc: false, sayfa: 0 }), /data-bolum="magazin" aria-pressed="false"/);
+});
+test('menajerlerin son maç gününde ligden aldığı coinler magazindedir; özel günün katı ve sezon toplamı sayılır', () => {
+  const L = { no: 1, tohum: 'lc', onceki: null, sira: ['a', 'b', 'c'], tercih: { a: 'gs', b: 'fb', c: 'rize' }, karar: {}, islem: {} }; const S = sezonuKur(L, 3, 'a'); const adlar = { a: 'Ali', b: 'Banu', c: 'Cem' }; const y = { ad: (u) => adlar[u], kulup: (u) => S.sahip[u], kat: (g) => (g === 2 ? 3 : 1) };
+  const l = magazinHaberleri(S, M([{ tur: 'kayip', u: 'a', oyun: 'Gece Postası', n: 4200, kac: 37 }]), y); assert.equal(l.length, 2); const h = l[1]; assert.equal(h.bolum, 'magazin'); assert.ok(h.baslik.length < 80, h.baslik); const t = yazi(h); assert.doesNotMatch(t, /undefined|null|NaN/);
+  const son = {}; const top = {}; for (const x of macOdulleri(S)) { const n = x.n * y.kat(x.gun); top[x.u] = (top[x.u] ?? 0) + n; if (x.gun === 2) son[x.u] = (son[x.u] ?? 0) + n; } assert.ok(Object.keys(son).length); for (const u of Object.keys(son)) { assert.ok(t.includes(son[u].toLocaleString('tr-TR')), `${u} ${son[u]}: ${t}`); assert.ok(t.includes(adlar[u])); } const en = Math.max(...Object.values(top)); assert.ok(t.includes(en.toLocaleString('tr-TR'))); assert.match(t, /üç kat/);
+  assert.equal(magazinHaberleri(S, M([]), y).length, 1, 'sakin gecede yalnız lig coinleri'); assert.match(yazi(magazinHaberleri(S, null, { ...y, kat: undefined })[0]), /coin/); assert.deepEqual(magazinHaberleri(sezonuKur(L, 0, 'a'), null, y), []);
 });

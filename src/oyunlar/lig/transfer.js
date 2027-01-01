@@ -33,9 +33,9 @@ export const macGeliri = (k) => yuvar(0.25 * Math.exp((kulupGucu(k) - 70) / 9));
 
 const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
 export const verebilir = (k, o) => { if (o.bot) return false; const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
-/** Kulübün kalan transfer hakkı; önde olduğu artırmalar da haktan sayılır. Avrupa kulüplerinde ve eski kuralda sınır yoktur; süren sezonda yalnız yeni kuraldan sonraki transferler sayılır. */
+/** Kulübün kalan transfer hakkı; önde olduğu artırmalar da haktan sayılır. Avrupa kulüplerinde ve eski kuralda sınır yoktur; ilk sezonda HAK_AN'dan beri yalnız yeni kuraldan sonraki transferler sayılır (s.hakBas: o günün başındaki transfer sayısı). */
 export function transferHakki(s, k) {
-  if (k >= LIG_N || !kisKurali(s)) return Infinity; const y = yari(s.hafta); return Math.max(0, TRANSFER_HAK - s.tr.filter((x, n) => x[2] === k && n >= (s.kur?.bot ?? 0) && yari(x[4]) === y).length - bagli(s, k).n);
+  if (k >= LIG_N || !kisKurali(s)) return Infinity; const y = yari(s.hafta); return Math.max(0, TRANSFER_HAK - s.tr.filter((x, n) => x[2] === k && n >= (s.hakYeni ? s.hakBas : s.kur?.bot ?? 0) && yari(x[4]) === y).length - bagli(s, k).n);
 }
 export const HAK_YOK = `Bu dönemki ${TRANSFER_HAK} transfer hakkın doldu.`;
 /** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */

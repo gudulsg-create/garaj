@@ -806,6 +806,8 @@ M["kis-kural.js"] = (() => {
 // Süren sezonda oynanmış maçlar değişmesin diye bu günden önce hiçbiri işlemez. Gün 5, 31 Aralık 20.30'da açılır, maçları 1 Ocak 20.30'dadır. Sezon sürerken değiştirilmez.
 const KIS_GUN = 5;
 const kisKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIS_GUN);
+/** İlk sezonda transfer hakkı bu andan sonra KIS_GUN'ün açılışından (31 Aralık 20.30) sayılır; önceki alımlar düşmez. Bu andan önce yapılanlar değişmesin diye sayım geriye işlemez. İki saatlik fırsat diliminin başıdır, yayından sonra değiştirilmez. */
+const HAK_AN = Date.parse('2027-01-01T16:30:00+03:00');
 /** Kimyadaki yumuşama bir gün önce, 31 Aralık 20.30 kupa gecesinde başlar: o gün yalnız maçı etkiler, geçmişe dokunmaz. */
 const KIMYA_GUN = 4;
 const kimyaKurali = (s) => !(s.grup && s.no === 1 && s.gun < KIMYA_GUN);
@@ -842,7 +844,7 @@ function elPayi(s, k) {
  * Yalnız iki planın birbirine üstünlüğü büyür ya da küçülür: elle kurulan doğru plan daha çok kazandırır, yanlışı daha az kaybettirir. İki tarafa birden pozisyon veren tempo ve baskı bundan pay almaz. */
 function elCarpani(e, r, a, b) { if (!a && !b) return e; const ust = Math.log(e / r) / 2; const kat = ust >= 0 ? (1 + 0.8 * a) * (1 - 0.4 * b) : (1 - 0.4 * a) * (1 + 0.8 * b); return Math.sqrt(e * r) * Math.exp(ust * kat); }
 
-return { KIS_GUN, kisKurali, KIMYA_GUN, kimyaKurali, DUZEN_GUN, duzenKurali, FORM_HAFTA, KULVAR, sariCezasi, kulvarda, cezaYaz, disla, EL_GUC, elPayi, elCarpani };
+return { KIS_GUN, kisKurali, HAK_AN, KIMYA_GUN, kimyaKurali, DUZEN_GUN, duzenKurali, FORM_HAFTA, KULVAR, sariCezasi, kulvarda, cezaYaz, disla, EL_GUC, elPayi, elCarpani };
 })();
 M["motor.js"] = (() => {
 // Garaj Ligi — maç motoru (saf). Aynı kadrolar, aynı taktikler ve aynı tohum her telefonda aynı maçı verir.
@@ -1064,9 +1066,9 @@ const macGeliri = (k) => yuvar(0.25 * Math.exp((kulupGucu(k) - 70) / 9));
 
 const gun = (s) => `${s.tohum}|${s.hafta}|${s.kg ?? 0}`;
 const verebilir = (k, o) => { if (o.bot) return false; const l = kadrosu(k); return l.length > (k < LIG_N ? 20 : 14) && (o.mv !== 'K' || l.filter((x) => x.mv === 'K').length > 2); };
-/** Kulübün kalan transfer hakkı; önde olduğu artırmalar da haktan sayılır. Avrupa kulüplerinde ve eski kuralda sınır yoktur; süren sezonda yalnız yeni kuraldan sonraki transferler sayılır. */
+/** Kulübün kalan transfer hakkı; önde olduğu artırmalar da haktan sayılır. Avrupa kulüplerinde ve eski kuralda sınır yoktur; ilk sezonda HAK_AN'dan beri yalnız yeni kuraldan sonraki transferler sayılır (s.hakBas: o günün başındaki transfer sayısı). */
 function transferHakki(s, k) {
-  if (k >= LIG_N || !kisKurali(s)) return Infinity; const y = yari(s.hafta); return Math.max(0, TRANSFER_HAK - s.tr.filter((x, n) => x[2] === k && n >= (s.kur?.bot ?? 0) && yari(x[4]) === y).length - bagli(s, k).n);
+  if (k >= LIG_N || !kisKurali(s)) return Infinity; const y = yari(s.hafta); return Math.max(0, TRANSFER_HAK - s.tr.filter((x, n) => x[2] === k && n >= (s.hakYeni ? s.hakBas : s.kur?.bot ?? 0) && yari(x[4]) === y).length - bagli(s, k).n);
 }
 const HAK_YOK = `Bu dönemki ${TRANSFER_HAK} transfer hakkın doldu.`;
 /** Açık artırmada önde olduğun teklifler: {n: oyuncu sayısı, p: ayrılan para}. */
@@ -2843,6 +2845,7 @@ const { takvim } = M["takvim.js"];
 const { ANTRENMAN } = M["antrenman.js"];
 const { HARCA, harcaUygula, fiyatYenile } = M["tribun.js"];
 const { gorevOku, formaKur, yeniKural } = M["gorev.js"];
+const { KIS_GUN, HAK_AN } = M["kis-kural.js"];
 const { altyapiGunu, ALTYAPI_AN, GENC_N } = M["altyapi.js"];
 const { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoFirsat, otoCevap } = M["oto.js"];
 
@@ -2918,9 +2921,10 @@ const GEC_KALAN = 120_000;
 function islemler(L, s, g, bitti = false) {
   const ac = L.ac && firsatTurlu(L.no ?? 1, g) ? L.ac(g) : null; const ilerle = (z) => { if (ac !== null) firsatIlerle(s, firsatTur(ac, z), otoFirsat); };
   const gecti = (x) => ac !== null && x.tur === 'teklif' && (x.z - ac) % FIRSAT_ARA < GEC_KALAN && !firsatBul(s, x.k, x.i) && (s.firsatDun ?? []).some((y) => y.k === x.k && y.i === x.i);
+  const hak = () => { if (g === KIS_GUN && s.hakBas !== undefined && !s.hakYeni) { ilerle(HAK_AN - 1); s.hakYeni = true; } };
   const genc = () => { if (!s.alt && g === altyapiGunu(s.no)) altyapiKur(s, L); };
-  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
-  if (bitti || !(L.simdi < ALTYAPI_AN)) genc();
+  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); if (x.z >= HAK_AN) hak(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  if (bitti || !(L.simdi < ALTYAPI_AN)) genc(); if (bitti || !(L.simdi < HAK_AN)) hak();
   if (ac !== null) firsatIlerle(s, bitti ? SON_TUR : firsatTur(ac, L.simdi), otoFirsat);
 }
 /** Altyapıdan gelen 54 genci kadrolara katar. */
@@ -2937,7 +2941,7 @@ function gunBasi(L, gun, ben) {
     islemler(L, s, g, true); const elle = {};
     for (const [k0, m] of Object.entries(s.menajer)) { const k = Number(k0); const v = temizKarar(L.karar?.[g]?.[m.u], k); s.giris[k] = seriIlerle(s.giris[k], !!v?.giris); m.on2 = v && !v.yalniz ? v.on2 : null; if (v && !v.yalniz) { m.taktik = v.taktik; m.on = v.on; m.disi = v.disi; m.calisma = v.calisma; m.oto = v.oto; if (v.gorev) m.gorev = v.gorev; elle[k] = v.elle; m.son = g; } if (g - m.son >= YOK_GUN) m.on = yanli(s, k, enIyi(KULUPLER[k], gunDurumu(s, k), m.taktik.dizilis).on, m.taktik.dizilis); m.elle = elle[k] ?? ''; }
     otoCevap(s); for (const [k, m] of Object.entries(s.menajer)) otoUygula(s, Number(k), m, elle[k]);
-    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt, s.kur); } kis(); if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
+    if (kupaSirasi(s)) kupaOyna(s); else haftaOyna(s); s.gun++; if (s.alt) { s.alt = { ...s.alt, g: s.gun }; kadroKur(s.tr, s.alt, s.kur); } kis(); if (s.no === 1 && s.gun === KIS_GUN) s.hakBas = s.tr.length; if (donem(s) < 0) s.teklif = []; /* dönem kapanınca bekleyen teklifler düşer */ if (s.gun < GUN_SAYISI) otoPazar(s); fiyatYenile(s);
   }
   return s;
 }
@@ -3384,7 +3388,7 @@ function transferEkrani(s, { esc, arma, coin, tr1: istek, ara, soru, mesaj, grup
   const k = s.kulup; const d = donem(s); const acik = d >= 0; const tr1 = acik || istek === 'ara' ? istek : 'firsat'; const ayri = bagli(s, k).p; const kasa = s.kasa[k];
   const ust = `<div class="ozet"><div><small>Kasa</small><b>${para(kasa)}</b>${ayri ? `<small>${para(ayri)} teklifte</small>` : ''}</div><div><small>Kadro</small><b>${kadrosu(k).length} / ${kadroSinir()}</b></div><div><small>${grup && !grup.prova ? 'Sevap Coin' : 'Deneme coini'}</small><b>${coin.toLocaleString('tr-TR')}</b></div></div>`;
   const bas = acik ? `<p>${DONEM[d].ad} açık, ${DONEM[d].b + 1}. haftanın maçına kadar sürer. Liste her maç gününden sonra değişir.</p>` : `<p>Transfer dönemi kapalı, yalnız günün fırsatlarına teklif verebilirsin. ${s.hafta < DONEM[1].a ? `Ara transfer ${DONEM[1].a}. haftadan sonra açılır.` : 'Yeni dönem gelecek sezonun başında.'}</p>`;
-  const hak = transferHakki(s, k); const hakYaz = hak === Infinity ? '' : `<p class="${hak ? 'bilgi' : 'uyari'}"><b>${hak ? `${hak} transfer hakkın var.` : 'Transfer hakkın doldu.'}</b> Her kulüp ${s.hafta >= DONEM[1].a ? 'ara transferden sezon sonuna kadar' : 'ara transfere kadar'} en çok ${TRANSFER_HAK} oyuncu alabilir; açık artırma da sayılır. Satışta sınır yok, kadron 18’in altına düşemez; yeni aldığın oyuncu 3 maç satılamaz.</p>`;
+  const hak = transferHakki(s, k); const hakYaz = hak === Infinity ? '' : `<p class="${hak ? 'bilgi' : 'uyari'}"><b>${hak ? `${hak} transfer hakkın var.` : 'Transfer hakkın doldu.'}</b>${s.hakYeni && s.hafta < DONEM[1].a ? ' Haklar 31 Aralık 20.30’dan sayılır, önceki transferler düşmez.' : ''} Her kulüp ${s.hafta >= DONEM[1].a ? 'ara transferden sezon sonuna kadar' : 'ara transfere kadar'} en çok ${TRANSFER_HAK} oyuncu alabilir; açık artırma da sayılır. Satışta sınır yok, kadron 18’in altına düşemez; yeni aldığın oyuncu 3 maç satılamaz.</p>`;
   const { oy, alDug, araSatir } = satirlar(s, { esc, arma, grup });
   const onay = soru ? `<div class="onay" role="alertdialog" aria-label="Onay"><p>${soru.yazi}</p>${soru.p !== undefined ? `<label for="teklif-p">Teklifin (milyon €)</label><input id="teklif-p" type="number" inputmode="decimal" min="0.1" step="0.1" value="${soru.p}">` : ''}<div><button class="ana" data-is="onayla" id="onayla">${soru.evet}</button><button data-is="vazgec">Vazgeç</button></div></div>` : '';
   const gelen = s.teklif?.filter((t) => t.k === k).length ?? 0; const satirOto = (h, ad, not) => `<div class="oto-bas"><b>${ad}</b>${otoDug(s, h)}</div><p class="aciklama">${not}</p>`;
@@ -4454,10 +4458,47 @@ function studyoAc({ soyle, bos }) {
 
 return { isikRengi, studyoAc };
 })();
+M["../../platform/onemli-gun.js"] = (() => {
+// Garaj — önemli günler (saf): geri sayımı televizyonda duran, günü gelince odayı süsleyen ve coini katlayan günler.
+// Yeni bir gün için GUNLER listesine satır eklenir. Kişiye ait günlerde ad değil üye kimliği yazılır; ad kayıttan okunur.
+const an = (s) => Date.parse(`${s}+03:00`);
+/** hedef: sayılan an; sus: oda ve televizyonun süslendiği aralık; kat: aynı aralıkta kazanılan coinin katı; katlar: [[an, kat]] o andan sonraki kat, önce kazanılan değişmez; uye: günün sahibi. */
+const GUNLER = [
+  { id: 'yilbasi', hedef: an('2027-01-01T00:00:00'), sus: [an('2026-12-29T00:00:00'), an('2027-01-04T00:00:00')], kat: 2, katlar: [[an('2026-12-31T00:00:00'), 3]] },
+  { id: 'dugun', uye: 'u13', hedef: an('2027-03-15T00:00:00'), sus: [an('2027-03-08T00:00:00'), an('2027-03-16T00:00:00')], kat: 1 },
+];
+const EN_KISA_OYUN = 60_000; // bundan kısa süren masa katlanmaz: bilerek yenilip coin basılmasın
+const suslu = (g, z) => z >= g.sus[0] && z < g.sus[1];
+const gunKati = (g, z) => g.katlar?.findLast(([a]) => z >= a)?.[1] ?? g.kat;
+/** z anında kazanılan coinin katı. */
+const coinKati = (z) => Math.max(1, ...GUNLER.filter((g) => suslu(g, z)).map((g) => gunKati(g, z)));
+/** Katın yazısı: 2 → "iki", 3 → "üç". */
+const katYazi = (n) => ({ 2: 'iki', 3: 'üç' }[n] ?? String(n));
+/** Masadan kazanılana eklenecek coin. kazanc: ortaya koyduğunun üstünde aldığı; bas ve son: oyunun başladığı ve bittiği an. */
+const katEki = (kazanc, bas, son) => (kazanc > 0 && son - bas >= EN_KISA_OYUN ? kazanc * (coinKati(son) - 1) : 0);
+/** "Ada" → "Ada'nın", "Cem" → "Cem'in" */
+function iyelik(ad) { const h = ad.toLocaleLowerCase('tr'); const s = [...h].findLast((c) => 'aıoueiöü'.includes(c)) ?? 'e'; const e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[s]; return `${ad}’${'aıoueiöü'.includes(h.at(-1)) ? 'n' : ''}${e}n`; }
+/** Bitmemiş günler, yakından uzağa: [{id, uye, hedef, geldi, sus, kat}]. Sahibi üye değilse gün gösterilmez. */
+const onemliGunler = (z, uyeler) => GUNLER.filter((g) => z < g.sus[1] && (!g.uye || uyeler?.[g.uye])).sort((a, b) => a.hedef - b.hedef).map((g) => ({ id: g.id, uye: g.uye ?? null, hedef: g.hedef, geldi: z >= g.hedef, sus: suslu(g, z), kat: gunKati(g, z) }));
+/** Odanın o günkü süsü ya da null. */
+const odaSusu = (z, uyeler) => onemliGunler(z, uyeler).find((g) => g.sus)?.id ?? null;
+/** Günün yazıları. ad: günün sahibinin adı; kısaltılmış soyadı ("Cem S.") atılır. → {etiket, baslik, alt, kisa: televizyon ekranındaki başlık} */
+function gunYazisi(g, tam = '') {
+  const ad = tam.split(' ')[0];
+  if (g.id === 'yilbasi') return g.geldi ? { etiket: 'Yılbaşı', baslik: 'Mutlu yıllar, Garaj!', alt: `Oyunlarda ${katYazi(g.kat ?? 3)} kat coin sürüyor, son gün 3 Ocak.`, kisa: 'Mutlu yıllar!' } : { etiket: 'Yılbaşı', baslik: 'Yeni yıla kalan süre', alt: g.sus ? `Oyunlarda ${katYazi(g.kat)} kat coin var, son gün 3 Ocak.` : '29 Aralık’tan 3 Ocak’a kadar oyunlarda iki kat coin var.', kisa: 'Yeni yıla' };
+  return g.geldi ? { etiket: `${iyelik(ad)} düğünü`, baslik: `Bugün ${iyelik(ad)} düğünü!`, alt: 'Garaj’dan bir ömür mutluluklar.', kisa: 'Bugün düğün var' } : { etiket: `${iyelik(ad)} düğünü`, baslik: 'Düğüne kalan süre', alt: 'Büyük gün 15 Mart’ta. Takım elbiseni hazırla.', kisa: 'Düğüne' };
+}
+/** Masa kurulan ve oyun seçilen yerlerde, coin katlanırken görünen haber; öteki günlerde boş. */
+const katHaberi = (z) => (coinKati(z) > 1 ? `Üyelerle coinli masada, günlük turnuvada ve Garaj Ligi maçlarında kazancın ${katYazi(coinKati(z))} katına çıkar. Son gün 3 Ocak.` : '');
+
+return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
+})();
 M["magazin.js"] = (() => {
 // Garaj Haber — magazin bölümü (saf): geceki coin hareketlerini haber diline çevirir. Sayılar kayıttan gelir; kimsenin ağzından söz, neden ya da duygu yazılmaz.
 const { KULUPLER } = M["kadro.js"];
 const { karma } = M["ortak.js"];
+const { macOdulleri } = M["grup.js"];
+const { katYazi } = M["../../platform/onemli-gun.js"];
 
 const SOZ = {
   kayip: {
@@ -4470,16 +4511,25 @@ const SOZ = {
   yatan: { baslik: ['Kupon yattı: {m}, {n} coin', '{m} kuponundan {n} coin yandı', 'Tahminler tutmadı: {m} {n} coin ekside'], ozet: ['{t} için sonuçlanan kuponun bedeli {n} coin oldu.'], son: ['Kupon defteri bir sayfa daha çevirdi.'] },
   tutan: { baslik: ['Kupon tuttu: {m}, artı {n} coin', '{m} kuponu güldürdü: {n} coin', 'Tahminler tam isabet: {m}, {n} coin'], ozet: ['{t}, tutan kuponundan {n} coin kazandı.'], son: ['Kupon elde, kasa dolu.'] },
 };
-/** M: magazin-mantik.js'in olayları ya da null. ad(u): üyenin adı; kulup(u): yönettiği kulübün sırası, yoksa undefined. */
-function magazinHaberleri(s, M, { ad, kulup }) {
-  if (!M) return []; const ne = M.gece ? 'gece' : 'gün'; const z = M.once ? `önceki ${ne}` : M.gece ? 'dün gece' : 'dün'; const buyut = (x) => x[0].toLocaleUpperCase('tr') + x.slice(1);
+const ve = (l) => (l.length < 2 ? l.join('') : `${l.slice(0, -1).join(', ')} ve ${l.at(-1)}`); const sayi = (n) => n.toLocaleString('tr-TR');
+/** Menajerlerin son maç gününde ve sezon boyunca ligden aldığı Sevap Coin. kat(gün): o gün ödüllerin kaç katı verildi. Haber yoksa null. */
+function ligCoinHaberi(s, { ad, kat = () => 1 }) {
+  if (!s.sahip || !s.gun) return null; const son = {}; const top = {}; for (const x of macOdulleri(s)) { const n = x.n * kat(x.gun); top[x.u] = (top[x.u] ?? 0) + n; if (x.gun === s.gun - 1) son[x.u] = (son[x.u] ?? 0) + n; }
+  const dizi = (o) => Object.entries(o).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)); const l = dizi(son); if (!l.length) return null; const grup = [...new Set(l.map(([, n]) => n))].map((n) => ({ n, u: l.filter((x) => x[1] === n).map(([u]) => u) })); const [ilk, ...oteki] = grup; const K = KULUPLER[s.sahip[ilk.u[0]]].ad; const tek = ilk.u.length === 1; const k = kat(s.gun - 1);
+  return { etiket: 'Magazin', bolum: 'magazin', k: s.sahip[ilk.u[0]], baslik: tek ? `Ligin kasası açıldı: ${K} menajerine ${sayi(ilk.n)} coin` : `Ligin kasası açıldı: ${ilk.u.length} menajere kişi başı ${sayi(ilk.n)} coin`,
+    ozet: tek ? `Garaj Ligi’nde son maç gününün en çok kazananı ${K} menajeri ${ad(ilk.u[0])}: ${sayi(ilk.n)} Sevap Coin.` : `Garaj Ligi’nde son maç gününde kişi başı ${sayi(ilk.n)} Sevap Coin alanlar: ${ve(ilk.u.map(ad))}.`,
+    govde: [...oteki.map((g) => `${sayi(g.n)} coin alanlar: ${ve(g.u.map(ad))}.`), ...(k > 1 ? [`Özel gün olduğu için ödüller ${katYazi(k)} kat verildi.`] : []), `Sezonun toplamında ${dizi(top).slice(0, 3).map(([u, n]) => `${ad(u)} ${sayi(n)}`).join(', ')} coin ile önde.`] };
+}
+/** M: magazin-mantik.js'in olayları ya da null. ad(u): üyenin adı; kulup(u): yönettiği kulübün sırası, yoksa undefined; kat(gün): lig ödülünün o günkü katı. */
+function magazinHaberleri(s, M, { ad, kulup, kat }) {
+  const lig = ligCoinHaberi(s, { ad, kat }); if (!M || (lig && !M.l.length)) return lig ? [lig] : []; const ne = M.gece ? 'gece' : 'gün'; const z = M.once ? `önceki ${ne}` : M.gece ? 'dün gece' : 'dün'; const buyut = (x) => x[0].toLocaleUpperCase('tr') + x.slice(1);
   if (!M.l.length) return [{ etiket: 'Magazin', bolum: 'magazin', baslik: 'Magazin masası boş kaldı', ozet: `${buyut(z)} Garaj’da haber olacak coin hareketi olmadı.`, govde: [], k: s.kulup }];
   const kim = (u) => { const k = kulup(u); return k === undefined ? [ad(u), ad(u)] : [`${KULUPLER[k].ad} menajeri`, `${KULUPLER[k].ad} menajeri ${ad(u)}`]; };
-  return M.l.map((x) => {
+  return [...M.l.map((x) => {
     const [m, t] = kim(x.u); const c = SOZ[x.tur]; const sec = (l, ne2) => l[karma(`${s.tohum}|magazin|${M.gun}|${x.tur}|${x.u}|${ne2}`) % l.length]; const v = { m, t, r: x.r ? kim(x.r)[1] : '', o: x.oyun, n: x.n.toLocaleString('tr-TR'), g: M.gece ? 'bir gecede' : 'bir günde', z, z_: buyut(z), kac: `${x.kac ?? 1} turda` };
     const koy = (y) => y.replace('{kac} sonunda', `${x.kac ?? 1} tur sonunda`).replace(/\{(\w+)\}/g, (_, a) => v[a]); const kisa = c.baslik.filter((y) => koy(y).length < 80 && (M.gece || !y.includes('Gecenin')));
     return { etiket: 'Magazin', bolum: 'magazin', baslik: koy(sec(kisa.length ? kisa : ['{n} coinlik olay'], 'b')), ozet: koy(sec(c.ozet, 'o')), govde: [sec(c.son, 's')], k: kulup(x.u) ?? s.kulup };
-  });
+  }), ...(lig ? [lig] : [])];
 }
 
 return { magazinHaberleri };
@@ -4607,41 +4657,6 @@ function yayinKur({ motor = globalThis.speechSynthesis, Soz = globalThis.SpeechS
 }
 
 return { SAYFA_EN, sayfalar, yanPano, altYazi, bultenParca, bultenEkrani, durIkonu, yayinKur };
-})();
-M["../../platform/onemli-gun.js"] = (() => {
-// Garaj — önemli günler (saf): geri sayımı televizyonda duran, günü gelince odayı süsleyen ve coini katlayan günler.
-// Yeni bir gün için GUNLER listesine satır eklenir. Kişiye ait günlerde ad değil üye kimliği yazılır; ad kayıttan okunur.
-const an = (s) => Date.parse(`${s}+03:00`);
-/** hedef: sayılan an; sus: oda ve televizyonun süslendiği aralık; kat: aynı aralıkta kazanılan coinin katı; katlar: [[an, kat]] o andan sonraki kat, önce kazanılan değişmez; uye: günün sahibi. */
-const GUNLER = [
-  { id: 'yilbasi', hedef: an('2027-01-01T00:00:00'), sus: [an('2026-12-29T00:00:00'), an('2027-01-04T00:00:00')], kat: 2, katlar: [[an('2026-12-31T00:00:00'), 3]] },
-  { id: 'dugun', uye: 'u13', hedef: an('2027-03-15T00:00:00'), sus: [an('2027-03-08T00:00:00'), an('2027-03-16T00:00:00')], kat: 1 },
-];
-const EN_KISA_OYUN = 60_000; // bundan kısa süren masa katlanmaz: bilerek yenilip coin basılmasın
-const suslu = (g, z) => z >= g.sus[0] && z < g.sus[1];
-const gunKati = (g, z) => g.katlar?.findLast(([a]) => z >= a)?.[1] ?? g.kat;
-/** z anında kazanılan coinin katı. */
-const coinKati = (z) => Math.max(1, ...GUNLER.filter((g) => suslu(g, z)).map((g) => gunKati(g, z)));
-/** Katın yazısı: 2 → "iki", 3 → "üç". */
-const katYazi = (n) => ({ 2: 'iki', 3: 'üç' }[n] ?? String(n));
-/** Masadan kazanılana eklenecek coin. kazanc: ortaya koyduğunun üstünde aldığı; bas ve son: oyunun başladığı ve bittiği an. */
-const katEki = (kazanc, bas, son) => (kazanc > 0 && son - bas >= EN_KISA_OYUN ? kazanc * (coinKati(son) - 1) : 0);
-/** "Ada" → "Ada'nın", "Cem" → "Cem'in" */
-function iyelik(ad) { const h = ad.toLocaleLowerCase('tr'); const s = [...h].findLast((c) => 'aıoueiöü'.includes(c)) ?? 'e'; const e = { a: 'ı', ı: 'ı', o: 'u', u: 'u', e: 'i', i: 'i', ö: 'ü', ü: 'ü' }[s]; return `${ad}’${'aıoueiöü'.includes(h.at(-1)) ? 'n' : ''}${e}n`; }
-/** Bitmemiş günler, yakından uzağa: [{id, uye, hedef, geldi, sus, kat}]. Sahibi üye değilse gün gösterilmez. */
-const onemliGunler = (z, uyeler) => GUNLER.filter((g) => z < g.sus[1] && (!g.uye || uyeler?.[g.uye])).sort((a, b) => a.hedef - b.hedef).map((g) => ({ id: g.id, uye: g.uye ?? null, hedef: g.hedef, geldi: z >= g.hedef, sus: suslu(g, z), kat: gunKati(g, z) }));
-/** Odanın o günkü süsü ya da null. */
-const odaSusu = (z, uyeler) => onemliGunler(z, uyeler).find((g) => g.sus)?.id ?? null;
-/** Günün yazıları. ad: günün sahibinin adı; kısaltılmış soyadı ("Cem S.") atılır. → {etiket, baslik, alt, kisa: televizyon ekranındaki başlık} */
-function gunYazisi(g, tam = '') {
-  const ad = tam.split(' ')[0];
-  if (g.id === 'yilbasi') return g.geldi ? { etiket: 'Yılbaşı', baslik: 'Mutlu yıllar, Garaj!', alt: `Oyunlarda ${katYazi(g.kat ?? 3)} kat coin sürüyor, son gün 3 Ocak.`, kisa: 'Mutlu yıllar!' } : { etiket: 'Yılbaşı', baslik: 'Yeni yıla kalan süre', alt: g.sus ? `Oyunlarda ${katYazi(g.kat)} kat coin var, son gün 3 Ocak.` : '29 Aralık’tan 3 Ocak’a kadar oyunlarda iki kat coin var.', kisa: 'Yeni yıla' };
-  return g.geldi ? { etiket: `${iyelik(ad)} düğünü`, baslik: `Bugün ${iyelik(ad)} düğünü!`, alt: 'Garaj’dan bir ömür mutluluklar.', kisa: 'Bugün düğün var' } : { etiket: `${iyelik(ad)} düğünü`, baslik: 'Düğüne kalan süre', alt: 'Büyük gün 15 Mart’ta. Takım elbiseni hazırla.', kisa: 'Düğüne' };
-}
-/** Masa kurulan ve oyun seçilen yerlerde, coin katlanırken görünen haber; öteki günlerde boş. */
-const katHaberi = (z) => (coinKati(z) > 1 ? `Üyelerle coinli masada, günlük turnuvada ve Garaj Ligi maçlarında kazancın ${katYazi(coinKati(z))} katına çıkar. Son gün 3 Ocak.` : '');
-
-return { GUNLER, EN_KISA_OYUN, coinKati, katYazi, katEki, iyelik, onemliGunler, odaSusu, gunYazisi, katHaberi };
 })();
 M["ui.js"] = (() => {
 // Garaj Ligi — ekranlar: kulüp seçimi, Kulübüm, Taktik, Lig, Maç.
@@ -4857,7 +4872,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   const sahaKart = (m) => { const x = sahaEtkisi(s, m); const evde = m.e === s.kulup; const y = Math.round(x.atm * 100); const en = Math.min(100, Math.round((x.atm / BASKI_TAVAN) * 100)); const R = KULUPLER[evde ? m.d : m.e].ad; const yol = x.yol >= 0.3 ? `${x.km.toLocaleString('tr-TR')} km yol, ${evde ? `${R} oyuncularının` : 'oyuncularının'} maç başındaki kondisyonunu ${x.yol.toLocaleString('tr-TR')} puan düşürür.` : 'İki takım da aynı bölgeden, yol yorgunluğu yok.'; return `<div class="gercek saha-et"><h3>${evde ? 'Ev sahibi avantajı sende' : 'Deplasmandasın'}</h3><div class="ist"><b></b><span>Tribün baskısı</span><b>${y}</b><i><s style="width:${en}%"></s></i></div><p>${evde ? 'Taraftarın golü kolaylaştırır, rakibi zorlar.' : 'Ev sahibinin taraftarı seni zorlar.'} ${yol}</p><small>Tribün baskısı; statın büyüklüğüne, ev sahibinin son beş maçına ve taraftarına yaptığı desteğe göre değişir.</small></div>`; };
   let sonKalan = ''; const kalanEski = (y) => { const e = y === sonKalan; sonKalan = y; return e; };
   // ---------- Haberler ----------
-  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: (u) => { const k = Object.keys(s.menajer ?? {}).find((x) => s.menajer[x].u === u); return k === undefined ? undefined : Number(k); } }) });
+  const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: (u) => { const k = Object.keys(s.menajer ?? {}).find((x) => s.menajer[x].u === u); return k === undefined ? undefined : Number(k); }, kat: g?.macKati }) });
   const gorsel = (x, ilk) => { const m = s.sonMac; if (ilk && x.mac && foto && foto.an === `${s.hafta}|${s.kg}`) return `<img class="h-foto" src="${foto.url}" alt="${esc(`${KULUPLER[m.e].ad} - ${KULUPLER[m.d].ad} maçından bir an`)}">`; const [a, b] = KULUPLER[x.k].renk; return `<div class="h-renk" style="--a:${a};--b:${b}">${arma(x.k, ilk ? 'dev' : 'orta')}${ilk && x.k2 !== undefined ? arma(x.k2, 'dev') : ''}</div>`; };
   const haberKart = (x, i) => `<details class="h-kart ${i ? '' : 'manset'}" ${i ? '' : 'open'}><summary>${gorsel(x, !i)}<span class="h-yazi"><em>${esc(x.etiket)}</em><b>${esc(x.baslik)}</b>${i ? '' : `<span>${esc(x.ozet)}</span>`}</span></summary><div class="h-govde">${i ? `<p>${esc(x.ozet)}</p>` : ''}${x.govde.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`;
   const haberListe = (mansetli = true) => { const l = haberL(); return l.length ? `<div class="haber-l">${l.map((x, i) => haberKart(x, mansetli ? i : i + 1)).join('')}</div><p class="aciklama">Haberler bu oyunun sonuçlarından yazılır, gerçek haber değildir.</p>` : '<p class="aciklama">İlk maçtan sonra haberler burada çıkar.</p>'; };
@@ -5180,7 +5195,7 @@ function canliKur(G) {
     gunSaati: (n) => gunu(S, n).k,
     /** Açık artırmanın kapanacağı saat; iki saatlik düzen o gün geçerli değilse günün kilidi. */
     firsatBiter: () => { const g = Math.min(gun(), GUN_SAYISI - 1); const { a, k } = gunu(S, g); return firsatTurlu(no, g) ? Math.min(k, a + (firsatTur(a, G.simdi()) + 1) * FIRSAT_ARA) : k; }, firsatTurlu: () => firsatTurlu(no, gun()), secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
-    magazin: () => G.magazin?.() ?? null,
+    magazin: () => G.magazin?.() ?? null, macKati: (n) => G.coinKati?.(gunu(S, n).k) ?? 1,
     coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n, kupa) => !!G.veri().hediye?.[macKimlik(no, n, ben, kupa)],
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {

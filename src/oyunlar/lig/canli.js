@@ -89,7 +89,7 @@ export function canliKur(G) {
     gunSaati: (n) => gunu(S, n).k,
     /** Açık artırmanın kapanacağı saat; iki saatlik düzen o gün geçerli değilse günün kilidi. */
     firsatBiter: () => { const g = Math.min(gun(), GUN_SAYISI - 1); const { a, k } = gunu(S, g); return firsatTurlu(no, g) ? Math.min(k, a + (firsatTur(a, G.simdi()) + 1) * FIRSAT_ARA) : k; }, firsatTurlu: () => firsatTurlu(no, gun()), secimBitis: () => tarihYaz(S.gun.g0.a), ilkMac: () => tarihYaz(S.gun.g0.k), hata: () => hata,
-    magazin: () => G.magazin?.() ?? null,
+    magazin: () => G.magazin?.() ?? null, macKati: (n) => G.coinKati?.(gunu(S, n).k) ?? 1,
     coin: () => G.kullanilabilir(ben), giris: () => girisUcreti(no), macOdendi: (n, kupa) => !!G.veri().hediye?.[macKimlik(no, n, ben, kupa)],
     tercihYaz(l) { const v = l.map((i) => KULUPLER[i].id).join(','); if (!K.katilim[ben] && G.kullanilabilir(ben) < girisUcreti(no)) { hata = `Giriş ${girisUcreti(no)} coin; bakiyen yetmiyor.`; return; } const eski = K.benim; K.benim = v; yaz({ [`lig/tercih/${no}/${ben}`]: v, ...(K.katilim[ben] ? {} : { [`lig/katilim/${no}/${ben}`]: TS }) }, () => { K.benim = eski; }); degisti(); },
     islemYaz(x) {

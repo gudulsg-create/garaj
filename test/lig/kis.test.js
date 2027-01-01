@@ -65,6 +65,6 @@ test('dönem başına en çok 4 transfer: liste, arkadaş ve artırma birlikte s
 });
 test('sezon boyunca hiçbir kulüp 18 oyuncunun altına düşmez, Süper Lig kulübü dönemde 4 transferi aşmaz', () => {
   const o = Object.fromEntries(Array.from({ length: 47 }, (_, g) => [g, { a: kr({ o: 'kdtbsapyf' }), b: kr({ o: 'kdtbsapyf' }) }]));
-  for (const no of [1, 2]) for (const g of [5, 13, 24, 30, 46]) { const s = sezonuKur(L({ no, karar: o, ac: (x) => 1e12 + x * 864e5, simdi: 1e12 + g * 864e5 + 1e7 }), g, 'a'); for (let k = 0; k < SERBEST; k++) assert.ok(kadrosu(k).length >= 18, `${no} ${g} ${KULUPLER[k].ad} ${kadrosu(k).length}`); for (let k = 0; k < LIG_N; k++) for (const y of [0, 1]) assert.ok(s.tr.filter((t, i) => i >= s.kur.bot && t[2] === k && (t[4] >= 17 ? 1 : 0) === y).length <= 4); }
+  for (const no of [1, 2]) for (const g of [5, 13, 24, 30, 46]) { const s = sezonuKur(L({ no, karar: o, ac: (x) => 1e12 + x * 864e5, simdi: 1e12 + g * 864e5 + 1e7 }), g, 'a'); for (let k = 0; k < SERBEST; k++) assert.ok(kadrosu(k).length >= 18, `${no} ${g} ${KULUPLER[k].ad} ${kadrosu(k).length}`); for (let k = 0; k < LIG_N; k++) for (const y of [0, 1]) assert.ok(s.tr.filter((t, i) => i >= (s.hakBas ?? s.kur.bot) && t[2] === k && (t[4] >= 17 ? 1 : 0) === y).length <= 4); }
 });
 test('yıldız kaybı ilk sezonda 4. günden, kupa gecesinden başlayarak yumuşar', () => { const g = (gun) => yildizKaybi({ grup: 1, no: 1, gun }, 4); assert.deepEqual([3, 4, 5].map(g), [16, 3, 3]); });
