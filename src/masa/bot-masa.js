@@ -5,6 +5,7 @@ import { MASA_OYUNLARI, masaOynat, masaDurumu } from './masa-mantik.js';
 import { botHamle, botHesabi, parcaliHesap, DUSUNME, acilanlar, istifSec, penaltiSec, penaltiVur, penaltiAtla, satrancDurumu, damaDurumu } from './bot-zeka.js';
 import { muhur } from './penalti.js';
 import { hareket } from './kapak.js';
+import { vurusSuresi } from './bilardo.js';
 import { istifKoy } from './istif.js';
 import { karma } from './ortak.js';
 import { lingoBot } from './lingo.js';
@@ -35,7 +36,7 @@ export function agacYaz(a, yol, v, t) {
 /** Kmasa oyununun şu anki durumu. */
 export function botDurumu(a, id) { const m = a.masa[id]; if (!KMASA[m.oyun]) return masaOynat(id, m, a.hamle[id]); const deste = {}; for (const [el, k] of Object.entries(a.kart[id] ?? {})) deste[el] = k.z; return kmasaOynat(id, m, a.hamle[id] ?? {}, a.acik[id] ?? {}, deste); }
 
-const GECIKME = { satranc: 500, dama: 700, tavla: 1100, pisti: 1000, batak: 900, poker: 1300, yuzbir: 900, antep: 900, zar: 900, penalti: 900 };
+const GECIKME = { satranc: 500, dama: 700, tavla: 1100, pisti: 1000, batak: 900, poker: 1300, yuzbir: 900, antep: 900, zar: 900, penalti: 900, bilardo: 900 };
 const sans = (metin, n) => Math.floor(karma(metin) / 4096) % n;
 
 /**
@@ -63,7 +64,7 @@ export function botIsi(a, id, yaz, simdi) {
   const i = l[0]; const u = o.kim[i].u;
   if (m.oyun === 'penalti' && !s.mod && !s.hazir[i]) return { ms: ms(100), yap: () => hamle(u, 'x|9') };
   if (m.oyun === 'penalti') return { ms: ms(s.mod !== 'sirali' ? (s.faz === 'sec' ? 700 : 300) : s.faz === 'sec' ? (s.no > 1 ? 3600 : 1200) : 200), yap: () => { const sirali = s.mod === 'sirali'; const n = sirali ? `y${s.no}` : s.tur; const yol = `tuz/${id}/${n}`; let k = agacOku(a, yol); if (!k) { k = { v: (!sirali ? penaltiSec : i === s.vuran ? penaltiVur : penaltiAtla)(Math.random), t: Array.from({ length: 24 }, () => Math.floor(Math.random() * 36).toString(36)).join('') }; yaz(yol, k); } hamle(u, s.faz === 'sec' ? `${sirali ? 'a' : 'h'}|${muhur(k.v, k.t, s.tohum, n)}` : `${sirali ? 'b' : 'r'}|${k.v}|${k.t}`); } };
-  let bekle = GECIKME[m.oyun] + sans(`${id}|${o.n}`, 600); if (m.oyun === 'kapak') { bekle = 900; if (s.son) { const h = hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy, s.kaleIci); while (!h.dur) h.adimla(); bekle = 900 + (h.n * 1000) / 60 + (s.son.gol === null ? 0 : 1500) + (s.son.donus ? 750 : 0); } } // son fiskenin hareketi ekranda bitsin
+  let bekle = GECIKME[m.oyun] + sans(`${id}|${o.n}`, 600); if (m.oyun === 'kapak') { bekle = 900; if (s.son) { const h = hareket(s.son.yer, s.yag, s.son.i, s.son.dx, s.son.dy, s.kaleIci); while (!h.dur) h.adimla(); bekle = 900 + (h.n * 1000) / 60 + (s.son.gol === null ? 0 : 1500) + (s.son.donus ? 750 : 0); } } if (m.oyun === 'bilardo') bekle += s.son ? vurusSuresi(s.son, s.tur) : 0; // son vuruşun hareketi ekranda bitsin
   return { ms: ms(bekle), yap: () => { const h = botHamle(m.oyun, s, i, t); ac(acilanlar(m.oyun, h)); hamle(u, h); } };
 }
 

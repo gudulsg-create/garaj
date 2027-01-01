@@ -7,6 +7,7 @@ import { kartPuani } from './pisti.js';
 import { pokerSecenek, enIyiEl, karsilastir } from './poker.js';
 import { enIyiPerler, ciftler, atilacakTas, isle, perCoz } from './yuzbir.js';
 import { DURAK, MEKAN, secenekler, isler, ucret, devirFiyati, hasilat, binaFiyati } from './antep.js';
+import { bilardoHamle } from './bilardo-bot.js';
 import { hareket, santrada, KALE, EN as KAPAK_EN, BOY, MISKET } from './kapak.js';
 import { EN, yuk, kutular, genislik, yerlestir, kodla } from './istif.js';
 
@@ -129,7 +130,7 @@ export const DUSUNME = { satranc: 450, dama: 350 };
 export function botHesabi(oyun, s, r = Math.random) { return { satranc: satrancHesabi, dama: damaHesabi }[oyun]?.(s, r) ?? null; }
 export function botHamle(oyun, s, i, t, r = Math.random) {
   const tek = () => parcaliHesap(botHesabi(oyun, s, r), DUSUNME[oyun], Infinity)();
-  return { satranc: tek, dama: tek, tavla: () => tavlaHamle(s, r), pisti: () => pistiHamle(s, i, t, r), batak: () => batakHamle(s, i, t, r), poker: () => pokerHamle(s, i, t, r), yuzbir: () => yuzbirHamle(s, i, t), antep: () => antepHamle(s, i, r), kapak: () => kapakHamle(s, i, r), zar: () => 'z' }[oyun]();
+  return { satranc: tek, dama: tek, tavla: () => tavlaHamle(s, r), pisti: () => pistiHamle(s, i, t, r), batak: () => batakHamle(s, i, t, r), poker: () => pokerHamle(s, i, t, r), yuzbir: () => yuzbirHamle(s, i, t), antep: () => antepHamle(s, i, r), kapak: () => kapakHamle(s, i, r), bilardo: () => bilardoHamle(s, i, r), zar: () => 'z' }[oyun]();
 }
 /** Hamlede açılması gereken kartlar. */
 export const acilanlar = (oyun, kod) => { const [k, v] = kod.split('|'); if (['pisti', 'batak'].includes(oyun)) return k === 'o' ? [v] : []; if (oyun !== 'yuzbir') return []; return k === 't' ? [v] : k === 'a' ? v.split(/[;,]/) : k === 'i' ? [v.split('>')[0]] : []; };
