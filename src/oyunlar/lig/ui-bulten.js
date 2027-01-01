@@ -5,6 +5,9 @@ import { krallik, puanDurumu } from './sezon.js';
 import { soyAd } from './spiker.js';
 import { haberSesi, haberTonu, haberArasi, okunur, cumleler } from './haber-ses.js';
 import { BOLUM } from './haber.js';
+import { bayrakSvg } from './bayrak.js';
+import { KUPA_HAFTA } from './kupa.js';
+import { avrupaMaclari } from './takvim.js';
 import { HARF_SN } from './uc/spiker3.js';
 
 /** Alt bantta bir seferde görünen en uzun yazı (harf). */
@@ -20,19 +23,20 @@ export function yanPano(s, n) {
   const kral = (alan) => krallik(s, alan).slice(0, 5).map((x) => ({ k: x.k, ad: soyAd(KULUPLER[x.k].oyuncular[x.i].ad), n: x.n }));
   const l = [{ ad: 'Gol krallığı', l: kral('gol') }, { ad: 'Asist krallığı', l: kral('asist') }, { ad: 'Puan durumu', l: puanDurumu(s.sonuc).slice(0, 5).map((x) => ({ k: x.k, ad: KULUPLER[x.k].ad, n: x.p })) }].filter((x) => x.l.length); return l[n % l.length];
 }
-export const altYazi = (s) => (s.sonuc.at(-1) ?? []).map(([e, d, x, y]) => `${KULUPLER[e].ad} ${x}-${y} ${KULUPLER[d].ad}`);
+/** Alttaki akan yazı: son oynanan gecenin sonuçları, Avrupa gecesinde Türk takımları başta. */
+export const altYazi = (s) => (s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1] ? avrupaMaclari(s, s.kg - 1).l.flatMap((x) => x.m).sort((a, b) => b.turk - a.turk).map((m) => [m.e, m.d, ...m.skor]) : s.sonuc.at(-1) ?? []).map(([e, d, x, y]) => `${KULUPLER[e].ad} ${x}-${y} ${KULUPLER[d].ad}`);
 const panoHtml = (p, { arma, esc }) => `<h3>${p.ad}</h3><ol>${p.l.map((x, i) => `<li><em>${i + 1}</em>${arma(x.k, 'mini')}<span>${esc(x.ad)}</span><b>${x.n}</b></li>`).join('')}</ol>`;
 const IKON = { geri: '<path d="M18 6l-8 6 8 6zM6 6v12"/>', ileri: '<path d="M6 6l8 6-8 6zM18 6v12"/>', dur: '<path d="M8 5v14M16 5v14"/>', oynat: '<path d="M8 5l11 7-11 7z"/>', ses: '<path d="M4 9v6h4l5 4V5L8 9zM16 9q2 3 0 6M18.500 6.500q4 5.500 0 11"/>' };
 const dug = (is, ikon, ad, ek = '') => `<button data-is="${is}" id="${is}" ${ek} ${ek.includes('pressed') ? '' : `aria-label="${ad}"`}><svg viewBox="0 0 24 24" aria-hidden="true">${IKON[ikon]}</svg>${ek.includes('pressed') ? ad : ''}</button>`;
 
 /** Bir sayfanın değişen parçaları; ui.js yalnız bunları yeniler ki 3B sahne ve akan yazı kesilmesin. */
-export function bultenParca(s, l, sayfa, y) { const p = sayfalar(l)[sayfa]; const h = l[p.i]; return { etiket: y.esc(h.etiket), baslik: y.esc(h.baslik), metin: y.esc(p.metin), pano: panoHtml(yanPano(s, p.i), y), yer: `${p.i + 1} / ${l.length}`, i: p.i, bolum: h.bolum }; }
+export function bultenParca(s, l, sayfa, y) { const p = sayfalar(l)[sayfa]; const h = l[p.i]; return { etiket: `${h.bayrak ? bayrakSvg() : ''}${y.esc(h.etiket)}`, baslik: y.esc(h.baslik), metin: y.esc(p.metin), pano: panoHtml(yanPano(s, p.i), y), yer: `${p.i + 1} / ${l.length}`, i: p.i, bolum: h.bolum }; }
 export function bultenEkrani(s, l, { arma, esc, uc, sayfa = 0, durak = false, sesli = false, sesVar = false }) {
   const p = bultenParca(s, l, sayfa, { arma, esc }); const alt = altYazi(s).map(esc).join('<i></i>'); const [a, b] = KULUPLER[l[p.i].k].renk; const pn = l.map((_, i) => `<i${i === p.i ? ' class="on"' : ''}></i>`).join('');
-  return `<section class="bulten" aria-label="Haber bülteni"><div class="b-ekran${p.bolum === 'magazin' ? ' magazin' : ''}" style="--a:${a};--b:${b}">${uc ? '<div class="uc-yer" data-uc="studyo"></div>' : `<div class="b-duz">${arma(l[p.i].k, 'dev')}</div>`}
+  return `<section class="bulten" aria-label="Haber bülteni"><div class="b-ekran${p.bolum === 'magazin' ? ' magazin' : ''}${l[p.i].bayrak ? ' bayrakli' : ''}" style="--a:${a};--b:${b}">${uc ? '<div class="uc-yer" data-uc="studyo"></div>' : `<div class="b-duz">${arma(l[p.i].k, 'dev')}</div>`}
     <div class="b-marka" aria-hidden="true"><b>Garaj</b><span>Spor</span></div><div class="b-ilk" id="b-nokta" aria-hidden="true">${pn}</div><aside class="b-pano" id="b-pano">${p.pano}</aside>
     <div class="b-bant"><div class="b-bas"><em id="b-etiket">${p.etiket}</em><b id="b-baslik">${p.baslik}</b></div><p id="b-metin">${p.metin}</p><time id="b-saat"></time></div>
-    <div class="b-alt" aria-hidden="true"><b>Sonuçlar</b><div><span>${alt}<i></i></span><span>${alt}<i></i></span></div></div></div>
+    <div class="b-alt" aria-hidden="true"><b>Sonuçlar</b><div style="animation-duration:${Math.max(46, altYazi(s).length * 5)}s"><span>${alt}<i></i></span><span>${alt}<i></i></span></div></div></div>
     <div class="b-bolum" role="group" aria-label="Bölümler">${Object.keys(BOLUM).filter((x) => l.some((h) => h.bolum === x)).map((x) => `<button data-bolum="${x}" aria-pressed="${x === p.bolum}">${BOLUM[x]}</button>`).join('')}</div>
     <div class="b-dug">${dug('b-geri', 'geri', 'Önceki haber')}${dug('b-dur', durak ? 'oynat' : 'dur', durak ? 'Devam et' : 'Durdur')}${dug('b-ileri', 'ileri', 'Sonraki haber')}<span id="b-yer">${p.yer}</span>${sesVar ? dug('b-ses', 'ses', 'Sesli oku', `aria-pressed="${sesli}"`) : ''}</div></section>`;
 }
@@ -48,7 +52,7 @@ export function yayinKur({ motor = globalThis.speechSynthesis, Soz = globalThis.
   const oku = () => { sus(); bas = yer = null; yazi = ''; if (durak || !p.length) return; yazi = okunan === p[n].i ? p[n].metin : `${l[p[n].i].baslik}. ${p[n].metin}`; okunan = p[n].i; if (!sesli) return; const metin = cumleler(okunur(p[n].metin)).map((m) => ({ m })); kuyruk = yazi === p[n].metin ? metin : [{ m: okunur(`${l[p[n].i].baslik}.`.replace(/([!?])\.$/, '$1')), bas: true }, ...metin]; cumle(no); };
   /** Sıradaki cümleyi okur; bitince kısa bir nefes payıyla sonrakine geçer. */
   const cumle = (k) => {
-    const c = kuyruk[0]; if (k !== no || !c) return; bas = yer = null; yazi = c.m; sessiz = 0; const ses = haberSesi(motor.getVoices(), cihazda); const u = new Soz(c.m); u.basladi = false; u.lang = 'tr-TR'; if (ses) u.voice = ses; [u.rate, u.pitch] = haberTonu(ses, c.bas, l[p[n].i].bolum); soz = u;
+    const c = kuyruk[0]; if (k !== no || !c) return; bas = yer = null; yazi = c.m; sessiz = 0; const ses = haberSesi(motor.getVoices(), cihazda); const u = new Soz(c.m); u.basladi = false; u.lang = 'tr-TR'; if (ses) u.voice = ses; [u.rate, u.pitch] = haberTonu(ses, c.bas, l[p[n].i].bolum, l[p[n].i].duygu); soz = u;
     u.onstart = () => { u.basladi = true; }; u.onboundary = (e) => { yer = e.charIndex; }; u.onend = () => { if (soz !== u) return; soz = null; kuyruk.shift(); if (kuyruk.length) sonra(() => cumle(k), haberArasi(c.bas)); else kalan = 0; };
     u.onerror = (e) => { if (soz !== u) return; if (u.basladi) return u.onend(); soz = null; if (ses?.localService === false && !cihazda && e?.error !== 'not-allowed') { cihazda = true; return cumle(k); } kuyruk = []; kalan = sure(); }; // ses hiç çıkmadı: sayfa okunma süresi kadar ekranda kalır
     try { kalan = Math.max(6000, c.m.length * HARF_SN * 2500); motor.speak(u); } catch { soz = null; kuyruk = []; kalan = sure(); }

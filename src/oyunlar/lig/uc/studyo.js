@@ -3,6 +3,7 @@ import { gercekMotor } from '../../dovus/gercek.js';
 import { sekil, levhaModeli } from '../../../uc/sekil.js';
 import { yerlestir, pencere } from '../../../uc/matris.js';
 import { spikerCoz, spikerKur3 } from './spiker3.js';
+import { BAYRAK, bayrakCiz } from '../bayrak.js';
 
 const YT = 'Barlow, system-ui, sans-serif'; const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
 const al = (ad) => fetch(`spiker/${ad}`).then((r) => { if (!r.ok) throw new Error(`${ad}: ${r.status}`); return r; });
@@ -46,6 +47,14 @@ function salon() {
 }
 /** Kanatların ışıklı kenarları: rengi haberin kulübünden gelir. */
 function kenarlar() { const s = sekil(); for (const y of [-1, 1]) for (let i = 0; i < 4; i++) { const e = 0.55; const l = [[-0.3, 0], [-0.26, 0], [-0.26 + e, 3.7], [-0.3 + e, 3.7]]; s.ekle(sekil().levha(y > 0 ? l : l.map(([a, b]) => [-a, b]).reverse(), 0.03, 0.18, [1, 1, 1, 1]).bitir(), yerlestir(y * (3.35 + i * 0.55), 0, -1.5 + i * 0.55, 0, -y * 0.35, 0)); } return s.bitir(); }
+/** Bayrağın direği: ince krom gövde, yuvarlak taban ve tepede top. Bayrak buna bağlanır, haber bayraklıysa yerden yükselir. */
+const DIREK = { z: -0.8, boy: 1.98, dilim: 30, dikey: { x: 0.2, h: 0.33 }, yatay: { x: 0.56, h: 0.56 } };
+function direk() { const s = sekil(); s.torna([[0, 0], [0.15, 0], [0.15, 0.02], [0.13, 0.035], [0.03, 0.05], [0.014, 0.08], [0.012, DIREK.boy], [0, DIREK.boy]], 0xcfd6e2, 28); s.torna([[0, 0], [0.02, 0.008], [0.03, 0.03], [0.02, 0.052], [0, 0.06]], 0xe8b84a, 24, 0, DIREK.boy - 0.005, 0); return s.bitir(); }
+/** Dalgalanan bayrağın dikey dilimleri: [{m, dk}]. Her dilim öncekinin bittiği yerden başlar, kumaş kopmaz. a: 0 yerde, 1 göndere çekili. */
+export function bayrakDilimleri(t, a = 1, { x, h } = DIREK.yatay) {
+  const { z, boy, dilim: n } = DIREK; const en = BAYRAK.en * h; const d = en / n; const y = boy - 0.06 - h / 2 - (1 - a) * 1.9; const l = []; let px = x + 0.014; let pz = z; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; const aci = Math.cos(u * 7.5 - t * 4.2) * 0.62 * Math.min(1, u * 2.6) + Math.sin(u * 3.1 - t * 2.3) * 0.16 * u; const dx = Math.cos(aci) * d; const dz = Math.sin(aci) * d; l.push({ m: yerlestir(px + dx / 2, y - u * u * 0.045 + Math.sin(u * 5 - t * 3.4) * 0.008 * u, pz + dz / 2, 0, -aci, 0, [d / 2 + 0.0012, h / 2, 1]), dk: [i / n, 0, 1 / n, 1] }); px += dx; pz += dz; } return l;
+}
+const bayrakYuzu = () => { const [c, g] = tuval(960, 640); bayrakCiz(g, 640); return c; };
 const MASA = [0.74, 0.1];
 function masa() {
   const [x, z] = MASA; const s = sekil(); const sekizgen = (r, k = Math.PI / 8) => Array.from({ length: 8 }, (_, i) => [Math.cos(k + (i * Math.PI) / 4) * r, Math.sin(k + (i * Math.PI) / 4) * r]); const yat = (l, y, h, r) => s.ekle(sekil().levha(l, 0, h, r).bitir(), yerlestir(x, y, z, -Math.PI / 2, 0, 0));
@@ -65,7 +74,7 @@ export const isikRengi = (a, b) => [a, b].map((h) => [h, acik(h)]).filter(([, p]
 /** Stüdyoyu açar; WebGL2 yoksa null. soyle(t) → {metin, hz}: spikerin o anki sözü. bos(): alttaki yazı bandının piksel boyu. */
 export function studyoAc({ soyle, bos }) {
   const el = document.createElement('canvas'); el.className = 'uc'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Haber stüdyosunda masa başında duran spiker'); const m = gercekMotor(el, 1.6); if (!m) return null; const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = { salon: m.ag(salon()), kenar: m.ag(kenarlar()), masa: m.ag(masa()), esya: m.ag(esyalar()), levha: m.ag(levhaModeli()), zemin: m.ag(sekil().kutu(0, -0.01, 0, 22, 0.02, 16, 0, 0x04081a).bitir()) }; const D = { duvar: m.doku(duvar()), pen: m.doku(tuval(4, 4)[0]), kupa: m.doku(kupaYazisi()) };
+  const A = { salon: m.ag(salon()), kenar: m.ag(kenarlar()), masa: m.ag(masa()), esya: m.ag(esyalar()), direk: m.ag(direk()), levha: m.ag(levhaModeli()), zemin: m.ag(sekil().kutu(0, -0.01, 0, 22, 0.02, 16, 0, 0x04081a).bitir()) }; const D = { duvar: m.doku(duvar()), pen: m.doku(tuval(4, 4)[0]), kupa: m.doku(kupaYazisi()), bayrak: m.doku(bayrakYuzu()) }; let bay = 0;
   let kapali = false; let S = null; let kenar = 0x73d9ff; let rq = 0; let once = 0; let gorun = 0; let son = ''; let bas = null; let haber = null; const BIRIM = new Float32Array(320); for (let i = 0; i < 20; i++) BIRIM.set(BIR, i * 16);
   document.fonts?.ready?.then(() => { if (kapali) return; m.doku(duvar(), D.duvar); m.doku(kupaYazisi(), D.kupa); son = ''; if (haber) yaz(haber); });
   yukle().then(([V, g, b, s, gn, bn, gm, bm]) => { if (kapali) return; const kisi = spikerKur3(V); const l = m.insan({ veri: kisi.kare(0, 0, {}), sira: V.sira, parca: V.parca }); const [N, M] = [[gn, bn], [gm, bm]].map((x) => x.map((r) => m.resim(r))); const T = [g, b, s].map((r) => m.resim(r, true)); S = { kisi, l: l.map((a, i) => ({ a, in: { t: T[i], n: N[i], m: M[i], koc: 0.001, ince: i === 2 } })) }; uyan(); }).catch(() => { el.dispatchEvent(new Event('spikeryok')); });
@@ -75,12 +84,14 @@ export function studyoAc({ soyle, bos }) {
     const olcek = (H - bant) / (dikey ? 0.83 : 0.98); const alt = (dikey ? 0.99 : 0.9) - bant / olcek; const x0 = -(W * (dikey ? 0.27 : 0.36)) / olcek; const sal = sakin ? 0 : 1; const goz = [0.12 + Math.sin(t * 0.17) * 0.07 * sal, 1.5 + Math.sin(t * 0.13) * 0.02 * sal, 2.7]; const pv = pencere([x0, x0 + W / olcek, alt, alt + H / olcek], goz, 0.2, 30);
     const l = [{ a: A.salon, m: BIR, p: 0.62, k: 0.3 }, { a: A.kenar, m: BIR, r: kenar }, { a: A.masa, m: BIR, p: 0.85, k: 0.45 }, { a: A.esya, m: BIR, p: 0.8 }, { a: A.levha, m: yerlestir(MASA[0] + 0.13, 1.07, MASA[1] + 0.163, 0, 0, 0, [0.028, 0.03, 1]), d: D.kupa, dm: 2, g: false }];
     for (let i = 0; i < PANEL; i++) { const dk = [i / PANEL, 0, 1 / PANEL, 1]; l.push({ a: A.levha, m: panelYeri(i, ALT + PH / 2, PH), d: D.duvar, dk, i: 0.92, g: false }, { a: A.levha, m: panelYeri(i, -ALT - PH / 2, -PH), d: D.duvar, dk, i: 0.75, g: false }); }
-    l.push({ a: A.levha, m: yerlestir(1.02, 1.69, -1.05, 0, -0.12, 0, [0.44, 0.275, 1]), d: D.pen, i: 0.9, g: false }, { a: A.zemin, m: BIR, s: 0.78, p: 0.55, g: false });
-    if (S) { gorun = Math.min(1, gorun + dt * 2.5); const s = sakin ? { metin: '', hz: 0 } : soyle(simdi); m.yenile(S.l[0].a, S.kisi.kare(t - bas, sakin ? 0 : dt, { konus: s.metin, hz: s.hz, goz })); for (const n of S.l) l.push({ ...n, m: yerlestir(0, 0, 0, 0, 0.1, 0), ke: BIRIM }); }
+    if (bay < 0.98) l.push({ a: A.levha, m: yerlestir(1.02, 1.69 + bay * 1.6, -1.05, 0, -0.12, 0, [0.44, 0.275, 1]), d: D.pen, i: 0.9, g: false }); // bayrak çekilirken haber penceresi yukarı kalkar
+    l.push({ a: A.zemin, m: BIR, s: 0.78, p: 0.55, g: false });
+    bay += ((haber?.bayrak ? 1 : 0) - bay) * (sakin ? 1 : 1 - Math.exp(-dt * 2.6)); if (bay > 0.02) { l.push({ a: A.direk, m: yerlestir(DIREK[dikey ? 'dikey' : 'yatay'].x, (bay - 1) * (DIREK.boy + 0.2), DIREK.z), p: 0.25, k: 0.85 }); for (const q of bayrakDilimleri(sakin ? 0.6 : t, bay, DIREK[dikey ? 'dikey' : 'yatay'])) l.push({ a: A.levha, m: q.m, d: D.bayrak, dk: q.dk, r: 0xc4c4c4, p: 0.85, i: 0.06, g: false }); }
+    if (S) { gorun = Math.min(1, gorun + dt * 2.5); const s = sakin ? { metin: '', hz: 0 } : soyle(simdi); m.yenile(S.l[0].a, S.kisi.kare(t - bas, sakin ? 0 : dt, { konus: s.metin, hz: s.hz, goz, duygu: haber?.duygu ?? 0 })); for (const n of S.l) l.push({ ...n, m: yerlestir(0, 0, 0, 0, 0.1, 0), ke: BIRIM }); }
     m.ciz({ pv, goz, gun: [-0.55, 0.62, 1], gunR: [1.5, 1.42, 1.36], havuz: [0, 0, 60, 1], lamba: [[[-1.6, 2.6, 2.2], [3.6, 3.5, 3.35]], [[1.9, 2.3, 1.9], [2.4, 2.7, 3.4]], [[0.2, 3.1, -1], [2, 3, 5]]], ort: [0.5, 0.55, 0.68, 0.02, 0.02, 0.03, 0.12, 0.13, 0.16, 0.12, 0.11, 0.09], kis: 0.92, arkaR: [0.55, 1.05, 2.1], poz: 1.02, net: [50, 60], tasma: 0.3, bulan: 0, kar: 0.2, golge: { m: [0.35, 1.1, 0], r: 1.5 }, zemin: 0x050a1e, ez: [], l });
     if (!sakin) uyan();
   }
   const uyan = () => { if (!rq && !kapali) rq = requestAnimationFrame(ciz); };
-  function yaz(x) { haber = x; const y = `${x.kisa}|${x.a}|${x.foto?.src?.length ?? 0}`; if (y === son) return; son = y; m.doku(pencereYuzu(x), D.pen); kenar = sayi(isikRengi(x.a, x.b)); uyan(); }
+  function yaz(x) { haber = x; const y = `${x.kisa}|${x.a}|${x.foto?.src?.length ?? 0}`; if (y === son) return uyan(); son = y; m.doku(pencereYuzu(x), D.pen); kenar = sayi(isikRengi(x.a, x.b)); uyan(); }
   addEventListener('resize', uyan); return { el, haber: yaz, uyan, kapat() { kapali = true; cancelAnimationFrame(rq); removeEventListener('resize', uyan); el.remove(); m.kapat(); } };
 }

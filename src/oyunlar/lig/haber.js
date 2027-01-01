@@ -7,9 +7,10 @@ import { KUPA, KUPALAR, TK_TUR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, gece
 import { kisaAd } from './anlatim.js';
 import { tesisi } from './tesis.js';
 import { karma } from './ortak.js';
+import { olayHaberleri, turkHaberleri } from './olay-haber.js';
 
 /** Bültenin bölümleri, yayın sırasıyla. */
-export const BOLUM = { mac: 'Maç', magazin: 'Magazin', transfer: 'Transfer', avrupa: 'Avrupa', lig: 'Lig' };
+export const BOLUM = { mac: 'Maç', magazin: 'Magazin', olay: 'Maç olayları', transfer: 'Transfer', avrupa: 'Avrupa', lig: 'Lig' };
 const KISALTMA = { FK: 'a', SK: 'a', SF: 'e', FC: 'e', JK: 'a', AŞ: 'e', PSV: 'e', SG: 'e', OFI: 'i' };
 const RAKAM = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 /** Özel ada Türkçe ek: 'i' belirtme, 'e' yönelme, 'de' bulunma, 'den' ayrılma, 'in' tamlayan. */
@@ -41,7 +42,7 @@ function macHaberi(s, m, sec) {
   const g = []; if (biz.length || onlar.length) g.push([biz.length && `${ekle(ad(K), 'in')} ${biz.length + a > 2 ? 'golleri' : 'golü'}: ${biz.map((x) => x.yazi).join(', ')}.`, onlar.length && `${ad(R)} adına: ${onlar.map((x) => x.yazi).join(', ')}.`].filter(Boolean).join(' '));
   const top = t ? 100 - m.topa : m.topa; const [su, rs] = [m.sut[t], m.sut[1 - t]]; g.push(`${ad(K)} topa yüzde ${top} sahip oldu, ${su} şut çekti; bunların ${m.isabet[t]} tanesi kaleyi buldu. ${ad(R)} ${rs < su ? `${rs} şutta kaldı` : `${rs} şut çekti`}.${a <= y && su > rs + 5 ? ' Üstün oyun skora yansımadı.' : a > y && rs > su + 4 ? ' Az pozisyon, çok verim getirdi.' : ''}`);
   const atilan = m.olay.filter((x) => x.tur === 'ikinci' || x.tur === 'kirmizi'); if (atilan.length) g.push(`Hakem kırmızı kart gösterdi: ${atilan.map((x) => `${kisaAd(oy([m.e, m.d][x.t], x.o).ad)} (${ad([m.e, m.d][x.t])}, ${dkYaz(x.dk)}. dakika)`).join(', ')}.`);
-  return { etiket: m.kupa ? KUPALAR[m.kupa].ad : 'Maç sonu', baslik, ozet, govde: g, k: K, k2: R, mac: true };
+  return { etiket: m.kupa ? KUPALAR[m.kupa].ad : 'Maç sonu', baslik, ozet, govde: g, k: K, k2: R, mac: true, ...(KUPA[m.kupa] ? { bayrak: true, duygu: K < LIG_N && R < LIG_N ? 0 : pen !== null ? (pen ? 1 : -1) : Math.sign(a - y) } : {}) };
 }
 
 function haftaHaberi(s, L) {
@@ -88,11 +89,6 @@ function antrenmanHaberi(s, menajer) {
   return { etiket: 'Antrenman', baslik: `${ad(s.kulup)} ${ad(r)} maçına hazırlanıyor`, ozet: `${yer} ${km ? `${KUPALAR[km.c].ad} ${geceAdi(km.c, kgece).toLocaleLowerCase('tr')}` : `${s.hafta + 1}. hafta`}${km && geceAdi(km.c, kgece) === 'Final' ? ' tarafsız sahada' : `, ${tesisi(KULUPLER[m.e]).stat}`}.`, govde, k: s.kulup };
 }
 
-function kupaHaberi(s) {
-  const gece = s.kg - 1; const l = Object.keys(KUPA).flatMap((c) => s.kupa[c].m[gece].filter(([e, d]) => (e < LIG_N) !== (d < LIG_N) || (e < LIG_N && d < LIG_N)).map((m) => ({ c, m }))).filter(({ m }) => m[0] !== s.kulup && m[1] !== s.kulup); const biz = l.map(({ c, m }) => ({ c, m, k: m[0] < LIG_N ? m[0] : m[1] }));
-  if (!biz.length) return null; const kazandi = biz.filter(({ m, k }) => (gece >= LIG_GECE ? kazanan(m) === k : (m[0] === k ? m[2] - m[3] : m[3] - m[2]) > 0)); return { etiket: 'Avrupa', baslik: kazandi.length === biz.length ? `${ve(biz.map((x) => ad(x.k)))} kazandı` : kazandi.length ? `Avrupa’da gecenin ${kazandi.length > 1 ? 'kazananları' : 'kazananı'} ${ve(kazandi.map((x) => ad(x.k)))}` : 'Avrupa’da galibiyet çıkmadı', ozet: `${biz.map(({ c, m }) => `${skorYaz(m)}${m.length > 4 ? ` (pen. ${m[4]}-${m[5]})` : ''}, ${KUPA[c].ad}`).join('; ')}.`, govde: [], k: (kazandi[0] ?? biz[0]).k };
-}
-
 /** Kupa gecesinde Avrupa kulüplerinin kendi arasındaki en farklı maç. */
 function devlerHaberi(s) {
   const l = Object.keys(KUPA).flatMap((c) => s.kupa[c].m[s.kg - 1].filter(([e, d]) => e >= LIG_N && d >= LIG_N).map((m) => ({ c, m }))); if (!l.length) return null; const f = ({ m }) => Math.abs(m[2] - m[3]) * 10 + m[2] + m[3]; const z = [...l].sort((a, b) => f(b) - f(a)); const { c, m } = z[0]; const fark = Math.abs(m[2] - m[3]); const w = kazanan(m); const r = w === m[0] ? m[1] : m[0];
@@ -102,9 +98,9 @@ function devlerHaberi(s) {
 /** Avrupa'da kalan Türk takımlarının sıradaki maçı ve yeri. */
 function avrupaGundemi(s) {
   if (!s.kupa || s.kg >= GECE_SAYISI) return null; const l = Object.keys(KUPA).flatMap((c) => Object.values(s.kupa[c].yer).map((k) => { const y = kupaYeri(s.kupa[c], k); const m = y.elendi ? null : geceMaclari(s.kupa[c], s.kg).find((x) => x.e === k || x.d === k); return { c, k, y, m, p: ligTablo(s.kupa[c]).find((x) => x.k === k).p }; })).filter((x) => !x.y.elendi); if (!l.length) return null;
-  const z = l.find((x) => x.m && x.k === s.kulup) ?? l.find((x) => x.m); const durum = l.map((x) => `${ad(x.k)} (${KUPA[x.c].ad}, ${s.kg ? `${x.y.sira}. sıra, ${x.p} puan` : 'ilk maçını bekliyor'})`).join(', '); const govde = [`Avrupa’da yoluna devam edenler: ${durum}.`]; if (!z) return { etiket: 'Avrupa', baslik: 'Avrupa’da sıradaki gece bekleniyor', ozet: `${ve(l.map((x) => ad(x.k)))} yoluna devam ediyor.`, govde, k: l[0].k };
+  const z = l.find((x) => x.m && x.k === s.kulup) ?? l.find((x) => x.m); const durum = l.map((x) => `${ad(x.k)} (${KUPA[x.c].ad}, ${s.kg ? `${x.y.sira}. sıra, ${x.p} puan` : 'ilk maçını bekliyor'})`).join(', '); const govde = [`Avrupa’da yoluna devam edenler: ${durum}.`]; if (!z) return { etiket: 'Avrupa', baslik: 'Avrupa’da sıradaki gece bekleniyor', ozet: `${ve(l.map((x) => ad(x.k)))} yoluna devam ediyor.`, govde, k: l[0].k, bayrak: true };
   const ev = z.m.e === z.k; const r = ev ? z.m.d : z.m.e; const gun = geceAdi(z.c, s.kg); const baska = l.filter((x) => x.m && x !== z).map((x) => `${ad(x.m.e)} - ${ad(x.m.d)}`);
-  return { etiket: 'Avrupa', baslik: `${ad(z.k)} için sıradaki rakip ${ad(r)}`, ozet: `${KUPA[z.c].ad} ${gun.toLocaleLowerCase('tr')} ${gun === 'Final' ? 'tarafsız sahada' : ev ? 'kendi evinde' : 'deplasmanda'}.`, govde: [...(baska.length ? [`Aynı gecenin diğer maçları: ${baska.join(', ')}.`] : []), ...govde], k: z.k };
+  return { etiket: 'Avrupa', baslik: `${ad(z.k)} için sıradaki rakip ${ad(r)}`, ozet: `${KUPA[z.c].ad} ${gun.toLocaleLowerCase('tr')} ${gun === 'Final' ? 'tarafsız sahada' : ev ? 'kendi evinde' : 'deplasmanda'}.`, govde: [...(baska.length ? [`Aynı gecenin diğer maçları: ${baska.join(', ')}.`] : []), ...govde], k: z.k, bayrak: true };
 }
 
 /** Türkiye Kupası gecesi: öteki sonuçlar ve sıradaki turun kurası. */
@@ -114,9 +110,9 @@ function tkHaberi(s) {
   return { etiket: 'Türkiye Kupası', baslik: G(s0.z) - G(s0.w) >= 4 ? `Kupada sürpriz: ${ad(s0.w)}, ${ekle(ad(s0.z), 'i')} eledi` : `Kupada ${TK_TUR[tur + 1].toLocaleLowerCase('tr')} eşleşmeleri belli oldu`, ozet: `${l.map(yaz).join(', ')}.`, govde: [`${TK_TUR[tur + 1]} kurası: ${kura}.`], k: s0.w };
 }
 
-/** Son maç gününün haberleri, bölüm bölüm. magazin: magazin.js'in hazır haberleri. → [{etiket, bolum, baslik, ozet, govde: [], k, k2?, mac?}], ilki manşet. menajer(k): kulübü yöneten arkadaşın adı ya da ''. */
+/** Son maç gününün haberleri, bölüm bölüm. magazin: magazin.js'in hazır haberleri. → [{etiket, bolum, baslik, ozet, govde: [], k, k2?, mac?, bayrak?: Türk takımının Avrupa haberi, duygu?: 1 sevinç, -1 üzüntü}], ilki manşet. menajer(k): kulübü yöneten arkadaşın adı ya da ''. */
 export function haberler(s, { menajer, magazin = [] } = {}) {
   if (!s || s.kulup < 0 || !s.sonuc.length) return []; const sec = (l) => l[karma(`${s.tohum}|haber|${s.hafta}|${s.kg}`) % l.length]; const kupaGecesi = s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1]; const m = s.sonMac; const benim = m && (kupaGecesi ? m.kupa && (m.kg ?? m.gece) === s.kg - 1 : !m.kupa && m.h === s.hafta - 1);
-  const B = { mac: [benim ? macHaberi(s, m, sec) : null, benim && s.ilkMac ? macHaberi(s, s.ilkMac, sec) : null], magazin, transfer: [transferHaberi(s), bilancoHaberi(s)], avrupa: [...(kupaGecesi ? [kupaHaberi(s), devlerHaberi(s)] : []), avrupaGundemi(s)], lig: [...(kupaGecesi ? [tkHaberi(s)] : [haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s)]), kadroHaberi(s), kupaGecesi ? null : kralHaberi(s), antrenmanHaberi(s, menajer)] };
+  const B = { mac: [benim ? macHaberi(s, m, sec) : null, benim && s.ilkMac ? macHaberi(s, s.ilkMac, sec) : null], magazin, transfer: [transferHaberi(s), bilancoHaberi(s)], olay: olayHaberleri(s, kupaGecesi), avrupa: [...(kupaGecesi ? [...turkHaberleri(s, { eleme: s.kg > LIG_GECE, son: s.kg === GECE_SAYISI }), devlerHaberi(s)] : []), avrupaGundemi(s)], lig: [...(kupaGecesi ? [tkHaberi(s)] : [haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s)]), kadroHaberi(s), kupaGecesi ? null : kralHaberi(s), antrenmanHaberi(s, menajer)] };
   return Object.keys(BOLUM).flatMap((bolum) => B[bolum].filter(Boolean).map((x) => ({ ...x, bolum })));
 }

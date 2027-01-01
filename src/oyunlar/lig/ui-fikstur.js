@@ -1,7 +1,8 @@
 // Garaj Ligi — Fikstür sayfası: haftanın bütün maçları ve seçilen kulübün bütün sezonu, lig ve Avrupa maçları oynanacakları sırayla.
 import { KULUPLER, LIG_N } from './kadro.js';
-import { KUPALAR, geceAdi } from './kupa.js';
-import { takvim, bekleyen, haftaMaclari } from './takvim.js';
+import { KUPALAR, GECE_SAYISI, geceAdi } from './kupa.js';
+import { bayrakSvg } from './bayrak.js';
+import { takvim, bekleyen, haftaMaclari, avrupaMaclari } from './takvim.js';
 import { tesisi } from './tesis.js';
 import { FIKSTUR, ozetAdi } from './sezon.js';
 import { takimAc } from './ui-takim.js';
@@ -41,4 +42,15 @@ export function haftaEkrani(s, h0, y) {
   const kim = (k) => `${arma(k, 'orta')}<b>${esc(KULUPLER[k].ad)}</b>${menAd(k) ? `<small>${esc(menAd(k))}</small>` : ''}`; const skor = (m) => (m.skor ? `<strong class="skor-k">${m.skor[0]} - ${m.skor[1]}</strong>` : '<strong>20.30</strong>'); const oynandi = l.every((m) => m.skor);
   return `<div class="hf-bas">${yon(h - 1, 'Önceki hafta', 'geri')}<div aria-live="polite"><h2>${h + 1}. hafta</h2><p>${[t, oynandi ? 'Bütün sonuçlar' : h === s.hafta ? 'Sıradaki hafta' : 'Oynanmadı'].filter(Boolean).join(', ')}</p></div>${yon(h + 1, 'Sonraki hafta', 'ileri')}</div>
     <ol class="hf-mac">${l.map((m) => `<li${m.e === s.kulup || m.d === s.kulup ? ' class="ben"' : ''}>${macDugme(s, { ...m, hafta: h }, acik, `<span>${kim(m.e)}</span><span class="hf-orta">${skor(m)}<small>Özet ${OK}</small></span><span>${kim(m.d)}</span>`, y) ?? `${takimAc(m.e, kim(m.e))}${skor(m)}${takimAc(m.d, kim(m.d))}`}</li>`).join('')}</ol><p class="aciklama">Eşleşmeler gerçek 2026-27 fikstüründendir, sonuçlar bu oyunundur.</p>`;
+}
+/** Bir Avrupa gecesinin toplu sonuçları: üstte Türk takımları, altında üç kupanın öteki maçları. g: gece, 0'dan; boşsa son oynanan gece. */
+export function avrupaEkrani(s, g0, y) {
+  const { arma, esc, tarih, menAd, acik } = y; const son = GECE_SAYISI - 1; const g = Math.max(0, Math.min(son, g0 ?? s.kg - 1)); const { gun, l } = avrupaMaclari(s, g); const oynandi = g < s.kg; const t = tarih(gun);
+  const yon = (n, ad, d) => `<button data-fxg="${n}" id="fxg-${d}" aria-label="${ad}" ${n < 0 || n > son ? 'disabled' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d === 'geri' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+  const kim = (k) => { const m = k < LIG_N ? menAd(k) : ''; return `${arma(k, 'orta')}<b>${esc(KULUPLER[k].ad)}</b>${m ? `<small>${esc(m)}</small>` : ''}`; }; const pen = (m) => (m.pen ? `<small>pen. ${m.pen.join('-')}</small>` : ''); const skor = (m) => (m.skor ? `<strong class="skor-k">${m.skor[0]} - ${m.skor[1]}</strong>${pen(m)}` : '<strong>–</strong>');
+  const turk = l.flatMap((x) => x.m).filter((m) => m.turk); const buyukSatir = (m) => `<li${m.e === s.kulup || m.d === s.kulup ? ' class="ben"' : ''}>${macDugme(s, m, acik, `<span>${kim(m.e)}</span><span class="hf-orta"><small>${KUPALAR[m.kupa].ad}</small>${skor(m)}<small>Özet ${OK}</small></span><span>${kim(m.d)}</span>`, y) ?? `${takimAc(m.e, kim(m.e))}<span class="hf-orta"><small>${KUPALAR[m.kupa].ad}</small>${skor(m)}</span>${takimAc(m.d, kim(m.d))}`}</li>`;
+  const satir = (m) => `<li><span>${esc(KULUPLER[m.e].ad)}${arma(m.e, 'mini')}</span><b>${m.skor ? `${m.skor[0]} - ${m.skor[1]}` : '–'}${pen(m)}</b><span>${arma(m.d, 'mini')}${esc(KULUPLER[m.d].ad)}</span></li>`; const ad = l.length ? geceAdi(l[0].c, g) : g === son ? 'Final' : `${g + 1}. gece`; const eleme = l.length && !/hafta/.test(ad);
+  return `<div class="hf-bas">${yon(g - 1, 'Önceki gece', 'geri')}<div aria-live="polite"><h2>${eleme || !l.length ? ad : `${g + 1}. Avrupa gecesi`}</h2><p>${[t, oynandi ? 'Bütün sonuçlar' : g === s.kg ? 'Sıradaki gece' : 'Oynanmadı'].filter(Boolean).join(', ')}</p></div>${yon(g + 1, 'Sonraki gece', 'ileri')}</div>
+    ${l.length ? '' : '<p class="aciklama">Eşleşmeler önceki tur bitip belli olunca burada görünür.</p>'}${turk.length ? `<h3 class="av-turk">${bayrakSvg()}Türk takımları</h3><ol class="hf-mac">${turk.map(buyukSatir).join('')}</ol>` : ''}
+    ${l.map((x) => ({ c: x.c, m: x.m.filter((m) => !m.turk) })).filter((x) => x.m.length).map((x) => `<h3>${KUPALAR[x.c].ad}</h3><ul class="skorlar kp">${x.m.map(satir).join('')}</ul>`).join('')}<p class="aciklama">Sonuçlar bu oyunundur.</p>`;
 }

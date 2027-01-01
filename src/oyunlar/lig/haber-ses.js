@@ -7,8 +7,8 @@ export function haberSesi(l, cihazda = false) {
   if (!l.length) return undefined; const tr = l.filter(TR); const yerel = tr.filter((s) => s.localService !== false); const puan = (s) => (erkekMi(s) ? 0 : 8) + (KADIN.test(s.name) ? 2 : 0) + (DOGAL.test(s.name) ? 4 : 0);
   return [...(cihazda && yerel.length ? yerel : tr)].sort((a, b) => puan(b) - puan(a))[0] ?? null;
 }
-/** Hız ve perde: başlık ağır, magazin biraz daha canlı okunur. Kadın ses yoksa erkek sesin perdesi hafif yükselir. */
-export const haberTonu = (ses, basMi, bolum) => [(basMi ? 0.95 : 0.99) + (bolum === 'magazin' ? 0.05 : 0), (erkekMi(ses) ? 1.15 : 1) + (bolum === 'magazin' ? 0.04 : 0)];
+/** Hız ve perde: başlık ağır, magazin biraz daha canlı okunur; sevinçte ses yükselir ve hızlanır, üzüntüde ağırlaşıp iner. Kadın ses yoksa erkek sesin perdesi hafif yükselir. */
+export const haberTonu = (ses, basMi, bolum, duygu = 0) => [(basMi ? 0.95 : 0.99) + (bolum === 'magazin' ? 0.05 : 0) + (duygu > 0 ? 0.06 : duygu < 0 ? -0.11 : 0), (erkekMi(ses) ? 1.15 : 1) + (bolum === 'magazin' ? 0.04 : 0) + (duygu > 0 ? 0.12 : duygu < 0 ? -0.1 : 0)];
 /** Cümleden sonraki duraklama (ms). */
 export const haberArasi = (basMi) => (basMi ? 420 : 260);
 

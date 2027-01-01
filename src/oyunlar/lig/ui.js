@@ -14,13 +14,13 @@ import { tkDurumu, kupaKadroSec, kadroTuru, biletler, biletNotu } from './ui-tur
 import { kupasi, kupaMaci, kupaSampiyonu, KUPA, KUPALAR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, kazanan, katilanlar } from './kupa.js';
 import { al, sat, teklif, teklifRet, istenen, deger, bosKasa, coinEkle, donem, engel, pazarlik, pazarlikHak, geriYazi, enAzBedel, GIRIS, COIN_M, kadrosu } from './transfer.js';
 import { firsatBul, firsatEngel, firsatTeklif, firsatCek, enAz } from './firsat.js';
-import { sezonuKur, temizKarar, kadroYaz, disiYaz, menajerler, GUN_SAYISI, LIG_ODUL, macOdulu, macOdulleri, MAC_ODUL, MAC_ODUL_AD, otoListe, listeEksigi } from './grup.js';
+import { sezonuKur, temizKarar, kadroYaz, disiYaz, menajerler, GUN_SAYISI, LIG_ODUL, macOdulu, macOdulleri, MAC_ODUL, GOL_ODUL, MAC_ODUL_AD, otoListe, listeEksigi } from './grup.js';
 import { takvim } from './takvim.js';
 import { provaKur } from './prova.js';
 import { transferEkrani, araListe, kupaEkrani, kupaDurumu, para } from './ui-pazar.js';
 import { ARA_ILK, SAYFA, suzgecVar } from './ara.js';
 import { suzgecYaz } from './ui-ara.js';
-import { fiksturEkrani, haftaEkrani } from './ui-fikstur.js';
+import { fiksturEkrani, haftaEkrani, avrupaEkrani } from './ui-fikstur.js';
 import { dizilisSec, taktikSekme, tarzSec, tempoSec, savunmaSec, yedekSerit } from './ui-taktik.js';
 import { seriIlerle, seriKarti } from './giris-serisi.js';
 import { kimyaKarti, yildizi, yasYaz } from './ui-kimya.js';
@@ -28,6 +28,7 @@ import { yerAdi, yerKisa, yerDegis, enYakinYer, yanDuzen } from './dizi.js';
 import { OTO_ILK, otoUygula, otoPazar } from './oto.js';
 import { otoDug, otoNot, otoDokun, elleYap, yardimciSerit, antrenmanEkrani } from './ui-oto.js';
 import { anlat, buyuk, kisaAd } from './anlatim.js';
+import { bayrakSvg } from './bayrak.js';
 import { spikerKur, TARZLAR } from './spiker.js';
 import { tesisi } from './tesis.js';
 import { haberler } from './haber.js';
@@ -39,7 +40,7 @@ import { takimEkrani, takimAc } from './ui-takim.js';
 import { studyoAc } from './uc/studyo.js';
 import { magazinHaberleri } from './magazin.js';
 import { bultenEkrani, bultenParca, durIkonu, yayinKur } from './ui-bulten.js';
-import { coinKati } from '../../platform/onemli-gun.js';
+import { coinKati, katYazi } from '../../platform/onemli-gun.js';
 
 const KAYIT = 'garaj-ligi-deneme-1'; const CUZDAN = 'garaj-ligi-deneme-coin'; const ILK_COIN = 2500;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -51,7 +52,7 @@ const arma = (k, s = '') => { const { id, renk: [a, b], kisa } = KULUPLER[k]; if
 
 export function kurOyun(kok, { ortam = null } = {}) {
   let g = ortam; let otoYeni = false; let sonVitrin = null; let secL = []; let izlenen = -1; // g: grup sezonunun bağlantısı (Garaj'da canlı, denemede prova); yoksa tek başına oynanır
-  let s = null; let sekme = 'kulup'; let secili = null; let canli = null; let secKulup = null; let mesaj = ''; let kayitVar = true; let krl = 'gol'; let lig1 = 'puan'; let kp1 = 'tk'; let kk1 = false; let ilkGor = -1; let ikinci = false; let tr1 = 'firsat'; let tk1 = 'plan'; let tp1 = 'kadro'; let secY = null; let suruk = null; let kadro3 = null; let fx1 = 'hafta'; let fxH = null; let araS = { f: ARA_ILK, n: SAYFA }; let fxKulup = null; let fxM = null; let takim = null; let grOy = null; let grSirt = false; let soru = null; let onceki = null; let sezonNo = 1; let coin = ILK_COIN; let on1 = 'oyun'; let yeniSahne = true; let gazete = false; let foto = null; let uc; try { uc = /[?&]2b\b/.test(location.search) ? null : sahneKur(); } catch { uc = null; }
+  let s = null; let sekme = 'kulup'; let secili = null; let canli = null; let secKulup = null; let mesaj = ''; let kayitVar = true; let krl = 'gol'; let lig1 = 'puan'; let kp1 = 'tk'; let kk1 = false; let ilkGor = -1; let ikinci = false; let tr1 = 'firsat'; let tk1 = 'plan'; let tp1 = 'kadro'; let secY = null; let suruk = null; let kadro3 = null; let fx1 = 'hafta'; let fxH = null; let fxG = null; let araS = { f: ARA_ILK, n: SAYFA }; let fxKulup = null; let fxM = null; let takim = null; let grOy = null; let grSirt = false; let soru = null; let onceki = null; let sezonNo = 1; let coin = ILK_COIN; let on1 = 'oyun'; let yeniSahne = true; let gazete = false; let foto = null; let uc; try { uc = /[?&]2b\b/.test(location.search) ? null : sahneKur(); } catch { uc = null; }
   try { s = JSON.parse(localStorage.getItem(KAYIT)); s = tamamla(s); } catch { s = null; }
   try { const c = JSON.parse(localStorage.getItem(CUZDAN)); if (Number.isFinite(c?.coin)) { coin = c.coin; onceki = c.onceki ?? null; sezonNo = c.no ?? 1; } } catch { /* ilk açılış */ }
   const cuzdanYaz = () => { try { localStorage.setItem(CUZDAN, JSON.stringify({ coin, onceki, no: sezonNo })); } catch { /* yok say */ } };
@@ -161,7 +162,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   }
 
   const takimFx = () => fiksturEkrani(s, fxKulup ?? (s.kulup < 0 ? 0 : s.kulup), { arma, esc, stat3, statSatir, tarih: gunTarih, oranli, acik: fxM });
-  function lig() { return `<section class="lig"><div class="sec ust3">${[['puan', 'Süper Lig'], ['fikstur', 'Fikstür'], ['haber', 'Haberler'], ['kupa', 'Kupalar'], ['onbir', 'Haftanın 11’i'], ...(g ? [['menajer', 'Menajerler']] : [])].map(([v, ad]) => `<button data-lig1="${v}" id="lig1-${v}" aria-pressed="${lig1 === v}">${ad}</button>`).join('')}</div>${lig1 === 'puan' ? puan() : lig1 === 'fikstur' ? `<div class="sec fx-sec">${[['hafta', 'Haftanın maçları'], ['takim', 'Takım fikstürü']].map(([v, ad]) => `<button data-fx1="${v}" id="fx1-${v}" aria-pressed="${fx1 === v}">${ad}</button>`).join('')}</div>${fx1 === 'hafta' ? haftaEkrani(s, fxH, { arma, esc, tarih: gunTarih, menAd, oranli, acik: fxM }) : takimFx()}`  : lig1 === 'haber' ? bulten() : lig1 === 'kupa' ? `<h2>Kupalar</h2>${kupaEkrani(s, kp1, arma, { arma, esc, menAd, tarih: gunTarih, uc })}` : lig1 === 'menajer' && g ? menajerTablo() : onbir()}</section>`; }
+  function lig() { return `<section class="lig"><div class="sec ust3">${[['puan', 'Süper Lig'], ['fikstur', 'Fikstür'], ['haber', 'Haberler'], ['kupa', 'Kupalar'], ['onbir', 'Haftanın 11’i'], ...(g ? [['menajer', 'Menajerler']] : [])].map(([v, ad]) => `<button data-lig1="${v}" id="lig1-${v}" aria-pressed="${lig1 === v}">${ad}</button>`).join('')}</div>${lig1 === 'puan' ? puan() : lig1 === 'fikstur' ? `<div class="sec fx-sec">${[['hafta', 'Haftanın maçları'], ...(s.kupa ? [['avrupa', 'Avrupa maçları']] : []), ['takim', 'Takım fikstürü']].map(([v, ad]) => `<button data-fx1="${v}" id="fx1-${v}" aria-pressed="${fx1 === v}">${ad}</button>`).join('')}</div>${fx1 === 'hafta' ? haftaEkrani(s, fxH, { arma, esc, tarih: gunTarih, menAd, oranli, acik: fxM }) : fx1 === 'avrupa' && s.kupa ? avrupaEkrani(s, fxG, { arma, esc, tarih: gunTarih, menAd, oranli, acik: fxM }) : takimFx()}`  : lig1 === 'haber' ? bulten() : lig1 === 'kupa' ? `<h2>Kupalar</h2>${kupaEkrani(s, kp1, arma, { arma, esc, menAd, tarih: gunTarih, uc })}` : lig1 === 'menajer' && g ? menajerTablo() : onbir()}</section>`; }
   const transfer = () => transferEkrani(s, { esc, arma, coin, grup: g, tr1, ara: araS, soru, mesaj: mesaj === 'menu' ? '' : mesaj });
 
   // ---------- Haftanın 11'i ----------
@@ -178,9 +179,9 @@ export function kurOyun(kok, { ortam = null } = {}) {
   /** Kendi ekseninde dönen 3B coin: üst üste dizilmiş diskler kalınlığını verir. */
   const COIN3 = `<span class="coin3" aria-hidden="true">${[-3, -2, -1, 0, 1, 2, 3].map((z) => `<i style="transform:translateZ(${z}px)"></i>`).join('')}</span>`;
   /** Son maçın ödülü; canlı sezonda coinin hesaba geçip geçmediğini de söyler. */
-  const macOdulHtml = (m) => { const o = macOdulu(m, s.kulup); const canliLig = g && !g.prova; const gun = canliLig ? takvim(s, s.kulup).filter((x) => x.skor).at(-1)?.gun : null; const kat = canliLig && gun != null ? coinKati(g.gunSaati(gun)) : 1; return `<div class="mac-odul ${o.tur}">${COIN3}<div><b>+${coinYaz(o.n * kat)} Sevap Coin</b><span>${m.kupa ? `${KUPALAR[m.kupa].ad}, ${MAC_ODUL_AD[o.tur].toLocaleLowerCase('tr')}` : MAC_ODUL_AD[o.tur]} ödülü${kat > 1 ? ', özel günde iki kat' : ''}.${canliLig ? (g.macOdendi(gun, m.kupa) ? ' Hesabına geçti.' : ' Yönetici Garaj’a girince hesabına geçer.') : ''}</span></div></div>`; };
-  const odulNot = (c) => `<div class="mac-odul not">${COIN3}<div><b>${c ? `${KUPALAR[c].ad} ödülü` : 'Maç ödülü'}</b><span>${((o) => `Galibiyet ${coinYaz(o.g)}, ${c === 'tk' ? '' : `beraberlik ${coinYaz(o.b)}, `}yenilgi ${coinYaz(o.m)} coin.`)(MAC_ODUL[c ?? 'lig'])}</span></div></div>`;
-  const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup))).reduce((t, x) => t + x.n, 0);
+  const macOdulHtml = (m) => { const o = macOdulu(m, s.kulup, s); const canliLig = g && !g.prova; const gun = canliLig ? takvim(s, s.kulup).filter((x) => x.skor).at(-1)?.gun : null; const kat = canliLig && gun != null ? coinKati(g.gunSaati(gun)) : 1; return `<div class="mac-odul ${o.tur}">${COIN3}<div><b>+${coinYaz(o.n * kat)} Sevap Coin</b><span>${m.kupa ? `${KUPALAR[m.kupa].ad}, ${MAC_ODUL_AD[o.tur].toLocaleLowerCase('tr')}` : MAC_ODUL_AD[o.tur]} ödülü${o.gol ? `, ${coinYaz(o.gol * kat)} coini attığın gollerden` : ''}${kat > 1 ? `, özel günde ${katYazi(kat)} kat` : ''}.${canliLig ? (g.macOdendi(gun, m.kupa) ? ' Hesabına geçti.' : ' Yönetici Garaj’a girince hesabına geçer.') : ''}</span></div></div>`; };
+  const odulNot = (c) => `<div class="mac-odul not">${COIN3}<div><b>${c ? `${KUPALAR[c].ad} ödülü` : 'Maç ödülü'}</b><span>${((o) => `Galibiyet ${coinYaz(o.g)}, ${c === 'tk' ? '' : `beraberlik ${coinYaz(o.b)}, `}yenilgi ${coinYaz(o.m)} coin.${KUPA[c] ? ` Attığın her gol ${coinYaz(GOL_ODUL)} coin.` : ''}`)(MAC_ODUL[c ?? 'lig'])}</span></div></div>`;
+  const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup, s))).reduce((t, x) => t + x.n, 0);
 
   // ---------- Maç ----------
   const spiker = spikerKur(); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) spiker.sus(); });
@@ -213,15 +214,15 @@ export function kurOyun(kok, { ortam = null } = {}) {
   // ---------- Haberler ----------
   const haberL = () => haberler(s, { menajer: (k) => menAd(k), magazin: magazinHaberleri(s, g?.magazin?.() ?? null, { ad: (u) => g.ad(u), kulup: (u) => { const k = Object.keys(s.menajer ?? {}).find((x) => s.menajer[x].u === u); return k === undefined ? undefined : Number(k); }, kat: g?.macKati }) });
   const gorsel = (x, ilk) => { const m = s.sonMac; if (ilk && x.mac && foto && foto.an === `${s.hafta}|${s.kg}`) return `<img class="h-foto" src="${foto.url}" alt="${esc(`${KULUPLER[m.e].ad} - ${KULUPLER[m.d].ad} maçından bir an`)}">`; const [a, b] = KULUPLER[x.k].renk; return `<div class="h-renk" style="--a:${a};--b:${b}">${arma(x.k, ilk ? 'dev' : 'orta')}${ilk && x.k2 !== undefined ? arma(x.k2, 'dev') : ''}</div>`; };
-  const haberKart = (x, i) => `<details class="h-kart ${i ? '' : 'manset'}" ${i ? '' : 'open'}><summary>${gorsel(x, !i)}<span class="h-yazi"><em>${esc(x.etiket)}</em><b>${esc(x.baslik)}</b>${i ? '' : `<span>${esc(x.ozet)}</span>`}</span></summary><div class="h-govde">${i ? `<p>${esc(x.ozet)}</p>` : ''}${x.govde.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`;
+  const haberKart = (x, i) => `<details class="h-kart ${i ? '' : 'manset'}" ${i ? '' : 'open'}><summary>${gorsel(x, !i)}<span class="h-yazi"><em>${x.bayrak ? bayrakSvg() : ''}${esc(x.etiket)}</em><b>${esc(x.baslik)}</b>${i ? '' : `<span>${esc(x.ozet)}</span>`}</span></summary><div class="h-govde">${i ? `<p>${esc(x.ozet)}</p>` : ''}${x.govde.map((p) => `<p>${esc(p)}</p>`).join('')}</div></details>`;
   const haberListe = (mansetli = true) => { const l = haberL(); return l.length ? `<div class="haber-l">${l.map((x, i) => haberKart(x, mansetli ? i : i + 1)).join('')}</div><p class="aciklama">Haberler bu oyunun sonuçlarından yazılır, gerçek haber değildir.</p>` : '<p class="aciklama">İlk maçtan sonra haberler burada çıkar.</p>'; };
   /** Haber bülteni: sayfa değişince yalnız yazılar yenilenir, 3B stüdyo kesilmez. */
   const yayin = yayinKur(); let st3 = null; let fotoR = null; const studyoKapat = () => { st3?.kapat(); st3 = null; };
   const bulten = () => { const l = haberL(); if (!l.length) return '<h2>Haberler</h2><p class="aciklama">İlk maçtan sonra haber bülteni burada başlar.</p>'; yayin.kur(l); return `${bultenEkrani(s, l, { arma, esc, uc: !!uc, ...yayin.durum(), sesVar: yayin.sesVar() })}<h3>Bütün haberler</h3>${haberListe(false)}`; };
-  const studyoYaz = () => { const l = haberL(); if (!st3 || !l.length) return; const p = bultenParca(s, l, yayin.durum().sayfa, { arma, esc }); const x = l[p.i]; const K = KULUPLER[x.k]; const u = !p.i && x.mac && foto?.an === `${s.hafta}|${s.kg}` ? foto.url : null; if (u && fotoR?.src !== u) { fotoR = new Image(); fotoR.onload = studyoYaz; fotoR.src = u; } st3.haber({ ...(x.bolum === 'magazin' ? { a: '#c2185b', b: '#ff8fc7', kisa: 'Magazin' } : { a: K.renk[0], b: K.renk[1], kisa: K.kisa }), foto: u && fotoR.complete && fotoR.width ? fotoR : null }); };
+  const studyoYaz = () => { const l = haberL(); if (!st3 || !l.length) return; const p = bultenParca(s, l, yayin.durum().sayfa, { arma, esc }); const x = l[p.i]; const K = KULUPLER[x.k]; const u = !p.i && x.mac && foto?.an === `${s.hafta}|${s.kg}` ? foto.url : null; if (u && fotoR?.src !== u) { fotoR = new Image(); fotoR.onload = studyoYaz; fotoR.src = u; } st3.haber({ bayrak: !!x.bayrak, duygu: x.duygu ?? 0, ...(x.bolum === 'magazin' ? { a: '#c2185b', b: '#ff8fc7', kisa: 'Magazin' } : { a: K.renk[0], b: K.renk[1], kisa: K.kisa }), foto: u && fotoR.complete && fotoR.width ? fotoR : null }); };
   const saatYaz = () => { const e = document.getElementById('b-saat'); const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); if (e && e.textContent !== t) e.textContent = t; };
   function yayinYaz() {
-    const b = kok.querySelector('.bulten'); if (!b) return; const p = bultenParca(s, haberL(), yayin.durum().sayfa, { arma, esc }); const q = (x) => document.getElementById(`b-${x}`); const yeni = q('baslik').innerHTML !== p.baslik; b.querySelector('.b-ekran').classList.toggle('magazin', p.bolum === 'magazin'); for (const x of b.querySelectorAll('[data-bolum]')) x.setAttribute('aria-pressed', x.dataset.bolum === p.bolum); for (const x of ['etiket', 'baslik', 'metin', 'pano', 'yer']) if (q(x).innerHTML !== p[x]) q(x).innerHTML = p[x];
+    const b = kok.querySelector('.bulten'); if (!b) return; const p = bultenParca(s, haberL(), yayin.durum().sayfa, { arma, esc }); const q = (x) => document.getElementById(`b-${x}`); const yeni = q('baslik').innerHTML !== p.baslik; b.querySelector('.b-ekran').classList.toggle('magazin', p.bolum === 'magazin'); b.querySelector('.b-ekran').classList.toggle('bayrakli', !!haberL()[p.i].bayrak); for (const x of b.querySelectorAll('[data-bolum]')) x.setAttribute('aria-pressed', x.dataset.bolum === p.bolum); for (const x of ['etiket', 'baslik', 'metin', 'pano', 'yer']) if (q(x).innerHTML !== p[x]) q(x).innerHTML = p[x];
     for (const e of [q('metin'), ...(yeni ? [q('baslik').parentElement, q('pano')] : [])]) { e.classList.remove('gel'); void e.offsetWidth; e.classList.add('gel'); } [...q('nokta').children].forEach((e, i) => e.classList.toggle('on', i === p.i)); studyoYaz();
   }
   let yayinda = false; setInterval(() => { const v = !!kok.querySelector('.bulten') && !document.hidden; if (!v) { if (yayinda) { yayin.birak(); kok.querySelector('#b-ses')?.setAttribute('aria-pressed', 'false'); } yayinda = false; return; } yayinda = true; saatYaz(); if (yayin.kare(performance.now())) yayinYaz(); }, 250); addEventListener('pagehide', yayin.sus);
@@ -342,7 +343,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     if (d.takim) { const k = Number(d.takim); if (k === s.kulup) { sekme = 'kulup'; return ciz(true); } takim = { k, oy: null, y: window.scrollY, ac: b.id }; return ciz(true); }
     if (d.toy) { takim.oy = Number(d.toy); ciz(); return kok.querySelector('.tm-sol').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
     if (d.fno) { const o = gorevYuzu(s, grOy); gorevKoy(s, { ...gorevOku(''), ...s.gorev, forma: formaVer(s, o.i, Number(d.fno)) }); grOy = o.i; grSirt = true; sakla(); return ciz(); }
-    if (d.sekme) { grOy = null; sekme = d.sekme; takim = null; secili = null; secY = null; fxH = null; soru = null; if (mesaj !== 'menu') mesaj = ''; return ciz(true); }
+    if (d.sekme) { grOy = null; sekme = d.sekme; takim = null; secili = null; secY = null; fxH = fxG = null; soru = null; if (mesaj !== 'menu') mesaj = ''; return ciz(true); }
     if (d.on1) { on1 = d.on1; yeniSahne = true; return ciz(); }
     if (d.krl) { krl = d.krl; return ciz(); }
     if (d.t) { s.taktik[d.t] = d.v; elle(d.t === 'tarz' ? 't' : 's'); return ciz(); }
@@ -352,6 +353,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     if (d.dizilis) return dizilisDegis(d.dizilis);
     if (d.fx1) { fx1 = d.fx1; yeniSahne = true; return ciz(); }
     if (d.fxh) { fxH = Number(d.fxh); return ciz(); }
+    if (d.fxg) { fxG = Number(d.fxg); return ciz(); }
     if (d.is?.startsWith('g-')) { g.eylem(d.is.slice(2), s); return; }
     switch (d.is) {
       case 'geri': return g.geri();
