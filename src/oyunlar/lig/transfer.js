@@ -3,6 +3,7 @@ import { KULUPLER, LIG_N, SERBEST, kadroKur, gencYeri } from './kadro.js';
 import { zar, karistir, kis } from './ortak.js';
 import { yeniKural } from './gorev.js';
 import { kisKurali, duzenKurali } from './kis-kural.js';
+import { calTasi, gunSirasi } from './birey.js';
 import { ALTYAPI_PRIM } from './altyapi.js';
 
 export const GIRIS = 500;
@@ -60,7 +61,6 @@ export function engel(s, alici, k, i, ucret = istenen(s, k, i)) {
 }
 /** Yeni alınan oyuncu bu kadar maç günü satılamaz; alıp aynı gün kârla satmak olmasın. */
 export const YENI_MAC = 3;
-const gunSirasi = (s) => s.hafta + (s.kg ?? 0);
 /** Oyuncunun satılabilmesine kaç maç günü kaldı? Yeni kuraldan önce gelenler ve kulübün kendi oyuncuları için 0. */
 export function yeniKalan(s, k, i) { const g = s.durum[k]?.[i]?.geldi; return g === undefined ? 0 : Math.max(0, g + YENI_MAC - gunSirasi(s)); }
 export const yeniYazi = (n) => `Yeni transfer, ${n} maç sonra satılabilir.`;
@@ -69,7 +69,7 @@ export function tasi(s, k, i, alici, ucret) {
   const o = KULUPLER[k].oyuncular[i]; const dolu = new Set(kadrosu(alici).map((x) => x.no)); let no = o.no; if (dolu.has(no)) for (no = 2; dolu.has(no); no++);
   const eski = k < LIG_N ? s.durum[k][i] : null; if (k < LIG_N) { s.durum[k][i] = { ...eski, gol: 0, asist: 0, mac: 0, gitti: 1 }; s.kasa[k] = kasaYuvar(s, s.kasa[k] + ucret); }
   if (s.teklif) s.teklif = s.teklif.filter((x) => !(x.k === k && x.i === i)); // giden oyuncuya bekleyen teklifler düşer
-  if (alici < LIG_N) { s.durum[alici].push({ ...(eski ? { ...eski, moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }), ...(duzenKurali(s) ? { geldi: gunSirasi(s), uyum: 0 } : {}) }); s.kasa[alici] = kasaYuvar(s, s.kasa[alici] - ucret); }
+  if (alici < LIG_N) { s.durum[alici].push({ ...(eski ? { ...eski, ...calTasi(s, eski), moral: Math.min(100, eski.moral + 10) } : { kond: 92, moral: 70, sakat: 0, ceza: 0, sari: 0, gol: 0, asist: 0, mac: 0 }), ...(duzenKurali(s) ? { geldi: gunSirasi(s), uyum: 0 } : {}) }); s.kasa[alici] = kasaYuvar(s, s.kasa[alici] - ucret); }
   s.tr = [...s.tr, [k, i, alici, no, s.hafta, ucret]]; kadroKur(s.tr, s.alt, s.kur); return KULUPLER[alici].oyuncular.length - 1;
 }
 export function al(s, alici, k, i) { const ucret = istenen(s, k, i); const e = engel(s, alici, k, i, ucret); if (e) return e; tasi(s, k, i, alici, ucret); return null; }

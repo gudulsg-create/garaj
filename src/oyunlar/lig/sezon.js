@@ -10,6 +10,7 @@ import { zar, karma, kis } from './ortak.js';
 import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './motor.js';
 import { tesisi, uzaklik } from './tesis.js';
 import { tribunDurumu } from './koreografi.js';
+import { bireyGucu } from './birey.js';
 import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
 import { yanDuzen } from './dizi.js';
@@ -60,7 +61,7 @@ export const KULUP_BILGI = KULUPLER.slice(0, N).map((_, i) => { const s = SIRALI
 /** Hocanın bu kulüpteki gücü: kadrosu en güçlü takımdan ne kadar gerideyse hoca o kadar çok fark eder. */
 export const hocaKati = (s, k) => (yeniDenge(s) && k < N ? Math.round((HOCA_GUC + 0.2 * (KULUP_BILGI[SIRALI[0].i].guc - KULUP_BILGI[k].guc)) * 10) / 10 : HOCA_GUC);
 /** Oyuncunun gücüne eklenenler: hocası, ilk 11'in kimya, yaş, yıldız etkisi ve menajerin giriş serisi ve elle yönetimi. */
-export function gucEki(s, k, on, dizilis, ev) { const e = k < N && yeniDenge(s) ? kadroEtkisi(s, k, on, dizilis, ev).toplam : 0; const h = hocaKati(s, k); const seri = girisEtkisi(s, k).guc + EL_GUC * elPayi(s, k); return (o) => hocaGucu(s, k, o, h) + e + seri; }
+export function gucEki(s, k, on, dizilis, ev) { const e = k < N && yeniDenge(s) ? kadroEtkisi(s, k, on, dizilis, ev).toplam : 0; const h = hocaKati(s, k); const seri = girisEtkisi(s, k).guc + EL_GUC * elPayi(s, k); return (o) => hocaGucu(s, k, o, h) + bireyGucu(s, k, o.i) + e + seri; }
 export const hedefYazi = (h) => (h === 1 ? 'Şampiyon ol' : h === 15 ? 'Ligde kal (ilk 15)' : `İlk ${h}'${{ 3: 'te', 4: 'te', 8: 'de', 12: 'de' }[h]} bitir`);
 
 /** Biten sezonun gelecek sezona kalan sırası: 18 kulüp ve sonda, varsa, Türkiye Kupası şampiyonu. */
@@ -130,7 +131,7 @@ const toparla = (x) => Math.round(kis(x + 9 + (100 - x) * 0.09, 30, 100) * 10) /
 function etkile(s, k, i, x, t, lig, aday, { tk = false, yorgun = false } = {}) {
   const kis_ = kisKurali(s); const kul = lig ? 'lig' : tk ? 'tk' : 'avr'; const [C, Y] = KULVAR[kis_ ? kul : 'lig'];
   const D = s.durum[k]; const an = `${s.tohum}|${s.hafta}${lig ? '' : `|k${s.kg}${tk ? 't' : ''}`}|${k}`; const puan = Math.sign(x.skor[i] - x.skor[1 - i]); const cezali = new Set(D.flatMap((o, j) => (o[C] ? [j] : []))); const G = lig ? 'gol' : 'kgol';
-  for (const o of x.olay) if (o.t === i) { const d = D[o.o]; if (o.tur === 'gol' || o.tur === 'penalti') { d[G] = (d[G] ?? 0) + 1; if (o.o2 != null && lig) D[o.o2].asist++; } if (o.tur === 'sari' && (lig || kis_)) { d[Y] = (d[Y] ?? 0) + 1; if (sariCezasi(kul, d[Y])) d[C] = 1; } if (o.tur === 'ikinci') d[C] = 1; if (o.tur === 'kirmizi') d[C] = 2; if (o.tur === 'sakat') d.sakat = 2 + karma(`${an}|${o.o}`) % 5; }
+  for (const o of x.olay) if (o.t === i) { const d = D[o.o]; if (o.tur === 'gol' || o.tur === 'penalti') { d[G] = (d[G] ?? 0) + 1; if (o.o2 != null && lig) D[o.o2].asist++; } if (o.tur === 'sari' && (lig || kis_)) { d[Y] = (d[Y] ?? 0) + 1; if (sariCezasi(kul, d[Y])) d[C] = 1; } if (o.tur === 'ikinci') d[C] = 1; if (o.tur === 'kirmizi') d[C] = 2; if (o.tur === 'sakat') { d.sakat = 2 + karma(`${an}|${o.o}`) % 5; delete d.reh; } }
   const yeniCeza = new Set(x.olay.filter((o) => o.t === i && ['sari', 'ikinci', 'kirmizi', 'sakat'].includes(o.tur)).map((o) => o.o));
   D.forEach((o, j) => {
     if (o.gitti) return; const dk = x.sure[i][j] ?? 0; const oy = KULUPLER[k].oyuncular[j]; if (aday && dk >= 30) aday.push({ k, i: j, mv: oy.mv, p: macPuani(x, i, j, dk, oy.mv, zar(`${s.tohum}|puan|${s.hafta}|${k}|${j}`)()) });

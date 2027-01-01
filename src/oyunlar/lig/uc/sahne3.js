@@ -23,6 +23,8 @@ function topModeli() { const s = sekil().kure(0, 0, 0, 1, 1, 1, 0xfffaf0, 14, 20
 function kupaModeli() { const A = 0xffc83a; const s = sekil().torna([[0, 0], [0.62, 0], [0.62, 0.3], [0.5, 0.36], [0, 0.36]], 0x23262e, 40).torna([[0, 0.36], [0.4, 0.36], [0.34, 0.48], [0.13, 0.62], [0.1, 0.95], [0.18, 1.05], [0.42, 1.25], [0.58, 1.6], [0.62, 2.05], [0.66, 2.1], [0.6, 2.1], [0.55, 1.62], [0, 1.2]], A, 48); for (const y of [-1, 1]) { let on = null; for (let i = 0; i <= 14; i++) { const t = i / 14 * PI; const p = [y * (0.56 + Math.sin(t) * 0.38), 1.3 + (1 - Math.cos(t)) * 0.34, 0]; if (on) s.cubuk(on, p, 0.05, A, 8); on = p; } } return s.bitir(); }
 /** Türkiye Kupası: gümüş gövde, kırmızı kuşak, omuzdan ayağa inen iki kulp ve kapağında top. */
 function tkModeli() { const G = 0xe4e9f0; const K = 0xd4152c; const s = sekil().torna([[0, 0], [0.66, 0], [0.66, 0.16], [0.56, 0.2], [0.56, 0.42], [0.48, 0.46], [0, 0.46]], 0x1b1430, 48).torna([[0.565, 0.24], [0.575, 0.24], [0.575, 0.38], [0.565, 0.38]], K, 48).torna([[0, 0.46], [0.36, 0.46], [0.3, 0.56], [0.12, 0.7], [0.15, 0.8], [0.12, 0.9], [0.3, 1.06], [0.46, 1.34], [0.5, 1.62]], G, 56).torna([[0.5, 1.62], [0.525, 1.64], [0.525, 1.8], [0.5, 1.82]], K, 56).torna([[0.5, 1.82], [0.44, 2.06], [0.5, 2.16], [0.47, 2.2], [0.3, 2.3], [0.1, 2.36], [0, 2.37]], G, 56).kure(0, 2.48, 0, 0.14, 0.14, 0.14, 0xffc83a, 14, 20); for (const y of [-1, 1]) { let on = null; for (let i = 0; i <= 18; i++) { const t = i / 18; const p = [y * (0.44 + Math.sin(t * PI) * 0.42 - t * 0.12), 2.06 - t * 1.02, 0]; if (on) s.cubuk(on, p, 0.045, G, 10); on = p; } } return s.bitir(); }
+/** Saha kenarındaki tedavi masası: mavi minder, başlık, çelik ayaklar ve yanında ilk yardım çantası. Uzunluk z, yükseklik y. */
+function masaModeli() { const s = sekil().kutu(0, 2.75, 0, 2.9, 0.5, 8.6, 0, 0x1f6fb5).kutu(0, 3.1, -3.5, 2.3, 0.35, 1.5, 0, 0xf2f5f9).kutu(0, 2.4, 0, 3.1, 0.22, 8.8, 0, 0xd7dde6); for (const x of [-1.2, 1.2]) for (const z of [-3.7, 3.7]) s.cubuk([x, 2.4, z], [x, 0, z], 0.13, 0x9aa3b2, 8); return s.kutu(3.1, 0.75, 2.2, 1.3, 1.5, 2.2, 0, 0xf4f6fa).kutu(3.1, 1.52, 2.2, 0.3, 0.06, 1.1, 0, 0xd4152c).kutu(3.1, 1.53, 2.2, 1, 0.06, 0.34, 0, 0xd4152c).bitir(); }
 function noDoku(m) { const c = document.createElement('canvas'); c.width = c.height = 1024; const g = c.getContext('2d'); const ciz = () => { g.clearRect(0, 0, 1024, 1024); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.font = '800 76px Barlow,sans-serif'; for (let i = 0; i < 100; i++) { const x = (i % 10) * 102.4 + 51; const y = Math.floor(i / 10) * 102.4 + 54; g.lineWidth = 12; g.strokeStyle = '#10131a'; g.strokeText(i, x, y); g.fillStyle = '#fff'; g.fillText(i, x, y); } }; ciz(); const d = m.doku(c); document.fonts?.ready?.then(() => { try { ciz(); m.doku(c, d); } catch { /* kapandı */ } }); return d; }
 
 const GOREVLI = [[-44, -39.9, 0.1], [-27, -39.9, -0.1], [27, -39.9, 0.2], [44, -39.9, 0], [-59.9, -20, PI / 2], [-59.9, 20, PI / 2], [59.9, -20, -PI / 2], [59.9, 20, -PI / 2]];
@@ -133,8 +135,8 @@ export function sahneKur() {
   }
 
   // ---------- Antrenman ----------
-  /** Kulübün tesisinde günün çalışması. l: ilk 11'in oyuncuları, ilki kaleci. */
-  function antrenman({ ev, l: K, calisma }) {
+  /** Kulübün tesisinde günün çalışması. l: ilk 11'in oyuncuları, ilki kaleci. birey: bireysel antrenörle çalışan, rehab: tedavi masasındaki oyuncu; yoksa null. */
+  function antrenman({ ev, l: K, calisma, birey = null, rehab = null }) {
     const B = 4.2; const dn = (px, h, pz) => [-23.5 - pz, h, px]; const yon = (dx, dz) => Math.atan2(-dz, dx); const saha = oyuncuAgi(m, kulupFormasi(ev)); const kal = oyuncuAgi(m, kaleciFormasi); const O = K.slice(1, 9); const kale = [0, 21]; const mod = (a, b) => ((a % b) + b) % b;
     const kis_ = (l, s, [px, pz], a, P, h = 0) => { const o = O[s % O.length]; if (o) kisi(l, saha, yerlestir(...dn(px, h, pz), 0, a, 0, B), P, noYaz(o)); }; const top = (l, [px, pz], h = 0) => l.push({ a: A.top, m: yerlestir(...dn(px, 0.62 + h, pz), pz, px, 0, 0.62), p: 0.5, i: 0.12 }); const koni = (l, px, pz) => l.push({ a: A.koni, m: yerlestir(...dn(px, 0, pz)), p: 0.3 });
     /** Pas zinciri: yerler arasında top gezer; vuran ayağını savurur, ötekiler topa bakar. */
@@ -151,7 +153,18 @@ export function sahneKur() {
       savunma: (l, n) => { const kay = Math.sin(n * 1.1) * 4.5; const at = halka(3, 1).map((_, i) => [(i - 1) * 9, -9]); paslas(l, n, at, (i) => [0, 1, 2, 1][mod(i, 4)], 1.25, 4); for (let s = 0; s < 4; s++) kis_(l, s, [(s - 1.5) * 7 + kay, 6 + Math.abs(s - 1.5) * -1.2], yon(-kay * 0.25, -1), karistirDurus(HAZIR, kosu(3, n * 7 + s), 0.45)); for (const x of [-14, 14]) koni(l, x, 9); },
       pas: (l, n) => { for (const [k, d] of [[-1, 0], [1, 0.6]]) paslas(l, n + d, [[k * 3.4, -10], [k * 12, -3], [k * 3.4, 4], [k * 12, 11]], (i) => [0, 1, 2, 3, 2, 1][mod(i, 6)], 0.95, k < 0 ? 0 : 4); },
     };
-    kip = (n) => { const t = sakin ? 1.75 : n; const l = []; S.tesis(l, ev); (CIZ[calisma] ?? CIZ.denge)(l, t); if (calisma !== 'savunma') for (const [x, z] of [[-16, -12], [16, -12], [-16, 14], [16, 14]]) koni(l, x, z); bas(l, dn(Math.sin(t * 0.12) * 5, 21, 44), dn(0, 2.5, -2), 0.62, 34, dn(0, 0, 0), GUNDUZ); return !sakin; }; uyan();
+    const hoca = birey || rehab ? oyuncuAgi(m, { a: '#1d2440', b: '#ffbc00', desen: 'kol', sort: '#14182b' }) : null; const masa = rehab ? (A.masa ??= m.ag(masaModeli())) : null; const ozAg = birey?.mv === 'K' ? kal : saha;
+    /** Sol önde huniler arasında top süren oyuncu ve onu izleyen antrenör. */
+    const bireyCiz = (l, n) => {
+      const q = n * 0.32; const u = Math.abs(mod(q, 2) - 1); const yn = mod(q, 2) < 1 ? -1 : 1; const px = -12.5 + u * 7.5; const sal = Math.sin(u * PI * 4) * 1.5; const a = yon(yn, Math.cos(u * PI * 4) * 1.1 * yn); for (let i = 0; i < 4; i++) l.push({ a: A.koni, m: yerlestir(...dn(-11.6 + i * 2, 0, 19.5), 0, 0, 0, 0.6), p: 0.3 });
+      top(l, [px + yn * 1.5, 19.5 + sal], 0); kisi(l, ozAg, yerlestir(...dn(px, 0, 19.5 + sal), 0, a, 0, B), kosu(3.4, n * 7.5), noYaz(birey)); kisi(l, hoca, yerlestir(...dn(-12.6, 0, 14.5), 0, yon(px + 12.6, 5), 0, B), karistirDurus(poz(n), kartKaldir, 0.25 + 0.2 * Math.sin(n * 1.7)), null);
+    };
+    /** Sağ önde tedavi masası: oyuncu sırtüstü yatar, fizyoterapist bacağını çalıştırır. */
+    const rehabCiz = (l, n) => {
+      const [px, pz] = [8.6, 19.5]; const ac = 0.5 + 0.5 * Math.sin(n * 1.3); l.push({ a: masa, m: yerlestir(...dn(px, 0, pz)), p: 0.25 }); const P = poz(n * 0.6); P[13] = -0.15 - ac * 0.75; P[15] = 0.2 + ac * 0.9; kisi(l, rehab.mv === 'K' ? kal : saha, yerlestir(...dn(px + 3.9, 3.5, pz), -PI / 2, 0, 0, B), P, noYaz(rehab));
+      kisi(l, hoca, yerlestir(...dn(px - 2.2, 0, pz - 3.1), 0, yon(0.25, 1), 0, B), karistirDurus(poz(n), HAZIR, 0.55 + ac * 0.2), null);
+    };
+    kip = (n) => { const t = sakin ? 1.75 : n; const l = []; S.tesis(l, ev); if (birey) bireyCiz(l, t); if (rehab) rehabCiz(l, t); (CIZ[calisma] ?? CIZ.denge)(l, t); if (calisma !== 'savunma') for (const [x, z] of [[-16, -12], [16, -12], [-16, 14], [16, 14]]) koni(l, x, z); const oz = birey || rehab; bas(l, oz ? dn(Math.sin(t * 0.12) * 3, 25, 51) : dn(Math.sin(t * 0.12) * 5, 21, 44), dn(0, oz ? 0.5 : 2.5, oz ? 1 : -2), 0.62, 34, dn(0, 0, oz ? 4 : 0), GUNDUZ); return !sakin; }; uyan();
   }
 
   // ---------- Vitrin ve tören ----------

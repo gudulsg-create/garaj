@@ -36,7 +36,7 @@ test('grupta fiyat gün başında belli olur; o gün yapılan transfer fiyatı d
   const y = sezonuKur(L({ 1: { 'b-g1-okal': { u: 'b', z: 5, tur: 'harca', t: 'okal', n: f } } }), 1, 'b'); assert.equal(destegi(y, k).hoca.hkal, 1); assert.deepEqual(coinHareketleri(y).filter((x) => /hoca/i.test(x.ne)).map((x) => [x.u, x.n]), [['b', -f]]);
 });
 test('defter oranlı harcamayı yalnız aralıkta ve 50’nin katıysa sayar; hoca sezonda bir kez', () => {
-  assert.deepEqual(LIG_ORANLI, Object.fromEntries(YENI.map((t) => [t, HARCA[t].taban]))); const l = (o) => ligCoinleri({ katilim: { 1: { b: 1 } }, harca: { 1: { b: o } } }).map((x) => x.n);
+  assert.deepEqual(LIG_ORANLI, Object.fromEntries([...YENI, 'rehab', 'birey'].map((t) => [t, HARCA[t].taban]))); const l = (o) => ligCoinleri({ katilim: { 1: { b: 1 } }, harca: { 1: { b: o } } }).map((x) => x.n);
   assert.deepEqual(l({ 'g1-okal': { n: 1350, z: 1 }, 'g2-okal': { n: 1350, z: 2 }, 'g1-oprim': { n: 23700, z: 3 }, 'g1-oates': { n: 5, z: 4 }, 'g2-oates': { n: 275, z: 5 }, 'g3-oates': { n: 999950, z: 6 }, 'g4-oates': { n: 1400, z: 7 } }).sort((a, b) => a - b), [1350, 1400, 23700]);
 });
 const R = JSON.parse(readFileSync(new URL('../../firebase/database.rules.json', import.meta.url), 'utf8')); const TS = { '.sv': 'timestamp' };
