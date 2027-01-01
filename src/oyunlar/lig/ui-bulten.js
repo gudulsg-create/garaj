@@ -17,7 +17,7 @@ function bol(yazi) {
   const l = []; let k = yazi; while (k.length > SAYFA_EN) { const p = k.slice(0, SAYFA_EN + 1); const ara = [/[a-zçğıöşü)’][.!?] /g, /, /g, / /g].map((r) => [...p.matchAll(r)].at(-1)).find((m, i) => m && m.index > (i < 2 ? 40 : 0)); const n = ara.index + ara[0].trimEnd().length; l.push(k.slice(0, n)); k = k.slice(n).trimStart(); } return [...l, k];
 }
 /** Bültenin sayfaları: [{i: haberin sırası, metin}]. */
-export const sayfalar = (l) => l.flatMap((x, i) => [x.ozet, ...x.govde].flatMap(bol).filter(Boolean).map((metin) => ({ i, metin })));
+export const sayfalar = (l) => l.flatMap((x, i) => [x.ozet, ...(x.okunan ?? x.govde)].flatMap(bol).filter(Boolean).map((metin) => ({ i, metin })));
 /** n. haberin yanındaki pano: krallıklar ve puan durumu dönüşümlü; gol atılmadıysa yalnız puan durumu. */
 export function yanPano(s, n) {
   const kral = (alan) => krallik(s, alan).slice(0, 5).map((x) => ({ k: x.k, ad: soyAd(KULUPLER[x.k].oyuncular[x.i].ad), n: x.n }));
@@ -33,7 +33,7 @@ const dug = (is, ikon, ad, ek = '') => `<button data-is="${is}" id="${is}" ${ek}
 export function bultenParca(s, l, sayfa, y) { const p = sayfalar(l)[sayfa]; const h = l[p.i]; return { etiket: `${h.bayrak ? bayrakSvg() : ''}${y.esc(h.etiket)}`, baslik: y.esc(h.baslik), metin: y.esc(p.metin), pano: panoHtml(yanPano(s, p.i), y), yer: `${p.i + 1} / ${l.length}`, i: p.i, bolum: h.bolum }; }
 export function bultenEkrani(s, l, { arma, esc, uc, sayfa = 0, durak = false, sesli = false, sesVar = false }) {
   const p = bultenParca(s, l, sayfa, { arma, esc }); const alt = altYazi(s).map(esc).join('<i></i>'); const [a, b] = KULUPLER[l[p.i].k].renk; const pn = l.map((_, i) => `<i${i === p.i ? ' class="on"' : ''}></i>`).join('');
-  return `<section class="bulten" aria-label="Haber bülteni"><div class="b-ekran${p.bolum === 'magazin' ? ' magazin' : ''}${l[p.i].bayrak ? ' bayrakli' : ''}" style="--a:${a};--b:${b}">${uc ? '<div class="uc-yer" data-uc="studyo"></div>' : `<div class="b-duz">${arma(l[p.i].k, 'dev')}</div>`}
+  return `<section class="bulten" aria-label="Haber bülteni"><div class="b-ekran${p.bolum === 'magazin' ? ' magazin' : p.bolum === 'basin' ? ' basin' : ''}${l[p.i].bayrak ? ' bayrakli' : ''}" style="--a:${a};--b:${b}">${uc ? '<div class="uc-yer" data-uc="studyo"></div>' : `<div class="b-duz">${arma(l[p.i].k, 'dev')}</div>`}
     <div class="b-marka" aria-hidden="true"><b>Garaj</b><span>Spor</span></div><div class="b-ilk" id="b-nokta" aria-hidden="true">${pn}</div><aside class="b-pano" id="b-pano">${p.pano}</aside>
     <div class="b-bant"><div class="b-bas"><em id="b-etiket">${p.etiket}</em><b id="b-baslik">${p.baslik}</b></div><p id="b-metin">${p.metin}</p><time id="b-saat"></time></div>
     <div class="b-alt" aria-hidden="true"><b>Sonuçlar</b><div style="animation-duration:${Math.max(46, altYazi(s).length * 5)}s"><span>${alt}<i></i></span><span>${alt}<i></i></span></div></div></div>
@@ -61,7 +61,7 @@ export function yayinKur({ motor = globalThis.speechSynthesis, Soz = globalThis.
   const cumle = (k) => {
     const c = kuyruk[0]; if (k !== no || !c) return; bas = yer = null; yazi = c.m; sessiz = 0; const ses = haberSesi(motor.getVoices(), cihazda); const u = new Soz(c.m); u.basladi = false; u.lang = 'tr-TR'; if (ses) u.voice = ses; u.bekle = 5000; [u.rate, u.pitch] = haberTonu(ses, c.bas, l[p[n].i].bolum, l[p[n].i].duygu); soz = u;
     u.onstart = () => { u.basladi = true; }; u.onboundary = (e) => { yer = e.charIndex; }; u.onend = () => { if (soz !== u) return; soz = null; kuyruk.shift(); if (kuyruk.length) sonra(() => cumle(k), haberArasi(c.bas)); else kalan = 0; };
-    u.onerror = (e) => { if (soz !== u) return; if (u.basladi) return u.onend(); soz = null; if (ses?.localService === false && !cihazda && e?.error !== 'not-allowed') { cihazda = true; return cumle(k); } kuyruk = []; kalan = sure(); }; // ses hiç çıkmadı: sayfa okunma süresi kadar ekranda kalır
+    u.onerror = (e) => { if (soz !== u) return; if (u.basladi) return u.onend(); soz = null; if (ses?.localService === false && !cihazda && e?.error !== 'not-allowed') { cihazda = true; return cumle(k); } if (e?.error === 'gec') { c.gec = (c.gec ?? 0) + 1; if (c.gec >= 3) kuyruk.shift(); if (kuyruk.length) return sonra(() => cumle(k), 0); kalan = 0; return; } /* ses yolda: aynı cümle yeniden beklenir, üçüncüde atlanır */ kuyruk = []; kalan = sure(); }; // ses hiç çıkmadı: sayfa okunma süresi kadar ekranda kalır
     try { kalan = Math.max(6000, c.m.length * HARF_SN * 2500); motor.speak(u); } catch { soz = null; kuyruk = []; kalan = sure(); }
   };
   const gec = (k) => { n = (k + p.length) % p.length; kalan = sure(); oku(); };

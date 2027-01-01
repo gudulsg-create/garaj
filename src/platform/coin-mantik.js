@@ -183,14 +183,14 @@ export function ligGunu(sezonlar, an) {
 }
 export const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 12], [23, 28]]; // transfer dönemlerinin günleri; ilk sezonda 4. gün kapalıydı
 /** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
-export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], stadb: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000] };
+export const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], stadb: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000], ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((h) => [[`tg${h}`, [10000, 15000, 25000, 40000]], [`pk${h}`, [5000]]])) };
 /** Fiyatı kulübe göre değişenlerin taban fiyatları; gerçek fiyat bunun 0,4–4 katıdır ve 50'nin katıdır. Kulübün kendi fiyatını oyun denetler. */
 export const LIG_ORANLI = { oates: [600], oprim: [1000, 5000, 10000], okal: [3000], ostp: [3000], obek: [3000], oort: [3000], ofor: [3000], rehab: [10000, 12500, 15000], birey: [10000], bireyb: [10000] };
 /** Katı 1'in altına inmeyenler. */
 const LIG_TAM = new Set(['rehab', 'birey', 'bireyb']);
 const oranliMi = (t, n) => Number.isInteger(n) && n % 50 === 0 && n >= LIG_ORANLI[t][0] * (LIG_TAM.has(t) ? 1 : 0.4) && n <= LIG_ORANLI[t].at(-1) * 4; const LIG_BIR = new Set(['okal', 'ostp', 'obek', 'oort', 'ofor']);
 /** Basamak basamak alınanlar; hocalar tek basamaktır, sezonda bir kez sayılır. */
-const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'stadb', 'hkal', 'hstp', 'hbek', 'hort', 'hfor']);
+const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'stadb', 'hkal', 'hstp', 'hbek', 'hort', 'hfor', 'tga', 'tgb', 'tgc', 'tgd']);
 const basamakAdi = (t) => (t === 'stadb' ? 'stad' : t); // 2 Ocak 2027'nin ikinci stadyum basamağı aynı sıradan sayılır
 /** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, basamaklar sırayla sayılır. */
 function harcananlar(kayit) {

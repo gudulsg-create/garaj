@@ -7,7 +7,7 @@ export const YOL = (() => {
   kenar(-A + R, -B, A - R, -B, 0, -1, 12); kose(A - R, -B + R, -PI / 2); kenar(A, -B + R, A, B - R, 1, 0, 8); kose(A - R, B - R, 0); kenar(A - R, B, -A + R, B, 0, 1, 12); kose(-A + R, B - R, PI / 2); kenar(-A, B - R, -A, -B + R, -1, 0, 8); kose(-A + R, -B + R, PI); ekle(-A + R, -B, 0, -1, true); return l;
 })();
 /** Tribün kesitleri: [başlangıç uzaklığı, yükseklik, bitiş uzaklığı, yükseklik, sıra sayısı] */
-export const KAT = { 1: [[0, 1.5, 15, 9.8, 17]], 2: [[0, 1.5, 15, 9.4, 17], [12.5, 13.2, 28, 25, 19]], 3: [[0, 1.5, 14, 8.8, 16], [11.5, 12, 23, 20.6, 14], [20, 24.4, 36, 38.6, 20]] };
+export const KAT = { 1: [[0, 1.5, 15, 9.8, 17]], 2: [[0, 1.5, 15, 9.4, 17], [12.5, 13.2, 28, 25, 19]], 3: [[0, 1.5, 14, 8.8, 16], [11.5, 12, 23, 20.6, 14], [20, 24.4, 36, 38.6, 20]], 4: [[0, 1.5, 14, 8.8, 16], [11.5, 12, 23, 20.6, 14], [20, 24.4, 36, 38.6, 20], [32.5, 42.6, 47, 57.5, 18]] };
 /** Deplasman taraftarının köşesi mi? no: kat sırası, n: kat sayısı */
 export const deplasmanMi = (p, no, n) => p.x > 30 && p.z > 8 && no === n - 1 - (n > 1 ? 1 : 0);
 const ARA = 0.68; const zarci = (t) => () => { t = (t * 16807) % 2147483647; return t / 2147483647; };

@@ -1171,7 +1171,7 @@
       "$uye": {
        ".read": "auth != null && root.child('uidler').child(auth.uid).val() === $uye",
        "$n": {
-        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($gun).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($gun).child('k').val()",
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($gun).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($gun).child('k').val() && newData.parent().parent().parent().parent().parent().child('roportaj').child($no).child($gun).child($uye).child($n).exists()",
         ".validate": "$n.matches(/^s[123]$/) && newData.hasChildren(['c', 'z'])",
         "c": {
          ".validate": "newData.isString() && newData.val().matches(/^(denge|dinlen|hucum|savunma|pas)$/)"
@@ -1227,12 +1227,14 @@
     "$no": {
      "$uye": {
       "$id": {
-       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && ($id.matches(/^g[0-9]+-(yemek|bilet|saha|stad|oates|oprim|okal|ostp|obek|oort|ofor|rehab|birey|bireyb)$/) || ($no === '1' && $id === 'g6-stadb')) && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '')).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '')).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '')).child('k').val()",
+       ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && ($id.matches(/^g[0-9]+-(yemek|bilet|saha|stad|oates|oprim|okal|ostp|obek|oort|ofor|rehab|birey|bireyb|tga|tgb|tgc|tgd|pka|pkb|pkc|pkd)$/) || ($no === '1' && $id === 'g6-stadb')) && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '').replace('-tga', '').replace('-tgb', '').replace('-tgc', '').replace('-tgd', '').replace('-pka', '').replace('-pkb', '').replace('-pkc', '').replace('-pkd', '')).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '').replace('-tga', '').replace('-tgb', '').replace('-tgc', '').replace('-tgd', '').replace('-pka', '').replace('-pkb', '').replace('-pkc', '').replace('-pkd', '')).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($id.replace('-yemek', '').replace('-bilet', '').replace('-oates', '').replace('-oprim', '').replace('-saha', '').replace('-stadb', '').replace('-stad', '').replace('-okal', '').replace('-ostp', '').replace('-obek', '').replace('-oort', '').replace('-ofor', '').replace('-rehab', '').replace('-bireyb', '').replace('-birey', '').replace('-tga', '').replace('-tgb', '').replace('-tgc', '').replace('-tgd', '').replace('-pka', '').replace('-pkb', '').replace('-pkc', '').replace('-pkd', '')).child('k').val()",
        ".validate": "newData.hasChildren(['n', 'z']) && $id.length <= 12 && (newData.child('i').exists() ? $id.matches(/-(rehab|birey|bireyb)$/) : !$id.matches(/-(rehab|birey|bireyb)$/))",
        "n": {
-        ".validate": "($id.endsWith('-yemek') && (newData.val() === 300)) || ($id.endsWith('-bilet') && (newData.val() === 250 || newData.val() === 500)) || ($id.endsWith('-saha') && (newData.val() === 1000 || newData.val() === 5000 || newData.val() === 10000)) || (($id.endsWith('-stad') || $id.endsWith('-stadb')) && (newData.val() === 10000 || newData.val() === 20000 || newData.val() === 50000)) || ($id.endsWith('-oates') && newData.val() % 50 === 0 && newData.val() >= 240 && newData.val() <= 2400) || ($id.endsWith('-oprim') && newData.val() % 50 === 0 && newData.val() >= 400 && newData.val() <= 40000) || ($id.endsWith('-okal') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-ostp') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-obek') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-oort') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-ofor') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-rehab') && newData.val() % 50 === 0 && newData.val() >= 10000 && newData.val() <= 60000) || (($id.endsWith('-birey') || $id.endsWith('-bireyb')) && newData.val() % 50 === 0 && newData.val() >= 10000 && newData.val() <= 40000)"
+        ".validate": "($id.endsWith('-yemek') && (newData.val() === 300)) || ($id.endsWith('-bilet') && (newData.val() === 250 || newData.val() === 500)) || ($id.endsWith('-saha') && (newData.val() === 1000 || newData.val() === 5000 || newData.val() === 10000)) || (($id.endsWith('-stad') || $id.endsWith('-stadb')) && (newData.val() === 10000 || newData.val() === 20000 || newData.val() === 50000)) || ($id.endsWith('-oates') && newData.val() % 50 === 0 && newData.val() >= 240 && newData.val() <= 2400) || ($id.endsWith('-oprim') && newData.val() % 50 === 0 && newData.val() >= 400 && newData.val() <= 40000) || ($id.endsWith('-okal') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-ostp') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-obek') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-oort') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-ofor') && newData.val() % 50 === 0 && newData.val() >= 1200 && newData.val() <= 12000) || ($id.endsWith('-rehab') && newData.val() % 50 === 0 && newData.val() >= 10000 && newData.val() <= 60000) || (($id.endsWith('-birey') || $id.endsWith('-bireyb')) && newData.val() % 50 === 0 && newData.val() >= 10000 && newData.val() <= 40000) || ($id.matches(/-tg[abcd]$/) && (newData.val() === 10000 || newData.val() === 15000 || newData.val() === 25000 || newData.val() === 40000)) || ($id.matches(/-pk[abcd]$/) && newData.val() === 5000)"
        },
-       "i": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100 && newData.val() % 1 === 0" },
+       "i": {
+        ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100 && newData.val() % 1 === 0"
+       },
        "z": {
         ".validate": "newData.val() === now"
        },
@@ -1258,6 +1260,60 @@
        },
        "z": {
         ".validate": "newData.val() === now"
+       },
+       "$diger": {
+        ".validate": false
+       }
+      }
+     }
+    }
+   },
+   "roportaj": {
+    "$no": {
+     "$gun": {
+      ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+      "$uye": {
+       "$n": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists() && root.child('lig').child('sezon').child($no).child('gun').child($gun).exists() && now >= root.child('lig').child('sezon').child($no).child('gun').child($gun).child('a').val() && now < root.child('lig').child('sezon').child($no).child('gun').child($gun).child('k').val()",
+        ".validate": "$n.matches(/^(s[123]|on|son|top)$/) && newData.hasChildren(['q', 'z']) && newData.child('y').exists() === ($n === 'top') && newData.child('q').val().length === ($n === 'on' || $n === 'son' ? 9 : 15)",
+        "q": {
+         ".validate": "newData.isString() && newData.val().matches(/^[0-9][0-9][abc][0-9][0-9][abc][0-9][0-9][abc]([0-9][0-9][abc][0-9][0-9][abc])?$/)"
+        },
+        "r": {
+         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 1000 && newData.val() % 1 === 0"
+        },
+        "m": {
+         ".validate": "newData.isString() && newData.val().matches(/^[0-9][0-9]?-[0-9][0-9]?$/)"
+        },
+        "y": {
+         ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 140"
+        },
+        "z": {
+         ".validate": "newData.val() === now"
+        },
+        "$diger": {
+         ".validate": false
+        }
+       }
+      }
+     }
+    }
+   },
+   "grup": {
+    ".read": "auth != null && root.child('uidler').child(auth.uid).exists()",
+    "$no": {
+     "$uye": {
+      "$h": {
+       ".validate": "$h.matches(/^[abcd]$/)",
+       "ad": {
+        ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && newData.exists() && root.child('lig').child('katilim').child($no).child($uye).exists()",
+        ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 24"
+       },
+       "p": {
+        "$gun": {
+         ".write": "auth != null && root.child('uidler').child(auth.uid).val() === $uye && !data.exists() && newData.exists() && newData.parent().parent().parent().parent().parent().parent().child('harca').child($no).child($uye).child($gun + '-pk' + $h).exists()",
+         ".validate": "newData.isString() && newData.val().length >= 3 && newData.val().length <= 24"
+        }
        },
        "$diger": {
         ".validate": false

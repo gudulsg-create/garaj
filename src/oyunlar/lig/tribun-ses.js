@@ -1,9 +1,9 @@
 // Garaj Ligi — maçın tribün sesi: gerçek seyirci kayıtları (mac/ses-*.mp3, CC0). Uğultu hep sürer; atakta, golde ve destek alan tribünde yükselir. Spiker konuşurken kısılır.
 const GUR = 2; // döngü kayıtlarının kazancı
-const STAT = [0, 0.55, 0.78, 1]; // stadın kat sayısına göre ses
+const STAT = [0, 0.55, 0.78, 1, 1]; // stadın kat sayısına göre ses
 const DONGU = ['ugultu', 'cosku', 'davul']; const TEK = ['gol', 'ooo', 'duduk'];
 
-/** O anki üç döngünün seviyesi. b: sahnenin karesi, d: tribunDurumu, kat: 1–3. */
+/** O anki üç döngünün seviyesi. b: sahnenin karesi, d: tribunDurumu, kat: 1–4. */
 export function ortamSesi(b, d, kat) {
   const s = STAT[kat]; const k = b.tekrar ? 0.7 : 1; const atak = b.atak && !b.tekrar ? (b.ad?.t === 1 && !d.notr ? 0.08 : 0.38) : 0; const kor = b.kor ? 1 : 0;
   const davul = d.yemek || d.ates || d.cosku > 0.6 || b.kor?.davul ? 0.1 + d.cosku * 0.28 + kor * 0.2 : 0;

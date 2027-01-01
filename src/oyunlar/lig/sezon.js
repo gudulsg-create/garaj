@@ -11,7 +11,7 @@ import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './mo
 import { tesisi, uzaklik } from './tesis.js';
 import { tribunDurumu } from './koreografi.js';
 import { bireyGucu } from './birey.js';
-import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi } from './tribun.js';
+import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi, grupDeplasman } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
 import { yanDuzen } from './dizi.js';
 import { girisEtkisi } from './giris-serisi.js';
@@ -112,7 +112,7 @@ export function evBaskisi(s, k) {
 }
 /** Ev sahibi etkisi: {atm: tribün baskısı, km, yol: deplasman takımının kondisyon kaybı}. */
 export function sahaEtkisi(s, m) {
-  const km = uzaklik(KULUPLER[m.e], KULUPLER[m.d]); return { atm: evBaskisi(s, m.e), km, yol: Math.round(kis(km / 260, 0, 5) * 10) / 10 };
+  const km = uzaklik(KULUPLER[m.e], KULUPLER[m.d]); const dep = grupDeplasman(s, m.d); const ev = evBaskisi(s, m.e); return { atm: dep ? kis(ev - dep, 0, ev) : ev, km, yol: Math.round(kis(km / 260, 0, 5) * 10) / 10 };
 }
 export const macHakemi = (s, m) => HAKEM[karma(`${s.tohum}|hakem|${s.hafta}|${m.e}`) % 3];
 

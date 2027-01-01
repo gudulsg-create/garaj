@@ -1667,7 +1667,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.13</footer>
+<footer class="alt">Garaj 9.2.14</footer>
 <script>
 {
 const M = {};
@@ -1695,7 +1695,8 @@ function sesDegistir() {
   return acik;
 }
 const calinan = new Set();
-function sesiHazirla() {
+/** belge: dokunuşların dinleneceği sayfa. Lig kendi çerçevesinde çalıştığı için oradaki dokunuşlar ana sayfaya ulaşmaz, çerçeve ayrıca bağlanır. */
+function sesiHazirla(belge = document) {
   function etkinlestir() {
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
@@ -1711,7 +1712,7 @@ function sesiHazirla() {
       if (ses.state !== 'running') ses.resume().catch(() => {});
     } catch { /* Ses desteği oyun için zorunlu değil. */ }
   }
-  for (const olay of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(olay, etkinlestir, { capture: true, passive: true });
+  for (const olay of ['pointerdown', 'touchend', 'keydown']) belge.addEventListener(olay, etkinlestir, { capture: true, passive: true });
 }
 
 function kasaSesi(id, kazandi, yas = 0) {
@@ -15471,14 +15472,14 @@ function ligGunu(sezonlar, an) {
 }
 const LIG_GIRIS = 500; const LIG_EK = 5000; const LIG_DONEM = [[0, 12], [23, 28]]; // transfer dönemlerinin günleri; ilk sezonda 4. gün kapalıydı
 /** Garaj Ligi'nde taraftar, prim ve stat fiyatları; src/oyunlar/lig/tribun.js'teki HARCA ile aynı olmalı. */
-const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], stadb: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000] };
+const LIG_HARCA = { yemek: [300], bilet: [250, 500], ates: [600], prim: [500, 1000, 2000], stat: [2000, 3000, 5000, 8000, 12000], kprim: [1000, 5000, 10000], saha: [1000, 5000, 10000], stad: [10000, 20000, 50000], stadb: [10000, 20000, 50000], hkal: [3000], hstp: [3000], hbek: [3000], hort: [3000], hfor: [3000], ...Object.fromEntries(['a', 'b', 'c', 'd'].flatMap((h) => [[`tg${h}`, [10000, 15000, 25000, 40000]], [`pk${h}`, [5000]]])) };
 /** Fiyatı kulübe göre değişenlerin taban fiyatları; gerçek fiyat bunun 0,4–4 katıdır ve 50'nin katıdır. Kulübün kendi fiyatını oyun denetler. */
 const LIG_ORANLI = { oates: [600], oprim: [1000, 5000, 10000], okal: [3000], ostp: [3000], obek: [3000], oort: [3000], ofor: [3000], rehab: [10000, 12500, 15000], birey: [10000], bireyb: [10000] };
 /** Katı 1'in altına inmeyenler. */
 const LIG_TAM = new Set(['rehab', 'birey', 'bireyb']);
 const oranliMi = (t, n) => Number.isInteger(n) && n % 50 === 0 && n >= LIG_ORANLI[t][0] * (LIG_TAM.has(t) ? 1 : 0.4) && n <= LIG_ORANLI[t].at(-1) * 4; const LIG_BIR = new Set(['okal', 'ostp', 'obek', 'oort', 'ofor']);
 /** Basamak basamak alınanlar; hocalar tek basamaktır, sezonda bir kez sayılır. */
-const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'stadb', 'hkal', 'hstp', 'hbek', 'hort', 'hfor']);
+const LIG_BASAMAK = new Set(['stat', 'saha', 'stad', 'stadb', 'hkal', 'hstp', 'hbek', 'hort', 'hfor', 'tga', 'tgb', 'tgc', 'tgd']);
 const basamakAdi = (t) => (t === 'stadb' ? 'stad' : t); // 2 Ocak 2027'nin ikinci stadyum basamağı aynı sıradan sayılır
 /** Üyenin bir sezondaki harcamaları: {'g3-prim': {n, z}} → [{id, z, n}]. Fiyatı listede olmayan sayılmaz, basamaklar sırayla sayılır. */
 function harcananlar(kayit) {
@@ -21376,6 +21377,9 @@ M["duyuru-mantik.js"] = (() => {
 const duyuruAni = (s) => Date.parse(`${s}+03:00`);
 /** bas: duyurunun çıkacağı an, yoksa hemen. asama: sırayla gösterilen yazılar; her biri kendi "bit" anına kadar durur, sonuncusu bitince duyuru iner. */
 const DUYURULAR = [
+  { id: 'lig-1-yilbasi', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-02T02:30:00'), asama: [
+    { bit: duyuruAni('2027-01-02T20:30:00'), baslik: 'Garaj Ligi’nden yılbaşı hediyesi: 15 milyon €', alt: 'Her menajerin kulüp kasasına girdi.' },
+  ] },
   { id: 'yilbasi-hediye', simge: 'yilbasi', href: '#hediye', dugme: 'Paketime git', bas: duyuruAni('2026-12-31T00:00:00'), asama: [
     { bit: duyuruAni('2027-01-01T00:00:00'), baslik: 'Ağacın altında adına bir paket var', alt: 'Bütün paketler bu gece 00.00’da açılır. Birinde 10.000 coin saklı.' },
     { bit: duyuruAni('2027-01-03T00:00:00'), baslik: 'Mutlu yıllar! Paketini aç', alt: 'En az 1.000 coin seni bekliyor. Bir pakette 10.000 coin var.' },
@@ -21388,7 +21392,7 @@ const DUYURULAR = [
     { bit: duyuruAni('2026-12-30T20:30:00'), baslik: 'Altyapı oyuncuları geldi', alt: 'Her takıma üç genç düştü, aralarında Garaj üyeleri de var. Kime kim geldi, Lig sekmesinin altında.' },
   ] },
   { id: 'lig-1-antrenman', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-03T00:00:00'), asama: [
-    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, takımı çalıştır.' },
+    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, sonunda Garaj Haber’in beş sorusunu yanıtla.' },
   ] },
   { id: 'lig-1-kupa', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-30T20:30:00'), asama: [
     { bit: duyuruAni('2027-01-04T20:30:00'), baslik: 'Garaj Ligi’ne Türkiye Kupası geliyor', alt: 'Ön eleme 4 Ocak 20.30’da. Tek maç, kaybeden elenir. Galibiyet 5.000, kupa 20.000 coin.' },
@@ -27844,6 +27848,8 @@ M["magazin-mantik.js"] = (() => {
 const { TUR, oyunAdi } = M["denetim-mantik.js"];
 const { oturanlar } = M["../masa/kmasa-mantik.js"];
 const { UCUS_TURU } = M["../oyunlar/ucus/tur.js"];
+const { bitenOyunlar } = M["istatistik-mantik.js"];
+const { odaMaclari, siraOyunAdi, TEKLER } = M["siralama-mantik.js"];
 
 const SAAT = 3600_000; const GUN = 24 * SAAT; const TR = 3 * SAAT; const SABAH = 6 * SAAT;
 /** Haber olacak en küçük tutarlar. */
@@ -27851,31 +27857,47 @@ const AZ = { ucus: 200, masa: 50, kupon: 50 };
 /** Sabah 06.00'da biten son gün: {bas, bit, gun, once}. once: gece yarısını geçtik ama yeni gece daha bitmedi. */
 function sonGece(t) { const gun = Math.floor((t + TR - SABAH) / GUN); const bit = gun * GUN - TR + SABAH; return { bas: bit - GUN, bit, gun, once: Math.floor((t + TR) / GUN) !== gun }; }
 
-/** d: coin verisi (coin.js). → {gece: hepsi akşam altıdan sonra mı, once, gun, l: [{tur, u, r?, oyun, n, kac?}]}; tur: kayip, kazanc, masa, yatan, tutan. */
-function magazinOlaylari(d, simdi) {
-  const { bas, bit, gun, once } = sonGece(simdi); const ic = (z) => z >= bas && z < bit; const uye = (u) => !!d.uyeler?.[u]; const D = d.defter ?? {}; const u1 = [];
+/** İki an arasında biten uçuş toplamları, ikili coinli masalar ve kuponlar. */
+function olaylar(d, bas, bit) {
+  const ic = (z) => z >= bas && z < bit; const uye = (u) => !!d.uyeler?.[u]; const D = d.defter ?? {}; const u1 = [];
   for (const [u, l] of Object.entries(D.kasa ?? {})) { if (!uye(u)) continue; const o = {}; for (const k of Object.values(l)) if (UCUS_TURU.has(k.o) && k.bitti && !k.iade && ic(k.z)) { const x = o[TUR[k.o]] ??= { u, oyun: TUR[k.o], n: 0, kac: 0, z: Infinity }; x.n += k.odeme + (k.ek ?? 0) - k.bahis; x.kac++; x.z = Math.min(x.z, k.z); } u1.push(...Object.values(o)); }
   const masa = [];
   for (const [id, m] of Object.entries(d.masalar ?? {})) { const w = m.sonuc?.kazanan; if (!w || !m.bahis || m.tur || !D.masa?.[id] || !ic(m.sonuc.zaman)) continue; const k = [m.kurucu, m.katilim?.uye]; if (k.includes(w) && k.every(uye)) masa.push({ tur: 'masa', u: k.find((x) => x !== w), r: w, oyun: oyunAdi(m.oyun), n: m.bahis, z: m.sonuc.zaman }); }
   for (const [id, m] of Object.entries(d.kmasalar ?? {})) { if (!m.sonuc || !m.bahis || m.tur || !D.masa?.[id] || !ic(m.sonuc.z)) continue; const k = oturanlar(m).map((x) => x.u); if (k.length !== 2 || !k.every(uye)) continue; const n = (m.sonuc.pay?.[k[0]] ?? 0) - m.bahis; if (n) masa.push({ tur: 'masa', u: k[n < 0 ? 0 : 1], r: k[n < 0 ? 1 : 0], oyun: oyunAdi(m.oyun), n: Math.abs(n), z: m.sonuc.z }); }
   const kupon = Object.values(D.kupon ?? {}).flatMap((h) => Object.entries(h).flatMap(([u, l]) => (uye(u) ? l : []).filter((k) => k.durum === 'yatti' || k.durum === 'tuttu').map((k) => ({ tur: k.durum === 'tuttu' ? 'tutan' : 'yatan', u, oyun: TUR.iddaa, n: k.durum === 'tuttu' ? k.odenen - k.yatir : k.yatir, z: Math.max(k.zaman, ...k.ayak.map((a) => Date.parse(a.m?.tarih) || 0)) + 100 * 60_000 })))).filter((x) => ic(x.z));
+  return { u1, masa, kupon };
+}
+/** İki saatlik dilimin sırası: İstanbul saatiyle 00.00, 02.00, 04.00… */
+const dilimi = (t) => Math.floor((t + TR) / (2 * SAAT));
+const AKIS = 6;
+/** İki saatlik akış: son on iki saatin biten her diliminden en büyük olay. Olay yoksa o an zirvede olan rekor sahibi. ek: {sonuc: oda oyunları (oyunsonu), skor: {oyun: {üye: {p, z}}}}. Yeniden eskiye: [{tur, u, r?, oyun, n, kac, no: dilim, bas, bit: saat, dun}] */
+function magazinAkisi(d, simdi, { sonuc = null, skor = null } = {}) {
+  const su = dilimi(simdi); const uye = (u) => !!d.uyeler?.[u]; const K = new Map(); const koy = (z, x, puan) => { const no = dilimi(z); if (no < su - AKIS || no >= su) return; const e = K.get(no); if (!e || puan > e.puan || (puan === e.puan && `${x.u}${x.oyun}` < `${e.x.u}${e.x.oyun}`)) K.set(no, { x, puan }); };
+  for (let no = su - AKIS; no < su; no++) { const bas = no * 2 * SAAT - TR; const o = olaylar(d, bas, bas + 2 * SAAT); for (const x of o.u1) { if (Math.abs(x.n) >= AZ.ucus) koy(bas, { ...x, tur: x.n < 0 ? 'kayip' : 'kazanc', n: Math.abs(x.n) }, 1000 + Math.abs(x.n)); } for (const x of o.masa) if (x.n >= AZ.masa) koy(bas, { ...x, kac: 1 }, 1000 + x.n * 2); for (const x of o.kupon) if (x.n >= AZ.kupon) koy(bas, { ...x, kac: 1 }, 1000 + x.n); }
+  const coinli = new Set(Object.keys(d.defter?.masa ?? {})); for (const m of [...bitenOyunlar(d.masalar, d.kmasalar).filter((x) => !coinli.has(x.id)), ...odaMaclari(sonuc)]) if (m.kazanan?.length === 1 && m.kim.length > 1 && m.kim.every(uye)) koy(m.z, { tur: 'galip', u: m.kazanan[0], r: m.kim.find((u) => u !== m.kazanan[0]), oyun: siraOyunAdi(m.oyun), n: m.kim.length - 1, kac: 1 }, 300 + m.kim.length);
+  const tepe = []; for (const [, yol, oyun] of TEKLER) { const l = Object.entries(skor?.[yol] ?? {}).filter(([u, x]) => uye(u) && x?.p > 0).sort((a, b) => b[1].p - a[1].p || a[1].z - b[1].z); if (!l.length) continue; for (const [u, x] of l) koy(x.z, { tur: 'rekor', u, oyun, n: x.p, kac: 1 }, u === l[0][0] ? 900 : 400); tepe.push({ tur: 'zirve', u: l[0][0], oyun, n: l[0][1].p, kac: 1, z: l[0][1].z }); }
+  const gun = Math.floor((simdi + TR) / GUN); return Array.from({ length: AKIS }, (_, i) => su - 1 - i).flatMap((no) => { const t = tepe.filter((x) => dilimi(x.z) < no); const x = K.get(no)?.x ?? t[no % t.length]; if (!x) return []; const { z, ...y } = x; return [{ ...y, no, bas: (no * 2) % 24, bit: (no * 2 + 2) % 24, ...(Math.floor(no / 12) < gun ? { dun: true } : {}) }]; });
+}
+/** d: coin verisi (coin.js). → {gece: hepsi akşam altıdan sonra mı, once, gun, l: [{tur, u, r?, oyun, n, kac?}]}; tur: kayip, kazanc, masa, yatan, tutan. */
+function magazinOlaylari(d, simdi) {
+  const { bas, bit, gun, once } = sonGece(simdi); const { u1, masa, kupon } = olaylar(d, bas, bit);
   const buyuk = (l, az) => l.filter((x) => x.n >= az).sort((a, b) => b.n - a.n || (a.u < b.u ? -1 : 1)); const kayip = buyuk(u1.map((x) => ({ ...x, tur: 'kayip', n: -x.n })), AZ.ucus).filter((x, i, l) => l.findIndex((y) => y.u === x.u) === i).slice(0, 2);
   const l = [...kayip, ...buyuk(u1.map((x) => ({ ...x, tur: 'kazanc' })), AZ.ucus).slice(0, 1), ...buyuk(masa, AZ.masa).slice(0, 1), ...['yatan', 'tutan'].flatMap((t) => buyuk(kupon.filter((x) => x.tur === t), AZ.kupon).slice(0, 1))];
   return { gece: l.every((x) => x.z >= bas + 12 * SAAT), once, gun, l: l.map(({ z, ...x }) => x) };
 }
 
-return { sonGece, magazinOlaylari };
+return { sonGece, dilimi, magazinAkisi, magazinOlaylari };
 })();
 M["lig.js"] = (() => {
 // Garaj — Garaj Ligi sayfası (#lig). Oyun ayrı dosyadadır (lig.js, yalnız açılınca iner) ve kendi çerçevesinde çalışır; stilleri Garaj'a karışmaz.
 const { onlineMumkun, dinle, oku, guncelle } = M["bulut.js"];
-const { aktifUye, uyeDinle } = M["online.js"];
+const { aktifUye, uyeDinle, fotoAl } = M["online.js"];
 const { coinDinle, coinVerisi, kullanilabilir, simdi } = M["coin.js"];
 const { simgeResmi } = M["simge-uc.js"];
 const { coinKati } = M["onemli-gun.js"];
 const { insanSesi, konusmaSus } = M["insan-sesi.js"];
-const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
-const { magazinOlaylari, sonGece } = M["magazin-mantik.js"];
+const { sesAcik, sesBaglami, sesCikisi, sesiHazirla } = M["kasa-sesi.js"];
+const { magazinOlaylari, magazinAkisi, dilimi, sonGece } = M["magazin-mantik.js"];
 const { antrenmanBildir } = M["bildirim.js"];
 const { siralamaBolumleri, ligSirasi, TEKLER } = M["siralama-mantik.js"];
 
@@ -27883,11 +27905,17 @@ const B = 'scr' + 'ipt'; // derleyici betik etiketi istemez
 const surum = () => document.querySelector('footer.alt')?.textContent.match(/Garaj (\d+\.\d+\.\d+)/)?.[1] ?? '0';
 const ligBetigi = () => `<${B} src="lig.js?s=${surum()}"></${B}>`;
 let mg = null;
-/** Garaj Haber'in magazin olayları. Biten gece değişmez; geç gelen kayıt için beş dakikada bir yeniden bakılır. */
-const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; if (mg?.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { gun: sonGece(t).gun, z: t, m: magazinOlaylari(d, t) }; return mg.m; };
+/** Oda oyunları ve rekorlar; her iki saatlik dilimde bir kez okunur. Okunamazsa beş dakika sonra yeniden denenir, akış o arada coin kayıtlarıyla sürer. */
+let ek = { dilim: 0, v: null, z: 0, yolda: false };
+function ekOku(dilim, t) {
+  if (ek.yolda || ek.dilim === dilim || t - ek.z < 300_000) return; ek.yolda = true; ek.z = t;
+  Promise.all([oku('oyunsonu'), ...TEKLER.map(([, o]) => oku(`skor/${o}`))]).then(([sonuc, ...l]) => { ek = { dilim, z: 0, yolda: false, v: { sonuc: sonuc ?? {}, skor: Object.fromEntries(TEKLER.map(([, o], i) => [o, l[i] ?? {}])) } }; mg = null; }).catch(() => { ek.yolda = false; });
+}
+/** Garaj Haber'in magazin olayları: biten gece ve iki saatlik akış. Biten dilim değişmez; geç gelen kayıt için beş dakikada bir yeniden bakılır. surum değişince ekran yenilenir. */
+const magazin = () => { const t = simdi(); const d = coinVerisi(); if (!d.hazir) return null; const dilim = dilimi(t); ekOku(dilim, t); if (mg?.dilim !== dilim || mg.gun !== sonGece(t).gun || t - mg.z > 300_000) mg = { dilim, gun: sonGece(t).gun, z: t, m: { ...magazinOlaylari(d, t), akis: magazinAkisi(d, t, ek.v ?? {}), dilim, surum: `${dilim}|${ek.dilim}` } }; return mg.m; };
 /** Lig çerçevesinin Garaj'dan kullandıkları. */
 const ligKoprusu = (u) => ({
-  magazin, coinKati, antrenmanBildir: (p) => antrenmanBildir(u.id, p), ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
+  magazin, coinKati, foto: fotoAl, antrenmanBildir: (p) => antrenmanBildir(u.id, p), ben: u.id, simdi, dinle, oku, guncelle: (v) => guncelle('/', v), veri: coinVerisi, kullanilabilir, geri: () => { location.hash = '#turnuvalar'; },
   /** Oyuncuların gerçek form kayıtları; dosya yoksa boş, bağlantı koparsa hata verir. */
   form: async () => { const r = await fetch(`data/lig-form.json?z=${Math.floor(Date.now() / 60_000)}`); if (r.status === 404) return {}; if (!r.ok) throw new Error('form okunamadı'); return r.json(); },
   /** Takım seçme sırası, Sıralama sayfasındaki hesapla. Okunamayan kayıt hata verir: eksik veriyle sıra çıkmaz. */
@@ -27899,7 +27927,7 @@ function ligSayfasi(kok) {
   function ac(u) {
     acik = u.id;
     window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi(), tribun: { ortam: () => (sesBaglami() ? { ctx: sesBaglami(), cikis: sesCikisi() } : null), sesAcik } };
-    const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi';
+    const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi'; f.addEventListener('load', () => sesiHazirla(f.contentDocument));
     f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div>${ligBetigi()}</body></html>`;
     kok.replaceChildren(f); document.body.classList.add('lig-acik');
   }

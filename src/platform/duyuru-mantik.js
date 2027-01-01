@@ -3,6 +3,9 @@
 const duyuruAni = (s) => Date.parse(`${s}+03:00`);
 /** bas: duyurunun çıkacağı an, yoksa hemen. asama: sırayla gösterilen yazılar; her biri kendi "bit" anına kadar durur, sonuncusu bitince duyuru iner. */
 export const DUYURULAR = [
+  { id: 'lig-1-yilbasi', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-02T02:30:00'), asama: [
+    { bit: duyuruAni('2027-01-02T20:30:00'), baslik: 'Garaj Ligi’nden yılbaşı hediyesi: 15 milyon €', alt: 'Her menajerin kulüp kasasına girdi.' },
+  ] },
   { id: 'yilbasi-hediye', simge: 'yilbasi', href: '#hediye', dugme: 'Paketime git', bas: duyuruAni('2026-12-31T00:00:00'), asama: [
     { bit: duyuruAni('2027-01-01T00:00:00'), baslik: 'Ağacın altında adına bir paket var', alt: 'Bütün paketler bu gece 00.00’da açılır. Birinde 10.000 coin saklı.' },
     { bit: duyuruAni('2027-01-03T00:00:00'), baslik: 'Mutlu yıllar! Paketini aç', alt: 'En az 1.000 coin seni bekliyor. Bir pakette 10.000 coin var.' },
@@ -15,7 +18,7 @@ export const DUYURULAR = [
     { bit: duyuruAni('2026-12-30T20:30:00'), baslik: 'Altyapı oyuncuları geldi', alt: 'Her takıma üç genç düştü, aralarında Garaj üyeleri de var. Kime kim geldi, Lig sekmesinin altında.' },
   ] },
   { id: 'lig-1-antrenman', simge: 'lig', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2027-01-03T00:00:00'), asama: [
-    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, takımı çalıştır.' },
+    { bit: duyuruAni('2027-01-04T18:00:00'), baslik: 'Garaj Ligi’nde antrenman günde üç kez', alt: '4 Ocak’ta başlıyor. Saatlerini Taktik’te seç, saatinde gir, sonunda Garaj Haber’in beş sorusunu yanıtla.' },
   ] },
   { id: 'lig-1-kupa', simge: 'sampiyonkupa', href: '#lig', dugme: 'Lige git', bas: duyuruAni('2026-12-30T20:30:00'), asama: [
     { bit: duyuruAni('2027-01-04T20:30:00'), baslik: 'Garaj Ligi’ne Türkiye Kupası geliyor', alt: 'Ön eleme 4 Ocak 20.30’da. Tek maç, kaybeden elenir. Galibiyet 5.000, kupa 20.000 coin.' },

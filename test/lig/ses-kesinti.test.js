@@ -1,0 +1,13 @@
+// Ses kesintileri: lig çerçevesindeki dokunuş ses çıkışını açar; geç gelen cümle haberi susturmaz.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { yayinKur } from '../../src/oyunlar/lig/ui-bulten.js';
+class Soz { constructor(t) { this.text = t; } }
+const HABER = [{ k: 1, bolum: 'mac', etiket: 'e', baslik: 'Başlık burada', ozet: 'Birinci cümle geldi. İkinci cümle geldi.', govde: [] }, { k: 2, bolum: 'mac', etiket: 'e', baslik: 'Öteki', ozet: 'Son cümle.', govde: [] }];
+const kur = (gec) => { const okunan = []; const say = {}; const motor = { getVoices: () => [{ name: 'Elif', insan: 'elif', lang: 'tr-TR', localService: true }], cancel() {}, speak(u) { say[u.text] = (say[u.text] ?? 0) + 1; if (gec(u.text, say[u.text])) return u.onerror({ error: 'gec' }); okunan.push(u.text); u.onstart(); u.onend(); } }; const l = []; const y = yayinKur({ motor, Soz, sonra: (f) => l.push(f) }); y.kur(HABER); y.sesDegis(); for (let i = 0; i < 40 && l.length; i++) l.shift()(); return { okunan, say }; };
+test('geç gelen cümle yeniden beklenir, sayfanın kalanı da okunur', () => { const { okunan } = kur((t, n) => t.startsWith('Birinci') && n === 1); assert.deepEqual(okunan, ['Başlık burada.', 'Birinci cümle geldi.', 'İkinci cümle geldi.']); });
+test('hiç gelmeyen cümle atlanır, sonrakiler okunur', () => { const { okunan, say } = kur((t) => t.startsWith('Birinci')); assert.deepEqual(okunan, ['Başlık burada.', 'İkinci cümle geldi.']); assert.ok(say['Birinci cümle geldi.'] >= 2 && say['Birinci cümle geldi.'] <= 4); });
+test('ses çıkışı, lig çerçevesindeki ilk dokunuşta açılır', async () => {
+  const belge = () => { const d = {}; return { addEventListener: (x, f) => { d[x] = f; }, dokun: () => d.pointerdown?.() }; }; let acilan = 0; globalThis.window = { AudioContext: class { constructor() { acilan++; this.state = 'suspended'; } createGain() { return { gain: {}, connect() {} }; } addEventListener() {} resume() { this.state = 'running'; return Promise.resolve(); } } }; globalThis.document = belge();
+  const { sesiHazirla, sesBaglami } = await import('../../src/platform/kasa-sesi.js'); sesiHazirla(); const c = belge(); sesiHazirla(c); c.dokun(); assert.equal(acilan, 1); assert.equal(sesBaglami().state, 'running'); sesBaglami().state = 'interrupted'; c.dokun(); assert.equal(sesBaglami().state, 'running'); document.dokun(); assert.equal(acilan, 1); delete globalThis.window; delete globalThis.document;
+  assert.match(readFileSync(new URL('../../src/platform/lig.js', import.meta.url), 'utf8'), /sesiHazirla\(f\.contentDocument\)/);
+});

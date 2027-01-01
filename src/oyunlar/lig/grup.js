@@ -15,6 +15,7 @@ import { antrenmanli, gunYoklamasi, antAnahtari } from './uc-antrenman.js';
 import { HARCA, harcaUygula, fiyatYenile } from './tribun.js';
 import { gorevOku, formaKur, yeniKural } from './gorev.js';
 import { KIS_GUN, HAK_AN } from './kis-kural.js';
+import { YILBASI_AN, yilbasiVar, yilbasiVer } from './yilbasi.js';
 import { altyapiGunu, ALTYAPI_AN, GENC_N } from './altyapi.js';
 import { OTO_ILK, otoTemiz, otoUygula, otoPazar, otoFirsat, otoCevap } from './oto.js';
 
@@ -91,9 +92,10 @@ function islemler(L, s, g, bitti = false) {
   const ac = L.ac && firsatTurlu(L.no ?? 1, g) ? L.ac(g) : null; const ilerle = (z) => { if (ac !== null) firsatIlerle(s, firsatTur(ac, z), otoFirsat); };
   const gecti = (x) => ac !== null && x.tur === 'teklif' && (x.z - ac) % FIRSAT_ARA < GEC_KALAN && !firsatBul(s, x.k, x.i) && (s.firsatDun ?? []).some((y) => y.k === x.k && y.i === x.i);
   const hak = () => { if (g === KIS_GUN && s.hakBas !== undefined && !s.hakYeni) { ilerle(HAK_AN - 1); s.hakYeni = true; } };
+  const yilbasi = () => { if (!s.yilbasi && yilbasiVar(L.no ?? 1, g, ac)) { ilerle(YILBASI_AN - 1); yilbasiVer(s); ilerle(YILBASI_AN); } };
   const genc = () => { if (!s.alt && g === altyapiGunu(s.no)) altyapiKur(s, L); };
-  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); if (x.z >= HAK_AN) hak(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
-  if (bitti || !(L.simdi < ALTYAPI_AN)) genc(); if (bitti || !(L.simdi < HAK_AN)) hak();
+  for (const x of Object.entries(L.islem?.[g] ?? {}).map(([id, y]) => ({ ...y, id })).sort((a, b) => a.z - b.z || (a.id < b.id ? -1 : 1))) { if (x.z >= ALTYAPI_AN) genc(); if (x.z >= HAK_AN) hak(); if (x.z >= YILBASI_AN) yilbasi(); ilerle(x.z); if (gecti(x)) continue; if (!islemUygula(s, x)) { const m = s.menajer[s.sahip[x.u]]; if (m) m.son = Math.max(m.son, g); } }
+  if (bitti || !(L.simdi < ALTYAPI_AN)) genc(); if (bitti || !(L.simdi < HAK_AN)) hak(); if (bitti || !(L.simdi < YILBASI_AN)) yilbasi();
   if (ac !== null) firsatIlerle(s, bitti ? SON_TUR : firsatTur(ac, L.simdi), otoFirsat);
 }
 /** Altyapıdan gelen 54 genci kadrolara katar. */

@@ -39,7 +39,7 @@ const ANT_YAZI = { bekliyor: () => 'Başlamadı', acik: (x) => `Açık, ${kapani
 function ucAntrenman(s, { kond, tesis, uc, ant, antS }) {
   const acik = ant.l.find((x) => x.d === 'acik'); const t = etkiYaz(antrenmanToplami(ant.yapilan));
   return `<div class="bas"><h2>Antrenmanlar</h2>${acik ? otoDug(s, 'a') : ''}</div><ol class="ant-l">${ant.l.map((x) => `<li class="${x.d}"><b>${saat00(x.saat)}</b><span>${ANT_YAZI[x.d](x)}</span></li>`).join('')}</ol>${antSahne(uc, acik ? s.calisma : ant.yapilan.at(-1) ?? 'denge', tesis, acik ? ' kisa' : '')}
-    ${acik ? `${calismaDug(s)}${otoNot(s, 'a')}<div class="etki ant-sec">${etkiYaz(antrenmanToplami([s.calisma]))}</div><button class="ana ant-gir" data-antgir="${acik.n}" id="ant-gir">${ANTRENMAN[s.calisma].ad} antrenmanına çık</button>` : ''}
+    ${acik ? `${calismaDug(s)}${otoNot(s, 'a')}<div class="etki ant-sec">${etkiYaz(antrenmanToplami([s.calisma]))}</div><button class="ana ant-gir" data-antgir="${acik.n}" id="ant-gir">${ANTRENMAN[s.calisma].ad} antrenmanına çık</button><p class="aciklama">Antrenmanın sonunda Garaj Haber beş soru sorar. Soruları yanıtlamadan antrenmana katılmış sayılmazsın.</p>` : ''}
     <div class="etki" role="status"><b>Bu akşamki maça etkisi</b><div>${t || 'Henüz yok'}</div></div><p class="aciklama">İlk 11’in kondisyonu ${Math.round(kond)}. Her antrenman iki saat açık kalır. Girmediğin antrenmanın etkisi olmaz, kondisyonun düşmez.</p>${saatSecimi(ant, antS)}`;
 }
 /** Taktik sekmesindeki Antrenman bölümü. x: {kond: ilk 11'in kondisyonu, tesis, uc: 3B var mı, ant: antrenmanDurumu, antS} */

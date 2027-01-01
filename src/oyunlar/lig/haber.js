@@ -1,4 +1,4 @@
-// Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz.
+// Garaj Ligi — maç sonrası haberler. Yalnız oyundaki sonuçlardan yazılır: aynı sezon her telefonda aynı haberi verir, kimsenin ağzından söz uydurulmaz. Röportaj sözleri menajerin kendi seçtiği yanıtlardır.
 import { cezaYaz } from './kis-kural.js';
 import { KULUPLER, LIG_N, SERBEST } from './kadro.js';
 import { puanDurumu, krallik, FIKSTUR, KULUP_BILGI, HAFTA, kupaSirasi } from './sezon.js';
@@ -7,10 +7,11 @@ import { KUPA, KUPALAR, TK_TUR, KUPA_HAFTA, GECE_SAYISI, LIG_GECE, geceAdi, gece
 import { kisaAd } from './anlatim.js';
 import { tesisi } from './tesis.js';
 import { karma } from './ortak.js';
+import { yilbasiHaberleri } from './yilbasi.js';
 import { olayHaberleri, turkHaberleri } from './olay-haber.js';
 
 /** Bültenin bölümleri, yayın sırasıyla. */
-export const BOLUM = { mac: 'Maç', magazin: 'Magazin', olay: 'Maç olayları', transfer: 'Transfer', avrupa: 'Avrupa', lig: 'Lig' };
+export const BOLUM = { mac: 'Maç', magazin: 'Magazin', basin: 'Basın', olay: 'Maç olayları', transfer: 'Transfer', avrupa: 'Avrupa', lig: 'Lig' };
 const KISALTMA = { FK: 'a', SK: 'a', SF: 'e', FC: 'e', JK: 'a', AŞ: 'e', PSV: 'e', SG: 'e', OFI: 'i' };
 const RAKAM = ['sıfır', 'bir', 'iki', 'üç', 'dört', 'beş', 'altı', 'yedi', 'sekiz', 'dokuz'];
 /** Özel ada Türkçe ek: 'i' belirtme, 'e' yönelme, 'de' bulunma, 'den' ayrılma, 'in' tamlayan. */
@@ -110,9 +111,9 @@ function tkHaberi(s) {
   return { etiket: 'Türkiye Kupası', baslik: G(s0.z) - G(s0.w) >= 4 ? `Kupada sürpriz: ${ad(s0.w)}, ${ekle(ad(s0.z), 'i')} eledi` : `Kupada ${TK_TUR[tur + 1].toLocaleLowerCase('tr')} eşleşmeleri belli oldu`, ozet: `${l.map(yaz).join(', ')}.`, govde: [`${TK_TUR[tur + 1]} kurası: ${kura}.`], k: s0.w };
 }
 
-/** Son maç gününün haberleri, bölüm bölüm. magazin: magazin.js'in hazır haberleri. → [{etiket, bolum, baslik, ozet, govde: [], k, k2?, mac?, bayrak?: Türk takımının Avrupa haberi, duygu?: 1 sevinç, -1 üzüntü}], ilki manşet. menajer(k): kulübü yöneten arkadaşın adı ya da ''. */
-export function haberler(s, { menajer, magazin = [] } = {}) {
+/** Son maç gününün haberleri, bölüm bölüm. magazin, basin, gundem: kendi dosyalarının hazır haberleri. → [{etiket, bolum, baslik, ozet, govde: [], k, k2?, mac?, bayrak?: Türk takımının Avrupa haberi, duygu?: 1 sevinç, -1 üzüntü}], ilki manşet. menajer(k): kulübü yöneten arkadaşın adı ya da ''. */
+export function haberler(s, { menajer, magazin = [], basin = [], gundem = [] } = {}) {
   if (!s || s.kulup < 0 || !s.sonuc.length) return []; const sec = (l) => l[karma(`${s.tohum}|haber|${s.hafta}|${s.kg}`) % l.length]; const kupaGecesi = s.kg > 0 && s.hafta === KUPA_HAFTA[s.kg - 1]; const m = s.sonMac; const benim = m && (kupaGecesi ? m.kupa && (m.kg ?? m.gece) === s.kg - 1 : !m.kupa && m.h === s.hafta - 1);
-  const B = { mac: [benim ? macHaberi(s, m, sec) : null, benim && s.ilkMac ? macHaberi(s, s.ilkMac, sec) : null], magazin, transfer: [transferHaberi(s), bilancoHaberi(s)], olay: olayHaberleri(s, kupaGecesi), avrupa: [...(kupaGecesi ? [...turkHaberleri(s, { eleme: s.kg > LIG_GECE, son: s.kg === GECE_SAYISI }), devlerHaberi(s)] : []), avrupaGundemi(s)], lig: [...(kupaGecesi ? [tkHaberi(s)] : [haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s)]), kadroHaberi(s), kupaGecesi ? null : kralHaberi(s), antrenmanHaberi(s, menajer)] };
+  const B = { mac: [benim ? macHaberi(s, m, sec) : null, benim && s.ilkMac ? macHaberi(s, s.ilkMac, sec) : null], magazin, basin, transfer: [...yilbasiHaberleri(s), transferHaberi(s), bilancoHaberi(s)], olay: olayHaberleri(s, kupaGecesi), avrupa: [...(kupaGecesi ? [...turkHaberleri(s, { eleme: s.kg > LIG_GECE, son: s.kg === GECE_SAYISI }), devlerHaberi(s)] : []), avrupaGundemi(s)], lig: [...gundem, ...(kupaGecesi ? [tkHaberi(s)] : [haftaHaberi(s, s.sonuc.at(-1)), zirveHaberi(s), yildizHaberi(s)]), kadroHaberi(s), kupaGecesi ? null : kralHaberi(s), antrenmanHaberi(s, menajer)] };
   return Object.keys(BOLUM).flatMap((bolum) => B[bolum].filter(Boolean).map((x) => ({ ...x, bolum })));
 }

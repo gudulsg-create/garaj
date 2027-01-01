@@ -21,7 +21,8 @@ export function sesDegistir() {
   return acik;
 }
 const calinan = new Set();
-export function sesiHazirla() {
+/** belge: dokunuşların dinleneceği sayfa. Lig kendi çerçevesinde çalıştığı için oradaki dokunuşlar ana sayfaya ulaşmaz, çerçeve ayrıca bağlanır. */
+export function sesiHazirla(belge = document) {
   function etkinlestir() {
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
@@ -37,7 +38,7 @@ export function sesiHazirla() {
       if (ses.state !== 'running') ses.resume().catch(() => {});
     } catch { /* Ses desteği oyun için zorunlu değil. */ }
   }
-  for (const olay of ['pointerdown', 'touchend', 'keydown']) document.addEventListener(olay, etkinlestir, { capture: true, passive: true });
+  for (const olay of ['pointerdown', 'touchend', 'keydown']) belge.addEventListener(olay, etkinlestir, { capture: true, passive: true });
 }
 
 export function kasaSesi(id, kazandi, yas = 0) {

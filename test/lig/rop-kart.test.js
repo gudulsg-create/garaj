@@ -1,0 +1,4 @@
+// Maç sekmesindeki basın kartı: hangi röportaj açık, hangisi yapıldı.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { basinKarti } from '../../src/oyunlar/lig/ui-roportaj.js'; import { sezonuKur } from '../../src/oyunlar/lig/grup.js';
+const L = { no: 1, tohum: 'bt', onceki: null, sira: ['a', 'b'], tercih: { a: 'gs', b: 'fb' }, karar: {}, islem: {} };
+test('kart: açık oturumlar düğme, yapılanlar yazı; kayıt yoksa kart da yok', () => { const s = sezonuKur(L, 3, 'b'); const h = basinKarti(s, { on: false, son: true, top: false }); assert.match(h, /data-rop="top"/); assert.doesNotMatch(h, /data-rop="son"/); assert.match(h, /Maç sonu röportajı<\/b><small>Yapıldı/); assert.equal(basinKarti(s, null), ''); const ilk = basinKarti(sezonuKur(L, 0, 'b'), { on: false, son: false, top: false }); assert.match(ilk, /data-rop="on"/); assert.doesNotMatch(ilk, /data-rop="(son|top)"|Maç sonu|toplantısı/); });

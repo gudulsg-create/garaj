@@ -23,6 +23,17 @@ export const HARCA = {
   rehab: { ad: 'Rehabilitasyon', enAz: 1, taban: [10000, 12500, 15000], oldu: 'Rehabilitasyon başladı, sakatlık süresi kısaldı.' },
   birey: { ad: 'Bireysel antrenör', enAz: 1, taban: [10000], oldu: 'Bireysel çalışma başladı.' },
 };
+/** Taraftar grupları: bir takımın en çok dört grubu olur, her biri kendi basamaklarında ilerler. Kayıtta tga–tgd basamak, pka–pkd pankarttır. Aşağıdaki sayılar yayından sonra değiştirilmez. */
+export const GRUP_HARF = ['a', 'b', 'c', 'd'];
+export const GRUP_ADIM = ['Grup kurulur', 'Davul ekibi', 'Dev bayraklar', 'Kale arkası onların'];
+/** Her basamağın içeride baskıya eklediği ve deplasmanda ev sahibinin baskısından eksilttiği. */
+export const GRUP_EV = [0.01, 0.015, 0.02, 0.03];
+export const GRUP_DEP = [0.005, 0.01, 0.01, 0.015];
+export const PANKART_MOT = 20;
+for (const h of GRUP_HARF) { HARCA[`tg${h}`] = { ad: 'Taraftar grubu', fiyat: [10000, 15000, 25000, 40000], oldu: 'Taraftar grubun güçlendi.' }; HARCA[`pk${h}`] = { ad: 'Grup pankartı', fiyat: [5000], mot: [PANKART_MOT], oldu: 'Pankart tribüne asıldı, taraftar coştu.' }; }
+const GRUPLU = new Set(GRUP_HARF.flatMap((h) => [`tg${h}`, `pk${h}`]));
+/** Grubun adı ve pankart sözü: 3–24 harf; harf, rakam ve sade noktalama kalır. Olmazsa null. */
+export const grupYaziTemiz = (x) => { const y = typeof x === 'string' ? x.replace(/[^\p{L}\p{N} .,!?'’&-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 24).trim() : ''; return y.length >= 3 ? y : null; };
 HARCA.bireyb = HARCA.birey; // aynı gün başlayan ikinci çalışma
 HARCA.stadb = HARCA.stad; // aynı gün yapılan ikinci stadyum basamağı
 /** Kullanıcının isteğiyle yalnız ilk sezonun 2 Ocak 2027 gününde stadyum iki basamak yükselebilir. */
@@ -34,7 +45,7 @@ const SABIT = new Set(['prim', 'stat', ...Object.values(ORANLI)]);
 /** Oyuncuya yapılan harcamalar; Antrenman bölümünde satılır. */
 export const OYUNCULU = new Set(['rehab', 'birey', 'bireyb']);
 /** Taraftar bölümünde bugün satın alınabilenler. */
-export const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t) && !OYUNCULU.has(t) && t !== 'stadb');
+export const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t) && !OYUNCULU.has(t) && !GRUPLU.has(t) && t !== 'stadb');
 /** Fiyatın 1 kat olduğu kulüp: ortalama güç ve milyon € kadro değeri. Kat en az ve en çok bu kadar olur; veritabanı kuralı bu aralığı bilir. */
 const OLCU = { guc: 75, deger: 90 }; const KAT = [0.4, 4];
 const katHesap = (k) => kis(Math.sqrt(kadrosu(k).reduce((t, o) => t + deger(o), 0) / OLCU.deger) * (kulupGucu(k) / OLCU.guc) ** 2, ...KAT);
@@ -70,6 +81,10 @@ export function harcaEngel(s, k, t, n, oy) {
   if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; if (t === 'birey' || t === 'bireyb') return bireyEngel(s, k, oy, t); if (t === 'rehab') return rehabEngel(s, k, oy) ?? (fiyatlari(s, k, t)[kisalan(s.durum[k][oy].sakat) - 1] === n ? null : 'Fiyat bu sakatlığa uymuyor.');
   const d = destegi(s, k); if (Object.hasOwn(ORANLI, t)) t = ORANLI[t];
   if (t === 'stadb') { if (!ikiStad(s)) return 'Bilinmeyen harcama.'; if (!d.gun.stad) return 'Önce bugünkü ilk basamak yapılır.'; if (d.gun.stadb) return 'Bugün iki basamak yükselttin; yenisi yarın.'; const i = d.stad ?? 0; if (i >= HARCA.stad.fiyat.length) return 'Stadyumun son basamakta.'; return HARCA.stad.fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
+  if (GRUPLU.has(t)) {
+    const i = grupSeviyesi(s, k, t[2]); if (t[0] === 'p') return !i ? 'Önce bu grubu kur.' : d.gun[t] ? 'Bugün pankart açtı; yenisi yarın.' : null;
+    if (i >= GRUP_ADIM.length) return 'Grup son basamakta.'; if (d.gun[t]) return 'Bugün bir basamak güçlendi; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.';
+  }
   if (Object.hasOwn(HOCA, t)) return d.hoca?.[t] ? 'Hocan sezon sonuna kadar takımda.' : null;
   if (t === 'stad' || t === 'saha') { const i = d[t] ?? 0; if (i >= HARCA[t].fiyat.length) return `${t === 'stad' ? 'Stadyumun' : 'Antrenman sahan'} son basamakta.`; if (d.gun[t]) return 'Bugün bir basamak yükselttin; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }
   if (t === 'kprim' && d.kprim) return 'Prim verildi; sıradaki maçı bekliyor.';
@@ -78,10 +93,15 @@ export function harcaEngel(s, k, t, n, oy) {
 }
 export function harcaUygula(s, k, { t, n, i: oy }) {
   const e = harcaEngel(s, k, t, n, oy); if (e) return e; const d = (s.destek ??= {})[k] ??= ILK(); const i = fiyatlari(s, k, t).indexOf(n); (s.harcanan ??= []).push([k, t, n]); t = ORANLI[t] ?? t; d.gun[t] = 1; if (OYUNCULU.has(t)) { bireyUygula(s, k, t, oy, d); return null; }
-  if (t === 'bilet') d.bil = i + 1; if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (t === 'stadb') d.stad = (d.stad ?? 0) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
+  if (t === 'bilet') d.bil = i + 1; if (HARCA[t].mot) d.mot = Math.min(100, d.mot + HARCA[t].mot[i]); if (t === 'ates') d.ates = 1; if (t === 'prim') d.prim = HARCA.prim.moral[i]; if (t === 'stat') d.stat++; if (t === 'kprim') d.kprim = HARCA.kprim.moral[i]; if (t === 'stad' || t === 'saha') d[t] = (d[t] ?? 0) + 1; if (t === 'stadb') d.stad = (d.stad ?? 0) + 1; if (GRUPLU.has(t) && t[0] === 't') (d.tg ??= {})[t[2]] = grupSeviyesi(s, k, t[2]) + 1; if (Object.hasOwn(HOCA, t)) (d.hoca ??= {})[t] = 1; return null;
 }
+/** Grubun basamağı, 0–4. */
+export const grupSeviyesi = (s, k, h) => s.destek?.[k]?.tg?.[h] ?? 0;
+const grupTopla = (d, l) => Object.values(d?.tg ?? {}).reduce((t, n) => t + l.slice(0, n).reduce((a, b) => a + b, 0), 0);
 /** Harcamaların iç sahada tribün baskısına eklediği. */
-export const baskiEki = (s, k) => { const d = s.destek?.[k]; return d ? (MOT_BASKI * (d.mot - 50)) / 50 + STAT_BASKI * d.stat + ATES_BASKI * d.ates + STAD_BASKI.slice(0, d.stad ?? 0).reduce((a, b) => a + b, 0) : 0; };
+export const baskiEki = (s, k) => { const d = s.destek?.[k]; return d ? (MOT_BASKI * (d.mot - 50)) / 50 + STAT_BASKI * d.stat + ATES_BASKI * d.ates + STAD_BASKI.slice(0, d.stad ?? 0).reduce((a, b) => a + b, 0) + grupTopla(d, GRUP_EV) : 0; };
+/** Deplasmana giden grupların ev sahibinin baskısından eksilttiği. */
+export const grupDeplasman = (s, k) => grupTopla(s.destek?.[k], GRUP_DEP);
 export const baskiTopla = (taban, ek) => (ek ? kis(taban + ek, 0, BASKI_TAVAN) : taban);
 export const primMorali = (s, k) => (s.destek?.[k]?.prim ?? 0) + (s.destek?.[k]?.kprim ?? 0);
 export const statBasamagi = (s, k) => s.destek?.[k]?.stad ?? 0;
