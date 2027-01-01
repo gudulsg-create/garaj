@@ -6,7 +6,7 @@ import { ters4, uygula, yereVur } from '../uc/matris.js';
 export const BANT = 5; // bandın eni
 export const KENAR = 8; // ahşap kenarın eni
 export const YUK = 4; // kenarın yüksekliği
-const DIS = BANT + KENAR; const EGIM = 0.3; const UZAK = 420;
+const DIS = BANT + KENAR; const EGIM = 0.4; const UZAK = 380;
 /** Ekrana sığması gereken köşeler. */
 export const CERCEVE = [-1, 1].flatMap((a) => [-1, 1].flatMap((b) => [[a * (EN / 2 + DIS), YUK, b * (BOY / 2 + DIS)], [a * (EN / 2 + DIS), -6, b * (BOY / 2 + DIS)]]));
 const kur = (P, V, goz, en, boy, ek) => { const pv = carp4(P, V); const T = ters4(pv); return { pv, goz, ekran: (p) => { const [x, y] = uygula(pv, p); return [((x + 1) * en) / 2, ((1 - y) * boy) / 2]; }, /** Ekran pikselinden masa yerine [x, y]. */ masa: (px, py) => { const v = yereVur(T, (2 * px) / en - 1, 1 - (2 * py) / boy, 0); return v ? [v[0] + EN / 2, v[2] + BOY / 2] : null; }, ...ek }; };
