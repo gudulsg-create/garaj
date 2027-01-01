@@ -135,8 +135,8 @@ export function sahneKur() {
   }
 
   // ---------- Antrenman ----------
-  /** Kulübün tesisinde günün çalışması. l: ilk 11'in oyuncuları, ilki kaleci. birey: bireysel antrenörle çalışan, rehab: tedavi masasındaki oyuncu; yoksa null. */
-  function antrenman({ ev, l: K, calisma, birey = null, rehab = null }) {
+  /** Kulübün tesisinde günün çalışması. l: ilk 11'in oyuncuları, ilki kaleci. birey: bireysel antrenörle çalışanlar (en çok 2), rehab: tedavi masasındaki oyuncu, yoksa null. */
+  function antrenman({ ev, l: K, calisma, birey = [], rehab = null }) {
     const B = 4.2; const dn = (px, h, pz) => [-23.5 - pz, h, px]; const yon = (dx, dz) => Math.atan2(-dz, dx); const saha = oyuncuAgi(m, kulupFormasi(ev)); const kal = oyuncuAgi(m, kaleciFormasi); const O = K.slice(1, 9); const kale = [0, 21]; const mod = (a, b) => ((a % b) + b) % b;
     const kis_ = (l, s, [px, pz], a, P, h = 0) => { const o = O[s % O.length]; if (o) kisi(l, saha, yerlestir(...dn(px, h, pz), 0, a, 0, B), P, noYaz(o)); }; const top = (l, [px, pz], h = 0) => l.push({ a: A.top, m: yerlestir(...dn(px, 0.62 + h, pz), pz, px, 0, 0.62), p: 0.5, i: 0.12 }); const koni = (l, px, pz) => l.push({ a: A.koni, m: yerlestir(...dn(px, 0, pz)), p: 0.3 });
     /** Pas zinciri: yerler arasında top gezer; vuran ayağını savurur, ötekiler topa bakar. */
@@ -153,18 +153,18 @@ export function sahneKur() {
       savunma: (l, n) => { const kay = Math.sin(n * 1.1) * 4.5; const at = halka(3, 1).map((_, i) => [(i - 1) * 9, -9]); paslas(l, n, at, (i) => [0, 1, 2, 1][mod(i, 4)], 1.25, 4); for (let s = 0; s < 4; s++) kis_(l, s, [(s - 1.5) * 7 + kay, 6 + Math.abs(s - 1.5) * -1.2], yon(-kay * 0.25, -1), karistirDurus(HAZIR, kosu(3, n * 7 + s), 0.45)); for (const x of [-14, 14]) koni(l, x, 9); },
       pas: (l, n) => { for (const [k, d] of [[-1, 0], [1, 0.6]]) paslas(l, n + d, [[k * 3.4, -10], [k * 12, -3], [k * 3.4, 4], [k * 12, 11]], (i) => [0, 1, 2, 3, 2, 1][mod(i, 6)], 0.95, k < 0 ? 0 : 4); },
     };
-    const hoca = birey || rehab ? oyuncuAgi(m, { a: '#1d2440', b: '#ffbc00', desen: 'kol', sort: '#14182b' }) : null; const masa = rehab ? (A.masa ??= m.ag(masaModeli())) : null; const ozAg = birey?.mv === 'K' ? kal : saha;
-    /** Sol önde huniler arasında top süren oyuncu ve onu izleyen antrenör. */
-    const bireyCiz = (l, n) => {
-      const q = n * 0.32; const u = Math.abs(mod(q, 2) - 1); const yn = mod(q, 2) < 1 ? -1 : 1; const px = -12.5 + u * 7.5; const sal = Math.sin(u * PI * 4) * 1.5; const a = yon(yn, Math.cos(u * PI * 4) * 1.1 * yn); for (let i = 0; i < 4; i++) l.push({ a: A.koni, m: yerlestir(...dn(-11.6 + i * 2, 0, 19.5), 0, 0, 0, 0.6), p: 0.3 });
-      top(l, [px + yn * 1.5, 19.5 + sal], 0); kisi(l, ozAg, yerlestir(...dn(px, 0, 19.5 + sal), 0, a, 0, B), kosu(3.4, n * 7.5), noYaz(birey)); kisi(l, hoca, yerlestir(...dn(-12.6, 0, 14.5), 0, yon(px + 12.6, 5), 0, B), karistirDurus(poz(n), kartKaldir, 0.25 + 0.2 * Math.sin(n * 1.7)), null);
-    };
+    const hoca = birey.length || rehab ? oyuncuAgi(m, { a: '#1d2440', b: '#ffbc00', desen: 'kol', sort: '#14182b' }) : null; const masa = rehab ? (A.masa ??= m.ag(masaModeli())) : null;
+    /** Sol önde huniler arasında top süren oyuncular ve onları izleyen antrenör. İkinci oyuncunun kulvarı öndedir, ters yönde gider. */
+    const bireyCiz = (l, n) => birey.forEach((o, s) => {
+      const pz = 19.5 + s * 4.6; const q = n * 0.32 + s; const u = Math.abs(mod(q, 2) - 1); const yn = mod(q, 2) < 1 ? -1 : 1; const px = -12.5 + u * 7.5; const sal = Math.sin(u * PI * 4) * 1.5; const a = yon(yn, Math.cos(u * PI * 4) * 1.1 * yn); for (let i = 0; i < 4; i++) l.push({ a: A.koni, m: yerlestir(...dn(-11.6 + i * 2, 0, pz), 0, 0, 0, 0.6), p: 0.3 });
+      top(l, [px + yn * 1.5, pz + sal], 0); kisi(l, o.mv === 'K' ? kal : saha, yerlestir(...dn(px, 0, pz + sal), 0, a, 0, B), kosu(3.4, n * 7.5 + s), noYaz(o)); if (!s) kisi(l, hoca, yerlestir(...dn(-12.6, 0, 14.5), 0, yon(px + 12.6, 5), 0, B), karistirDurus(poz(n), kartKaldir, 0.25 + 0.2 * Math.sin(n * 1.7)), null);
+    });
     /** Sağ önde tedavi masası: oyuncu sırtüstü yatar, fizyoterapist bacağını çalıştırır. */
     const rehabCiz = (l, n) => {
       const [px, pz] = [8.6, 19.5]; const ac = 0.5 + 0.5 * Math.sin(n * 1.3); l.push({ a: masa, m: yerlestir(...dn(px, 0, pz)), p: 0.25 }); const P = poz(n * 0.6); P[13] = -0.15 - ac * 0.75; P[15] = 0.2 + ac * 0.9; kisi(l, rehab.mv === 'K' ? kal : saha, yerlestir(...dn(px + 3.9, 3.5, pz), -PI / 2, 0, 0, B), P, noYaz(rehab));
       kisi(l, hoca, yerlestir(...dn(px - 2.2, 0, pz - 3.1), 0, yon(0.25, 1), 0, B), karistirDurus(poz(n), HAZIR, 0.55 + ac * 0.2), null);
     };
-    kip = (n) => { const t = sakin ? 1.75 : n; const l = []; S.tesis(l, ev); if (birey) bireyCiz(l, t); if (rehab) rehabCiz(l, t); (CIZ[calisma] ?? CIZ.denge)(l, t); if (calisma !== 'savunma') for (const [x, z] of [[-16, -12], [16, -12], [-16, 14], [16, 14]]) koni(l, x, z); const oz = birey || rehab; bas(l, oz ? dn(Math.sin(t * 0.12) * 3, 25, 51) : dn(Math.sin(t * 0.12) * 5, 21, 44), dn(0, oz ? 0.5 : 2.5, oz ? 1 : -2), 0.62, 34, dn(0, 0, oz ? 4 : 0), GUNDUZ); return !sakin; }; uyan();
+    kip = (n) => { const t = sakin ? 1.75 : n; const l = []; S.tesis(l, ev); bireyCiz(l, t); if (rehab) rehabCiz(l, t); (CIZ[calisma] ?? CIZ.denge)(l, t); if (calisma !== 'savunma') for (const [x, z] of [[-16, -12], [16, -12], [-16, 14], [16, 14]]) koni(l, x, z); const oz = birey.length || rehab; const ik = birey.length > 1 ? 1 : 0; bas(l, oz ? dn(Math.sin(t * 0.12) * 3 - ik, 25 + ik * 3, 51 + ik * 6) : dn(Math.sin(t * 0.12) * 5, 21, 44), dn(-ik, oz ? 0.5 : 2.5, oz ? 1 + ik * 4.5 : -2), 0.62, 34, dn(0, 0, oz ? 4 : 0), GUNDUZ); return !sakin; }; uyan();
   }
 
   // ---------- Vitrin ve tören ----------

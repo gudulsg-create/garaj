@@ -23,12 +23,13 @@ export const HARCA = {
   rehab: { ad: 'Rehabilitasyon', enAz: 1, taban: [10000, 12500, 15000], oldu: 'Rehabilitasyon başladı, sakatlık süresi kısaldı.' },
   birey: { ad: 'Bireysel antrenör', enAz: 1, taban: [10000], oldu: 'Bireysel çalışma başladı.' },
 };
+HARCA.bireyb = HARCA.birey; // aynı gün başlayan ikinci çalışma
 /** Fiyatı kulübe göre değişen türler ve karşılıkları. Etki aynıdır; sabit fiyatlı karşılıkları artık satılmaz, eski kayıtlar için durur. */
 export const ORANLI = { oates: 'ates', oprim: 'kprim', okal: 'hkal', ostp: 'hstp', obek: 'hbek', oort: 'hort', ofor: 'hfor' };
 for (const [t, e] of Object.entries(ORANLI)) { const { fiyat, ...h } = HARCA[e]; HARCA[t] = { ...h, taban: fiyat }; }
 const SABIT = new Set(['prim', 'stat', ...Object.values(ORANLI)]);
 /** Oyuncuya yapılan harcamalar; Antrenman bölümünde satılır. */
-export const OYUNCULU = new Set(['rehab', 'birey']);
+export const OYUNCULU = new Set(['rehab', 'birey', 'bireyb']);
 /** Taraftar bölümünde bugün satın alınabilenler. */
 export const SATILAN = Object.keys(HARCA).filter((t) => !SABIT.has(t) && !OYUNCULU.has(t));
 /** Fiyatın 1 kat olduğu kulüp: ortalama güç ve milyon € kadro değeri. Kat en az ve en çok bu kadar olur; veritabanı kuralı bu aralığı bilir. */
@@ -63,7 +64,7 @@ const ILK = () => ({ mot: 50, stat: 0, ates: 0, prim: 0, gun: {} });
 export const destegi = (s, k) => s.destek?.[k] ?? ILK();
 /** Bu harcama neden olmaz? Olursa null. oy: oyuncuya yapılanlarda oyuncunun sırası. */
 export function harcaEngel(s, k, t, n, oy) {
-  if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; if (t === 'birey') return bireyEngel(s, k, oy); if (t === 'rehab') return rehabEngel(s, k, oy) ?? (fiyatlari(s, k, t)[kisalan(s.durum[k][oy].sakat) - 1] === n ? null : 'Fiyat bu sakatlığa uymuyor.');
+  if (!Object.hasOwn(HARCA, t) || !fiyatlari(s, k, t).includes(n)) return 'Bilinmeyen harcama.'; if (t === 'birey' || t === 'bireyb') return bireyEngel(s, k, oy, t); if (t === 'rehab') return rehabEngel(s, k, oy) ?? (fiyatlari(s, k, t)[kisalan(s.durum[k][oy].sakat) - 1] === n ? null : 'Fiyat bu sakatlığa uymuyor.');
   const d = destegi(s, k); if (Object.hasOwn(ORANLI, t)) t = ORANLI[t];
   if (Object.hasOwn(HOCA, t)) return d.hoca?.[t] ? 'Hocan sezon sonuna kadar takımda.' : null;
   if (t === 'stad' || t === 'saha') { const i = d[t] ?? 0; if (i >= HARCA[t].fiyat.length) return `${t === 'stad' ? 'Stadyumun' : 'Antrenman sahan'} son basamakta.`; if (d.gun[t]) return 'Bugün bir basamak yükselttin; yenisi yarın.'; return HARCA[t].fiyat[i] === n ? null : 'Önce sıradaki basamak yapılır.'; }

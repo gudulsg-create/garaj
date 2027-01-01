@@ -5,7 +5,7 @@ import { HARCA, fiyatlari, BASKI_TAVAN, destegi, harcaEngel, harcaUygula } from 
 import { tribunDurumu } from './koreografi.js';
 import { tribunEkrani } from './ui-tribun.js';
 import { ozelEkrani } from './ui-ozel.js';
-import { rehabdaki, bireydeki } from './birey.js';
+import { rehabdaki, bireydekiler } from './birey.js';
 import { yeniSezon, haftaOyna, kupaOyna, kupaSirasi, tamamla, FIKSTUR, puanDurumu, krallik, KULUP_BILGI, hedefYazi, enIyi, duzelt, oynar, HAFTA, macHakemi, menajerPuani, sahaEtkisi, rakibi, gucEki, ikiMac, kupaOn, yedekOn, tahminiDurum, enIyiOn, sezonSirasi, gunDurumu, yedekler, yanli } from './sezon.js';
 import { disla, cezaYaz } from './kis-kural.js';
 import { sahneKur } from './uc/sahne3.js';
@@ -284,7 +284,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     const koy = (i, [x, a], [, b]) => { const e = document.getElementById(`f-${i}`); if (e) { e.style.left = `${x}%`; e.style.top = `${b}%`; e.style.setProperty('--h', `${((a - b) / 100) * uc.el.clientHeight}px`); } };
     if (t === 'vitrin') { const no = y.dataset.k; const an = y.dataset.no ? `${no}|${y.dataset.no}|${y.dataset.kap}|${y.dataset.kal}|${y.dataset.sirt}` : no; if (no !== undefined && an === sonVitrin) { uc.uyan(); return; } sonVitrin = an ?? null; const k = KULUPLER[no ?? secKulup ?? KULUP_BILGI.findIndex((x) => x.sira === 1)]; const o = [...k.oyuncular].filter((x) => x.mv !== 'K').sort((a, b) => b.guc - a.guc)[0]; uc.vitrin({ k, no: Number(y.dataset.no) || noYaz(o), kap: y.dataset.kap ? y.dataset.kap === '1' : no !== undefined && s && o.i === kaptani(s, Number(no)), kaleci: y.dataset.kal === '1', sirt: y.dataset.sirt === '1' }); }
     else if (t === 'kadro') kadro3 = uc.kadro({ dizilis: s.taktik.dizilis, l: onu().map((i) => (i === null ? null : { k: ben(), o: ben().oyuncular[i], kap: i === kaptani(kk() ? { ...s, on: onu() } : s, s.kulup) })), secili, koy, ev: ben(), animasyon: ani });
-    else if (t === 'antrenman') { const oz = [bireydeki(s, s.kulup), rehabdaki(s, s.kulup)].map((i) => ben().oyuncular[i] ?? null); uc.antrenman({ ev: ben(), calisma: y.dataset.c, l: s.on.filter((i) => i !== null).map((i) => ben().oyuncular[i]).filter((o) => o !== oz[0]), birey: oz[0], rehab: oz[1] }); }
+    else if (t === 'antrenman') { const bi = bireydekiler(s, s.kulup).map((i) => ben().oyuncular[i]); uc.antrenman({ ev: ben(), calisma: y.dataset.c, l: s.on.filter((i) => i !== null).map((i) => ben().oyuncular[i]).filter((o) => !bi.includes(o)), birey: bi, rehab: ben().oyuncular[rehabdaki(s, s.kulup)] ?? null }); }
     else if (t === 'onbir') uc.kadro({ dizilis: '4-4-2', l: onbirL().map((x) => ({ k: KULUPLER[x.k], o: x.o })), koy, ev: ben(), animasyon: ani });
     else if (t === 'toren' && y.dataset.tk) { const w = tkSampiyonu(s.tk); uc.toren({ k: KULUPLER[w ?? Math.max(0, s.kulup)], kupaVar: true, tk: true, yalniz: w === null }); }
     else if (t === 'toren') { const x = puanDurumu(s.sonuc)[0].k; uc.toren({ k: ben(), kupaVar: x === s.kulup }); }

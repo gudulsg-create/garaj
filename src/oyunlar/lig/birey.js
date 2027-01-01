@@ -6,6 +6,8 @@ import { kisaAd } from './anlatim.js';
 export const BIREY_GUN = 4;
 /** Bir oyuncu sezonda en çok bu kadar çalışır. */
 export const OYUNCU_EN = 2;
+/** Antrenör aynı anda bu kadar oyuncu çalıştırır; ikisi aynı gün başlayabilir. */
+export const AYNI_ANDA = 2;
 /** Kulübün her yarı sezondaki çalışma hakkı. */
 export const YARI_HAK = 5;
 /** Sezonun son maç günü; çalışma ondan önce bitmeyecekse başlamaz. */
@@ -20,8 +22,10 @@ const kadrodaki = (k, i) => { const o = Number.isInteger(i) ? KULUPLER[k]?.oyunc
 const surer = (s, g) => gunSirasi(s) - g < BIREY_GUN;
 /** Rehabilitasyondaki oyuncunun sırası, yoksa -1. */
 export const rehabdaki = (s, k) => s.durum[k].findIndex((d, i) => d.reh && d.sakat > 0 && kadrodaki(k, i));
-/** Bireysel antrenörün çalıştırdığı oyuncunun sırası, yoksa -1. */
-export const bireydeki = (s, k) => s.durum[k].findIndex((d, i) => d.cal?.some((g) => surer(s, g)) && kadrodaki(k, i));
+/** Bireysel antrenörün çalıştırdığı oyuncuların sıraları. */
+export const bireydekiler = (s, k) => s.durum[k].flatMap((d, i) => (d.cal?.some((g) => surer(s, g)) && kadrodaki(k, i) ? [i] : []));
+/** Günün sıradaki çalışma kaydı: kulüp günde her türden bir kayıt yazabilir, ikinci çalışma 'bireyb' olur. */
+export const bireyTuru = (s, k) => (s.destek?.[k]?.gun?.birey ? 'bireyb' : 'birey');
 /** Süren çalışmanın bitmesine kalan maç günü. */
 export const bireyKalan = (s, k, i) => Math.max(0, ...(s.durum[k][i].cal ?? []).map((g) => BIREY_GUN - (gunSirasi(s) - g)));
 /** Biten çalışmaların oyuncuya eklediği güç. */
@@ -38,10 +42,10 @@ export function rehabEngel(s, k, i) {
   if (!kisalan(d.sakat)) return '1 maç sonra dönüyor, daha kısalmaz.'; return s.destek?.[k]?.gun?.rehab ? 'Bugün yaptın; yarın yeniden yapabilirsin.' : null;
 }
 /** Bu oyuncuyla bireysel çalışma neden başlamaz? Başlarsa null. */
-export function bireyEngel(s, k, i) {
-  const o = kadrodaki(k, i); if (!o) return 'Oyuncu kadronda değil.'; const d = s.durum[k][i]; const b = bireydeki(s, k);
-  if (b >= 0) return `${kisaAd(KULUPLER[k].oyuncular[b].ad)} çalışmasını bitirmeden başkası başlayamaz.`; if (gunSirasi(s) + BIREY_GUN > SEZON_SON) return 'Çalışma sezon sonuna yetişmez.'; if (bireyHakki(s, k) < 1) return 'Bu yarı sezonki hakkın bitti.';
-  if ((d.cal?.length ?? 0) >= OYUNCU_EN) return `Bir oyuncu sezonda en çok ${OYUNCU_EN} kez çalışır.`; if (d.sakat) return 'Sakat oyuncu çalışamaz.'; return s.destek?.[k]?.gun?.birey ? 'Bugün bir çalışma başlattın; yenisi yarın.' : null;
+export function bireyEngel(s, k, i, t = bireyTuru(s, k)) {
+  const o = kadrodaki(k, i); if (!o) return 'Oyuncu kadronda değil.'; const d = s.durum[k][i]; const b = bireydekiler(s, k);
+  if (b.includes(i)) return 'Çalışması sürüyor.'; if (b.length >= AYNI_ANDA) return `${b.map((x) => kisaAd(KULUPLER[k].oyuncular[x].ad)).join(' ya da ')} bitmeden başkası başlayamaz.`; if (gunSirasi(s) + BIREY_GUN > SEZON_SON) return 'Çalışma sezon sonuna yetişmez.'; if (bireyHakki(s, k) < 1) return 'Bu yarı sezonki hakkın bitti.';
+  if ((d.cal?.length ?? 0) >= OYUNCU_EN) return `Bir oyuncu sezonda en çok ${OYUNCU_EN} kez çalışır.`; if (d.sakat) return 'Sakat oyuncu çalışamaz.'; return s.destek?.[k]?.gun?.[t] ? `Bugün ${AYNI_ANDA} çalışma başlattın; yenisi yarın.` : null;
 }
 /** Engeli olmayan harcamayı uygular. d: kulübün destek kaydı. */
 export function bireyUygula(s, k, t, i, d) {
