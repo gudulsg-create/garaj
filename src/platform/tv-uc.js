@@ -16,6 +16,12 @@ const PI = Math.PI; const ACI = 0.5; const KAT = 8.6; const ASAGI = 0.37; // kat
 const ALTIN = 0xffc531; const KREM = '#fffaf0'; const KOYU = '#14161b';
 const tekil = (f, r = 0xffffff, ry = 0.4, rx = 0.2) => ({ ry, rx, parca: () => ({ x: f() }), diz: () => ({ x: { m: yerlestir(0, 0, 0), r } }) });
 const EK = { tavla: tekil(DOSEME_MODEL[4]), pisti: tekil(DOSEME_MODEL[3]), batak: tekil(DOSEME_MODEL[3]), kapak: tekil(gazozKapagi), bilardo: tekil(() => numarali('8', 0x1b1c21)), satranc: tekil(SATRANC.n, 0xf4ead2), dama: tekil(SATRANC.p, 0xd8402f), penalti: SIMGELER.mac, kacak: SIMGELER.kacaklastik };
+/** Haber kartlarının modelleri: çimde zıplayan top ve Garaj Haber mikrofonu. */
+const mikrofon = () => ({
+  govde: sekil().torna([[0, -1.25], [0.13, -1.22], [0.15, -1.1], [0.19, 0.1], [0.24, 0.22], [0, 0.22]], 0x14181f, 32).simit(0, 0.24, 0, 0.27, 0.045, 0xcfd6e2).bitir(),
+  bas: sekil().kure(0, 0.62, 0, 0.42, 0.46, 0.42, 0x2b313c, 26, 34).bitir(), halka: sekil().ekle(sekil().kutu(0, 0, 0, 0.62, 0.42, 0.62, 0.07, 0x0b46e0).bitir(), yerlestir(0, -0.18, 0)).bitir(), serit: sekil().kutu(0, -0.18, 0, 0.64, 0.1, 0.64, 0.02, 0xffffff).bitir(),
+});
+EK.antrenman = SIMGELER.mac; EK.roportaj = { rx: 0.12, ry: 0.35, parca: mikrofon, k: { govde: 0.5, halka: 0.1 }, diz: (t) => { const m = yerlestir(0, 0, 0, 0, 0, -0.28 + Math.sin(t * 1.3) * 0.05); return { govde: m, bas: m, halka: m, serit: m }; } };
 const model = (oyun) => EK[oyun] ?? SIMGELER[oyun] ?? SIMGELER.salon; const hazir = new Map();
 /** Oyunun modelini p noktasına, yarı boyu b olacak biçimde koyar; kendi çevresinde salınır. */
 export function modelKoy(K, l, oyun, p, b, don) {
@@ -44,9 +50,20 @@ export function tvYerleri(kisi, tur) {
   if (kisi.length === 2 && tur === 'mac') return kisi.map((p, i) => ({ ...p, x: i ? 0.88 : -0.88, y: p.galip ? 0.62 : G.length ? 0.22 : 0.4, z: 0.55, o: 1 }));
   if (!D.length) return sira(G, 0.6, 0.55, 1, 1.25); if (!G.length) return sira(D, 0.3, 0.5, 0.95, 1.15); return [...sira(D, 0.75, -0.55, 0.78, 1.05), ...sira(G, 0.4, 0.95, 0.98, 1.25)];
 }
+const huni = () => sekil().kutu(0, 0.03, 0, 0.5, 0.06, 0.5, 0.05, 0xff7a1f).torna([[0.19, 0.05], [0.12, 0.3], [0.105, 0.35], [0.03, 0.62], [0, 0.63]], [0xff7a1f, 0xff7a1f, 0xffffff, 0xff7a1f, 0xff7a1f], 28).bitir();
+/** Haber katı: antrenmanda numaralı üç kaidede üç top ve huniler, röportajda ışık altında dev mikrofon. */
+function haberKati(K, l, k, no, aktif, don) {
+  levha(K, l, `tvl${no}`, k.levha, 3.98, 3.5); if (k.oyun !== 'antrenman') { l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(0, 0, 0.4, 0, 0, 0, [1.5, 0.3, 1.2]), r: 0x0b46e0, p: 0.7, k: 0.3 }); modelKoy(K, l, k.oyun, [0, 1.72, 0.5], 1.34, don * 0.6); if (aktif) huzme(K, l, [0, 0.32, 0.5], 0.75, 0xcfe4ff, 1.1); return; }
+  for (let i = 0; i < 3; i++) {
+    const x = (i - 1) * 1.22; const z = i === 1 ? 0.75 : 0.35; const y = i === 1 ? 0.95 : 0.7; l.push({ a: K.ag('tvkaide', kaide), m: yerlestir(x, 0, z, 0, 0, 0, [1.05, y, 0.9]), r: i === 1 ? ALTIN : 0x0b46e0, p: 0.7, k: 0.35 }); modelKoy(K, l, 'mac', [x, y + 0.56, z], 0.56, don + i);
+    const d = K.yazi(`tvant${i}`, 'v1', 256, 128, (g, w, b) => { g.fillStyle = i === 1 ? KOYU : '#fff'; sigan(g, `${i + 1}.`, w / 2, b / 2, w - 20, b, 104); }); l.push({ a: birim.levha(K), m: yerlestir(x, y * 0.52, z + 0.452, 0, 0, 0, [0.36, 0.18, 1]), d, dm: 2, i: 0.5, g: false, p: 0 }); if (aktif) huzme(K, l, [x, y, z], 0.45, 0xffe08a, 0.5);
+  }
+  for (const [x, z] of [[-1.5, 1.5], [-0.5, 1.75], [0.5, 1.75], [1.5, 1.5]]) l.push({ a: K.ag('tvhuni', huni), m: yerlestir(x, 0, z, 0, 0.3, 0, 0.72), p: 0.35 });
+}
 function kat(K, l, k, i, aktif, t) {
-  const no = i % 3; const tekli = k.tur === 'rekor' || k.tur === 'eniyi' || k.tur === 'kupa'; const don = K.az ? 0 : Math.sin(K.t * 0.9 + i) * 0.5; oda(K, l, k.tur === 'lig' || k.tur === 'gun' ? null : tekli ? { masa: [0.85, 0, -0.45], isitici: [-1.32, 0, 1.5], don: 0.35 } : k.kisi.length === 2 ? { masa: [0, 0, -0.5], isitici: [0, 0, 1.75] } : null);
+  const no = i % 3; const tekli = k.tur === 'rekor' || k.tur === 'eniyi' || k.tur === 'kupa'; const don = K.az ? 0 : Math.sin(K.t * 0.9 + i) * 0.5; oda(K, l, ['lig', 'gun', 'haber'].includes(k.tur) ? null : tekli ? { masa: [0.85, 0, -0.45], isitici: [-1.32, 0, 1.5], don: 0.35 } : k.kisi.length === 2 ? { masa: [0, 0, -0.5], isitici: [0, 0, 1.75] } : null);
   if (k.tur === 'gun') { gunKati(K, l, k, no, aktif, t); return; }
+  if (k.tur === 'haber') { haberKati(K, l, k, no, aktif, don); return; }
   if (k.tur === 'lig') { modelKoy(K, l, 'lig', [0, 1.75, 0.4], 1.42, don * 0.7); levha(K, l, `tvl${no}`, k.levha, 3.98, 3.3); if (aktif) huzme(K, l, [0, 0.05, 0.4], 0.6, 0xffe08a, 1.3); return; }
   levha(K, l, `tvl${no}`, k.levha, 3.72); modelKoy(K, l, k.tur === 'kupa' ? 'kupa' : k.oyun, tekli ? [1.16, 1.0, 0.95] : [0, 4.82, -1.7], tekli ? 0.56 : 0.44, don);
   const gel = aktif && !K.az ? Math.min(1, t / 0.5) : 1; const zipla = aktif && t < 9;

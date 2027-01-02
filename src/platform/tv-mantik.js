@@ -51,13 +51,13 @@ function ligKarti(d) {
   return { id: `s-${x.no}-${x.durum}`, tur: 'lig', oyun: 'lig', z: 0, kim: [], kazanan: [], ad, hedef, yazi: x.yazi, dugme: x.dugme };
 }
 /**
- * d: coinVerisi() alanları + sonuc (oyunsonu), skor {yol: {üye: {p, z}}}, lig (lig/sezon), gunler (onemliGunler), ben, simdi.
- * → [{id, tur: 'mac' | 'rekor' | 'eniyi' | 'kupa' | 'liggun' | 'lig' | 'gun', oyun, z, kim, kazanan, …}], yeniden eskiye. En yakın önemli gün başta, öteki sayaçlar maç kartlarının arasında durur.
+ * d: coinVerisi() alanları + sonuc (oyunsonu), skor {yol: {üye: {p, z}}}, lig (lig/sezon), gunler (onemliGunler), haberler (tvHaberleri), ben, simdi.
+ * → [{id, tur: 'mac' | 'rekor' | 'eniyi' | 'kupa' | 'liggun' | 'lig' | 'gun' | 'haber', oyun, z, kim, kazanan, …}], yeniden eskiye. Haberler en önde, en yakın önemli gün başta, öteki sayaçlar maç kartlarının arasında durur.
  */
 export function tvKartlari(d) {
   const kupa = oduller(d.turnuva, d.masalar, d.kmasalar, d.simdi ?? 0).filter((o) => d.uyeler?.[o.u]).map((o) => ({ id: `k-${o.no}-${o.oyun}`, tur: 'kupa', oyun: o.oyun, z: o.z, kim: [o.u], kazanan: [o.u], coin: o.n }));
   const sayac = [...(d.gunler ?? []).map(gunKarti), ligKarti(d)].filter(Boolean); const ilk = d.gunler?.length ? 0 : 1; const l = [...macKartlari(d).map(({ gal, ...k }) => k), ...rekorKartlari(d), ...ligGunleri(d), ...kupa].sort((a, b) => b.z - a.z || (a.id < b.id ? -1 : 1)).slice(0, EN_COK - sayac.length);
-  sayac.forEach((k, i) => l.splice(ilk + i * 2, 0, k)); return l;
+  sayac.forEach((k, i) => l.splice(ilk + i * 2, 0, k)); return [...(d.haberler ?? []).map((h) => ({ tur: 'haber', kim: [], kazanan: [], ...h })), ...l].slice(0, EN_COK);
 }
 /** Bitmiş bir şeyi değil, geri sayımı gösteren kartlar. */
 export const SAYAC = ['lig', 'gun'];
@@ -73,6 +73,7 @@ function yazilar(k, ad) {
   if (k.tur === 'rekor') return { etiket: oyun, baslik: `Rekor: ${say(k.puan)}`, alt: k.ikinci ? `${ad(k.kim[0])} zirvede. Arkasında ${ad(k.ikinci.u)} var, ${say(k.ikinci.p)} puan.` : `${ad(k.kim[0])} zirvede. Henüz rakibi yok.` };
   if (k.tur === 'eniyi') return { etiket: oyun, baslik: `${ad(k.kim[0])}: ${say(k.puan)} puan`, alt: `Kendi en iyisi. Grupta ${k.sira}. sırada.` };
   if (k.tur === 'kupa') return { etiket: `${oyun} turnuvası`, baslik: `Şampiyon ${ad(k.kim[0])}`, alt: `Kupayı aldı, ${say(k.coin)} coin kazandı.` };
+  if (k.tur === 'haber') return { etiket: 'Garaj Ligi', baslik: k.baslik, alt: k.alt };
   if (k.tur === 'gun') return gunYazisi({ ...k, id: k.gun }, k.kim[0] ? ad(k.kim[0]) : '');
   if (k.tur === 'lig') return { etiket: 'Garaj Ligi', baslik: `${k.ad} kalan süre`, alt: k.yazi };
   if (k.tur === 'liggun') { const diger = k.kim.filter((u) => !k.kazanan.includes(u)); return { etiket: `Garaj Ligi, ${k.gun}. maç günü`, baslik: galip ? `${galip} kazandı` : 'Bugün kazanan çıkmadı', alt: diger.length ? `Kazanamayanlar: ${birlestir(diger.map(ad))}.` : 'Herkes sahadan galip ayrıldı.' }; }
@@ -86,7 +87,7 @@ function yazilar(k, ad) {
 export function kartEylemi(k, ben) {
   if (k.tur === 'rekor' || k.tur === 'eniyi') return { tur: 'git', href: `#${k.oyun}`, yazi: k.kim[0] === ben ? 'Yeniden oyna' : k.sira === 1 ? 'Rekoru kır' : 'Sen de oyna' };
   if (k.tur === 'gun') return k.kat > 1 ? { tur: 'git', href: '#oyunlar', yazi: k.sus ? `${{ 2: 'İki', 3: 'Üç' }[k.kat] ?? k.kat} kat coine oyna` : 'Oyunlara git' } : { tur: 'git', href: '#sohbet', yazi: k.geldi ? 'Tebrik et' : 'Sohbete yaz' };
-  if (k.tur === 'kupa') return { tur: 'git', href: '#turnuva', yazi: 'Turnuvaya git' }; if (k.tur === 'lig' || k.tur === 'liggun') return { tur: 'git', href: '#lig', yazi: k.dugme ?? 'Ligi aç' };
+  if (k.tur === 'kupa') return { tur: 'git', href: '#turnuva', yazi: 'Turnuvaya git' }; if (['lig', 'liggun', 'haber'].includes(k.tur)) return { tur: 'git', href: '#lig', yazi: k.dugme ?? 'Ligi aç' };
   const oynadim = k.kim.includes(ben); const kime = oynadim ? k.kim.filter((u) => u !== ben) : k.kazanan.length ? k.kazanan : k.kim;
   return { tur: k.oda ? 'oda' : 'salon', oyun: k.oyun, kime, yazi: k.oda ? (oynadim ? 'Rövanş için oda kur' : 'Oda kur') : oynadim ? 'Rövanş iste' : 'Meydan oku' };
 }

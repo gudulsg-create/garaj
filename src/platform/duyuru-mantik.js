@@ -34,3 +34,15 @@ export function sabitDuyuru(z) {
   for (const { asama, bas = 0, ...d } of DUYURULAR) { if (z < bas) continue; const a = asama.find((x) => z < x.bit); if (a) return { ...d, baslik: a.baslik, alt: a.alt }; }
   return null;
 }
+/** Garaj TV'nin akışında en başta duran haber kartları. oyun: kartın 3B modeli; buyuk: levhadaki kısa yazı. */
+const TV_HABER = [
+  { id: 'h-antrenman', oyun: 'antrenman', buyuk: 'GÜNDE 3 ANTRENMAN', bas: duyuruAni('2027-01-02T12:00:00'), asama: [
+    { bit: duyuruAni('2027-01-04T08:00:00'), baslik: 'Antrenman günde 3’e çıkıyor', alt: '4 Ocak’ta başlıyor. Üç saatini 08.00’e kadar Taktik’te seç, seçmezsen 10.00, 14.00 ve 18.00 olur.' },
+    { bit: duyuruAni('2027-01-07T00:00:00'), baslik: 'Antrenman artık günde 3', alt: 'Saatlerini Taktik’te görürsün. Her antrenman iki saat açık kalır.' },
+  ] },
+  { id: 'h-roportaj', oyun: 'roportaj', buyuk: 'RÖPORTAJ ZORUNLU', bas: duyuruAni('2027-01-02T12:00:00'), asama: [
+    { bit: duyuruAni('2027-01-07T00:00:00'), baslik: 'Röportaj yoksa antrenman da yok', alt: 'Her antrenmanda Garaj Haber beş soru sorar. Hepsini yanıtlamazsan antrenman yapılmamış sayılır.' },
+  ] },
+];
+/** z anındaki TV haberleri: [{id, oyun, buyuk, z, baslik, alt}] */
+export const tvHaberleri = (z) => TV_HABER.flatMap(({ asama, bas, ...d }) => { const a = z >= bas && asama.find((x) => z < x.bit); return a ? [{ ...d, z: bas, baslik: a.baslik, alt: a.alt }] : []; });

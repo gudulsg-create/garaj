@@ -4831,8 +4831,8 @@ const don = ([x, y, z, w], v) => { const a = 2 * (y * v[2] - z * v[1]); const b 
 const eksen = (i, a) => { const q = [0, 0, 0, Math.cos(a / 2)]; q[i] = Math.sin(a / 2); return q; }; const yum = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); }; const kis = (x, a, b) => Math.max(a, Math.min(b, x));
 const FPS = 15; const GECIS = 0.9; // hareketler birbirine bu sürede akar
 
-/** Spikeri kurar. → {kare(t, dt, {konus: söylenen metin, hz: metnin kaçıncı saniyesi, goz: kameranın yeri}) → köşe baytları} */
-function spikerKur3(V) {
+/** Spikeri kurar. susarken: konuşmadığında sırayla yaptığı hareketler. → {kare(t, dt, {konus: söylenen metin, hz: metnin kaçıncı saniyesi, goz: kameranın yeri}) → köşe baytları} */
+function spikerKur3(V, susarken = ['sakin']) {
   const N = V.kemik.length; const EN = 3 + 4 * N; const K = V.kose; const cik = new Uint8Array(V.veri); const C16 = new Int16Array(cik.buffer); const C8 = new Int8Array(cik.buffer); const g16 = new Int16Array(V.veri.buffer, 0, K * 12); const g8 = new Int8Array(V.veri.buffer);
   const kb = new Uint8Array(K * 4); const ka = new Float32Array(K * 4); const P0 = new Float32Array(K * 3); const N0 = new Float32Array(K * 3); const P = new Float32Array(K * 3);
   for (let i = 0; i < K; i++) for (let e = 0; e < 4; e++) { kb[i * 4 + e] = V.veri[i * 24 + 16 + e]; ka[i * 4 + e] = V.veri[i * 24 + 20 + e] / 255; if (e < 3) { P0[i * 3 + e] = g16[i * 12 + e] / 1e4; N0[i * 3 + e] = g8[i * 24 + 8 + e] / 127; } cik[i * 24 + 16 + e] = 0; cik[i * 24 + 20 + e] = e ? 0 : 255; } // beden burada bükülür, ekran kartına hazır gider
@@ -4841,7 +4841,7 @@ function spikerKur3(V) {
   /** Bir hareketin o anki duruşu, a ağırlığıyla hedefe eklenir. */
   const ekle = (h, H, a) => { const f = kis(h.t * FPS, 0, H.n - 1.001); const i = Math.floor(f); const w = f - i; for (const [k, p] of [[i, (1 - w) * a], [i + 1, w * a]]) { const o = k * EN; for (let j = 0; j < 3; j++) T[j] += (H.q[o + j] / 1e4) * p; for (let b = 0; b < N; b++) { const s = o + 3 + b * 4; const d = 3 + b * 4; let c = 0; for (let e = 0; e < 4; e++) c += T[d + e] * H.q[s + e]; const y = c < 0 ? -p / 32767 : p / 32767; for (let e = 0; e < 4; e++) T[d + e] += H.q[s + e] * y; } } }; const T = new Float64Array(EN);
   /** Sevinçte hareketler canlıdır; üzüntüde eller iner, yalnız arada bir anlatır. */
-  const sec = (konusuyor, duygu) => (!konusuyor ? 'sakin' : duygu < 0 ? ['anlat', 'sakin'][sirada++ % 2] : duygu > 0 ? ['vurgu', 'anlat'][sirada++ % 2] : ['anlat', 'vurgu'][sirada++ % 2]);
+  const sec = (konusuyor, duygu) => (!konusuyor ? susarken[sirada++ % susarken.length] : duygu < 0 ? ['anlat', 'sakin'][sirada++ % 2] : duygu > 0 ? ['vurgu', 'anlat'][sirada++ % 2] : ['anlat', 'vurgu'][sirada++ % 2]);
   function kare(t, dt, { konus = '', hz = 0, goz = null, duygu = 0 }) {
     const konusuyor = !!konus && hz < konus.length * HARF_SN; duy += (duygu - duy) * (dt ? 1 - Math.exp(-dt * 2.4) : 1); const sev = Math.max(0, duy); const uz_ = Math.max(0, -duy); const hizi = dt * (1 + sev * 0.12 - uz_ * 0.3); simdi.t += hizi; if (once) once.t += hizi; gec = Math.min(1, gec + dt / GECIS); const bitti = simdi.t > V.hareket[simdi.ad].n / FPS - GECIS - 0.2;
     if (gec >= 1 && (bitti || (konusuyor && duygu >= 0 && simdi.ad === 'sakin'))) { once = simdi; simdi = { ad: sec(konusuyor, duygu), t: 0.6 }; gec = 0; }
@@ -5487,12 +5487,104 @@ const cember = (n, r, bas = 0, f = () => 1) => Array.from({ length: n }, (_, i) 
 
 return { sakli, sekil, lastikModeli, silindirModeli, diskModeli, levhaModeli, cember };
 })();
+M["uc/basin3.js"] = (() => {
+// Garaj Ligi 3B — basın toplantısı: menajer masada oturur; önünde mikrofon, fotoğrafının durduğu ekran, şişeler ve top, arkasında sponsor duvarı vardır.
+// Menajerler hayalîdir, üyelerden kimseye benzetilmez; yüzü kulübe göre değişir, eşofmanı kulübün rengini alır. Model: Microsoft Rocketbox (MIT, basin/LISANS.txt), üreten: araclar/menajer-model.
+const { dogruR } = M["../dovus/gercek.js"];
+const { sekil, levhaModeli } = M["../../uc/sekil.js"];
+const { yerlestir, pencere } = M["../../uc/matris.js"];
+const { spikerCoz, spikerKur3 } = M["uc/spiker3.js"];
+
+const YAZI3 = 'Barlow, system-ui, sans-serif'; const basinTuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+const MASA_Y = 0.738;
+const GOZ = [0, 1.2, 3]; const SABIT = yerlestir(0, 0, 0);
+/** Görünen alan, menajerin durduğu düzlemde metre: alt kenar masanın önü, üst kenar başın biraz üstü. */
+const CERCEVE = { alt: 0.5, ust: 1.6, en: 1.16 };
+/** Ekran ölçüsünden pencere: [sol, sağ, alt, üst]. bant: alttaki yazının kapladığı piksel. Masa hep yazının hemen üstünde kalır. */
+function basinPenceresi(W, H, bant) { const o = Math.min((H - bant) / (CERCEVE.ust - CERCEVE.alt), W / CERCEVE.en); const alt = CERCEVE.alt - bant / o; return [-W / 2 / o, W / 2 / o, alt, alt + H / o]; }
+/** Menajerin görünüşü kulübünün sırasından gelir: ligdeki 18 menajer birbirinden farklıdır, aynı kulübün menajeri hep aynı görünür. → {yuz: 0–6, sac, ten} */
+function menajerGorunusu(no = 0) { const k = Math.floor((no % 21) / 7); return { yuz: no % 7, sac: [[1, 1, 1], [1.9, 2.15, 2.5], [0.42, 0.4, 0.4]][k], ten: [[1, 1, 1], [0.94, 0.92, 0.9], [0.72, 0.64, 0.58]][k] }; }
+/** Öteki yüzlerin şeklini menajerin başına giydirir (yuzler.py: köşe başına yer i16×3, normal i8×3). → yeni model; asıl model değişmez */
+function yuzuGiydir(V, buf) {
+  let ilk = V.kose; for (let i = V.parca[1][0]; i < V.sira.length; i++) ilk = Math.min(ilk, V.sira[i]); const n = V.kose - ilk; const p = new Int16Array(buf, 0, n * 3); const r = new Int8Array(buf, n * 6, n * 3); const veri = new Uint8Array(V.veri); const y16 = new Int16Array(veri.buffer); const y8 = new Int8Array(veri.buffer);
+  for (let i = 0; i < n; i++) for (let e = 0; e < 3; e++) { y16[(ilk + i) * 12 + e] = p[i * 3 + e]; y8[(ilk + i) * 24 + 8 + e] = r[i * 3 + e]; } return { ...V, veri };
+}
+/** Eşofmanın rengi: simsiyah ve bembeyaz kulüp renkleri kumaş gibi görünsün diye biraz yumuşatılır. */
+const esofmanRengi = (renk) => dogruR(parseInt(renk.slice(1), 16)).map((x) => 0.018 + x * 0.8);
+
+/** Sponsor duvarı: beyaz karolarda sıra sıra Garaj'ın kendi markaları ve kulübün adı. */
+function sponsorDuvari({ a, b, ad }) {
+  const W = 2048; const H = 1152; const [c, g] = basinTuval(W, H); g.fillStyle = '#f4f6fa'; g.fillRect(0, 0, W, H); const parlak = (h) => { const [r, y, m] = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return r * 0.3 + y * 0.59 + m * 0.11; }; const koyu = [a, b].find((h) => parlak(h) < 140) ?? '#101a3a'; g.textAlign = 'center'; g.textBaseline = 'middle'; const EN = W / 6; const BOY = H / 7;
+  const yaz = (m, x, y, p, r, en) => { g.fillStyle = r; g.font = `800 ${p}px ${YAZI3}`; g.fillText(m, x, y, en); };
+  const MARKA = [
+    (x, y) => { g.fillStyle = '#2b1b57'; g.beginPath(); g.roundRect(x - 118, y - 38, 236, 76, 14); g.fill(); yaz('GARAJ LİGİ', x, y + 3, 44, '#fff', 210); },
+    (x, y) => yaz(ad, x, y + 2, 50, koyu, 270),
+    (x, y) => { yaz('Mürsel Amca', x, y - 8, 48, '#1d6b3c', 270); g.fillStyle = '#1d6b3c'; g.fillRect(x - 100, y + 24, 200, 6); },
+    (x, y) => { g.fillStyle = '#fff'; g.fillRect(x - 130, y - 32, 130, 64); g.strokeStyle = '#0b46e0'; g.lineWidth = 4; g.strokeRect(x - 130, y - 32, 260, 64); g.fillStyle = '#0b46e0'; g.fillRect(x, y - 32, 130, 64); yaz('GARAJ', x - 65, y + 3, 36, '#071547', 116); yaz('HABER', x + 65, y + 3, 36, '#fff', 116); },
+    (x, y) => { g.fillStyle = '#f0b62c'; g.beginPath(); g.arc(x - 92, y, 32, 0, 7); g.fill(); yaz('S', x - 92, y + 3, 42, '#7a4d00', 50); yaz('Sevap Coin', x + 36, y + 2, 42, '#8a5a06', 190); },
+    (x, y) => { g.strokeStyle = '#c4472a'; g.lineWidth = 7; g.beginPath(); g.roundRect(x - 104, y - 34, 208, 68, 20); g.stroke(); yaz('GARAJ TV', x, y + 3, 42, '#c4472a', 180); },
+  ];
+  for (let y = 0; y < 7; y++) for (let x = 0; x < 6; x++) MARKA[(x + y * 2 + (y > 2) + (y > 5)) % 6](EN * (x + 0.5), BOY * (y + 0.5)); g.strokeStyle = 'rgba(90,110,150,.2)'; g.lineWidth = 3; for (let x = 0; x <= 6; x++) { g.beginPath(); g.moveTo(x * EN, 0); g.lineTo(x * EN, H); g.stroke(); } for (let y = 0; y <= 7; y++) { g.beginPath(); g.moveTo(0, y * BOY); g.lineTo(W, y * BOY); g.stroke(); }
+  return c;
+}
+/** Masadaki ekran: solda menajerin profil fotoğrafı, sağda adı, kulübü ve toplantının adı. */
+function masaEkrani({ a, b, ad, menajer: { ad: kim, foto } }) {
+  const W = 1024; const H = 640; const [c, g] = basinTuval(W, H); const f = g.createLinearGradient(0, 0, W, H); f.addColorStop(0, '#0d3fd0'); f.addColorStop(1, '#071a66'); g.fillStyle = f; g.fillRect(0, 0, W, H); g.lineWidth = 11; for (const [x, i] of [[W, 0], [W, 1], [W, 2], [W, 3]]) { g.strokeStyle = i % 2 ? b : a; g.globalAlpha = 0.9; g.beginPath(); g.arc(x, 0, 118 + i * 24, 0, 7); g.stroke(); } g.globalAlpha = 1;
+  const X = 44; const Y = 60; const E = 520; g.save(); g.beginPath(); g.roundRect(X, Y, E, E, 26); g.clip(); if (foto) { const k = Math.max(E / foto.width, E / foto.height); g.imageSmoothingQuality = 'high'; g.drawImage(foto, X + (E - foto.width * k) / 2, Y + (E - foto.height * k) / 2, foto.width * k, foto.height * k); } else { g.fillStyle = a; g.fillRect(X, Y, E, E); g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 240px ${YAZI3}`; g.fillText(String(kim).split(/\s+/).slice(0, 2).map((x) => [...x][0] ?? '').join('').toLocaleUpperCase('tr'), X + E / 2, Y + E / 2 + 12, E - 60); } g.restore(); g.strokeStyle = '#fff'; g.lineWidth = 9; g.beginPath(); g.roundRect(X, Y, E, E, 26); g.stroke();
+  g.textAlign = 'left'; g.textBaseline = 'middle'; const satir = (m, y, p, r) => { g.fillStyle = r; do { g.font = `800 ${p}px ${YAZI3}`; p -= 3; } while (g.measureText(m).width > 400 && p > 30); g.fillText(m, 600, y, 400); }; const [ilk, ...son] = String(kim).split(/\s+/); satir(ilk, son.length ? 250 : 290, 112, '#fff'); if (son.length) satir(son.join(' '), 346, 88, '#fff'); satir(ad, 446, 60, '#ffd95a'); satir('Basın toplantısı', 528, 50, '#cfe0ff'); return c;
+}
+const MAVI = 0x1747c8;
+function masaAgi() { const s = sekil().kutu(0, MASA_Y - 0.02, 0.56, 7, 0.04, 0.8, 0.004, 0x1d4fd6).kutu(0, 0.36, 0.95, 7, 0.69, 0.02, 0, MAVI); return s.bitir(); }
+/** Ekran kasası: ince çerçeve ve masaya dayanan ayak. */
+const EKRAN3 = { x: -0.135, y: MASA_Y + 0.132, z: 0.72, en: 0.39, boy: 0.244, yat: -0.13 };
+function ekranKasasi() { const { en, boy } = EKRAN3; return sekil().kutu(0, 0, -0.011, en + 0.02, boy + 0.02, 0.016, 0.006, 0x14161b).kutu(0, -boy / 2 - 0.006, 0.03, en * 0.8, 0.012, 0.09, 0.004, 0x23262d).bitir(); }
+function mikrofonAgi() {
+  const y = MASA_Y; const s = sekil().torna([[0, 0], [0.06, 0], [0.062, 0.008], [0.05, 0.02], [0.014, 0.026], [0, 0.026]], 0x15171c, 40, -0.1, y, 0.58); const yol = []; for (let i = 0; i <= 10; i++) { const u = i / 10; yol.push([-0.1 + 0.115 * u ** 0.85, y + 0.02 + 0.365 * u, 0.58 - 0.18 * u ** 1.5]); }
+  for (let i = 0; i < 10; i++) s.cubuk(yol[i], yol[i + 1], i < 4 ? 0.0052 : 0.0042, i < 4 ? 0x2b2f38 : 0x1b1d23, 12); const [X, Y, Z] = yol[10]; s.cubuk(yol[9], [X, Y + 0.012, Z], 0.0105, 0x202329, 18); s.kure(X + 0.002, Y + 0.036, Z - 0.008, 0.034, 0.037, 0.034, 0x3a3c40, 20, 28); return s.bitir();
+}
+function siseler() {
+  const y = MASA_Y; const s = sekil(); const gazoz = (x, z, govde, kapak, et) => { s.torna([[0, 0], [0.03, 0], [0.033, 0.006], [0.033, 0.06]], govde, 32, x, y, z); s.torna([[0.0335, 0.06], [0.0335, 0.125]], et, 32, x, y, z); s.torna([[0.033, 0.125], [0.033, 0.15], [0.027, 0.172], [0.014, 0.19], [0.0135, 0.2]], govde, 32, x, y, z); s.torna([[0.0155, 0.197], [0.0158, 0.217], [0.014, 0.22], [0, 0.22]], kapak, 24, x, y, z); };
+  gazoz(-0.385, 0.6, 0xbfe0f2, 0x1747c8, 0xf4f8ff); s.torna([[0, 0], [0.036, 0], [0.039, 0.008], [0.037, 0.05], [0.04, 0.062], [0.04, 0.115], [0.036, 0.13], [0.022, 0.15], [0.02, 0.158]], 0xf08a24, 32, -0.456, y, 0.57); s.torna([[0.024, 0.153], [0.024, 0.178], [0.011, 0.185], [0.01, 0.197], [0, 0.198]], 0x17181c, 28, -0.456, y, 0.57); return s.bitir();
+}
+/** Maç topu: on iki koyu beşgeni ve dikişleri küreye işlenmiş, alçak ayaklığında durur. */
+const TOP3 = { x: 0.35, z: 0.55, r: 0.104 };
+function macTopu() {
+  const f = (1 + Math.sqrt(5)) / 2; const B = []; for (const a of [-1, 1]) for (const b of [-f, f]) for (const p of [[0, a, b], [a, b, 0], [b, 0, a]]) { const u = Math.hypot(...p); B.push(p.map((x) => x / u)); }
+  const s = sekil().yuzey(112, 160, (u, w) => { const a = w * Math.PI * 2; const t = u * Math.PI; return [Math.sin(t) * Math.cos(a), Math.cos(t), Math.sin(t) * Math.sin(a)]; }, 0xffffff); const v = s.bitir(); for (let i = 0; i < v.length; i += 10) { const u = Math.hypot(v[i], v[i + 1], v[i + 2]) || 1; const d = B.map((b) => (b[0] * v[i] + b[1] * v[i + 1] + b[2] * v[i + 2]) / u).sort((a, b) => b - a); const gec = (x, a, b) => Math.max(0, Math.min(1, (x - a) / (b - a))); const koyu = gec(d[0], 0.912, 0.932); const dikis = (1 - gec(d[0] - d[1], 0.006, 0.03)) * 0.4; for (let e = 0; e < 3; e++) v[i + 6 + e] = ([0.97, 0.97, 0.96][e] * (1 - dikis) + [0.35, 0.4, 0.5][e] * dikis) * (1 - koyu) + [0.11, 0.16, 0.42][e] * koyu; } return v;
+}
+const topAyagi = () => sekil().torna([[0, 0], [0.085, 0], [0.085, 0.035], [0.07, 0.045], [0.06, 0.045], [0.05, 0.034], [0, 0.034]], 0x15171c, 40).bitir();
+
+const menajerAl = (ad) => fetch(`basin/${ad}`).then((r) => { if (!r.ok) throw new Error(`${ad}: ${r.status}`); return r; }); const menajerResmi = async (ad) => createImageBitmap(await menajerAl(ad).then((r) => r.blob()), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+const menajerDosya = new Map(); const birKez = (ad, f) => { if (!menajerDosya.has(ad)) menajerDosya.set(ad, f().catch((e) => { menajerDosya.delete(ad); throw e; })); return menajerDosya.get(ad); };
+/** Menajerin modeli, istenen yüzün şekli ve dokularıyla gelir; her dosya bir kez iner. → [model, renk ×2, ayrıntı ×2, maske ×2] */
+const menajerYukle = (yuz) => birKez(`yuz${yuz}`, async () => { const b = yuz ? `y${yuz}` : 'b'; const [V, s, ...r] = await Promise.all([birKez('model', () => menajerAl('menajer.bin').then((x) => x.arrayBuffer()).then(spikerCoz)), yuz ? menajerAl(`${b}.bin`).then((x) => x.arrayBuffer()) : null, ...['g.webp', 'g-n.jpg', 'g-m.jpg'].map((ad) => birKez(ad, () => menajerResmi(ad))), ...[`${b}.webp`, `${b}-n.jpg`, `${b}-m.jpg`].map(menajerResmi)]); const [g, gn, gm, y, yn, ym] = r; return [s ? yuzuGiydir(V, s) : V, g, y, gn, yn, gm, ym]; });
+
+/** Sahneyi verilen motorda kurar. → {yaz(haber), kare(t, dt, W, H, bant, sakin) → çizilecek kare}. uyan: model gelince yeniden çizdirir. */
+function basinKur(m, uyan) {
+  const A = { masa: m.ag(masaAgi()), kasa: m.ag(ekranKasasi()), mik: m.ag(mikrofonAgi()), sise: m.ag(siseler()), top: m.ag(macTopu()), ayak: m.ag(topAyagi()), levha: m.ag(levhaModeli()) }; const D = { duvar: m.doku(basinTuval(4, 4)[0]), ekran: m.doku(basinTuval(4, 4)[0]) }; let kisi = null; let bas = null; let renk = null; let duvarSon = ''; let ekranSon = ''; const BIRIM3 = new Float32Array(320); for (let i = 0; i < 20; i++) BIRIM3.set(SABIT, i * 16);
+  let kim = -1; let T = null; const kisiler = new Map();
+  const giydir = (yuz) => { if (kim === yuz) return; kim = yuz; kisi = kisiler.get(yuz) ?? null; if (kisi) return; menajerYukle(yuz).then(([V, g, b, gn, bn, gm, bm]) => { const k = spikerKur3(V, ['sakin', 'dusun', 'sakin', 'sakin', 'omuz', 'sakin']); const G = T ??= { t: m.resim(g, true), n: m.resim(gn), m: m.resim(gm) }; const B = { t: m.resim(b, true), n: m.resim(bn), m: m.resim(bm) }; const y = { k, l: m.insan({ veri: k.kare(0, 0, {}), sira: V.sira, parca: V.parca }).map((a, i) => ({ a, in: { ...[G, B][i], koc: 0.001 } })) }; kisiler.set(yuz, y); if (kim === yuz) kisi = y; uyan(); }).catch(() => { if (kim === yuz) kim = -1; }); };
+  return {
+    yaz(x, tazele = false) { const d = `${x.a}|${x.b}|${x.ad}`; if (d !== duvarSon || tazele) { duvarSon = d; m.doku(sponsorDuvari(x), D.duvar); } const e = `${d}|${x.menajer.ad}|${x.menajer.foto?.src?.length ?? 0}`; if (e !== ekranSon || tazele) { ekranSon = e; m.doku(masaEkrani(x), D.ekran); } const { yuz, sac, ten } = menajerGorunusu(x.no); renk = { forma: esofmanRengi(x.a), sac, ten }; giydir(yuz); },
+    kare(t, dt, W, H, bant, sakin) {
+      bas ??= t; const sal = sakin ? 0 : 1; const goz = [GOZ[0] + Math.sin(t * 0.15) * 0.05 * sal, GOZ[1] + Math.sin(t * 0.12) * 0.012 * sal, GOZ[2]]; const l = []; for (const x of [-1, 0, 1]) l.push({ a: A.levha, m: yerlestir(x * 3.2, 1.25, -1.05, 0, 0, 0, [1.6, 0.9, 1]), d: D.duvar, i: 0.5, g: false, arka: true });
+      l.push({ a: A.masa, m: SABIT, p: 0.25 }, { a: A.mik, m: SABIT, p: 0.45 }, { a: A.sise, m: SABIT, p: 0.85 }, { a: A.ayak, m: yerlestir(TOP3.x, MASA_Y, TOP3.z), p: 0.5 }, { a: A.top, m: yerlestir(TOP3.x, MASA_Y + 0.034 + TOP3.r, TOP3.z, 0.35, 0.5, 0.2, TOP3.r), p: 0.6 });
+      const E = EKRAN3; l.push({ a: A.kasa, m: yerlestir(E.x, E.y, E.z, E.yat, 0.06, 0), p: 0.6 }, { a: A.levha, m: yerlestir(E.x, E.y, E.z - 0.0015, E.yat, 0.06, 0, [E.en / 2, E.boy / 2, 1]), d: D.ekran, i: 0.85, g: false });
+      if (kisi) { m.yenile(kisi.l[0].a, kisi.k.kare(t - bas, sakin ? 0 : dt, { goz })); for (const n of kisi.l) l.push({ ...n, in: { ...n.in, forma: renk?.forma, sac: renk?.sac, ten: renk?.ten }, m: SABIT, ke: BIRIM3 }); }
+      return { pv: pencere(basinPenceresi(W, H, bant), goz, 0.2, 30), goz, gun: [-0.45, 0.75, 1], gunR: [0.95, 0.91, 0.86], havuz: [0, 0, 60, 1], lamba: [[[-1.4, 2.3, 2.3], [1.9, 1.84, 1.76]], [[1.6, 2.1, 2], [1.3, 1.36, 1.5]], [[0, 2.6, -0.6], [1.5, 1.7, 2.1]]], ort: [0.54, 0.55, 0.585, 0.02, 0.02, 0.03, 0.14, 0.14, 0.15, 0.1, 0.1, 0.09], kis: 0.95, arkaR: [0.5, 0.6, 0.8], poz: 1, net: [0.55, 0.95], tasma: 0.12, bulan: 3.2, kar: 0.14, golge: { m: [0, 1, 0.35], r: 1.1 }, zemin: 0xdfe5f0, ez: [], l };
+    },
+  };
+}
+
+return { MASA_Y, basinPenceresi, menajerGorunusu, yuzuGiydir, esofmanRengi, basinKur };
+})();
 M["uc/studyo.js"] = (() => {
 // Garaj Ligi 3B — haber stüdyosu: kavisli dev ekran, keskin kesimli ışıklı paneller, sekizgen masa ve gerçekçi spiker. Kendi tuvalinde çizilir; kapanınca ekran kartını bırakır.
 const { gercekMotor } = M["../dovus/gercek.js"];
 const { sekil, levhaModeli } = M["../../uc/sekil.js"];
 const { yerlestir, pencere } = M["../../uc/matris.js"];
 const { spikerCoz, spikerKur3 } = M["uc/spiker3.js"];
+const { basinKur } = M["uc/basin3.js"];
 const { BAYRAK, bayrakCiz } = M["bayrak.js"];
 
 const YT = 'Barlow, system-ui, sans-serif'; const tuval = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
@@ -5518,20 +5610,12 @@ function simgeler(g, x, y) {
   const L = [[[0, -8, -6, 14], [-6, 14, -20, 34], [-6, 14, 14, 26], [14, 26, 12, 42], [0, -8, 18, 2], [0, -8, -18, 6]], [[0, -8, 0, 16], [0, 16, -12, 42], [0, 16, 12, 42], [0, -6, 14, -28], [0, -6, -14, 8]], [[0, -8, 4, 16], [4, 16, -8, 40], [4, 16, 20, 34], [0, -6, 22, -14], [0, -6, -20, -14]], [[0, -8, -4, 14], [-4, 14, 16, 22], [16, 22, 8, 42], [-4, 14, -18, 38], [0, -6, 20, 8]]];
   g.lineCap = 'round'; g.lineWidth = 8; g.strokeStyle = g.fillStyle = '#d8f3ff'; for (let i = 0; i < 9; i++) { const o = x + (i - 4) * 66; g.beginPath(); g.arc(o + 2, y - 20, 8, 0, 7); g.fill(); for (const [a, b, c, d] of L[i % 4]) { g.beginPath(); g.moveTo(o + a, y + b); g.lineTo(o + c, y + d); g.stroke(); } if (i % 4 === 0) { g.beginPath(); g.arc(o + 30, y + 40, 6, 0, 7); g.fill(); } }
 }
-/** Basın toplantısının arkalığı: açık renk levhada sıra sıra lig, sponsor ve kulüp yazıları. */
-function basinDuvari({ a, b, ad }) {
-  const W = 4096; const H = 945; const [c, g] = tuval(W, H); const f = g.createLinearGradient(0, 0, 0, H); f.addColorStop(0, '#f6f8fc'); f.addColorStop(0.7, '#dfe5f0'); f.addColorStop(1, '#b9c2d3'); g.fillStyle = f; g.fillRect(0, 0, W, H); const koyu = [a, b].find((h) => acik(h) < 120) ?? '#101a3a'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  for (let y = 0; y < 6; y++) for (let x = 0; x < 10; x++) { const X = 200 + x * 410 + (y % 2) * 205; const Y = 84 + y * 156; const n = (x + y * 2) % 3; if (n === 0) { g.fillStyle = koyu; g.fillRect(X - 150, Y - 44, 300, 88); g.fillStyle = '#fff'; g.font = `800 56px ${YT}`; g.fillText('GARAJ LİGİ', X, Y + 4, 270); } else { g.fillStyle = n === 1 ? koyu : '#33405e'; g.font = `800 ${n === 1 ? 60 : 54}px ${YT}`; g.fillText(n === 1 ? ad : 'Mürsel Amca', X, Y + 4, 330); } }
-  const q = g.createRadialGradient(W / 2, H * 0.4, 200, W / 2, H * 0.5, W * 0.5); q.addColorStop(0, 'rgba(255,255,255,.18)'); q.addColorStop(1, 'rgba(6,12,34,.42)'); g.fillStyle = q; g.fillRect(0, 0, W, H); return c;
-}
 /** Röportajda arkadaki ekran: menajerin Garaj'daki profil fotoğrafı, altında adı ve kulübü. Fotoğrafı yoksa baş harfleri. */
 function menajerYuzu({ a, b, ad, menajer: { ad: kim, foto, alt = `${ad} menajeri` } }) {
   const [c, g] = tuval(800, 1000); const f = g.createLinearGradient(0, 0, 800, 1000); f.addColorStop(0, a); f.addColorStop(1, '#070d24'); g.fillStyle = f; g.fillRect(0, 0, 800, 1000); g.save(); g.beginPath(); g.rect(40, 40, 720, 720); g.clip();
   if (foto) { const k = Math.max(720 / foto.width, 720 / foto.height); g.imageSmoothingQuality = 'high'; g.drawImage(foto, 400 - foto.width * k / 2, 400 - foto.height * k / 2, foto.width * k, foto.height * k); } else { g.fillStyle = b; g.fillRect(40, 40, 720, 720); g.fillStyle = acik(b) > 140 ? '#0a1230' : '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 330px ${YT}`; g.fillText(kim.split(/\s+/).slice(0, 2).map((x) => [...x][0] ?? '').join('').toLocaleUpperCase('tr'), 400, 420, 620); } g.restore();
   g.fillStyle = '#fff'; g.fillRect(0, 760, 800, 130); g.fillStyle = '#071547'; g.textAlign = 'left'; g.textBaseline = 'middle'; let p = 86; do { g.font = `800 ${p}px ${YT}`; p -= 4; } while (g.measureText(kim).width > 720 && p > 30); g.fillText(kim, 40, 828); g.fillStyle = '#eaf8ff'; p = 58; do { g.font = `700 ${p}px ${YT}`; p -= 3; } while (g.measureText(alt).width > 720 && p > 24); g.fillText(alt, 40, 946); g.strokeStyle = '#eaf8ff'; g.lineWidth = 14; g.strokeRect(7, 7, 786, 986); return c;
 }
-/** Basın toplantısında masadaki mikrofonlar: ayak, eğik boyun, süngerli baş ve kanal halkası. */
-function mikrofonlar() { const [x, z] = MASA; const s = sekil(); [[-0.3, 0.24, 0xd4152c], [-0.2, 0.3, 0x0b46e0], [-0.1, 0.25, 0xf2b21a], [0, 0.31, 0x12a05a], [0.1, 0.25, 0xe8ebf2]].forEach(([dx, dz, r], i) => { const X = x + dx; const Z = z + dz - 0.06; const e = (i - 2) * 0.025; s.torna([[0, 0], [0.038, 0], [0.038, 0.01], [0.012, 0.018], [0, 0.018]], 0x15171d, 24, X, 1.018, Z); s.cubuk([X, 1.03, Z], [X - e, 1.15, Z - 0.05], 0.0045, 0x2a2e38, 10); s.cubuk([X - e, 1.15, Z - 0.05], [X - e * 1.3, 1.185, Z - 0.075], 0.011, 0x1a1c22, 14); s.cubuk([X - e * 1.05, 1.158, Z - 0.056], [X - e * 1.15, 1.17, Z - 0.064], 0.017, r, 18); s.kure(X - e * 1.4, 1.2, Z - 0.085, 0.019, 0.023, 0.019, 0x0c0d11, 14, 18); }); return s.bitir(); }
 /** Omuz üstü haber penceresi: kulübün renkleri ve kısa adı, manşette maçtan alınan kare. */
 function pencereYuzu({ a, b, kisa, foto }) {
   const [c, g] = tuval(1024, 640); g.fillStyle = a; g.fillRect(0, 0, 1024, 640); g.fillStyle = b; g.beginPath(); g.moveTo(700, 0); g.lineTo(1024, 0); g.lineTo(1024, 640); g.lineTo(460, 640); g.fill();
@@ -5575,20 +5659,20 @@ const acik = (h) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(h.slice(i,
 /** Işık çubuğuna yakışan kulüp rengi: ikisinden çok koyu ve bembeyaz olmayanı, yoksa buz mavisi. */
 const isikRengi = (a, b) => [a, b].map((h) => [h, acik(h)]).filter(([, p]) => p > 45 && p < 225).sort((p, q) => q[1] - p[1])[0]?.[0] ?? '#73d9ff';
 
-/** Stüdyoyu açar; WebGL2 yoksa null. soyle(t) → {metin, hz}: spikerin o anki sözü. bos(): alttaki yazı bandının piksel boyu. */
+/** Stüdyoyu açar; WebGL2 yoksa null. soyle(t) → {metin, hz}: spikerin o anki sözü. bos(): alttaki yazı bandının piksel boyu. Haberde salon varsa spikerin yerine basın toplantısı çizilir. */
 function studyoAc({ soyle, bos }) {
   const el = document.createElement('canvas'); el.className = 'uc'; el.setAttribute('role', 'img'); el.setAttribute('aria-label', 'Haber stüdyosunda masa başında duran spiker'); const m = gercekMotor(el, 1.6); if (!m) return null; const sakin = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const A = { salon: m.ag(salon()), kenar: m.ag(kenarlar()), masa: m.ag(masa()), esya: m.ag(esyalar()), mik: m.ag(mikrofonlar()), direk: m.ag(direk()), levha: m.ag(levhaModeli()), zemin: m.ag(sekil().kutu(0, -0.01, 0, 22, 0.02, 16, 0, 0x04081a).bitir()) }; const D = { duvar: m.doku(duvar()), pen: m.doku(tuval(4, 4)[0]), kupa: m.doku(kupaYazisi()), bayrak: m.doku(bayrakYuzu()) }; let bay = 0; let arka = '';
+  const A = { salon: m.ag(salon()), kenar: m.ag(kenarlar()), masa: m.ag(masa()), esya: m.ag(esyalar()), direk: m.ag(direk()), levha: m.ag(levhaModeli()), zemin: m.ag(sekil().kutu(0, -0.01, 0, 22, 0.02, 16, 0, 0x04081a).bitir()) }; const D = { duvar: m.doku(duvar()), pen: m.doku(tuval(4, 4)[0]), kupa: m.doku(kupaYazisi()), bayrak: m.doku(bayrakYuzu()) }; let bay = 0; let basin = null; let istendi = false; // basın toplantısının sahnesi ve spiker, ilk gerektiğinde yüklenir
   let kapali = false; let S = null; let kenar = 0x73d9ff; let rq = 0; let once = 0; let gorun = 0; let son = ''; let bas = null; let haber = null; const BIRIM = new Float32Array(320); for (let i = 0; i < 20; i++) BIRIM.set(BIR, i * 16);
-  document.fonts?.ready?.then(() => { if (kapali) return; arka = ''; m.doku(duvar(), D.duvar); m.doku(kupaYazisi(), D.kupa); son = ''; if (haber) yaz(haber); });
-  yukle().then(([V, g, b, s, gn, bn, gm, bm]) => { if (kapali) return; const kisi = spikerKur3(V); const l = m.insan({ veri: kisi.kare(0, 0, {}), sira: V.sira, parca: V.parca }); const [N, M] = [[gn, bn], [gm, bm]].map((x) => x.map((r) => m.resim(r))); const T = [g, b, s].map((r) => m.resim(r, true)); S = { kisi, l: l.map((a, i) => ({ a, in: { t: T[i], n: N[i], m: M[i], koc: 0.001, ince: i === 2 } })) }; uyan(); }).catch(() => { el.dispatchEvent(new Event('spikeryok')); });
+  document.fonts?.ready?.then(() => { if (kapali) return; m.doku(duvar(), D.duvar); if (haber?.salon) basin?.yaz(haber, true); m.doku(kupaYazisi(), D.kupa); son = ''; if (haber) yaz(haber); });
+  const spikerIste = () => { if (istendi) return; istendi = true; yukle().then(([V, g, b, s, gn, bn, gm, bm]) => { if (kapali) return; const kisi = spikerKur3(V); const l = m.insan({ veri: kisi.kare(0, 0, {}), sira: V.sira, parca: V.parca }); const [N, M] = [[gn, bn], [gm, bm]].map((x) => x.map((r) => m.resim(r))); const T = [g, b, s].map((r) => m.resim(r, true)); S = { kisi, l: l.map((a, i) => ({ a, in: { t: T[i], n: N[i], m: M[i], koc: 0.001, ince: i === 2 } })) }; uyan(); }).catch(() => { el.dispatchEvent(new Event('spikeryok')); }); };
   function ciz(simdi) {
-    rq = 0; if (kapali || !el.isConnected) return; const t = simdi / 1000; bas ??= t; const dt = Math.min(0.1, once ? t - once : 0.016); once = t; const W = el.clientWidth || 1; const H = el.clientHeight || 1; const dikey = W < H * 1.1; const bant = bos?.() ?? H * 0.35;
+    rq = 0; if (kapali || !el.isConnected) return; const t = simdi / 1000; bas ??= t; const dt = Math.min(0.1, once ? t - once : 0.016); once = t; const W = el.clientWidth || 1; const H = el.clientHeight || 1; const dikey = W < H * 1.1; const bant = bos?.() ?? H * 0.35; if (haber?.salon) { m.ciz(basin.kare(t, dt, W, H, bant, sakin)); if (!sakin) uyan(); return; }
     // z = 0 düzlemindeki pencere: spikerin boyu ve yeri ekranın şekline göre kesin oturur
     const olcek = (H - bant) / (dikey ? 0.83 : 0.98); const alt = (dikey ? 0.99 : 0.9) - bant / olcek; const x0 = -(W * (dikey ? 0.27 : 0.36)) / olcek; const sal = sakin ? 0 : 1; const goz = [0.12 + Math.sin(t * 0.17) * 0.07 * sal, 1.5 + Math.sin(t * 0.13) * 0.02 * sal, 2.7]; const pv = pencere([x0, x0 + W / olcek, alt, alt + H / olcek], goz, 0.2, 30);
     const l = [{ a: A.salon, m: BIR, p: 0.62, k: 0.3 }, { a: A.kenar, m: BIR, r: kenar }, { a: A.masa, m: BIR, p: 0.85, k: 0.45 }, { a: A.esya, m: BIR, p: 0.8 }, { a: A.levha, m: yerlestir(MASA[0] + 0.13, 1.07, MASA[1] + 0.163, 0, 0, 0, [0.028, 0.03, 1]), d: D.kupa, dm: 2, g: false }];
     for (let i = 0; i < PANEL; i++) { const dk = [i / PANEL, 0, 1 / PANEL, 1]; l.push({ a: A.levha, m: panelYeri(i, ALT + PH / 2, PH), d: D.duvar, dk, i: 0.92, g: false }, { a: A.levha, m: panelYeri(i, -ALT - PH / 2, -PH), d: D.duvar, dk, i: 0.75, g: false }); }
-    if (bay < 0.98) l.push({ a: A.levha, m: haber?.menajer ? yerlestir(dikey ? Math.max(0.42, Math.min(0.62, goz[0] + (x0 + W / olcek - goz[0]) * 1.333 - 0.34)) : 1.05, (dikey ? 1.62 : 1.56) + bay * 1.6, -0.9, 0, -0.1, 0, dikey ? [0.3, 0.375, 1] : [0.38, 0.475, 1]) : yerlestir(1.02, 1.69 + bay * 1.6, -1.05, 0, -0.12, 0, [0.44, 0.275, 1]), d: D.pen, i: 0.9, g: false }); if (haber?.salon) l.push({ a: A.mik, m: BIR, p: 0.6 }); // bayrak çekilirken haber penceresi yukarı kalkar
+    if (bay < 0.98) l.push({ a: A.levha, m: haber?.menajer ? yerlestir(dikey ? Math.max(0.42, Math.min(0.62, goz[0] + (x0 + W / olcek - goz[0]) * 1.333 - 0.34)) : 1.05, (dikey ? 1.62 : 1.56) + bay * 1.6, -0.9, 0, -0.1, 0, dikey ? [0.3, 0.375, 1] : [0.38, 0.475, 1]) : yerlestir(1.02, 1.69 + bay * 1.6, -1.05, 0, -0.12, 0, [0.44, 0.275, 1]), d: D.pen, i: 0.9, g: false }); // bayrak çekilirken haber penceresi yukarı kalkar
     l.push({ a: A.zemin, m: BIR, s: 0.78, p: 0.55, g: false });
     bay += ((haber?.bayrak ? 1 : 0) - bay) * (sakin ? 1 : 1 - Math.exp(-dt * 2.6)); if (bay > 0.02) { l.push({ a: A.direk, m: yerlestir(DIREK[dikey ? 'dikey' : 'yatay'].x, (bay - 1) * (DIREK.boy + 0.2), DIREK.z), p: 0.25, k: 0.85 }); for (const q of bayrakDilimleri(sakin ? 0.6 : t, bay, DIREK[dikey ? 'dikey' : 'yatay'])) l.push({ a: A.levha, m: q.m, d: D.bayrak, dk: q.dk, r: 0xc4c4c4, p: 0.85, i: 0.06, g: false }); }
     if (S) { gorun = Math.min(1, gorun + dt * 2.5); const s = sakin ? { metin: '', hz: 0 } : soyle(simdi); m.yenile(S.l[0].a, S.kisi.kare(t - bas, sakin ? 0 : dt, { konus: s.metin, hz: s.hz, goz, duygu: haber?.duygu ?? 0 })); for (const n of S.l) l.push({ ...n, m: yerlestir(0, 0, 0, 0, 0.1, 0), ke: BIRIM }); }
@@ -5596,7 +5680,7 @@ function studyoAc({ soyle, bos }) {
     if (!sakin) uyan();
   }
   const uyan = () => { if (!rq && !kapali) rq = requestAnimationFrame(ciz); };
-  function yaz(x) { haber = x; const y = `${x.kisa}|${x.a}|${x.foto?.src?.length ?? 0}|${x.menajer ? `${x.menajer.ad}|${x.menajer.foto?.src?.length ?? 0}` : ''}`; const ark = x.salon ? `${x.a}|${x.ad}` : ''; if (ark !== arka) { arka = ark; m.doku(ark ? basinDuvari(x) : duvar(), D.duvar); } if (y === son) return uyan(); son = y; m.doku(x.menajer ? menajerYuzu(x) : pencereYuzu(x), D.pen); kenar = sayi(isikRengi(x.a, x.b)); uyan(); }
+  function yaz(x) { haber = x; if (x.salon) { basin ??= basinKur(m, uyan); basin.yaz(x); return uyan(); } spikerIste(); const y = `${x.kisa}|${x.a}|${x.foto?.src?.length ?? 0}|${x.menajer ? `${x.menajer.ad}|${x.menajer.foto?.src?.length ?? 0}` : ''}`; if (y === son) return uyan(); son = y; m.doku(x.menajer ? menajerYuzu(x) : pencereYuzu(x), D.pen); kenar = sayi(isikRengi(x.a, x.b)); uyan(); }
   addEventListener('resize', uyan); return { el, haber: yaz, uyan, kapat() { kapali = true; cancelAnimationFrame(rq); removeEventListener('resize', uyan); el.remove(); m.kapat(); } };
 }
 
@@ -6063,7 +6147,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   const bulten = () => { const l = bultenL(); if (!l.length) return '<h2>Haberler</h2><p class="aciklama">İlk maçtan sonra haber bülteni burada başlar.</p>'; yayin.kur(l); return `${bultenEkrani(s, l, { arma, esc, uc: !!uc, ...yayin.durum(), sesVar: yayin.sesVar() })}<h3>Bütün haberler</h3>${haberListe(false)}`; };
   /** Menajerin fotoğrafı, 3B ekrana konacak resim olarak; yüklenince ekranı yeniler. */
   const menF = new Map(); const menFoto = (u) => { const url = g?.foto?.(u) ?? null; if (!url) return null; let x = menF.get(u); if (x?.y !== url) { const r = new Image(); x = { y: url, r }; menF.set(u, x); r.onload = () => studyoYaz(); r.src = url; } return x.r.complete && x.r.width ? x.r : null; };
-  const studyoMen = (k, u, ek = {}) => { const K = KULUPLER[k]; return { a: K.renk[0], b: K.renk[1], kisa: K.kisa, ad: K.ad, menajer: { ad: u ? g.ad(u) : 'Menajer', foto: u ? menFoto(u) : null }, duygu: 0, ...ek }; };
+  const studyoMen = (k, u, ek = {}) => { const K = KULUPLER[k]; return { no: k, a: K.renk[0], b: K.renk[1], kisa: K.kisa, ad: K.ad, menajer: { ad: u ? g.ad(u) : 'Menajer', foto: u ? menFoto(u) : null }, duygu: 0, ...ek }; };
   const studyoYaz = () => { if (st3 && rop) return st3.haber(studyoMen(s.kulup, g?.ben, { salon: rop.n === 'top' })); const l = bultenL(); if (!st3 || !l.length) return; const p = bultenParca(s, l, yayin.durum().sayfa, { arma, esc }); const x = l[p.i]; if (x.bolum === 'basin') return st3.haber(studyoMen(x.k, x.u, { salon: !!x.salon })); if (x.bolum === 'magazin' && x.u) { const kl = kulupU(x.u); return st3.haber({ ...studyoMen(x.k, x.u), a: '#c2185b', b: '#ff8fc7', kisa: 'Magazin', menajer: { ad: g.ad(x.u), foto: menFoto(x.u), alt: kl === undefined ? 'Garaj üyesi' : `${KULUPLER[kl].ad} menajeri` } }); } const K = KULUPLER[x.k]; const u = !p.i && x.mac && foto?.an === `${s.hafta}|${s.kg}` ? foto.url : null; if (u && fotoR?.src !== u) { fotoR = new Image(); fotoR.onload = studyoYaz; fotoR.src = u; } st3.haber({ bayrak: !!x.bayrak, duygu: x.duygu ?? 0, ...(x.bolum === 'magazin' ? { a: '#c2185b', b: '#ff8fc7', kisa: 'Magazin' } : { a: K.renk[0], b: K.renk[1], kisa: K.kisa }), foto: u && fotoR.complete && fotoR.width ? fotoR : null }); };
   const saatYaz = () => { const e = document.getElementById('b-saat'); const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); if (e && e.textContent !== t) e.textContent = t; };
   function yayinYaz() {

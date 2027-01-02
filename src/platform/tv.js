@@ -5,6 +5,7 @@ import { coinDinle, coinVerisi, simdi, baglantiHatasi } from './coin.js';
 import { TEKLER } from './siralama-mantik.js';
 import { tvKartlari, kartYazisi, kartEylemi, yeniSayisi, akisOku, tepkiMetni, yorumMetni, TEPKILER, YORUM_SINIR, seritYazilari, SAYAC } from './tv-mantik.js';
 import { onemliGunler } from './onemli-gun.js';
+import { tvHaberleri } from './duyuru-mantik.js';
 import { rakamHtml, rakamTazele } from './lig-sayac.js';
 import { TV_AKIS } from './tv-uc.js';
 import { sahneBagla } from '../parti/bagla.js';
@@ -25,7 +26,7 @@ function kaynak() {
 }
 function tvDinle(f) { kaynak(); dinleyenler.add(f); const k1 = coinDinle(haber); const k2 = uyeDinle(() => { kaynak(); haber(); }); return () => { dinleyenler.delete(f); k1(); k2(); }; }
 const hazirMi = () => coinVerisi().hazir && gelen.size >= YOLLAR.length;
-const gunler = () => onemliGunler(simdi(), coinVerisi().uyeler); const kartlar = () => tvKartlari({ ...coinVerisi(), ...ek, gunler: gunler(), ben: aktifUye()?.id, simdi: simdi() });
+const gunler = () => onemliGunler(simdi(), coinVerisi().uyeler); const kartlar = () => tvKartlari({ ...coinVerisi(), ...ek, gunler: gunler(), haberler: tvHaberleri(simdi()), ben: aktifUye()?.id, simdi: simdi() });
 const sayacBaslik = (k, y) => (k.tur === 'lig' ? `${k.ad} ${kalan(k.hedef - simdi())}` : k.tur === 'gun' ? (k.geldi ? y.kisa : `${y.kisa} ${kalan(k.hedef - simdi()).replace(/ gün .*/, ' gün')}`) : y.baslik);
 const GORULDU = () => `garaj-tv-${aktifUye()?.id}`; const goruldu = () => { try { return Number(localStorage.getItem(GORULDU())) || 0; } catch { return 0; } };
 const isaretle = (l) => { const z = Math.max(0, ...l.map((k) => k.z)); try { if (z > goruldu()) localStorage.setItem(GORULDU(), z); } catch { /* yer yok: yeni sayısı kalır */ } };
@@ -36,7 +37,7 @@ export function neZaman(z, an) { const f = Math.max(0, an - z); return f < 60_00
 const kalan = (ms) => { const dk = Math.max(0, Math.ceil(ms / 60_000)); const g = Math.floor(dk / 1440); const s = Math.floor(dk / 60) % 24; return g ? `${g} gün ${s} saat` : s ? `${s} saat ${dk % 60} dk` : `${dk} dakika`; };
 /** Kartın 3B sahnedeki karşılığı. */
 function sahneKarti(k, ad, i, ben) {
-  const y = kartYazisi(k, ad); const [a, b] = k.kim; const buyuk = SAYAC.includes(k.tur) ? kalan(k.hedef - simdi()) : k.puan ? k.puan.toLocaleString('tr-TR') : k.skor ? `${k.skor[a]} – ${k.skor[b]}` : k.tur === 'kupa' ? 'ŞAMPİYON' : k.tur === 'liggun' ? `${k.kazanan.length} galibiyet` : !k.kazanan.length ? 'BERABERE' : k.seri ? `${k.seri} KEZ ÜST ÜSTE` : 'KAZANDI';
+  const y = kartYazisi(k, ad); const [a, b] = k.kim; const buyuk = SAYAC.includes(k.tur) ? kalan(k.hedef - simdi()) : k.tur === 'haber' ? k.buyuk : k.puan ? k.puan.toLocaleString('tr-TR') : k.skor ? `${k.skor[a]} – ${k.skor[b]}` : k.tur === 'kupa' ? 'ŞAMPİYON' : k.tur === 'liggun' ? `${k.kazanan.length} galibiyet` : !k.kazanan.length ? 'BERABERE' : k.seri ? `${k.seri} KEZ ÜST ÜSTE` : 'KAZANDI';
   return { tur: k.tur, oyun: k.oyun, esit: !k.kazanan.length, levha: { ust: k.tur === 'lig' ? k.ad : y.etiket, buyuk }, kisi: k.kim.map((u) => ({ id: u, i: i(u), ad: ad(u), galip: k.kazanan.includes(u), ben: u === ben })), ...(k.tur === 'gun' ? { gun: k.gun, geldi: k.geldi, hedef: k.hedef - coinVerisi().fark } : {}) };
 }
 

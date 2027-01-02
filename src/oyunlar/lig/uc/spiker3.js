@@ -23,8 +23,8 @@ const don = ([x, y, z, w], v) => { const a = 2 * (y * v[2] - z * v[1]); const b 
 const eksen = (i, a) => { const q = [0, 0, 0, Math.cos(a / 2)]; q[i] = Math.sin(a / 2); return q; }; const yum = (x) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); }; const kis = (x, a, b) => Math.max(a, Math.min(b, x));
 const FPS = 15; const GECIS = 0.9; // hareketler birbirine bu sürede akar
 
-/** Spikeri kurar. → {kare(t, dt, {konus: söylenen metin, hz: metnin kaçıncı saniyesi, goz: kameranın yeri}) → köşe baytları} */
-export function spikerKur3(V) {
+/** Spikeri kurar. susarken: konuşmadığında sırayla yaptığı hareketler. → {kare(t, dt, {konus: söylenen metin, hz: metnin kaçıncı saniyesi, goz: kameranın yeri}) → köşe baytları} */
+export function spikerKur3(V, susarken = ['sakin']) {
   const N = V.kemik.length; const EN = 3 + 4 * N; const K = V.kose; const cik = new Uint8Array(V.veri); const C16 = new Int16Array(cik.buffer); const C8 = new Int8Array(cik.buffer); const g16 = new Int16Array(V.veri.buffer, 0, K * 12); const g8 = new Int8Array(V.veri.buffer);
   const kb = new Uint8Array(K * 4); const ka = new Float32Array(K * 4); const P0 = new Float32Array(K * 3); const N0 = new Float32Array(K * 3); const P = new Float32Array(K * 3);
   for (let i = 0; i < K; i++) for (let e = 0; e < 4; e++) { kb[i * 4 + e] = V.veri[i * 24 + 16 + e]; ka[i * 4 + e] = V.veri[i * 24 + 20 + e] / 255; if (e < 3) { P0[i * 3 + e] = g16[i * 12 + e] / 1e4; N0[i * 3 + e] = g8[i * 24 + 8 + e] / 127; } cik[i * 24 + 16 + e] = 0; cik[i * 24 + 20 + e] = e ? 0 : 255; } // beden burada bükülür, ekran kartına hazır gider
@@ -33,7 +33,7 @@ export function spikerKur3(V) {
   /** Bir hareketin o anki duruşu, a ağırlığıyla hedefe eklenir. */
   const ekle = (h, H, a) => { const f = kis(h.t * FPS, 0, H.n - 1.001); const i = Math.floor(f); const w = f - i; for (const [k, p] of [[i, (1 - w) * a], [i + 1, w * a]]) { const o = k * EN; for (let j = 0; j < 3; j++) T[j] += (H.q[o + j] / 1e4) * p; for (let b = 0; b < N; b++) { const s = o + 3 + b * 4; const d = 3 + b * 4; let c = 0; for (let e = 0; e < 4; e++) c += T[d + e] * H.q[s + e]; const y = c < 0 ? -p / 32767 : p / 32767; for (let e = 0; e < 4; e++) T[d + e] += H.q[s + e] * y; } } }; const T = new Float64Array(EN);
   /** Sevinçte hareketler canlıdır; üzüntüde eller iner, yalnız arada bir anlatır. */
-  const sec = (konusuyor, duygu) => (!konusuyor ? 'sakin' : duygu < 0 ? ['anlat', 'sakin'][sirada++ % 2] : duygu > 0 ? ['vurgu', 'anlat'][sirada++ % 2] : ['anlat', 'vurgu'][sirada++ % 2]);
+  const sec = (konusuyor, duygu) => (!konusuyor ? susarken[sirada++ % susarken.length] : duygu < 0 ? ['anlat', 'sakin'][sirada++ % 2] : duygu > 0 ? ['vurgu', 'anlat'][sirada++ % 2] : ['anlat', 'vurgu'][sirada++ % 2]);
   function kare(t, dt, { konus = '', hz = 0, goz = null, duygu = 0 }) {
     const konusuyor = !!konus && hz < konus.length * HARF_SN; duy += (duygu - duy) * (dt ? 1 - Math.exp(-dt * 2.4) : 1); const sev = Math.max(0, duy); const uz_ = Math.max(0, -duy); const hizi = dt * (1 + sev * 0.12 - uz_ * 0.3); simdi.t += hizi; if (once) once.t += hizi; gec = Math.min(1, gec + dt / GECIS); const bitti = simdi.t > V.hareket[simdi.ad].n / FPS - GECIS - 0.2;
     if (gec >= 1 && (bitti || (konusuyor && duygu >= 0 && simdi.ad === 'sakin'))) { once = simdi; simdi = { ad: sec(konusuyor, duygu), t: 0.6 }; gec = 0; }
