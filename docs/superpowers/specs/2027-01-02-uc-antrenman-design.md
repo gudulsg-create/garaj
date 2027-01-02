@@ -4,7 +4,7 @@
 
 **Kural**
 - Menajer üç saat seçer: 08.00–18.00 arası tam saat, aralarında en az 3 saat. Seçmeyende 10.00, 14.00, 18.00. Seçim o maç gününün sabahı 08.00'e kadar yapılır ve değişene kadar sürer.
-- Her antrenman seçilen saatte başlar, 2 saat açık kalır. Menajer lige girip çalışmayı seçer; gönderilen çalışma değişmez.
+- Her antrenman seçilen saatte başlar, 1 saat açık kalır (ilk hâli 2 saatti; kural başlamadan, 2 Ocak 2027’de kullanıcı 1 saate indirdi). Menajer lige girip çalışmayı seçer; gönderilen çalışma değişmez.
 - Her antrenman eski tek antrenmanın %40'ını verir: üçü 1,2 kat, ikisi 0,8 kat, biri 0,4 kat, hiçbiri sıfır. Kondisyon kazancı, harcaması ve sakatlık çarpanı da aynı oranda sayılır.
 - Oto yalnız çalışma önerir, menajerin yerine girmez. Elle yönetim payında antrenman kararı, o gün en az bir antrenmana girilmişse sayılır.
 - Menajersiz kulüpler ve tek kişilik lig eskisi gibidir.

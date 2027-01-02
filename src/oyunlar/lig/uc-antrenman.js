@@ -9,7 +9,7 @@ export const ANT_PAY = 0.4;
 /** Saat seçmeyen menajerin saatleri. */
 export const ANT_ILK = [10, 14, 18];
 /** Antrenman, saatinden başlayarak bu kadar saat açık kalır. */
-export const ANT_ACIK = 2;
+export const ANT_ACIK = 1;
 const ANT_ARA = 3; const ANT_BAS = 8; const ANT_SON = 18; const ANT_SAAT = 3600_000;
 /** Gün 20.30'da açılır; bu kadar saat sonra gece yarısıdır. */
 const GECE_YARISI = 3.5;

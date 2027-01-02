@@ -61,7 +61,7 @@ self.addEventListener('push', (e) => {
   }
   if (type === 'antrenman') {
     e.waitUntil(self.registration.showNotification('Garaj Ligi • Antrenman saati', {
-      body: 'Takımın sahada. İki saat içinde gir, çalışmanı seç.',
+      body: 'Takımın sahada. Bir saat içinde gir, çalışmanı seç.',
       icon: './ikon/ikon-192.png', tag: 'antrenman', renotify: true, data: '#lig',
     }));
     return;

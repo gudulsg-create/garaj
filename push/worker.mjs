@@ -35,7 +35,7 @@ export class Garaj extends DurableObject {
     });
   }
   async send(sub,data){
-    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:data.type==='cuma'?10800:data.type==='antrenman'?6600:300}},sub,this.keys);
+    const payload=await buildPushPayload({data:JSON.stringify(data),options:{ttl:data.type==='davet'?90:data.type==='cuma'?10800:data.type==='antrenman'?3000:300}},sub,this.keys);
     return fetch(sub.endpoint,{...payload,redirect:'manual'});
   }
   async sendAll(targets,data){

@@ -32,15 +32,15 @@ function saatSecimi(ant, antS) {
   if (ant.secilir === false) return ''; const l = antS ?? ant.saatler; const ayni = l.join() === ant.saatler.join(); const gun = new Date(ant.hedefAn).toLocaleDateString('tr-TR', { timeZone: 'Europe/Istanbul', day: 'numeric', month: 'long', weekday: 'long' });
   return `<section class="ant-saat"><h3>Antrenman saatlerin</h3><p class="aciklama">${gun} gününden başlayarak geçerli. Aralarında en az üç saat olur.</p><div>${l.map((h, i) => `<label for="ant-s${i}">${i + 1}. antrenman<select id="ant-s${i}" data-antsaat="${i}">${saatSecenek(i).map((x) => `<option value="${x}"${x === h ? ' selected' : ''}>${saat00(x)}</option>`).join('')}</select></label>`).join('')}</div><button class="ana" data-is="antsaat" id="ant-kaydet"${ayni ? ' disabled' : ''}>${ayni ? 'Saatlerin kayıtlı' : 'Saatleri kaydet'}</button></section>`;
 }
-/** Açık antrenmanın kapanış saati: "12.00’de kapanır". */
-export const kapanis = ({ saat }) => { const h = saat + ANT_ACIK; return `${saat00(h)}’${{ 10: 'da', 13: 'te', 14: 'te', 15: 'te', 16: 'da', 19: 'da' }[h] ?? 'de'} kapanır`; };
+/** Açık antrenmanın kapanış saati: "11.00’de kapanır". */
+export const kapanis = ({ saat }) => { const h = saat + ANT_ACIK; return `${saat00(h)}’${{ 9: 'da', 10: 'da', 13: 'te', 14: 'te', 15: 'te', 16: 'da', 19: 'da' }[h] ?? 'de'} kapanır`; };
 const ANT_YAZI = { bekliyor: () => 'Başlamadı', acik: (x) => `Açık, ${kapanis(x)}`, yapildi: (x) => `${ANTRENMAN[x.c].ad} çalışıldı`, kacti: () => 'Kaçtı, etkisi yok' };
 /** Günde üç antrenman: saatler, açık olana giriş ve günün toplam etkisi. */
 function ucAntrenman(s, { kond, tesis, uc, ant, antS }) {
   const acik = ant.l.find((x) => x.d === 'acik'); const t = etkiYaz(antrenmanToplami(ant.yapilan));
   return `<div class="bas"><h2>Antrenmanlar</h2>${acik ? otoDug(s, 'a') : ''}</div><ol class="ant-l">${ant.l.map((x) => `<li class="${x.d}"><b>${saat00(x.saat)}</b><span>${ANT_YAZI[x.d](x)}</span></li>`).join('')}</ol>${antSahne(uc, acik ? s.calisma : ant.yapilan.at(-1) ?? 'denge', tesis, acik ? ' kisa' : '')}
     ${acik ? `${calismaDug(s)}${otoNot(s, 'a')}<div class="etki ant-sec">${etkiYaz(antrenmanToplami([s.calisma]))}</div><button class="ana ant-gir" data-antgir="${acik.n}" id="ant-gir">${ANTRENMAN[s.calisma].ad} antrenmanına çık</button><p class="aciklama">Antrenmanın sonunda Garaj Haber beş soru sorar. Soruları yanıtlamadan antrenmana katılmış sayılmazsın.</p>` : ''}
-    <div class="etki" role="status"><b>Bu akşamki maça etkisi</b><div>${t || 'Henüz yok'}</div></div><p class="aciklama">İlk 11’in kondisyonu ${Math.round(kond)}. Her antrenman iki saat açık kalır. Girmediğin antrenmanın etkisi olmaz, kondisyonun düşmez.</p>${saatSecimi(ant, antS)}`;
+    <div class="etki" role="status"><b>Bu akşamki maça etkisi</b><div>${t || 'Henüz yok'}</div></div><p class="aciklama">İlk 11’in kondisyonu ${Math.round(kond)}. Her antrenman bir saat açık kalır. Girmediğin antrenmanın etkisi olmaz, kondisyonun düşmez.</p>${saatSecimi(ant, antS)}`;
 }
 /** Taktik sekmesindeki Antrenman bölümü. x: {kond: ilk 11'in kondisyonu, tesis, uc: 3B var mı, ant: antrenmanDurumu, antS} */
 export function antrenmanEkrani(s, { kond, tesis, uc, ant = null, antS = null }) {
