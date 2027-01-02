@@ -1,5 +1,5 @@
 {
- "okuma": "2027-01-01T20:21:34.247Z",
+ "okuma": "2027-01-02T01:30:11.980Z",
  "kaynak": "Football data provided by the Football-Data.org API",
  "maclar": [
   {
@@ -1905,7 +1905,10 @@
     "kisa": "Everton"
    },
    "tarih": "2027-01-01T20:00:00Z",
-   "skor": null,
+   "skor": {
+    "ev": 3,
+    "dep": 1
+   },
    "oran": {
     "MS1": 1.58,
     "MSX": 3.28,
