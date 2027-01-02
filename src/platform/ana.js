@@ -46,6 +46,7 @@ import { lobiVarlik } from './bulut.js';
 import { cagriKatmani } from './lobi.js';
 import { banSakasiBaslat } from './ban-saka.js';
 import { sesKur } from './ses.js';
+import { sesiDene } from './insan-sesi.js';
 
 
 const $app = document.getElementById('app');
@@ -88,6 +89,10 @@ function sesGoster() {
   sesTus.title = sesAcik() ? 'Sesleri kapat' : 'Sesleri aç';
 }
 sesTus.addEventListener('click', sesDegistir);
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('#ses-dene'); if (!b) return; const ol = b.parentElement.querySelector('#ses-sonuc'); b.disabled = true; ol.innerHTML = '<li>Deniyorum…</li>';
+  const l = await sesiDene().catch((x) => [{ iyi: false, m: `Deneme yarıda kaldı (${x.name}).` }]); ol.replaceChildren(...l.map((x) => { const li = document.createElement('li'); li.textContent = x.m; if (!x.iyi) li.className = 'kotu'; return li; })); b.disabled = false; const t = b.parentElement.querySelector('[data-ses]'); t.textContent = sesAcik() ? 'Açık' : 'Kapalı'; t.setAttribute('aria-pressed', String(sesAcik()));
+});
 sesDinle(sesGoster);
 sesGoster();
 coinBaslat();

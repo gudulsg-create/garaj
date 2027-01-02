@@ -5,7 +5,7 @@ import { coinDinle, coinVerisi, kullanilabilir, simdi } from './coin.js';
 import { simgeResmi } from './simge-uc.js';
 import { coinKati } from './onemli-gun.js';
 import { insanSesi, konusmaSus } from './insan-sesi.js';
-import { sesAcik, sesBaglami, sesCikisi, sesiHazirla } from './kasa-sesi.js';
+import { sesAcik, sesiAc, sesBaglami, sesCikisi, sesiHazirla } from './kasa-sesi.js';
 import { magazinOlaylari, magazinAkisi, dilimi, sonGece } from './magazin-mantik.js';
 import { antrenmanBildir } from './bildirim.js';
 import { siralamaBolumleri, ligSirasi, TEKLER } from './siralama-mantik.js';
@@ -35,7 +35,7 @@ export function ligSayfasi(kok) {
   let kapandi = false; let acik = null; let kapatU = null; let kapatC = null;
   function ac(u) {
     acik = u.id;
-    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi(), tribun: { ortam: () => (sesBaglami() ? { ctx: sesBaglami(), cikis: sesCikisi() } : null), sesAcik } };
+    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi(), sesiAc, tribun: { ortam: () => (sesBaglami() ? { ctx: sesBaglami(), cikis: sesCikisi() } : null), sesAcik } };
     const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi'; f.addEventListener('load', () => sesiHazirla(f.contentDocument));
     f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div>${ligBetigi()}</body></html>`;
     kok.replaceChildren(f); document.body.classList.add('lig-acik');

@@ -1,0 +1,15 @@
+// Ses denemesi: telefonda sesin nerede kesildiğini sade sözle yazar.
+import test from 'node:test'; import assert from 'node:assert/strict'; import { readFileSync } from 'node:fs';
+import { sesTesti } from '../../src/platform/ses-testi.js';
+const kur = (x = {}) => { let acik = x.acik ?? true; const say = { ac: 0, bip: 0, cal: 0 }; const c = x.baglam === null ? null : { state: x.durum ?? 'running' }; return { say, o: { acikMi: () => acik, ac: () => { acik = true; say.ac++; }, baglam: () => c, uyandir: async () => { if (x.uyanir) c.state = 'running'; }, bip: () => { say.bip++; }, getir: async (m) => { say.m = m; if (x.kod) throw Object.assign(new Error(x.kod), { kod: x.kod }); return 'klip'; }, cal: async () => { say.cal++; return x.calar ?? true; }, saat: '11.42' } }; };
+const yazi = (l) => l.map((x) => x.m).join(' | ');
+test('her şey yolundaysa bütün adımlar iyi çıkar', async () => { const { o, say } = kur(); const l = await sesTesti(o); assert.ok(l.every((x) => x.iyi)); assert.equal(l.length, 4); assert.equal(say.bip, 1); assert.equal(say.cal, 1); assert.match(say.m, /11\.42/); });
+test('Garaj sesi kapalıysa açar ve kapalı olduğunu söyler', async () => { const { o, say } = kur({ acik: false }); const l = await sesTesti(o); assert.equal(say.ac, 1); assert.match(l[0].m, /kapalıydı, açtım/); });
+test('telefon ses çıkışını açmadıysa orada durur', async () => { for (const x of [{ baglam: null }, { durum: 'interrupted' }]) { const { o, say } = kur(x); const l = await sesTesti(o); assert.equal(l.at(-1).iyi, false); assert.match(l.at(-1).m, /Telefon ses çıkışını açmadı/); assert.equal(say.cal, 0); } const { o } = kur({ durum: 'suspended', uyanir: true }); assert.ok((await sesTesti(o)).every((x) => x.iyi)); });
+test('sunucunun verdiği neden sade sözle yazılır', async () => { for (const [kod, r] of [['sinir', /günlük/], ['hak', /aylık/], ['kapali', /ses servisi/i], ['uye', /çıkış yapıp/], ['ag', /bağlantı/i], ['servis-500', /servis-500/]]) { const { o } = kur({ kod }); const l = await sesTesti(o); assert.equal(l.at(-1).iyi, false); assert.match(l.at(-1).m, r, kod); } });
+test('ses geldi ama çalmadıysa söyler', async () => { const { o } = kur({ calar: false }); const l = await sesTesti(o); assert.equal(l.at(-1).iyi, false); assert.match(l.at(-1).m, /çalmadı/); });
+test('kapalı Garaj sesi, sesli bir düğmeye basılınca açılır', async (t) => {
+  const d = new Map([['garaj-ses', '0']]); globalThis.localStorage = { getItem: (k) => d.get(k) ?? null, setItem: (k, v) => d.set(k, v) }; t.after(() => { delete globalThis.localStorage; });
+  const m = await import('../../src/platform/kasa-sesi.js?kapali'); assert.equal(m.sesAcik(), false); m.sesiAc(); assert.equal(m.sesAcik(), true); assert.equal(d.get('garaj-ses'), '1'); m.sesiAc(); assert.equal(m.sesAcik(), true);
+  const k = (f) => readFileSync(new URL(`../../src/${f}`, import.meta.url), 'utf8'); assert.match(k('platform/lig.js'), /sesiAc/); for (const c of ['b-ses', 'ropses', 'spdene', 'spiker', 'tribun-ses']) assert.match(k('oyunlar/lig/ui.js'), new RegExp(`SESLI = [^;]*'${c}'`), c);
+});

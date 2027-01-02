@@ -2,7 +2,8 @@
 import { bulut, onlineMumkun } from './bulut.js';
 import { aktifUye } from './online.js';
 import { coinVerisi } from './coin.js';
-import { konusmaHatti, sesAcik, sesBaglami, sesCikisi } from './kasa-sesi.js';
+import { konusmaHatti, sesAcik, sesiAc, sesBaglami, sesCikisi } from './kasa-sesi.js';
+import { sesTesti } from './ses-testi.js';
 import { insanMotoru } from './insan-sesi-mantik.js';
 
 const UC = 'https://garaj-bildirim.gudul-sg.workers.dev/ses';
@@ -17,6 +18,16 @@ async function getir(x) {
 function cal(klip, bitti) {
   const c = sesBaglami(); konusmaHatti(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
   return { sure: klip.duration, dur: () => { k.onended = null; try { k.stop(); } catch { /* başlamadı */ } k.disconnect(); } };
+}
+const ara = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Profil'deki ses denemesi; dokunuşun içinde çağrılır. */
+export function sesiDene() {
+  konusmaSus(); konusmaHatti(); sesBaglami()?.resume().catch(() => {});
+  return sesTesti({
+    acikMi: sesAcik, ac: sesiAc, baglam: sesBaglami, uyandir: () => Promise.race([sesBaglami().resume().catch(() => {}), ara(2000)]), getir: (m) => (onlineMumkun() ? getir({ m, s: 'yusuf', h: 0, p: 0 }) : Promise.reject(hata('site'))),
+    bip() { const c = sesBaglami(); const o = c.createOscillator(); const g = c.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(sesCikisi()); o.onended = () => { o.disconnect(); g.disconnect(); }; o.start(); o.stop(c.currentTime + 0.25); },
+    cal: (klip) => new Promise((r) => { const s = setTimeout(() => r(false), klip.duration * 1000 + 3000); cal(klip, () => { clearTimeout(s); r(true); }); }), saat: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.'),
+  });
 }
 let tek = null;
 /** {motor, Soz}: speechSynthesis ve SpeechSynthesisUtterance yerine geçer. */

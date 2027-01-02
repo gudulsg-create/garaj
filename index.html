@@ -1112,7 +1112,7 @@ body[data-sayfa=ana] header.ust,.oda{--ink:#211d19;--panel:#fffdf8;--line:#00000
 /* ---------- Bildirimler, Coin ve Sıralama bölümleri ---------- */
 .bl-sayfa .bekleyen{margin:0}.bekleyen .s3{width:48px;height:48px;margin:-2px}.bekleyen .s3>svg{width:36px;height:36px}.bekleyen .bl-coin{display:grid;place-items:center;color:#ffd23f}.bekleyen .bl-coin svg{width:34px;height:34px}.bl-bos p{margin:0}
 .id-sekmeler a{flex:1 1 0;display:grid;place-items:center;min-height:48px;padding:6px 2px;font-weight:700;font-size:15px;color:inherit;text-decoration:none}.id-sekmeler a+a{border-left:1px solid var(--line)}.id-sekmeler a.secili{background:var(--ink);color:var(--bg)}.id-sekmeler a:focus-visible{outline:3px solid var(--acc);outline-offset:-5px}
-.id-cuzdan .gk-kasa{flex-basis:100%;max-width:none;padding-top:8px;border-top:1px solid #fff6d626}.on-ses{display:flex;align-items:center;justify-content:space-between;gap:12px}.on-ses h3{margin:0}
+.id-cuzdan .gk-kasa{flex-basis:100%;max-width:none;padding-top:8px;border-top:1px solid #fff6d626}.on-ses{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.on-ses h3{margin:0;flex:1}.on-ses ol{flex-basis:100%;margin:0;padding-left:22px;display:grid;gap:6px}.on-ses ol:empty{display:none}.on-ses li.kotu{font-weight:700}
 .sl-kim button{min-height:48px}
 .tk-kart .ls-sayac p{margin:0 0 10px}@media(max-width:359px){.tk-samp .tk-ust{grid-template-columns:78px minmax(0,1fr);gap:10px}.tk-samp .tk-ust :is(.s3,.logo-kutu){width:78px;height:78px}.tk-samp h3{font-size:24px}}
 @media(min-width:760px){.tk-samp .tk-ust{grid-template-columns:150px minmax(0,1fr);align-content:center}.tk-samp .tk-ust :is(.s3,.logo-kutu){width:150px;height:150px}}
@@ -1667,7 +1667,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.16</footer>
+<footer class="alt">Garaj 9.2.17</footer>
 <script>
 {
 const M = {};
@@ -1694,6 +1694,8 @@ function sesDegistir() {
   bildir();
   return acik;
 }
+/** Sesli bir düğmeye basıldı: kapalı Garaj sesini açar, yoksa düğme yanar ama hiçbir şey duyulmaz. Kapalıysa true. */
+function sesiAc() { if (acik) return false; sesDegistir(); return true; }
 const mikrofonlar = new Set();
 function hat(tur) { try { const h = window.navigator?.audioSession; if (h && h.type !== tur) h.type = tur; } catch { /* eski tarayıcı */ } }
 /** iPhone sessiz moddayken sayfadaki sesleri susturur; konuşma medya sayılırsa yine duyulur. Mikrofon açıkken hatta dokunulmaz. */
@@ -1837,7 +1839,7 @@ function dagitimSesi(oyun, eski, s, yeniHamle, kod) {
   else if (yeniHamle && oyun === 'yuzbir' && s.tas?.some((el,i) => el.length !== eski.tas?.[i]?.length)) masaSesi('tas');
 }
 
-return { sesAcik, sesCikisi, sesBaglami, sesDinle, sesDegistir, konusmaHatti, mikrofonHatti, sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi };
+return { sesAcik, sesCikisi, sesBaglami, sesDinle, sesDegistir, sesiAc, konusmaHatti, mikrofonHatti, sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi };
 })();
 M["efekt.js"] = (() => {
 const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
@@ -14646,7 +14648,7 @@ function profilSayfasi(kok) {
     const pinler = uye.yonetici ? `<section class="kart"><h3>Yönetici: PIN sıfırlama</h3><p class="not">Sıfırlanan kişi bir sonraki girişte yeni PIN belirler.</p>${bilgi ? `<p class="iyi">${esc(bilgi)}</p>` : ''}
       ${liste ? `<div class="on-yonetim">${liste.map((u) => `<div class="satir"><span style="flex:1">${esc(u.ad)}</span><small class="not">${u.pinVar ? 'PIN var' : 'PIN yok'}</small><button class="kucuk" data-sifirla="${u.id}"${u.pinVar ? '' : ' disabled'}>Sıfırla</button></div>`).join('')}</div>` : '<p class="not">Yükleniyor…</p>'}</section>` : '';
     kok.innerHTML = cerceve('Profil', `<section class="kart on-profil"><div class="on-foto-yer"><label class="foto-sec" title="Fotoğraf seç">${avatarHtml(uye.id, uye.ad, 'buyuk')}<input id="on-foto" type="file" accept="image/*" hidden><span>${fotolar[uye.id] ? 'Değiştir' : 'Fotoğraf ekle'}</span></label>${fotolar[uye.id] ? '<button id="on-fotosil" class="kucuk">Kaldır</button>' : ''}</div><div><div class="dev">${esc(uye.ad)}</div>${uye.ad !== uye.gercekAd ? `<small class="not">${esc(uye.gercekAd)}</small>` : ''}<form class="lakap" id="on-lakap"><label for="on-lakap-g">Lakap</label><div><input id="on-lakap-g" maxlength="${LAKAP_SINIR}" placeholder="Örnek: Kara Şimşek" value="${esc(lakaplar[uye.id] ?? '')}" autocomplete="off"><button class="kucuk" type="submit">Kaydet</button></div><small class="not">Oyunlarda ve listelerde adın yerine görünür. Boş bırakıp kaydedersen silinir.</small></form>${uye.yonetici ? '<span class="rozet">Yönetici</span>' : ''}${fotoMesgul ? '<p class="not">Fotoğraf yükleniyor…</p>' : ''}</div>
-      <div class="eylem"><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart on-ses"><h3>Oyun sesleri</h3><button type="button" class="kucuk" data-ses aria-pressed="${sesAcik()}">${sesAcik() ? 'Açık' : 'Kapalı'}</button></section>${ekle}${coin}${pinler}${yon}`);
+      <div class="eylem"><button id="on-cikis" class="kucuk">Çıkış yap</button></div></section>${hataKutusu(hata)}<section class="kart on-ses"><h3>Oyun sesleri</h3><button type="button" class="kucuk" data-ses aria-pressed="${sesAcik()}">${sesAcik() ? 'Açık' : 'Kapalı'}</button><button type="button" class="kucuk" id="ses-dene">Sesi dene</button><ol id="ses-sonuc" role="status"></ol></section>${ekle}${coin}${pinler}${yon}`);
   };
   const yenile = () => { if (uye?.yonetici) uyeleriGetir().then((l) => { liste = l; ciz(); }).catch(() => {}); };
   kok.addEventListener('input', (e) => { if (e.target.id === 'on-yeniad') yeniAd = e.target.value; if (e.target.id === 'on-coinkac') coinKac = e.target.value; if (e.target.id === 'on-coinkime') coinKime = e.target.value; });
@@ -15639,6 +15641,25 @@ const COIN_SVG = '<svg class="coin" viewBox="0 0 24 24" aria-hidden="true"><circ
 
 return { coinVerisi, simdi, kullanilabilir, ayrilanCoin, onayBekle, onayla, yenidenBaglan, baglantiHatasi, coinBaslat, coinDinle, COIN_SVG };
 })();
+M["ses-testi.js"] = (() => {
+// Garaj — ses denemesi (saf): sesin telefonda nerede kesildiğini adım adım bulur, sade sözle yazar. Profil sayfasındaki düğme kullanır.
+const NEDEN = {
+  sinir: 'Bugünkü günlük ses hakkın doldu. Yarın 03.00’te yenilenir, o zamana kadar telefonun kendi sesi konuşur.', hak: 'Spikerin aylık ses hakkı bitti. Ay başında yenilenir, o zamana kadar telefonun kendi sesi konuşur.', 'haber-hak': 'Haber sesinin hakkı bitti. Yarın biraz daha açılır.',
+  site: 'İnsan sesi yalnız Garaj sitesinde konuşur. Burada telefonun kendi sesi var.', kapali: 'Ses servisi şu an kapalı. Yöneticiye haber ver.', uye: 'Garaj bu telefonu tanımadı. Profil’den çıkış yapıp yeniden gir.', ag: 'Ses sunucusuna ulaşamadım. İnternet bağlantını denetle.', servis: 'Ses servisi yanıt vermedi. Birazdan yeniden dene.',
+};
+/** bip(): kısa ses. getir(metin) → klip, hata.kod nedeni verir. cal(klip) → sonuna kadar çaldıysa true. → [{iyi, m}] */
+async function sesTesti({ acikMi, ac, baglam, uyandir, bip, getir, cal, saat }) {
+  const l = []; const ekle = (iyi, m) => { l.push({ iyi, m }); return l; };
+  if (acikMi()) ekle(true, 'Garaj’ın sesi açık.'); else { ac(); ekle(true, 'Garaj’ın sesi kapalıydı, açtım.'); }
+  if (baglam() && baglam().state !== 'running') await uyandir();
+  const c = baglam(); if (c?.state !== 'running') return ekle(false, `Telefon ses çıkışını açmadı (${c?.state ?? 'yok'}). Garaj’ı tamamen kapatıp yeniden aç.`);
+  bip(); ekle(true, 'Kısa bir bip çaldım.'); let klip;
+  try { klip = await getir(`Ses denemesi, saat ${saat}. Beni duyuyorsan her şey yolunda.`); ekle(true, 'Spikerin sesi geldi.'); } catch (e) { return ekle(false, NEDEN[e?.kod] ?? `Spikerin sesi gelmedi (${e?.kod ?? e?.name ?? 'bilinmiyor'}).`); }
+  return await cal(klip) ? ekle(true, 'Spikeri çaldım. Duymadıysan telefonun sesini yükselt, kulaklık ya da hoparlör bağlantısını denetle.') : ekle(false, `Spikerin sesi geldi ama telefon çalmadı (${baglam()?.state ?? 'yok'}).`);
+}
+
+return { sesTesti };
+})();
 M["insan-sesi-mantik.js"] = (() => {
 // Garaj — insan sesi (saf): tarayıcının konuşma motoruyla aynı arayüz; sözleri sunucudan gelen gerçekçi sesle okur, ses gelmezse telefonun kendi sesine döner.
 
@@ -15696,7 +15717,8 @@ M["insan-sesi.js"] = (() => {
 const { bulut, onlineMumkun } = M["bulut.js"];
 const { aktifUye } = M["online.js"];
 const { coinVerisi } = M["coin.js"];
-const { konusmaHatti, sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
+const { konusmaHatti, sesAcik, sesiAc, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
+const { sesTesti } = M["ses-testi.js"];
 const { insanMotoru } = M["insan-sesi-mantik.js"];
 
 const UC = 'https://garaj-bildirim.gudul-sg.workers.dev/ses';
@@ -15712,6 +15734,16 @@ function cal(klip, bitti) {
   const c = sesBaglami(); konusmaHatti(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
   return { sure: klip.duration, dur: () => { k.onended = null; try { k.stop(); } catch { /* başlamadı */ } k.disconnect(); } };
 }
+const ara = (ms) => new Promise((r) => setTimeout(r, ms));
+/** Profil'deki ses denemesi; dokunuşun içinde çağrılır. */
+function sesiDene() {
+  konusmaSus(); konusmaHatti(); sesBaglami()?.resume().catch(() => {});
+  return sesTesti({
+    acikMi: sesAcik, ac: sesiAc, baglam: sesBaglami, uyandir: () => Promise.race([sesBaglami().resume().catch(() => {}), ara(2000)]), getir: (m) => (onlineMumkun() ? getir({ m, s: 'yusuf', h: 0, p: 0 }) : Promise.reject(hata('site'))),
+    bip() { const c = sesBaglami(); const o = c.createOscillator(); const g = c.createGain(); o.frequency.value = 880; g.gain.value = 0.25; o.connect(g); g.connect(sesCikisi()); o.onended = () => { o.disconnect(); g.disconnect(); }; o.start(); o.stop(c.currentTime + 0.25); },
+    cal: (klip) => new Promise((r) => { const s = setTimeout(() => r(false), klip.duration * 1000 + 3000); cal(klip, () => { clearTimeout(s); r(true); }); }), saat: new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }).replace(':', '.'),
+  });
+}
 let tek = null;
 /** {motor, Soz}: speechSynthesis ve SpeechSynthesisUtterance yerine geçer. */
 const insanSesi = () => (tek ??= insanMotoru({ cihaz: window.speechSynthesis, Cihaz: window.SpeechSynthesisUtterance, hazir: () => onlineMumkun() && !!aktifUye() && !!sesBaglami(), getir, cal }));
@@ -15723,7 +15755,7 @@ function konus(metin) {
 /** Ad yalnız Garaj üyesininse okunur: misafir adı ses servisine gönderilmez, ekranda zaten yazar. */
 const uyeAdiMi = (ad) => Object.values(coinVerisi().uyeler ?? {}).some((u) => u.ad === ad || u.gercekAd === ad);
 
-return { insanSesi, konusmaSus, konus, uyeAdiMi };
+return { sesiDene, insanSesi, konusmaSus, konus, uyeAdiMi };
 })();
 M["../oyunlar/sucortagi/ui.js"] = (() => {
 const { konus, konusmaSus } = M["insan-sesi.js"];
@@ -27908,7 +27940,7 @@ const { coinDinle, coinVerisi, kullanilabilir, simdi } = M["coin.js"];
 const { simgeResmi } = M["simge-uc.js"];
 const { coinKati } = M["onemli-gun.js"];
 const { insanSesi, konusmaSus } = M["insan-sesi.js"];
-const { sesAcik, sesBaglami, sesCikisi, sesiHazirla } = M["kasa-sesi.js"];
+const { sesAcik, sesiAc, sesBaglami, sesCikisi, sesiHazirla } = M["kasa-sesi.js"];
 const { magazinOlaylari, magazinAkisi, dilimi, sonGece } = M["magazin-mantik.js"];
 const { antrenmanBildir } = M["bildirim.js"];
 const { siralamaBolumleri, ligSirasi, TEKLER } = M["siralama-mantik.js"];
@@ -27938,7 +27970,7 @@ function ligSayfasi(kok) {
   let kapandi = false; let acik = null; let kapatU = null; let kapatC = null;
   function ac(u) {
     acik = u.id;
-    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi(), tribun: { ortam: () => (sesBaglami() ? { ctx: sesBaglami(), cikis: sesCikisi() } : null), sesAcik } };
+    window.garajLig = { ...ligKoprusu(u), logo: simgeResmi('lig'), ses: insanSesi(), sesiAc, tribun: { ortam: () => (sesBaglami() ? { ctx: sesBaglami(), cikis: sesCikisi() } : null), sesAcik } };
     const f = document.createElement('iframe'); f.className = 'lig-cerceve'; f.title = 'Garaj Ligi'; f.addEventListener('load', () => sesiHazirla(f.contentDocument));
     f.srcdoc = `<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><base href="${new URL('.', location.href).href}"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700;800&family=Roboto:wght@400;500;700&display=swap"></head><body><div id="app"></div>${ligBetigi()}</body></html>`;
     kok.replaceChildren(f); document.body.classList.add('lig-acik');
@@ -28412,6 +28444,7 @@ const { lobiVarlik } = M["bulut.js"];
 const { cagriKatmani } = M["lobi.js"];
 const { banSakasiBaslat } = M["ban-saka.js"];
 const { sesKur } = M["ses.js"];
+const { sesiDene } = M["insan-sesi.js"];
 
 
 const $app = document.getElementById('app');
@@ -28454,6 +28487,10 @@ function sesGoster() {
   sesTus.title = sesAcik() ? 'Sesleri kapat' : 'Sesleri aç';
 }
 sesTus.addEventListener('click', sesDegistir);
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest?.('#ses-dene'); if (!b) return; const ol = b.parentElement.querySelector('#ses-sonuc'); b.disabled = true; ol.innerHTML = '<li>Deniyorum…</li>';
+  const l = await sesiDene().catch((x) => [{ iyi: false, m: `Deneme yarıda kaldı (${x.name}).` }]); ol.replaceChildren(...l.map((x) => { const li = document.createElement('li'); li.textContent = x.m; if (!x.iyi) li.className = 'kotu'; return li; })); b.disabled = false; const t = b.parentElement.querySelector('[data-ses]'); t.textContent = sesAcik() ? 'Açık' : 'Kapalı'; t.setAttribute('aria-pressed', String(sesAcik()));
+});
 sesDinle(sesGoster);
 sesGoster();
 coinBaslat();

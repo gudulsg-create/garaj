@@ -1094,7 +1094,7 @@ body[data-sayfa=ana] header.ust,.oda{--ink:#211d19;--panel:#fffdf8;--line:#00000
 /* ---------- Bildirimler, Coin ve Sıralama bölümleri ---------- */
 .bl-sayfa .bekleyen{margin:0}.bekleyen .s3{width:48px;height:48px;margin:-2px}.bekleyen .s3>svg{width:36px;height:36px}.bekleyen .bl-coin{display:grid;place-items:center;color:#ffd23f}.bekleyen .bl-coin svg{width:34px;height:34px}.bl-bos p{margin:0}
 .id-sekmeler a{flex:1 1 0;display:grid;place-items:center;min-height:48px;padding:6px 2px;font-weight:700;font-size:15px;color:inherit;text-decoration:none}.id-sekmeler a+a{border-left:1px solid var(--line)}.id-sekmeler a.secili{background:var(--ink);color:var(--bg)}.id-sekmeler a:focus-visible{outline:3px solid var(--acc);outline-offset:-5px}
-.id-cuzdan .gk-kasa{flex-basis:100%;max-width:none;padding-top:8px;border-top:1px solid #fff6d626}.on-ses{display:flex;align-items:center;justify-content:space-between;gap:12px}.on-ses h3{margin:0}
+.id-cuzdan .gk-kasa{flex-basis:100%;max-width:none;padding-top:8px;border-top:1px solid #fff6d626}.on-ses{display:flex;flex-wrap:wrap;align-items:center;gap:12px}.on-ses h3{margin:0;flex:1}.on-ses ol{flex-basis:100%;margin:0;padding-left:22px;display:grid;gap:6px}.on-ses ol:empty{display:none}.on-ses li.kotu{font-weight:700}
 .sl-kim button{min-height:48px}
 .tk-kart .ls-sayac p{margin:0 0 10px}@media(max-width:359px){.tk-samp .tk-ust{grid-template-columns:78px minmax(0,1fr);gap:10px}.tk-samp .tk-ust :is(.s3,.logo-kutu){width:78px;height:78px}.tk-samp h3{font-size:24px}}
 @media(min-width:760px){.tk-samp .tk-ust{grid-template-columns:150px minmax(0,1fr);align-content:center}.tk-samp .tk-ust :is(.s3,.logo-kutu){width:150px;height:150px}}

@@ -199,6 +199,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
   const sezonMacCoini = () => (g ? macOdulleri(s).filter((x) => x.k === s.kulup) : takvim(s, s.kulup).filter((m) => m.skor).map((m) => macOdulu(m, s.kulup, s))).reduce((t, x) => t + x.n, 0);
 
   // ---------- Maç ----------
+  const SESLI = ['b-ses', 'ropses', 'spdene', 'spiker', 'tribun-ses']; // ses çıkaran düğmeler
   const konusma = window.parent?.garajLig?.ses ?? {}; const spiker = spikerKur(konusma); addEventListener('pagehide', spiker.sus); document.addEventListener('visibilitychange', () => { if (document.hidden) { spiker.sus(); tribunSes.kis(0); } });
   /** Tribün sesi: Garaj'da sayfanın ses çıkışından, tek başına oyunda kendi çıkışından çalar. */
   let kendiSes = null; const tribunSes = tribunSesKur(window.parent?.garajLig?.tribun ?? { ortam: () => { const A = window.AudioContext ?? window.webkitAudioContext; if (!A) return null; kendiSes ??= new A(); return { ctx: kendiSes, cikis: kendiSes.destination }; } }); addEventListener('pagehide', tribunSes.sus);
@@ -405,6 +406,7 @@ export function kurOyun(kok, { ortam = null } = {}) {
     if (d.fxh) { fxH = Number(d.fxh); return ciz(); }
     if (d.fxg) { fxG = Number(d.fxg); return ciz(); }
     if (d.is?.startsWith('g-')) { g.eylem(d.is.slice(2), s); return; }
+    if (SESLI.includes(d.is) && window.parent?.garajLig?.sesiAc?.() && b.getAttribute('aria-pressed') === 'true') { const x = { ropses: ropSes, 'tribun-ses': tribunSes }[d.is]; x?.degistir(); x?.degistir(); return; } // Garaj'ın sesi kapalıydı: açıldı, düğme açık kalır
     switch (d.is) {
       case 'geri': return g.geri();
       case 'takimkapa': { const { y } = takim; takim = null; ciz(); return window.scrollTo(0, y); }

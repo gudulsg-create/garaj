@@ -20,6 +20,8 @@ export function sesDegistir() {
   bildir();
   return acik;
 }
+/** Sesli bir düğmeye basıldı: kapalı Garaj sesini açar, yoksa düğme yanar ama hiçbir şey duyulmaz. Kapalıysa true. */
+export function sesiAc() { if (acik) return false; sesDegistir(); return true; }
 const mikrofonlar = new Set();
 function hat(tur) { try { const h = window.navigator?.audioSession; if (h && h.type !== tur) h.type = tur; } catch { /* eski tarayıcı */ } }
 /** iPhone sessiz moddayken sayfadaki sesleri susturur; konuşma medya sayılırsa yine duyulur. Mikrofon açıkken hatta dokunulmaz. */
