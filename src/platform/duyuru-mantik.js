@@ -43,6 +43,9 @@ const TV_HABER = [
   { id: 'h-roportaj', oyun: 'roportaj', buyuk: 'RÖPORTAJ ZORUNLU', bas: duyuruAni('2027-01-02T12:00:00'), asama: [
     { bit: duyuruAni('2027-01-07T00:00:00'), baslik: 'Röportaj yoksa antrenman da yok', alt: 'Her antrenmanda Garaj Haber beş soru sorar. Hepsini yanıtlamazsan antrenman yapılmamış sayılır.' },
   ] },
+  { id: 'h-gencler', oyun: 'gencler', buyuk: 'GENÇLER GÜÇLENİYOR', bas: duyuruAni('2027-01-02T12:00:00'), asama: [
+    { bit: duyuruAni('2027-01-07T00:00:00'), baslik: 'Gençler artık gelişiyor', alt: '4 Ocak’tan sonra 20 yaşından küçük oyuncular her 10 maç gününde +1 güç kazanır, sezonda en çok 3.' },
+  ] },
 ];
 /** z anındaki TV haberleri: [{id, oyun, buyuk, z, baslik, alt}] */
 export const tvHaberleri = (z) => TV_HABER.flatMap(({ asama, bas, ...d }) => { const a = z >= bas && asama.find((x) => z < x.bit); return a ? [{ ...d, z: bas, baslik: a.baslik, alt: a.alt }] : []; });

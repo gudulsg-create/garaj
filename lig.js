@@ -684,10 +684,28 @@ const MEVKI = {"gs":{"1":"KL","3":"STP","4":"SLB","6":"STP","7":"SĞB","8":"MO",
 
 return { MEVKI };
 })();
+M["genc-gelisim.js"] = (() => {
+// Garaj Ligi — genç oyuncuların gelişimi (saf): 20 yaşından küçükler maç günleri geçtikçe güçlenir. Hangi kulüpte oldukları fark etmez, transferde kazandıkları güç onlarla gider.
+// Süren sezonda oynanmış maçlar değişmesin diye ilk sezonda GENC_GUN'den sayılır: gün 8'in maçı 4 Ocak 2027 20.30'dadır, ilk artış 14 Ocak maçındadır. Bu sayılar yayından sonra, sezon bitene kadar değiştirilmez.
+const GENC_YAS = 20;
+const GENC_GUN = 8;
+/** Bu kadar maç gününde bir +1 güç. */
+const GENC_ARA = 10;
+/** Bir sezonda en çok bu kadar. */
+const GENC_EN = 3;
+const GENC_TAVAN = 90;
+/** Sezonun o gününe kadar her gencin kazandığı güç. Yalnız grup sezonunda işler. */
+const gencBasamagi = (s) => (s.grup ? Math.max(0, Math.min(GENC_EN, Math.floor((s.gun - ((s.no ?? 1) === 1 ? GENC_GUN : 0)) / GENC_ARA))) : 0);
+/** Bu yaşta ve güçte bir oyuncuya n basamağın eklediği güç; 90 aşılmaz. */
+const gencArtisi = (yas, guc, n) => (yas && yas < GENC_YAS ? Math.max(0, Math.min(n, GENC_TAVAN - guc)) : 0);
+
+return { GENC_YAS, GENC_GUN, GENC_ARA, GENC_EN, gencBasamagi, gencArtisi };
+})();
 M["altyapi.js"] = (() => {
 // Garaj Ligi — altyapı (saf): her kulübe 16 yaşında üç yerli genç gelir, toplam 54. Garaj üyeleri bu gençlerin arasına rastgele dağılır.
 // Kimin hangi kulübe, hangi güçle düştüğünü yalnız sezonun tohumu belirler; kulübün gücüne, üyenin sırasına ya da kulübüne bakılmaz. Üye adları kodda durmaz, kimlikten okunur.
 const { zar, karistir } = M["ortak.js"];
+const { gencArtisi } = M["genc-gelisim.js"];
 
 /** İlk grup sezonu sürerken eklendi: gençler 28 Aralık gecesi, üçüncü maçın günü açıkken bu saatte gelir. O ana kadarki maçlar ve transferler aynı kalır, sonrakiler gençlerin ardına yazılır. Sezon sürerken ikisi de değiştirilmez. Sonraki sezonlarda gençler ilk günden vardır. */
 const ALTYAPI_GUN = 2;
@@ -715,11 +733,11 @@ const artis = (o, bas, g) => (o.uye ? Math.min(EN_COK - o.guc, Math.round((o.pot
 const gorunen = (o, alt) => { const x = o.uye ? temiz(alt.ad?.[o.uye]) : ''; return { ad: x || o.ad, uyeMi: !!x }; };
 /** Geldikleri günkü dağılım, sonraki transfer ve gelişimden bağımsız: kulüp başına üç genç. */
 const altyapiGelenler = (alt) => { const l = altyapiListesi(alt.t, alt.u).map((o) => ({ ...o, ...gorunen(o, alt) })); return Array.from({ length: KULUP_N }, (_, k) => l.slice(k * GENC_N, (k + 1) * GENC_N)); };
-/** Gençleri kadroların sonuna ekler. alt: {n, bas, g, t, u, ad}: kaçıncı transferden sonra ve hangi gün geldikleri, bugün, tohum, üye kimlikleri ve adları. */
-function altyapiEkle(kulupler, alt) {
+/** Gençleri kadroların sonuna ekler. alt: {n, bas, g, t, u, ad}: kaçıncı transferden sonra ve hangi gün geldikleri, bugün, tohum, üye kimlikleri ve adları. yas: bütün gençlerin kazandığı ek güç. */
+function altyapiEkle(kulupler, alt, yas = 0) {
   altyapiListesi(alt.t, alt.u).forEach((o, n) => {
     const l = kulupler[Math.floor(n / GENC_N)].oyuncular; const dolu = new Set(l.filter((x) => !x.gitti).map((x) => x.no)); let no = 41; while (dolu.has(no)) no++;
-    const art = artis(o, alt.bas, alt.g); l.push({ ...o, i: l.length, no, ...gorunen(o, alt), guc: o.guc + art, art, gitti: false });
+    const kendi = artis(o, alt.bas, alt.g); const art = kendi + gencArtisi(o.yas, o.guc + kendi, yas); l.push({ ...o, i: l.length, no, ...gorunen(o, alt), guc: o.guc + art, art, gitti: false });
   });
 }
 const altyapiGunu = (no) => (no === 1 ? ALTYAPI_GUN : 0);
@@ -752,6 +770,7 @@ const { AVRUPA_HAM } = M["avrupa.js"];
 const { SERBEST_HAM } = M["serbest.js"];
 const { MEVKI } = M["mevki-veri.js"];
 const { altyapiEkle, GENC_N } = M["altyapi.js"];
+const { gencArtisi } = M["genc-gelisim.js"];
 const { formu, formSurumu, formEki } = M["form.js"];
 
 
@@ -791,12 +810,12 @@ let kurulu = ''; let gencVar = false;
 const gencYeri = () => (gencVar ? GENC_N : 0);
 /** Transferleri asıl kadrolara uygular: [[eski kulüp, sıra, yeni kulüp, forma no, hafta, ücret]]. Giden oyuncu eski yerinde "gitti" olarak kalır, yenisi sona eklenir; böylece eski maçlardaki sıralar bozulmaz. */
 /** alt: altyapı gençleri (altyapi.js); alt.n. transferden sonra kadrolara katılırlar. */
-/** kur: {bot, form}. bot: bu sıradaki transferden başlayarak Avrupa kulüplerinden ayrılanların yeri dolar, öncekilerinki o anda topluca dolar. form: oyuncuların hangi günkü gerçek formla oynadığı (form.js); boşsa kadro yazıldığı günkü. */
+/** kur: {bot, form, yas?}. yas: 20 yaşından küçüklerin o güne kadar kazandığı güç (genc-gelisim.js). bot: bu sıradaki transferden başlayarak Avrupa kulüplerinden ayrılanların yeri dolar, öncekilerinki o anda topluca dolar. form: oyuncuların hangi günkü gerçek formla oynadığı (form.js); boşsa kadro yazıldığı günkü. */
 function kadroKur(tr = [], alt = null, kur = null) {
-  const y = JSON.stringify([tr, alt, kur, kur?.form ? formSurumu() : 0]); if (y === kurulu) return; kurulu = y; gencVar = !!alt; const F = kur?.form ? formu(kur.form) : null;
-  for (const k of KULUPLER) { k.oyuncular.length = k.taban; const f = F?.[k.id]; for (const o of k.oyuncular) { o.gitti = false; o.yerine = false; o.form = f ? f[o.no] ?? 0 : o.ilk; o.guc = Math.min(95, o.ham + o.form); } }
+  const y = JSON.stringify([tr, alt, kur, kur?.form ? formSurumu() : 0]); if (y === kurulu) return; kurulu = y; gencVar = !!alt; const yas = kur?.yas ?? 0; const F = kur?.form ? formu(kur.form) : null;
+  for (const k of KULUPLER) { k.oyuncular.length = k.taban; const f = F?.[k.id]; for (const o of k.oyuncular) { o.gitti = false; o.yerine = false; o.form = f ? f[o.no] ?? 0 : o.ilk; o.guc = Math.min(95, o.ham + o.form); const art = gencArtisi(o.yas, o.guc, yas); o.guc += art; if (art) o.art = art; else delete o.art; } }
   const bot = kur?.bot ?? Infinity; const dolsun = () => KULUPLER.forEach((k, n) => { if (avrupali(n)) for (const o of k.oyuncular.slice(0, k.taban)) if (o.gitti && !o.yerine) yerineBot(k, o); });
-  tr.forEach(([k, i, yeni, no], n) => { if (alt?.n === n) altyapiEkle(KULUPLER, alt); if (n === bot) dolsun(); const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); if (n >= bot && avrupali(k) && i < KULUPLER[k].taban) yerineBot(KULUPLER[k], o); }); if (alt && alt.n >= tr.length) altyapiEkle(KULUPLER, alt); if (bot >= tr.length && bot !== Infinity) dolsun();
+  tr.forEach(([k, i, yeni, no], n) => { if (alt?.n === n) altyapiEkle(KULUPLER, alt, yas); if (n === bot) dolsun(); const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); if (n >= bot && avrupali(k) && i < KULUPLER[k].taban) yerineBot(KULUPLER[k], o); }); if (alt && alt.n >= tr.length) altyapiEkle(KULUPLER, alt, yas); if (bot >= tr.length && bot !== Infinity) dolsun();
 }
 
 return { LIG_N, KULUPLER, SERBEST, gencYeri, kadroKur };
@@ -1889,6 +1908,7 @@ const { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } = M["motor.
 const { tesisi, uzaklik } = M["tesis.js"];
 const { tribunDurumu } = M["koreografi.js"];
 const { bireyGucu } = M["birey.js"];
+const { gencBasamagi } = M["genc-gelisim.js"];
 const { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi, grupDeplasman } = M["tribun.js"];
 const { kadroEtkisi, birlikYaz, yeniDenge } = M["kimya.js"];
 const { yanDuzen } = M["dizi.js"];
@@ -1955,7 +1975,7 @@ function yeniSezon(kulup, tohum, no = 1, onceki = null) {
 /** Kadroların kış kuralına göre durumu (s.kur) ilerler: Avrupa kulüplerinin boşalan yeri dolmaya başlar, form haftası gelince oyuncuların gerçek formu okunur. gun: formun okunacağı gün, YYYY-AA-GG; verilmezse en yeni kayıt. */
 function kurIlerle(s, gun = null) {
   if (!kisKurali(s)) return; const kur = { bot: s.tr.length, form: null, h: 0, ...s.kur }; const h = FORM_HAFTA.filter((x) => s.hafta >= x).at(-1) ?? 0;
-  if (h > kur.h) { const f = formGunu(gun); if (f) { kur.h = h; kur.form = f; } } s.kur = kur; kadroKur(s.tr, s.alt, s.kur);
+  if (h > kur.h) { const f = formGunu(gun); if (f) { kur.h = h; kur.form = f; } } const yas = gencBasamagi(s); if (yas) kur.yas = yas; s.kur = kur; kadroKur(s.tr, s.alt, s.kur);
 }
 /** Kayıtlı deneme sezonunu açar. Uydurma fikstürle başlamış eski kayıtlar açılmaz. */
 function tamamla(s) { if (s?.v !== 3) return null; kadroKur(s.tr, s.alt, s.kur); kurIlerle(s); firsatAc(s); return s; }
@@ -3705,9 +3725,11 @@ const { KULUPLER, LIG_N } = M["kadro.js"];
 const { kadrosu, gencPrimi } = M["transfer.js"];
 const { ALTYAPI_PRIM, altyapiGelenler } = M["altyapi.js"];
 const { mevkiYaz } = M["mevki.js"];
+const { GENC_YAS, GENC_GUN, GENC_ARA, GENC_EN } = M["genc-gelisim.js"];
 
 /** Listelerde adın yanındaki etiket. */
 const gencEtiketi = (o) => (o.alt ? `<i class="gnc${o.uyeMi ? ' uye' : ''}">${o.uyeMi ? 'Garaj üyesi' : 'Altyapı'}</i>` : o.bot ? '<i class="gnc">Bot</i>' : '');
+/** Gencin sezon içinde kazandığı güç: "▲ 2". */
 const gelisim = (o) => (o.art ? `<em class="gn-art" aria-label="geldiğinden beri ${o.art} güç gelişti">▲ ${o.art}</em>` : '');
 const satir = (o, sol, alt, esc, ben = false) => `<li class="${ben ? 'ben' : ''}">${sol}<span><b>${esc(o.ad)}</b><small>${alt}</small></span>${gelisim(o)}<strong>${o.guc}</strong></li>`;
 
@@ -3716,6 +3738,7 @@ function altyapiKarti(s, { esc }) {
   if (!s.alt || s.kulup < 0) return ''; const l = kadrosu(s.kulup).filter((o) => o.alt).sort((a, b) => b.guc - a.guc || a.i - b.i); const var11 = gencPrimi(s, s.kulup, s.on) > 0; const n = s.gencPrim?.[s.kulup] ?? 0;
   return `<section class="genclik" aria-label="Altyapı oyuncuları"><div class="gn-bas"><h3>Altyapı</h3><strong class="${var11 ? 'iyi' : ''}">${var11 ? `Bu maçta +${ALTYAPI_PRIM} Mn €` : `+${ALTYAPI_PRIM} Mn € seni bekliyor`}</strong></div>
     <p class="aciklama">${var11 ? 'İlk 11’inde altyapı oyuncusu var; maça böyle çıkarsan para kasana girer.' : `İlk 11’inde en az bir altyapı oyuncusuyla çıktığın her maçta kasana ${ALTYAPI_PRIM} Mn € girer.`}${n ? ` Şimdiye kadar ${n} maçtan ${(n * ALTYAPI_PRIM).toLocaleString('tr-TR')} Mn € kazandın.` : ''}</p>
+    <p class="aciklama">${GENC_YAS} yaşından küçük bütün oyuncular her ${GENC_ARA} maç gününde +1 güç kazanır, sezonda en çok ${GENC_EN}.${s.no === 1 && s.gun < GENC_GUN + GENC_ARA ? ' İlk artış 14 Ocak maçında.' : ''}</p>
     ${l.length ? `<ul>${l.map((o) => satir(o, `<i class="gn-no">${o.no}</i>`, `${mevkiYaz(o)}, ${o.yas} yaş${o.uyeMi ? ' · Garaj üyesi' : ''}${s.on.includes(o.i) ? ' · ilk 11’de' : ''}`, esc)).join('')}</ul>` : '<p class="aciklama">Kadronda altyapı oyuncusu kalmadı.</p>'}</section>`;
 }
 /** Ligdeki Garaj üyeleri, güçlüden zayıfa: hangi kulüpte oynuyorlar, ne kadar geliştiler. */
@@ -3822,7 +3845,7 @@ function takimEkrani(s, k, { arma, esc, menAd, tarih, uc, oy = null }) {
   const kart = `<div class="tm-oyuncu"><span class="no">${noYaz(o)}</span><div><b>${esc(o.ad)}</b><small>${mevkiYaz(o)}${o.yas ? `, ${o.yas} yaş` : ''}</small>${durum(d) ? `<em class="kirmizi">${durum(d)}</em>` : ''}</div><strong>${o.guc}<small>güç</small></strong>${d ? `<dl>${dl([['Maç', d.mac], ['Gol', d.gol], ['Asist', d.asist], ['Sarı kart', d.sari]])}</dl>` : '<dl></dl>'}</div>`;
   const fx = takvim(s, k); const maclar = [...fx.filter((x) => x.skor).slice(-3), ...fx.filter((x) => !x.skor).slice(0, 1)];
   const mac = (x) => { const r = x.e === k ? x.d : x.e; const f = x.skor && Math.sign((x.skor[0] - x.skor[1]) * (x.e === k ? 1 : -1)); const h = { 1: 'G', 0: 'B', '-1': 'M' }[f]; return `<li class="tm-mac${x.skor ? '' : ' sira'}">${arma(r, 'orta')}<div><b>${esc(KULUPLER[r].ad)}</b><small>${[x.skor ? '' : 'Sıradaki maç', x.kupa ? KUPALAR[x.kupa].ad : `${x.hafta + 1}. hafta`, x.e === k ? 'iç saha' : 'deplasman', tarih(x.gun)].filter(Boolean).join(', ')}</small></div>${x.skor ? `<strong class="frmler">${x.skor[0]}-${x.skor[1]}<i class="${h}">${h}</i></strong>` : ''}</li>`; };
-  const satir = (x) => { const y = D?.[x.i]; const ek = [mevkiKod(x), x.yas ? `${x.yas} yaş` : '', y?.gol ? `${y.gol} gol` : '', y?.asist ? `${y.asist} asist` : ''].filter(Boolean).join(', '); return `<button class="oyuncu" data-toy="${x.i}" id="toy-${x.i}" aria-pressed="${x.i === o.i}"><span class="no">${noYaz(x)}</span><span class="ad"><b>${esc(x.ad)}${x.i === kp ? '<i class="kpt">Kaptan</i>' : ''}${gencEtiketi(x)}</b><small>${ek}</small>${durum(y) ? `<em class="kirmizi">${durum(y)}</em>` : ''}</span><span class="gc">${x.guc}</span></button>`; };
+  const satir = (x) => { const y = D?.[x.i]; const ek = [mevkiKod(x), x.yas ? `${x.yas} yaş` : '', x.art ? `▲ ${x.art} gelişti` : '', y?.gol ? `${y.gol} gol` : '', y?.asist ? `${y.asist} asist` : ''].filter(Boolean).join(', '); return `<button class="oyuncu" data-toy="${x.i}" id="toy-${x.i}" aria-pressed="${x.i === o.i}"><span class="no">${noYaz(x)}</span><span class="ad"><b>${esc(x.ad)}${x.i === kp ? '<i class="kpt">Kaptan</i>' : ''}${gencEtiketi(x)}</b><small>${ek}</small>${durum(y) ? `<em class="kirmizi">${durum(y)}</em>` : ''}</span><span class="gc">${x.guc}</span></button>`; };
   const ust = ligde ? [['Sıra', s.sonuc.length ? `${yer + 1}.` : '–'], ['Puan', t[yer].p], ['Güç', KULUP_BILGI[k].guc]] : [['Kupa', c ? KUPA[c].ad : '–'], ['Sıra', c ? `${ligTablo(s.kupa[c]).findIndex((x) => x.k === k) + 1}.` : '–'], ['Kadro', l.length]];
   return `<section class="takim"><button class="tm-geri" data-is="takimkapa" id="takimkapa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Geri</button>
     <div class="tm-iki"><div class="tm-sol"><div class="vitrin">${uc ? `<div class="uc-yer" data-uc="vitrin" data-k="${k}" data-no="${noYaz(o)}" data-kap="${o.i === kp ? 1 : 0}"${o.mv === 'K' ? ' data-kal="1"' : ''}></div>` : ''}<div class="vit-ad">${arma(k, 'orta')}<h2>${esc(K.ad)}</h2>${men ? `<span>Menajer ${esc(men)}</span>` : ''}</div></div>${kart}</div>
@@ -6030,7 +6053,7 @@ function kurOyun(kok, { ortam = null } = {}) {
   }
   const rozet = (d) => (d.sakat ? `<em class="kirmizi">Sakat, ${d.sakat} maç</em>` : cezaYaz(d) ? `<em class="kirmizi">Cezalı: ${cezaYaz(d)}</em>` : d.sari % 4 === 3 ? '<em>Ligde sarı kart sınırında</em>' : '');
   const satir = (o) => { const d = s.durum[s.kulup][o.i]; const y = yetenek(o);
-    return `<div class="oyuncu"><span class="no">${noYaz(o)}</span><span class="ad"><b>${esc(o.ad)}${yildizi(o)}${o.i === kaptani(s, s.kulup) ? '<i class="kpt">Kaptan</i>' : ''}${gencEtiketi(o)}</b><small>${[mevkiKod(o), o.yas ? `${o.yas} yaş` : '', s.on.includes(o.i) ? 'ilk 11’de' : ''].filter(Boolean).join(', ')}</small>${o.form > 0 ? `<em>Gerçekte formda, +${o.form} güç</em> ` : o.form < 0 ? `<em>Gerçekte formsuz, −${-o.form} güç</em> ` : ''}${rozet(d)}</span><span class="kon"><small>Kondisyon</small>${Math.round(d.kond)}</span><span class="gc" title="${y.h === null ? '' : `Hücum ${y.h}, savunma ${y.s}`}">${o.guc}</span></div>`; };
+    return `<div class="oyuncu"><span class="no">${noYaz(o)}</span><span class="ad"><b>${esc(o.ad)}${yildizi(o)}${o.i === kaptani(s, s.kulup) ? '<i class="kpt">Kaptan</i>' : ''}${gencEtiketi(o)}</b><small>${[mevkiKod(o), o.yas ? `${o.yas} yaş` : '', o.art ? `▲ ${o.art} gelişti` : '', s.on.includes(o.i) ? 'ilk 11’de' : ''].filter(Boolean).join(', ')}</small>${o.form > 0 ? `<em>Gerçekte formda, +${o.form} güç</em> ` : o.form < 0 ? `<em>Gerçekte formsuz, −${-o.form} güç</em> ` : ''}${rozet(d)}</span><span class="kon"><small>Kondisyon</small>${Math.round(d.kond)}</span><span class="gc" title="${y.h === null ? '' : `Hücum ${y.h}, savunma ${y.s}`}">${o.guc}</span></div>`; };
   const eksikNot = () => { const n = s.on.filter((i) => i === null || !oynar(Dk()[i])).length; return n ? `<p class="uyari" role="status">${n} oyuncun oynayamıyor. Taktik sekmesinden değiştirmezsen maçta yerini yardımcı antrenör doldurur.</p>` : ''; };
   const bugunGuc = () => { const on = onu(); const Dn = Dk(); const yer = yerler(s.taktik.dizilis); const ek = gucEki(s, s.kulup, on, s.taktik.dizilis, true); return Math.round(on.reduce((a, i, ix) => a + (i === null ? 40 : etkin({ o: ben().oyuncular[i], yer: yer[ix], ...Dn[i], hoca: ek(ben().oyuncular[i]) })), 0) / 11); };
 

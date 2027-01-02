@@ -8,6 +8,7 @@ import { AVRUPA_HAM } from './avrupa.js';
 import { SERBEST_HAM } from './serbest.js';
 import { MEVKI } from './mevki-veri.js';
 import { altyapiEkle, GENC_N } from './altyapi.js';
+import { gencArtisi } from './genc-gelisim.js';
 import { formu, formSurumu, formEki } from './form.js';
 
 
@@ -47,10 +48,10 @@ let kurulu = ''; let gencVar = false;
 export const gencYeri = () => (gencVar ? GENC_N : 0);
 /** Transferleri asıl kadrolara uygular: [[eski kulüp, sıra, yeni kulüp, forma no, hafta, ücret]]. Giden oyuncu eski yerinde "gitti" olarak kalır, yenisi sona eklenir; böylece eski maçlardaki sıralar bozulmaz. */
 /** alt: altyapı gençleri (altyapi.js); alt.n. transferden sonra kadrolara katılırlar. */
-/** kur: {bot, form}. bot: bu sıradaki transferden başlayarak Avrupa kulüplerinden ayrılanların yeri dolar, öncekilerinki o anda topluca dolar. form: oyuncuların hangi günkü gerçek formla oynadığı (form.js); boşsa kadro yazıldığı günkü. */
+/** kur: {bot, form, yas?}. yas: 20 yaşından küçüklerin o güne kadar kazandığı güç (genc-gelisim.js). bot: bu sıradaki transferden başlayarak Avrupa kulüplerinden ayrılanların yeri dolar, öncekilerinki o anda topluca dolar. form: oyuncuların hangi günkü gerçek formla oynadığı (form.js); boşsa kadro yazıldığı günkü. */
 export function kadroKur(tr = [], alt = null, kur = null) {
-  const y = JSON.stringify([tr, alt, kur, kur?.form ? formSurumu() : 0]); if (y === kurulu) return; kurulu = y; gencVar = !!alt; const F = kur?.form ? formu(kur.form) : null;
-  for (const k of KULUPLER) { k.oyuncular.length = k.taban; const f = F?.[k.id]; for (const o of k.oyuncular) { o.gitti = false; o.yerine = false; o.form = f ? f[o.no] ?? 0 : o.ilk; o.guc = Math.min(95, o.ham + o.form); } }
+  const y = JSON.stringify([tr, alt, kur, kur?.form ? formSurumu() : 0]); if (y === kurulu) return; kurulu = y; gencVar = !!alt; const yas = kur?.yas ?? 0; const F = kur?.form ? formu(kur.form) : null;
+  for (const k of KULUPLER) { k.oyuncular.length = k.taban; const f = F?.[k.id]; for (const o of k.oyuncular) { o.gitti = false; o.yerine = false; o.form = f ? f[o.no] ?? 0 : o.ilk; o.guc = Math.min(95, o.ham + o.form); const art = gencArtisi(o.yas, o.guc, yas); o.guc += art; if (art) o.art = art; else delete o.art; } }
   const bot = kur?.bot ?? Infinity; const dolsun = () => KULUPLER.forEach((k, n) => { if (avrupali(n)) for (const o of k.oyuncular.slice(0, k.taban)) if (o.gitti && !o.yerine) yerineBot(k, o); });
-  tr.forEach(([k, i, yeni, no], n) => { if (alt?.n === n) altyapiEkle(KULUPLER, alt); if (n === bot) dolsun(); const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); if (n >= bot && avrupali(k) && i < KULUPLER[k].taban) yerineBot(KULUPLER[k], o); }); if (alt && alt.n >= tr.length) altyapiEkle(KULUPLER, alt); if (bot >= tr.length && bot !== Infinity) dolsun();
+  tr.forEach(([k, i, yeni, no], n) => { if (alt?.n === n) altyapiEkle(KULUPLER, alt, yas); if (n === bot) dolsun(); const o = KULUPLER[k].oyuncular[i]; o.gitti = true; const l = KULUPLER[yeni].oyuncular; l.push({ ...o, i: l.length, no, gitti: false }); if (n >= bot && avrupali(k) && i < KULUPLER[k].taban) yerineBot(KULUPLER[k], o); }); if (alt && alt.n >= tr.length) altyapiEkle(KULUPLER, alt, yas); if (bot >= tr.length && bot !== Infinity) dolsun();
 }

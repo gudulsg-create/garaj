@@ -21,7 +21,7 @@ const mikrofon = () => ({
   govde: sekil().torna([[0, -1.25], [0.13, -1.22], [0.15, -1.1], [0.19, 0.1], [0.24, 0.22], [0, 0.22]], 0x14181f, 32).simit(0, 0.24, 0, 0.27, 0.045, 0xcfd6e2).bitir(),
   bas: sekil().kure(0, 0.62, 0, 0.42, 0.46, 0.42, 0x2b313c, 26, 34).bitir(), halka: sekil().ekle(sekil().kutu(0, 0, 0, 0.62, 0.42, 0.62, 0.07, 0x0b46e0).bitir(), yerlestir(0, -0.18, 0)).bitir(), serit: sekil().kutu(0, -0.18, 0, 0.64, 0.1, 0.64, 0.02, 0xffffff).bitir(),
 });
-EK.antrenman = SIMGELER.mac; EK.roportaj = { rx: 0.12, ry: 0.35, parca: mikrofon, k: { govde: 0.5, halka: 0.1 }, diz: (t) => { const m = yerlestir(0, 0, 0, 0, 0, -0.28 + Math.sin(t * 1.3) * 0.05); return { govde: m, bas: m, halka: m, serit: m }; } };
+EK.antrenman = SIMGELER.mac; EK.gencler = { ...SIMGELER.mac, parca: () => ({ ...SIMGELER.mac.parca(), ok: sekil().torna([[0, -0.8], [0.2, -0.8], [0.2, 0.1], [0.5, 0.1], [0, 0.85]], 0x2fd06a, 24).bitir() }), diz: (t) => ({ ...SIMGELER.mac.diz(t), ok: yerlestir(1.15, 0.55 + Math.sin(t * 2) * 0.1, 0) }) }; EK.roportaj = { rx: 0.12, ry: 0.35, parca: mikrofon, k: { govde: 0.5, halka: 0.1 }, diz: (t) => { const m = yerlestir(0, 0, 0, 0, 0, -0.28 + Math.sin(t * 1.3) * 0.05); return { govde: m, bas: m, halka: m, serit: m }; } };
 const model = (oyun) => EK[oyun] ?? SIMGELER[oyun] ?? SIMGELER.salon; const hazir = new Map();
 /** Oyunun modelini p noktasına, yarı boyu b olacak biçimde koyar; kendi çevresinde salınır. */
 export function modelKoy(K, l, oyun, p, b, don) {

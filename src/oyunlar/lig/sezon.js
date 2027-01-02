@@ -11,6 +11,7 @@ import { DIZILIS, yerler, yerGucu, macOyna, TARZ, VARSAYILAN, HAKEM } from './mo
 import { tesisi, uzaklik } from './tesis.js';
 import { tribunDurumu } from './koreografi.js';
 import { bireyGucu } from './birey.js';
+import { gencBasamagi } from './genc-gelisim.js';
 import { baskiEki, baskiTopla, primMorali, destekGunu, primBitti, hocaGucu, HOCA_GUC, sahaliCalisma, sahaBasamagi, grupDeplasman } from './tribun.js';
 import { kadroEtkisi, birlikYaz, yeniDenge } from './kimya.js';
 import { yanDuzen } from './dizi.js';
@@ -77,7 +78,7 @@ export function yeniSezon(kulup, tohum, no = 1, onceki = null) {
 /** Kadroların kış kuralına göre durumu (s.kur) ilerler: Avrupa kulüplerinin boşalan yeri dolmaya başlar, form haftası gelince oyuncuların gerçek formu okunur. gun: formun okunacağı gün, YYYY-AA-GG; verilmezse en yeni kayıt. */
 export function kurIlerle(s, gun = null) {
   if (!kisKurali(s)) return; const kur = { bot: s.tr.length, form: null, h: 0, ...s.kur }; const h = FORM_HAFTA.filter((x) => s.hafta >= x).at(-1) ?? 0;
-  if (h > kur.h) { const f = formGunu(gun); if (f) { kur.h = h; kur.form = f; } } s.kur = kur; kadroKur(s.tr, s.alt, s.kur);
+  if (h > kur.h) { const f = formGunu(gun); if (f) { kur.h = h; kur.form = f; } } const yas = gencBasamagi(s); if (yas) kur.yas = yas; s.kur = kur; kadroKur(s.tr, s.alt, s.kur);
 }
 /** Kayıtlı deneme sezonunu açar. Uydurma fikstürle başlamış eski kayıtlar açılmaz. */
 export function tamamla(s) { if (s?.v !== 3) return null; kadroKur(s.tr, s.alt, s.kur); kurIlerle(s); firsatAc(s); return s; }

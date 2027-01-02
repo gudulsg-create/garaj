@@ -1,6 +1,7 @@
 // Garaj Ligi — altyapı (saf): her kulübe 16 yaşında üç yerli genç gelir, toplam 54. Garaj üyeleri bu gençlerin arasına rastgele dağılır.
 // Kimin hangi kulübe, hangi güçle düştüğünü yalnız sezonun tohumu belirler; kulübün gücüne, üyenin sırasına ya da kulübüne bakılmaz. Üye adları kodda durmaz, kimlikten okunur.
 import { zar, karistir } from './ortak.js';
+import { gencArtisi } from './genc-gelisim.js';
 
 /** İlk grup sezonu sürerken eklendi: gençler 28 Aralık gecesi, üçüncü maçın günü açıkken bu saatte gelir. O ana kadarki maçlar ve transferler aynı kalır, sonrakiler gençlerin ardına yazılır. Sezon sürerken ikisi de değiştirilmez. Sonraki sezonlarda gençler ilk günden vardır. */
 export const ALTYAPI_GUN = 2;
@@ -28,11 +29,11 @@ const artis = (o, bas, g) => (o.uye ? Math.min(EN_COK - o.guc, Math.round((o.pot
 const gorunen = (o, alt) => { const x = o.uye ? temiz(alt.ad?.[o.uye]) : ''; return { ad: x || o.ad, uyeMi: !!x }; };
 /** Geldikleri günkü dağılım, sonraki transfer ve gelişimden bağımsız: kulüp başına üç genç. */
 export const altyapiGelenler = (alt) => { const l = altyapiListesi(alt.t, alt.u).map((o) => ({ ...o, ...gorunen(o, alt) })); return Array.from({ length: KULUP_N }, (_, k) => l.slice(k * GENC_N, (k + 1) * GENC_N)); };
-/** Gençleri kadroların sonuna ekler. alt: {n, bas, g, t, u, ad}: kaçıncı transferden sonra ve hangi gün geldikleri, bugün, tohum, üye kimlikleri ve adları. */
-export function altyapiEkle(kulupler, alt) {
+/** Gençleri kadroların sonuna ekler. alt: {n, bas, g, t, u, ad}: kaçıncı transferden sonra ve hangi gün geldikleri, bugün, tohum, üye kimlikleri ve adları. yas: bütün gençlerin kazandığı ek güç. */
+export function altyapiEkle(kulupler, alt, yas = 0) {
   altyapiListesi(alt.t, alt.u).forEach((o, n) => {
     const l = kulupler[Math.floor(n / GENC_N)].oyuncular; const dolu = new Set(l.filter((x) => !x.gitti).map((x) => x.no)); let no = 41; while (dolu.has(no)) no++;
-    const art = artis(o, alt.bas, alt.g); l.push({ ...o, i: l.length, no, ...gorunen(o, alt), guc: o.guc + art, art, gitti: false });
+    const kendi = artis(o, alt.bas, alt.g); const art = kendi + gencArtisi(o.yas, o.guc + kendi, yas); l.push({ ...o, i: l.length, no, ...gorunen(o, alt), guc: o.guc + art, art, gitti: false });
   });
 }
 export const altyapiGunu = (no) => (no === 1 ? ALTYAPI_GUN : 0);
