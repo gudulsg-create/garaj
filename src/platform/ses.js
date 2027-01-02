@@ -2,6 +2,7 @@
 import { dinle, onlineMumkun, sesVarlik } from './bulut.js';
 import { aktifUye, uyeDinle, avatarHtml, lakaplariAl } from './online.js';
 import { coinDinle } from './coin.js';
+import { mikrofonHatti } from './kasa-sesi.js';
 import { simgeResmi } from './simge-uc.js';
 import { sesYeri, oturanlariBul, sesEsleri, doluMu, konusmaTakip, durumYazi, sonGorulenler, micHatasi, SES_EN_COK } from './ses-mantik.js';
 import { sesAgi } from './ses-bag.js';
@@ -66,15 +67,15 @@ export function sesKur() {
     let olcum = null; try { olcum = new (window.AudioContext ?? window.webkitAudioContext)(); } catch { /* ışıksız */ } // dokunuş sürerken açılmalı
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') throw Object.assign(new Error('yok'), { mik: null });
-      try { akis = await navigator.mediaDevices.getUserMedia(MIK_AYAR); } catch (e) { throw Object.assign(new Error('mik'), { mik: e }); }
+      mikrofonHatti('oda', true); try { akis = await navigator.mediaDevices.getUserMedia(MIK_AYAR); } catch (e) { throw Object.assign(new Error('mik'), { mik: e }); }
       if (doluMu(kisiler, oturan, b)) { hata = `Ses odası dolu, en çok ${SES_EN_COK} kişi konuşabilir.`; throw new Error('dolu'); }
       const oturum = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => x.toString(16).padStart(2, '0')).join(''); varlik = await sesVarlik(y.yol, b, oturum); await varlik.kapali(false);
       if (no !== nesil || !oturuyor()) throw new Error('gitti');
       ic = { oturum, akis, varlik, olcum, kapali: false, tut: sonGorulenler(), isik: konusmaTakip(), ag: sesAgi({ yol: y.yol, ben: b, oturum, akis, degisti: () => ciz() }), saat: 0, tur: 0 }; olcerKur(); izDinle(); ic.saat = setInterval(isiklar, 120);
-    } catch (e) { birakHepsi(); olcum?.close?.().catch(() => {}); if (no === nesil && !hata) hata = 'mik' in e ? micHatasi(e.mik) : 'Ses odasına bağlanılamadı, yeniden dene.'; }
+    } catch (e) { birakHepsi(); mikrofonHatti('oda', false); olcum?.close?.().catch(() => {}); if (no === nesil && !hata) hata = 'mik' in e ? micHatasi(e.mik) : 'Ses odasına bağlanılamadı, yeniden dene.'; }
     giriyor = false; if (ic) acik = false; yenile();
   }
-  function cik() { if (!ic) return; const x = ic; ic = null; clearInterval(x.saat); x.ag.kapat(); x.varlik.kapat(); x.akis.getTracks().forEach((t) => { t.onended = null; t.stop(); }); x.olcum?.close?.().catch(() => {}); ciz(); }
+  function cik() { if (!ic) return; const x = ic; ic = null; clearInterval(x.saat); x.ag.kapat(); x.varlik.kapat(); x.akis.getTracks().forEach((t) => { t.onended = null; t.stop(); }); mikrofonHatti('oda', false); x.olcum?.close?.().catch(() => {}); ciz(); }
   function olcerKur() { const x = ic; if (!x.olcum) return; try { x.kaynak?.disconnect(); x.olcum.resume?.(); x.kaynak = x.olcum.createMediaStreamSource(x.akis); x.olcer ??= x.olcum.createAnalyser(); x.olcer.fftSize = 512; x.dizi ??= new Uint8Array(512); x.kaynak.connect(x.olcer); } catch { x.olcer = null; } }
   const benimSeviye = () => { if (!ic.olcer || ic.kapali) return 0; ic.olcer.getByteTimeDomainData(ic.dizi); let t = 0; for (const v of ic.dizi) t += ((v - 128) / 128) ** 2; return Math.sqrt(t / ic.dizi.length); };
   function isiklar() {

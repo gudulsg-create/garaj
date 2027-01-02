@@ -1,7 +1,7 @@
 // Garaj Online — sesli konuşma. Telefonlar sesi birbirine doğrudan yollar (WebRTC); sunucudan yalnız tanışma bilgisi geçer, ses kaydedilmez.
 // Herkes yalnız kendi düğümüne yazar: {yol}/{üye} = { n: oturum, k: { karşı: tanışma } }. Küçük kimlikli taraf teklif eder.
 import { dinle, guncelle, yaz } from './bulut.js';
-import { sesBaglami } from './kasa-sesi.js';
+import { mikrofonHatti, sesBaglami } from './kasa-sesi.js';
 
 const BUZ = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
 const TOPLA = 1500; const DENE = 9000; const EN_COK = 5; const YOK = 10000; const MIK = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
@@ -44,13 +44,13 @@ export function konusmaKur({ yol, ben, gider, seviye, kisiler, degisti = () => {
     }
   }
   async function ac() {
-    gec('aciliyor'); if (typeof RTCPeerConnection === 'undefined') { gec('kapali'); return 'Bu tarayıcı sesli konuşmayı desteklemiyor.'; } let hata = null; try { akis = await navigator.mediaDevices.getUserMedia(MIK); } catch { akis = null; hata = 'Mikrofon izni yok. Yalnız dinliyorsun.'; } if (kapandi) { akis?.getTracks().forEach((t) => t.stop()); return null; }
+    gec('aciliyor'); if (typeof RTCPeerConnection === 'undefined') { gec('kapali'); return 'Bu tarayıcı sesli konuşmayı desteklemiyor.'; } let hata = null; mikrofonHatti('oyun', true); try { akis = await navigator.mediaDevices.getUserMedia(MIK); } catch { akis = null; hata = 'Mikrofon izni yok. Yalnız dinliyorsun.'; } if (!akis || kapandi) mikrofonHatti('oyun', false); if (kapandi) { akis?.getTracks().forEach((t) => t.stop()); return null; }
     oturum = kimlik(); await sunucu.yaz(yer, { n: oturum }).catch(() => {}); const k = await sunucu.dinle(yol, isle, () => {}).catch(() => null); if (kapandi) { k?.(); return null; } kes = k; saat = setInterval(ayarla, 120); gec(akis ? 'acik' : 'dinliyor'); return hata;
   }
   return {
     get durum() { return durum; }, ayarla, konusan: (id) => (id === ben ? durum === 'acik' : Date.now() - (es.get(id)?.son ?? 0) < 350), bagli: () => [...es.values()].filter((e) => e.pc?.connectionState === 'connected').length, katilan: () => es.size,
     /** Düğme: ilk basışta katılır, sonra mikrofonu açıp kapatır. → gösterilecek uyarı ya da null */
     async bas() { if (durum === 'kapali') return ac(); if (durum === 'acik') gec('sessiz'); else if (durum === 'sessiz') gec('acik'); else if (durum === 'dinliyor') return 'Konuşmak için tarayıcı ayarlarından mikrofona izin ver, sonra sayfayı yenile.'; ayarla(); return null; },
-    kapat() { if (kapandi) return; kapandi = true; clearInterval(saat); kes?.(); for (const id of [...es.keys()]) birak(id); akis?.getTracks().forEach((t) => t.stop()); if (oturum) sunucu.yaz(yer, null).catch(() => {}); },
+    kapat() { if (kapandi) return; kapandi = true; clearInterval(saat); kes?.(); for (const id of [...es.keys()]) birak(id); akis?.getTracks().forEach((t) => t.stop()); mikrofonHatti('oyun', false); if (oturum) sunucu.yaz(yer, null).catch(() => {}); },
   };
 }

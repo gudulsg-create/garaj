@@ -2,7 +2,7 @@
 import { bulut, onlineMumkun } from './bulut.js';
 import { aktifUye } from './online.js';
 import { coinVerisi } from './coin.js';
-import { sesAcik, sesBaglami, sesCikisi } from './kasa-sesi.js';
+import { konusmaHatti, sesAcik, sesBaglami, sesCikisi } from './kasa-sesi.js';
 import { insanMotoru } from './insan-sesi-mantik.js';
 
 const UC = 'https://garaj-bildirim.gudul-sg.workers.dev/ses';
@@ -15,7 +15,7 @@ async function getir(x) {
   }
 }
 function cal(klip, bitti) {
-  const c = sesBaglami(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
+  const c = sesBaglami(); konusmaHatti(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
   return { sure: klip.duration, dur: () => { k.onended = null; try { k.stop(); } catch { /* başlamadı */ } k.disconnect(); } };
 }
 let tek = null;

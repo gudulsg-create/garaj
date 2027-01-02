@@ -20,10 +20,20 @@ export function sesDegistir() {
   bildir();
   return acik;
 }
+const mikrofonlar = new Set();
+function hat(tur) { try { const h = window.navigator?.audioSession; if (h && h.type !== tur) h.type = tur; } catch { /* eski tarayıcı */ } }
+/** iPhone sessiz moddayken sayfadaki sesleri susturur; konuşma medya sayılırsa yine duyulur. Mikrofon açıkken hatta dokunulmaz. */
+export function konusmaHatti() { if (!mikrofonlar.size) hat('playback'); }
+/** Mikrofon açılmadan önce ve kapanınca çağrılır. */
+export function mikrofonHatti(kim, acik_) { if (acik_) mikrofonlar.add(kim); else if (!mikrofonlar.delete(kim)) return; if (!mikrofonlar.size || acik_) hat('auto'); }
+let yedekAcik = false;
+/** iPhone kendi konuşma sesini ancak bir dokunuşun içinde başlatılınca açar; sonra internet sesi gelmezse o konuşabilir. */
+function yedekSesiAc() { if (yedekAcik) return; yedekAcik = true; try { const u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* konuşma yok */ } }
 const calinan = new Set();
 /** belge: dokunuşların dinleneceği sayfa. Lig kendi çerçevesinde çalıştığı için oradaki dokunuşlar ana sayfaya ulaşmaz, çerçeve ayrıca bağlanır. */
 export function sesiHazirla(belge = document) {
-  function etkinlestir() {
+  function etkinlestir(e) {
+    if (e?.type !== 'pointerdown') yedekSesiAc(); // iPhone basışı değil, parmağın kalkmasını dokunuş sayar
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;

@@ -1667,7 +1667,7 @@ html:has(.hn-oyun),body:has(.hn-oyun){overflow:hidden;overscroll-behavior:none;b
 <div id="turnuva-bant"></div>
 <div class="serit" aria-hidden="true"></div>
 <main id="app" class="band"></main>
-<footer class="alt">Garaj 9.2.15</footer>
+<footer class="alt">Garaj 9.2.16</footer>
 <script>
 {
 const M = {};
@@ -1694,10 +1694,20 @@ function sesDegistir() {
   bildir();
   return acik;
 }
+const mikrofonlar = new Set();
+function hat(tur) { try { const h = window.navigator?.audioSession; if (h && h.type !== tur) h.type = tur; } catch { /* eski tarayıcı */ } }
+/** iPhone sessiz moddayken sayfadaki sesleri susturur; konuşma medya sayılırsa yine duyulur. Mikrofon açıkken hatta dokunulmaz. */
+function konusmaHatti() { if (!mikrofonlar.size) hat('playback'); }
+/** Mikrofon açılmadan önce ve kapanınca çağrılır. */
+function mikrofonHatti(kim, acik_) { if (acik_) mikrofonlar.add(kim); else if (!mikrofonlar.delete(kim)) return; if (!mikrofonlar.size || acik_) hat('auto'); }
+let yedekAcik = false;
+/** iPhone kendi konuşma sesini ancak bir dokunuşun içinde başlatılınca açar; sonra internet sesi gelmezse o konuşabilir. */
+function yedekSesiAc() { if (yedekAcik) return; yedekAcik = true; try { const u = new window.SpeechSynthesisUtterance(' '); u.volume = 0; window.speechSynthesis.speak(u); } catch { /* konuşma yok */ } }
 const calinan = new Set();
 /** belge: dokunuşların dinleneceği sayfa. Lig kendi çerçevesinde çalıştığı için oradaki dokunuşlar ana sayfaya ulaşmaz, çerçeve ayrıca bağlanır. */
 function sesiHazirla(belge = document) {
-  function etkinlestir() {
+  function etkinlestir(e) {
+    if (e?.type !== 'pointerdown') yedekSesiAc(); // iPhone basışı değil, parmağın kalkmasını dokunuş sayar
     try {
       const Audio = window.AudioContext || window.webkitAudioContext;
       if (!Audio) return;
@@ -1827,7 +1837,7 @@ function dagitimSesi(oyun, eski, s, yeniHamle, kod) {
   else if (yeniHamle && oyun === 'yuzbir' && s.tas?.some((el,i) => el.length !== eski.tas?.[i]?.length)) masaSesi('tas');
 }
 
-return { sesAcik, sesCikisi, sesBaglami, sesDinle, sesDegistir, sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi };
+return { sesAcik, sesCikisi, sesBaglami, sesDinle, sesDegistir, konusmaHatti, mikrofonHatti, sesiHazirla, kasaSesi, zarSesi, masaSesi, dagitimSesi };
 })();
 M["efekt.js"] = (() => {
 const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
@@ -13521,7 +13531,7 @@ M["konusma.js"] = (() => {
 // Garaj Online — sesli konuşma. Telefonlar sesi birbirine doğrudan yollar (WebRTC); sunucudan yalnız tanışma bilgisi geçer, ses kaydedilmez.
 // Herkes yalnız kendi düğümüne yazar: {yol}/{üye} = { n: oturum, k: { karşı: tanışma } }. Küçük kimlikli taraf teklif eder.
 const { dinle, guncelle, yaz } = M["bulut.js"];
-const { sesBaglami } = M["kasa-sesi.js"];
+const { mikrofonHatti, sesBaglami } = M["kasa-sesi.js"];
 
 const BUZ = { iceServers: [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }] };
 const TOPLA = 1500; const DENE = 9000; const EN_COK = 5; const YOK = 10000; const MIK = { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } };
@@ -13564,14 +13574,14 @@ function konusmaKur({ yol, ben, gider, seviye, kisiler, degisti = () => {}, sunu
     }
   }
   async function ac() {
-    gec('aciliyor'); if (typeof RTCPeerConnection === 'undefined') { gec('kapali'); return 'Bu tarayıcı sesli konuşmayı desteklemiyor.'; } let hata = null; try { akis = await navigator.mediaDevices.getUserMedia(MIK); } catch { akis = null; hata = 'Mikrofon izni yok. Yalnız dinliyorsun.'; } if (kapandi) { akis?.getTracks().forEach((t) => t.stop()); return null; }
+    gec('aciliyor'); if (typeof RTCPeerConnection === 'undefined') { gec('kapali'); return 'Bu tarayıcı sesli konuşmayı desteklemiyor.'; } let hata = null; mikrofonHatti('oyun', true); try { akis = await navigator.mediaDevices.getUserMedia(MIK); } catch { akis = null; hata = 'Mikrofon izni yok. Yalnız dinliyorsun.'; } if (!akis || kapandi) mikrofonHatti('oyun', false); if (kapandi) { akis?.getTracks().forEach((t) => t.stop()); return null; }
     oturum = kimlik(); await sunucu.yaz(yer, { n: oturum }).catch(() => {}); const k = await sunucu.dinle(yol, isle, () => {}).catch(() => null); if (kapandi) { k?.(); return null; } kes = k; saat = setInterval(ayarla, 120); gec(akis ? 'acik' : 'dinliyor'); return hata;
   }
   return {
     get durum() { return durum; }, ayarla, konusan: (id) => (id === ben ? durum === 'acik' : Date.now() - (es.get(id)?.son ?? 0) < 350), bagli: () => [...es.values()].filter((e) => e.pc?.connectionState === 'connected').length, katilan: () => es.size,
     /** Düğme: ilk basışta katılır, sonra mikrofonu açıp kapatır. → gösterilecek uyarı ya da null */
     async bas() { if (durum === 'kapali') return ac(); if (durum === 'acik') gec('sessiz'); else if (durum === 'sessiz') gec('acik'); else if (durum === 'dinliyor') return 'Konuşmak için tarayıcı ayarlarından mikrofona izin ver, sonra sayfayı yenile.'; ayarla(); return null; },
-    kapat() { if (kapandi) return; kapandi = true; clearInterval(saat); kes?.(); for (const id of [...es.keys()]) birak(id); akis?.getTracks().forEach((t) => t.stop()); if (oturum) sunucu.yaz(yer, null).catch(() => {}); },
+    kapat() { if (kapandi) return; kapandi = true; clearInterval(saat); kes?.(); for (const id of [...es.keys()]) birak(id); akis?.getTracks().forEach((t) => t.stop()); mikrofonHatti('oyun', false); if (oturum) sunucu.yaz(yer, null).catch(() => {}); },
   };
 }
 
@@ -15686,7 +15696,7 @@ M["insan-sesi.js"] = (() => {
 const { bulut, onlineMumkun } = M["bulut.js"];
 const { aktifUye } = M["online.js"];
 const { coinVerisi } = M["coin.js"];
-const { sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
+const { konusmaHatti, sesAcik, sesBaglami, sesCikisi } = M["kasa-sesi.js"];
 const { insanMotoru } = M["insan-sesi-mantik.js"];
 
 const UC = 'https://garaj-bildirim.gudul-sg.workers.dev/ses';
@@ -15699,7 +15709,7 @@ async function getir(x) {
   }
 }
 function cal(klip, bitti) {
-  const c = sesBaglami(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
+  const c = sesBaglami(); konusmaHatti(); if (c.state !== 'running') c.resume().catch(() => {}); const k = c.createBufferSource(); k.buffer = klip; k.connect(sesCikisi()); k.onended = () => { k.disconnect(); bitti(); }; k.start();
   return { sure: klip.duration, dur: () => { k.onended = null; try { k.stop(); } catch { /* başlamadı */ } k.disconnect(); } };
 }
 let tek = null;
@@ -28243,6 +28253,7 @@ M["ses.js"] = (() => {
 const { dinle, onlineMumkun, sesVarlik } = M["bulut.js"];
 const { aktifUye, uyeDinle, avatarHtml, lakaplariAl } = M["online.js"];
 const { coinDinle } = M["coin.js"];
+const { mikrofonHatti } = M["kasa-sesi.js"];
 const { simgeResmi } = M["simge-uc.js"];
 const { sesYeri, oturanlariBul, sesEsleri, doluMu, konusmaTakip, durumYazi, sonGorulenler, micHatasi, SES_EN_COK } = M["ses-mantik.js"];
 const { sesAgi } = M["ses-bag.js"];
@@ -28307,15 +28318,15 @@ function sesKur() {
     let olcum = null; try { olcum = new (window.AudioContext ?? window.webkitAudioContext)(); } catch { /* ışıksız */ } // dokunuş sürerken açılmalı
     try {
       if (!navigator.mediaDevices?.getUserMedia || typeof RTCPeerConnection === 'undefined') throw Object.assign(new Error('yok'), { mik: null });
-      try { akis = await navigator.mediaDevices.getUserMedia(MIK_AYAR); } catch (e) { throw Object.assign(new Error('mik'), { mik: e }); }
+      mikrofonHatti('oda', true); try { akis = await navigator.mediaDevices.getUserMedia(MIK_AYAR); } catch (e) { throw Object.assign(new Error('mik'), { mik: e }); }
       if (doluMu(kisiler, oturan, b)) { hata = `Ses odası dolu, en çok ${SES_EN_COK} kişi konuşabilir.`; throw new Error('dolu'); }
       const oturum = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => x.toString(16).padStart(2, '0')).join(''); varlik = await sesVarlik(y.yol, b, oturum); await varlik.kapali(false);
       if (no !== nesil || !oturuyor()) throw new Error('gitti');
       ic = { oturum, akis, varlik, olcum, kapali: false, tut: sonGorulenler(), isik: konusmaTakip(), ag: sesAgi({ yol: y.yol, ben: b, oturum, akis, degisti: () => ciz() }), saat: 0, tur: 0 }; olcerKur(); izDinle(); ic.saat = setInterval(isiklar, 120);
-    } catch (e) { birakHepsi(); olcum?.close?.().catch(() => {}); if (no === nesil && !hata) hata = 'mik' in e ? micHatasi(e.mik) : 'Ses odasına bağlanılamadı, yeniden dene.'; }
+    } catch (e) { birakHepsi(); mikrofonHatti('oda', false); olcum?.close?.().catch(() => {}); if (no === nesil && !hata) hata = 'mik' in e ? micHatasi(e.mik) : 'Ses odasına bağlanılamadı, yeniden dene.'; }
     giriyor = false; if (ic) acik = false; yenile();
   }
-  function cik() { if (!ic) return; const x = ic; ic = null; clearInterval(x.saat); x.ag.kapat(); x.varlik.kapat(); x.akis.getTracks().forEach((t) => { t.onended = null; t.stop(); }); x.olcum?.close?.().catch(() => {}); ciz(); }
+  function cik() { if (!ic) return; const x = ic; ic = null; clearInterval(x.saat); x.ag.kapat(); x.varlik.kapat(); x.akis.getTracks().forEach((t) => { t.onended = null; t.stop(); }); mikrofonHatti('oda', false); x.olcum?.close?.().catch(() => {}); ciz(); }
   function olcerKur() { const x = ic; if (!x.olcum) return; try { x.kaynak?.disconnect(); x.olcum.resume?.(); x.kaynak = x.olcum.createMediaStreamSource(x.akis); x.olcer ??= x.olcum.createAnalyser(); x.olcer.fftSize = 512; x.dizi ??= new Uint8Array(512); x.kaynak.connect(x.olcer); } catch { x.olcer = null; } }
   const benimSeviye = () => { if (!ic.olcer || ic.kapali) return 0; ic.olcer.getByteTimeDomainData(ic.dizi); let t = 0; for (const v of ic.dizi) t += ((v - 128) / 128) ** 2; return Math.sqrt(t / ic.dizi.length); };
   function isiklar() {
